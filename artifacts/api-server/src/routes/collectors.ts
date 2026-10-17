@@ -5,6 +5,7 @@ import {
   count,
   desc,
   eq,
+  gte,
   inArray,
 } from "drizzle-orm";
 import {
@@ -193,10 +194,11 @@ router.get("/collectors/summary", async (_req, res): Promise<void> => {
   ]);
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - 90);
+  const cutoffDate = cutoff.toISOString().slice(0, 10);
   const [recent] = await db
     .select({ value: count() })
     .from(bucketsTable)
-    .where(inArray(bucketsTable.year, [cutoff.getFullYear(), new Date().getFullYear()]));
+    .where(gte(bucketsTable.releaseDate, cutoffDate));
   res.json(
     GetCollectorSummaryResponse.parse({
       catalogCount: bucketCount.value,
@@ -232,9 +234,12 @@ router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
 });
 
 router.get("/collectors/releases", async (_req, res): Promise<void> => {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 90);
   const rows = await db
     .select()
     .from(bucketsTable)
+    .where(gte(bucketsTable.releaseDate, cutoff.toISOString().slice(0, 10)))
     .orderBy(desc(bucketsTable.releaseDate))
     .limit(60);
   res.json(GetReleasesResponse.parse(rows.map(bucketResult)));

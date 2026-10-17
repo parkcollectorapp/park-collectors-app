@@ -122,3 +122,45 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-i
   .progress-panel { padding:16px; }.progress-top h2 { font-size:30px; }.detail-layout { grid-template-columns:1fr; }.detail-art .bucket-art { height:230px; }.detail-copy { padding:20px; }.listing-grid,.members-grid { grid-template-columns:1fr; }.listing-card { padding:17px; }.privacy-grid { grid-template-columns:1fr; }.privacy-card { min-height:0; }.privacy-cta { align-items:flex-start; flex-direction:column; gap:10px; }.privacy-cta .button-gold { width:100%; }.admin-stats { grid-template-columns:repeat(2,1fr); }.stat-card { padding:14px; }.stat-card strong { font-size:25px; }.admin-row { grid-template-columns:1fr 1fr; gap:5px 10px; }.admin-head { display:none; }.import-panel { padding:17px; gap:12px; }.import-icon { width:39px; height:39px; }.member-profile { padding:17px; }.member-profile h1 { font-size:29px; }.footer-row { align-items:flex-start; flex-direction:column; gap:15px; }.footer-links { flex-wrap:wrap; gap:16px; }.site-footer p { line-height:1.5; }.loading-grid { grid-template-columns:repeat(2,1fr); }.loading-grid .skeleton-wide { grid-column:1/-1; }
 }
 @media (max-width:380px) { .bucket-grid { grid-template-columns:1fr; }.bucket-art { height:190px; }.bucket-illustration { transform:scale(1.12); }.ribbon-tag { display:none; }.hero-buttons>* { width:100%; }.filter-wrap select { max-width:100%; } }
+.castle-ribbon { border-bottom:2px solid #aa8841; box-shadow:inset 0 -1px rgba(255,230,154,.34),0 6px 20px rgba(3,3,17,.18); }
+.ribbon-inner { min-height:104px; }
+.brand-lockup { gap:14px; }
+.brand-orbit { width:56px; height:56px; color:#f5d783; background:radial-gradient(circle at 35% 25%,rgba(252,233,169,.16),transparent 68%); border-color:#e6c36b; box-shadow:0 0 0 3px rgba(218,184,93,.08),inset 0 0 15px rgba(230,194,103,.09); }
+.brand-orbit svg { filter:drop-shadow(0 0 5px rgba(245,210,117,.48)); }
+.brand-copy { min-width:0; }
+.brand-name { display:flex; align-items:baseline; gap:7px; color:#fff4d4; font-family:var(--app-font-serif); font-size:28px; line-height:1.04; letter-spacing:.005em; text-shadow:0 1px 0 #8b6b34,0 2px 0 rgba(94,65,30,.7),0 4px 10px rgba(3,3,18,.56); white-space:nowrap; }
+.brand-disney { color:#f0d17c; font-size:1.13em; text-shadow:0 1px 0 #8f6b30,0 2px 0 #5b4526,0 0 12px rgba(241,210,128,.2); }
+.brand-rest { color:#fff8e5; }
+.brand-collectors { color:#e5c774; font-size:.82em; letter-spacing:.055em; }
+.brand-copy>small { color:#c9bfda; font-size:10px; letter-spacing:.15em; text-transform:uppercase; margin-top:7px; display:block; }
+.brand-compact .brand-name { white-space:normal; flex-wrap:wrap; font-size:18px; gap:0 4px; }
+.brand-compact .brand-orbit { width:40px; height:40px; }
+.nav-count { display:inline-flex; min-width:20px; height:20px; justify-content:center; align-items:center; padding:0 5px; border-radius:99px; color:#241f38; background:linear-gradient(140deg,#f3da8e,#cda958); font-size:10px; font-weight:800; line-height:1; box-shadow:inset 0 1px rgba(255,255,255,.42); }
+.admin-row { grid-template-columns:1fr 1.45fr 1.2fr .8fr .72fr; }
+.bucket-art.has-bucket-photo { background:#14142b; }
+.bucket-art.has-bucket-photo img { display:block; width:100%; height:100%; object-fit:cover; }
+.collection-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:14px; flex-wrap:wrap; }
+.privacy-reminder a { color:#f0d681; text-decoration:underline; text-underline-offset:3px; }
+.text-link { display:inline-flex; align-items:center; gap:5px; color:#e5cd83; font-size:12px; text-decoration:none; }
+.auth-gate .form-submit:disabled { opacity:.45; color:#d8d2c4; filter:saturate(.45); cursor:not-allowed; box-shadow:none; transform:none; }
+@media (max-width:640px) {
+  .ribbon-inner { min-height:88px; }
+  .brand-lockup { gap:10px; }
+  .brand-orbit { width:39px; height:39px; }
+  .brand-orbit svg { width:15px; height:15px; }
+  .brand-name { display:grid; grid-template-columns:max-content max-content; gap:0 5px; white-space:normal; font-size:17px; line-height:1.04; }
+  .brand-disney { font-size:1.08em; }
+  .brand-collectors { grid-column:1 / -1; font-size:.78em; letter-spacing:.11em; }
+  .brand-copy>small { font-size:7px; letter-spacing:.1em; margin-top:4px; }
+  .ribbon-tag { font-size:8px; max-width:105px; text-align:right; line-height:1.5; }
+  .topbar { justify-content:space-between; }
+  .mobile-brand { display:none; }
+  .menu-toggle { display:inline-flex; }
+  .admin-row { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:390px) {
+  .ribbon-inner { width:calc(100% - 20px); }
+  .ribbon-tag { display:none; }
+  .brand-name { font-size:16px; }
+  .brand-lockup { gap:8px; }
+}
