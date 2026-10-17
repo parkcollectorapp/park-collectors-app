@@ -18,3 +18,11 @@ The owner subsequently specified that both park entries must be named “Haunted
 **Why:** The owner identified the same bucket design across both park releases and explicitly supplied the common name.
 
 **How to apply:** Use “Haunted Mansion Hatbox Ghost Mickey” for both entries, share their photo, and preserve the separate park-release details. Owner corrections take precedence over original import names.
+
+## New Releases means unreleased announcements
+
+The user states: “New releases should only list popcorn buckets that are announced but not yet released.”
+
+**Why:** The owner does not want recently released or historical buckets in this feed.
+
+**How to apply:** Keep released buckets in the main catalog, not New Releases. Apply the upcoming-only meaning consistently to the feed, its count, NEW badges, and announcement emails; do not restore a rolling recent-release window.

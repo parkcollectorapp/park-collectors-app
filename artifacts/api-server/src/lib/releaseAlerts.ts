@@ -8,6 +8,7 @@ import {
 } from "@workspace/db";
 import { logger } from "./logger";
 import { buildReleaseEmail } from "./releaseEmailContent";
+import { isUpcomingRelease } from "./upcomingReleases";
 
 const connectors = new ReplitConnectors();
 const SEND_INTERVAL_MS = 15_000;
@@ -136,7 +137,7 @@ async function deliverPendingAlerts(): Promise<void> {
         .returning({ id: releaseAlertDeliveriesTable.id });
       if (!claimed) continue;
 
-      if (!delivery.releaseEmails) {
+      if (!delivery.releaseEmails || !isUpcomingRelease(delivery.releaseDate)) {
         await db
           .update(releaseAlertDeliveriesTable)
           .set({ status: "skipped", lockedAt: null })

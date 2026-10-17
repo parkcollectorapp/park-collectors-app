@@ -2,10 +2,11 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import { clerkClient, getAuth } from "@clerk/express";
 import {
   and,
+  asc,
   count,
   desc,
   eq,
-  gte,
+  gt,
   inArray,
 } from "drizzle-orm";
 import {
@@ -20,6 +21,7 @@ import {
   startReleaseAlertWorker,
   wakeReleaseAlertWorker,
 } from "../lib/releaseAlerts";
+import { isUpcomingRelease, releaseDay } from "../lib/upcomingReleases";
 import {
   CreateListingBody,
   CreateListingResponse,
@@ -68,9 +70,6 @@ function isAdminEmail(email: string): boolean {
 }
 
 function bucketResult(bucket: typeof bucketsTable.$inferSelect) {
-  const recentCutoff = new Date();
-  recentCutoff.setDate(recentCutoff.getDate() - 90);
-  const date = bucket.releaseDate ? new Date(`${bucket.releaseDate}T00:00:00`) : null;
   return {
     id: bucket.id,
     name: bucket.name,
@@ -86,7 +85,7 @@ function bucketResult(bucket: typeof bucketsTable.$inferSelect) {
     festivals: bucket.festivals ?? [],
     owned: bucket.owned,
     imageUrl: bucket.imageUrl,
-    isNew: !!date && date >= recentCutoff,
+    isNew: isUpcomingRelease(bucket.releaseDate),
   };
 }
 
@@ -198,13 +197,10 @@ router.get("/collectors/summary", async (_req, res): Promise<void> => {
     db.select({ value: count() }).from(collectorProfilesTable),
     db.select({ value: count() }).from(listingsTable),
   ]);
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - 90);
-  const cutoffDate = cutoff.toISOString().slice(0, 10);
   const [recent] = await db
     .select({ value: count() })
     .from(bucketsTable)
-    .where(gte(bucketsTable.releaseDate, cutoffDate));
+    .where(gt(bucketsTable.releaseDate, releaseDay()));
   res.json(
     GetCollectorSummaryResponse.parse({
       catalogCount: bucketCount.value,
@@ -240,14 +236,11 @@ router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
 });
 
 router.get("/collectors/releases", async (_req, res): Promise<void> => {
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - 90);
   const rows = await db
     .select()
     .from(bucketsTable)
-    .where(gte(bucketsTable.releaseDate, cutoff.toISOString().slice(0, 10)))
-    .orderBy(desc(bucketsTable.releaseDate))
-    .limit(60);
+    .where(gt(bucketsTable.releaseDate, releaseDay()))
+    .orderBy(asc(bucketsTable.releaseDate), asc(bucketsTable.id));
   res.json(GetReleasesResponse.parse(rows.map(bucketResult)));
 });
 
@@ -571,9 +564,6 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - 90);
-  const cutoffDate = cutoff.toISOString().slice(0, 10);
   await db.transaction(async (tx) => {
     const optedInMembers = await tx
       .select({ id: collectorProfilesTable.id })
@@ -609,8 +599,7 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
         continue;
       }
       if (
-        values.releaseDate &&
-        values.releaseDate >= cutoffDate &&
+        isUpcomingRelease(values.releaseDate) &&
         optedInMembers.length
       ) {
         await tx
@@ -626,16 +615,17 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
     }
   });
   wakeReleaseAlertWorker();
-  const [[bucketCount], [memberCount], [listingCount]] = await Promise.all([
+  const [[bucketCount], [memberCount], [listingCount], [upcomingCount]] = await Promise.all([
     db.select({ value: count() }).from(bucketsTable),
     db.select({ value: count() }).from(collectorProfilesTable),
     db.select({ value: count() }).from(listingsTable),
+    db.select({ value: count() }).from(bucketsTable).where(gt(bucketsTable.releaseDate, releaseDay())),
   ]);
   res.json(
     ImportCatalogResponse.parse({
       catalogCount: bucketCount.value,
       targetCount: TARGET_BUCKET_COUNT,
-      newCount: 0,
+      newCount: upcomingCount.value,
       memberCount: memberCount.value,
       listingCount: listingCount.value,
     }),

@@ -71,7 +71,7 @@ function Shell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { isSignedIn } = useUser();
   const { signOut } = useClerk();
-  const { data: summary } = useGetCollectorSummary();
+  const { data: summary } = useGetCollectorSummary({ query: { queryKey: getGetCollectorSummaryQueryKey(), refetchInterval: 60_000 } });
   const newReleaseCount = summary?.newCount ?? 0;
   return <div className="app-shell"><Ribbon /><header className="topbar"><button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button><nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${loc === href ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}</Link>)}</nav><div className="user-nav">{isSignedIn ? <><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div></header><main className="page-content">{children}</main><Footer /></div>;
 }
@@ -165,7 +165,7 @@ function Collection({ wishlist = false }: { wishlist?: boolean }) {
 function Releases() {
   const { isSignedIn } = useUser();
   const [, setLocation] = useLocation();
-  const { data, isLoading, isError, refetch } = useGetReleases();
+  const { data, isLoading, isError, refetch } = useGetReleases({ query: { queryKey: getGetReleasesQueryKey(), refetchInterval: 60_000 } });
   const { data: shelf } = useGetMyShelf({ query: { queryKey: getGetMyShelfQueryKey(), enabled: Boolean(isSignedIn) } });
   const update = useUpdateBucketState();
   const qc = useQueryClient();
@@ -173,7 +173,7 @@ function Releases() {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
     update.mutate({ id: bucketId, data: { [field]: value } }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }) });
   };
-  return <><TitleBlock eyebrow="FRESH FROM THE PARKS" title="Release watch" desc="Newly recorded releases, gathered here so no moment slips by." /><div className="releases-note surface"><Sparkles size={18} /><span>New badges follow the catalog record. Dates may be approximate where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : data?.length ? <div className="bucket-grid">{data.map(b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />)}</div> : <EmptyState title="No new releases recorded" detail="When release records arrive in the shared catalog, they will appear here with NEW badges." />}</>;
+  return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced popcorn buckets that have not been released yet, with the nearest release dates first." /><div className="releases-note surface"><Sparkles size={18} /><span>Only buckets with a future release date appear here. They leave this feed on release day (Eastern time), but remain in the catalog. Dates may be approximate where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : data?.length ? <div className="bucket-grid">{data.map(b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />)}</div> : <EmptyState title="No upcoming releases announced" detail="There are no catalog announcements with a future release date right now. Already-released buckets are available in the catalog." />}</>;
 }
 
 function Listings() {
