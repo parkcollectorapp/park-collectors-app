@@ -5,9 +5,16 @@ import { bucketsTable, db, pool } from "@workspace/db";
 import { ObjectStorageService, objectStorageClient } from "../lib/objectStorage";
 
 const EXPECTED_PHOTO_COUNT = 253;
-// The owner reported that the supplied 3.jpg is not the 2010 Mickey Ghost.
-// Keep this mapping excluded until a verified replacement is provided.
-const REJECTED_PHOTO_IDS = new Set(["3"]);
+// Owner-supplied corrections take precedence over ID-named archive photos.
+// Owner-supplied photos cover the 2010 and 2011 Ghost Mickey and Mickey Snowman entries.
+const PHOTO_OVERRIDES: Record<string, string | null> = {
+  "2": "/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
+  "3": "/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
+  "4": "/api/storage/public-objects/bucket-photos/4-aec60d86510a.jpg",
+  "6": "/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
+  "7": "/api/storage/public-objects/bucket-photos/4-aec60d86510a.jpg",
+  "8": "/api/storage/public-objects/bucket-photos/4-aec60d86510a.jpg",
+};
 const SOURCE_DIR = process.env.PHOTO_SOURCE_DIR ?? "/tmp/bucket-photos";
 const PUBLIC_ASSET_PATH = "bucket-photos";
 const IMAGE_URL_PREFIX = `/api/storage/public-objects/${PUBLIC_ASSET_PATH}`;
@@ -42,7 +49,7 @@ async function main() {
     throw new Error("Photo archive contains duplicate bucket IDs.");
   }
   const approvedPhotoFiles = photoFiles.filter(
-    (photo) => !REJECTED_PHOTO_IDS.has(photo.id),
+    (photo) => !Object.hasOwn(PHOTO_OVERRIDES, photo.id),
   );
 
   const existingBuckets = await db
@@ -91,10 +98,10 @@ async function main() {
   }
 
   await db.transaction(async (tx) => {
-    for (const id of REJECTED_PHOTO_IDS) {
+    for (const [id, imageUrl] of Object.entries(PHOTO_OVERRIDES)) {
       await tx
         .update(bucketsTable)
-        .set({ imageUrl: null })
+        .set({ imageUrl })
         .where(eq(bucketsTable.id, id));
     }
     for (const photo of approvedPhotoFiles) {
@@ -109,7 +116,9 @@ async function main() {
     .select({ id: bucketsTable.id, imageUrl: bucketsTable.imageUrl })
     .from(bucketsTable);
   const withPhotos = rows.filter((row) => row.imageUrl);
-  if (rows.length !== 366 || withPhotos.length !== approvedPhotoFiles.length) {
+  const expectedLinkedCount = approvedPhotoFiles.length +
+    Object.values(PHOTO_OVERRIDES).filter(Boolean).length;
+  if (rows.length !== 366 || withPhotos.length !== expectedLinkedCount) {
     throw new Error(
       `Photo URL verification failed: catalog has ${rows.length} rows and ${withPhotos.length} photo URLs.`,
     );
@@ -120,9 +129,9 @@ async function main() {
       throw new Error(`Photo URL verification failed for bucket ${photo.id}.`);
     }
   }
-  for (const id of REJECTED_PHOTO_IDS) {
-    if (rows.find((row) => row.id === id)?.imageUrl) {
-      throw new Error(`Rejected photo was reattached to bucket ${id}.`);
+  for (const [id, imageUrl] of Object.entries(PHOTO_OVERRIDES)) {
+    if (rows.find((row) => row.id === id)?.imageUrl !== imageUrl) {
+      throw new Error(`Owner photo override was not preserved for bucket ${id}.`);
     }
   }
 
