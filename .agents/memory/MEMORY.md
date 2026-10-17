@@ -1,1 +1,2 @@
 - [Catalog data policy](catalog-data-policy.md) — only import exact bucket records supplied by the user; never invent or alter names or record values.
+- [Design fidelity](design-fidelity.md) — preserve the specified fireworks-night Disney look across every screen; do not simplify or reinterpret it.
