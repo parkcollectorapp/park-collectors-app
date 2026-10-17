@@ -6,7 +6,7 @@ import { ObjectStorageService, objectStorageClient } from "../lib/objectStorage"
 
 const EXPECTED_PHOTO_COUNT = 253;
 // Owner-supplied corrections take precedence over ID-named archive photos.
-// Owner-supplied photos cover the 2010–2012 Ghost Mickey and 2010–2011 Mickey Snowman entries.
+// Owner-confirmed photo mappings also cover shared designs released at multiple parks.
 const PHOTO_OVERRIDES: Record<string, string | null> = {
   "2": "/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
   "3": "/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
@@ -15,6 +15,8 @@ const PHOTO_OVERRIDES: Record<string, string | null> = {
   "7": "/api/storage/public-objects/bucket-photos/4-aec60d86510a.jpg",
   "8": "/api/storage/public-objects/bucket-photos/4-aec60d86510a.jpg",
   "10": "/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
+  "24": "/api/storage/public-objects/bucket-photos/24.jpg",
+  "28": "/api/storage/public-objects/bucket-photos/24.jpg",
 };
 const SOURCE_DIR = process.env.PHOTO_SOURCE_DIR ?? "/tmp/bucket-photos";
 const PUBLIC_ASSET_PATH = "bucket-photos";

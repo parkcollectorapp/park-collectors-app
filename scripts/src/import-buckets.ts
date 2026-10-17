@@ -11,6 +11,11 @@ const CATALOG_URL =
 const EXPECTED_RECORD_COUNT = 366;
 const EXPECTED_OWNED_COUNT = 36;
 const BATCH_SIZE = 100;
+// Explicit owner corrections take precedence over the original catalog source.
+const OWNER_NAME_CORRECTIONS: Record<string, string> = {
+  "24": "Haunted Mansion Hatbox Ghost Mickey",
+  "28": "Haunted Mansion Hatbox Ghost Mickey",
+};
 
 const EXPECTED_KEYS = [
   "id",
@@ -128,7 +133,7 @@ function validateCatalog(input: unknown): CatalogRecord[] {
 function toBucketValues(record: CatalogRecord) {
   return {
     id: String(record.id),
-    name: record.name,
+    name: OWNER_NAME_CORRECTIONS[String(record.id)] ?? record.name,
     year: record.year,
     releaseDate: normalizeReleaseDate(record.releaseDate),
     datePrecision: record.datePrecision,
