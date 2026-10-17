@@ -22,6 +22,8 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ContactPage, ContactSection } from '@/components/ContactSection';
+import { CollectorProfileGate, apiFailure } from '@/components/CollectorProfileGate';
+import { toast } from '@/hooks/use-toast';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -293,7 +295,7 @@ function HomeRedirect() {
 }
 function ProtectedAccount({ children }: { children: ReactNode }) { return <><Show when="signed-in">{children}</Show><Show when="signed-out"><div className="signed-out-panel surface"><LockKeyhole /><h2 className="story">Your cabinet is just for you</h2><p>Sign in to keep your collection, wish list, and account settings close.</p><Link href="/sign-in" className="button-gold">Sign in to continue</Link></div></Show></>; }
 function RoutedErrorBoundary({ children }: { children: ReactNode }) { const [location] = useLocation(); return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>; }
-function Page({ children }: { children: ReactNode }) { return <Shell><RoutedErrorBoundary>{children}</RoutedErrorBoundary></Shell>; }
+function Page({ children }: { children: ReactNode }) { return <Shell><RoutedErrorBoundary><CollectorProfileGate>{children}</CollectorProfileGate></RoutedErrorBoundary></Shell>; }
 function BrandedNotFound() { return <Page><div className="signed-out-panel surface"><Sparkles /><h1 className="story">A page not found</h1><p>That memory may have moved. The collector cabinet is still right here.</p><Link className="button-gold" href="/">Return to the catalog</Link></div></Page>; }
 
 function Router() {
@@ -318,9 +320,25 @@ function Router() {
 
 function SessionQueries() {
   const { isLoaded, user } = useUser();
+  const [, setLocation] = useLocation();
   const identity = isLoaded ? user?.id ?? 'signed-out' : 'loading';
   // Never reuse one collector's cached profile, shelf, or admin data for another.
-  const client = useMemo(() => new QueryClient(), [identity]);
+  const client = useMemo(() => new QueryClient({
+    defaultOptions: {
+      mutations: {
+        onError: error => {
+          const failure = apiFailure(error);
+          toast({
+            variant: 'destructive',
+            title: 'Your change could not be saved',
+            description: failure.data?.error ?? 'Please try again. The app has not confirmed a saved change.',
+          });
+          if (failure.status === 401) setLocation('/sign-in');
+          if (failure.status === 403 && failure.data?.error === 'Complete your collector profile first.') setLocation('/account');
+        },
+      },
+    },
+  }), [identity, setLocation]);
   useEffect(() => () => client.clear(), [client]);
   return <QueryClientProvider key={identity} client={client}><TooltipProvider><Router /><Toaster /></TooltipProvider></QueryClientProvider>;
 }

@@ -1,3 +1,4 @@
 - [Catalog data policy](catalog-data-policy.md) — use only owner-supplied records and explicit owner corrections; never invent bucket data.
 - [Design fidelity](design-fidelity.md) — preserve the specified fireworks-night Disney look across every screen; do not simplify or reinterpret it.
 - [Email integration constraints](email-integration-constraints.md) — Resend is send-only; read failures do not mean sending is disconnected.
+- [Collector membership](collector-membership-policy.md) — direct or social sign-in must not bypass collector details and explicit Facebook-group confirmation.
