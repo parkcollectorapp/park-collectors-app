@@ -893,6 +893,13 @@
             ],
             "format": "date"
           },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
           "datePrecision": {
             "type": "string"
           },

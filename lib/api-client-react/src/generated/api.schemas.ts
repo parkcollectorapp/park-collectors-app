@@ -158,6 +158,8 @@ export interface CatalogBucketInput {
   year: number;
   /** @nullable */
   releaseDate?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
   datePrecision?: string;
   destination: string;
   park: string;

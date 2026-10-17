@@ -383,6 +383,7 @@ export const ImportCatalogBody = zod.object({
   "name": zod.string().min(1),
   "year": zod.number().int(),
   "releaseDate": zod.coerce.date().nullish(),
+  "imageUrl": zod.string().url().nullish(),
   "datePrecision": zod.string().optional(),
   "destination": zod.string(),
   "park": zod.string(),
