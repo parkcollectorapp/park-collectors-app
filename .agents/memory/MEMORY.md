@@ -1,0 +1,1 @@
+- [Catalog data policy](catalog-data-policy.md) — only import exact bucket records supplied by the user; never invent or alter names or record values.
