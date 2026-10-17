@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 48">
+  <rect width="160" height="48" rx="12" fill="#211f43"/>
+  <circle cx="24" cy="24" r="16" fill="none" stroke="#e7c56f"/>
+  <circle cx="24" cy="24" r="12" fill="none" stroke="#927b49"/>
+  <text x="24" y="28" text-anchor="middle" fill="#f7df9b" font-family="sans-serif" font-size="10" font-weight="700">PC</text>
+  <text x="48" y="22" fill="#f4dfa6" font-family="Georgia,serif" font-size="14">Popcorn</text>
+  <text x="48" y="36" fill="#fff8e4" font-family="sans-serif" font-size="9">COLLECTORS</text>
+</svg>

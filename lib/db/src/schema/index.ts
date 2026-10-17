@@ -1,20 +1,72 @@
-// Export your models here. Add one export per file
-// export * from "./posts";
-//
-// Each model/table should ideally be split into different files.
-// Each model/table should define a Drizzle table, insert schema, and types:
-//
-//   import { pgTable, text, serial } from "drizzle-orm/pg-core";
-//   import { createInsertSchema } from "drizzle-zod";
-//   import { z } from "zod/v4";
-//
-//   export const postsTable = pgTable("posts", {
-//     id: serial("id").primaryKey(),
-//     title: text("title").notNull(),
-//   });
-//
-//   export const insertPostSchema = createInsertSchema(postsTable).omit({ id: true });
-//   export type InsertPost = z.infer<typeof insertPostSchema>;
-//   export type Post = typeof postsTable.$inferSelect;
+import {
+  boolean,
+  date,
+  integer,
+  numeric,
+  pgTable,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
-export {}
+export const bucketsTable = pgTable("buckets", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  year: integer("year").notNull(),
+  releaseDate: date("release_date", { mode: "string" }),
+  datePrecision: text("date_precision").notNull().default("day"),
+  destination: text("destination").notNull(),
+  park: text("park").notNull(),
+  notes: text("notes").notNull().default(""),
+  verification: text("verification"),
+  characters: text("characters").array().notNull().default([]),
+  seasons: text("seasons").array().notNull().default([]),
+  festivals: text("festivals").array().notNull().default([]),
+  owned: boolean("owned").notNull().default(false),
+  imageUrl: text("image_url"),
+});
+
+export const collectorProfilesTable = pgTable("collector_profiles", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  phone: text("phone").notNull(),
+  joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  shareCollection: boolean("share_collection").notNull().default(false),
+  showContact: boolean("show_contact").notNull().default(false),
+  groupConfirmed: boolean("group_confirmed").notNull().default(false),
+});
+
+export const bucketStatesTable = pgTable(
+  "bucket_states",
+  {
+    memberId: text("member_id")
+      .notNull()
+      .references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+    bucketId: text("bucket_id")
+      .notNull()
+      .references(() => bucketsTable.id, { onDelete: "cascade" }),
+    owned: boolean("owned").notNull().default(false),
+    wishlisted: boolean("wishlisted").notNull().default(false),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.memberId, table.bucketId] })],
+);
+
+export const listingsTable = pgTable("listings", {
+  id: serial("id").primaryKey(),
+  bucketId: text("bucket_id")
+    .notNull()
+    .references(() => bucketsTable.id, { onDelete: "cascade" }),
+  memberId: text("member_id")
+    .notNull()
+    .references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  type: text("type").notNull(),
+  price: numeric("price", { precision: 10, scale: 2 }).notNull().default("0"),
+  condition: text("condition").notNull(),
+  notes: text("notes").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

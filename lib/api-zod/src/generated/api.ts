@@ -33,7 +33,10 @@ export const GetBucketsResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
-  "isNew": zod.boolean()
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean()
 })
 export const GetBucketsResponse = zod.array(GetBucketsResponseItem)
 
@@ -54,7 +57,10 @@ export const GetBucketResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
-  "isNew": zod.boolean()
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean()
 })
 
 
@@ -70,7 +76,10 @@ export const GetReleasesResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
-  "isNew": zod.boolean()
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean()
 })
 export const GetReleasesResponse = zod.array(GetReleasesResponseItem)
 
@@ -127,7 +136,10 @@ export const GetMyShelfResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
-  "isNew": zod.boolean()
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean()
 })),
   "wishlist": zod.array(zod.object({
   "id": zod.string(),
@@ -141,7 +153,10 @@ export const GetMyShelfResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
-  "isNew": zod.boolean()
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean()
 })),
   "listings": zod.array(zod.object({
   "id": zod.string(),
@@ -299,7 +314,10 @@ export const GetMemberResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
-  "isNew": zod.boolean()
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean()
 })),
   "wishlist": zod.array(zod.object({
   "id": zod.string(),
@@ -313,7 +331,10 @@ export const GetMemberResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
-  "isNew": zod.boolean()
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean()
 })),
   "listings": zod.array(zod.object({
   "id": zod.string(),
@@ -349,20 +370,24 @@ export const GetAdminStatsResponse = zod.object({
 })
 
 
+
+
+
 export const ImportCatalogBody = zod.object({
   "buckets": zod.array(zod.object({
-  "id": zod.string(),
-  "name": zod.string(),
+  "id": zod.union([zod.string(),zod.number().int()]),
+  "name": zod.string().min(1),
   "year": zod.number().int(),
-  "releaseDate": zod.string().nullable(),
+  "releaseDate": zod.coerce.date().nullish(),
+  "datePrecision": zod.string().optional(),
   "destination": zod.string(),
   "park": zod.string(),
-  "notes": zod.string(),
-  "characters": zod.array(zod.string()),
-  "seasons": zod.array(zod.string()),
-  "festivals": zod.array(zod.string()),
-  "imageUrl": zod.string().nullable(),
-  "isNew": zod.boolean()
+  "notes": zod.string().optional(),
+  "verification": zod.string().nullish(),
+  "characters": zod.array(zod.string()).optional(),
+  "seasons": zod.array(zod.string()).optional(),
+  "festivals": zod.array(zod.string()).optional(),
+  "owned": zod.boolean().optional()
 }))
 })
 

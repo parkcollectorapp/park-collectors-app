@@ -8,6 +8,7 @@
 export * from './adminStats';
 export * from './bucket';
 export * from './bucketStateInput';
+export * from './catalogBucketInput';
 export * from './catalogImport';
 export * from './healthStatus';
 export * from './listing';

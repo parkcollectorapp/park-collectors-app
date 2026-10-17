@@ -23,6 +23,10 @@ export interface Bucket {
   /** @nullable */
   imageUrl: string | null;
   isNew: boolean;
+  datePrecision: string;
+  /** @nullable */
+  verification: string | null;
+  owned: boolean;
 }
 
 export interface Profile {
@@ -145,7 +149,26 @@ export interface AdminStats {
   members: Profile[];
 }
 
+export interface CatalogBucketInput {
+  id: string | number;
+  /** @minLength 1 */
+  name: string;
+  year: number;
+  /** @nullable */
+  releaseDate?: string | null;
+  datePrecision?: string;
+  destination: string;
+  park: string;
+  notes?: string;
+  /** @nullable */
+  verification?: string | null;
+  characters?: string[];
+  seasons?: string[];
+  festivals?: string[];
+  owned?: boolean;
+}
+
 export interface CatalogImport {
-  buckets: Bucket[];
+  buckets: CatalogBucketInput[];
 }
 

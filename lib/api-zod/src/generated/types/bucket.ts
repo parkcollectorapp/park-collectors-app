@@ -20,4 +20,8 @@ export interface Bucket {
   /** @nullable */
   imageUrl: string | null;
   isNew: boolean;
+  datePrecision: string;
+  /** @nullable */
+  verification: string | null;
+  owned: boolean;
 }

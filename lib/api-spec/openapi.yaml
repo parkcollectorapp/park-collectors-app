@@ -484,6 +484,18 @@
           },
           "isNew": {
             "type": "boolean"
+          },
+          "datePrecision": {
+            "type": "string"
+          },
+          "verification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owned": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -498,7 +510,10 @@
           "seasons",
           "festivals",
           "imageUrl",
-          "isNew"
+          "isNew",
+          "datePrecision",
+          "verification",
+          "owned"
         ]
       },
       "Profile": {
@@ -832,13 +847,84 @@
           "buckets": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Bucket"
+              "$ref": "#/components/schemas/CatalogBucketInput"
             }
           }
         },
         "required": [
           "buckets"
         ]
+      },
+      "CatalogBucketInput": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "year",
+          "destination",
+          "park"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "year": {
+            "type": "integer"
+          },
+          "releaseDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "datePrecision": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "park": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "verification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "characters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "seasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "festivals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "owned": {
+            "type": "boolean"
+          }
+        }
       }
     }
   }

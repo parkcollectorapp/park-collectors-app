@@ -4,8 +4,8 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
-import type { Bucket } from './bucket';
+import type { CatalogBucketInput } from './catalogBucketInput';
 
 export interface CatalogImport {
-  buckets: Bucket[];
+  buckets: CatalogBucketInput[];
 }
