@@ -540,6 +540,9 @@
           "showContact": {
             "type": "boolean"
           },
+          "releaseEmails": {
+            "type": "boolean"
+          },
           "isAdmin": {
             "type": "boolean"
           }
@@ -552,6 +555,7 @@
           "joinedAt",
           "shareCollection",
           "showContact",
+          "releaseEmails",
           "isAdmin"
         ]
       },
@@ -579,6 +583,9 @@
           },
           "showContact": {
             "type": "boolean"
+          },
+          "releaseEmails": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -586,7 +593,8 @@
           "phone",
           "groupConfirmed",
           "shareCollection",
-          "showContact"
+          "showContact",
+          "releaseEmails"
         ]
       },
       "Shelf": {

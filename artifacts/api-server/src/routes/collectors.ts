@@ -14,7 +14,12 @@ import {
   collectorProfilesTable,
   db,
   listingsTable,
+  releaseAlertDeliveriesTable,
 } from "@workspace/db";
+import {
+  startReleaseAlertWorker,
+  wakeReleaseAlertWorker,
+} from "../lib/releaseAlerts";
 import {
   CreateListingBody,
   CreateListingResponse,
@@ -45,6 +50,7 @@ import {
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
+startReleaseAlertWorker();
 const TARGET_BUCKET_COUNT = 366;
 const EMPTY_BUCKETS = {
   characters: [] as string[],
@@ -295,6 +301,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       email,
       shareCollection: parsed.data.shareCollection,
       showContact: parsed.data.showContact,
+      releaseEmails: parsed.data.releaseEmails,
       groupConfirmed: true,
     })
     .onConflictDoUpdate({
@@ -305,6 +312,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
         email,
         shareCollection: parsed.data.shareCollection,
         showContact: parsed.data.showContact,
+        releaseEmails: parsed.data.releaseEmails,
         groupConfirmed: true,
       },
     })
@@ -563,48 +571,61 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 90);
+  const cutoffDate = cutoff.toISOString().slice(0, 10);
   await db.transaction(async (tx) => {
+    const optedInMembers = await tx
+      .select({ id: collectorProfilesTable.id })
+      .from(collectorProfilesTable)
+      .where(eq(collectorProfilesTable.releaseEmails, true));
     for (const record of parsed.data.buckets) {
-      await tx
+      const values = {
+        id: String(record.id),
+        name: record.name,
+        year: record.year,
+        releaseDate: record.releaseDate?.toISOString().slice(0, 10) ?? null,
+        datePrecision: record.datePrecision ?? "unknown",
+        destination: record.destination,
+        park: record.park,
+        notes: record.notes ?? "",
+        verification: record.verification ?? null,
+        characters: record.characters ?? EMPTY_BUCKETS.characters,
+        seasons: record.seasons ?? EMPTY_BUCKETS.seasons,
+        festivals: record.festivals ?? EMPTY_BUCKETS.festivals,
+        owned: record.owned ?? false,
+        imageUrl: record.imageUrl ?? null,
+      };
+      const [inserted] = await tx
         .insert(bucketsTable)
-        .values({
-          id: String(record.id),
-          name: record.name,
-          year: record.year,
-          releaseDate: record.releaseDate
-            ? new Date(record.releaseDate).toISOString().slice(0, 10)
-            : null,
-          datePrecision: record.datePrecision ?? "unknown",
-          destination: record.destination,
-          park: record.park,
-          notes: record.notes ?? "",
-          verification: record.verification ?? null,
-          characters: record.characters ?? EMPTY_BUCKETS.characters,
-          seasons: record.seasons ?? EMPTY_BUCKETS.seasons,
-          festivals: record.festivals ?? EMPTY_BUCKETS.festivals,
-          owned: record.owned ?? false,
-        })
-        .onConflictDoUpdate({
-          target: bucketsTable.id,
-          set: {
-            name: record.name,
-            year: record.year,
-            releaseDate: record.releaseDate
-              ? new Date(record.releaseDate).toISOString().slice(0, 10)
-              : null,
-            datePrecision: record.datePrecision ?? "unknown",
-            destination: record.destination,
-            park: record.park,
-            notes: record.notes ?? "",
-            verification: record.verification ?? null,
-            characters: record.characters ?? EMPTY_BUCKETS.characters,
-            seasons: record.seasons ?? EMPTY_BUCKETS.seasons,
-            festivals: record.festivals ?? EMPTY_BUCKETS.festivals,
-            owned: record.owned ?? false,
-          },
-        });
+        .values(values)
+        .onConflictDoNothing()
+        .returning({ id: bucketsTable.id });
+      if (!inserted) {
+        await tx
+          .update(bucketsTable)
+          .set(values)
+          .where(eq(bucketsTable.id, values.id));
+        continue;
+      }
+      if (
+        values.releaseDate &&
+        values.releaseDate >= cutoffDate &&
+        optedInMembers.length
+      ) {
+        await tx
+          .insert(releaseAlertDeliveriesTable)
+          .values(
+            optedInMembers.map((member) => ({
+              memberId: member.id,
+              bucketId: values.id,
+            })),
+          )
+          .onConflictDoNothing();
+      }
     }
   });
+  wakeReleaseAlertWorker();
   const [[bucketCount], [memberCount], [listingCount]] = await Promise.all([
     db.select({ value: count() }).from(bucketsTable),
     db.select({ value: count() }).from(collectorProfilesTable),

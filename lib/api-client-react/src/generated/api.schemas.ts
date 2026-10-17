@@ -37,6 +37,7 @@ export interface Profile {
   joinedAt: string;
   shareCollection: boolean;
   showContact: boolean;
+  releaseEmails: boolean;
   isAdmin: boolean;
 }
 
@@ -54,6 +55,7 @@ export interface ProfileInput {
   groupConfirmed: true;
   shareCollection: boolean;
   showContact: boolean;
+  releaseEmails: boolean;
 }
 
 export type ListingType = typeof ListingType[keyof typeof ListingType];

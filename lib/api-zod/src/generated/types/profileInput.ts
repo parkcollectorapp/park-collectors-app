@@ -19,4 +19,5 @@ export interface ProfileInput {
   groupConfirmed: true;
   shareCollection: boolean;
   showContact: boolean;
+  releaseEmails: boolean;
 }

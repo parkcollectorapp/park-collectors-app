@@ -13,5 +13,6 @@ export interface Profile {
   joinedAt: string;
   shareCollection: boolean;
   showContact: boolean;
+  releaseEmails: boolean;
   isAdmin: boolean;
 }

@@ -92,6 +92,7 @@ export const GetMyProfileResponse = zod.object({
   "joinedAt": zod.string(),
   "shareCollection": zod.boolean(),
   "showContact": zod.boolean(),
+  "releaseEmails": zod.boolean(),
   "isAdmin": zod.boolean()
 })
 
@@ -108,7 +109,8 @@ export const SaveMyProfileBody = zod.object({
   "phone": zod.string().min(saveMyProfileBodyPhoneMin).max(saveMyProfileBodyPhoneMax),
   "groupConfirmed": zod.literal(true),
   "shareCollection": zod.boolean(),
-  "showContact": zod.boolean()
+  "showContact": zod.boolean(),
+  "releaseEmails": zod.boolean()
 })
 
 export const SaveMyProfileResponse = zod.object({
@@ -119,6 +121,7 @@ export const SaveMyProfileResponse = zod.object({
   "joinedAt": zod.string(),
   "shareCollection": zod.boolean(),
   "showContact": zod.boolean(),
+  "releaseEmails": zod.boolean(),
   "isAdmin": zod.boolean()
 })
 
@@ -365,6 +368,7 @@ export const GetAdminStatsResponse = zod.object({
   "joinedAt": zod.string(),
   "shareCollection": zod.boolean(),
   "showContact": zod.boolean(),
+  "releaseEmails": zod.boolean(),
   "isAdmin": zod.boolean()
 }))
 })

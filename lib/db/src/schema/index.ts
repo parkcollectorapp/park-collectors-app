@@ -8,6 +8,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const bucketsTable = pgTable("buckets", {
@@ -35,6 +36,7 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
   shareCollection: boolean("share_collection").notNull().default(false),
   showContact: boolean("show_contact").notNull().default(false),
+  releaseEmails: boolean("release_emails").notNull().default(true),
   groupConfirmed: boolean("group_confirmed").notNull().default(false),
 });
 
@@ -70,3 +72,33 @@ export const listingsTable = pgTable("listings", {
   notes: text("notes").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const releaseAlertDeliveriesTable = pgTable(
+  "release_alert_deliveries",
+  {
+    id: serial("id").primaryKey(),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+    bucketId: text("bucket_id")
+      .notNull()
+      .references(() => bucketsTable.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("release_alert_member_bucket_unique").on(
+      table.memberId,
+      table.bucketId,
+    ),
+  ],
+);

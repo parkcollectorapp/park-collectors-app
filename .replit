@@ -21,3 +21,8 @@ timeoutMs = 20000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+POPCORN_ADMIN_EMAIL = "herewegotravel23@gmail.com"
