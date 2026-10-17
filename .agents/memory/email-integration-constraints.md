@@ -13,4 +13,10 @@ Live release alerts need a verified sending domain; a Gmail sender address was r
 
 **Why:** Resend enforces domain ownership for the sender. Its demo sender can test delivery to the account owner's address, but that does not validate the configured live sender.
 
-**How to apply:** Distinguish demo-test acceptance from live alert readiness. Have the owner verify a domain and configure an address on it before declaring member alerts operational.
+**How to apply:** Distinguish demo-test acceptance from live alert readiness. Domain verification has been completed; preserve the verified custom-domain sender and the separate contact reply-to address rather than reverting to Gmail as the sender or the Resend demo sender.
+
+Keep the verified-domain sender and contact reply-to address separate; a receiving inbox is not required for the sending address.
+
+**Why:** The owner confirmed that the real-domain test email reached them. This setup works without purchasing another mailbox.
+
+**How to apply:** Preserve this distinction in future email changes. Recheck verification if the sending domain changes, and do not confuse a successful owner test with verification of every member's inbox delivery.
