@@ -7,6 +7,7 @@ import {
   releaseAlertDeliveriesTable,
 } from "@workspace/db";
 import { logger } from "./logger";
+import { buildReleaseEmail } from "./releaseEmailContent";
 
 const connectors = new ReplitConnectors();
 const SEND_INTERVAL_MS = 15_000;
@@ -14,50 +15,6 @@ const BATCH_SIZE = 25;
 const MAX_RETRY_DELAY_MS = 12 * 60 * 60 * 1000;
 let workerStarted = false;
 let workerBusy = false;
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-function appBucketUrl(bucketId: string): string {
-  const domain =
-    process.env.REPLIT_DOMAINS?.split(",")[0]?.trim() ||
-    process.env.REPLIT_DEV_DOMAIN?.trim();
-  if (!domain) throw new Error("App domain is not configured.");
-  const origin = domain.startsWith("http") ? domain : `https://${domain}`;
-  return new URL(
-    `/bucket/${encodeURIComponent(bucketId)}`,
-    origin,
-  ).toString();
-}
-
-function releaseEmailHtml(bucket: {
-  name: string;
-  releaseDate: string | null;
-  destination: string;
-  park: string;
-  imageUrl: string | null;
-  id: string;
-}): string {
-  const link = escapeHtml(appBucketUrl(bucket.id));
-  const name = escapeHtml(bucket.name);
-  const park = escapeHtml(bucket.park);
-  const destination = escapeHtml(bucket.destination);
-  const date = bucket.releaseDate
-    ? escapeHtml(bucket.releaseDate)
-    : "Date not listed";
-  const photo =
-    bucket.imageUrl && /^https?:\/\//i.test(bucket.imageUrl)
-      ? `<img src="${escapeHtml(bucket.imageUrl)}" alt="${name}" style="display:block;max-width:100%;max-height:320px;margin:20px auto;border-radius:12px" />`
-      : "";
-
-  return `<!doctype html><html><body style="margin:0;background:#111027;color:#f8f5ff;font-family:Arial,sans-serif;padding:28px"><main style="max-width:600px;margin:0 auto;border:1px solid #b99b50;border-radius:18px;background:#191832;padding:28px"><p style="margin:0;color:#e6ca79;letter-spacing:.12em;text-transform:uppercase;font-size:12px">New popcorn bucket release</p><h1 style="font-family:Georgia,serif;font-size:32px;color:#f2dfa3;font-weight:normal">${name}</h1>${photo}<p style="line-height:1.6;color:#e2dced"><strong>Destination:</strong> ${destination}<br /><strong>Park:</strong> ${park}<br /><strong>Release date:</strong> ${date}</p><p><a href="${link}" style="display:inline-block;background:#d7b85f;color:#201b31;padding:13px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View this bucket</a></p><p style="margin-top:26px;color:#b8b2c5;font-size:12px">You receive this email because release alerts are enabled in your collector account. You can turn them off in Account settings.</p></main></body></html>`;
-}
 
 async function sendAlertEmail(delivery: {
   id: number;
@@ -84,8 +41,7 @@ async function sendAlertEmail(delivery: {
     body: {
       from,
       to: delivery.email,
-      subject: `New bucket release: ${delivery.bucketName}`,
-      html: releaseEmailHtml({
+      ...buildReleaseEmail({
         id: delivery.bucketId,
         name: delivery.bucketName,
         releaseDate: delivery.releaseDate,
@@ -93,19 +49,12 @@ async function sendAlertEmail(delivery: {
         park: delivery.park,
         imageUrl: delivery.imageUrl,
       }),
-      text: [
-        `New popcorn bucket release: ${delivery.bucketName}`,
-        `Destination: ${delivery.destination}`,
-        `Park: ${delivery.park}`,
-        `Release date: ${delivery.releaseDate ?? "Date not listed"}`,
-        `View it: ${appBucketUrl(delivery.bucketId)}`,
-        "You can turn release alerts off in your collector account settings.",
-      ].join("\n"),
     },
   });
 
   if (!response.ok) {
-    throw new Error(`Resend returned HTTP ${response.status}.`);
+    const detail = await response.json().catch(() => ({})) as { message?: string };
+    throw new Error(`Resend returned HTTP ${response.status}: ${detail.message?.slice(0, 300) ?? "Email rejected."}`);
   }
 }
 

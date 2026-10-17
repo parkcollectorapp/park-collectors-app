@@ -1,2 +1,3 @@
-- [Catalog data policy](catalog-data-policy.md) — only import exact bucket records supplied by the user; never invent or alter names or record values.
+- [Catalog data policy](catalog-data-policy.md) — use only owner-supplied records and explicit owner corrections; never invent bucket data.
 - [Design fidelity](design-fidelity.md) — preserve the specified fireworks-night Disney look across every screen; do not simplify or reinterpret it.
+- [Email integration constraints](email-integration-constraints.md) — Resend is send-only; read failures do not mean sending is disconnected.

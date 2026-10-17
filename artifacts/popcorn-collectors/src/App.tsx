@@ -21,8 +21,8 @@ import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, use
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { ContactPage, ContactSection } from '@/components/ContactSection';
 
-const queryClient = new QueryClient();
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
@@ -77,7 +77,8 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="gold-line" /><div className="footer-row"><BrandMark compact /><div className="footer-links"><Link href="/privacy">Privacy</Link><Link href="/account">Account</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></div></div><p>A community for the pieces that hold a little park-day wonder.</p></footer>;
+  const [location] = useLocation();
+  return <footer className="site-footer"><div className="gold-line" />{location !== '/contact' && <ContactSection compact />}<div className="footer-row"><BrandMark compact /><div className="footer-links"><Link href="/contact">Contact Jeremy</Link><Link href="/privacy">Privacy</Link><Link href="/account">Account</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></div></div><p>A community for the pieces that hold a little park-day wonder.</p></footer>;
 }
 
 function TitleBlock({ eyebrow, title, desc, action }: { eyebrow?: string; title: string; desc?: string; action?: ReactNode }) {
@@ -107,7 +108,13 @@ function Catalog() {
   const list = buckets || [];
   const owned = new Set(shelf?.owned?.map(b => b.id) || []);
   const wished = new Set(shelf?.wishlist?.map(b => b.id) || []);
-  const option = (key: keyof typeof filters) => Array.from(new Set(list.flatMap(b => key === 'year' ? [String(b.year)] : b[key as keyof Bucket] instanceof Array ? b[key as keyof Bucket] as string[] : [String(b[key as keyof Bucket] || '')]).filter(Boolean))).sort();
+  const option = (key: keyof typeof filters) => {
+    const bucketKey = key === 'character' ? 'characters' : key === 'season' ? 'seasons' : key === 'festival' ? 'festivals' : key;
+    return Array.from(new Set(list.flatMap(bucket => {
+      const value = bucket[bucketKey];
+      return Array.isArray(value) ? value : value == null ? [] : [String(value)];
+    }).filter(Boolean))).sort();
+  };
   const filtered = useMemo(() => list.filter(b => {
     const text = `${b.name} ${b.year} ${b.park} ${b.destination} ${b.characters?.join(' ')}`.toLowerCase();
     return text.includes(search.toLowerCase()) && (!filters.year || String(b.year) === filters.year) &&
@@ -282,7 +289,7 @@ function SignInPage() {
 function HomeRedirect() {
   const { isSignedIn } = useUser();
   if (isSignedIn && sessionStorage.getItem('collector-signup-profile')) return <Redirect to="/account" />;
-  return <><Show when="signed-in"><Redirect to="/collection" /></Show><Show when="signed-out"><Catalog /></Show></>;
+  return <Catalog />;
 }
 function ProtectedAccount({ children }: { children: ReactNode }) { return <><Show when="signed-in">{children}</Show><Show when="signed-out"><div className="signed-out-panel surface"><LockKeyhole /><h2 className="story">Your cabinet is just for you</h2><p>Sign in to keep your collection, wish list, and account settings close.</p><Link href="/sign-in" className="button-gold">Sign in to continue</Link></div></Show></>; }
 function RoutedErrorBoundary({ children }: { children: ReactNode }) { const [location] = useLocation(); return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>; }
@@ -302,16 +309,26 @@ function Router() {
     <Route path="/members/:id"><Page><MemberDetailPage /></Page></Route>
     <Route path="/members"><Page><Members /></Page></Route>
     <Route path="/privacy"><Page><Privacy /></Page></Route>
+    <Route path="/contact"><Page><ContactPage /></Page></Route>
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>
     <Route path="/admin"><Page><ProtectedAccount><Admin /></ProtectedAccount></Page></Route>
     <Route component={BrandedNotFound} />
   </Switch>;
 }
 
+function SessionQueries() {
+  const { isLoaded, user } = useUser();
+  const identity = isLoaded ? user?.id ?? 'signed-out' : 'loading';
+  // Never reuse one collector's cached profile, shelf, or admin data for another.
+  const client = useMemo(() => new QueryClient(), [identity]);
+  useEffect(() => () => client.clear(), [client]);
+  return <QueryClientProvider key={identity} client={client}><TooltipProvider><Router /><Toaster /></TooltipProvider></QueryClientProvider>;
+}
+
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
   if (!clerkPubKey) throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY.');
-  return <ClerkProvider publishableKey={clerkPubKey} proxyUrl={clerkProxyUrl} appearance={clerkAppearance} signInUrl={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} localization={{ signIn: { start: { title: 'Welcome back', subtitle: 'Your collector cabinet is waiting.' } }, signUp: { start: { title: 'Create your account', subtitle: 'A little place for your park-day memories.' } } }} routerPush={to => setLocation(stripBase(to))} routerReplace={to => setLocation(stripBase(to), { replace: true })}><QueryClientProvider client={queryClient}><TooltipProvider><Router /><Toaster /></TooltipProvider></QueryClientProvider></ClerkProvider>;
+  return <ClerkProvider publishableKey={clerkPubKey} proxyUrl={clerkProxyUrl} appearance={clerkAppearance} signInUrl={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} localization={{ signIn: { start: { title: 'Welcome back', subtitle: 'Your collector cabinet is waiting.' } }, signUp: { start: { title: 'Create your account', subtitle: 'A little place for your park-day memories.' } } }} routerPush={to => setLocation(stripBase(to))} routerReplace={to => setLocation(stripBase(to), { replace: true })}><SessionQueries /></ClerkProvider>;
 }
 
 function App() {
