@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Disney Popcorn Bucket Collectors"
+description = "A fireworks-night community catalog for Disney premium popcorn bucket collectors, with private collections, wishlists, sale/trade listings, opt-in member sharing, and owner administration. Catalog starts empty pending real records."
+version = "1.0.0"
+id = "artifacts/popcorn-collectors"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23153
+
+[services.development]
+run = "pnpm --filter @workspace/popcorn-collectors run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/popcorn-collectors", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/popcorn-collectors/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23153"
+BASE_PATH = "/"
