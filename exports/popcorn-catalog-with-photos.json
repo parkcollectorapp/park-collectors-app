@@ -1,0 +1,6713 @@
+[
+  {
+    "id": "344",
+    "name": "Toy Story Bullseye",
+    "year": 2026,
+    "releaseDate": "2026-06-18",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Toy Story 5 release",
+    "characters": [
+      "Bullseye"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/344.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "345",
+    "name": "Toy Story Bullseye",
+    "year": 2026,
+    "releaseDate": "2026-06-19",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Toy Story 5 release",
+    "characters": [
+      "Bullseye"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/345.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "346",
+    "name": "Sam Eagle",
+    "year": 2026,
+    "releaseDate": "2026-06-30",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "America 250 release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/346.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "347",
+    "name": "Baymax & Mochi",
+    "year": 2026,
+    "releaseDate": "2026-07-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Character design",
+    "characters": [
+      "Baymax"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/347.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "350",
+    "name": "Hatbox Ghost Light-Up",
+    "year": 2026,
+    "releaseDate": "2026-08-07",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Mickey's Not-So-Scary Halloween Party",
+    "characters": [
+      "Hatbox Ghost",
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [
+      "Halloween Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/350.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "351",
+    "name": "Headless Horseman",
+    "year": 2026,
+    "releaseDate": "2026-08-07",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Mickey's Not-So-Scary Halloween Party",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [
+      "Halloween Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/351.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "353",
+    "name": "Hatbox Ghost Light-Up",
+    "year": 2026,
+    "releaseDate": "2026-08-13",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "D23 Day release",
+    "characters": [
+      "Hatbox Ghost",
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/353.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "357",
+    "name": "Beauty and the Beast Stained-Glass Lantern",
+    "year": 2026,
+    "releaseDate": "2026-09-24",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Documented current design",
+    "characters": [
+      "Beast"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/357.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "365",
+    "name": "Winnie the Pooh Hunny Pot",
+    "year": 2026,
+    "releaseDate": "2026-09-24",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Documented current design",
+    "characters": [
+      "Winnie the Pooh"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "364",
+    "name": "Victorian Popcorn Wagon",
+    "year": 2026,
+    "releaseDate": "2026-09-24",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Documented current design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "363",
+    "name": "Tower of Terror",
+    "year": 2026,
+    "releaseDate": "2026-09-24",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Documented current design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "362",
+    "name": "One Day at Disney Pals",
+    "year": 2026,
+    "releaseDate": "2026-09-24",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Documented current design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "361",
+    "name": "Monsters, Inc. Door",
+    "year": 2026,
+    "releaseDate": "2026-09-24",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Documented current design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "360",
+    "name": "Mickey Mouse Film Reel",
+    "year": 2026,
+    "releaseDate": "2026-09-24",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Documented current design",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "332",
+    "name": "Salvaged Protocol Droid",
+    "year": 2026,
+    "releaseDate": "2026-04-28",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Light-up Star Wars release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/332.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "359",
+    "name": "Duffy & Friends Canister",
+    "year": 2026,
+    "releaseDate": "2026-09-24",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Documented current design",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "358",
+    "name": "Chip 'n' Dale Picnic Basket",
+    "year": 2026,
+    "releaseDate": "2026-09-24",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Documented current design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "356",
+    "name": "Coco Remember Me Light-Up",
+    "year": 2026,
+    "releaseDate": "2026-09-17",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Coco lantern design",
+    "characters": [
+      "Coco",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "355",
+    "name": "Disney Halloween Pumpkin & Ghost",
+    "year": 2026,
+    "releaseDate": "2026-09-15",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Disney Halloween release",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "354",
+    "name": "Vampire Mickey Light-Up",
+    "year": 2026,
+    "releaseDate": "2026-08-18",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Mickey",
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "352",
+    "name": "Vampire Mickey Light-Up",
+    "year": 2026,
+    "releaseDate": "2026-08-07",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort-wide",
+    "notes": "Halloween season release",
+    "characters": [
+      "Mickey",
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "349",
+    "name": "LinaBell Character",
+    "year": 2026,
+    "releaseDate": "2026-07-14",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "First documented 2026 availability",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "348",
+    "name": "Toy Story 5 Four-Sided Cube",
+    "year": 2026,
+    "releaseDate": "2026-07-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Toy Story 5 design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "319",
+    "name": "Minnie's Funderland",
+    "year": 2026,
+    "releaseDate": "2026-01-13",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Seasonal character design",
+    "characters": [
+      "Minnie"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/319.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "320",
+    "name": "Figment Artist",
+    "year": 2026,
+    "releaseDate": "2026-01-16",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Festival of the Arts release",
+    "characters": [
+      "Figment"
+    ],
+    "seasons": [],
+    "festivals": [
+      "EPCOT Festival of the Arts"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/320.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "321",
+    "name": "Stitch & Angel Sweethearts Heart Light-Up",
+    "year": 2026,
+    "releaseDate": "2026-01-22",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Valentine release",
+    "characters": [
+      "Stitch",
+      "Angel",
+      "Up"
+    ],
+    "seasons": [
+      "Valentine"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/321.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "322",
+    "name": "Jerrod Maruyama Artist",
+    "year": 2026,
+    "releaseDate": "2026-01-26",
+    "destination": "Walt Disney World",
+    "park": "Resort-wide",
+    "notes": "Artist-designed dimensional-lid bucket",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/322.jpg",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "323",
+    "name": "Monsters, Inc. Scream Canister",
+    "year": 2026,
+    "releaseDate": "2026-02-03",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Light-up scream canister design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/323.jpg",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "324",
+    "name": "Pixar Pal-A-Round",
+    "year": 2026,
+    "releaseDate": "2026-02-06",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "25th anniversary release; spinning Ferris wheel with swinging gondolas; light-up \"Magic Inside\" interactive tech; $55",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/324.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "325",
+    "name": "Winnie the Pooh & Piglet Spring Surprise",
+    "year": 2026,
+    "releaseDate": "2026-03-11",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Interactive Easter release",
+    "characters": [
+      "Winnie the Pooh",
+      "Piglet"
+    ],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/325.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "326",
+    "name": "Winnie the Pooh & Piglet Spring Surprise",
+    "year": 2026,
+    "releaseDate": "2026-03-11",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Interactive Easter release",
+    "characters": [
+      "Winnie the Pooh",
+      "Piglet"
+    ],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/326.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "327",
+    "name": "10th Anniversary Film Reel Light-Up",
+    "year": 2026,
+    "releaseDate": "2026-03-20",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "10th anniversary celebration design",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/327.jpg",
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "328",
+    "name": "Tokyo DisneySea 25th Sparkling Jubilee",
+    "year": 2026,
+    "releaseDate": "2026-04-08",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "25th anniversary design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/328.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "329",
+    "name": "Monsters, Inc. Scream Canister",
+    "year": 2026,
+    "releaseDate": "2026-04-09",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "California debut",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/329.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "330",
+    "name": "Mickey Mouse Music Festival",
+    "year": 2026,
+    "releaseDate": "2026-04-25",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park",
+    "notes": "Music Festival character design",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/330.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "331",
+    "name": "Minnie Mouse Music Festival",
+    "year": 2026,
+    "releaseDate": "2026-04-25",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park",
+    "notes": "Music Festival character design",
+    "characters": [
+      "Minnie Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/331.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "333",
+    "name": "Salvaged Protocol Droid",
+    "year": 2026,
+    "releaseDate": "2026-05-01",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "May the 4th period release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/333.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "334",
+    "name": "Jabba's Sail Barge Light-Up",
+    "year": 2026,
+    "releaseDate": "2026-05-04",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "May the 4th release",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/334.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "335",
+    "name": "Star Wars TIE Fighter",
+    "year": 2026,
+    "releaseDate": "2026-05-22",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park",
+    "notes": "Star Wars season release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/335.jpg",
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "336",
+    "name": "BDX Droid",
+    "year": 2026,
+    "releaseDate": "2026-05-22",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Galaxy's Edge release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/336.jpg",
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "337",
+    "name": "BDX Droid",
+    "year": 2026,
+    "releaseDate": "2026-05-22",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Limited Galaxy's Edge release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/337.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "338",
+    "name": "Cinderella Carriage",
+    "year": 2026,
+    "releaseDate": "2026-06-08",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park",
+    "notes": "First documented 2026 availability",
+    "characters": [
+      "Cinderella"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/338.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "339",
+    "name": "Lightning McQueen Light-Up — Cars 20th",
+    "year": 2026,
+    "releaseDate": "2026-06-09",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "Cars 20th anniversary release",
+    "characters": [
+      "Lightning McQueen",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/339.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "340",
+    "name": "Lightning McQueen Light-Up — Cars 20th",
+    "year": 2026,
+    "releaseDate": "2026-06-09",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Cars 20th anniversary release",
+    "characters": [
+      "Lightning McQueen",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/340.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "341",
+    "name": "Toy Story Bullseye",
+    "year": 2026,
+    "releaseDate": "2026-06-12",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "Toy Story 5 period release",
+    "characters": [
+      "Bullseye"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/341.jpg",
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "342",
+    "name": "10th Anniversary Rainbow Castle",
+    "year": 2026,
+    "releaseDate": "2026-06-15",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Enchanted Storybook Castle design",
+    "characters": [
+      "Castle"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/342.jpg",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "343",
+    "name": "Sam Eagle",
+    "year": 2026,
+    "releaseDate": "2026-06-15",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort-wide",
+    "notes": "America 250 release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/343.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "314",
+    "name": "Holiday Christmas Tree Truck",
+    "year": 2025,
+    "releaseDate": "2025-11-14",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Holiday season release",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/314.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "317",
+    "name": "Nick Wilde",
+    "year": 2025,
+    "releaseDate": "2025-11-26",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Zootopia 2 period release; precise first-sale day not preserved",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/317.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "318",
+    "name": "Santa Sulley",
+    "year": 2025,
+    "releaseDate": "2025-12-19",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "First documented Disneyland Resort availability",
+    "characters": [
+      "Sulley"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/318.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "316",
+    "name": "Scar",
+    "year": 2025,
+    "releaseDate": "2025-11-14",
+    "destination": "Walt Disney World",
+    "park": "Disney's Animal Kingdom",
+    "notes": "The Lion King character bucket",
+    "characters": [
+      "Scar"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/316.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "308",
+    "name": "Mickey Mouse Snowies Light-Up",
+    "year": 2025,
+    "releaseDate": "2025-11-07",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Winter Frostival release",
+    "characters": [
+      "Mickey Mouse",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "262",
+    "name": "Mickey & Minnie Gingerbread House",
+    "year": 2025,
+    "releaseDate": "2025-01-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Returning seasonal specialty bucket; available Jan. 1–6 and again beginning Nov. 14",
+    "characters": [
+      "Mickey",
+      "Minnie"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/262.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "265",
+    "name": "Figment Lightbulb Moment Premium",
+    "year": 2025,
+    "releaseDate": "2025-01-17",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Festival of the Arts release",
+    "characters": [
+      "Figment"
+    ],
+    "seasons": [],
+    "festivals": [
+      "EPCOT Festival of the Arts"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/265.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "266",
+    "name": "Mickey & Minnie Light-Up Valentine Heart",
+    "year": 2025,
+    "releaseDate": "2025-01-21",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Valentine seasonal release",
+    "characters": [
+      "Mickey",
+      "Minnie",
+      "Up"
+    ],
+    "seasons": [
+      "Valentine"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/266.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "267",
+    "name": "Prince Charming Regal Carrousel",
+    "year": 2025,
+    "releaseDate": "2025-02-13",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Light-up, rotating music-box bucket",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/267.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "270",
+    "name": "Powerline Max",
+    "year": 2025,
+    "releaseDate": "2025-03-04",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "First sold at Disneyland After Dark: 90s Nite; general release Apr. 4",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/270.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "271",
+    "name": "Tow Mater",
+    "year": 2025,
+    "releaseDate": "2025-03-13",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "First documented 2025 availability",
+    "characters": [
+      "Mater"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/271.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "272",
+    "name": "Thumper Spring",
+    "year": 2025,
+    "releaseDate": "2025-03-20",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Spring/Easter release",
+    "characters": [],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/272.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "273",
+    "name": "Thumper Spring",
+    "year": 2025,
+    "releaseDate": "2025-03-25",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Spring/Easter release",
+    "characters": [],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/273.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "274",
+    "name": "Death Star Light-Up",
+    "year": 2025,
+    "releaseDate": "2025-03-28",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Season of the Force release",
+    "characters": [
+      "Death Star",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/274.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "275",
+    "name": "Reach for the Stars Light-Up",
+    "year": 2025,
+    "releaseDate": "2025-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Nighttime spectacular design",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/275.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "277",
+    "name": "Tauntaun",
+    "year": 2025,
+    "releaseDate": "2025-04-08",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Season of the Force release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/277.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "278",
+    "name": "Duffy & Friends Colorful Happiness Bubble",
+    "year": 2025,
+    "releaseDate": "2025-04-08",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Duffy & Friends 20th anniversary",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/278.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "279",
+    "name": "Mickey Mouse Music Festival",
+    "year": 2025,
+    "releaseDate": "2025-04-19",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park",
+    "notes": "Disney Music Festival outfit design",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/279.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "280",
+    "name": "Minnie Mouse Music Festival",
+    "year": 2025,
+    "releaseDate": "2025-04-19",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park",
+    "notes": "Disney Music Festival outfit design",
+    "characters": [
+      "Minnie Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/280.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "281",
+    "name": "Death Star",
+    "year": 2025,
+    "releaseDate": "2025-05-04",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park",
+    "notes": "May the 4th release",
+    "characters": [
+      "Death Star"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/281.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "282",
+    "name": "Salvaged Clone Trooper Helmet",
+    "year": 2025,
+    "releaseDate": "2025-05-04",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "May the 4th / Season of the Force release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/282.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "283",
+    "name": "Death Star Light-Up",
+    "year": 2025,
+    "releaseDate": "2025-05-04",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "May the 4th release",
+    "characters": [
+      "Death Star",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/283.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "284",
+    "name": "Salvaged Clone Trooper Helmet",
+    "year": 2025,
+    "releaseDate": "2025-05-04",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "May the 4th release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/284.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "285",
+    "name": "70th Celebration Light-Up Mickey Balloon",
+    "year": 2025,
+    "releaseDate": "2025-05-08",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Disneyland 70th anniversary release",
+    "characters": [
+      "Mickey",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/285.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "286",
+    "name": "70th Celebration Talking Mickey Mouse",
+    "year": 2025,
+    "releaseDate": "2025-05-16",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Voice-activated; head and eyes move",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/286.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "287",
+    "name": "Pride Mickey Mouse Hands",
+    "year": 2025,
+    "releaseDate": "2025-05-30",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "First documented 2025 availability",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/287.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "288",
+    "name": "Spaceship Earth Mickey Balloon Light-Up",
+    "year": 2025,
+    "releaseDate": "2025-06-04",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Released with GEO-82 opening",
+    "characters": [
+      "Spaceship Earth",
+      "Mickey",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/288.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "291",
+    "name": "Talking Mickey Mouse",
+    "year": 2025,
+    "releaseDate": "2025-07-10",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Disneyland 70th talking design released in Florida",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/291.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "292",
+    "name": "Disney Starlight Parade",
+    "year": 2025,
+    "releaseDate": "2025-07-19",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Surprise release immediately before the parade's July 20 debut",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/292.jpg",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "293",
+    "name": "Jack Skellington Gravestone",
+    "year": 2025,
+    "releaseDate": "2025-08-15",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Mickey's Not-So-Scary Halloween Party debut",
+    "characters": [
+      "Jack Skellington"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [
+      "Halloween Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/293.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "294",
+    "name": "Stitch Mummy",
+    "year": 2025,
+    "releaseDate": "2025-08-15",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort-wide",
+    "notes": "Halloween season release",
+    "characters": [
+      "Stitch"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/294.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "295",
+    "name": "Stitch Mummy",
+    "year": 2025,
+    "releaseDate": "2025-08-22",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Stitch"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/295.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "296",
+    "name": "Mickey Mouse Ghost",
+    "year": 2025,
+    "releaseDate": "2025-09-10",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/296.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "307",
+    "name": "LinaBell Holiday",
+    "year": 2025,
+    "releaseDate": "2025-11-07",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Winter Frostival release; LinaBell with holiday envelope",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "306",
+    "name": "Mickey Mouse Christmas",
+    "year": 2025,
+    "releaseDate": "2025-11-06",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park",
+    "notes": "First documented 2025 availability",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "305",
+    "name": "Christmas Tree",
+    "year": 2025,
+    "releaseDate": "2025-11-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Returning sculpted specialty design after a multi-year break",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "304",
+    "name": "Mickey Mouse Ghost",
+    "year": 2025,
+    "releaseDate": "2025-10-09",
+    "destination": "Walt Disney World",
+    "park": "Disney Springs / Walt Disney World",
+    "notes": "First documented Walt Disney World arrival",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "303",
+    "name": "LinaBell & Duffy Halloween",
+    "year": 2025,
+    "releaseDate": "2025-10-04",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Halloween season began Oct. 4",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "301",
+    "name": "Gravestone",
+    "year": 2025,
+    "releaseDate": "2025-09-19",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "Halloween release",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "299",
+    "name": "StellaLou Mid-Autumn Festival Lantern Music Box Light-Up",
+    "year": 2025,
+    "releaseDate": "2025-09-10",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Mid-Autumn Festival release",
+    "characters": [
+      "StellaLou",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "298",
+    "name": "StellaLou Mid-Autumn Festival Character",
+    "year": 2025,
+    "releaseDate": "2025-09-10",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Release grouped with 2025 Mid-Autumn collection",
+    "characters": [
+      "StellaLou"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "297",
+    "name": "LinaBell Mid-Autumn Festival Character",
+    "year": 2025,
+    "releaseDate": "2025-09-10",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Release grouped with 2025 Mid-Autumn collection",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "290",
+    "name": "Duffy & Friends 20th Anniversary Party",
+    "year": 2025,
+    "releaseDate": "2025-07-06",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "First documented 2025 availability",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "289",
+    "name": "Toy Story Andy's Toy Box",
+    "year": 2025,
+    "releaseDate": "2025-07-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Toy box and Pixar ball design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "276",
+    "name": "Chip & Dale Acorn Lost 'n' Found",
+    "year": 2025,
+    "releaseDate": "2025-04-02",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Chip and Dale character bucket",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "269",
+    "name": "LinaBell Springtime 2025",
+    "year": 2025,
+    "releaseDate": "2025-03-01",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Exact day not located in a durable public archive",
+    "characters": [],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "268",
+    "name": "CookieAnn Train",
+    "year": 2025,
+    "releaseDate": "2025-02-21",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "Character train design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "264",
+    "name": "Duffy & Friends Spring Festival",
+    "year": 2025,
+    "releaseDate": "2025-01-15",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "2025 Spring Festival design; official celebration began Jan. 15",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "263",
+    "name": "Sweets Popcorn Wagon",
+    "year": 2025,
+    "releaseDate": "2025-01-14",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Mickey and Minnie popcorn-cart design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "300",
+    "name": "Chip 'n Dale Picnic Basket with Donald Peanut",
+    "year": 2025,
+    "releaseDate": "2025-09-16",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Picnic basket character design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/300.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "302",
+    "name": "Jack Skellington Gravestone",
+    "year": 2025,
+    "releaseDate": "2025-10-02",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Jack Skellington"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/302.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "309",
+    "name": "Gold Musical Rotating Tin",
+    "year": 2025,
+    "releaseDate": "2025-11-07",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Returning holiday specialty design",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/309.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "310",
+    "name": "Holiday Christmas Tree Truck",
+    "year": 2025,
+    "releaseDate": "2025-11-07",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Mickey's Very Merry Christmas Party release",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [
+      "Christmas Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/310.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "311",
+    "name": "Mickey Mouse Elf",
+    "year": 2025,
+    "releaseDate": "2025-11-07",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Returning holiday specialty design",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/311.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "312",
+    "name": "Santa Sulley",
+    "year": 2025,
+    "releaseDate": "2025-11-07",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort-wide",
+    "notes": "Returning holiday specialty design",
+    "characters": [
+      "Sulley"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/312.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "313",
+    "name": "Zootopia: Better Zoogether Car",
+    "year": 2025,
+    "releaseDate": "2025-11-07",
+    "destination": "Walt Disney World",
+    "park": "Disney's Animal Kingdom",
+    "notes": "Released with the new 4D attraction",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/313.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "315",
+    "name": "Talking Mickey Celebration",
+    "year": 2025,
+    "releaseDate": "2025-11-14",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "20th anniversary celebration release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/315.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "227",
+    "name": "Polka-Dot Valentine Mickey Balloon",
+    "year": 2024,
+    "releaseDate": "2024-01-21",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "First documented 2024 availability",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Valentine"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "257",
+    "name": "Santa Sulley",
+    "year": 2024,
+    "releaseDate": "2024-11-08",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios / Disney's Animal Kingdom",
+    "notes": "First documented 2024 holiday availability",
+    "characters": [
+      "Sulley"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/257.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": true
+  },
+  {
+    "id": "226",
+    "name": "Mushu Drum",
+    "year": 2024,
+    "releaseDate": "2024-01-18",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "2024 Spring Festival collection",
+    "characters": [],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "225",
+    "name": "Baby Groot Talking",
+    "year": 2024,
+    "releaseDate": "2024-01-18",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "First durable 2024 release report",
+    "characters": [
+      "Groot"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "258",
+    "name": "Mickey & Minnie Gingerbread House",
+    "year": 2024,
+    "releaseDate": "2024-11-15",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Holiday season release",
+    "characters": [
+      "Mickey",
+      "Minnie"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/258.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "259",
+    "name": "Mickey Elf",
+    "year": 2024,
+    "releaseDate": "2024-11-21",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Holiday season release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/259.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "231",
+    "name": "LinaBell Spring 2024",
+    "year": 2024,
+    "releaseDate": "2024-04-01",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Duffy & Friends spring collection; exact first-sale day not preserved",
+    "characters": [],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "232",
+    "name": "Let's Go to Tokyo Disney Resort Popcorn Case",
+    "year": 2024,
+    "releaseDate": "2024-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Soft premium popcorn case; nonstandard design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "255",
+    "name": "Mickey the Entertainer",
+    "year": 2024,
+    "releaseDate": "2024-11-08",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Mickey birthday-season release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/255.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "260",
+    "name": "Santa Sulley",
+    "year": 2024,
+    "releaseDate": "2024-11-21",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "Holiday season release",
+    "characters": [
+      "Sulley"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/260.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "229",
+    "name": "Mickey Balloon",
+    "year": 2024,
+    "releaseDate": "2024-03-06",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park",
+    "notes": "First documented at the new Overland Trail Café",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "261",
+    "name": "Mickey & Minnie Gingerbread House",
+    "year": 2024,
+    "releaseDate": "2024-12-05",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort hotels",
+    "notes": "First sold at Mickey's Very Merry Christmas Party",
+    "characters": [
+      "Mickey",
+      "Minnie"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [
+      "Christmas Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/261.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "245",
+    "name": "Donald Duck Train Conductor",
+    "year": 2024,
+    "releaseDate": "2024-06-01",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Donald Duck 90th birthday collection",
+    "characters": [
+      "Donald Duck"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "256",
+    "name": "Mickey Elf",
+    "year": 2024,
+    "releaseDate": "2024-11-08",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Mickey's Very Merry Christmas Party debut",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [
+      "Christmas Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/256.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "249",
+    "name": "Halloween Mickey Pumpkin",
+    "year": 2024,
+    "releaseDate": "2024-08-23",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "247",
+    "name": "Winnie the Pooh & Piglet Picnic Basket",
+    "year": 2024,
+    "releaseDate": "2024-07-01",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Summer 2024 collection; exact day not preserved",
+    "characters": [
+      "Winnie the Pooh",
+      "Piglet"
+    ],
+    "seasons": [
+      "Summer"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "246",
+    "name": "Alien Pizza Planet Truck",
+    "year": 2024,
+    "releaseDate": "2024-06-10",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Pixar-themed release",
+    "characters": [
+      "Alien"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "244",
+    "name": "Disney Pride Mickey Balloon",
+    "year": 2024,
+    "releaseDate": "2024-06-01",
+    "destination": "Disneyland Paris",
+    "park": "Disneyland Park / Walt Disney Studios Park",
+    "notes": "Pride Month release; exact day not preserved",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "224",
+    "name": "Figment Imagination Pavilion Premium",
+    "year": 2024,
+    "releaseDate": "2024-01-12",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Festival of the Arts debut; light-up pavilion design",
+    "characters": [
+      "Figment"
+    ],
+    "seasons": [],
+    "festivals": [
+      "EPCOT Festival of the Arts"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/224.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "228",
+    "name": "Chip 'n' Dale Spring Basket",
+    "year": 2024,
+    "releaseDate": "2024-02-15",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Spring/Easter release",
+    "characters": [],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/228.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "238",
+    "name": "Spider-Man Three Faces",
+    "year": 2024,
+    "releaseDate": "2024-04-26",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "Marvel Season of Super Heroes debut",
+    "characters": [
+      "Spider-Man"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "230",
+    "name": "Chuuby",
+    "year": 2024,
+    "releaseDate": "2024-03-19",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Mickey's Toontown release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/230.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "233",
+    "name": "Jabba the Hutt Talking",
+    "year": 2024,
+    "releaseDate": "2024-04-05",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Season of the Force release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/233.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "234",
+    "name": "Millennium Falcon",
+    "year": 2024,
+    "releaseDate": "2024-04-05",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "First documented 2024 availability during Season of the Force",
+    "characters": [
+      "Millennium Falcon"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/234.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "235",
+    "name": "Alien Pizza Planet Truck",
+    "year": 2024,
+    "releaseDate": "2024-04-26",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Pixar Fest release",
+    "characters": [
+      "Alien"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/235.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "236",
+    "name": "Coco Guitar",
+    "year": 2024,
+    "releaseDate": "2024-04-26",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Pixar Fest release",
+    "characters": [
+      "Coco"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/236.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "237",
+    "name": "Magic Key Dug",
+    "year": 2024,
+    "releaseDate": "2024-04-26",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Magic Key-exclusive Pixar Fest release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/237.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "239",
+    "name": "Salvaged Stormtrooper Helmet",
+    "year": 2024,
+    "releaseDate": "2024-05-04",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "May the 4th / Season of the Force release",
+    "characters": [
+      "Stormtrooper"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/239.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "240",
+    "name": "Salvaged Stormtrooper Helmet",
+    "year": 2024,
+    "releaseDate": "2024-05-04",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "May the 4th release",
+    "characters": [
+      "Stormtrooper"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/240.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "241",
+    "name": "Donald Duck 90th Munchlings",
+    "year": 2024,
+    "releaseDate": "2024-05-20",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Donald Duck 90th anniversary release",
+    "characters": [
+      "Donald Duck"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/241.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "242",
+    "name": "Donald Duck 90th Munchlings",
+    "year": 2024,
+    "releaseDate": "2024-05-20",
+    "destination": "Walt Disney World",
+    "park": "Disney Springs",
+    "notes": "Donald Duck 90th anniversary release",
+    "characters": [
+      "Donald Duck"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/242.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "243",
+    "name": "Peter Pan Big Ben Light-Up",
+    "year": 2024,
+    "releaseDate": "2024-05-28",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Fantasy Springs preview release",
+    "characters": [
+      "Peter Pan",
+      "Up"
+    ],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/243.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "248",
+    "name": "Halloween Mickey Pumpkin",
+    "year": 2024,
+    "releaseDate": "2024-08-09",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Mickey's Not-So-Scary Halloween Party debut",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [
+      "Halloween Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/248.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "250",
+    "name": "Vampire Tow Mater",
+    "year": 2024,
+    "releaseDate": "2024-08-31",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "First documented 2024 availability",
+    "characters": [
+      "Mater"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/250.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "251",
+    "name": "Scary Teddy Premium",
+    "year": 2024,
+    "releaseDate": "2024-09-02",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Mickey's Not-So-Scary Halloween Party release",
+    "characters": [
+      "Scar"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [
+      "Halloween Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/251.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "252",
+    "name": "Vampire Stitch",
+    "year": 2024,
+    "releaseDate": "2024-09-12",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Stitch"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/252.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "253",
+    "name": "Figment Character",
+    "year": 2024,
+    "releaseDate": "2024-10-01",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "2022 EPCOT design released with a Shanghai strap",
+    "characters": [
+      "Figment"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/253.jpg",
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "254",
+    "name": "Scary Teddy Premium",
+    "year": 2024,
+    "releaseDate": "2024-10-03",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Scar"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/254.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "223",
+    "name": "Hopps Family Farm Popcorn Cart",
+    "year": 2023,
+    "releaseDate": "2023-12-20",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Released with the opening of Zootopia",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/223.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "212",
+    "name": "The Nightmare Before Christmas Mayor's Car",
+    "year": 2023,
+    "releaseDate": "2023-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Halloween Time release",
+    "characters": [],
+    "seasons": [
+      "Halloween",
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/212.jpg",
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "204",
+    "name": "Disneyland Paris Pride Mickey",
+    "year": 2023,
+    "releaseDate": "2023-06-17",
+    "destination": "Disneyland Paris",
+    "park": "Walt Disney Studios Park",
+    "notes": "Disneyland Paris Pride event-exclusive bucket",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "202",
+    "name": "Pride Mickey Balloon",
+    "year": 2023,
+    "releaseDate": "2023-06-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Metallic rainbow Pride design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "198",
+    "name": "Minnie Mouse Dress-Up Mirror",
+    "year": 2023,
+    "releaseDate": "2023-05-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Pastel Minnie character design; exact day not preserved",
+    "characters": [
+      "Minnie Mouse",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "197",
+    "name": "Baby Groot Talking",
+    "year": 2023,
+    "releaseDate": "2023-04-28",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "Marvel Season of Super Heroes release",
+    "characters": [
+      "Groot"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "194",
+    "name": "Tokyo Disney Resort 40th Anniversary Light-Up Projector",
+    "year": 2023,
+    "releaseDate": "2023-04-10",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Dream-Go-Round anniversary release",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "189",
+    "name": "Disney100 Purple & Platinum",
+    "year": 2023,
+    "releaseDate": "2023-02-28",
+    "destination": "Walt Disney World",
+    "park": "EPCOT / resort-wide",
+    "notes": "Commemorative lidded bucket; included as a premium anniversary design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "185",
+    "name": "StellaLou Train",
+    "year": 2023,
+    "releaseDate": "2023-01-13",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Lunar New Year / Year of the Rabbit release",
+    "characters": [
+      "StellaLou"
+    ],
+    "seasons": [
+      "Lunar New Year"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "214",
+    "name": "Mickey Ghost & Jack-o'-Lantern Light-Up",
+    "year": 2023,
+    "releaseDate": "2023-09-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Disney Halloween release",
+    "characters": [
+      "Mickey Ghost",
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "215",
+    "name": "Gelatoni Artist",
+    "year": 2023,
+    "releaseDate": "2023-09-07",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Mediterranean Harbor-inspired Duffy & Friends design",
+    "characters": [
+      "Gelatoni"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "211",
+    "name": "Mickey Mouse Skeleton Costume",
+    "year": 2023,
+    "releaseDate": "2023-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "206",
+    "name": "Rogers: The Musical Commemorative",
+    "year": 2023,
+    "releaseDate": "2023-06-29",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "Released with the Hyperion Theater show",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "186",
+    "name": "Figment Premium — EPCOT 40 Strap",
+    "year": 2023,
+    "releaseDate": "2023-01-13",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Festival of the Arts rerelease with new EPCOT 40 strap",
+    "characters": [
+      "Figment"
+    ],
+    "seasons": [],
+    "festivals": [
+      "EPCOT Festival of the Arts"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/186.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "187",
+    "name": "Sweethearts' Nite Mickey Balloon",
+    "year": 2023,
+    "releaseDate": "2023-01-17",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Valentine design released for Disneyland After Dark",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Valentine"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/187.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "188",
+    "name": "Platinum Disney100 Mickey Balloon",
+    "year": 2023,
+    "releaseDate": "2023-01-27",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Disney100 celebration release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/188.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "190",
+    "name": "Disney100 Cinderella Coach Premium",
+    "year": 2023,
+    "releaseDate": "2023-03-11",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Silver Disney100 coach release",
+    "characters": [
+      "Cinderella"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/190.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "191",
+    "name": "Yummy! El CapiTOON Theater",
+    "year": 2023,
+    "releaseDate": "2023-03-18",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Mickey's Toontown release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/191.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "192",
+    "name": "Perfect Picnic Basket",
+    "year": 2023,
+    "releaseDate": "2023-03-19",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Mickey's Toontown reopening release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/192.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "193",
+    "name": "Purple Disney100 Mickey Balloon",
+    "year": 2023,
+    "releaseDate": "2023-03-29",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Disney100 metallic balloon design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/193.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "195",
+    "name": "Guardians of the Galaxy Skyliner",
+    "year": 2023,
+    "releaseDate": "2023-04-18",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Rocket and Groot Skyliner design",
+    "characters": [
+      "Skyliner"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/195.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "196",
+    "name": "Pumbaa",
+    "year": 2023,
+    "releaseDate": "2023-04-22",
+    "destination": "Walt Disney World",
+    "park": "Disney's Animal Kingdom",
+    "notes": "Animal Kingdom 25th anniversary release",
+    "characters": [
+      "Pumbaa"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/196.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "199",
+    "name": "Droid Parts Light-Up",
+    "year": 2023,
+    "releaseDate": "2023-05-04",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "May the 4th release",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/199.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "200",
+    "name": "Disney100 Cinderella Coach Premium",
+    "year": 2023,
+    "releaseDate": "2023-05-10",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "First documented Walt Disney World release",
+    "characters": [
+      "Cinderella"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/200.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "201",
+    "name": "Perfect Picnic Basket",
+    "year": 2023,
+    "releaseDate": "2023-05-15",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Mickey & Minnie's Runaway Railway release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/201.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "203",
+    "name": "Donald Duck Collapsible with Chip 'n' Dale",
+    "year": 2023,
+    "releaseDate": "2023-06-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Donald birthday-season release",
+    "characters": [
+      "Donald Duck"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/203.jpg",
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "205",
+    "name": "Mr. Toad with Disney100 Strap",
+    "year": 2023,
+    "releaseDate": "2023-06-20",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "First Disneyland release of the character bucket",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/205.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "207",
+    "name": "Food & Wine Perfect Picnic Basket",
+    "year": 2023,
+    "releaseDate": "2023-06-30",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Blue-checkered festival variant released ahead of the festival",
+    "characters": [],
+    "seasons": [],
+    "festivals": [
+      "EPCOT Food & Wine"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/207.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "208",
+    "name": "Droid Parts Light-Up",
+    "year": 2023,
+    "releaseDate": "2023-07-10",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Delayed Florida debut",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/208.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "209",
+    "name": "Disneyland Railroad Engine",
+    "year": 2023,
+    "releaseDate": "2023-07-26",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Disney100 train with removable whistle",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/209.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "210",
+    "name": "The Nightmare Before Christmas Mayor's Car",
+    "year": 2023,
+    "releaseDate": "2023-08-11",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Mickey's Not-So-Scary Halloween Party debut",
+    "characters": [],
+    "seasons": [
+      "Halloween",
+      "Christmas"
+    ],
+    "festivals": [
+      "Halloween Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/210.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "213",
+    "name": "Zero 30th Anniversary Light-Up",
+    "year": 2023,
+    "releaseDate": "2023-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "The Nightmare Before Christmas 30th anniversary",
+    "characters": [
+      "Zero",
+      "Up"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/213.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "216",
+    "name": "Mickey Mouse Skeleton Costume",
+    "year": 2023,
+    "releaseDate": "2023-09-12",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort-wide",
+    "notes": "First Walt Disney World release",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/216.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "217",
+    "name": "Holiday Tow Mater",
+    "year": 2023,
+    "releaseDate": "2023-11-10",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "Cars Land holiday release",
+    "characters": [
+      "Mater"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/217.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "218",
+    "name": "Mickey Mouse Toy Soldier",
+    "year": 2023,
+    "releaseDate": "2023-11-10",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Holiday season release",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/218.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "219",
+    "name": "Gold Musical Rotating Tin",
+    "year": 2023,
+    "releaseDate": "2023-11-11",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios / EPCOT",
+    "notes": "Holiday event release",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/219.jpg",
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "220",
+    "name": "Mickey Mouse Toy Soldier",
+    "year": 2023,
+    "releaseDate": "2023-11-11",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Disney Jollywood Nights release",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/220.jpg",
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "221",
+    "name": "Wish Valentino",
+    "year": 2023,
+    "releaseDate": "2023-11-22",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Released with Disney's Wish",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/221.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "222",
+    "name": "Wish Valentino",
+    "year": 2023,
+    "releaseDate": "2023-11-28",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios / Disney Springs",
+    "notes": "Florida release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/222.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "169",
+    "name": "Mickey Mummy Glow-in-the-Dark",
+    "year": 2022,
+    "releaseDate": "2022-09-02",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Updated glow-in-the-dark version for Halloween Time",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/169.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "158",
+    "name": "Figment Premium",
+    "year": 2022,
+    "releaseDate": "2022-01-14",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Festival of the Arts debut; sculpted Figment character bucket",
+    "characters": [
+      "Figment"
+    ],
+    "seasons": [],
+    "festivals": [
+      "EPCOT Festival of the Arts"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/158.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "160",
+    "name": "Toy Story Film Reel Light-Up",
+    "year": 2022,
+    "releaseDate": "2022-03-31",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Light-up film-reel design released ahead of Toy Story Hotel opening",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/160.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "161",
+    "name": "Elliott Light-Up",
+    "year": 2022,
+    "releaseDate": "2022-04-22",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Main Street Electrical Parade 50th anniversary release",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/161.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "162",
+    "name": "50th Anniversary Disney Skyliner",
+    "year": 2022,
+    "releaseDate": "2022-05-03",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Yellow gondola design with Mickey, Minnie, Chip and Dale",
+    "characters": [
+      "Skyliner"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/162.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "163",
+    "name": "Metallic Ombré Mickey Balloon",
+    "year": 2022,
+    "releaseDate": "2022-06-08",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "Blue-to-yellow metallic balloon design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/163.jpg",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "165",
+    "name": "Tow Mater — Cars Land 10th Anniversary",
+    "year": 2022,
+    "releaseDate": "2022-06-15",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "Mater vehicle bucket released for Cars Land's tenth anniversary",
+    "characters": [
+      "Mater"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/165.jpg",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "167",
+    "name": "Mickey Mummy Glow-in-the-Dark",
+    "year": 2022,
+    "releaseDate": "2022-08-12",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Updated glow-in-the-dark version for Mickey's Not-So-Scary Halloween Party",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [
+      "Halloween Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/167.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "168",
+    "name": "Magic Key Mickey Balloon",
+    "year": 2022,
+    "releaseDate": "2022-08-17",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Pink-and-yellow metallic balloon exclusive to Magic Key holders",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/168.jpg",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "173",
+    "name": "Zero Light-Up",
+    "year": 2022,
+    "releaseDate": "2022-10-07",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Sculpted translucent Zero with illuminated body and pumpkin nose",
+    "characters": [
+      "Zero",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/173.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "174",
+    "name": "Zero Light-Up",
+    "year": 2022,
+    "releaseDate": "2022-10-14",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Florida debut during Mickey's Not-So-Scary Halloween Party",
+    "characters": [
+      "Zero",
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [
+      "Halloween Party"
+    ],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/174.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "176",
+    "name": "Mr. Toad's Wild Ride",
+    "year": 2022,
+    "releaseDate": "2022-11-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "50th anniversary character-in-motorcar release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/176.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "177",
+    "name": "Holiday Musical Rotating Tin",
+    "year": 2022,
+    "releaseDate": "2022-11-08",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort-wide",
+    "notes": "Red wind-up tin with rotating winter scenes; first sold at the first Christmas party",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/177.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "178",
+    "name": "Toy Story Blocks Premium",
+    "year": 2022,
+    "releaseDate": "2022-11-09",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / Disney's Hollywood Studios",
+    "notes": "First Walt Disney World release of the light-up holiday block design",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/178.jpg",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "179",
+    "name": "Holiday Musical Rotating Tin",
+    "year": 2022,
+    "releaseDate": "2022-11-11",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park / Disney California Adventure",
+    "notes": "Disneyland debut of the red musical rotating tin",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/179.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "180",
+    "name": "Musical Rotating Christmas Popcorn Tin",
+    "year": 2022,
+    "releaseDate": "2022-11-18",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "Released with A Disney Christmas",
+    "characters": [],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/180.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "181",
+    "name": "Gelatoni Train Light-Up",
+    "year": 2022,
+    "releaseDate": "2022-11-28",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Connectable Duffy & Friends train bucket for Disney Winter Frostival",
+    "characters": [
+      "Gelatoni",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/181.jpg",
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "184",
+    "name": "50th Anniversary Rainbow Mickey Balloon",
+    "year": 2022,
+    "releaseDate": "2022-12-12",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Rainbow metallic balloon with Walt Disney World 50 strap",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/184.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "159",
+    "name": "Chip & Dale Spring Festival",
+    "year": 2022,
+    "releaseDate": "2022-01-19",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "First durable 2022 documentation in Disney's Lunar New Year guide",
+    "characters": [],
+    "seasons": [
+      "Easter",
+      "Lunar New Year"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "164",
+    "name": "Winnie the Pooh Hunny Pot",
+    "year": 2022,
+    "releaseDate": "2022-06-09",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Sculpted honey-pot bucket with movable Pooh figure",
+    "characters": [
+      "Winnie the Pooh"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "166",
+    "name": "Chip 'n' Dale Poolside Summer",
+    "year": 2022,
+    "releaseDate": "2022-07-22",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Sunny poolside design tied to the resort's summer festivities",
+    "characters": [],
+    "seasons": [
+      "Summer"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "170",
+    "name": "LinaBell Meadow",
+    "year": 2022,
+    "releaseDate": "2022-09-08",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "LinaBell debut collection; character figure atop illustrated bucket",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "171",
+    "name": "LinaBell",
+    "year": 2022,
+    "releaseDate": "2022-09-09",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "Released with LinaBell's arrival and Duffy Fans-tasy",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "172",
+    "name": "Rainbow Disney Pride Mickey Balloon",
+    "year": 2022,
+    "releaseDate": "2022-09-19",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Metallic rainbow balloon released after Gay Days",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "175",
+    "name": "Christmas Tree with Santa Mickey",
+    "year": 2022,
+    "releaseDate": "2022-11-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "New detailed tree design with Mickey and presents",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "182",
+    "name": "LinaBell Gift",
+    "year": 2022,
+    "releaseDate": "2022-11-28",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Gift-themed character bucket for Disney Winter Frostival",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "183",
+    "name": "ShellieMay Train Light-Up",
+    "year": 2022,
+    "releaseDate": "2022-11-28",
+    "destination": "Shanghai Disney Resort",
+    "park": "Shanghai Disneyland",
+    "notes": "Connectable Duffy & Friends train bucket for Disney Winter Frostival",
+    "characters": [
+      "ShellieMay",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "145",
+    "name": "Duffy & Friends Glow-in-the-Dark",
+    "year": 2021,
+    "releaseDate": "2021-07-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "New July 2021 release",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "141",
+    "name": "Toy Story Alien",
+    "year": 2021,
+    "releaseDate": "2021-01-16",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Returning character design",
+    "characters": [
+      "Alien"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "140",
+    "name": "Yellow Mickey Balloon",
+    "year": 2021,
+    "releaseDate": "2021-01-05",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Balloon color variant",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "137",
+    "name": "Simba",
+    "year": 2021,
+    "releaseDate": "2021-01-01",
+    "destination": "Walt Disney World",
+    "park": "Disney's Animal Kingdom",
+    "notes": "Available during January–July 2021",
+    "characters": [
+      "Simba"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/137.jpg",
+    "datePrecision": "Year availability",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "138",
+    "name": "Steamboat Minnie Balloon",
+    "year": 2021,
+    "releaseDate": "2021-01-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Documented 2021 availability",
+    "characters": [
+      "Minnie"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/138.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "139",
+    "name": "Steamboat Willie Mickey Balloon",
+    "year": 2021,
+    "releaseDate": "2021-01-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Documented 2021 availability",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/139.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "142",
+    "name": "MSE-6 Mouse Droid",
+    "year": 2021,
+    "releaseDate": "2021-03-15",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Returning Star Wars design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/142.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "143",
+    "name": "it's a small world Light-Up",
+    "year": 2021,
+    "releaseDate": "2021-03-31",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "The Big Pop exclusive debut",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/143.jpg",
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "144",
+    "name": "Casey Jr. Circus Train",
+    "year": 2021,
+    "releaseDate": "2021-05-31",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Documented by this date",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/144.jpg",
+    "datePrecision": "By date",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "146",
+    "name": "Jack Skellington Glow-in-the-Dark",
+    "year": 2021,
+    "releaseDate": "2021-09-03",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Jack Skellington"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/146.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "148",
+    "name": "Jack Skellington Light-Up",
+    "year": 2021,
+    "releaseDate": "2021-09-04",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Jack Skellington",
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/148.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "150",
+    "name": "50th Anniversary Mickey Balloon — Blue",
+    "year": 2021,
+    "releaseDate": "2021-10-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "50th anniversary release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/150.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "152",
+    "name": "50th Anniversary Mickey Balloon — Green",
+    "year": 2021,
+    "releaseDate": "2021-10-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "50th anniversary release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/152.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "153",
+    "name": "50th Anniversary Mickey Balloon — Pink",
+    "year": 2021,
+    "releaseDate": "2021-10-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "50th anniversary release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/153.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "154",
+    "name": "Mickey Mummy",
+    "year": 2021,
+    "releaseDate": "2021-10-07",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/154.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "155",
+    "name": "50th Anniversary Mickey Mouse",
+    "year": 2021,
+    "releaseDate": "2021-10-16",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Commemorative character design",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/155.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "136",
+    "name": "Millennium Falcon",
+    "year": 2021,
+    "releaseDate": "2021-01-01",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Available during January–July 2021",
+    "characters": [
+      "Millennium Falcon"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/136.jpg",
+    "datePrecision": "Year availability",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "157",
+    "name": "Gold Mickey & Minnie Christmas Tree",
+    "year": 2021,
+    "releaseDate": "2021-11-26",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Holiday release",
+    "characters": [
+      "Mickey",
+      "Minnie"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/157.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "156",
+    "name": "Monsters, Inc. Door",
+    "year": 2021,
+    "releaseDate": "2021-11-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Interactive door design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "151",
+    "name": "50th Anniversary Mickey Balloon — Gold",
+    "year": 2021,
+    "releaseDate": "2021-10-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "50th anniversary release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "149",
+    "name": "Purple Evil Queen Cauldron",
+    "year": 2021,
+    "releaseDate": "2021-09-08",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween variant",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "147",
+    "name": "Tokyo DisneySea 20th Time to Shine",
+    "year": 2021,
+    "releaseDate": "2021-09-04",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "20th anniversary design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Anniversary date",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "129",
+    "name": "Oogie Boogie",
+    "year": 2020,
+    "releaseDate": "2020-09-09",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Oogie Boogie"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/129.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "134",
+    "name": "White Mickey & Minnie Christmas Tree",
+    "year": 2020,
+    "releaseDate": "2020-11-06",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Holiday release",
+    "characters": [
+      "Mickey",
+      "Minnie"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/134.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "118",
+    "name": "Toy Story Alien",
+    "year": 2020,
+    "releaseDate": "2020-01-12",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Character design",
+    "characters": [
+      "Alien"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "135",
+    "name": "Santa Mickey",
+    "year": 2020,
+    "releaseDate": "2020-11-17",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Returning holiday design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "133",
+    "name": "Buffalo Plaid Alien Holiday",
+    "year": 2020,
+    "releaseDate": "2020-11-06",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Returning holiday design",
+    "characters": [
+      "Alien"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "131",
+    "name": "Beauty and the Beast Enchanted Rose",
+    "year": 2020,
+    "releaseDate": "2020-09-28",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "New Fantasyland expansion period",
+    "characters": [
+      "Beast"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Expansion opening",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "130",
+    "name": "Green Evil Queen Cauldron",
+    "year": 2020,
+    "releaseDate": "2020-09-12",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween variant",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "127",
+    "name": "Orange Evil Queen Cauldron",
+    "year": 2020,
+    "releaseDate": "2020-09-08",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween variant",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "126",
+    "name": "Purple Evil Queen Cauldron",
+    "year": 2020,
+    "releaseDate": "2020-09-05",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween variant",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "116",
+    "name": "Lightning McQueen",
+    "year": 2020,
+    "releaseDate": "2020-01-01",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "Cars Land vehicle design",
+    "characters": [
+      "Lightning McQueen"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/116.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "117",
+    "name": "Millennium Falcon",
+    "year": 2020,
+    "releaseDate": "2020-01-12",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Light-up Star Wars design",
+    "characters": [
+      "Millennium Falcon"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/117.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "119",
+    "name": "Disney Skyliner",
+    "year": 2020,
+    "releaseDate": "2020-01-20",
+    "destination": "Walt Disney World",
+    "park": "EPCOT",
+    "notes": "Gondola design",
+    "characters": [
+      "Skyliner"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/119.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "120",
+    "name": "Simba",
+    "year": 2020,
+    "releaseDate": "2020-01-29",
+    "destination": "Walt Disney World",
+    "park": "Disney's Animal Kingdom",
+    "notes": "The Lion King character design",
+    "characters": [
+      "Simba"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/120.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "121",
+    "name": "Steamboat Minnie Balloon",
+    "year": 2020,
+    "releaseDate": "2020-02-26",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Black-and-white character balloon",
+    "characters": [
+      "Minnie"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/121.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "122",
+    "name": "Steamboat Willie Mickey Balloon",
+    "year": 2020,
+    "releaseDate": "2020-02-26",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Black-and-white character balloon",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/122.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "123",
+    "name": "65th Anniversary Retro Popcorn Box",
+    "year": 2020,
+    "releaseDate": "2020-07-17",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Nonstandard box-shaped anniversary design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/123.jpg",
+    "datePrecision": "Anniversary date",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "124",
+    "name": "Onward Guinevere Van",
+    "year": 2020,
+    "releaseDate": "2020-08-25",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Pixar vehicle design",
+    "characters": [
+      "EVE"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/124.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "125",
+    "name": "Hitchhiking Ghost",
+    "year": 2020,
+    "releaseDate": "2020-08-27",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Haunted Mansion design",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/125.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "128",
+    "name": "Mickey Pumpkin Balloon",
+    "year": 2020,
+    "releaseDate": "2020-09-09",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/128.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "132",
+    "name": "Toy Story Character Display",
+    "year": 2020,
+    "releaseDate": "2020-09-28",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "The Big Pop / park expansion release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/132.jpg",
+    "datePrecision": "Expansion opening",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "106",
+    "name": "Oogie Boogie Head Light-Up",
+    "year": 2019,
+    "releaseDate": "2019-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Oogie Boogie",
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/106.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "103",
+    "name": "MSE-6 Mouse Droid",
+    "year": 2019,
+    "releaseDate": "2019-08-29",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Galaxy's Edge opening",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/103.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "102",
+    "name": "MSE-6 Mouse Droid",
+    "year": 2019,
+    "releaseDate": "2019-08-29",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Galaxy's Edge period release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/102.jpg",
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "85",
+    "name": "Classic Mickey Balloon",
+    "year": 2019,
+    "releaseDate": "2019-01-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Character balloon design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/85.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "87",
+    "name": "Little Green Men",
+    "year": 2019,
+    "releaseDate": "2019-01-20",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Returning character design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/87.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "88",
+    "name": "Sweethearts Nite Minnie Balloon",
+    "year": 2019,
+    "releaseDate": "2019-02-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "After-hours event release",
+    "characters": [
+      "Minnie"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/88.jpg",
+    "datePrecision": "Event period",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "89",
+    "name": "Mickey Mouse Balloon",
+    "year": 2019,
+    "releaseDate": "2019-02-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Classic character balloon design",
+    "characters": [
+      "Mickey Mouse"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/89.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "90",
+    "name": "Steamboat Willie Mickey Balloon",
+    "year": 2019,
+    "releaseDate": "2019-03-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Get Your Ears On / passholder release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/90.jpg",
+    "datePrecision": "Event period",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "91",
+    "name": "Casey Jr. Circus Train",
+    "year": 2019,
+    "releaseDate": "2019-04-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Train design with whistle",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/91.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "92",
+    "name": "Casey Jr. Circus Train",
+    "year": 2019,
+    "releaseDate": "2019-04-05",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Train design with whistle",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/92.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "93",
+    "name": "Lion King Drum",
+    "year": 2019,
+    "releaseDate": "2019-06-01",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "The Lion King celebration",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/93.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "94",
+    "name": "Millennium Falcon Light-Up",
+    "year": 2019,
+    "releaseDate": "2019-06-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Galaxy's Edge release",
+    "characters": [
+      "Millennium Falcon",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/94.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "96",
+    "name": "Pumpkin Mickey Balloon",
+    "year": 2019,
+    "releaseDate": "2019-08-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/96.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "97",
+    "name": "Purple Poison Apple Cauldron",
+    "year": 2019,
+    "releaseDate": "2019-08-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Passholder Halloween variant",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/97.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "98",
+    "name": "Mickey Pumpkin Balloon",
+    "year": 2019,
+    "releaseDate": "2019-08-16",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween party release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/98.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "99",
+    "name": "Oogie Boogie",
+    "year": 2019,
+    "releaseDate": "2019-08-16",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween party release",
+    "characters": [
+      "Oogie Boogie"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/99.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "100",
+    "name": "Phineas Hitchhiking Ghost",
+    "year": 2019,
+    "releaseDate": "2019-08-16",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Haunted Mansion 50th release",
+    "characters": [
+      "Phineas"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/100.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "86",
+    "name": "Sulley",
+    "year": 2019,
+    "releaseDate": "2019-01-06",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Pixar character design",
+    "characters": [
+      "Sulley"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "95",
+    "name": "Professor Phineas Plump",
+    "year": 2019,
+    "releaseDate": "2019-08-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Haunted Mansion 50th anniversary",
+    "characters": [
+      "Professor Phineas Plump"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "101",
+    "name": "Purple Evil Queen Cauldron",
+    "year": 2019,
+    "releaseDate": "2019-08-27",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Light-up Halloween design",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "105",
+    "name": "Oogie Boogie Colorful Base",
+    "year": 2019,
+    "releaseDate": "2019-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Halloween Time release",
+    "characters": [
+      "Oogie Boogie"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "108",
+    "name": "Orange Evil Queen Cauldron",
+    "year": 2019,
+    "releaseDate": "2019-10-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween variant",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "110",
+    "name": "Buffalo Plaid Alien Holiday",
+    "year": 2019,
+    "releaseDate": "2019-11-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Holiday release",
+    "characters": [
+      "Alien"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "111",
+    "name": "Mickey Light-Up Christmas Tree",
+    "year": 2019,
+    "releaseDate": "2019-11-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Holiday release",
+    "characters": [
+      "Mickey",
+      "Up"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "114",
+    "name": "Mickey Light-Up Christmas Tree",
+    "year": 2019,
+    "releaseDate": "2019-11-06",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Holiday release",
+    "characters": [
+      "Mickey",
+      "Up"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "115",
+    "name": "Buffalo Plaid Alien Holiday",
+    "year": 2019,
+    "releaseDate": "2019-11-08",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Holiday release",
+    "characters": [
+      "Alien"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "113",
+    "name": "Mickey Elf",
+    "year": 2019,
+    "releaseDate": "2019-11-06",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Holiday release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/113.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "112",
+    "name": "Steamboat Minnie Balloon",
+    "year": 2019,
+    "releaseDate": "2019-11-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Black-and-white character design",
+    "characters": [
+      "Minnie"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/112.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "109",
+    "name": "Arendelle Mickey Balloon",
+    "year": 2019,
+    "releaseDate": "2019-11-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Frozen II release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/109.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "107",
+    "name": "Tangled Lantern Light-Up",
+    "year": 2019,
+    "releaseDate": "2019-09-02",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disney Resort",
+    "notes": "Lantern motif release",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/107.jpg",
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "104",
+    "name": "Star Wars AT-AT",
+    "year": 2019,
+    "releaseDate": "2019-08-29",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Returning Star Wars design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/104.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "72",
+    "name": "R2-D2",
+    "year": 2018,
+    "releaseDate": "2018-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Documented April availability",
+    "characters": [
+      "R2-D2"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/72.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "71",
+    "name": "Lightning McQueen",
+    "year": 2018,
+    "releaseDate": "2018-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Documented April availability",
+    "characters": [
+      "Lightning McQueen"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/71.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "69",
+    "name": "Dumbo",
+    "year": 2018,
+    "releaseDate": "2018-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Documented April availability",
+    "characters": [
+      "Dumbo"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/69.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "68",
+    "name": "Buzz Lightyear",
+    "year": 2018,
+    "releaseDate": "2018-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Documented April availability",
+    "characters": [
+      "Buzz Lightyear"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/68.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "67",
+    "name": "BB-8",
+    "year": 2018,
+    "releaseDate": "2018-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Documented April availability",
+    "characters": [
+      "BB-8"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/67.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "83",
+    "name": "Santa Alien",
+    "year": 2018,
+    "releaseDate": "2018-11-06",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Holiday release",
+    "characters": [
+      "Alien"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/83.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "82",
+    "name": "Holiday Pluto",
+    "year": 2018,
+    "releaseDate": "2018-11-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Holiday release",
+    "characters": [
+      "Pluto"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/82.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "81",
+    "name": "Pluto Green Christmas Sweater",
+    "year": 2018,
+    "releaseDate": "2018-11-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Holiday release",
+    "characters": [
+      "Pluto"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/81.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "80",
+    "name": "Light-Up Poison Apple Cauldron",
+    "year": 2018,
+    "releaseDate": "2018-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Halloween release",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/80.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "84",
+    "name": "Sulley",
+    "year": 2018,
+    "releaseDate": "2018-12-31",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Pixar character design",
+    "characters": [
+      "Sulley"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/84.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "79",
+    "name": "Light-Up Poison Apple Cauldron",
+    "year": 2018,
+    "releaseDate": "2018-08-26",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/79.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "366",
+    "name": "Steamboat Willie Musical Boat",
+    "year": 2018,
+    "releaseDate": "2018-11-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "90th anniversary release; musical boat plays \"Turkey in the Straw\"; ¥2,500; Adventureland (TDL) / American Waterfront (TDS)",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/366.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "65",
+    "name": "Red Mickey Balloon",
+    "year": 2018,
+    "releaseDate": "2018-03-17",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Premium balloon design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/65.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "62",
+    "name": "Yellow Mickey Balloon",
+    "year": 2018,
+    "releaseDate": "2018-01-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Balloon color variant",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "63",
+    "name": "Chip 'n' Dale Teacup",
+    "year": 2018,
+    "releaseDate": "2018-01-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Sculpted teacup design",
+    "characters": [
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "64",
+    "name": "StellaLou Character",
+    "year": 2018,
+    "releaseDate": "2018-01-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Documented January availability",
+    "characters": [
+      "StellaLou"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "66",
+    "name": "Ariel Seashell",
+    "year": 2018,
+    "releaseDate": "2018-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Documented April availability",
+    "characters": [
+      "Ariel"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "70",
+    "name": "Finding Nemo",
+    "year": 2018,
+    "releaseDate": "2018-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Documented April availability",
+    "characters": [
+      "Nemo"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "74",
+    "name": "35th Anniversary Happiest Celebration",
+    "year": 2018,
+    "releaseDate": "2018-04-15",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Light-up anniversary design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Anniversary start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "77",
+    "name": "Woody's Roundup Thermos",
+    "year": 2018,
+    "releaseDate": "2018-06-30",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Toy Story Land opening",
+    "characters": [
+      "Woody",
+      "Up"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "78",
+    "name": "Oogie Boogie",
+    "year": 2018,
+    "releaseDate": "2018-08-17",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween party release",
+    "characters": [
+      "Oogie Boogie"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/78.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "76",
+    "name": "Little Green Men",
+    "year": 2018,
+    "releaseDate": "2018-06-30",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Toy Story Land opening",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/76.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "75",
+    "name": "Star Wars AT-AT",
+    "year": 2018,
+    "releaseDate": "2018-06-10",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Returning Star Wars design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/75.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "73",
+    "name": "Sulley — Pixar Fest",
+    "year": 2018,
+    "releaseDate": "2018-04-13",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "Pixar Fest release",
+    "characters": [
+      "Sulley"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/73.jpg",
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "59",
+    "name": "Oogie Boogie Glow-in-the-Dark",
+    "year": 2017,
+    "releaseDate": "2017-09-20",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Oogie Boogie"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/59.jpg",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "61",
+    "name": "Star Wars AT-AT",
+    "year": 2017,
+    "releaseDate": "2017-12-16",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "The Last Jedi period release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/61.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "56",
+    "name": "Finding Nemo",
+    "year": 2017,
+    "releaseDate": "2017-05-12",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Nemo & Friends SeaRider opening period",
+    "characters": [
+      "Nemo"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Attraction opening",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "53",
+    "name": "Cinderella Pumpkin Carriage",
+    "year": 2017,
+    "releaseDate": "2017-01-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Sculpted coach design",
+    "characters": [
+      "Cinderella"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/53.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "54",
+    "name": "Cinderella Coach",
+    "year": 2017,
+    "releaseDate": "2017-01-19",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Returning design",
+    "characters": [
+      "Cinderella"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/54.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "55",
+    "name": "Easter Mickey",
+    "year": 2017,
+    "releaseDate": "2017-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Disney Easter release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/55.jpg",
+    "datePrecision": "Event period",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "57",
+    "name": "Rivers of Light Lotus",
+    "year": 2017,
+    "releaseDate": "2017-07-11",
+    "destination": "Walt Disney World",
+    "park": "Disney's Animal Kingdom",
+    "notes": "Light-up lotus design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/57.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "58",
+    "name": "Oogie Boogie Glow-in-the-Dark",
+    "year": 2017,
+    "releaseDate": "2017-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Halloween release",
+    "characters": [
+      "Oogie Boogie"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/58.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "60",
+    "name": "Holiday Pluto",
+    "year": 2017,
+    "releaseDate": "2017-11-05",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Holiday release",
+    "characters": [
+      "Pluto"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/60.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "51",
+    "name": "Vampire Mickey",
+    "year": 2016,
+    "releaseDate": "2016-10-25",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "50",
+    "name": "Vampire Mickey",
+    "year": 2016,
+    "releaseDate": "2016-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Halloween release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "41",
+    "name": "60th Anniversary Mickey Balloon — Purple",
+    "year": 2016,
+    "releaseDate": "2016-01-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Diamond Celebration design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/41.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "42",
+    "name": "60th Anniversary Mickey Balloon — Red",
+    "year": 2016,
+    "releaseDate": "2016-01-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Diamond Celebration design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/42.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "40",
+    "name": "60th Anniversary Mickey Balloon — Blue",
+    "year": 2016,
+    "releaseDate": "2016-01-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Resort",
+    "notes": "Diamond Celebration design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/40.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "43",
+    "name": "BB-8",
+    "year": 2016,
+    "releaseDate": "2016-01-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Star Wars character design",
+    "characters": [
+      "BB-8"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/43.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "52",
+    "name": "Rivers of Light Lotus",
+    "year": 2016,
+    "releaseDate": "2016-11-29",
+    "destination": "Walt Disney World",
+    "park": "Disney's Animal Kingdom",
+    "notes": "Light-up lotus design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/52.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "49",
+    "name": "Cinderella Coach",
+    "year": 2016,
+    "releaseDate": "2016-02-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort-wide",
+    "notes": "Returning design",
+    "characters": [
+      "Cinderella"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/49.jpg",
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "48",
+    "name": "Animal Kingdom Bongo Drum",
+    "year": 2016,
+    "releaseDate": "2016-02-01",
+    "destination": "Walt Disney World",
+    "park": "Disney's Animal Kingdom",
+    "notes": "Character drum design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/48.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "44",
+    "name": "Dumbo with Timothy",
+    "year": 2016,
+    "releaseDate": "2016-01-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Sculpted ride character",
+    "characters": [
+      "Dumbo"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/44.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "45",
+    "name": "R2-D2",
+    "year": 2016,
+    "releaseDate": "2016-01-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Star Wars character design",
+    "characters": [
+      "R2-D2"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/45.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "46",
+    "name": "Star Wars R2-D2",
+    "year": 2016,
+    "releaseDate": "2016-01-01",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Documented January availability",
+    "characters": [
+      "R2-D2"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/46.jpg",
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "47",
+    "name": "Star Wars TIE Fighter",
+    "year": 2016,
+    "releaseDate": "2016-01-01",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Documented January availability",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/47.jpg",
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "33",
+    "name": "Cinderella Coach",
+    "year": 2015,
+    "releaseDate": "2015-03-19",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Live-action Cinderella design",
+    "characters": [
+      "Cinderella"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/33.jpg",
+    "datePrecision": "Announced",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "39",
+    "name": "Star Wars TIE Fighter",
+    "year": 2015,
+    "releaseDate": "2015-12-02",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "The Force Awakens period release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/39.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "35",
+    "name": "Darth Vader Helmet",
+    "year": 2015,
+    "releaseDate": "2015-05-18",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Star Wars Weekends availability",
+    "characters": [
+      "Darth Vader"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/35.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "34",
+    "name": "Han Solo in Carbonite",
+    "year": 2015,
+    "releaseDate": "2015-05-15",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Star Wars Weekends release",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/34.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "32",
+    "name": "Cinderella Coach",
+    "year": 2015,
+    "releaseDate": "2015-03-13",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Live-action Cinderella release",
+    "characters": [
+      "Cinderella"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/32.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "38",
+    "name": "Vampire Mickey",
+    "year": 2015,
+    "releaseDate": "2015-10-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "37",
+    "name": "Zero Glow-in-the-Dark",
+    "year": 2015,
+    "releaseDate": "2015-09-17",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Zero"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Announced",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "36",
+    "name": "Duffy — Journeys With Duffy",
+    "year": 2015,
+    "releaseDate": "2015-07-03",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Duffy 10th anniversary",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Event start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "31",
+    "name": "Seven Dwarfs Mine Train Cart",
+    "year": 2015,
+    "releaseDate": "2015-01-15",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Mine train car design",
+    "characters": [
+      "EVE"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "26",
+    "name": "Mr. Potato Head",
+    "year": 2014,
+    "releaseDate": "2014-09-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Sculpted Toy Story character",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/26.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "23",
+    "name": "Darth Vader Helmet",
+    "year": 2014,
+    "releaseDate": "2014-05-16",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Star Wars Weekends release",
+    "characters": [
+      "Darth Vader"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/23.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "25",
+    "name": "Funny Monsters",
+    "year": 2014,
+    "releaseDate": "2014-09-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Halloween character design",
+    "characters": [],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "28",
+    "name": "Haunted Mansion Hatbox Ghost Mickey",
+    "year": 2014,
+    "releaseDate": "2014-10-27",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween character design",
+    "characters": [
+      "Hatbox Ghost",
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/24.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "22",
+    "name": "Duffy on a Bench",
+    "year": 2014,
+    "releaseDate": "2014-02-14",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Sculpted Duffy design",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "24",
+    "name": "Haunted Mansion Hatbox Ghost Mickey",
+    "year": 2014,
+    "releaseDate": "2014-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Halloween / Haunted Mansion design",
+    "characters": [
+      "Ghost Mickey",
+      "Hatbox Ghost"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/24.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "30",
+    "name": "Mickey Elf",
+    "year": 2014,
+    "releaseDate": "2014-12-04",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Holiday release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/30.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "29",
+    "name": "Zero",
+    "year": 2014,
+    "releaseDate": "2014-10-27",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Glow-in-the-dark Halloween design",
+    "characters": [
+      "Zero"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/29.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "27",
+    "name": "Winnie the Pooh",
+    "year": 2014,
+    "releaseDate": "2014-09-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Sculpted character design",
+    "characters": [
+      "Winnie the Pooh"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/27.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "21",
+    "name": "Santa Mickey",
+    "year": 2013,
+    "releaseDate": "2013-11-29",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Returning holiday design",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "19",
+    "name": "Christmas Santa Mickey",
+    "year": 2013,
+    "releaseDate": "2013-11-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Holiday release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "18",
+    "name": "Duffy Face — Disney Halloween",
+    "year": 2013,
+    "releaseDate": "2013-09-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Halloween release",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "17",
+    "name": "Jack Skellington Coffin",
+    "year": 2013,
+    "releaseDate": "2013-09-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Halloween release",
+    "characters": [
+      "Jack Skellington"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "15",
+    "name": "30th Anniversary Happiness Year",
+    "year": 2013,
+    "releaseDate": "2013-04-15",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland / Tokyo DisneySea",
+    "notes": "Premium anniversary design",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Anniversary start",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "14",
+    "name": "Dumbo",
+    "year": 2013,
+    "releaseDate": "2013-03-26",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Sculpted flying Dumbo design",
+    "characters": [
+      "Dumbo"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": false
+  },
+  {
+    "id": "16",
+    "name": "Star Wars R2-D2",
+    "year": 2013,
+    "releaseDate": "2013-07-22",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Star Wars release",
+    "characters": [
+      "R2-D2"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/16.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": true
+  },
+  {
+    "id": "13",
+    "name": "Flying Dumbo",
+    "year": 2013,
+    "releaseDate": "2013-03-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Fantasyland character design",
+    "characters": [
+      "Dumbo"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/13.jpg",
+    "datePrecision": "Year only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "20",
+    "name": "Santa Little Green Alien",
+    "year": 2013,
+    "releaseDate": "2013-11-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Holiday release",
+    "characters": [
+      "Alien"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/20.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "10",
+    "name": "Mickey Ghost",
+    "year": 2012,
+    "releaseDate": "2012-10-15",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween availability",
+    "characters": [
+      "Mickey Ghost"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "9",
+    "name": "Minnie Mouse Easter Egg",
+    "year": 2012,
+    "releaseDate": "2012-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo Disneyland",
+    "notes": "Disney's Easter Wonderland 2012",
+    "characters": [
+      "Minnie Mouse"
+    ],
+    "seasons": [
+      "Easter"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/9.jpg",
+    "datePrecision": "Event period",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "12",
+    "name": "Santa Mickey",
+    "year": 2012,
+    "releaseDate": "2012-11-27",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "First documented holiday availability",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": null,
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "11",
+    "name": "Blue Holiday Lightning McQueen",
+    "year": 2012,
+    "releaseDate": "2012-11-01",
+    "destination": "Disneyland Resort",
+    "park": "Disney California Adventure",
+    "notes": "Cars Land holiday release",
+    "characters": [
+      "Lightning McQueen"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/11.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "7",
+    "name": "Mickey Snowman",
+    "year": 2011,
+    "releaseDate": "2011-11-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Holiday release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/4-aec60d86510a.jpg",
+    "datePrecision": "Season only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "8",
+    "name": "Mickey Snowman",
+    "year": 2011,
+    "releaseDate": "2011-12-22",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Holiday availability",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/4-aec60d86510a.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "5",
+    "name": "Star Wars R2-D2",
+    "year": 2011,
+    "releaseDate": "2011-05-24",
+    "destination": "Walt Disney World",
+    "park": "Disney's Hollywood Studios",
+    "notes": "Star Wars Weekends release",
+    "characters": [
+      "R2-D2"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/5.jpg",
+    "datePrecision": "Exact",
+    "verification": "Strong",
+    "owned": true
+  },
+  {
+    "id": "6",
+    "name": "Mickey Ghost",
+    "year": 2011,
+    "releaseDate": "2011-10-07",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Returning Halloween design",
+    "characters": [
+      "Mickey Ghost"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "2",
+    "name": "Ghost Mickey",
+    "year": 2010,
+    "releaseDate": "2010-10-01",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "Halloween release",
+    "characters": [
+      "Ghost Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "4",
+    "name": "Mickey Snowman",
+    "year": 2010,
+    "releaseDate": "2010-11-01",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort-wide",
+    "notes": "Holiday release",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Christmas"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/4-aec60d86510a.jpg",
+    "datePrecision": "Month only",
+    "verification": "Moderate",
+    "owned": true
+  },
+  {
+    "id": "1",
+    "name": "Duffy Character",
+    "year": 2010,
+    "releaseDate": "2010-04-01",
+    "destination": "Tokyo Disney Resort",
+    "park": "Tokyo DisneySea",
+    "notes": "Photographed April 2010",
+    "characters": [
+      "Duffy"
+    ],
+    "seasons": [],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/1.jpg",
+    "datePrecision": "Documented",
+    "verification": "Moderate",
+    "owned": false
+  },
+  {
+    "id": "3",
+    "name": "Mickey Ghost",
+    "year": 2010,
+    "releaseDate": "2010-10-15",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom",
+    "notes": "Halloween release",
+    "characters": [
+      "Mickey Ghost"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "imageUrl": "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
+    "datePrecision": "Documented",
+    "verification": "Strong",
+    "owned": true
+  }
+]

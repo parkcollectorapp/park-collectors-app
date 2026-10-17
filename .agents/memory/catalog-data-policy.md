@@ -26,3 +26,11 @@ The user states: “New releases should only list popcorn buckets that are annou
 **Why:** The owner does not want recently released or historical buckets in this feed.
 
 **How to apply:** Keep released buckets in the main catalog, not New Releases. Apply the upcoming-only meaning consistently to the feed, its count, NEW badges, and announcement emails; do not restore a rolling recent-release window.
+
+## Publishing and catalog data
+
+Verify the published catalog independently of development. Republishing application code must not be treated as proof that catalog records or photo references were copied to production.
+
+**Why:** The published app used a separate, empty catalog despite a complete development import. Existing production member data must not be overwritten to restore catalog records.
+
+**How to apply:** Restore catalog-only records through the authenticated owner import, preserving member and collection tables. Validate exported photo links against the import contract and check live catalog counts afterward.

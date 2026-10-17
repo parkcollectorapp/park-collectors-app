@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "JgDR633ZwnBI8bwBcXBmS"
+uri = "file://exports/popcorn-catalog-with-photos.json"
+type = "unspecified"
+title = "Live catalog import — 366 buckets"
+description = "Validated catalog JSON with 366 real bucket records, 257 photo links, and all 36 original owned flags. Upload through the published app’s Owner dashboard → Import the catalog."
+logical_id = "dc62b915-e962-457d-8f5c-8d899a815125"
+content_hash = "sha256:e94808144dbc5d6108b4924908dbcb66329f6528205ce2c10266d5d561346edb"
+size = 187882
+mtime_ms = 1792275893429
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/dc62b915-e962-457d-8f5c-8d899a815125/d292c34d-40ba-4b99-84f0-37c04e614da2"
+storage_version_token = "1792275910048656"
+content_type = "application/octet-stream"
