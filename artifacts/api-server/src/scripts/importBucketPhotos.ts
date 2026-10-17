@@ -5,6 +5,9 @@ import { bucketsTable, db, pool } from "@workspace/db";
 import { ObjectStorageService, objectStorageClient } from "../lib/objectStorage";
 
 const EXPECTED_PHOTO_COUNT = 253;
+// The owner reported that the supplied 3.jpg is not the 2010 Mickey Ghost.
+// Keep this mapping excluded until a verified replacement is provided.
+const REJECTED_PHOTO_IDS = new Set(["3"]);
 const SOURCE_DIR = process.env.PHOTO_SOURCE_DIR ?? "/tmp/bucket-photos";
 const PUBLIC_ASSET_PATH = "bucket-photos";
 const IMAGE_URL_PREFIX = `/api/storage/public-objects/${PUBLIC_ASSET_PATH}`;
@@ -38,6 +41,9 @@ async function main() {
   if (new Set(photoFiles.map((photo) => photo.id)).size !== photoFiles.length) {
     throw new Error("Photo archive contains duplicate bucket IDs.");
   }
+  const approvedPhotoFiles = photoFiles.filter(
+    (photo) => !REJECTED_PHOTO_IDS.has(photo.id),
+  );
 
   const existingBuckets = await db
     .select({ id: bucketsTable.id })
@@ -58,8 +64,8 @@ async function main() {
   const { bucketName, prefix } = getStorageLocation(searchPaths[0]);
   const storageBucket = objectStorageClient.bucket(bucketName);
 
-  for (let offset = 0; offset < photoFiles.length; offset += UPLOAD_CONCURRENCY) {
-    const batch = photoFiles.slice(offset, offset + UPLOAD_CONCURRENCY);
+  for (let offset = 0; offset < approvedPhotoFiles.length; offset += UPLOAD_CONCURRENCY) {
+    const batch = approvedPhotoFiles.slice(offset, offset + UPLOAD_CONCURRENCY);
     await Promise.all(
       batch.map(async (photo) => {
         const contents = await readFile(photo.path);
@@ -85,7 +91,13 @@ async function main() {
   }
 
   await db.transaction(async (tx) => {
-    for (const photo of photoFiles) {
+    for (const id of REJECTED_PHOTO_IDS) {
+      await tx
+        .update(bucketsTable)
+        .set({ imageUrl: null })
+        .where(eq(bucketsTable.id, id));
+    }
+    for (const photo of approvedPhotoFiles) {
       await tx
         .update(bucketsTable)
         .set({ imageUrl: `${IMAGE_URL_PREFIX}/${photo.name}` })
@@ -97,20 +109,25 @@ async function main() {
     .select({ id: bucketsTable.id, imageUrl: bucketsTable.imageUrl })
     .from(bucketsTable);
   const withPhotos = rows.filter((row) => row.imageUrl);
-  if (rows.length !== 366 || withPhotos.length !== EXPECTED_PHOTO_COUNT) {
+  if (rows.length !== 366 || withPhotos.length !== approvedPhotoFiles.length) {
     throw new Error(
       `Photo URL verification failed: catalog has ${rows.length} rows and ${withPhotos.length} photo URLs.`,
     );
   }
-  for (const photo of photoFiles) {
+  for (const photo of approvedPhotoFiles) {
     const saved = rows.find((row) => row.id === photo.id);
     if (saved?.imageUrl !== `${IMAGE_URL_PREFIX}/${photo.name}`) {
       throw new Error(`Photo URL verification failed for bucket ${photo.id}.`);
     }
   }
+  for (const id of REJECTED_PHOTO_IDS) {
+    if (rows.find((row) => row.id === id)?.imageUrl) {
+      throw new Error(`Rejected photo was reattached to bucket ${id}.`);
+    }
+  }
 
   console.log(
-    `Uploaded ${photoFiles.length} bucket photos; ${rows.length - withPhotos.length} buckets remain on placeholders.`,
+    `Uploaded ${approvedPhotoFiles.length} bucket photos; ${rows.length - withPhotos.length} buckets remain on placeholders.`,
   );
 }
 
