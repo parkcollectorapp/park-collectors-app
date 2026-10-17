@@ -26,5 +26,6 @@ channel = "stable-25_05"
 
 [userenv.shared]
 POPCORN_ADMIN_EMAIL = "herewegotravel23@gmail.com"
-POPCORN_RELEASES_FROM = "herewegotravel23@gmail.com"
+POPCORN_RELEASES_FROM = "Disney Popcorn Bucket Collectors <alerts@updates.herewegovacations.com>"
 POPCORN_APP_URL = "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app"
+POPCORN_RELEASES_REPLY_TO = "herewegotravel23@gmail.com"

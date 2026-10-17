@@ -3,15 +3,21 @@ import { afterEach, beforeEach, test } from "node:test";
 import { appBucketUrl, buildReleaseEmail } from "./releaseEmailContent";
 
 const original = process.env.POPCORN_APP_URL;
+const originalReplyTo = process.env.POPCORN_RELEASES_REPLY_TO;
 const bucket = {
   id: "350", name: "Hatbox Ghost Light-Up", releaseDate: "2026-08-07",
   destination: "Walt Disney World", park: "Magic Kingdom",
   imageUrl: "/api/storage/public-objects/bucket-photos/350.jpg",
 };
-beforeEach(() => { process.env.POPCORN_APP_URL = "https://collectors.example.com/"; });
+beforeEach(() => {
+  process.env.POPCORN_APP_URL = "https://collectors.example.com/";
+  delete process.env.POPCORN_RELEASES_REPLY_TO;
+});
 afterEach(() => {
   if (original === undefined) delete process.env.POPCORN_APP_URL;
   else process.env.POPCORN_APP_URL = original;
+  if (originalReplyTo === undefined) delete process.env.POPCORN_RELEASES_REPLY_TO;
+  else process.env.POPCORN_RELEASES_REPLY_TO = originalReplyTo;
 });
 
 test("links and relative photos use the configured public app origin", () => {
@@ -41,4 +47,13 @@ test("smoke-test emails cannot be confused with actual release announcements", (
   assert.match(email.subject, /^\[TEST\]/);
   assert.match(email.html, /TEST EMAIL ONLY/);
   assert.match(email.text, /not a new announcement/);
+});
+
+test("replies go to the configured contact address", () => {
+  process.env.POPCORN_RELEASES_REPLY_TO = " owner@example.com ";
+  assert.equal(buildReleaseEmail(bucket).reply_to, "owner@example.com");
+});
+
+test("an unconfigured reply address does not override the sender", () => {
+  assert.equal(Object.hasOwn(buildReleaseEmail(bucket), "reply_to"), false);
 });
