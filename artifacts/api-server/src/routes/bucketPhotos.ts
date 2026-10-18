@@ -1,5 +1,8 @@
 import { Readable } from "node:stream";
 import { Router, type IRouter, type Request, type Response } from "express";
+import { and, eq } from "drizzle-orm";
+import { collectorProfilesTable, db } from "@workspace/db";
+import { currentUserId } from "../lib/collectorAccess";
 import { ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
@@ -9,6 +12,21 @@ router.get(
   "/storage/public-objects/*filePath",
   async (req: Request, res: Response) => {
     try {
+      const userId = currentUserId(req);
+      if (!userId) {
+        res.status(401).json({ error: "Sign in is required." });
+        return;
+      }
+      const [profile] = await db.select({ id: collectorProfilesTable.id })
+        .from(collectorProfilesTable)
+        .where(and(
+          eq(collectorProfilesTable.id, userId),
+          eq(collectorProfilesTable.groupConfirmed, true),
+        ));
+      if (!profile) {
+        res.status(403).json({ error: "Complete your collector profile first." });
+        return;
+      }
       const rawPath = req.params.filePath;
       const filePath = Array.isArray(rawPath) ? rawPath.join("/") : rawPath;
       const file = await objectStorageService.searchPublicObject(filePath);

@@ -190,17 +190,20 @@ async function publicMemberRows() {
   });
 }
 
-router.get("/collectors/summary", async (_req, res): Promise<void> => {
+router.get("/collectors/summary", async (req, res): Promise<void> => {
+  if (!(await requireProfile(req, res))) return;
   res.json(GetCollectorSummaryResponse.parse(await catalogSummary()));
 });
 
-router.get("/collectors/buckets", async (_req, res): Promise<void> => {
+router.get("/collectors/buckets", async (req, res): Promise<void> => {
+  if (!(await requireProfile(req, res))) return;
   const { groupCatalogRecords } = await loadCatalogDesigns();
   const rows = await db.select().from(bucketsTable).orderBy(desc(bucketsTable.year));
   res.json(GetBucketsResponse.parse(groupCatalogRecords(rows)));
 });
 
 router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
+  if (!(await requireProfile(req, res))) return;
   const { groupCatalogRecords, designReleaseIds } = await loadCatalogDesigns();
   const params = GetBucketParams.safeParse(req.params);
   if (!params.success) {
@@ -219,7 +222,8 @@ router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
   res.json(GetBucketResponse.parse(bucket));
 });
 
-router.get("/collectors/releases", async (_req, res): Promise<void> => {
+router.get("/collectors/releases", async (req, res): Promise<void> => {
+  if (!(await requireProfile(req, res))) return;
   const { upcomingDesigns } = await loadCatalogDesigns();
   const rows = await db
     .select()
@@ -330,7 +334,8 @@ router.patch("/collectors/buckets/:id/state", async (req, res): Promise<void> =>
   res.json(UpdateBucketStateResponse.parse({ success: true }));
 });
 
-router.get("/collectors/listings", async (_req, res): Promise<void> => {
+router.get("/collectors/listings", async (req, res): Promise<void> => {
+  if (!(await requireProfile(req, res))) return;
   const { canonicalDesignId } = await loadCatalogDesigns();
   const rows = await db
     .select({
@@ -459,11 +464,13 @@ router.delete("/collectors/listings/:id", async (req, res): Promise<void> => {
   res.json(DeleteListingResponse.parse({ success: true }));
 });
 
-router.get("/collectors/members", async (_req, res): Promise<void> => {
+router.get("/collectors/members", async (req, res): Promise<void> => {
+  if (!(await requireProfile(req, res))) return;
   res.json(GetMembersResponse.parse(await publicMemberRows()));
 });
 
 router.get("/collectors/members/:id", async (req, res): Promise<void> => {
+  if (!(await requireProfile(req, res))) return;
   const params = GetMemberParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

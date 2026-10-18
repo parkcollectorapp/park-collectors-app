@@ -60,6 +60,7 @@ async function submissionRows(memberId?: string) {
 }
 
 router.get("/collectors/buckets/:id/contributions", async (req, res): Promise<void> => {
+  if (!(await requireMember(req, res))) return;
   const params = GetBucketContributionsParams.safeParse(req.params);
   if (!params.success) { res.status(400).json({ error: "Invalid bucket." }); return; }
   const { canonicalDesignId, designReleaseIds } = await loadCatalogDesigns();
@@ -192,6 +193,7 @@ router.patch("/collectors/admin/contributions/:id", async (req, res): Promise<vo
 });
 
 router.get("/collectors/contributions/:id/photo", async (req, res): Promise<void> => {
+  if (!(await requireMember(req, res))) return;
   const params = GetContributionPhotoParams.safeParse(req.params);
   if (!params.success || !/^[1-9]\d*$/.test(params.data.id)) { res.status(404).json({ error: "Photo not found." }); return; }
   const [row] = await db.select().from(bucketContributionsTable).where(eq(bucketContributionsTable.id, Number(params.data.id)));

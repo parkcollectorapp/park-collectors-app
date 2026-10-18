@@ -20,6 +20,7 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn } = useUser();
   const [location] = useLocation();
   const bypass = location === '/privacy' || location === '/contact' || location.startsWith('/sign-');
+  const isLanding = location === '/';
   const enabled = Boolean(isLoaded && isSignedIn && !bypass);
   const profile = useGetMyProfile({
     query: {
@@ -29,7 +30,12 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
     },
   });
 
-  if (bypass || !isSignedIn) return <>{children}</>;
+  if (bypass) return <>{children}</>;
+  // The public home route renders only the welcome page while Clerk loads.
+  if (isLanding && !isLoaded) return <>{children}</>;
+  if (!isLoaded) return <div className="empty-panel" role="status"><LoaderCircle className="animate-spin" /><p>Checking your collector access…</p></div>;
+  if (!isSignedIn && isLanding) return <>{children}</>;
+  if (!isSignedIn) return <SignInRequired />;
   if (profile.isLoading) return <div className="empty-panel" role="status"><LoaderCircle className="animate-spin" /><p>Opening your collector profile…</p></div>;
   if (profile.data) return <>{children}</>;
   const failure = apiFailure(profile.error);
@@ -41,6 +47,19 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
     <p>{failure.status === 401 ? 'Your sign-in session has expired. Please sign in again.' : 'The app could not load your collector profile. Your collection has not been changed.'}</p>
     <button type="button" className="button-gold" onClick={() => void profile.refetch()}>Try again</button>
     {failure.status === 401 && <p><Link href="/sign-in" className="text-link">Sign in again</Link></p>}
+  </section>;
+}
+
+function SignInRequired() {
+  return <section className="signed-out-panel surface" aria-labelledby="catalog-access-title">
+    <LockKeyhole size={28} />
+    <div className="eyebrow">MEMBERS' COLLECTOR CABINET</div>
+    <h1 id="catalog-access-title" className="story">Sign in to enter the catalog</h1>
+    <p>Bucket details and the collector cabinet are reserved for members. Sign in or create an account to continue.</p>
+    <div className="gate-actions">
+      <Link href="/sign-in" className="button-gold">Sign in</Link>
+      <Link href="/sign-up" className="button-quiet">Create an account</Link>
+    </div>
   </section>;
 }
 
