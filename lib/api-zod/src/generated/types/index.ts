@@ -19,6 +19,7 @@ export * from './contributionSubmissionStatus';
 export * from './contributionUpload';
 export * from './contributionUploadInput';
 export * from './contributionUploadInputContentType';
+export * from './designCombination';
 export * from './healthStatus';
 export * from './listing';
 export * from './listingInput';

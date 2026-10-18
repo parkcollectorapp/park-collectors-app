@@ -435,6 +435,37 @@
         }
       }
     },
+    "/collectors/admin/designs": {
+      "get": {
+        "operationId": "getAdminDesigns",
+        "responses": {
+          "200": {
+            "description": "Owner-only catalog with every original release for review",
+            "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Bucket"}}}}
+          },
+          "401": {"description": "Sign in required"},
+          "403": {"description": "Owner access required"}
+        }
+      },
+      "post": {
+        "operationId": "combineCatalogDesigns",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DesignCombination"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmed design, retaining all original releases",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Bucket"}}}
+          },
+          "400": {"description": "Invalid confirmation"},
+          "401": {"description": "Sign in required"},
+          "403": {"description": "Owner access required"},
+          "404": {"description": "Release no longer exists"},
+          "409": {"description": "Membership changed; review the entire design again"}
+        }
+      }
+    },
     "/collectors/admin/import": {
       "post": {
         "operationId": "importCatalog",
@@ -466,6 +497,15 @@
   },
   "components": {
     "schemas": {
+      "DesignCombination": {
+        "type": "object",
+        "required": ["releaseIds", "canonicalId", "confirmedIdentical"],
+        "properties": {
+          "releaseIds": {"type": "array", "minItems": 2, "maxItems": 1000, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "canonicalId": {"type": "string", "minLength": 1},
+          "confirmedIdentical": {"type": "boolean", "enum": [true]}
+        }
+      },
       "PublicContribution": {
         "type":"object",
         "required":["id","bucketId","releaseId","information","photoUrl","createdAt"],

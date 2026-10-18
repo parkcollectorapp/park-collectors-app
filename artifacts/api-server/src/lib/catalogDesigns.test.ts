@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canonicalDesignId, groupCatalogRecords, selectedDesignIds, upcomingDesigns, type CatalogRecord } from "./catalogDesigns";
+import { catalogDesigns, type CatalogRecord } from "./catalogDesigns";
+
+const { canonicalDesignId, groupCatalogRecords, selectedDesignIds, upcomingDesigns } = catalogDesigns([
+  { releaseId: "24", canonicalId: "24" }, { releaseId: "28", canonicalId: "24" },
+]);
 
 function record(id: string, overrides: Partial<CatalogRecord> = {}): CatalogRecord {
   return {
@@ -65,4 +69,33 @@ test("upcoming feed counts a design once and displays its next release, not its 
   assert.equal(design.park, "Magic Kingdom");
   assert.equal(design.releases.length, 2);
   assert.equal(upcomingDesigns(rows, "2026-11-01").length, 0);
+});
+
+test("persisted arbitrary memberships, not registry entries or equal names, define designs", () => {
+  const empty = catalogDesigns([]);
+  assert.equal(empty.groupCatalogRecords([record("24"), record("28")]).length, 2);
+  const saved = catalogDesigns([
+    { releaseId: "a", canonicalId: "b" },
+    { releaseId: "b", canonicalId: "b" },
+    { releaseId: "c", canonicalId: "b" },
+  ]);
+  assert.equal(saved.canonicalDesignId("a"), "b");
+  assert.deepEqual([...saved.designReleaseIds("c")].sort(), ["a", "b", "c"]);
+  assert.equal(saved.groupCatalogRecords([record("a"), record("b"), record("c"), record("d")]).length, 2);
+  assert.equal(saved.canonicalDesignId("d"), "d");
+});
+
+test("fresh snapshots reflect a second combination without mutating previous readers", () => {
+  const before = catalogDesigns([
+    { releaseId: "a", canonicalId: "a" }, { releaseId: "b", canonicalId: "a" },
+  ]);
+  const after = catalogDesigns(["a", "b", "c"].map((releaseId) => ({ releaseId, canonicalId: "c" })));
+  assert.equal(before.canonicalDesignId("b"), "a");
+  assert.equal(after.canonicalDesignId("a"), "c");
+  assert.equal(after.canonicalDesignId("b"), "c");
+  assert.deepEqual([...after.selectedDesignIds([
+    { bucketId: "a", owned: true, wishlisted: false },
+    { bucketId: "b", owned: false, wishlisted: true },
+    { bucketId: "c", owned: true, wishlisted: true },
+  ], "owned")], ["c"]);
 });

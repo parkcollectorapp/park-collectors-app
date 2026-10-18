@@ -28,6 +28,7 @@ import type {
   ContributionSubmission,
   ContributionUpload,
   ContributionUploadInput,
+  DesignCombination,
   HealthStatus,
   Listing,
   ListingInput,
@@ -1778,6 +1779,159 @@ export function useGetAdminStats<TData = Awaited<ReturnType<typeof getAdminStats
 
 
 
+
+export const getGetAdminDesignsUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/designs`
+}
+
+export const getAdminDesigns = async ( options?: Parameters<typeof customFetch>[1]): Promise<Bucket[]> => {
+
+  return customFetch<Bucket[]>(getGetAdminDesignsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminDesignsQueryKey = () => {
+    return [
+    `/api/collectors/admin/designs`
+    ] as const;
+    }
+
+
+export const getGetAdminDesignsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminDesigns>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminDesigns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminDesignsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminDesigns>>> = ({ signal }) => getAdminDesigns({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminDesigns>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminDesignsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminDesigns>>>
+export type GetAdminDesignsQueryError = ErrorType<void>
+
+
+
+export function useGetAdminDesigns<TData = Awaited<ReturnType<typeof getAdminDesigns>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminDesigns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminDesignsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCombineCatalogDesignsUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/designs`
+}
+
+export const combineCatalogDesigns = async (designCombination: DesignCombination, options?: Parameters<typeof customFetch>[1]): Promise<Bucket> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Bucket>(getCombineCatalogDesignsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(designCombination)
+  }
+);}
+
+
+
+
+
+export const getCombineCatalogDesignsMutationKey = () => ['combineCatalogDesigns'] as const;
+
+export const getCombineCatalogDesignsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof combineCatalogDesigns>>, TError,CombineCatalogDesignsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof combineCatalogDesigns>>, TError,CombineCatalogDesignsMutationVariables, TContext> => {
+
+const mutationKey = getCombineCatalogDesignsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof combineCatalogDesigns>>, CombineCatalogDesignsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  combineCatalogDesigns(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CombineCatalogDesignsMutationResult = NonNullable<Awaited<ReturnType<typeof combineCatalogDesigns>>>
+    export type CombineCatalogDesignsMutationBody = BodyType<DesignCombination>
+    export type CombineCatalogDesignsMutationError = ErrorType<void>
+    export type CombineCatalogDesignsMutationVariables = {data: BodyType<DesignCombination>}
+
+    export const useCombineCatalogDesigns = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof combineCatalogDesigns>>, TError,CombineCatalogDesignsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof combineCatalogDesigns>>,
+        TError,
+        CombineCatalogDesignsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCombineCatalogDesignsMutationOptions(options));
+    }
 
 export const getImportCatalogUrl = () => {
 

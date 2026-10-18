@@ -11,7 +11,7 @@ import {
   ReviewBucketContributionParams, ReviewBucketContributionBody, ReviewBucketContributionResponse,
 } from "@workspace/api-zod";
 import { currentUserId, getAdminEmail } from "../lib/collectorAccess";
-import { canonicalDesignId, designReleaseIds } from "../lib/catalogDesigns";
+import { loadCatalogDesigns } from "../lib/catalogDesignStore";
 import { detectContributionPhotoType, MAX_CONTRIBUTION_PHOTO_BYTES, mayReadContributionPhoto } from "../lib/contributionPolicy";
 import { ObjectStorageService } from "../lib/objectStorage";
 
@@ -32,7 +32,7 @@ async function requireOwner(req: Request, res: Response): Promise<boolean> {
   return false;
 }
 
-function publicContribution(row: typeof bucketContributionsTable.$inferSelect) {
+function publicContribution(row: typeof bucketContributionsTable.$inferSelect, canonicalDesignId: (id: string) => string) {
   return {
     id: String(row.id), bucketId: canonicalDesignId(row.bucketId), releaseId: row.bucketId,
     information: row.information,
@@ -42,6 +42,7 @@ function publicContribution(row: typeof bucketContributionsTable.$inferSelect) {
 }
 
 async function submissionRows(memberId?: string) {
+  const { canonicalDesignId } = await loadCatalogDesigns();
   const rows = await db.select({
     contribution: bucketContributionsTable,
     bucketName: bucketsTable.name, destination: bucketsTable.destination, park: bucketsTable.park,
@@ -52,7 +53,7 @@ async function submissionRows(memberId?: string) {
     .where(memberId ? eq(bucketContributionsTable.memberId, memberId) : undefined)
     .orderBy(desc(bucketContributionsTable.createdAt));
   return rows.map(({ contribution, ...details }) => ({
-    ...publicContribution(contribution), ...details,
+    ...publicContribution(contribution, canonicalDesignId), ...details,
     status: contribution.status, reviewNote: contribution.reviewNote,
     reviewedAt: contribution.reviewedAt?.toISOString() ?? null,
   }));
@@ -61,12 +62,13 @@ async function submissionRows(memberId?: string) {
 router.get("/collectors/buckets/:id/contributions", async (req, res): Promise<void> => {
   const params = GetBucketContributionsParams.safeParse(req.params);
   if (!params.success) { res.status(400).json({ error: "Invalid bucket." }); return; }
+  const { canonicalDesignId, designReleaseIds } = await loadCatalogDesigns();
   const rows = await db.select().from(bucketContributionsTable).where(and(
     inArray(bucketContributionsTable.bucketId, [...designReleaseIds(params.data.id)]),
     eq(bucketContributionsTable.status, "approved"),
   )).orderBy(desc(bucketContributionsTable.createdAt));
   res.setHeader("Cache-Control", "no-store");
-  res.json(GetBucketContributionsResponse.parse(rows.map(publicContribution)));
+  res.json(GetBucketContributionsResponse.parse(rows.map((row) => publicContribution(row, canonicalDesignId))));
 });
 
 router.get("/collectors/contributions/mine", async (req, res): Promise<void> => {

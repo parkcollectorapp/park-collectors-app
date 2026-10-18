@@ -21,7 +21,8 @@ import {
   wakeReleaseAlertWorker,
 } from "../lib/releaseAlerts";
 import { isUpcomingRelease } from "../lib/upcomingReleases";
-import { canonicalDesignId, designReleaseIds, groupCatalogRecords, selectedDesignIds, upcomingDesigns } from "../lib/catalogDesigns";
+import { combineDesigns, DesignCombinationError, loadCatalogDesigns, seedPreviouslyConfirmedDesign } from "../lib/catalogDesignStore";
+import { updateDesignState } from "../lib/catalogStateStore";
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import {
   CreateListingBody,
@@ -50,9 +51,23 @@ import {
   UpdateBucketStateBody,
   UpdateBucketStateParams,
   UpdateBucketStateResponse,
+  CombineCatalogDesignsBody,
+  CombineCatalogDesignsResponse,
+  GetAdminDesignsResponse,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
+let previousConfirmation: Promise<void> | undefined;
+router.use("/collectors", async (_req, _res, next) => {
+  // Seed data, never DDL. Retry after a failure rather than serving an ungrouped
+  // catalog, and don't cache membership: other owner sessions can change it.
+  previousConfirmation ??= seedPreviouslyConfirmedDesign().catch((error) => {
+    previousConfirmation = undefined;
+    throw error;
+  });
+  await previousConfirmation;
+  next();
+});
 startReleaseAlertWorker();
 const EMPTY_BUCKETS = {
   characters: [] as string[],
@@ -61,6 +76,7 @@ const EMPTY_BUCKETS = {
 };
 
 async function catalogSummary() {
+  const { groupCatalogRecords } = await loadCatalogDesigns();
   const [records, [members], [listings]] = await Promise.all([
     db.select().from(bucketsTable),
     db.select({ value: count() }).from(collectorProfilesTable),
@@ -101,6 +117,7 @@ async function requireProfile(req: Request, res: Response): Promise<string | nul
 }
 
 async function rowsForShelf(memberId: string) {
+  const { selectedDesignIds, groupCatalogRecords, canonicalDesignId } = await loadCatalogDesigns();
   const states = await db
     .select()
     .from(bucketStatesTable)
@@ -146,6 +163,7 @@ async function rowsForShelf(memberId: string) {
 }
 
 async function publicMemberRows() {
+  const { selectedDesignIds } = await loadCatalogDesigns();
   const profiles = await db
     .select()
     .from(collectorProfilesTable)
@@ -171,11 +189,13 @@ router.get("/collectors/summary", async (_req, res): Promise<void> => {
 });
 
 router.get("/collectors/buckets", async (_req, res): Promise<void> => {
+  const { groupCatalogRecords } = await loadCatalogDesigns();
   const rows = await db.select().from(bucketsTable).orderBy(desc(bucketsTable.year));
   res.json(GetBucketsResponse.parse(groupCatalogRecords(rows)));
 });
 
 router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
+  const { groupCatalogRecords, designReleaseIds } = await loadCatalogDesigns();
   const params = GetBucketParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -194,6 +214,7 @@ router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
 });
 
 router.get("/collectors/releases", async (_req, res): Promise<void> => {
+  const { upcomingDesigns } = await loadCatalogDesigns();
   const rows = await db
     .select()
     .from(bucketsTable)
@@ -295,38 +316,16 @@ router.patch("/collectors/buckets/:id/state", async (req, res): Promise<void> =>
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const buckets = await db
-    .select({ id: bucketsTable.id })
-    .from(bucketsTable)
-    .where(inArray(bucketsTable.id, [...designReleaseIds(params.data.id)]));
-  if (!buckets.length) {
+  const found = await updateDesignState(memberId, params.data.id, parsed.data);
+  if (!found) {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }
-  await db.transaction(async (tx) => {
-    const old = await tx.select().from(bucketStatesTable).where(and(
-      eq(bucketStatesTable.memberId, memberId),
-      inArray(bucketStatesTable.bucketId, buckets.map((bucket) => bucket.id)),
-    ));
-    await tx.insert(bucketStatesTable).values(buckets.map((bucket) => ({
-      memberId,
-      bucketId: bucket.id,
-      owned: parsed.data.owned ?? old.some((state) => state.owned),
-      wishlisted: parsed.data.wishlisted ?? old.some((state) => state.wishlisted),
-      updatedAt: new Date(),
-    }))).onConflictDoUpdate({
-      target: [bucketStatesTable.memberId, bucketStatesTable.bucketId],
-      set: {
-        ...(parsed.data.owned === undefined ? {} : { owned: parsed.data.owned }),
-        ...(parsed.data.wishlisted === undefined ? {} : { wishlisted: parsed.data.wishlisted }),
-        updatedAt: new Date(),
-      },
-    });
-  });
   res.json(UpdateBucketStateResponse.parse({ success: true }));
 });
 
 router.get("/collectors/listings", async (_req, res): Promise<void> => {
+  const { canonicalDesignId } = await loadCatalogDesigns();
   const rows = await db
     .select({
       id: listingsTable.id,
@@ -358,6 +357,7 @@ router.get("/collectors/listings", async (_req, res): Promise<void> => {
 });
 
 router.post("/collectors/listings", async (req, res): Promise<void> => {
+  const { canonicalDesignId, designReleaseIds } = await loadCatalogDesigns();
   const memberId = await requireProfile(req, res);
   if (!memberId) return;
   const parsed = CreateListingBody.safeParse(req.body);
@@ -397,6 +397,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
 });
 
 router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
+  const { canonicalDesignId } = await loadCatalogDesigns();
   const memberId = await requireProfile(req, res);
   if (!memberId) return;
   const params = EditListingParams.safeParse(req.params);
@@ -482,6 +483,7 @@ router.get("/collectors/admin", async (req, res): Promise<void> => {
     res.status(currentUserId(req) ? 403 : 401).json({ error: "Admin access is not configured for this account." });
     return;
   }
+  const { canonicalDesignId } = await loadCatalogDesigns();
   const [members, states, [listingCount]] = await Promise.all([
     db.select().from(collectorProfilesTable).orderBy(desc(collectorProfilesTable.joinedAt)),
     db.select().from(bucketStatesTable),
@@ -500,6 +502,35 @@ router.get("/collectors/admin", async (req, res): Promise<void> => {
       })),
     }),
   );
+});
+
+router.get("/collectors/admin/designs", async (req, res): Promise<void> => {
+  if (!await getAdminEmail(req)) {
+    res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
+    return;
+  }
+  const { groupCatalogRecords } = await loadCatalogDesigns();
+  const records = await db.select().from(bucketsTable).orderBy(desc(bucketsTable.year), asc(bucketsTable.id));
+  res.json(GetAdminDesignsResponse.parse(groupCatalogRecords(records)));
+});
+
+router.post("/collectors/admin/designs", async (req, res): Promise<void> => {
+  if (!await getAdminEmail(req)) {
+    res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
+    return;
+  }
+  const parsed = CombineCatalogDesignsBody.safeParse(req.body);
+  if (!parsed.success || parsed.data.confirmedIdentical !== true) {
+    res.status(400).json({ error: "Review the releases and explicitly confirm they are the same physical design." });
+    return;
+  }
+  try {
+    const design = await combineDesigns(parsed.data, currentUserId(req)!);
+    res.json(CombineCatalogDesignsResponse.parse(design));
+  } catch (error) {
+    if (!(error instanceof DesignCombinationError)) throw error;
+    res.status(error.status).json({ error: error.message });
+  }
 });
 
 router.post("/collectors/admin/import", async (req, res): Promise<void> => {
@@ -563,6 +594,7 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
       }
     }
   });
+  await seedPreviouslyConfirmedDesign();
   wakeReleaseAlertWorker();
   res.json(ImportCatalogResponse.parse(await catalogSummary()));
 });

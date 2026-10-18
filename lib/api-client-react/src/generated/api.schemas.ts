@@ -4,6 +4,18 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface DesignCombination {
+  /**
+     * @minItems 2
+     * @maxItems 1000
+     * @items.minLength 1
+     */
+  releaseIds: string[];
+  /** @minLength 1 */
+  canonicalId: string;
+  confirmedIdentical: true;
+}
+
 export interface PublicContribution {
   id: string;
   bucketId: string;

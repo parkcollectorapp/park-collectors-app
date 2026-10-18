@@ -27,6 +27,15 @@ The owner approved showing one entry per unique design, with all destinations, p
 
 **How to apply:** Preserve every original release record. Combine only owner-confirmed identical designs, never names alone. Carry owned and wishlist selections forward if any release was selected; removing a design must clear every associated selection. Count unique designs in progress and member statistics, keep original release links working, and search/filter across every associated release.
 
+
+## Safe verification of design combinations
+
+Do not combine real catalog designs merely to exercise a test, or leave invented test releases in the shared catalog. Use rolled-back database transactions for persistence checks and intercepted save responses for browser confirmation checks.
+
+**Why:** Test clicks cannot substitute for the owner's judgment that two physical designs are identical. The development catalog is real owner-supplied data, not disposable fixtures.
+
+**How to apply:** Keep test records invisible outside their transaction and roll it back, including on failures. When checking owner UI, distinguish intercepted UI checks from real API/database checks.
+
 ## New Releases means unreleased announcements
 
 The user states: “New releases should only list popcorn buckets that are announced but not yet released.”

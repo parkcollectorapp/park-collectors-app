@@ -1,0 +1,75 @@
+import { db, bucketsTable, catalogDesignMembersTable } from "@workspace/db";
+import { inArray, sql } from "drizzle-orm";
+import { catalogDesigns } from "./catalogDesigns";
+
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+// Serialize membership edits and collector state writes so a removal cannot race
+// a combination and leave a selected release hidden inside the new design.
+export async function lockDesignMembership(tx: Transaction) {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(72819405)`);
+}
+
+export async function loadCatalogDesigns(client: Transaction | typeof db = db) {
+  return catalogDesigns(await client.select().from(catalogDesignMembersTable));
+}
+
+// Data-only bootstrap of the pair already explicitly confirmed by the owner.
+// This is not schema migration or name-based inference. Never overwrite a later
+// owner choice. Runs before the first catalog request (also after a catalog import).
+export async function seedPreviouslyConfirmedDesign() {
+  await db.transaction(async (tx) => {
+    await lockDesignMembership(tx);
+    const releases = await tx.select({ id: bucketsTable.id }).from(bucketsTable)
+      .where(inArray(bucketsTable.id, ["24", "28"]));
+    if (releases.length !== 2) return;
+    const existing = await tx.select().from(catalogDesignMembersTable)
+      .where(inArray(catalogDesignMembersTable.releaseId, ["24", "28"]));
+    if (existing.length) return;
+    await tx.insert(catalogDesignMembersTable).values(["24", "28"].map((releaseId) => ({
+      releaseId, canonicalId: "24", confirmedBy: "prior-owner-confirmation",
+    })));
+  });
+}
+
+export class DesignCombinationError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+export async function combineDesigns(input: {
+  releaseIds: string[];
+  canonicalId: string;
+}, ownerId: string) {
+  return db.transaction((tx) => combineDesignsInTransaction(tx, input, ownerId));
+}
+
+export async function combineDesignsInTransaction(tx: Transaction, input: {
+  releaseIds: string[];
+  canonicalId: string;
+}, ownerId: string) {
+  await lockDesignMembership(tx);
+  const requested = new Set(input.releaseIds);
+  if (requested.size < 2 || requested.size !== input.releaseIds.length || !requested.has(input.canonicalId)) {
+    throw new DesignCombinationError(400, "Select distinct releases and a display release from that selection.");
+  }
+  const records = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, input.releaseIds));
+  if (records.length !== requested.size) {
+    throw new DesignCombinationError(404, "A selected release no longer exists. Refresh the catalog.");
+  }
+  const previous = await loadCatalogDesigns(tx);
+  const expanded = new Set(input.releaseIds.flatMap((id) => [...previous.designReleaseIds(id)]));
+  if (expanded.size !== requested.size) {
+    throw new DesignCombinationError(409, "Design membership changed. Refresh and review every release in the selected designs.");
+  }
+  // Keep every row and per-release selection; union is evaluated by the
+  // shared resolver on read. Subsequent state removals clear the entire group.
+  await tx.insert(catalogDesignMembersTable).values(input.releaseIds.map((releaseId) => ({
+    releaseId, canonicalId: input.canonicalId, confirmedBy: ownerId, confirmedAt: new Date(),
+  }))).onConflictDoUpdate({
+    target: catalogDesignMembersTable.releaseId,
+    set: { canonicalId: input.canonicalId, confirmedBy: ownerId, confirmedAt: new Date() },
+  });
+  return catalogDesigns(input.releaseIds.map((releaseId) => ({
+    releaseId, canonicalId: input.canonicalId,
+  }))).groupCatalogRecords(records)[0];
+}

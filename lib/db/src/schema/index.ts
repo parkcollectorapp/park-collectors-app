@@ -11,6 +11,8 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
+export * from "./catalog-designs";
+
 export const bucketsTable = pgTable("buckets", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),

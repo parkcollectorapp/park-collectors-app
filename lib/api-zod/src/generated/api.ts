@@ -615,6 +615,90 @@ export const GetAdminStatsResponse = zod.object({
 })
 
 
+export const GetAdminDesignsResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "notes": zod.string(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "imageUrl": zod.string().nullable(),
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
+})
+export const GetAdminDesignsResponse = zod.array(GetAdminDesignsResponseItem)
+
+
+
+export const combineCatalogDesignsBodyReleaseIdsMin = 2;
+export const combineCatalogDesignsBodyReleaseIdsMax = 1000;
+
+
+
+
+export const CombineCatalogDesignsBody = zod.object({
+  "releaseIds": zod.array(zod.string().min(1)).min(combineCatalogDesignsBodyReleaseIdsMin).max(combineCatalogDesignsBodyReleaseIdsMax),
+  "canonicalId": zod.string().min(1),
+  "confirmedIdentical": zod.literal(true)
+})
+
+export const CombineCatalogDesignsResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "notes": zod.string(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "imageUrl": zod.string().nullable(),
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
+})
+
+
 
 
 
