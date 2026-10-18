@@ -4,6 +4,80 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface DesignSeparationGroup {
+  /** @minLength 1 */
+  canonicalId: string;
+  /**
+     * @minItems 1
+     * @items.minLength 1
+     */
+  releaseIds: string[];
+}
+
+export interface DesignSeparation {
+  /** @minLength 1 */
+  sourceId: string;
+  /** @minItems 2 */
+  groups: DesignSeparationGroup[];
+}
+
+export interface DesignSeparationConfirmation {
+  /** @minLength 1 */
+  sourceId: string;
+  /** @minItems 2 */
+  groups: DesignSeparationGroup[];
+  /** @minLength 1 */
+  reviewToken: string;
+  confirmed: true;
+}
+
+export interface BucketRelease {
+  id: string;
+  name: string;
+  year: number;
+  /** @nullable */
+  releaseDate: string | null;
+  destination: string;
+  park: string;
+  datePrecision: string;
+  notes: string;
+  /** @nullable */
+  verification: string | null;
+  characters: string[];
+  seasons: string[];
+  festivals: string[];
+  owned: boolean;
+  /** @nullable */
+  imageUrl: string | null;
+}
+
+export interface Bucket {
+  id: string;
+  name: string;
+  year: number;
+  /** @nullable */
+  releaseDate: string | null;
+  destination: string;
+  park: string;
+  notes: string;
+  characters: string[];
+  seasons: string[];
+  festivals: string[];
+  /** @nullable */
+  imageUrl: string | null;
+  isNew: boolean;
+  datePrecision: string;
+  /** @nullable */
+  verification: string | null;
+  owned: boolean;
+  releases: BucketRelease[];
+}
+
+export interface DesignSeparationPreview {
+  reviewToken: string;
+  designs: Bucket[];
+}
+
 export interface DesignHistoryRelease {
   id: string;
   name: string;
@@ -13,6 +87,8 @@ export interface DesignHistoryRelease {
   destination: string;
   park: string;
   previousCanonicalId: string;
+  /** Present on separation events; absent on historical combinations. */
+  resultingCanonicalId?: string;
 }
 
 export interface DesignHistoryEntry {
@@ -117,48 +193,6 @@ export interface ContributionReviewInput {
 
 export interface HealthStatus {
   status: string;
-}
-
-export interface BucketRelease {
-  id: string;
-  name: string;
-  year: number;
-  /** @nullable */
-  releaseDate: string | null;
-  destination: string;
-  park: string;
-  datePrecision: string;
-  notes: string;
-  /** @nullable */
-  verification: string | null;
-  characters: string[];
-  seasons: string[];
-  festivals: string[];
-  owned: boolean;
-  /** @nullable */
-  imageUrl: string | null;
-}
-
-export interface Bucket {
-  id: string;
-  name: string;
-  year: number;
-  /** @nullable */
-  releaseDate: string | null;
-  destination: string;
-  park: string;
-  notes: string;
-  characters: string[];
-  seasons: string[];
-  festivals: string[];
-  /** @nullable */
-  imageUrl: string | null;
-  isNew: boolean;
-  datePrecision: string;
-  /** @nullable */
-  verification: string | null;
-  owned: boolean;
-  releases: BucketRelease[];
 }
 
 export interface Profile {

@@ -30,6 +30,14 @@ The owner approved showing one entry per unique design, with all destinations, p
 
 ## Safe verification of design combinations
 
+### Separating incorrectly combined variants
+
+Keep original per-release collector flags when separating designs; never guess which physical variant a collector intended. Explain during owner review that combined-design selections can carry to multiple resulting groups and collectors may need to refine those choices.
+
+**Why:** The owner requires accidental combinations to be correctable without losing collector choices. There is no reliable intent information to assign a combined selection to just one variant.
+
+**How to apply:** Require explicit owner review of complete resulting groups and the carry-forward policy. Do not treat separation as restoration of an unknowable historical checklist.
+
 Do not combine real catalog designs merely to exercise a test, or leave invented test releases in the shared catalog. Use rolled-back database transactions for persistence checks and intercepted save responses for browser confirmation checks.
 
 **Why:** Test clicks cannot substitute for the owner's judgment that two physical designs are identical. The development catalog is real owner-supplied data, not disposable fixtures.

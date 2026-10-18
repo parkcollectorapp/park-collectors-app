@@ -30,6 +30,9 @@ import type {
   ContributionUploadInput,
   DesignCombination,
   DesignHistoryPage,
+  DesignSeparation,
+  DesignSeparationConfirmation,
+  DesignSeparationPreview,
   GetDesignHistoryParams,
   HealthStatus,
   Listing,
@@ -2014,6 +2017,170 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCombineCatalogDesignsMutationOptions(options));
+    }
+
+export const getPreviewDesignSeparationUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/designs/separation-preview`
+}
+
+export const previewDesignSeparation = async (designSeparation: DesignSeparation, options?: Parameters<typeof customFetch>[1]): Promise<DesignSeparationPreview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<DesignSeparationPreview>(getPreviewDesignSeparationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(designSeparation)
+  }
+);}
+
+
+
+
+
+export const getPreviewDesignSeparationMutationKey = () => ['previewDesignSeparation'] as const;
+
+export const getPreviewDesignSeparationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewDesignSeparation>>, TError,PreviewDesignSeparationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewDesignSeparation>>, TError,PreviewDesignSeparationMutationVariables, TContext> => {
+
+const mutationKey = getPreviewDesignSeparationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewDesignSeparation>>, PreviewDesignSeparationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewDesignSeparation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewDesignSeparationMutationResult = NonNullable<Awaited<ReturnType<typeof previewDesignSeparation>>>
+    export type PreviewDesignSeparationMutationBody = BodyType<DesignSeparation>
+    export type PreviewDesignSeparationMutationError = ErrorType<void>
+    export type PreviewDesignSeparationMutationVariables = {data: BodyType<DesignSeparation>}
+
+    export const usePreviewDesignSeparation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewDesignSeparation>>, TError,PreviewDesignSeparationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof previewDesignSeparation>>,
+        TError,
+        PreviewDesignSeparationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewDesignSeparationMutationOptions(options));
+    }
+
+export const getSeparateCatalogDesignUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/designs/separate`
+}
+
+export const separateCatalogDesign = async (designSeparationConfirmation: DesignSeparationConfirmation, options?: Parameters<typeof customFetch>[1]): Promise<Bucket[]> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Bucket[]>(getSeparateCatalogDesignUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(designSeparationConfirmation)
+  }
+);}
+
+
+
+
+
+export const getSeparateCatalogDesignMutationKey = () => ['separateCatalogDesign'] as const;
+
+export const getSeparateCatalogDesignMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof separateCatalogDesign>>, TError,SeparateCatalogDesignMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof separateCatalogDesign>>, TError,SeparateCatalogDesignMutationVariables, TContext> => {
+
+const mutationKey = getSeparateCatalogDesignMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof separateCatalogDesign>>, SeparateCatalogDesignMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  separateCatalogDesign(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SeparateCatalogDesignMutationResult = NonNullable<Awaited<ReturnType<typeof separateCatalogDesign>>>
+    export type SeparateCatalogDesignMutationBody = BodyType<DesignSeparationConfirmation>
+    export type SeparateCatalogDesignMutationError = ErrorType<void>
+    export type SeparateCatalogDesignMutationVariables = {data: BodyType<DesignSeparationConfirmation>}
+
+    export const useSeparateCatalogDesign = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof separateCatalogDesign>>, TError,SeparateCatalogDesignMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof separateCatalogDesign>>,
+        TError,
+        SeparateCatalogDesignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSeparateCatalogDesignMutationOptions(options));
     }
 
 export const getImportCatalogUrl = () => {

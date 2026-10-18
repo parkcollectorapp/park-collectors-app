@@ -5,6 +5,7 @@ import { useGetAdminDesigns, useCombineCatalogDesigns } from '@workspace/api-cli
 import type { Bucket, BucketRelease } from '@workspace/api-client-react';
 import '../combine-designs.css';
 import { DesignHistory } from './DesignHistory';
+import { SeparateDesigns } from './SeparateDesigns';
 
 const PAGE = 24;
 
@@ -14,13 +15,13 @@ function haystack(b: Bucket) {
   return parts.filter(Boolean).join(' ').toLowerCase();
 }
 
-function releaseDate(r: BucketRelease) {
+export function releaseDate(r: BucketRelease) {
   if (!r.releaseDate) return `${r.year}`;
   const d = new Date(r.releaseDate);
   return isNaN(d.getTime()) ? r.releaseDate : `${d.toLocaleDateString(undefined, { timeZone: 'UTC' })}${r.datePrecision && r.datePrecision !== 'exact' ? ` (${r.datePrecision})` : ''}`;
 }
 
-function Photo({ url, alt }: { url: string | null; alt: string }) {
+export function Photo({ url, alt }: { url: string | null; alt: string }) {
   return <div className="cd-photo">{url ? <img src={url} alt={alt} loading="lazy" /> : <span><Sparkles size={16} />No photo</span>}</div>;
 }
 
@@ -29,7 +30,7 @@ function Tags({ label, values }: { label: string; values: string[] }) {
   return <div className="cd-tags"><span>{label}</span>{values.map(v => <i key={v}>{v}</i>)}</div>;
 }
 
-function ReleaseFull({ r, chosen, onChoose, disabled }: { r: BucketRelease; chosen?: boolean; onChoose?: () => void; disabled?: boolean }) {
+export function ReleaseFull({ r, chosen, onChoose, disabled }: { r: BucketRelease; chosen?: boolean; onChoose?: () => void; disabled?: boolean }) {
   return <article className={`cd-release ${chosen ? 'cd-chosen' : ''}`} data-testid={`card-review-release-${r.id}`}>
     <Photo url={r.imageUrl} alt={r.name} />
     <div className="cd-release-body">
@@ -100,7 +101,7 @@ export function CombineDesigns() {
       <div>
         <div className="eyebrow">OWNER-CONFIRMED ONLY</div>
         <h2 className="story">Combine identical designs</h2>
-        <p>Group catalog entries that are the <strong>same physical bucket</strong> released at different parks or times. Every original release and listing is kept, members who owned or wished for any of them keep that selection on the combined design, and unique-design counts update everywhere. <strong>This is not automatically reversible.</strong></p>
+        <p>Group catalog entries that are the <strong>same physical bucket</strong> released at different parks or times. Every original release and listing is kept, members who owned or wished for any of them keep that selection on the combined design, and unique-design counts update everywhere. <strong>Correcting a mistaken combination later requires a new owner-reviewed separation.</strong></p>
       </div>
     </div>
 
@@ -141,7 +142,7 @@ export function CombineDesigns() {
           {chosenGroups.map(g => <div key={g.id} className="cd-group"><div className="cd-group-title">From entry <strong>{g.name}</strong> · {g.releases.length} {g.releases.length === 1 ? 'release' : 'releases'}</div>{g.releases.map(r => <ReleaseFull key={r.id} r={r} chosen={canonical === r.id} onChoose={() => setCanonical(r.id)} disabled={pending} />)}</div>)}
         </fieldset>
         <div className="cd-confirm surface">
-          <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} disabled={pending} data-testid="checkbox-confirm-identical" /><span>I have compared the photos and details and confirm these are the <strong>identical physical design</strong>. Matching names do not prove this — colors, straps, lids and variants may differ between releases. Releases and listings are preserved, owned and wishlist selections are merged, and counts update. This cannot be automatically undone.</span></label>
+          <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} disabled={pending} data-testid="checkbox-confirm-identical" /><span>I have compared the photos and details and confirm these are the <strong>identical physical design</strong>. Matching names do not prove this — colors, straps, lids and variants may differ between releases. Releases and listings are preserved, owned and wishlist selections are merged, and counts update. Undoing this later requires a new, separately reviewed manual separation.</span></label>
           {error && <div className={`cd-banner ${error.conflict ? 'cd-warn' : 'cd-error'}`} role="alert" data-testid="status-combine-error"><ShieldCheck size={17} /><div>{error.text}</div>{error.conflict && <button className="button-quiet" onClick={refreshAndReselect} data-testid="button-refresh-reselect"><RefreshCw size={14} /> Refresh &amp; reselect</button>}</div>}
           <div className="cd-confirm-actions">
             <button className="button-quiet" onClick={reset} disabled={pending} data-testid="button-cancel-combine">Cancel</button>
@@ -150,6 +151,7 @@ export function CombineDesigns() {
           {!canonical && <p className="cd-muted">Choose a display release above to continue.</p>}
         </div>
       </div>}
+    <SeparateDesigns />
     <DesignHistory />
   </section>;
 }

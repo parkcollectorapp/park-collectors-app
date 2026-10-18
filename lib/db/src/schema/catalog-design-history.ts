@@ -11,6 +11,7 @@ export type DesignHistoryRelease = {
   destination: string;
   park: string;
   previousCanonicalId: string;
+  resultingCanonicalId?: string;
 };
 
 export const catalogDesignHistoryTable = pgTable("catalog_design_history", {

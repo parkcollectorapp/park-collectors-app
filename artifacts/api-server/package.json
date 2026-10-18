@@ -9,7 +9,7 @@
     "import-bucket-photos": "tsx ./src/scripts/importBucketPhotos.ts",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:catalog-designs": "tsx --test src/lib/catalogDesigns.test.ts src/lib/catalogDesignStore.test.ts"
+    "test:catalog-designs": "tsx --test src/lib/catalogDesigns.test.ts src/lib/catalogDesignStore.test.ts src/lib/catalogDesignSeparation.test.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.79",

@@ -482,6 +482,26 @@
         }
       }
     },
+    "/collectors/admin/designs/separation-preview": {
+      "post": {
+        "operationId": "previewDesignSeparation",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DesignSeparation"}}}},
+        "responses": {
+          "200": {"description": "Reviewed resulting groups", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DesignSeparationPreview"}}}},
+          "400": {"description": "Invalid groups"}, "401": {"description": "Sign in required"}, "403": {"description": "Owner only"}, "409": {"description": "Refresh membership"}
+        }
+      }
+    },
+    "/collectors/admin/designs/separate": {
+      "post": {
+        "operationId": "separateCatalogDesign",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DesignSeparationConfirmation"}}}},
+        "responses": {
+          "200": {"description": "Saved resulting designs", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Bucket"}}}}},
+          "400": {"description": "Explicit confirmation required"}, "401": {"description": "Sign in required"}, "403": {"description": "Owner only"}, "409": {"description": "Review expired"}
+        }
+      }
+    },
     "/collectors/admin/import": {
       "post": {
         "operationId": "importCatalog",
@@ -513,6 +533,36 @@
   },
   "components": {
     "schemas": {
+      "DesignSeparationGroup": {
+        "type": "object", "required": ["canonicalId", "releaseIds"],
+        "properties": {
+          "canonicalId": {"type": "string", "minLength": 1},
+          "releaseIds": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+        }
+      },
+      "DesignSeparation": {
+        "type": "object", "required": ["sourceId", "groups"],
+        "properties": {
+          "sourceId": {"type": "string", "minLength": 1},
+          "groups": {"type": "array", "minItems": 2, "items": {"$ref": "#/components/schemas/DesignSeparationGroup"}}
+        }
+      },
+      "DesignSeparationConfirmation": {
+        "type": "object", "required": ["sourceId", "groups", "reviewToken", "confirmed"],
+        "properties": {
+          "sourceId": {"type": "string", "minLength": 1},
+          "groups": {"type": "array", "minItems": 2, "items": {"$ref": "#/components/schemas/DesignSeparationGroup"}},
+          "reviewToken": {"type": "string", "minLength": 1},
+          "confirmed": {"type": "boolean", "enum": [true]}
+        }
+      },
+      "DesignSeparationPreview": {
+        "type": "object", "required": ["reviewToken", "designs"],
+        "properties": {
+          "reviewToken": {"type": "string"},
+          "designs": {"type": "array", "items": {"$ref": "#/components/schemas/Bucket"}}
+        }
+      },
       "DesignHistoryRelease": {
         "type": "object",
         "required": ["id", "name", "year", "releaseDate", "destination", "park", "previousCanonicalId"],
@@ -523,7 +573,8 @@
           "releaseDate": {"type": ["string", "null"]},
           "destination": {"type": "string"},
           "park": {"type": "string"},
-          "previousCanonicalId": {"type": "string"}
+          "previousCanonicalId": {"type": "string"},
+          "resultingCanonicalId": {"type": "string", "description": "Present on separation events; absent on historical combinations."}
         }
       },
       "DesignHistoryEntry": {

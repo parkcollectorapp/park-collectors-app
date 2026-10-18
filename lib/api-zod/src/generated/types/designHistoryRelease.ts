@@ -14,4 +14,6 @@ export interface DesignHistoryRelease {
   destination: string;
   park: string;
   previousCanonicalId: string;
+  /** Present on separation events; absent on historical combinations. */
+  resultingCanonicalId?: string;
 }

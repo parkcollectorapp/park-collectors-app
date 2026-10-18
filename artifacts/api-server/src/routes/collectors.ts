@@ -25,6 +25,8 @@ import {
 import { isUpcomingRelease } from "../lib/upcomingReleases";
 import { combineDesigns, DesignCombinationError, loadCatalogDesigns, seedPreviouslyConfirmedDesign } from "../lib/catalogDesignStore";
 import { updateDesignState } from "../lib/catalogStateStore";
+import { previewDesignSeparation, separateDesign } from "../lib/catalogDesignSeparation";
+import { PreviewDesignSeparationBody, PreviewDesignSeparationResponse, SeparateCatalogDesignBody, SeparateCatalogDesignResponse } from "@workspace/api-zod";
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import {
   CreateListingBody,
@@ -551,6 +553,44 @@ router.post("/collectors/admin/designs", async (req, res): Promise<void> => {
   try {
     const design = await combineDesigns(parsed.data, currentUserId(req)!);
     res.json(CombineCatalogDesignsResponse.parse(design));
+  } catch (error) {
+    if (!(error instanceof DesignCombinationError)) throw error;
+    res.status(error.status).json({ error: error.message });
+  }
+});
+
+router.post("/collectors/admin/designs/separation-preview", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (!await getAdminEmail(req)) {
+    res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
+    return;
+  }
+  const parsed = PreviewDesignSeparationBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Review every release and choose valid resulting groups." });
+    return;
+  }
+  try {
+    res.json(PreviewDesignSeparationResponse.parse(await previewDesignSeparation(parsed.data)));
+  } catch (error) {
+    if (!(error instanceof DesignCombinationError)) throw error;
+    res.status(error.status).json({ error: error.message });
+  }
+});
+
+router.post("/collectors/admin/designs/separate", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (!await getAdminEmail(req)) {
+    res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
+    return;
+  }
+  const parsed = SeparateCatalogDesignBody.safeParse(req.body);
+  if (!parsed.success || parsed.data.confirmed !== true) {
+    res.status(400).json({ error: "Explicitly confirm the reviewed groups and how collector choices carry forward." });
+    return;
+  }
+  try {
+    res.json(SeparateCatalogDesignResponse.parse(await separateDesign(parsed.data, currentUserId(req)!)));
   } catch (error) {
     if (!(error instanceof DesignCombinationError)) throw error;
     res.status(error.status).json({ error: error.message });

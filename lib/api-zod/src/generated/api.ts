@@ -638,7 +638,8 @@ export const GetDesignHistoryResponse = zod.object({
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
-  "previousCanonicalId": zod.string()
+  "previousCanonicalId": zod.string(),
+  "resultingCanonicalId": zod.string().optional().describe('Present on separation events; absent on historical combinations.')
 }))
 })),
   "hasMore": zod.boolean()
@@ -727,6 +728,115 @@ export const CombineCatalogDesignsResponse = zod.object({
   "imageUrl": zod.string().nullable()
 }))
 })
+
+
+
+
+
+
+export const previewDesignSeparationBodyGroupsMin = 2;
+
+
+
+export const PreviewDesignSeparationBody = zod.object({
+  "sourceId": zod.string().min(1),
+  "groups": zod.array(zod.object({
+  "canonicalId": zod.string().min(1),
+  "releaseIds": zod.array(zod.string().min(1)).min(1)
+})).min(previewDesignSeparationBodyGroupsMin)
+})
+
+export const PreviewDesignSeparationResponse = zod.object({
+  "reviewToken": zod.string(),
+  "designs": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "notes": zod.string(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "imageUrl": zod.string().nullable(),
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
+}))
+})
+
+
+
+
+
+
+export const separateCatalogDesignBodyGroupsMin = 2;
+
+
+
+
+export const SeparateCatalogDesignBody = zod.object({
+  "sourceId": zod.string().min(1),
+  "groups": zod.array(zod.object({
+  "canonicalId": zod.string().min(1),
+  "releaseIds": zod.array(zod.string().min(1)).min(1)
+})).min(separateCatalogDesignBodyGroupsMin),
+  "reviewToken": zod.string().min(1),
+  "confirmed": zod.literal(true)
+})
+
+export const SeparateCatalogDesignResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "notes": zod.string(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "imageUrl": zod.string().nullable(),
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
+})
+export const SeparateCatalogDesignResponse = zod.array(SeparateCatalogDesignResponseItem)
 
 
 
