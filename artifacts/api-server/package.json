@@ -9,7 +9,8 @@
     "import-bucket-photos": "tsx ./src/scripts/importBucketPhotos.ts",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:catalog-designs": "tsx --test src/lib/catalogDesigns.test.ts src/lib/catalogDesignStore.test.ts src/lib/catalogDesignSeparation.test.ts && pnpm run test:design-history-api",
+    "test:catalog-designs": "tsx --test src/lib/catalogDesigns.test.ts src/lib/catalogDesignStore.test.ts src/lib/catalogDesignSeparation.test.ts && pnpm run test:design-history-api && pnpm run test:admin-access-api",
+    "test:admin-access-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.admin-access.test.ts",
     "test:design-history-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.design-history.test.ts",
     "test:members-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.members.test.ts"
   },
