@@ -10,7 +10,8 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:catalog-designs": "tsx --test src/lib/catalogDesigns.test.ts src/lib/catalogDesignStore.test.ts src/lib/catalogDesignSeparation.test.ts && pnpm run test:design-history-api",
-    "test:design-history-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.design-history.test.ts"
+    "test:design-history-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.design-history.test.ts",
+    "test:members-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.members.test.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.79",

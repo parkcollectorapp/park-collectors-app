@@ -1,0 +1,188 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import { after, mock, test } from "node:test";
+import express from "express";
+import { eq, sql } from "drizzle-orm";
+import { db, pool, bucketsTable, bucketStatesTable, collectorProfilesTable, listingsTable } from "@workspace/db";
+import * as designStore from "../lib/catalogDesignStore";
+
+// Keep the route, serializers, design resolver, and PostgreSQL queries real.
+// Disable only unrelated startup writes/workers, as in the history API harness.
+mock.module(new URL("../lib/catalogDesignStore.ts", import.meta.url).href, {
+  namedExports: { ...designStore, seedPreviouslyConfirmedDesign: async () => {} },
+});
+mock.module(new URL("../lib/releaseAlerts.ts", import.meta.url).href, {
+  namedExports: {
+    startReleaseAlertWorker: () => {},
+    wakeReleaseAlertWorker: () => {},
+  },
+});
+
+after(async () => {
+  mock.restoreAll();
+  await pool.end();
+});
+
+const profiles = [false, true].flatMap((shareCollection) =>
+  [false, true].map((showContact) => ({
+    id: `privacy-fixture-${shareCollection}-${showContact}`,
+    name: `Fixture collector ${shareCollection} ${showContact}`,
+    email: `fixture-${shareCollection}-${showContact}@example.invalid`,
+    phone: `fixture-phone-${shareCollection}-${showContact}`,
+    shareCollection,
+    showContact,
+    releaseEmails: true,
+    groupConfirmed: true,
+    joinedAt: new Date("2026-01-01T12:00:00.000Z"),
+  })),
+);
+
+function publicMember(profile: typeof profiles[number], showContact = profile.showContact) {
+  // Explicit allowlist, not derived from the API schema: added fields must fail.
+  return {
+    id: profile.id,
+    name: profile.name,
+    ownedCount: 1,
+    wishlistCount: 1,
+    listingCount: 1,
+    email: showContact ? profile.email : null,
+    phone: showContact ? profile.phone : null,
+  };
+}
+
+test("public member APIs respect collection and contact privacy", async (t) => {
+  const rollback = new Error("rollback isolated member API fixtures");
+  await assert.rejects(db.transaction(async (tx) => {
+    // Shadow every table read by these endpoints. No real profiles/catalog
+    // records are read or changed, and explicit IDs avoid real serial sequences.
+    // No defaults/indexes/FKs are copied from the permanent tables.
+    const tables = [
+      "collector_profiles", "bucket_states", "listings", "buckets", "catalog_design_members",
+    ];
+    for (const table of tables) {
+      await tx.execute(sql.raw(
+        `CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING CONSTRAINTS) ON COMMIT DROP`,
+      ));
+    }
+    await tx.execute(sql`SET LOCAL search_path TO pg_temp`);
+    for (const table of tables) {
+      const [location] = (await tx.execute(sql`
+        SELECT to_regclass(${table})::oid =
+               to_regclass(${`pg_temp.${table}`})::oid AS isolated
+      `)).rows;
+      assert.equal(location.isolated, true, `${table} must resolve to a temporary table`);
+    }
+
+    await tx.insert(collectorProfilesTable).values(profiles);
+    const bucketId = "privacy-fixture-bucket";
+    await tx.insert(bucketsTable).values({
+      id: bucketId, name: "Test fixture, not catalog data", year: 2026,
+      destination: "Fixture destination", park: "Fixture park",
+      datePrecision: "day", notes: "", characters: [], seasons: [], festivals: [], owned: false,
+    });
+    await tx.insert(bucketStatesTable).values(profiles.map((profile) => ({
+      memberId: profile.id, bucketId, owned: true, wishlisted: true,
+      updatedAt: new Date("2026-01-01T12:00:00.000Z"),
+    })));
+    await tx.insert(listingsTable).values(profiles.map((profile, index) => ({
+      id: index + 1, memberId: profile.id, bucketId, type: "sale",
+      price: "12.00", condition: "Fixture condition", notes: "Fixture listing",
+      createdAt: new Date("2026-01-01T12:00:00.000Z"),
+    })));
+
+    const select = mock.method(db, "select", tx.select.bind(tx));
+    let server: ReturnType<typeof createServer> | undefined;
+    try {
+      const { default: collectors } = await import("./collectors");
+      const app = express();
+      app.use("/api", collectors);
+      server = createServer(app);
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      const address = server.address();
+      assert.ok(address && typeof address === "object");
+      // Ephemeral fixture server only, not the running application service.
+      const endpoint = `http://127.0.0.1:${address.port}/api/collectors/members`;
+      const request = (id?: string) =>
+        fetch(id === undefined ? endpoint : `${endpoint}/${encodeURIComponent(id)}`);
+      const directory = async () => {
+        const response = await request();
+        assert.equal(response.status, 200);
+        return await response.json() as unknown[];
+      };
+      const detail = async (id: string) => {
+        const response = await request(id);
+        assert.equal(response.status, 200);
+        return await response.json() as {
+          member: ReturnType<typeof publicMember>;
+          shelf: { owned: { id: string }[]; wishlist: { id: string }[]; listings: { memberId: string }[] };
+        };
+      };
+      const shared = profiles.filter(profile => profile.shareCollection);
+
+      await t.test("anonymous directory omits private profiles even with contact sharing enabled", async () => {
+        const rows = await directory();
+        assert.deepEqual(rows, shared.map(profile => publicMember(profile)));
+      });
+
+      await t.test("private and nonexistent profiles return the same 404 without a shelf", async () => {
+        for (const id of [
+          ...profiles.filter(profile => !profile.shareCollection).map(profile => profile.id),
+          "privacy-fixture-missing",
+        ]) {
+          const response = await request(id);
+          assert.equal(response.status, 404);
+          assert.deepEqual(await response.json(), { error: "Member not found." });
+        }
+      });
+
+      await t.test("shared detail exposes exactly the intended member fields and that collector's shelf", async () => {
+        for (const profile of shared) {
+          const result = await detail(profile.id);
+          assert.deepEqual(Object.keys(result).sort(), ["member", "shelf"]);
+          assert.deepEqual(result.member, publicMember(profile));
+          assert.deepEqual(Object.keys(result.shelf).sort(), ["listings", "owned", "wishlist"]);
+          assert.deepEqual(result.shelf.owned.map(bucket => bucket.id), [bucketId]);
+          assert.deepEqual(result.shelf.wishlist.map(bucket => bucket.id), [bucketId]);
+          assert.deepEqual(result.shelf.listings.map(listing => listing.memberId), [profile.id]);
+          if (!profile.showContact) {
+            const body = JSON.stringify(result);
+            assert.equal(body.includes(profile.email), false);
+            assert.equal(body.includes(profile.phone), false);
+          }
+        }
+      });
+
+      await t.test("contact opt-in and revocation take effect in both endpoints", async () => {
+        const profile = shared.find(profile => !profile.showContact)!;
+        for (const showContact of [true, false]) {
+          await tx.update(collectorProfilesTable).set({ showContact })
+            .where(eq(collectorProfilesTable.id, profile.id));
+          const rows = await directory() as ReturnType<typeof publicMember>[];
+          assert.deepEqual(rows.find(row => row.id === profile.id), publicMember(profile, showContact));
+          assert.deepEqual((await detail(profile.id)).member, publicMember(profile, showContact));
+        }
+      });
+
+      await t.test("revoking collection sharing hides a formerly public profile despite contact opt-in", async () => {
+        const profile = shared.find(profile => profile.showContact)!;
+        await tx.update(collectorProfilesTable).set({ shareCollection: false })
+          .where(eq(collectorProfilesTable.id, profile.id));
+        assert.deepEqual(await directory(), [publicMember(shared[0])]);
+        const response = await request(profile.id);
+        assert.equal(response.status, 404);
+        assert.deepEqual(await response.json(), { error: "Member not found." });
+      });
+    } finally {
+      if (server) {
+        await new Promise<void>((resolve, reject) => {
+          server!.close(error => error ? reject(error) : resolve());
+          server!.closeAllConnections();
+        });
+      }
+      select.mock.restore();
+    }
+    throw rollback;
+  }), error => error === rollback);
+});
