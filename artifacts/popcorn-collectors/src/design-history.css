@@ -1,0 +1,10 @@
+.design-history { margin-top: 36px; }
+.dh-entry { margin-top: 12px; border-radius: 16px; overflow-wrap: anywhere; }
+.dh-entry summary { padding: 20px; cursor: pointer; }
+.dh-entry summary strong { color: hsl(var(--primary)); }
+.dh-entry summary span { display: block; margin-top: 8px; font-size: .85rem; opacity: .75; }
+.dh-details { padding: 0 22px 22px; font-size: .9rem; line-height: 1.7; }
+.dh-details h3 { margin-top: 20px; }
+.dh-group { border-left: 2px solid hsl(var(--primary)); padding-left: 16px; margin: 14px 0; }
+.dh-id { font-family: monospace; }
+.dh-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }

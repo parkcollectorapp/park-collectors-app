@@ -29,6 +29,8 @@ import type {
   ContributionUpload,
   ContributionUploadInput,
   DesignCombination,
+  DesignHistoryPage,
+  GetDesignHistoryParams,
   HealthStatus,
   Listing,
   ListingInput,
@@ -1768,6 +1770,87 @@ export function useGetAdminStats<TData = Awaited<ReturnType<typeof getAdminStats
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAdminStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetDesignHistoryUrl = (params?: GetDesignHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/collectors/admin/design-history?${stringifiedParams}` : `/api/collectors/admin/design-history`
+}
+
+/**
+ * Owner-only immutable design confirmations, newest first. beforeId is an exclusive pagination cursor.
+ */
+export const getDesignHistory = async (params?: GetDesignHistoryParams, options?: Parameters<typeof customFetch>[1]): Promise<DesignHistoryPage> => {
+
+  return customFetch<DesignHistoryPage>(getGetDesignHistoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDesignHistoryQueryKey = (params?: GetDesignHistoryParams,) => {
+    return [
+    `/api/collectors/admin/design-history`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetDesignHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getDesignHistory>>, TError = ErrorType<void>>(params?: GetDesignHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDesignHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDesignHistoryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDesignHistory>>> = ({ signal }) => getDesignHistory(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDesignHistory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDesignHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getDesignHistory>>>
+export type GetDesignHistoryQueryError = ErrorType<void>
+
+
+
+export function useGetDesignHistory<TData = Awaited<ReturnType<typeof getDesignHistory>>, TError = ErrorType<void>>(
+ params?: GetDesignHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDesignHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDesignHistoryQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

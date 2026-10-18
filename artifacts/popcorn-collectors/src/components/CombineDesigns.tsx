@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Layers, LoaderCircle, RefreshCw, Search, 
 import { useGetAdminDesigns, useCombineCatalogDesigns } from '@workspace/api-client-react';
 import type { Bucket, BucketRelease } from '@workspace/api-client-react';
 import '../combine-designs.css';
+import { DesignHistory } from './DesignHistory';
 
 const PAGE = 24;
 
@@ -149,5 +150,6 @@ export function CombineDesigns() {
           {!canonical && <p className="cd-muted">Choose a display release above to continue.</p>}
         </div>
       </div>}
+    <DesignHistory />
   </section>;
 }

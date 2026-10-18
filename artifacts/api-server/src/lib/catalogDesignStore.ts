@@ -1,4 +1,4 @@
-import { db, bucketsTable, catalogDesignMembersTable } from "@workspace/db";
+import { db, bucketsTable, catalogDesignMembersTable, catalogDesignHistoryTable } from "@workspace/db";
 import { inArray, sql } from "drizzle-orm";
 import { catalogDesigns } from "./catalogDesigns";
 
@@ -63,11 +63,22 @@ export async function combineDesignsInTransaction(tx: Transaction, input: {
   }
   // Keep every row and per-release selection; union is evaluated by the
   // shared resolver on read. Subsequent state removals clear the entire group.
+  const confirmedAt = new Date();
+  await tx.insert(catalogDesignHistoryTable).values({
+    confirmedBy: ownerId,
+    confirmedAt,
+    canonicalId: input.canonicalId,
+    releases: records.map((record) => ({
+      id: record.id, name: record.name, year: record.year,
+      releaseDate: record.releaseDate, destination: record.destination, park: record.park,
+      previousCanonicalId: previous.canonicalDesignId(record.id),
+    })).sort((a, b) => a.id.localeCompare(b.id)),
+  });
   await tx.insert(catalogDesignMembersTable).values(input.releaseIds.map((releaseId) => ({
-    releaseId, canonicalId: input.canonicalId, confirmedBy: ownerId, confirmedAt: new Date(),
+    releaseId, canonicalId: input.canonicalId, confirmedBy: ownerId, confirmedAt,
   }))).onConflictDoUpdate({
     target: catalogDesignMembersTable.releaseId,
-    set: { canonicalId: input.canonicalId, confirmedBy: ownerId, confirmedAt: new Date() },
+    set: { canonicalId: input.canonicalId, confirmedBy: ownerId, confirmedAt },
   });
   return catalogDesigns(input.releaseIds.map((releaseId) => ({
     releaseId, canonicalId: input.canonicalId,

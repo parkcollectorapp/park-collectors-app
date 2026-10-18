@@ -4,6 +4,30 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface DesignHistoryRelease {
+  id: string;
+  name: string;
+  year: number;
+  /** @nullable */
+  releaseDate: string | null;
+  destination: string;
+  park: string;
+  previousCanonicalId: string;
+}
+
+export interface DesignHistoryEntry {
+  id: number;
+  confirmedBy: string;
+  confirmedAt: string;
+  canonicalId: string;
+  releases: DesignHistoryRelease[];
+}
+
+export interface DesignHistoryPage {
+  entries: DesignHistoryEntry[];
+  hasMore: boolean;
+}
+
 export interface DesignCombination {
   /**
      * @minItems 2
@@ -284,4 +308,11 @@ export interface CatalogBucketInput {
 export interface CatalogImport {
   buckets: CatalogBucketInput[];
 }
+
+export type GetDesignHistoryParams = {
+/**
+ * @minimum 1
+ */
+beforeId?: number;
+};
 

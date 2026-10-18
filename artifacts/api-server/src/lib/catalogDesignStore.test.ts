@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
-import { db, pool, bucketsTable, bucketStatesTable, collectorProfilesTable, listingsTable, catalogDesignMembersTable } from "@workspace/db";
+import { db, pool, bucketsTable, bucketStatesTable, collectorProfilesTable, listingsTable, catalogDesignMembersTable, catalogDesignHistoryTable } from "@workspace/db";
 import { combineDesignsInTransaction, DesignCombinationError, loadCatalogDesigns } from "./catalogDesignStore";
 import { updateDesignStateInTransaction } from "./catalogStateStore";
 import { CombineCatalogDesignsBody } from "@workspace/api-zod";
@@ -13,11 +13,11 @@ after(async () => { await pool.end(); });
 // in the owner's catalog, trigger emails, or alter a real collector's selections.
 test("database membership persists, unions selections, preserves releases/listings and clears all aliases", async () => {
   const rollback = new Error("test rollback");
+  const prefix = `test-${randomUUID()}`;
+  const memberId = `${prefix}-member`;
   try {
     await db.transaction(async (tx) => {
-      const prefix = `test-${randomUUID()}`;
       const ids = ["a", "b", "c", "d"].map((id) => `${prefix}-${id}`);
-      const memberId = `${prefix}-member`;
       await tx.insert(bucketsTable).values(ids.map((id, index) => ({
         id, name: "Transaction-only test fixture", year: 2020 + index,
         destination: `Fixture destination ${index}`, park: `Fixture park ${index}`,
@@ -40,6 +40,13 @@ test("database membership persists, unions selections, preserves releases/listin
       assert.equal(combined.id, ids[1]);
       assert.equal(combined.releases.length, 2);
       assert.equal(combined.imageUrl, "/fixture-1.jpg");
+      const firstHistory = await tx.select().from(catalogDesignHistoryTable).where(eq(catalogDesignHistoryTable.confirmedBy, memberId));
+      assert.equal(firstHistory.length, 1);
+      assert.equal(firstHistory[0].canonicalId, ids[1]);
+      assert.equal(firstHistory[0].confirmedBy, memberId);
+      assert.ok(firstHistory[0].confirmedAt instanceof Date);
+      assert.deepEqual(firstHistory[0].releases.map(r => [r.id, r.previousCanonicalId]), [[ids[0], ids[0]], [ids[1], ids[1]]]);
+      assert.equal(firstHistory[0].releases[1].park, "Fixture park 1");
       let resolver = await loadCatalogDesigns(tx);
       assert.equal(resolver.canonicalDesignId(ids[0]), ids[1]);
       assert.deepEqual(resolver.designReleaseIds(ids[0]), ids.slice(0, 2));
@@ -62,6 +69,16 @@ test("database membership persists, unions selections, preserves releases/listin
         combineDesignsInTransaction(tx, { releaseIds: ids.slice(0, 2), canonicalId: ids[3] }, memberId),
         (error: unknown) => error instanceof DesignCombinationError && error.status === 400,
       );
+      assert.deepEqual(await tx.select().from(catalogDesignHistoryTable).where(eq(catalogDesignHistoryTable.confirmedBy, memberId)), firstHistory);
+
+      // History and membership must both disappear if the transaction fails.
+      const abort = new Error("simulate failed save");
+      await assert.rejects(tx.transaction(async savepoint => {
+        await combineDesignsInTransaction(savepoint, { releaseIds: ids.slice(0, 3), canonicalId: ids[2] }, memberId);
+        throw abort;
+      }), error => error === abort);
+      assert.deepEqual(await tx.select().from(catalogDesignHistoryTable).where(eq(catalogDesignHistoryTable.confirmedBy, memberId)), firstHistory);
+      assert.equal((await loadCatalogDesigns(tx)).canonicalDesignId(ids[0]), ids[1]);
 
       // Combining an existing group moves every member, including its old
       // canonical URL. Repeating the same confirmation is idempotent.
@@ -74,6 +91,14 @@ test("database membership persists, unions selections, preserves releases/listin
       const membership = await tx.select().from(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
       assert.equal(membership.length, 3);
       assert.ok(membership.every((row) => row.confirmedBy === memberId && row.confirmedAt instanceof Date));
+      const history = (await tx.select().from(catalogDesignHistoryTable).where(eq(catalogDesignHistoryTable.confirmedBy, memberId))).sort((a, b) => a.id - b.id);
+      assert.equal(history.length, 3); // each explicit confirmation, including a repeat
+      assert.deepEqual(history[0], firstHistory[0]); // earlier decisions never overwritten
+      assert.equal(history[1].canonicalId, ids[2]);
+      assert.deepEqual(history[1].releases.map(r => [r.id, r.previousCanonicalId]), [[ids[0], ids[1]], [ids[1], ids[1]], [ids[2], ids[2]]]);
+      assert.ok(history[2].releases.every(r => r.previousCanonicalId === ids[2]));
+      await tx.update(bucketsTable).set({ name: "Changed after confirmation" }).where(eq(bucketsTable.id, ids[0]));
+      assert.deepEqual((await tx.select().from(catalogDesignHistoryTable).where(eq(catalogDesignHistoryTable.id, history[0].id)))[0], firstHistory[0]);
 
       // Removing owned from an old alias clears every release while preserving
       // the independent wishlist union.
@@ -95,6 +120,7 @@ test("database membership persists, unions selections, preserves releases/listin
   } catch (error) {
     if (error !== rollback) throw error;
   }
+  assert.deepEqual(await db.select().from(catalogDesignHistoryTable).where(eq(catalogDesignHistoryTable.confirmedBy, memberId)), []);
 });
 
 test("API contract requires explicit identical-design confirmation", () => {

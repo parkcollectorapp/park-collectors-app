@@ -3,3 +3,4 @@
 - [Email integration constraints](email-integration-constraints.md) — Resend is send-only; read failures do not mean sending is disconnected.
 - [Collector membership](collector-membership-policy.md) — direct or social sign-in must not bypass collector details and explicit Facebook-group confirmation.
 - [Member contributions](member-contribution-policy.md) — bucket information and photos from members stay private until the owner approves them.
+- [Legacy design confirmations](design-history-policy.md) — do not invent historical events from latest membership or seed timestamps.

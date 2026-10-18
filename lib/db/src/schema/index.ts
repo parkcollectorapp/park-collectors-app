@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 export * from "./catalog-designs";
+export * from "./catalog-design-history";
 
 export const bucketsTable = pgTable("buckets", {
   id: text("id").primaryKey(),

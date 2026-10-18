@@ -7,6 +7,7 @@ import {
   desc,
   eq,
   inArray,
+  lt,
 } from "drizzle-orm";
 import {
   bucketsTable,
@@ -15,6 +16,7 @@ import {
   db,
   listingsTable,
   releaseAlertDeliveriesTable,
+  catalogDesignHistoryTable,
 } from "@workspace/db";
 import {
   startReleaseAlertWorker,
@@ -54,6 +56,8 @@ import {
   CombineCatalogDesignsBody,
   CombineCatalogDesignsResponse,
   GetAdminDesignsResponse,
+  GetDesignHistoryQueryParams,
+  GetDesignHistoryResponse,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -502,6 +506,26 @@ router.get("/collectors/admin", async (req, res): Promise<void> => {
       })),
     }),
   );
+});
+
+router.get("/collectors/admin/design-history", async (req, res): Promise<void> => {
+  if (!await getAdminEmail(req)) {
+    res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
+    return;
+  }
+  res.setHeader("Cache-Control", "private, no-store");
+  const parsed = GetDesignHistoryQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid history cursor." });
+    return;
+  }
+  const rows = await db.select().from(catalogDesignHistoryTable)
+    .where(parsed.data.beforeId ? lt(catalogDesignHistoryTable.id, parsed.data.beforeId) : undefined)
+    .orderBy(desc(catalogDesignHistoryTable.id)).limit(26);
+  res.json(GetDesignHistoryResponse.parse({
+    entries: rows.slice(0, 25).map((row) => ({ ...row, confirmedAt: row.confirmedAt.toISOString() })),
+    hasMore: rows.length > 25,
+  }));
 });
 
 router.get("/collectors/admin/designs", async (req, res): Promise<void> => {

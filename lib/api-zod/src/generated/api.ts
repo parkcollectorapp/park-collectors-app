@@ -615,6 +615,36 @@ export const GetAdminStatsResponse = zod.object({
 })
 
 
+/**
+ * Owner-only immutable design confirmations, newest first. beforeId is an exclusive pagination cursor.
+ */
+
+
+
+export const GetDesignHistoryQueryParams = zod.object({
+  "beforeId": zod.coerce.number().int().min(1).optional()
+})
+
+export const GetDesignHistoryResponse = zod.object({
+  "entries": zod.array(zod.object({
+  "id": zod.number().int(),
+  "confirmedBy": zod.string(),
+  "confirmedAt": zod.coerce.date(),
+  "canonicalId": zod.string(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "previousCanonicalId": zod.string()
+}))
+})),
+  "hasMore": zod.boolean()
+})
+
+
 export const GetAdminDesignsResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),

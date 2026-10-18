@@ -435,6 +435,22 @@
         }
       }
     },
+    "/collectors/admin/design-history": {
+      "get": {
+        "operationId": "getDesignHistory",
+        "tags": ["collectors"],
+        "description": "Owner-only immutable design confirmations, newest first. beforeId is an exclusive pagination cursor.",
+        "parameters": [
+          {"name": "beforeId", "in": "query", "schema": {"type": "integer", "minimum": 1}}
+        ],
+        "responses": {
+          "200": {"description": "History page", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/DesignHistoryPage"}}}},
+          "400": {"description": "Invalid cursor"},
+          "401": {"description": "Sign-in required"},
+          "403": {"description": "Owner access required"}
+        }
+      }
+    },
     "/collectors/admin/designs": {
       "get": {
         "operationId": "getAdminDesigns",
@@ -497,6 +513,38 @@
   },
   "components": {
     "schemas": {
+      "DesignHistoryRelease": {
+        "type": "object",
+        "required": ["id", "name", "year", "releaseDate", "destination", "park", "previousCanonicalId"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "year": {"type": "integer"},
+          "releaseDate": {"type": ["string", "null"]},
+          "destination": {"type": "string"},
+          "park": {"type": "string"},
+          "previousCanonicalId": {"type": "string"}
+        }
+      },
+      "DesignHistoryEntry": {
+        "type": "object",
+        "required": ["id", "confirmedBy", "confirmedAt", "canonicalId", "releases"],
+        "properties": {
+          "id": {"type": "integer"},
+          "confirmedBy": {"type": "string"},
+          "confirmedAt": {"type": "string", "format": "date-time"},
+          "canonicalId": {"type": "string"},
+          "releases": {"type": "array", "items": {"$ref": "#/components/schemas/DesignHistoryRelease"}}
+        }
+      },
+      "DesignHistoryPage": {
+        "type": "object",
+        "required": ["entries", "hasMore"],
+        "properties": {
+          "entries": {"type": "array", "items": {"$ref": "#/components/schemas/DesignHistoryEntry"}},
+          "hasMore": {"type": "boolean"}
+        }
+      },
       "DesignCombination": {
         "type": "object",
         "required": ["releaseIds", "canonicalId", "confirmedIdentical"],
