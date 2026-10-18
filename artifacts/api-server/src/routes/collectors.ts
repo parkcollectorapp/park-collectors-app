@@ -1,12 +1,11 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { clerkClient, getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
 import {
   and,
   asc,
   count,
   desc,
   eq,
-  gt,
   inArray,
 } from "drizzle-orm";
 import {
@@ -21,7 +20,9 @@ import {
   startReleaseAlertWorker,
   wakeReleaseAlertWorker,
 } from "../lib/releaseAlerts";
-import { isUpcomingRelease, releaseDay } from "../lib/upcomingReleases";
+import { isUpcomingRelease } from "../lib/upcomingReleases";
+import { canonicalDesignId, designReleaseIds, groupCatalogRecords, selectedDesignIds, upcomingDesigns } from "../lib/catalogDesigns";
+import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import {
   CreateListingBody,
   CreateListingResponse,
@@ -53,39 +54,26 @@ import {
 
 const router: IRouter = Router();
 startReleaseAlertWorker();
-const TARGET_BUCKET_COUNT = 366;
 const EMPTY_BUCKETS = {
   characters: [] as string[],
   seasons: [] as string[],
   festivals: [] as string[],
 };
 
-function currentUserId(req: Request): string | null {
-  return getAuth(req).userId ?? null;
-}
-
-function isAdminEmail(email: string): boolean {
-  const configured = process.env.POPCORN_ADMIN_EMAIL?.trim().toLowerCase();
-  return !!configured && email.trim().toLowerCase() === configured;
-}
-
-function bucketResult(bucket: typeof bucketsTable.$inferSelect) {
+async function catalogSummary() {
+  const [records, [members], [listings]] = await Promise.all([
+    db.select().from(bucketsTable),
+    db.select({ value: count() }).from(collectorProfilesTable),
+    db.select({ value: count() }).from(listingsTable),
+  ]);
+  const designs = groupCatalogRecords(records);
   return {
-    id: bucket.id,
-    name: bucket.name,
-    year: bucket.year,
-    releaseDate: bucket.releaseDate,
-    datePrecision: bucket.datePrecision,
-    destination: bucket.destination,
-    park: bucket.park,
-    notes: bucket.notes,
-    verification: bucket.verification,
-    characters: bucket.characters ?? [],
-    seasons: bucket.seasons ?? [],
-    festivals: bucket.festivals ?? [],
-    owned: bucket.owned,
-    imageUrl: bucket.imageUrl,
-    isNew: isUpcomingRelease(bucket.releaseDate),
+    catalogCount: designs.length,
+    releaseCount: records.length,
+    targetCount: designs.length,
+    newCount: designs.filter((design) => design.isNew).length,
+    memberCount: members.value,
+    listingCount: listings.value,
   };
 }
 
@@ -117,17 +105,10 @@ async function rowsForShelf(memberId: string) {
     .select()
     .from(bucketStatesTable)
     .where(eq(bucketStatesTable.memberId, memberId));
-  const ownedIds = states.filter((state) => state.owned).map((state) => state.bucketId);
-  const wishlistIds = states
-    .filter((state) => state.wishlisted)
-    .map((state) => state.bucketId);
-  const [ownedRows, wishRows, listingRows] = await Promise.all([
-    ownedIds.length
-      ? db.select().from(bucketsTable).where(inArray(bucketsTable.id, ownedIds))
-      : Promise.resolve([]),
-    wishlistIds.length
-      ? db.select().from(bucketsTable).where(inArray(bucketsTable.id, wishlistIds))
-      : Promise.resolve([]),
+  const ownedIds = selectedDesignIds(states, "owned");
+  const wishlistIds = selectedDesignIds(states, "wishlisted");
+  const [catalogRows, listingRows] = await Promise.all([
+    db.select().from(bucketsTable),
     db
       .select({
         id: listingsTable.id,
@@ -150,11 +131,13 @@ async function rowsForShelf(memberId: string) {
       .where(eq(listingsTable.memberId, memberId))
       .orderBy(desc(listingsTable.createdAt)),
   ]);
+  const designs = groupCatalogRecords(catalogRows);
   return {
-    owned: ownedRows.map(bucketResult),
-    wishlist: wishRows.map(bucketResult),
+    owned: designs.filter((design) => ownedIds.has(design.id)),
+    wishlist: designs.filter((design) => wishlistIds.has(design.id)),
     listings: listingRows.map((listing) => ({
       ...listing,
+      bucketId: canonicalDesignId(listing.bucketId),
       id: String(listing.id),
       price: Number(listing.price),
       createdAt: listing.createdAt.toISOString(),
@@ -174,8 +157,8 @@ async function publicMemberRows() {
     return {
       id: profile.id,
       name: profile.name,
-      ownedCount: memberStates.filter((state) => state.owned).length,
-      wishlistCount: memberStates.filter((state) => state.wishlisted).length,
+      ownedCount: selectedDesignIds(memberStates, "owned").size,
+      wishlistCount: selectedDesignIds(memberStates, "wishlisted").size,
       listingCount: listings.filter((listing) => listing.memberId === profile.id).length,
       email: profile.showContact ? profile.email : null,
       phone: profile.showContact ? profile.phone : null,
@@ -183,38 +166,13 @@ async function publicMemberRows() {
   });
 }
 
-async function getAdminEmail(req: Request): Promise<string | null> {
-  const id = currentUserId(req);
-  if (!id || !process.env.POPCORN_ADMIN_EMAIL) return null;
-  const user = await clerkClient.users.getUser(id);
-  const email = user.primaryEmailAddress?.emailAddress;
-  return email && isAdminEmail(email) ? email : null;
-}
-
 router.get("/collectors/summary", async (_req, res): Promise<void> => {
-  const [[bucketCount], [memberCount], [listingCount]] = await Promise.all([
-    db.select({ value: count() }).from(bucketsTable),
-    db.select({ value: count() }).from(collectorProfilesTable),
-    db.select({ value: count() }).from(listingsTable),
-  ]);
-  const [recent] = await db
-    .select({ value: count() })
-    .from(bucketsTable)
-    .where(gt(bucketsTable.releaseDate, releaseDay()));
-  res.json(
-    GetCollectorSummaryResponse.parse({
-      catalogCount: bucketCount.value,
-      targetCount: TARGET_BUCKET_COUNT,
-      newCount: recent.value,
-      memberCount: memberCount.value,
-      listingCount: listingCount.value,
-    }),
-  );
+  res.json(GetCollectorSummaryResponse.parse(await catalogSummary()));
 });
 
 router.get("/collectors/buckets", async (_req, res): Promise<void> => {
   const rows = await db.select().from(bucketsTable).orderBy(desc(bucketsTable.year));
-  res.json(GetBucketsResponse.parse(rows.map(bucketResult)));
+  res.json(GetBucketsResponse.parse(groupCatalogRecords(rows)));
 });
 
 router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
@@ -223,25 +181,24 @@ router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const [bucket] = await db
+  const rows = await db
     .select()
     .from(bucketsTable)
-    .where(eq(bucketsTable.id, params.data.id))
-    .limit(1);
+    .where(inArray(bucketsTable.id, [...designReleaseIds(params.data.id)]));
+  const [bucket] = groupCatalogRecords(rows);
   if (!bucket) {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }
-  res.json(GetBucketResponse.parse(bucketResult(bucket)));
+  res.json(GetBucketResponse.parse(bucket));
 });
 
 router.get("/collectors/releases", async (_req, res): Promise<void> => {
   const rows = await db
     .select()
     .from(bucketsTable)
-    .where(gt(bucketsTable.releaseDate, releaseDay()))
     .orderBy(asc(bucketsTable.releaseDate), asc(bucketsTable.id));
-  res.json(GetReleasesResponse.parse(rows.map(bucketResult)));
+  res.json(GetReleasesResponse.parse(upcomingDesigns(rows)));
 });
 
 router.get("/collectors/me", async (req, res): Promise<void> => {
@@ -338,44 +295,34 @@ router.patch("/collectors/buckets/:id/state", async (req, res): Promise<void> =>
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const [bucket] = await db
+  const buckets = await db
     .select({ id: bucketsTable.id })
     .from(bucketsTable)
-    .where(eq(bucketsTable.id, params.data.id))
-    .limit(1);
-  if (!bucket) {
+    .where(inArray(bucketsTable.id, [...designReleaseIds(params.data.id)]));
+  if (!buckets.length) {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }
-  const old = await db
-    .select()
-    .from(bucketStatesTable)
-    .where(
-      and(
-        eq(bucketStatesTable.memberId, memberId),
-        eq(bucketStatesTable.bucketId, params.data.id),
-      ),
-    )
-    .limit(1);
-  await db
-    .insert(bucketStatesTable)
-    .values({
+  await db.transaction(async (tx) => {
+    const old = await tx.select().from(bucketStatesTable).where(and(
+      eq(bucketStatesTable.memberId, memberId),
+      inArray(bucketStatesTable.bucketId, buckets.map((bucket) => bucket.id)),
+    ));
+    await tx.insert(bucketStatesTable).values(buckets.map((bucket) => ({
       memberId,
-      bucketId: params.data.id,
-      owned: parsed.data.owned ?? old[0]?.owned ?? false,
-      wishlisted: parsed.data.wishlisted ?? old[0]?.wishlisted ?? false,
+      bucketId: bucket.id,
+      owned: parsed.data.owned ?? old.some((state) => state.owned),
+      wishlisted: parsed.data.wishlisted ?? old.some((state) => state.wishlisted),
       updatedAt: new Date(),
-    })
-    .onConflictDoUpdate({
+    }))).onConflictDoUpdate({
       target: [bucketStatesTable.memberId, bucketStatesTable.bucketId],
       set: {
         ...(parsed.data.owned === undefined ? {} : { owned: parsed.data.owned }),
-        ...(parsed.data.wishlisted === undefined
-          ? {}
-          : { wishlisted: parsed.data.wishlisted }),
+        ...(parsed.data.wishlisted === undefined ? {} : { wishlisted: parsed.data.wishlisted }),
         updatedAt: new Date(),
       },
     });
+  });
   res.json(UpdateBucketStateResponse.parse({ success: true }));
 });
 
@@ -401,6 +348,7 @@ router.get("/collectors/listings", async (_req, res): Promise<void> => {
     GetListingsResponse.parse(
       rows.map((row) => ({
         ...row,
+        bucketId: canonicalDesignId(row.bucketId),
         id: String(row.id),
         price: Number(row.price),
         createdAt: row.createdAt.toISOString(),
@@ -420,7 +368,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   const [bucket] = await db
     .select()
     .from(bucketsTable)
-    .where(eq(bucketsTable.id, parsed.data.bucketId))
+    .where(inArray(bucketsTable.id, [...designReleaseIds(parsed.data.bucketId)]))
     .limit(1);
   if (!bucket) {
     res.status(404).json({ error: "Bucket not found." });
@@ -433,11 +381,12 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   }
   const [listing] = await db
     .insert(listingsTable)
-    .values({ ...parsed.data, price: String(parsed.data.price), memberId })
+    .values({ ...parsed.data, bucketId: bucket.id, price: String(parsed.data.price), memberId })
     .returning();
   res.status(201).json(
     CreateListingResponse.parse({
       ...listing,
+      bucketId: canonicalDesignId(listing.bucketId),
       id: String(listing.id),
       bucketName: bucket.name,
       memberName: profile.name,
@@ -474,6 +423,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   res.json(
     EditListingResponse.parse({
       ...row,
+      bucketId: canonicalDesignId(row.bucketId),
       id: String(row.id),
       bucketName: bucket?.name ?? "",
       memberName: profile?.name ?? "",
@@ -532,17 +482,16 @@ router.get("/collectors/admin", async (req, res): Promise<void> => {
     res.status(currentUserId(req) ? 403 : 401).json({ error: "Admin access is not configured for this account." });
     return;
   }
-  const [members, [ownedCount], [wishlistCount], [listingCount]] = await Promise.all([
+  const [members, states, [listingCount]] = await Promise.all([
     db.select().from(collectorProfilesTable).orderBy(desc(collectorProfilesTable.joinedAt)),
-    db.select({ value: count() }).from(bucketStatesTable).where(eq(bucketStatesTable.owned, true)),
-    db.select({ value: count() }).from(bucketStatesTable).where(eq(bucketStatesTable.wishlisted, true)),
+    db.select().from(bucketStatesTable),
     db.select({ value: count() }).from(listingsTable),
   ]);
   res.json(
     GetAdminStatsResponse.parse({
       signups: members.length,
-      ownedCount: ownedCount.value,
-      wishlistCount: wishlistCount.value,
+      ownedCount: new Set(states.filter((state) => state.owned).map((state) => JSON.stringify([state.memberId, canonicalDesignId(state.bucketId)]))).size,
+      wishlistCount: new Set(states.filter((state) => state.wishlisted).map((state) => JSON.stringify([state.memberId, canonicalDesignId(state.bucketId)]))).size,
       listingCount: listingCount.value,
       members: members.map((profile) => ({
         ...profile,
@@ -615,21 +564,7 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
     }
   });
   wakeReleaseAlertWorker();
-  const [[bucketCount], [memberCount], [listingCount], [upcomingCount]] = await Promise.all([
-    db.select({ value: count() }).from(bucketsTable),
-    db.select({ value: count() }).from(collectorProfilesTable),
-    db.select({ value: count() }).from(listingsTable),
-    db.select({ value: count() }).from(bucketsTable).where(gt(bucketsTable.releaseDate, releaseDay())),
-  ]);
-  res.json(
-    ImportCatalogResponse.parse({
-      catalogCount: bucketCount.value,
-      targetCount: TARGET_BUCKET_COUNT,
-      newCount: upcomingCount.value,
-      memberCount: memberCount.value,
-      listingCount: listingCount.value,
-    }),
-  );
+  res.json(ImportCatalogResponse.parse(await catalogSummary()));
 });
 
 export default router;

@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { BucketRelease } from './bucketRelease';
 
 export interface Bucket {
   id: string;
@@ -24,4 +25,5 @@ export interface Bucket {
   /** @nullable */
   verification: string | null;
   owned: boolean;
+  releases: BucketRelease[];
 }

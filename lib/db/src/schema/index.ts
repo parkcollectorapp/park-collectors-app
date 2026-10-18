@@ -40,6 +40,29 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   groupConfirmed: boolean("group_confirmed").notNull().default(false),
 });
 
+export const contributionUploadsTable = pgTable("contribution_uploads", {
+  id: text("id").primaryKey(),
+  memberId: text("member_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  objectPath: text("object_path").notNull(),
+  contentType: text("content_type").notNull(),
+  size: integer("size").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+});
+
+export const bucketContributionsTable = pgTable("bucket_contributions", {
+  id: serial("id").primaryKey(),
+  bucketId: text("bucket_id").notNull().references(() => bucketsTable.id, { onDelete: "cascade" }),
+  memberId: text("member_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  information: text("information").notNull().default(""),
+  photoPath: text("photo_path"),
+  status: text("status").notNull().default("pending"),
+  reviewNote: text("review_note").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  reviewedBy: text("reviewed_by"),
+});
+
 export const bucketStatesTable = pgTable(
   "bucket_states",
   {

@@ -7,6 +7,7 @@
 
 export interface Summary {
   catalogCount: number;
+  releaseCount: number;
   targetCount: number;
   newCount: number;
   memberCount: number;

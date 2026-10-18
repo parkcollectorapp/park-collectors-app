@@ -7,6 +7,134 @@
 import * as zod from 'zod';
 
 
+export const GetBucketContributionsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetBucketContributionsResponseItem = zod.object({
+  "id": zod.string(),
+  "bucketId": zod.string(),
+  "releaseId": zod.string(),
+  "information": zod.string(),
+  "photoUrl": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+export const GetBucketContributionsResponse = zod.array(GetBucketContributionsResponseItem)
+
+
+export const SubmitBucketContributionParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const submitBucketContributionBodyInformationMax = 4000;
+
+
+
+
+export const SubmitBucketContributionBody = zod.object({
+  "information": zod.string().max(submitBucketContributionBodyInformationMax).optional(),
+  "photoUploadId": zod.string().min(1).optional()
+})
+
+export const SubmitBucketContributionResponse = zod.object({
+  "id": zod.string(),
+  "bucketId": zod.string(),
+  "releaseId": zod.string(),
+  "information": zod.string(),
+  "photoUrl": zod.string().nullable(),
+  "createdAt": zod.string()
+}).and(zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "reviewNote": zod.string(),
+  "reviewedAt": zod.string().nullable(),
+  "bucketName": zod.string(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "memberName": zod.string(),
+  "memberEmail": zod.string()
+}))
+
+
+export const requestContributionUploadBodySizeMax = 8388608;
+
+
+
+export const RequestContributionUploadBody = zod.object({
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
+  "size": zod.number().int().min(1).max(requestContributionUploadBodySizeMax)
+})
+
+export const RequestContributionUploadResponse = zod.object({
+  "uploadId": zod.string(),
+  "uploadUrl": zod.string()
+})
+
+
+export const GetMyContributionsResponseItem = zod.object({
+  "id": zod.string(),
+  "bucketId": zod.string(),
+  "releaseId": zod.string(),
+  "information": zod.string(),
+  "photoUrl": zod.string().nullable(),
+  "createdAt": zod.string()
+}).and(zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "reviewNote": zod.string(),
+  "reviewedAt": zod.string().nullable(),
+  "bucketName": zod.string(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "memberName": zod.string(),
+  "memberEmail": zod.string()
+}))
+export const GetMyContributionsResponse = zod.array(GetMyContributionsResponseItem)
+
+
+export const GetContributionReviewQueueResponseItem = zod.object({
+  "id": zod.string(),
+  "bucketId": zod.string(),
+  "releaseId": zod.string(),
+  "information": zod.string(),
+  "photoUrl": zod.string().nullable(),
+  "createdAt": zod.string()
+}).and(zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "reviewNote": zod.string(),
+  "reviewedAt": zod.string().nullable(),
+  "bucketName": zod.string(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "memberName": zod.string(),
+  "memberEmail": zod.string()
+}))
+export const GetContributionReviewQueueResponse = zod.array(GetContributionReviewQueueResponseItem)
+
+
+export const ReviewBucketContributionParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const reviewBucketContributionBodyReviewNoteMax = 1000;
+
+
+
+export const ReviewBucketContributionBody = zod.object({
+  "decision": zod.enum(['approved', 'rejected']),
+  "reviewNote": zod.string().max(reviewBucketContributionBodyReviewNoteMax).optional()
+})
+
+export const ReviewBucketContributionResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const GetContributionPhotoParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetContributionPhotoResponse = zod.unknown()
+
+
 export const HealthCheckResponse = zod.object({
   "status": zod.string()
 })
@@ -14,6 +142,7 @@ export const HealthCheckResponse = zod.object({
 
 export const GetCollectorSummaryResponse = zod.object({
   "catalogCount": zod.number().int(),
+  "releaseCount": zod.number().int(),
   "targetCount": zod.number().int(),
   "newCount": zod.number().int(),
   "memberCount": zod.number().int(),
@@ -36,7 +165,23 @@ export const GetBucketsResponseItem = zod.object({
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
-  "owned": zod.boolean()
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
 })
 export const GetBucketsResponse = zod.array(GetBucketsResponseItem)
 
@@ -60,7 +205,23 @@ export const GetBucketResponse = zod.object({
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
-  "owned": zod.boolean()
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
 })
 
 
@@ -79,7 +240,23 @@ export const GetReleasesResponseItem = zod.object({
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
-  "owned": zod.boolean()
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
 })
 export const GetReleasesResponse = zod.array(GetReleasesResponseItem)
 
@@ -142,7 +319,23 @@ export const GetMyShelfResponse = zod.object({
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
-  "owned": zod.boolean()
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
 })),
   "wishlist": zod.array(zod.object({
   "id": zod.string(),
@@ -159,7 +352,23 @@ export const GetMyShelfResponse = zod.object({
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
-  "owned": zod.boolean()
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
 })),
   "listings": zod.array(zod.object({
   "id": zod.string(),
@@ -320,7 +529,23 @@ export const GetMemberResponse = zod.object({
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
-  "owned": zod.boolean()
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
 })),
   "wishlist": zod.array(zod.object({
   "id": zod.string(),
@@ -337,7 +562,23 @@ export const GetMemberResponse = zod.object({
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
-  "owned": zod.boolean()
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+}))
 })),
   "listings": zod.array(zod.object({
   "id": zod.string(),
@@ -398,6 +639,7 @@ export const ImportCatalogBody = zod.object({
 
 export const ImportCatalogResponse = zod.object({
   "catalogCount": zod.number().int(),
+  "releaseCount": zod.number().int(),
   "targetCount": zod.number().int(),
   "newCount": zod.number().int(),
   "memberCount": zod.number().int(),

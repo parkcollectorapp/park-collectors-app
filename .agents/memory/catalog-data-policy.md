@@ -19,6 +19,14 @@ The owner subsequently specified that both park entries must be named “Haunted
 
 **How to apply:** Use “Haunted Mansion Hatbox Ghost Mickey” for both entries, share their photo, and preserve the separate park-release details. Owner corrections take precedence over original import names.
 
+## One catalog entry per confirmed identical design
+
+The owner approved showing one entry per unique design, with all destinations, parks, and release dates together in its release history, starting with the confirmed Hatbox Ghost pair.
+
+**Why:** The same physical bucket design can be released at different parks or times; collectors should not need separate checklist or wishlist entries for each release.
+
+**How to apply:** Preserve every original release record. Combine only owner-confirmed identical designs, never names alone. Carry owned and wishlist selections forward if any release was selected; removing a design must clear every associated selection. Count unique designs in progress and member statistics, keep original release links working, and search/filter across every associated release.
+
 ## New Releases means unreleased announcements
 
 The user states: “New releases should only list popcorn buckets that are announced but not yet released.”

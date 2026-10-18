@@ -23,6 +23,11 @@ import type {
   Bucket,
   BucketStateInput,
   CatalogImport,
+  ContributionInput,
+  ContributionReviewInput,
+  ContributionSubmission,
+  ContributionUpload,
+  ContributionUploadInput,
   HealthStatus,
   Listing,
   ListingInput,
@@ -30,6 +35,7 @@ import type {
   MemberDetail,
   Profile,
   ProfileInput,
+  PublicContribution,
   Shelf,
   Success,
   Summary
@@ -61,6 +67,538 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetBucketContributionsUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/buckets/${id}/contributions`
+}
+
+export const getBucketContributions = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<PublicContribution[]> => {
+
+  return customFetch<PublicContribution[]>(getGetBucketContributionsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBucketContributionsQueryKey = (id: string,) => {
+    return [
+    `/api/collectors/buckets/${id}/contributions`
+    ] as const;
+    }
+
+
+export const getGetBucketContributionsQueryOptions = <TData = Awaited<ReturnType<typeof getBucketContributions>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBucketContributions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBucketContributionsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBucketContributions>>> = ({ signal }) => getBucketContributions(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBucketContributions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetBucketContributionsQueryResult = NonNullable<Awaited<ReturnType<typeof getBucketContributions>>>
+export type GetBucketContributionsQueryError = ErrorType<unknown>
+
+
+
+export function useGetBucketContributions<TData = Awaited<ReturnType<typeof getBucketContributions>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBucketContributions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetBucketContributionsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitBucketContributionUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/buckets/${id}/contributions`
+}
+
+export const submitBucketContribution = async (id: string,
+    contributionInput: ContributionInput, options?: Parameters<typeof customFetch>[1]): Promise<ContributionSubmission> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ContributionSubmission>(getSubmitBucketContributionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(contributionInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitBucketContributionMutationKey = () => ['submitBucketContribution'] as const;
+
+export const getSubmitBucketContributionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBucketContribution>>, TError,SubmitBucketContributionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitBucketContribution>>, TError,SubmitBucketContributionMutationVariables, TContext> => {
+
+const mutationKey = getSubmitBucketContributionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitBucketContribution>>, SubmitBucketContributionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  submitBucketContribution(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitBucketContributionMutationResult = NonNullable<Awaited<ReturnType<typeof submitBucketContribution>>>
+    export type SubmitBucketContributionMutationBody = BodyType<ContributionInput>
+    export type SubmitBucketContributionMutationError = ErrorType<unknown>
+    export type SubmitBucketContributionMutationVariables = {id: string;data: BodyType<ContributionInput>}
+
+    export const useSubmitBucketContribution = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBucketContribution>>, TError,SubmitBucketContributionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitBucketContribution>>,
+        TError,
+        SubmitBucketContributionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitBucketContributionMutationOptions(options));
+    }
+
+export const getRequestContributionUploadUrl = () => {
+
+
+
+
+  return `/api/collectors/contribution-uploads`
+}
+
+export const requestContributionUpload = async (contributionUploadInput: ContributionUploadInput, options?: Parameters<typeof customFetch>[1]): Promise<ContributionUpload> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ContributionUpload>(getRequestContributionUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(contributionUploadInput)
+  }
+);}
+
+
+
+
+
+export const getRequestContributionUploadMutationKey = () => ['requestContributionUpload'] as const;
+
+export const getRequestContributionUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestContributionUpload>>, TError,RequestContributionUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestContributionUpload>>, TError,RequestContributionUploadMutationVariables, TContext> => {
+
+const mutationKey = getRequestContributionUploadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestContributionUpload>>, RequestContributionUploadMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestContributionUpload(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestContributionUploadMutationResult = NonNullable<Awaited<ReturnType<typeof requestContributionUpload>>>
+    export type RequestContributionUploadMutationBody = BodyType<ContributionUploadInput>
+    export type RequestContributionUploadMutationError = ErrorType<unknown>
+    export type RequestContributionUploadMutationVariables = {data: BodyType<ContributionUploadInput>}
+
+    export const useRequestContributionUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestContributionUpload>>, TError,RequestContributionUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestContributionUpload>>,
+        TError,
+        RequestContributionUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestContributionUploadMutationOptions(options));
+    }
+
+export const getGetMyContributionsUrl = () => {
+
+
+
+
+  return `/api/collectors/contributions/mine`
+}
+
+export const getMyContributions = async ( options?: Parameters<typeof customFetch>[1]): Promise<ContributionSubmission[]> => {
+
+  return customFetch<ContributionSubmission[]>(getGetMyContributionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyContributionsQueryKey = () => {
+    return [
+    `/api/collectors/contributions/mine`
+    ] as const;
+    }
+
+
+export const getGetMyContributionsQueryOptions = <TData = Awaited<ReturnType<typeof getMyContributions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyContributions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyContributionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyContributions>>> = ({ signal }) => getMyContributions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyContributions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyContributionsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyContributions>>>
+export type GetMyContributionsQueryError = ErrorType<unknown>
+
+
+
+export function useGetMyContributions<TData = Awaited<ReturnType<typeof getMyContributions>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyContributions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyContributionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetContributionReviewQueueUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/contributions`
+}
+
+export const getContributionReviewQueue = async ( options?: Parameters<typeof customFetch>[1]): Promise<ContributionSubmission[]> => {
+
+  return customFetch<ContributionSubmission[]>(getGetContributionReviewQueueUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetContributionReviewQueueQueryKey = () => {
+    return [
+    `/api/collectors/admin/contributions`
+    ] as const;
+    }
+
+
+export const getGetContributionReviewQueueQueryOptions = <TData = Awaited<ReturnType<typeof getContributionReviewQueue>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getContributionReviewQueue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetContributionReviewQueueQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getContributionReviewQueue>>> = ({ signal }) => getContributionReviewQueue({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getContributionReviewQueue>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetContributionReviewQueueQueryResult = NonNullable<Awaited<ReturnType<typeof getContributionReviewQueue>>>
+export type GetContributionReviewQueueQueryError = ErrorType<unknown>
+
+
+
+export function useGetContributionReviewQueue<TData = Awaited<ReturnType<typeof getContributionReviewQueue>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getContributionReviewQueue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetContributionReviewQueueQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewBucketContributionUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/admin/contributions/${id}`
+}
+
+export const reviewBucketContribution = async (id: string,
+    contributionReviewInput: ContributionReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<Success> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Success>(getReviewBucketContributionUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(contributionReviewInput)
+  }
+);}
+
+
+
+
+
+export const getReviewBucketContributionMutationKey = () => ['reviewBucketContribution'] as const;
+
+export const getReviewBucketContributionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewBucketContribution>>, TError,ReviewBucketContributionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewBucketContribution>>, TError,ReviewBucketContributionMutationVariables, TContext> => {
+
+const mutationKey = getReviewBucketContributionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewBucketContribution>>, ReviewBucketContributionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewBucketContribution(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewBucketContributionMutationResult = NonNullable<Awaited<ReturnType<typeof reviewBucketContribution>>>
+    export type ReviewBucketContributionMutationBody = BodyType<ContributionReviewInput>
+    export type ReviewBucketContributionMutationError = ErrorType<unknown>
+    export type ReviewBucketContributionMutationVariables = {id: string;data: BodyType<ContributionReviewInput>}
+
+    export const useReviewBucketContribution = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewBucketContribution>>, TError,ReviewBucketContributionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewBucketContribution>>,
+        TError,
+        ReviewBucketContributionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewBucketContributionMutationOptions(options));
+    }
+
+export const getGetContributionPhotoUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/contributions/${id}/photo`
+}
+
+export const getContributionPhoto = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetContributionPhotoUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetContributionPhotoQueryKey = (id: string,) => {
+    return [
+    `/api/collectors/contributions/${id}/photo`
+    ] as const;
+    }
+
+
+export const getGetContributionPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getContributionPhoto>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getContributionPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetContributionPhotoQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getContributionPhoto>>> = ({ signal }) => getContributionPhoto(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getContributionPhoto>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetContributionPhotoQueryResult = NonNullable<Awaited<ReturnType<typeof getContributionPhoto>>>
+export type GetContributionPhotoQueryError = ErrorType<unknown>
+
+
+
+export function useGetContributionPhoto<TData = Awaited<ReturnType<typeof getContributionPhoto>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getContributionPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetContributionPhotoQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getHealthCheckUrl = () => {
 

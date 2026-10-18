@@ -1,0 +1,40 @@
+.release-history h2 {
+  color: #f5e7bf;
+  font-size: 28px;
+  font-weight: 400;
+  margin: 0 0 8px;
+}
+.release-history-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+.release-history-card {
+  background: linear-gradient(135deg, #292047, #17162f);
+  border: 1px solid rgba(209, 177, 96, .45);
+  border-radius: 15px;
+  box-shadow: 0 8px 22px rgba(5, 5, 18, .25);
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.release-history-card h3 {
+  color: #f0d481;
+  font-size: 21px;
+  font-weight: 400;
+  margin: 0 0 14px;
+}
+.release-history-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.release-history-facts dt {
+  color: #b1a9be;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.release-history-facts dd {
+  color: #f2e4bf;
+  font-size: 13px;
+  margin: 0;
+}

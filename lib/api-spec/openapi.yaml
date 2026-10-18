@@ -10,6 +10,52 @@
     }
   ],
   "paths": {
+    "/collectors/buckets/{id}/contributions": {
+      "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+      "get": {
+        "operationId":"getBucketContributions",
+        "responses":{"200":{"description":"Only approved public contributions","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/PublicContribution"}}}}}}
+      },
+      "post": {
+        "operationId":"submitBucketContribution",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ContributionInput"}}}},
+        "responses":{"201":{"description":"Saved privately for owner approval","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ContributionSubmission"}}}}}
+      }
+    },
+    "/collectors/contribution-uploads": {
+      "post": {
+        "operationId":"requestContributionUpload",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ContributionUploadInput"}}}},
+        "responses":{"200":{"description":"Authenticated private photo upload","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ContributionUpload"}}}}}
+      }
+    },
+    "/collectors/contributions/mine": {
+      "get": {
+        "operationId":"getMyContributions",
+        "responses":{"200":{"description":"Only the signed-in member's submissions","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ContributionSubmission"}}}}}}
+      }
+    },
+    "/collectors/admin/contributions": {
+      "get": {
+        "operationId":"getContributionReviewQueue",
+        "responses":{"200":{"description":"Owner-only moderation queue","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ContributionSubmission"}}}}}}
+      }
+    },
+    "/collectors/admin/contributions/{id}": {
+      "patch": {
+        "operationId":"reviewBucketContribution",
+        "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ContributionReviewInput"}}}},
+        "responses":{"200":{"description":"Owner's approval or rejection recorded","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Success"}}}}}
+      }
+    },
+    "/collectors/contributions/{id}/photo": {
+      "get": {
+        "operationId":"getContributionPhoto",
+        "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+        "responses":{"200":{"description":"Approved photo, or private preview for submitter/owner","content":{"image/jpeg":{"schema":{"type":"string","format":"binary"}}}}}
+      }
+    },
     "/healthz": {
       "get": {
         "operationId": "healthCheck",
@@ -420,6 +466,54 @@
   },
   "components": {
     "schemas": {
+      "PublicContribution": {
+        "type":"object",
+        "required":["id","bucketId","releaseId","information","photoUrl","createdAt"],
+        "properties":{
+          "id":{"type":"string"},"bucketId":{"type":"string"},"releaseId":{"type":"string"},
+          "information":{"type":"string"},"photoUrl":{"type":["string","null"]},"createdAt":{"type":"string"}
+        }
+      },
+      "ContributionSubmission": {
+        "allOf":[
+          {"$ref":"#/components/schemas/PublicContribution"},
+          {
+            "type":"object",
+            "required":["status","reviewNote","reviewedAt","bucketName","destination","park","memberName","memberEmail"],
+            "properties":{
+              "status":{"type":"string","enum":["pending","approved","rejected"]},
+              "reviewNote":{"type":"string"},"reviewedAt":{"type":["string","null"]},
+              "bucketName":{"type":"string"},"destination":{"type":"string"},"park":{"type":"string"},
+              "memberName":{"type":"string"},"memberEmail":{"type":"string"}
+            }
+          }
+        ]
+      },
+      "ContributionInput": {
+        "type":"object",
+        "properties":{
+          "information":{"type":"string","maxLength":4000},
+          "photoUploadId":{"type":"string","minLength":1}
+        }
+      },
+      "ContributionUploadInput": {
+        "type":"object","required":["contentType","size"],
+        "properties":{
+          "contentType":{"type":"string","enum":["image/jpeg","image/png","image/webp"]},
+          "size":{"type":"integer","minimum":1,"maximum":8388608}
+        }
+      },
+      "ContributionUpload": {
+        "type":"object","required":["uploadId","uploadUrl"],
+        "properties":{"uploadId":{"type":"string"},"uploadUrl":{"type":"string"}}
+      },
+      "ContributionReviewInput": {
+        "type":"object","required":["decision"],
+        "properties":{
+          "decision":{"type":"string","enum":["approved","rejected"]},
+          "reviewNote":{"type":"string","maxLength":1000}
+        }
+      },
       "HealthStatus": {
         "type": "object",
         "properties": {
@@ -496,6 +590,12 @@
           },
           "owned": {
             "type": "boolean"
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BucketRelease"
+            }
           }
         },
         "required": [
@@ -513,8 +613,29 @@
           "isNew",
           "datePrecision",
           "verification",
-          "owned"
+          "owned",
+          "releases"
         ]
+      },
+      "BucketRelease": {
+        "type": "object",
+        "required": ["id", "name", "year", "releaseDate", "destination", "park", "datePrecision", "notes", "verification", "characters", "seasons", "festivals", "owned", "imageUrl"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "year": { "type": "integer" },
+          "releaseDate": { "type": ["string", "null"] },
+          "destination": { "type": "string" },
+          "park": { "type": "string" },
+          "datePrecision": { "type": "string" },
+          "notes": { "type": "string" },
+          "verification": { "type": ["string", "null"] },
+          "characters": { "type": "array", "items": { "type": "string" } },
+          "seasons": { "type": "array", "items": { "type": "string" } },
+          "festivals": { "type": "array", "items": { "type": "string" } },
+          "owned": { "type": "boolean" },
+          "imageUrl": { "type": ["string", "null"] }
+        }
       },
       "Profile": {
         "type": "object",
@@ -742,6 +863,9 @@
           "catalogCount": {
             "type": "integer"
           },
+          "releaseCount": {
+            "type": "integer"
+          },
           "targetCount": {
             "type": "integer"
           },
@@ -757,6 +881,7 @@
         },
         "required": [
           "catalogCount",
+          "releaseCount",
           "targetCount",
           "newCount",
           "memberCount",

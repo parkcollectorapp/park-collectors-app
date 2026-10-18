@@ -1,0 +1,99 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link } from 'wouter';
+import { Camera, LoaderCircle, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
+import {
+  useGetBucketContributions, useSubmitBucketContribution, useRequestContributionUpload, useGetMyContributions,
+  getGetBucketContributionsQueryKey, getGetMyContributionsQueryKey, getGetContributionReviewQueueQueryKey,
+} from '@workspace/api-client-react';
+import type { Bucket, ContributionUploadInputContentType } from '@workspace/api-client-react';
+import './contributions.css';
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+export function photoSrc(url: string) { return url.startsWith('/') ? `${basePath}${url}` : url; }
+const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+const maxSize = 8 * 1024 * 1024;
+export const statusLabel = { pending: 'Awaiting review', approved: 'Approved', rejected: 'Not approved' } as const;
+
+export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; signedIn: boolean }) {
+  const qc = useQueryClient();
+  const pub = useGetBucketContributions(bucket.id, { query: { queryKey: getGetBucketContributionsQueryKey(bucket.id), enabled: !!bucket.id, refetchInterval: 30_000 } });
+  const mine = useGetMyContributions({ query: { queryKey: getGetMyContributionsQueryKey(), enabled: signedIn, refetchInterval: 30_000 } });
+  const submit = useSubmitBucketContribution();
+  const requestUpload = useRequestContributionUpload();
+  const [releaseId, setReleaseId] = useState(bucket.releases[0]?.id ?? '');
+  const [text, setText] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const releaseName = (id: string) => { const r = bucket.releases.find(x => x.id === id); return r ? `${r.destination} · ${r.park}` : ''; };
+  const myHere = (mine.data || []).filter(c => c.bucketId === bucket.id);
+  const approved = pub.data || [];
+
+  const pick = (f?: File) => {
+    setError(''); setDone('');
+    if (!f) { setFile(null); return; }
+    if (!allowed.includes(f.type)) { setError('Photos must be JPEG, PNG, or WebP.'); setFile(null); if (fileRef.current) fileRef.current.value = ''; return; }
+    if (f.size > maxSize) { setError('Photos must be 8 MB or smaller.'); setFile(null); if (fileRef.current) fileRef.current.value = ''; return; }
+    setFile(f);
+  };
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault(); setError(''); setDone('');
+    const information = text.trim();
+    if (!information && !file) { setError('Add some information, a photo, or both.'); return; }
+    setBusy(true);
+    try {
+      let photoUploadId: string | undefined;
+      if (file) {
+        const up = await requestUpload.mutateAsync({ data: { contentType: file.type as ContributionUploadInputContentType, size: file.size } });
+        const res = await fetch(up.uploadUrl, { method: 'PUT', credentials: 'omit', headers: { 'Content-Type': file.type }, body: file });
+        if (!res.ok) throw new Error('The photo upload did not finish. Your details are still here, so please try again.');
+        photoUploadId = up.uploadId;
+      }
+      await submit.mutateAsync({ id: releaseId || bucket.id, data: { ...(information ? { information } : {}), ...(photoUploadId ? { photoUploadId } : {}) } });
+      setText(''); setFile(null); if (fileRef.current) fileRef.current.value = '';
+      setDone('Thank you. Your submission is waiting for the owner to review it.');
+      void qc.invalidateQueries({ queryKey: getGetMyContributionsQueryKey() });
+      void qc.invalidateQueries({ queryKey: getGetBucketContributionsQueryKey(bucket.id) });
+      void qc.invalidateQueries({ queryKey: getGetContributionReviewQueueQueryKey() });
+    } catch (err) {
+      setError(err instanceof Error && err.message.startsWith('The photo') ? err.message : 'We could not send your submission. Your details are still here, so please try again.');
+    } finally { setBusy(false); }
+  };
+
+  return <section className="contrib-section surface" aria-labelledby="contrib-title" data-testid="section-contributions">
+    <div className="eyebrow"><Sparkles size={14} /> FROM FELLOW COLLECTORS</div>
+    <h2 id="contrib-title" className="story">Collector notes and photos</h2>
+    <p className="intro-copy">Approved information and photos shared by members. Catalog details above are unchanged.</p>
+    {pub.isLoading ? <div className="loading-grid"><div className="skeleton skeleton-wide" /></div>
+      : pub.isError ? <div className="contrib-alert" role="alert">Collector notes could not load. <button className="small-action" type="button" onClick={() => void pub.refetch()}>Try again</button></div>
+      : approved.length ? <div className="contrib-gallery">{approved.map(c => <article className="contrib-card" key={c.id} data-testid={`card-contribution-${c.id}`}>
+          {c.photoUrl && <img src={photoSrc(c.photoUrl)} alt={`Collector photo of ${bucket.name}`} loading="lazy" />}
+          <div className="contrib-card-body">{bucket.releases.length > 1 && releaseName(c.releaseId) && <span className="contrib-release">{releaseName(c.releaseId)}</span>}{c.information && <p>{c.information}</p>}<small>{new Date(c.createdAt).toLocaleDateString()}</small></div>
+        </article>)}</div>
+      : <p className="contrib-empty">No approved collector notes yet. Be the first to share what you know.</p>}
+
+    <div className="gold-line contrib-divider" />
+    {!signedIn ? <div className="contrib-signin"><LockKeyhole size={20} /><div><strong>Know something about this bucket?</strong><p>Sign in to share information or a photo with the owner for review.</p></div><Link href="/sign-in" className="button-gold" data-testid="link-contrib-signin">Sign in to contribute</Link></div> : <>
+      <h3 className="story contrib-sub">Share what you know</h3>
+      <div className="contrib-notice"><ShieldCheck size={16} /><span>Your information and photos become public only after the owner approves them. Your name and contact details are never published. Submit only photos you took or have permission to share.</span></div>
+      <form className="form-stack contrib-form" onSubmit={e => void onSubmit(e)}>
+        {bucket.releases.length > 1 && <label>Park release<select className="input-night" value={releaseId} onChange={e => setReleaseId(e.target.value)} disabled={busy} data-testid="select-contrib-release">{bucket.releases.map(r => <option key={r.id} value={r.id}>{r.destination} · {r.park} ({r.year})</option>)}</select></label>}
+        <label>Information<textarea className="input-night" rows={4} maxLength={4000} value={text} onChange={e => setText(e.target.value)} disabled={busy} placeholder="Release details, where you found it, variations you noticed" data-testid="input-contrib-information" /></label>
+        <label>Photo (optional, JPEG, PNG, or WebP up to 8 MB)<span className="contrib-file"><Camera size={16} /><input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => pick(e.target.files?.[0])} disabled={busy} data-testid="input-contrib-photo" /></span>{file && <small className="contrib-filename">{file.name}</small>}</label>
+        {error && <p className="form-error" role="alert" data-testid="text-contrib-error">{error}</p>}
+        {done && <p className="success-message" role="status" data-testid="text-contrib-success">{done}</p>}
+        <button className="button-gold form-submit" disabled={busy} data-testid="button-contrib-submit">{busy ? <><LoaderCircle size={16} className="contrib-spin" /> Sending…</> : 'Send for review'}</button>
+      </form>
+      <h3 className="story contrib-sub">Your submissions</h3>
+      {mine.isLoading ? <div className="skeleton skeleton-wide" /> : mine.isError ? <div className="contrib-alert" role="alert">Your submissions could not load. <button className="small-action" type="button" onClick={() => void mine.refetch()}>Try again</button></div>
+        : myHere.length ? <div className="contrib-mine">{myHere.map(c => <article key={c.id} className="contrib-mine-row" data-testid={`row-my-contribution-${c.id}`}>
+            {c.photoUrl && <img src={photoSrc(c.photoUrl)} alt="Your submitted photo, private preview" />}
+            <div><span className={`contrib-status status-${c.status}`}>{statusLabel[c.status]}</span>{bucket.releases.length > 1 && <span className="contrib-release">{c.destination} · {c.park}</span>}{c.information && <p>{c.information}</p>}{c.reviewNote && <p className="contrib-review-note">Owner note: {c.reviewNote}</p>}<small>Sent {new Date(c.createdAt).toLocaleDateString()}</small></div>
+          </article>)}</div>
+        : <p className="contrib-empty">You have not sent anything for this bucket yet.</p>}
+    </>}
+  </section>;
+}

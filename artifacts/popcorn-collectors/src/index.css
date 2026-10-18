@@ -135,7 +135,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-i
 .nav-count { display:inline-flex; min-width:20px; height:20px; justify-content:center; align-items:center; padding:0 5px; border-radius:99px; color:#241f38; background:linear-gradient(140deg,#f3da8e,#cda958); font-size:10px; font-weight:800; line-height:1; box-shadow:inset 0 1px rgba(255,255,255,.42); }
 .admin-row { grid-template-columns:1fr 1.45fr 1.2fr .8fr .72fr; }
 .bucket-art.has-bucket-photo { background:#14142b; }
-.bucket-art.has-bucket-photo img { display:block; width:100%; height:100%; object-fit:cover; }
+.bucket-art.has-bucket-photo img { display:block; width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; object-position:center; }
 .collection-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:14px; flex-wrap:wrap; }
 .privacy-reminder a { color:#f0d681; text-decoration:underline; text-underline-offset:3px; }
 .text-link { display:inline-flex; align-items:center; gap:5px; color:#e5cd83; font-size:12px; text-decoration:none; }
@@ -160,4 +160,19 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-i
   .ribbon-tag { display:none; }
   .brand-name { font-size:16px; }
   .brand-lockup { gap:8px; }
+}
+
+/* Larger, touch-friendly header navigation on every screen. */
+.topbar { min-height:80px; padding-block:10px; }
+.main-nav { flex-wrap:wrap; gap:6px; min-width:0; }
+.nav-link { min-height:48px; padding:12px 16px; font-size:15px; gap:9px; white-space:nowrap; }
+.nav-link svg { width:20px; height:20px; flex-shrink:0; }
+.user-nav { flex-shrink:0; gap:10px; }
+.topbar .text-button,.topbar .avatar-link,.topbar .compact-cta { min-height:48px; padding:12px 16px; font-size:15px; }
+.topbar .avatar-link { justify-content:center; }
+.menu-toggle { min-width:48px; min-height:48px; padding:12px; }
+.menu-toggle svg { width:24px; height:24px; }
+@media (max-width:640px) {
+  .main-nav { top:calc(100% + 6px); padding:12px; gap:6px; }
+  .nav-link { min-height:52px; padding:14px 16px; font-size:16px; }
 }

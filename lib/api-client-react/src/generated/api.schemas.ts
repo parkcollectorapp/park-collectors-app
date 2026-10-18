@@ -4,8 +4,103 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface PublicContribution {
+  id: string;
+  bucketId: string;
+  releaseId: string;
+  information: string;
+  /** @nullable */
+  photoUrl: string | null;
+  createdAt: string;
+}
+
+export type ContributionSubmissionStatus = typeof ContributionSubmissionStatus[keyof typeof ContributionSubmissionStatus];
+
+
+export const ContributionSubmissionStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export type ContributionSubmission = PublicContribution & ({
+  status: ContributionSubmissionStatus;
+  reviewNote: string;
+  /** @nullable */
+  reviewedAt: string | null;
+  bucketName: string;
+  destination: string;
+  park: string;
+  memberName: string;
+  memberEmail: string;
+});
+
+export interface ContributionInput {
+  /** @maxLength 4000 */
+  information?: string;
+  /** @minLength 1 */
+  photoUploadId?: string;
+}
+
+export type ContributionUploadInputContentType = typeof ContributionUploadInputContentType[keyof typeof ContributionUploadInputContentType];
+
+
+export const ContributionUploadInputContentType = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+} as const;
+
+export interface ContributionUploadInput {
+  contentType: ContributionUploadInputContentType;
+  /**
+     * @minimum 1
+     * @maximum 8388608
+     */
+  size: number;
+}
+
+export interface ContributionUpload {
+  uploadId: string;
+  uploadUrl: string;
+}
+
+export type ContributionReviewInputDecision = typeof ContributionReviewInputDecision[keyof typeof ContributionReviewInputDecision];
+
+
+export const ContributionReviewInputDecision = {
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface ContributionReviewInput {
+  decision: ContributionReviewInputDecision;
+  /** @maxLength 1000 */
+  reviewNote?: string;
+}
+
 export interface HealthStatus {
   status: string;
+}
+
+export interface BucketRelease {
+  id: string;
+  name: string;
+  year: number;
+  /** @nullable */
+  releaseDate: string | null;
+  destination: string;
+  park: string;
+  datePrecision: string;
+  notes: string;
+  /** @nullable */
+  verification: string | null;
+  characters: string[];
+  seasons: string[];
+  festivals: string[];
+  owned: boolean;
+  /** @nullable */
+  imageUrl: string | null;
 }
 
 export interface Bucket {
@@ -27,6 +122,7 @@ export interface Bucket {
   /** @nullable */
   verification: string | null;
   owned: boolean;
+  releases: BucketRelease[];
 }
 
 export interface Profile {
@@ -120,6 +216,7 @@ export interface Success {
 
 export interface Summary {
   catalogCount: number;
+  releaseCount: number;
   targetCount: number;
   newCount: number;
   memberCount: number;

@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { canonicalDesignId, groupCatalogRecords, selectedDesignIds, upcomingDesigns, type CatalogRecord } from "./catalogDesigns";
+
+function record(id: string, overrides: Partial<CatalogRecord> = {}): CatalogRecord {
+  return {
+    id, name: "Owner-supplied test record", year: 2014, releaseDate: "2014-09-01",
+    destination: "Disneyland Resort", park: "Disneyland Park", notes: "",
+    datePrecision: "day", verification: null, characters: [], seasons: [],
+    festivals: [], imageUrl: null, owned: false, ...overrides,
+  };
+}
+
+test("only explicitly confirmed designs combine; equal names do not", () => {
+  const rows = [record("24"), record("28"), record("1"), record("2")];
+  assert.equal(groupCatalogRecords(rows).length, 3);
+  assert.equal(canonicalDesignId("28"), "24");
+  assert.equal(canonicalDesignId("2"), "2");
+});
+
+test("preserves both full release records and does not mutate input", () => {
+  const rows = [
+    record("28", { destination: "Walt Disney World", park: "Magic Kingdom", releaseDate: "2014-10-27", notes: "Florida notes", owned: true }),
+    record("24", { imageUrl: "/owner-photo.jpg", characters: ["Hatbox Ghost"] }),
+  ];
+  const original = structuredClone(rows);
+  const [design] = groupCatalogRecords(rows);
+  assert.equal(design.id, "24");
+  assert.equal(design.releases.length, 2);
+  assert.equal(design.releases[1].park, "Magic Kingdom");
+  assert.equal(design.releases[1].releaseDate, "2014-10-27");
+  assert.equal(design.releases[1].notes, "Florida notes");
+  assert.equal(design.imageUrl, "/owner-photo.jpg");
+  assert.equal(design.owned, true);
+  assert.deepEqual(rows, original);
+});
+
+test("retains photo and stable canonical link when only the second release exists", () => {
+  const [design] = groupCatalogRecords([record("28", { imageUrl: "/correct-photo.jpg" })]);
+  assert.equal(design.id, "24");
+  assert.equal(design.imageUrl, "/correct-photo.jpg");
+  assert.equal(design.releases[0].id, "28");
+});
+
+test("legacy collections and wishlists use union semantics, not the primary row only", () => {
+  const states = [
+    { bucketId: "24", owned: false, wishlisted: true },
+    { bucketId: "28", owned: true, wishlisted: false },
+  ];
+  assert.deepEqual([...selectedDesignIds(states, "owned")], ["24"]);
+  assert.deepEqual([...selectedDesignIds(states, "wishlisted")], ["24"]);
+  states[0].owned = true;
+  states[1].wishlisted = true;
+  assert.equal(selectedDesignIds(states, "owned").size, 1);
+  assert.equal(selectedDesignIds(states, "wishlisted").size, 1);
+});
+
+test("upcoming feed counts a design once and displays its next release, not its old release", () => {
+  const rows = [
+    record("24"),
+    record("28", { releaseDate: "2026-11-01", year: 2026, destination: "Walt Disney World", park: "Magic Kingdom" }),
+  ];
+  const [design] = upcomingDesigns(rows, "2026-10-17");
+  assert.equal(design.releaseDate, "2026-11-01");
+  assert.equal(design.park, "Magic Kingdom");
+  assert.equal(design.releases.length, 2);
+  assert.equal(upcomingDesigns(rows, "2026-11-01").length, 0);
+});

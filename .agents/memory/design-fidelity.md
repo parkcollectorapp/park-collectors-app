@@ -8,3 +8,9 @@ Preserve the reference design exactly: midnight-purple and gold fireworks-night 
 **Why:** The owner explicitly prioritizes fidelity to the reference design over other considerations.
 
 **How to apply:** Before changing any screen, check it against this design direction and preserve the same visual system across catalog, collection, wishlist, listings, releases, members, account, privacy, and admin pages.
+
+Bucket photos must be centered and show the entire supplied image without cropping the bucket to fill a frame.
+
+**Why:** The owner said several photos were cutting off the bucket and asked for all pictures to be centered and show the whole bucket.
+
+**How to apply:** Preserve this requirement across catalog cards, bucket details, shared collections, and member contribution and review photos. Keep the existing Disney theme around any unused space.

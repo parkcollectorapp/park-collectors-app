@@ -4,7 +4,7 @@ import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/r
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, Bookmark, Check, ChevronDown, CircleUserRound,
+  ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, CircleUserRound,
   Compass, Filter, Heart, LoaderCircle, LockKeyhole, LogOut, Menu, Plus,
   Search, ShieldCheck, Sparkles, Star, TicketCheck, Upload, X,
 } from 'lucide-react';
@@ -24,6 +24,11 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { ContactPage, ContactSection } from '@/components/ContactSection';
 import { CollectorProfileGate, apiFailure } from '@/components/CollectorProfileGate';
 import { toast } from '@/hooks/use-toast';
+import { ReleaseHistory } from '@/components/ReleaseHistory';
+import { catalogOptions, matchesCatalog } from '@/lib/catalogFilters';
+import './release-history.css';
+import { BucketContributions } from '@/components/BucketContributions';
+import { ContributionModeration } from '@/components/ContributionModeration';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -110,20 +115,8 @@ function Catalog() {
   const list = buckets || [];
   const owned = new Set(shelf?.owned?.map(b => b.id) || []);
   const wished = new Set(shelf?.wishlist?.map(b => b.id) || []);
-  const option = (key: keyof typeof filters) => {
-    const bucketKey = key === 'character' ? 'characters' : key === 'season' ? 'seasons' : key === 'festival' ? 'festivals' : key;
-    return Array.from(new Set(list.flatMap(bucket => {
-      const value = bucket[bucketKey];
-      return Array.isArray(value) ? value : value == null ? [] : [String(value)];
-    }).filter(Boolean))).sort();
-  };
-  const filtered = useMemo(() => list.filter(b => {
-    const text = `${b.name} ${b.year} ${b.park} ${b.destination} ${b.characters?.join(' ')}`.toLowerCase();
-    return text.includes(search.toLowerCase()) && (!filters.year || String(b.year) === filters.year) &&
-      (!filters.destination || b.destination === filters.destination) && (!filters.park || b.park === filters.park) &&
-      (!filters.character || b.characters?.includes(filters.character)) && (!filters.season || b.seasons?.includes(filters.season)) &&
-      (!filters.festival || b.festivals?.includes(filters.festival));
-  }), [list, search, filters]);
+  const option = (key: keyof typeof filters) => catalogOptions(list, key);
+  const filtered = useMemo(() => list.filter(bucket => matchesCatalog(bucket, search, filters)), [list, search, filters]);
   const toggle = (id: string, field: 'owned' | 'wishlisted', current: boolean) => {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
     updateState.mutate({ id, data: { [field]: !current } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetCollectorSummaryQueryKey() }); } });
@@ -142,25 +135,46 @@ function BucketDetail() {
   const qc = useQueryClient();
   if (isLoading) return <LoadingState />;
   if (isError || !bucket) return <ErrorState retry={() => void refetch()} />;
-  const owned = shelf?.owned.some(x => x.id === id) || false;
-  const wished = shelf?.wishlist.some(x => x.id === id) || false;
+  const owned = shelf?.owned.some(x => x.id === bucket.id) || false;
+  const wished = shelf?.wishlist.some(x => x.id === bucket.id) || false;
   const setState = (field: 'owned' | 'wishlisted', value: boolean) => {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
-    mutation.mutate({ id, data: { [field]: value } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); } });
+    mutation.mutate({ id: bucket.id, data: { [field]: value } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); } });
   };
-  return <><Link href="/" className="back-link"><ArrowLeft size={16} /> Back to catalog</Link><div className="detail-layout"><div className="detail-art surface"><BucketCard bucket={bucket} /></div><section className="detail-copy surface"><div className="eyebrow">{bucket.destination || 'PARK KEEPSAKE'} · {bucket.park}</div><h1 className="story">{bucket.name}</h1><p className="detail-year">{bucket.year}{bucket.releaseDate ? ` · Released ${bucket.releaseDate}` : ''}</p><div className="gold-line" /><p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p><div className="detail-facts"><Fact label="Destination" value={bucket.destination} /><Fact label="Park" value={bucket.park} /><Fact label="Release date" value={bucket.releaseDate || 'Not recorded'} /><Fact label="Date precision" value={(bucket as Bucket & { datePrecision?: string }).datePrecision || 'Not specified'} /></div><TagGroup label="Characters" values={bucket.characters} /><TagGroup label="Season" values={bucket.seasons} /><TagGroup label="Festival" values={bucket.festivals} /><p className="verification"><BadgeCheck size={16} /> Catalog record · {((bucket as Bucket & { verification?: string }).verification || 'community record')}</p><div className="detail-actions"><button className="button-gold" onClick={() => setState('owned', !owned)}><Check size={17} />{owned ? 'In your collection' : 'Add to my collection'}</button><button className="button-quiet" onClick={() => setState('wishlisted', !wished)}><Heart size={16} fill={wished ? 'currentColor' : 'none'} />{wished ? 'On my wishlist' : 'Add to wishlist'}</button></div></section></div></>;
+  return <>
+    <Link href="/" className="back-link"><ArrowLeft size={16} /> Back to catalog</Link>
+    <div className="detail-layout">
+      <div className="detail-art surface"><BucketCard bucket={bucket} /></div>
+      <section className="detail-copy surface">
+        <div className="eyebrow">{bucket.releases.length > 1 ? `${bucket.releases.length} recorded park releases` : `${bucket.destination} · ${bucket.park}`}</div>
+        <h1 className="story">{bucket.name}</h1>
+        <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
+        <div className="gold-line" />
+        <p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p>
+        <TagGroup label="Characters" values={bucket.characters} />
+        <TagGroup label="Season" values={bucket.seasons} />
+        <TagGroup label="Festival" values={bucket.festivals} />
+        <div className="detail-actions">
+          <button className="button-gold" onClick={() => setState('owned', !owned)} disabled={mutation.isPending}><Check size={17} />{owned ? 'In your collection' : 'Add to my collection'}</button>
+          <button className="button-quiet" onClick={() => setState('wishlisted', !wished)} disabled={mutation.isPending}><Heart size={16} fill={wished ? 'currentColor' : 'none'} />{wished ? 'On my wishlist' : 'Add to wishlist'}</button>
+        </div>
+        <ReleaseHistory bucket={bucket} />
+      </section>
+    </div>
+    <BucketContributions key={bucket.id} bucket={bucket} signedIn={Boolean(isSignedIn)} />
+  </>;
 }
-function Fact({ label, value }: { label: string; value: string }) { return <div><dt>{label}</dt><dd>{value || 'Not recorded'}</dd></div>; }
 function TagGroup({ label, values = [] }: { label: string; values?: string[] }) { if (!values.length) return null; return <div className="tag-group"><span>{label}</span><div>{values.map(v => <i key={v}>{v}</i>)}</div></div>; }
 
 function Collection({ wishlist = false }: { wishlist?: boolean }) {
   const { data: shelf, isLoading, isError, refetch } = useGetMyShelf();
+  const { data: summary } = useGetCollectorSummary();
   const update = useUpdateBucketState();
   const qc = useQueryClient();
   const buckets = wishlist ? shelf?.wishlist || [] : shelf?.owned || [];
   const count = wishlist ? buckets.length : buckets.length;
-  const targetCount = 366;
-  const percent = Math.min(100, Math.round(count / targetCount * 100));
+  const targetCount = summary?.targetCount ?? 0;
+  const percent = targetCount ? Math.min(100, Math.round(count / targetCount * 100)) : 0;
   return <><TitleBlock eyebrow={wishlist ? 'SOMEDAY, SOON' : 'YOUR PRIVATE CABINET'} title={wishlist ? 'The wish list' : 'My collection'} desc={wishlist ? 'A little list of the memories you hope to bring home.' : 'A personal cabinet of park-day memories, gathered one piece at a time.'} action={<div className="collection-header-actions">{!wishlist && <Link href="/listings" className="button-gold"><Plus size={17} /> List a piece</Link>}<Link href="/privacy" className="text-link">Privacy policy <ArrowRight size={14} /></Link></div>} />{!wishlist && <div className="progress-panel surface"><div className="progress-top"><div><span className="eyebrow">COLLECTOR CHECKLIST</span><h2 className="story">{count} <span>of {targetCount}</span></h2></div><span className="progress-percent">{percent}%</span></div><div className="progress-track"><span style={{ width: `${percent}%` }} /></div><p>Your checklist is yours to keep. Every mark is a memory found.</p></div>}{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : buckets.length ? <div className="bucket-grid collection-grid">{buckets.map(b => <BucketCard key={b.id} bucket={b} owned={!wishlist} wishlisted={wishlist} onOwn={() => update.mutate({ id: b.id, data: wishlist ? { owned: true, wishlisted: false } : { owned: false } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); } })} onWish={wishlist ? () => update.mutate({ id: b.id, data: { wishlisted: false } }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }) }) : undefined} />)}</div> : <EmptyState title={wishlist ? 'Your wish list is waiting' : 'Your cabinet is ready for its first memory'} detail={wishlist ? 'Browse the catalog and save the pieces you hope to find.' : 'Mark a bucket as yours from the catalog to begin your checklist.'} icon={wishlist ? Heart : TicketCheck} action={<Link href="/" className="button-gold">Explore the catalog <ArrowRight size={16} /></Link>} />}</>;
 }
 
@@ -257,10 +271,10 @@ function Admin() {
       const parsed = JSON.parse(await file.text()) as unknown;
       const catalog = Array.isArray(parsed) ? parsed : (parsed as { buckets?: unknown })?.buckets;
       if (!Array.isArray(catalog)) throw new Error('Expected a JSON array or an object with a buckets array.');
-      importMutation.mutate({ data: { buckets: catalog as Bucket[] } }, { onSuccess: result => { setMessage(`Catalog import complete. ${result.catalogCount} catalog records are now available.`); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetReleasesQueryKey() }); void qc.invalidateQueries({ queryKey: getGetCollectorSummaryQueryKey() }); setBusy(false); }, onError: () => { setMessage('The catalog could not be imported. Check the file format and try again.'); setBusy(false); } });
+      importMutation.mutate({ data: { buckets: catalog as Bucket[] } }, { onSuccess: result => { setMessage(`Catalog import complete. ${result.catalogCount} unique designs from ${result.releaseCount} park release records are now available.`); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetReleasesQueryKey() }); void qc.invalidateQueries({ queryKey: getGetCollectorSummaryQueryKey() }); setBusy(false); }, onError: () => { setMessage('The catalog could not be imported. Check the file format and try again.'); setBusy(false); } });
     } catch (err) { setMessage(err instanceof Error ? err.message : 'Could not read that file.'); setBusy(false); }
   };
-  return <><TitleBlock eyebrow="OWNER'S DESK" title="Catalog steward" desc="The community at a glance. Admin access is confirmed by the server, never the browser." /><div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><section className="import-panel surface"><div className="import-icon"><Upload /></div><div><div className="eyebrow">REAL RECORDS ONLY</div><h2 className="story">Import the catalog</h2><p>Upload a JSON file containing actual bucket records. This does not create sample catalog entries.</p><label className="button-gold file-button">Choose JSON file<input type="file" accept="application/json,.json" onChange={e => void upload(e.target.files?.[0])} disabled={busy} /></label>{busy && <span className="inline-progress"><LoaderCircle size={16} /> Importing…</span>}{message && <p role="status" className="import-result">{message}</p>}</div></section><section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name}</strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section></>;
+  return <><TitleBlock eyebrow="OWNER'S DESK" title="Catalog steward" desc="The community at a glance. Admin access is confirmed by the server, never the browser." /><div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><section className="import-panel surface"><div className="import-icon"><Upload /></div><div><div className="eyebrow">REAL RECORDS ONLY</div><h2 className="story">Import the catalog</h2><p>Upload a JSON file containing actual bucket records. This does not create sample catalog entries.</p><label className="button-gold file-button">Choose JSON file<input type="file" accept="application/json,.json" onChange={e => void upload(e.target.files?.[0])} disabled={busy} /></label>{busy && <span className="inline-progress"><LoaderCircle size={16} /> Importing…</span>}{message && <p role="status" className="import-result">{message}</p>}</div></section><section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name}</strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section><ContributionModeration /></>;
 }
 
 function Privacy() {

@@ -7,9 +7,18 @@
 
 export * from './adminStats';
 export * from './bucket';
+export * from './bucketRelease';
 export * from './bucketStateInput';
 export * from './catalogBucketInput';
 export * from './catalogImport';
+export * from './contributionInput';
+export * from './contributionReviewInput';
+export * from './contributionReviewInputDecision';
+export * from './contributionSubmission';
+export * from './contributionSubmissionStatus';
+export * from './contributionUpload';
+export * from './contributionUploadInput';
+export * from './contributionUploadInputContentType';
 export * from './healthStatus';
 export * from './listing';
 export * from './listingInput';
@@ -19,6 +28,7 @@ export * from './member';
 export * from './memberDetail';
 export * from './profile';
 export * from './profileInput';
+export * from './publicContribution';
 export * from './shelf';
 export * from './success';
 export * from './summary';
