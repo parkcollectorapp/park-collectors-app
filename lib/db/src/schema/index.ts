@@ -96,7 +96,12 @@ export const bucketRatingsTable = pgTable(
     bucketId: text("bucket_id")
       .notNull()
       .references(() => bucketsTable.id, { onDelete: "cascade" }),
-    rating: integer("rating").notNull(),
+    designAppeal: integer("design_appeal"),
+    overallAssessment: integer("overall_assessment"),
+    rarityLimitedProduction: integer("rarity_limited_production"),
+    interactiveFeatures: integer("interactive_features"),
+    collectorValuePotential: integer("collector_value_potential"),
+    rating: integer("rating"),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

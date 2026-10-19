@@ -51,6 +51,36 @@ export interface BucketRelease {
   imageUrl: string | null;
 }
 
+export interface RatingCategorySummary {
+  /** @nullable */
+  average: number | null;
+  count: number;
+}
+
+export interface RatingBreakdown {
+  designAppeal: RatingCategorySummary;
+  overallAssessment: RatingCategorySummary;
+  rarityLimitedProduction: RatingCategorySummary;
+  interactiveFeatures: RatingCategorySummary;
+  collectorValuePotential: RatingCategorySummary;
+  overallRating: RatingCategorySummary;
+}
+
+export interface PersonalRatings {
+  /** @nullable */
+  designAppeal: number | null;
+  /** @nullable */
+  overallAssessment: number | null;
+  /** @nullable */
+  rarityLimitedProduction: number | null;
+  /** @nullable */
+  interactiveFeatures: number | null;
+  /** @nullable */
+  collectorValuePotential: number | null;
+  /** @nullable */
+  overallRating: number | null;
+}
+
 export interface MarketValue {
   low: number;
   high: number;
@@ -88,6 +118,8 @@ export interface Bucket {
   communityRatingCount?: number;
   /** @nullable */
   myRating?: number | null;
+  ratingBreakdown?: RatingBreakdown;
+  myRatings?: PersonalRatings;
   marketValue?: MarketValue | null;
   /** @nullable */
   purchasePrice?: number | null;
@@ -323,7 +355,37 @@ export interface BucketStateInput {
      * @maximum 5
      * @nullable
      */
-  rating?: number | null;
+  designAppeal?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  overallAssessment?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rarityLimitedProduction?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  interactiveFeatures?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  collectorValuePotential?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  overallRating?: number | null;
 }
 
 export interface Success {

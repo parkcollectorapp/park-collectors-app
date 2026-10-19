@@ -745,6 +745,12 @@
           "myRating": {
             "type": ["integer", "null"]
           },
+          "ratingBreakdown": {
+            "$ref": "#/components/schemas/RatingBreakdown"
+          },
+          "myRatings": {
+            "$ref": "#/components/schemas/PersonalRatings"
+          },
           "marketValue": {
             "oneOf": [
               { "$ref": "#/components/schemas/MarketValue" },
@@ -778,6 +784,52 @@
           "verification",
           "owned",
           "releases"
+        ]
+      },
+      "RatingCategorySummary": {
+        "type": "object",
+        "properties": {
+          "average": { "type": ["number", "null"] },
+          "count": { "type": "integer" }
+        },
+        "required": ["average", "count"]
+      },
+      "RatingBreakdown": {
+        "type": "object",
+        "properties": {
+          "designAppeal": { "$ref": "#/components/schemas/RatingCategorySummary" },
+          "overallAssessment": { "$ref": "#/components/schemas/RatingCategorySummary" },
+          "rarityLimitedProduction": { "$ref": "#/components/schemas/RatingCategorySummary" },
+          "interactiveFeatures": { "$ref": "#/components/schemas/RatingCategorySummary" },
+          "collectorValuePotential": { "$ref": "#/components/schemas/RatingCategorySummary" },
+          "overallRating": { "$ref": "#/components/schemas/RatingCategorySummary" }
+        },
+        "required": [
+          "designAppeal",
+          "overallAssessment",
+          "rarityLimitedProduction",
+          "interactiveFeatures",
+          "collectorValuePotential",
+          "overallRating"
+        ]
+      },
+      "PersonalRatings": {
+        "type": "object",
+        "properties": {
+          "designAppeal": { "type": ["integer", "null"] },
+          "overallAssessment": { "type": ["integer", "null"] },
+          "rarityLimitedProduction": { "type": ["integer", "null"] },
+          "interactiveFeatures": { "type": ["integer", "null"] },
+          "collectorValuePotential": { "type": ["integer", "null"] },
+          "overallRating": { "type": ["integer", "null"] }
+        },
+        "required": [
+          "designAppeal",
+          "overallAssessment",
+          "rarityLimitedProduction",
+          "interactiveFeatures",
+          "collectorValuePotential",
+          "overallRating"
         ]
       },
       "MarketValue": {
@@ -1042,7 +1094,32 @@
             "type": ["string", "null"],
             "maxLength": 2000
           },
-          "rating": {
+          "designAppeal": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "overallAssessment": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "rarityLimitedProduction": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "interactiveFeatures": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "collectorValuePotential": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "overallRating": {
             "type": ["integer", "null"],
             "minimum": 1,
             "maximum": 5

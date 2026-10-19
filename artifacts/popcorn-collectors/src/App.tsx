@@ -194,11 +194,18 @@ function BucketDetail() {
         <BucketRating
           bucket={bucket}
           saving={mutation.isPending}
-          onRate={(rating) => {
+          onRate={(category, rating) => {
             if (!isSignedIn) { setLocation('/sign-in'); return; }
-            mutation.mutate({ id: bucket.id, data: { rating } }, { onSuccess: () => {
+            const data = category === 'designAppeal' ? { designAppeal: rating }
+              : category === 'overallAssessment' ? { overallAssessment: rating }
+              : category === 'rarityLimitedProduction' ? { rarityLimitedProduction: rating }
+              : category === 'interactiveFeatures' ? { interactiveFeatures: rating }
+              : category === 'collectorValuePotential' ? { collectorValuePotential: rating }
+              : { overallRating: rating };
+            mutation.mutate({ id: bucket.id, data }, { onSuccess: () => {
               void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() });
               void qc.invalidateQueries({ queryKey: getGetBucketQueryKey(bucket.id) });
+              void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() });
             } });
           }}
         />
@@ -222,26 +229,42 @@ function BucketDetail() {
 }
 function TagGroup({ label, values = [] }: { label: string; values?: string[] }) { if (!values.length) return null; return <div className="tag-group"><span>{label}</span><div>{values.map(v => <i key={v}>{v}</i>)}</div></div>; }
 
-function BucketRating({ bucket, saving, onRate }: { bucket: Bucket; saving: boolean; onRate: (rating: number | null) => void }) {
+type RatingCategory = 'designAppeal' | 'overallAssessment' | 'rarityLimitedProduction' | 'interactiveFeatures' | 'collectorValuePotential' | 'overallRating';
+
+const ratingCategories: Array<{ key: RatingCategory; label: string }> = [
+  { key: 'designAppeal', label: 'Design Appeal' },
+  { key: 'overallAssessment', label: 'Overall Assessment' },
+  { key: 'rarityLimitedProduction', label: 'Rarity & Limited Production' },
+  { key: 'interactiveFeatures', label: 'Interactive Features' },
+  { key: 'collectorValuePotential', label: 'Collector Value Potential' },
+  { key: 'overallRating', label: 'Overall Rating' },
+];
+
+function BucketRating({ bucket, saving, onRate }: { bucket: Bucket; saving: boolean; onRate: (category: RatingCategory, rating: number | null) => void }) {
   return <section className="bucket-rating surface" aria-label="Collector rating">
-    <div>
-      <div className="eyebrow">COLLECTOR RATING</div>
-      <p className="rating-summary">{bucket.communityRatingCount
-        ? `${bucket.communityRatingAverage?.toFixed(1)} out of 5 · ${bucket.communityRatingCount} ${bucket.communityRatingCount === 1 ? 'rating' : 'ratings'}`
-        : 'No ratings yet'}</p>
-    </div>
-    <div className="rating-controls" role="group" aria-label="Rate this bucket from one to five stars">
-      {[1, 2, 3, 4, 5].map(value => <button
-        key={value}
-        type="button"
-        className={`rating-star ${bucket.myRating !== null && bucket.myRating !== undefined && value <= bucket.myRating ? 'active' : ''}`}
-        aria-label={`Rate ${value} out of 5`}
-        aria-pressed={bucket.myRating === value}
-        disabled={saving}
-        onClick={() => onRate(bucket.myRating === value ? null : value)}
-      ><Star size={21} fill={bucket.myRating !== null && bucket.myRating !== undefined && value <= bucket.myRating ? 'currentColor' : 'none'} /></button>)}
-    </div>
-    <p className="rating-hint">{bucket.myRating ? `Your rating: ${bucket.myRating}/5 · choose a star to update or clear it.` : 'Choose a star to add your rating.'}</p>
+    <div className="eyebrow">COLLECTOR RATINGS · COMMUNITY AVERAGE</div>
+    <div className="rating-category-list">{ratingCategories.map(({ key, label }) => {
+      const summary = bucket.ratingBreakdown?.[key];
+      const personalRating = bucket.myRatings?.[key] ?? null;
+      return <div className="rating-category-row" key={key}>
+        <div className="rating-category-head">
+          <span className="rating-category-title">{label}</span>
+          <span className="rating-average">{summary?.count ? `${summary.average?.toFixed(1)} / 5 · ${summary.count} ${summary.count === 1 ? 'rating' : 'ratings'}` : 'No ratings yet'}</span>
+        </div>
+        <div className="rating-controls" role="group" aria-label={`Rate ${label} from one to five stars`}>
+          {[1, 2, 3, 4, 5].map(value => <button
+            key={value}
+            type="button"
+            className={`rating-star ${personalRating !== null && value <= personalRating ? 'active' : ''}`}
+            aria-label={`${label}: ${value} out of 5`}
+            aria-pressed={personalRating === value}
+            disabled={saving}
+            onClick={() => onRate(key, personalRating === value ? null : value)}
+          ><Star size={21} fill={personalRating !== null && value <= personalRating ? 'currentColor' : 'none'} /></button>)}
+        </div>
+      </div>;
+    })}</div>
+    <p className="rating-hint">Select one to five stars for each category. Select your current score again to clear that category.</p>
   </section>;
 }
 

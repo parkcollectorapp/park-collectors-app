@@ -83,21 +83,43 @@
 }
 
 .bucket-rating {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6px 15px;
-  align-items: center;
+  display: block;
 }
 
-.rating-summary {
-  margin: 5px 0 0;
+.rating-category-list {
+  margin-top: 12px;
+}
+
+.rating-category-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(215, 184, 97, .16);
+}
+
+.rating-category-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rating-category-title {
   color: #eee1ba;
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rating-average {
+  color: #aaa2b9;
+  font-size: 10px;
 }
 
 .rating-controls {
   display: flex;
-  gap: 3px;
+  gap: 1px;
 }
 
 .rating-star {
@@ -123,10 +145,10 @@
 }
 
 .rating-hint {
-  grid-column: 1 / -1;
-  margin: 0;
+  margin: 8px 0 0;
   color: #aaa2b9;
   font-size: 10px;
+  line-height: 1.5;
 }
 
 .market-value-panel .story {
@@ -159,11 +181,12 @@
 }
 
 @media (max-width: 480px) {
-  .bucket-rating {
-    grid-template-columns: 1fr;
+  .rating-category-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
   }
 
   .rating-controls {
-    margin: 2px 0 0 -5px;
+    margin: 0 0 0 -5px;
   }
 }

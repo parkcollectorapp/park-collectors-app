@@ -4,3 +4,4 @@
 - [Collector membership](collector-membership-policy.md) — direct or social sign-in must not bypass collector details and explicit Facebook-group confirmation.
 - [Member contributions](member-contribution-policy.md) — bucket information and photos from members stay private until the owner approves them.
 - [Legacy design confirmations](design-history-policy.md) — do not invent historical events from latest membership or seed timestamps.
+- [Collection values and ratings](collection-value-and-ratings.md) — community ratings are 1–5 stars; estimates must be sourced, dated, and cover the grouped catalog.

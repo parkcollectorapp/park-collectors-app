@@ -29,5 +29,35 @@ export interface BucketStateInput {
      * @maximum 5
      * @nullable
      */
-  rating?: number | null;
+  designAppeal?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  overallAssessment?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rarityLimitedProduction?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  interactiveFeatures?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  collectorValuePotential?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  overallRating?: number | null;
 }

@@ -9,7 +9,12 @@ type StateChange = {
   purchasePrice?: number | null;
   purchaseLocation?: string | null;
   memory?: string | null;
-  rating?: number | null;
+  designAppeal?: number | null;
+  overallAssessment?: number | null;
+  rarityLimitedProduction?: number | null;
+  interactiveFeatures?: number | null;
+  collectorValuePotential?: number | null;
+  overallRating?: number | null;
 };
 
 export async function updateDesignStateInTransaction(
@@ -69,16 +74,38 @@ export async function updateDesignStateInTransaction(
     });
   }
 
-  if (change.rating !== undefined) {
+  const ratingFields = [
+    "designAppeal",
+    "overallAssessment",
+    "rarityLimitedProduction",
+    "interactiveFeatures",
+    "collectorValuePotential",
+    "overallRating",
+  ] as const;
+  if (ratingFields.some((field) => change[field] !== undefined)) {
+    const oldRatings = await tx.select().from(bucketRatingsTable).where(and(
+      eq(bucketRatingsTable.memberId, memberId),
+      inArray(bucketRatingsTable.bucketId, releaseIds),
+    ));
+    const previous = oldRatings.find((row) => row.bucketId === canonicalId) ??
+      oldRatings.sort((left, right) => right.updatedAt.getTime() - left.updatedAt.getTime())[0];
+    const next = {
+      designAppeal: change.designAppeal === undefined ? previous?.designAppeal ?? null : change.designAppeal,
+      overallAssessment: change.overallAssessment === undefined ? previous?.overallAssessment ?? null : change.overallAssessment,
+      rarityLimitedProduction: change.rarityLimitedProduction === undefined ? previous?.rarityLimitedProduction ?? null : change.rarityLimitedProduction,
+      interactiveFeatures: change.interactiveFeatures === undefined ? previous?.interactiveFeatures ?? null : change.interactiveFeatures,
+      collectorValuePotential: change.collectorValuePotential === undefined ? previous?.collectorValuePotential ?? null : change.collectorValuePotential,
+      rating: change.overallRating === undefined ? previous?.rating ?? null : change.overallRating,
+    };
     await tx.delete(bucketRatingsTable).where(and(
       eq(bucketRatingsTable.memberId, memberId),
       inArray(bucketRatingsTable.bucketId, releaseIds),
     ));
-    if (change.rating !== null) {
+    if (Object.values(next).some((value) => value !== null)) {
       await tx.insert(bucketRatingsTable).values({
         memberId,
         bucketId: canonicalId,
-        rating: change.rating,
+        ...next,
         updatedAt: new Date(),
       });
     }

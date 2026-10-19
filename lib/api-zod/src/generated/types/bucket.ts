@@ -6,6 +6,8 @@
  */
 import type { BucketRelease } from './bucketRelease';
 import type { MarketValue } from './marketValue';
+import type { PersonalRatings } from './personalRatings';
+import type { RatingBreakdown } from './ratingBreakdown';
 
 export interface Bucket {
   id: string;
@@ -32,6 +34,8 @@ export interface Bucket {
   communityRatingCount?: number;
   /** @nullable */
   myRating?: number | null;
+  ratingBreakdown?: RatingBreakdown;
+  myRatings?: PersonalRatings;
   marketValue?: MarketValue | null;
   /** @nullable */
   purchasePrice?: number | null;

@@ -130,6 +130,16 @@ type BucketDesignSummary = {
   releases: Array<{ id: string }>;
 };
 
+function summarizeRatings(values: Array<number | null | undefined>) {
+  const usable = values.filter((value): value is number => value !== null && value !== undefined);
+  return {
+    average: usable.length
+      ? Math.round((usable.reduce((sum, value) => sum + value, 0) / usable.length) * 10) / 10
+      : null,
+    count: usable.length,
+  };
+}
+
 async function addDesignInsights<T extends BucketDesignSummary>(
   designs: T[],
   viewerId?: string,
@@ -143,6 +153,22 @@ async function addDesignInsights<T extends BucketDesignSummary>(
       communityRatingAverage: null,
       communityRatingCount: 0,
       myRating: null,
+      ratingBreakdown: {
+        designAppeal: { average: null, count: 0 },
+        overallAssessment: { average: null, count: 0 },
+        rarityLimitedProduction: { average: null, count: 0 },
+        interactiveFeatures: { average: null, count: 0 },
+        collectorValuePotential: { average: null, count: 0 },
+        overallRating: { average: null, count: 0 },
+      },
+      myRatings: {
+        designAppeal: null,
+        overallAssessment: null,
+        rarityLimitedProduction: null,
+        interactiveFeatures: null,
+        collectorValuePotential: null,
+        overallRating: null,
+      },
       marketValue: null,
     }));
   }
@@ -163,9 +189,15 @@ async function addDesignInsights<T extends BucketDesignSummary>(
       }
     }
     const votes = [...votesByMember.values()];
-    const average = votes.length
-      ? Math.round((votes.reduce((sum, vote) => sum + vote.rating, 0) / votes.length) * 10) / 10
-      : null;
+    const ratingBreakdown = {
+      designAppeal: summarizeRatings(votes.map((vote) => vote.designAppeal)),
+      overallAssessment: summarizeRatings(votes.map((vote) => vote.overallAssessment)),
+      rarityLimitedProduction: summarizeRatings(votes.map((vote) => vote.rarityLimitedProduction)),
+      interactiveFeatures: summarizeRatings(votes.map((vote) => vote.interactiveFeatures)),
+      collectorValuePotential: summarizeRatings(votes.map((vote) => vote.collectorValuePotential)),
+      overallRating: summarizeRatings(votes.map((vote) => vote.rating)),
+    };
+    const myVote = viewerId ? votesByMember.get(viewerId) : undefined;
     const candidates = values.filter((value) => ids.has(value.bucketId))
       .sort((left, right) =>
         Number(right.bucketId === design.id) - Number(left.bucketId === design.id) ||
@@ -174,9 +206,18 @@ async function addDesignInsights<T extends BucketDesignSummary>(
     const value = candidates[0];
     return {
       ...design,
-      communityRatingAverage: average,
-      communityRatingCount: votes.length,
-      myRating: viewerId ? votesByMember.get(viewerId)?.rating ?? null : null,
+      communityRatingAverage: ratingBreakdown.overallRating.average,
+      communityRatingCount: ratingBreakdown.overallRating.count,
+      myRating: myVote?.rating ?? null,
+      ratingBreakdown,
+      myRatings: {
+        designAppeal: myVote?.designAppeal ?? null,
+        overallAssessment: myVote?.overallAssessment ?? null,
+        rarityLimitedProduction: myVote?.rarityLimitedProduction ?? null,
+        interactiveFeatures: myVote?.interactiveFeatures ?? null,
+        collectorValuePotential: myVote?.collectorValuePotential ?? null,
+        overallRating: myVote?.rating ?? null,
+      },
       marketValue: value ? {
         low: Number(value.low),
         high: Number(value.high),
