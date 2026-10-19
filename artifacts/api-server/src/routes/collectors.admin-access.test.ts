@@ -19,6 +19,7 @@ import * as designStore from "../lib/catalogDesignStore";
 const ownerId = "admin-access-owner";
 const ownerEmail = "admin-owner@example.invalid";
 const collectorId = "admin-access-collector";
+let failDesignSeedForBucket: string | null = null;
 const getUser = mock.fn(async (id: string) => ({
   primaryEmailAddress: id === "admin-access-no-email" ? null : {
     emailAddress: id === ownerId ? `  ${ownerEmail.toUpperCase()}  ` : "collector@example.invalid",
@@ -32,7 +33,21 @@ mock.module("@clerk/express", {
   },
 });
 mock.module(new URL("../lib/catalogDesignStore.ts", import.meta.url).href, {
-  namedExports: { ...designStore, seedPreviouslyConfirmedDesign: async () => {} },
+  namedExports: {
+    ...designStore,
+    seedPreviouslyConfirmedDesign: async (tx?: Parameters<typeof designStore.seedPreviouslyConfirmedDesign>[0]) => {
+      if (!tx) return;
+      await designStore.seedPreviouslyConfirmedDesign(tx);
+      if (failDesignSeedForBucket) {
+        await tx.insert(catalogDesignMembersTable).values({
+          releaseId: failDesignSeedForBucket,
+          canonicalId: failDesignSeedForBucket,
+          confirmedBy: ownerId,
+        });
+        throw new Error("Injected post-import design setup failure");
+      }
+    },
+  },
 });
 mock.module(new URL("../lib/releaseAlerts.ts", import.meta.url).href, {
   namedExports: {
@@ -320,10 +335,22 @@ test("owner catalog API access control regression checks", async (t) => {
         });
         const before = await snapshot();
         const wakes = wakeAlertWorker.mock.callCount();
-        const response = await request(endpoints[3], ownerId, importBody);
+        const response = await request(endpoints[3], ownerId, {
+          buckets: [
+            ...importBody.buckets,
+            {
+              id: "24", name: "Fixture confirmed release 24", year: 2010,
+              destination: "Fixture destination", park: "Fixture park",
+            },
+            {
+              id: "28", name: "Fixture confirmed release 28", year: 2011,
+              destination: "Fixture destination", park: "Fixture park",
+            },
+          ],
+        });
         assert.equal(response.status, 200);
         const result = ImportCatalogResponse.parse(await response.json());
-        assert.equal(result.releaseCount, before.releases.length + 1);
+        assert.equal(result.releaseCount, before.releases.length + 3);
         assert.equal(result.memberCount, before.profiles.length);
         assert.equal(result.listingCount, before.listings.length);
         const after = await snapshot();
@@ -332,12 +359,52 @@ test("owner catalog API access control regression checks", async (t) => {
         assert.deepEqual(after.releases.find(release => release.id === releases[0].id), {
           ...releases[0], name: "Fixture release a updated",
         });
-        assert.equal(after.releases.length, before.releases.length + 1);
+        assert.equal(after.releases.length, before.releases.length + 3);
+        assert.deepEqual(
+          after.members.filter(member => ["24", "28"].includes(member.releaseId))
+            .map(({ releaseId, canonicalId, confirmedBy }) => ({ releaseId, canonicalId, confirmedBy })),
+          [
+            { releaseId: "24", canonicalId: "24", confirmedBy: "prior-owner-confirmation" },
+            { releaseId: "28", canonicalId: "24", confirmedBy: "prior-owner-confirmation" },
+          ],
+          "successful imports must persist applicable owner-confirmed design membership",
+        );
         assert.deepEqual(after.alerts.map(({ memberId, bucketId }) => ({ memberId, bucketId })), [
           { memberId: optedInId, bucketId: "admin-access-import-upcoming" },
         ]);
         assert.equal(wakeAlertWorker.mock.callCount(), wakes + 1);
         assert.equal(getUser.mock.calls.at(-1)?.arguments[0], ownerId);
+      });
+      await t.test("failed post-import design setup rolls back catalog and alert changes", async () => {
+        const failedReleaseId = "admin-access-import-design-failure";
+        const before = await snapshot();
+        const wakes = wakeAlertWorker.mock.callCount();
+        failDesignSeedForBucket = failedReleaseId;
+        try {
+          const response = await request(endpoints[3], ownerId, {
+            buckets: [
+              { ...releases[0], name: "Must roll back with failed import" },
+              {
+                id: failedReleaseId,
+                name: "Fixture failing upcoming release",
+                year: 2999,
+                releaseDate: "2999-01-01",
+                datePrecision: "day",
+                destination: "Fixture destination",
+                park: "Fixture park",
+                notes: "Fixture import only",
+              },
+            ],
+          });
+          assert.equal(response.status, 500);
+          const after = await snapshot();
+          assert.deepEqual(after, before,
+            "catalog updates, alert rows, and partially written design membership must all roll back");
+          assert.equal(wakeAlertWorker.mock.callCount(), wakes,
+            "failed imports must not wake the release alert worker");
+        } finally {
+          failDesignSeedForBucket = null;
+        }
       });
     } finally {
       if (server) {

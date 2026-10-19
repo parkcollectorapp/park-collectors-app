@@ -15,6 +15,33 @@ export async function loadCatalogDesigns(client: Transaction | typeof db = db) {
   return catalogDesigns(await client.select().from(catalogDesignMembersTable));
 }
 
+async function seedPreviouslyConfirmedDesignInTransaction(tx: Transaction) {
+  await lockDesignMembership(tx);
+  const confirmedDesigns = [
+    { releaseIds: ["24", "28"], canonicalId: "24" },
+    { releaseIds: ["4", "7", "8"], canonicalId: "4" },
+  ];
+  for (const design of confirmedDesigns) {
+    const releases = await tx.select({ id: bucketsTable.id, name: bucketsTable.name, year: bucketsTable.year })
+      .from(bucketsTable)
+      .where(inArray(bucketsTable.id, design.releaseIds));
+    if (releases.length !== design.releaseIds.length) continue;
+    if (design.canonicalId === "4" && releases.some(
+      (release) => release.name !== "Mickey Snowman" ||
+        (release.id === "4" && release.year !== 2010) ||
+        (["7", "8"].includes(release.id) && release.year !== 2011),
+    )) continue;
+    const existing = await tx.select().from(catalogDesignMembersTable)
+      .where(inArray(catalogDesignMembersTable.releaseId, design.releaseIds));
+    if (existing.length) continue;
+    await tx.insert(catalogDesignMembersTable).values(design.releaseIds.map((releaseId) => ({
+      releaseId, canonicalId: design.canonicalId, confirmedBy: "prior-owner-confirmation",
+    })));
+  }
+  const records = await tx.select().from(bucketsTable);
+  await seedExactNameDesignGroupsInTransaction(tx, records);
+}
+
 // Apply the owner's approved exact-name grouping rule to current catalog rows.
 // Existing split groups are left alone, so an explicit separation is not undone.
 export async function seedExactNameDesignGroupsInTransaction(
@@ -81,34 +108,14 @@ export async function seedExactNameDesignGroupsInTransaction(
 }
 
 // Data-only bootstrap of owner-approved design groupings. Never overwrite an
-// existing owner choice. Runs before the first catalog request (also after import).
-export async function seedPreviouslyConfirmedDesign() {
-  await db.transaction(async (tx) => {
-    await lockDesignMembership(tx);
-    const confirmedDesigns = [
-      { releaseIds: ["24", "28"], canonicalId: "24" },
-      { releaseIds: ["4", "7", "8"], canonicalId: "4" },
-    ];
-    for (const design of confirmedDesigns) {
-      const releases = await tx.select({ id: bucketsTable.id, name: bucketsTable.name, year: bucketsTable.year })
-        .from(bucketsTable)
-        .where(inArray(bucketsTable.id, design.releaseIds));
-      if (releases.length !== design.releaseIds.length) continue;
-      if (design.canonicalId === "4" && releases.some(
-        (release) => release.name !== "Mickey Snowman" ||
-          (release.id === "4" && release.year !== 2010) ||
-          (["7", "8"].includes(release.id) && release.year !== 2011),
-      )) continue;
-      const existing = await tx.select().from(catalogDesignMembersTable)
-        .where(inArray(catalogDesignMembersTable.releaseId, design.releaseIds));
-      if (existing.length) continue;
-      await tx.insert(catalogDesignMembersTable).values(design.releaseIds.map((releaseId) => ({
-        releaseId, canonicalId: design.canonicalId, confirmedBy: "prior-owner-confirmation",
-      })));
-    }
-    const records = await tx.select().from(bucketsTable);
-    await seedExactNameDesignGroupsInTransaction(tx, records);
-  });
+// existing owner choice. Import callers pass their transaction so bootstrap writes
+// commit or roll back with the catalog and alert queue.
+export async function seedPreviouslyConfirmedDesign(tx?: Transaction) {
+  if (tx) {
+    await seedPreviouslyConfirmedDesignInTransaction(tx);
+    return;
+  }
+  await db.transaction(seedPreviouslyConfirmedDesignInTransaction);
 }
 
 export class DesignCombinationError extends Error {
