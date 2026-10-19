@@ -10,8 +10,11 @@ import * as designStore from "../lib/catalogDesignStore";
 const createUserId = "my-profile-new-user";
 const existingUserId = "my-profile-existing-user";
 const unrelatedUserId = "my-profile-unrelated-user";
+const usersWithoutPrimaryEmail = new Set<string>();
 const getUser = mock.fn(async (id: string) => ({
-  primaryEmailAddress: { emailAddress: `${id}@example.invalid` },
+  primaryEmailAddress: usersWithoutPrimaryEmail.has(id)
+    ? null
+    : { emailAddress: `${id}@example.invalid` },
 }));
 
 mock.module("@clerk/express", {
@@ -197,6 +200,29 @@ test("GET and PUT /api/collectors/me enforce identity and save privacy preferenc
           .where(eq(collectorProfilesTable.id, unrelatedUserId));
         assert.deepEqual(unrelated, existingProfiles[1]);
         assert.deepEqual(await (await request("GET", existingUserId)).json(), result);
+      });
+
+      await t.test("PUT rejects a missing primary email without creating or changing a profile", async () => {
+        const missingEmailUserId = "my-profile-no-primary-email";
+        const before = await tx.select().from(collectorProfilesTable);
+        usersWithoutPrimaryEmail.add(missingEmailUserId);
+        usersWithoutPrimaryEmail.add(existingUserId);
+        try {
+          for (const userId of [missingEmailUserId, existingUserId]) {
+            const response = await request("PUT", userId, {
+              ...saveBody,
+              name: "Must not be saved",
+            });
+            assert.equal(response.status, 400);
+            assert.deepEqual(await response.json(), {
+              error: "A verified email address is required.",
+            });
+            assert.deepEqual(await tx.select().from(collectorProfilesTable), before);
+          }
+        } finally {
+          usersWithoutPrimaryEmail.delete(missingEmailUserId);
+          usersWithoutPrimaryEmail.delete(existingUserId);
+        }
       });
 
       await t.test("PUT requires explicit Facebook-group confirmation", async () => {
