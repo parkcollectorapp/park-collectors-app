@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { after, mock, test } from "node:test";
-import express from "express";
+import express, { type Request } from "express";
 import { eq, sql } from "drizzle-orm";
 import { db, pool, bucketsTable, bucketStatesTable, collectorProfilesTable, listingsTable } from "@workspace/db";
 import * as designStore from "../lib/catalogDesignStore";
@@ -37,6 +37,20 @@ const profiles = [false, true].flatMap((shareCollection) =>
     joinedAt: new Date("2026-01-01T12:00:00.000Z"),
   })),
 );
+const viewerId = profiles[0].id;
+
+mock.module("@clerk/express", {
+  namedExports: {
+    getAuth: (req: Request) => ({ userId: req.get("x-test-user") ?? null }),
+    clerkClient: {
+      users: {
+        getUser: async () => ({
+          primaryEmailAddress: { emailAddress: "fixture@example.invalid" },
+        }),
+      },
+    },
+  },
+});
 
 function publicMember(profile: typeof profiles[number], showContact = profile.showContact) {
   // Explicit allowlist, not derived from the API schema: added fields must fail.
@@ -44,14 +58,15 @@ function publicMember(profile: typeof profiles[number], showContact = profile.sh
     id: profile.id,
     name: profile.name,
     ownedCount: 1,
-    wishlistCount: 1,
+    wishlistCount: profile.shareCollection ? 1 : null,
+    shareCollection: profile.shareCollection,
     listingCount: 1,
     email: showContact ? profile.email : null,
     phone: showContact ? profile.phone : null,
   };
 }
 
-test("public member APIs respect collection and contact privacy", async (t) => {
+test("member directory shows all collectors while respecting collection and contact privacy", async (t) => {
   const rollback = new Error("rollback isolated member API fixtures");
   await assert.rejects(db.transaction(async (tx) => {
     // Shadow every table read by these endpoints. No real profiles/catalog
@@ -105,7 +120,9 @@ test("public member APIs respect collection and contact privacy", async (t) => {
       // Ephemeral fixture server only, not the running application service.
       const endpoint = `http://127.0.0.1:${address.port}/api/collectors/members`;
       const request = (id?: string) =>
-        fetch(id === undefined ? endpoint : `${endpoint}/${encodeURIComponent(id)}`);
+        fetch(id === undefined ? endpoint : `${endpoint}/${encodeURIComponent(id)}`, {
+          headers: { "x-test-user": viewerId },
+        });
       const directory = async () => {
         const response = await request();
         assert.equal(response.status, 200);
@@ -121,20 +138,31 @@ test("public member APIs respect collection and contact privacy", async (t) => {
       };
       const shared = profiles.filter(profile => profile.shareCollection);
 
-      await t.test("anonymous directory omits private profiles even with contact sharing enabled", async () => {
-        const rows = await directory();
-        assert.deepEqual(rows, shared.map(profile => publicMember(profile)));
+      await t.test("authenticated directory lists all profiles with owned totals and hides private wishlist totals", async () => {
+        const rows = await directory() as ReturnType<typeof publicMember>[];
+        assert.deepEqual(rows, [...profiles]
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map(profile => publicMember(profile)));
+        assert.ok(rows.every(row => row.ownedCount === 1));
+        assert.ok(rows.filter(row => !row.shareCollection).every(row => row.wishlistCount === null));
       });
 
-      await t.test("private and nonexistent profiles return the same 404 without a shelf", async () => {
-        for (const id of [
-          ...profiles.filter(profile => !profile.shareCollection).map(profile => profile.id),
-          "privacy-fixture-missing",
-        ]) {
-          const response = await request(id);
-          assert.equal(response.status, 404);
-          assert.deepEqual(await response.json(), { error: "Member not found." });
+      await t.test("private profiles show totals but withhold owned and wishlist bucket lists", async () => {
+        for (const profile of profiles.filter(profile => !profile.shareCollection)) {
+          const result = await detail(profile.id);
+          assert.deepEqual(result.member, publicMember(profile));
+          assert.deepEqual(result.shelf.owned, []);
+          assert.deepEqual(result.shelf.wishlist, []);
+          assert.deepEqual(result.shelf.listings.map(listing => listing.memberId), [profile.id]);
+          if (!profile.showContact) {
+            const body = JSON.stringify(result);
+            assert.equal(body.includes(profile.email), false);
+            assert.equal(body.includes(profile.phone), false);
+          }
         }
+        const missing = await request("privacy-fixture-missing");
+        assert.equal(missing.status, 404);
+        assert.deepEqual(await missing.json(), { error: "Member not found." });
       });
 
       await t.test("shared detail exposes exactly the intended member fields and that collector's shelf", async () => {
@@ -169,10 +197,13 @@ test("public member APIs respect collection and contact privacy", async (t) => {
         const profile = shared.find(profile => profile.showContact)!;
         await tx.update(collectorProfilesTable).set({ shareCollection: false })
           .where(eq(collectorProfilesTable.id, profile.id));
-        assert.deepEqual(await directory(), [publicMember(shared[0])]);
-        const response = await request(profile.id);
-        assert.equal(response.status, 404);
-        assert.deepEqual(await response.json(), { error: "Member not found." });
+        const rows = await directory() as ReturnType<typeof publicMember>[];
+        const updatedProfile = { ...profile, shareCollection: false };
+        assert.deepEqual(rows.find(row => row.id === profile.id), publicMember(updatedProfile));
+        const result = await detail(profile.id);
+        assert.deepEqual(result.member, publicMember(updatedProfile));
+        assert.deepEqual(result.shelf.owned, []);
+        assert.deepEqual(result.shelf.wishlist, []);
       });
     } finally {
       if (server) {

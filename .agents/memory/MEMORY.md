@@ -6,3 +6,4 @@
 - [Member contributions](member-contribution-policy.md) — bucket information and photos from members stay private until the owner approves them.
 - [Legacy design confirmations](design-history-policy.md) — do not invent historical events from latest membership or seed timestamps.
 - [Collection values and ratings](collection-value-and-ratings.md) — community ratings are 1–5 stars; estimates must be sourced, dated, and cover the grouped catalog.
+- [Member directory visibility](member-directory-visibility.md) — all signed-in members see names and owned totals; itemized collections and contact details remain opt-in.

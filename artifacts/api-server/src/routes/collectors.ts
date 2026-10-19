@@ -302,7 +302,7 @@ async function publicMemberRows() {
   const profiles = await db
     .select()
     .from(collectorProfilesTable)
-    .where(eq(collectorProfilesTable.shareCollection, true));
+    .orderBy(asc(collectorProfilesTable.name));
   const states = await db.select().from(bucketStatesTable);
   const listings = await db.select({ memberId: listingsTable.memberId }).from(listingsTable);
   return profiles.map((profile) => {
@@ -311,7 +311,10 @@ async function publicMemberRows() {
       id: profile.id,
       name: profile.name,
       ownedCount: selectedDesignIds(memberStates, "owned").size,
-      wishlistCount: selectedDesignIds(memberStates, "wishlisted").size,
+      wishlistCount: profile.shareCollection
+        ? selectedDesignIds(memberStates, "wishlisted").size
+        : null,
+      shareCollection: profile.shareCollection,
       listingCount: listings.filter((listing) => listing.memberId === profile.id).length,
       email: profile.showContact ? profile.email : null,
       phone: profile.showContact ? profile.phone : null,
@@ -622,15 +625,18 @@ router.get("/collectors/members/:id", async (req, res): Promise<void> => {
     return;
   }
   const profile = await getProfile(params.data.id);
-  if (!profile || !profile.shareCollection) {
+  if (!profile) {
     res.status(404).json({ error: "Member not found." });
     return;
   }
   const [member] = (await publicMemberRows()).filter((row) => row.id === profile.id);
+  const shelf = await rowsForShelf(profile.id);
   res.json(
     GetMemberResponse.parse({
       member,
-      shelf: await rowsForShelf(profile.id),
+      shelf: profile.shareCollection
+        ? shelf
+        : { ...shelf, owned: [], wishlist: [] },
     }),
   );
 });
@@ -689,7 +695,10 @@ router.get("/collectors/admin/designs", async (req, res): Promise<void> => {
   }
   const { groupCatalogRecords } = await loadCatalogDesigns();
   const records = await db.select().from(bucketsTable).orderBy(desc(bucketsTable.year), asc(bucketsTable.id));
-  res.json(GetAdminDesignsResponse.parse(groupCatalogRecords(records)));
+  res.json(GetAdminDesignsResponse.parse(groupCatalogRecords(records).map((design) => ({
+    ...design,
+    aiRatings: getAiRatingsForDesign(design.id),
+  }))));
 });
 
 router.post("/collectors/admin/designs", async (req, res): Promise<void> => {
@@ -704,7 +713,10 @@ router.post("/collectors/admin/designs", async (req, res): Promise<void> => {
   }
   try {
     const design = await combineDesigns(parsed.data, currentUserId(req)!);
-    res.json(CombineCatalogDesignsResponse.parse(design));
+    res.json(CombineCatalogDesignsResponse.parse({
+      ...design,
+      aiRatings: getAiRatingsForDesign(design.id),
+    }));
   } catch (error) {
     if (!(error instanceof DesignCombinationError)) throw error;
     res.status(error.status).json({ error: error.message });

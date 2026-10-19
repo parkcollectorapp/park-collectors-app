@@ -894,7 +894,8 @@ export const GetMembersResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "ownedCount": zod.number().int(),
-  "wishlistCount": zod.number().int(),
+  "wishlistCount": zod.number().int().nullable(),
+  "shareCollection": zod.boolean(),
   "listingCount": zod.number().int(),
   "email": zod.string().nullable(),
   "phone": zod.string().nullable()
@@ -937,7 +938,8 @@ export const GetMemberResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "ownedCount": zod.number().int(),
-  "wishlistCount": zod.number().int(),
+  "wishlistCount": zod.number().int().nullable(),
+  "shareCollection": zod.boolean(),
   "listingCount": zod.number().int(),
   "email": zod.string().nullable(),
   "phone": zod.string().nullable()

@@ -442,7 +442,9 @@ export interface Member {
   id: string;
   name: string;
   ownedCount: number;
-  wishlistCount: number;
+  /** @nullable */
+  wishlistCount: number | null;
+  shareCollection: boolean;
   listingCount: number;
   /** @nullable */
   email: string | null;

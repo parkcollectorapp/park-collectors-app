@@ -1,9 +1,34 @@
 import { db, bucketsTable, catalogDesignMembersTable, catalogDesignHistoryTable } from "@workspace/db";
-import { inArray, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { catalogDesigns, type CatalogRecord } from "./catalogDesigns";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export const EXACT_NAME_GROUP_CONFIRMATION = "owner-approved-exact-name-rule";
+export const OWNER_CONFIRMED_CROSS_NAME_GROUP = "owner-confirmed-cross-name-identical-design";
+
+type ConfirmedCrossNameDesignGroup = {
+  canonicalId: string;
+  releases: { id: string; name: string }[];
+};
+
+const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
+  {
+    canonicalId: "286",
+    releases: [
+      { id: "286", name: "70th Celebration Talking Mickey Mouse" },
+      { id: "291", name: "Talking Mickey Mouse" },
+      { id: "315", name: "Talking Mickey Celebration" },
+    ],
+  },
+  {
+    canonicalId: "281",
+    releases: [
+      { id: "281", name: "Death Star" },
+      { id: "274", name: "Death Star Light-Up" },
+      { id: "283", name: "Death Star Light-Up" },
+    ],
+  },
+];
 
 // Serialize membership edits and collector state writes so a removal cannot race
 // a combination and leave a selected release hidden inside the new design.
@@ -40,6 +65,47 @@ async function seedPreviouslyConfirmedDesignInTransaction(tx: Transaction) {
   }
   const records = await tx.select().from(bucketsTable);
   await seedExactNameDesignGroupsInTransaction(tx, records);
+  await seedOwnerConfirmedCrossNameGroupsInTransaction(tx, ownerConfirmedCrossNameGroups, true);
+}
+
+export async function seedOwnerConfirmedCrossNameGroupsInTransaction(
+  tx: Transaction,
+  groups: readonly ConfirmedCrossNameDesignGroup[] = ownerConfirmedCrossNameGroups,
+  membershipLockHeld = false,
+) {
+  if (!membershipLockHeld) await lockDesignMembership(tx);
+  const handledHistory = await tx.select({
+    canonicalId: catalogDesignHistoryTable.canonicalId,
+    releases: catalogDesignHistoryTable.releases,
+  }).from(catalogDesignHistoryTable)
+    .where(eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP));
+
+  for (const group of groups) {
+    const ids = group.releases.map((release) => release.id);
+    const records = await tx.select({ id: bucketsTable.id, name: bucketsTable.name })
+      .from(bucketsTable)
+      .where(inArray(bucketsTable.id, ids));
+    if (records.length !== ids.length || group.releases.some((expected) =>
+      records.find((record) => record.id === expected.id)?.name !== expected.name,
+    )) continue;
+
+    // A prior complete seeded combination followed by a later owner split must
+    // stay split. Older snapshots may predate an explicitly approved release.
+    if (handledHistory.some((entry) =>
+      entry.canonicalId === group.canonicalId &&
+      group.releases.every((expected) => entry.releases.some((release) => release.id === expected.id)),
+    )) continue;
+
+    const previous = await loadCatalogDesigns(tx);
+    const expandedIds = new Set(ids.flatMap((id) => [...previous.designReleaseIds(id)]));
+    const existingDesignIds = new Set([...expandedIds].map((id) => previous.canonicalDesignId(id)));
+    if (existingDesignIds.size < 2) continue;
+
+    await combineDesignsInTransaction(tx, {
+      releaseIds: [...expandedIds],
+      canonicalId: group.canonicalId,
+    }, OWNER_CONFIRMED_CROSS_NAME_GROUP, true);
+  }
 }
 
 // Apply the owner's approved exact-name grouping rule to current catalog rows.
@@ -132,8 +198,8 @@ export async function combineDesigns(input: {
 export async function combineDesignsInTransaction(tx: Transaction, input: {
   releaseIds: string[];
   canonicalId: string;
-}, ownerId: string) {
-  await lockDesignMembership(tx);
+}, ownerId: string, membershipLockHeld = false) {
+  if (!membershipLockHeld) await lockDesignMembership(tx);
   const requested = new Set(input.releaseIds);
   if (requested.size < 2 || requested.size !== input.releaseIds.length || !requested.has(input.canonicalId)) {
     throw new DesignCombinationError(400, "Select distinct releases and a display release from that selection.");

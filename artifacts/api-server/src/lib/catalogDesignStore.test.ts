@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db, pool, bucketsTable, bucketStatesTable, collectorProfilesTable, listingsTable, catalogDesignMembersTable, catalogDesignHistoryTable } from "@workspace/db";
-import { combineDesignsInTransaction, DesignCombinationError, loadCatalogDesigns, seedExactNameDesignGroupsInTransaction } from "./catalogDesignStore";
+import { combineDesignsInTransaction, DesignCombinationError, loadCatalogDesigns, OWNER_CONFIRMED_CROSS_NAME_GROUP, seedExactNameDesignGroupsInTransaction, seedOwnerConfirmedCrossNameGroupsInTransaction } from "./catalogDesignStore";
 import { updateDesignStateInTransaction } from "./catalogStateStore";
 import { CombineCatalogDesignsBody } from "@workspace/api-zod";
 
@@ -167,6 +167,75 @@ test("owner-approved exact-name rule groups releases and preserves explicitly se
       assert.deepEqual(history[0].releases.map(release => [release.id, release.previousCanonicalId]).sort(([a], [b]) => a.localeCompare(b)), [
         [ids[0], ids[0]], [ids[1], ids[1]],
       ].sort(([a], [b]) => a.localeCompare(b)));
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+  assert.deepEqual(await db.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), []);
+});
+
+test("owner-confirmed cross-name groups retain release names and do not undo a later split", async () => {
+  const rollback = new Error("test rollback");
+  const prefix = `cross-name-${randomUUID()}`;
+  const ids = [`${prefix}-original`, `${prefix}-rerelease`, `${prefix}-regional-release`];
+  const initialGroup = {
+    canonicalId: ids[0],
+    releases: [
+      { id: ids[0], name: "Original title" },
+      { id: ids[1], name: "Park-specific title" },
+    ],
+  };
+  const expandedGroup = {
+    canonicalId: ids[0],
+    releases: [
+      ...initialGroup.releases,
+      { id: ids[2], name: "Anniversary title" },
+    ],
+  };
+  try {
+    await db.transaction(async (tx) => {
+      await tx.insert(bucketsTable).values([
+        { id: ids[0], name: "Original title", year: 2024, releaseDate: "2024-01-01", destination: "Park A", park: "Area A", notes: "" },
+        { id: ids[1], name: "Park-specific title", year: 2025, releaseDate: "2025-02-01", destination: "Park B", park: "Area B", notes: "" },
+      ]);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx, [initialGroup]);
+
+      let resolver = await loadCatalogDesigns(tx);
+      assert.equal(resolver.groupCatalogRecords(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids))).length, 1);
+      assert.deepEqual(resolver.designReleaseIds(ids[1]), ids.slice(0, 2));
+      const history = await tx.select().from(catalogDesignHistoryTable)
+        .where(and(
+          eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+          eq(catalogDesignHistoryTable.canonicalId, ids[0]),
+        ));
+      assert.equal(history.length, 1);
+      assert.deepEqual(history[0].releases.map((release) => release.name).sort(), ["Original title", "Park-specific title"]);
+
+      await tx.insert(bucketsTable).values({
+        id: ids[2], name: "Anniversary title", year: 2026, releaseDate: "2026-01-01",
+        destination: "Park C", park: "Area C", notes: "",
+      });
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx, [expandedGroup]);
+      resolver = await loadCatalogDesigns(tx);
+      assert.deepEqual([...resolver.designReleaseIds(ids[2])].sort(), [...ids].sort());
+      const expandedHistory = await tx.select().from(catalogDesignHistoryTable)
+        .where(and(
+          eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+          eq(catalogDesignHistoryTable.canonicalId, ids[0]),
+        ));
+      assert.equal(expandedHistory.length, 2);
+      assert.ok(expandedHistory.some((entry) => entry.releases.length === 3));
+
+      await tx.update(catalogDesignMembersTable).set({
+        canonicalId: ids[2],
+        confirmedBy: `${prefix}-owner-split`,
+      }).where(eq(catalogDesignMembersTable.releaseId, ids[2]));
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx, [expandedGroup]);
+      resolver = await loadCatalogDesigns(tx);
+      assert.equal(resolver.canonicalDesignId(ids[0]), ids[0]);
+      assert.equal(resolver.canonicalDesignId(ids[1]), ids[0]);
+      assert.equal(resolver.canonicalDesignId(ids[2]), ids[2]);
       throw rollback;
     });
   } catch (error) {

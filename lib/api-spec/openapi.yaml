@@ -1214,7 +1214,13 @@
             "type": "integer"
           },
           "wishlistCount": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "shareCollection": {
+            "type": "boolean"
           },
           "listingCount": {
             "type": "integer"
@@ -1237,6 +1243,7 @@
           "name",
           "ownedCount",
           "wishlistCount",
+          "shareCollection",
           "listingCount",
           "email",
           "phone"

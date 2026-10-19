@@ -27,6 +27,12 @@ The owner approved showing one entry per unique design, with all destinations, p
 
 **How to apply:** Preserve every original release record. Combine all existing exact-name repeats per the owner's explicit rule; keep differently named entries separate unless the owner confirms they match. Preserve every park/date in release history, carry owned and wishlist selections forward if any release was selected, keep original release links working, and search/filter across every associated release. Never undo an explicit owner separation automatically.
 
+The owner also confirmed that all three “Talking Mickey” releases (Disneyland's 70th Celebration, the Walt Disney World rerelease, and Hong Kong Disneyland's Talking Mickey Celebration) are the same design. The Disneyland Paris “Death Star” and the Disneyland/Walt Disney World “Death Star Light-Up” releases are one design.
+
+**Why:** the owner reported these as duplicate listings and explicitly asked for one design entry with its multiple park releases in history.
+
+**How to apply:** retain each release's original title, date, and park in the history; use the original “Death Star” and “70th Celebration Talking Mickey Mouse” records as the respective display titles.
+
 
 ## Safe verification of design combinations
 
