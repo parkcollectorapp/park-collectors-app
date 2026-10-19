@@ -66,7 +66,10 @@ import {
 
 const router: IRouter = Router();
 let previousConfirmation: Promise<void> | undefined;
-router.use("/collectors", async (_req, _res, next) => {
+router.use("/collectors", async (_req, res, next) => {
+  // Clerk can finish an unauthorized response before passing control onward.
+  // Do not continue into route handlers that would attempt a second response.
+  if (res.headersSent) return;
   // Seed data, never DDL. Retry after a failure rather than serving an ungrouped
   // catalog, and don't cache membership: other owner sessions can change it.
   previousConfirmation ??= seedPreviouslyConfirmedDesign().catch((error) => {

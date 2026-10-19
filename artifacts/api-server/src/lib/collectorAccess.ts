@@ -2,7 +2,9 @@ import type { Request } from "express";
 import { clerkClient, getAuth } from "@clerk/express";
 
 export function currentUserId(req: Request): string | null {
-  return getAuth(req).userId ?? null;
+  const auth = getAuth(req);
+  const claimUserId = auth?.sessionClaims?.userId;
+  return (typeof claimUserId === "string" ? claimUserId : null) ?? auth?.userId ?? null;
 }
 
 export function isAdminEmail(email: string): boolean {

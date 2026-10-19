@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { useUser } from '@clerk/react';
+import { useClerk, useUser } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'wouter';
 import { LoaderCircle, LockKeyhole, Star } from 'lucide-react';
@@ -18,9 +18,11 @@ export function apiFailure(error: unknown): { status?: number; data?: { error?: 
 
 export function CollectorProfileGate({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn } = useUser();
+  const { signOut } = useClerk();
   const [location] = useLocation();
   const bypass = location === '/privacy' || location === '/contact' || location.startsWith('/sign-');
   const isLanding = location === '/';
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
   const enabled = Boolean(isLoaded && isSignedIn && !bypass);
   const profile = useGetMyProfile({
     query: {
@@ -46,7 +48,7 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
     <h1 className="story">Your collection could not be opened</h1>
     <p>{failure.status === 401 ? 'Your sign-in session has expired. Please sign in again.' : 'The app could not load your collector profile. Your collection has not been changed.'}</p>
     <button type="button" className="button-gold" onClick={() => void profile.refetch()}>Try again</button>
-    {failure.status === 401 && <p><Link href="/sign-in" className="text-link">Sign in again</Link></p>}
+    {failure.status === 401 && <button type="button" className="button-quiet" onClick={() => void signOut({ redirectUrl: `${window.location.origin}${basePath}/sign-in` })}>Sign out and sign in again</button>}
   </section>;
 }
 

@@ -272,3 +272,27 @@ test("GET and PUT /api/collectors/me enforce identity and save privacy preferenc
     throw rollback;
   }), error => error === rollback);
 });
+
+test("collector API does not send a second response after upstream auth rejects a request", async () => {
+  const { default: collectors } = await import("./collectors");
+  const app = express();
+  app.use("/api/collectors", (_req, res, next) => {
+    res.status(401).json({ error: "Unauthorized" });
+    next();
+  });
+  app.use("/api", collectors);
+  const server = createServer(app);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${address.port}/api/collectors/me`);
+    assert.equal(response.status, 401);
+    assert.deepEqual(await response.json(), { error: "Unauthorized" });
+  } finally {
+    server.close();
+    await once(server, "close");
+  }
+});
