@@ -150,6 +150,20 @@ export const GetCollectorSummaryResponse = zod.object({
 })
 
 
+export const getBucketsResponseAiRatingsOneDesignAppealMax = 5;
+
+export const getBucketsResponseAiRatingsOneOverallAssessmentMax = 5;
+
+export const getBucketsResponseAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const getBucketsResponseAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const getBucketsResponseAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const getBucketsResponseAiRatingsOneOverallRatingMax = 5;
+
+
+
 export const GetBucketsResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
@@ -211,6 +225,17 @@ export const GetBucketsResponseItem = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -239,6 +264,20 @@ export const GetBucketsResponse = zod.array(GetBucketsResponseItem)
 export const GetBucketParams = zod.object({
   "id": zod.coerce.string()
 })
+
+export const getBucketResponseAiRatingsOneDesignAppealMax = 5;
+
+export const getBucketResponseAiRatingsOneOverallAssessmentMax = 5;
+
+export const getBucketResponseAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const getBucketResponseAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const getBucketResponseAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const getBucketResponseAiRatingsOneOverallRatingMax = 5;
+
+
 
 export const GetBucketResponse = zod.object({
   "id": zod.string(),
@@ -301,6 +340,17 @@ export const GetBucketResponse = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(getBucketResponseAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(getBucketResponseAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getBucketResponseAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(getBucketResponseAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(getBucketResponseAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(getBucketResponseAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -323,6 +373,20 @@ export const GetBucketResponse = zod.object({
   "purchaseLocation": zod.string().nullish(),
   "memory": zod.string().nullish()
 })
+
+
+export const getReleasesResponseAiRatingsOneDesignAppealMax = 5;
+
+export const getReleasesResponseAiRatingsOneOverallAssessmentMax = 5;
+
+export const getReleasesResponseAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const getReleasesResponseAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const getReleasesResponseAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const getReleasesResponseAiRatingsOneOverallRatingMax = 5;
+
 
 
 export const GetReleasesResponseItem = zod.object({
@@ -386,6 +450,17 @@ export const GetReleasesResponseItem = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -453,6 +528,32 @@ export const SaveMyProfileResponse = zod.object({
 })
 
 
+export const getMyShelfResponseOwnedItemAiRatingsOneDesignAppealMax = 5;
+
+export const getMyShelfResponseOwnedItemAiRatingsOneOverallAssessmentMax = 5;
+
+export const getMyShelfResponseOwnedItemAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const getMyShelfResponseOwnedItemAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const getMyShelfResponseOwnedItemAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const getMyShelfResponseOwnedItemAiRatingsOneOverallRatingMax = 5;
+
+export const getMyShelfResponseWishlistItemAiRatingsOneDesignAppealMax = 5;
+
+export const getMyShelfResponseWishlistItemAiRatingsOneOverallAssessmentMax = 5;
+
+export const getMyShelfResponseWishlistItemAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const getMyShelfResponseWishlistItemAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const getMyShelfResponseWishlistItemAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const getMyShelfResponseWishlistItemAiRatingsOneOverallRatingMax = 5;
+
+
+
 export const GetMyShelfResponse = zod.object({
   "owned": zod.array(zod.object({
   "id": zod.string(),
@@ -515,6 +616,17 @@ export const GetMyShelfResponse = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -598,6 +710,17 @@ export const GetMyShelfResponse = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -783,6 +906,32 @@ export const GetMemberParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const getMemberResponseShelfOwnedItemAiRatingsOneDesignAppealMax = 5;
+
+export const getMemberResponseShelfOwnedItemAiRatingsOneOverallAssessmentMax = 5;
+
+export const getMemberResponseShelfOwnedItemAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const getMemberResponseShelfOwnedItemAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const getMemberResponseShelfOwnedItemAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const getMemberResponseShelfOwnedItemAiRatingsOneOverallRatingMax = 5;
+
+export const getMemberResponseShelfWishlistItemAiRatingsOneDesignAppealMax = 5;
+
+export const getMemberResponseShelfWishlistItemAiRatingsOneOverallAssessmentMax = 5;
+
+export const getMemberResponseShelfWishlistItemAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const getMemberResponseShelfWishlistItemAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const getMemberResponseShelfWishlistItemAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const getMemberResponseShelfWishlistItemAiRatingsOneOverallRatingMax = 5;
+
+
+
 export const GetMemberResponse = zod.object({
   "member": zod.object({
   "id": zod.string(),
@@ -855,6 +1004,17 @@ export const GetMemberResponse = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -938,6 +1098,17 @@ export const GetMemberResponse = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -1026,6 +1197,20 @@ export const GetDesignHistoryResponse = zod.object({
 })
 
 
+export const getAdminDesignsResponseAiRatingsOneDesignAppealMax = 5;
+
+export const getAdminDesignsResponseAiRatingsOneOverallAssessmentMax = 5;
+
+export const getAdminDesignsResponseAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const getAdminDesignsResponseAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const getAdminDesignsResponseAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const getAdminDesignsResponseAiRatingsOneOverallRatingMax = 5;
+
+
+
 export const GetAdminDesignsResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
@@ -1087,6 +1272,17 @@ export const GetAdminDesignsResponseItem = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -1124,6 +1320,20 @@ export const CombineCatalogDesignsBody = zod.object({
   "canonicalId": zod.string().min(1),
   "confirmedIdentical": zod.literal(true)
 })
+
+export const combineCatalogDesignsResponseAiRatingsOneDesignAppealMax = 5;
+
+export const combineCatalogDesignsResponseAiRatingsOneOverallAssessmentMax = 5;
+
+export const combineCatalogDesignsResponseAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const combineCatalogDesignsResponseAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const combineCatalogDesignsResponseAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const combineCatalogDesignsResponseAiRatingsOneOverallRatingMax = 5;
+
+
 
 export const CombineCatalogDesignsResponse = zod.object({
   "id": zod.string(),
@@ -1186,6 +1396,17 @@ export const CombineCatalogDesignsResponse = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -1225,6 +1446,20 @@ export const PreviewDesignSeparationBody = zod.object({
   "releaseIds": zod.array(zod.string().min(1)).min(1)
 })).min(previewDesignSeparationBodyGroupsMin)
 })
+
+export const previewDesignSeparationResponseDesignsItemAiRatingsOneDesignAppealMax = 5;
+
+export const previewDesignSeparationResponseDesignsItemAiRatingsOneOverallAssessmentMax = 5;
+
+export const previewDesignSeparationResponseDesignsItemAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const previewDesignSeparationResponseDesignsItemAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const previewDesignSeparationResponseDesignsItemAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const previewDesignSeparationResponseDesignsItemAiRatingsOneOverallRatingMax = 5;
+
+
 
 export const PreviewDesignSeparationResponse = zod.object({
   "reviewToken": zod.string(),
@@ -1289,6 +1524,17 @@ export const PreviewDesignSeparationResponse = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),
@@ -1332,6 +1578,20 @@ export const SeparateCatalogDesignBody = zod.object({
   "reviewToken": zod.string().min(1),
   "confirmed": zod.literal(true)
 })
+
+export const separateCatalogDesignResponseAiRatingsOneDesignAppealMax = 5;
+
+export const separateCatalogDesignResponseAiRatingsOneOverallAssessmentMax = 5;
+
+export const separateCatalogDesignResponseAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const separateCatalogDesignResponseAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const separateCatalogDesignResponseAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const separateCatalogDesignResponseAiRatingsOneOverallRatingMax = 5;
+
+
 
 export const SeparateCatalogDesignResponseItem = zod.object({
   "id": zod.string(),
@@ -1394,6 +1654,17 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "count": zod.number().int()
 })
 }).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
   "myRatings": zod.object({
   "designAppeal": zod.number().int().nullable(),
   "overallAssessment": zod.number().int().nullable(),

@@ -66,6 +66,42 @@ export interface RatingBreakdown {
   overallRating: RatingCategorySummary;
 }
 
+export interface AiRatingScores {
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  designAppeal: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  overallAssessment: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rarityLimitedProduction: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  interactiveFeatures: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  collectorValuePotential: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  overallRating: number;
+  model: string;
+  generatedAt: string;
+  photoUsed: boolean;
+}
+
 export interface PersonalRatings {
   /** @nullable */
   designAppeal: number | null;
@@ -119,6 +155,7 @@ export interface Bucket {
   /** @nullable */
   myRating?: number | null;
   ratingBreakdown?: RatingBreakdown;
+  aiRatings: AiRatingScores | null;
   myRatings?: PersonalRatings;
   marketValue?: MarketValue | null;
   /** @nullable */

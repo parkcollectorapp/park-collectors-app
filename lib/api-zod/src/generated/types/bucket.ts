@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { AiRatingScores } from './aiRatingScores';
 import type { BucketRelease } from './bucketRelease';
 import type { MarketValue } from './marketValue';
 import type { PersonalRatings } from './personalRatings';
@@ -35,6 +36,7 @@ export interface Bucket {
   /** @nullable */
   myRating?: number | null;
   ratingBreakdown?: RatingBreakdown;
+  aiRatings: AiRatingScores | null;
   myRatings?: PersonalRatings;
   marketValue?: MarketValue | null;
   /** @nullable */

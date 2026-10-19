@@ -6,6 +6,7 @@
  */
 
 export * from './adminStats';
+export * from './aiRatingScores';
 export * from './bucket';
 export * from './bucketRelease';
 export * from './bucketStateInput';

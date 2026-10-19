@@ -748,6 +748,12 @@
           "ratingBreakdown": {
             "$ref": "#/components/schemas/RatingBreakdown"
           },
+          "aiRatings": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/AiRatingScores" },
+              { "type": "null" }
+            ]
+          },
           "myRatings": {
             "$ref": "#/components/schemas/PersonalRatings"
           },
@@ -783,7 +789,8 @@
           "datePrecision",
           "verification",
           "owned",
-          "releases"
+            "releases",
+            "aiRatings"
         ]
       },
       "RatingCategorySummary": {
@@ -811,6 +818,31 @@
           "interactiveFeatures",
           "collectorValuePotential",
           "overallRating"
+        ]
+      },
+      "AiRatingScores": {
+        "type": "object",
+        "properties": {
+          "designAppeal": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "overallAssessment": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "rarityLimitedProduction": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "interactiveFeatures": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "collectorValuePotential": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "overallRating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "model": { "type": "string" },
+          "generatedAt": { "type": "string", "format": "date-time" },
+          "photoUsed": { "type": "boolean" }
+        },
+        "required": [
+          "designAppeal",
+          "overallAssessment",
+          "rarityLimitedProduction",
+          "interactiveFeatures",
+          "collectorValuePotential",
+          "overallRating",
+          "model",
+          "generatedAt",
+          "photoUsed"
         ]
       },
       "PersonalRatings": {
