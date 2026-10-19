@@ -328,14 +328,23 @@ test("owner catalog API access control regression checks", async (t) => {
       });
       await t.test("owner import may update catalog rows and queues alerts for opted-in members", async () => {
         const optedInId = "admin-access-opted-in";
-        await tx.insert(collectorProfilesTable).values({
-          id: optedInId, name: "Fixture opted-in collector", email: "opted-in@example.invalid",
-          phone: "fixture-opted-in-phone", joinedAt, shareCollection: false,
-          showContact: false, releaseEmails: true, groupConfirmed: true,
-        });
+        const secondOptedInId = "admin-access-second-opted-in";
+        await tx.insert(collectorProfilesTable).values([
+          {
+            id: optedInId, name: "Fixture opted-in collector", email: "opted-in@example.invalid",
+            phone: "fixture-opted-in-phone", joinedAt, shareCollection: false,
+            showContact: false, releaseEmails: true, groupConfirmed: true,
+          },
+          {
+            id: secondOptedInId, name: "Fixture second opted-in collector",
+            email: "second-opted-in@example.invalid", phone: "fixture-second-opted-in-phone",
+            joinedAt, shareCollection: false, showContact: false,
+            releaseEmails: true, groupConfirmed: true,
+          },
+        ]);
         const before = await snapshot();
         const wakes = wakeAlertWorker.mock.callCount();
-        const response = await request(endpoints[3], ownerId, {
+        const importPayload = {
           buckets: [
             ...importBody.buckets,
             {
@@ -347,7 +356,8 @@ test("owner catalog API access control regression checks", async (t) => {
               destination: "Fixture destination", park: "Fixture park",
             },
           ],
-        });
+        };
+        const response = await request(endpoints[3], ownerId, importPayload);
         assert.equal(response.status, 200);
         const result = ImportCatalogResponse.parse(await response.json());
         assert.equal(result.releaseCount, before.releases.length + 3);
@@ -369,11 +379,31 @@ test("owner catalog API access control regression checks", async (t) => {
           ],
           "successful imports must persist applicable owner-confirmed design membership",
         );
-        assert.deepEqual(after.alerts.map(({ memberId, bucketId }) => ({ memberId, bucketId })), [
-          { memberId: optedInId, bucketId: "admin-access-import-upcoming" },
-        ]);
+        assert.deepEqual(
+          after.alerts.map(({ memberId, bucketId }) => ({ memberId, bucketId }))
+            .sort((a, b) => a.memberId.localeCompare(b.memberId)),
+          [
+            { memberId: optedInId, bucketId: "admin-access-import-upcoming" },
+            { memberId: secondOptedInId, bucketId: "admin-access-import-upcoming" },
+          ].sort((a, b) => a.memberId.localeCompare(b.memberId)),
+        );
         assert.equal(wakeAlertWorker.mock.callCount(), wakes + 1);
         assert.equal(getUser.mock.calls.at(-1)?.arguments[0], ownerId);
+
+        const repeatedResponse = await request(endpoints[3], ownerId, importPayload);
+        assert.equal(repeatedResponse.status, 200);
+        assert.equal(ImportCatalogResponse.parse(await repeatedResponse.json()).releaseCount, result.releaseCount);
+        const afterRepeat = await snapshot();
+        assert.deepEqual(
+          afterRepeat.alerts.map(({ memberId, bucketId }) => ({ memberId, bucketId })),
+          after.alerts.map(({ memberId, bucketId }) => ({ memberId, bucketId }))
+            .sort((a, b) => a.memberId.localeCompare(b.memberId)),
+          "re-importing an upcoming release must not create duplicate collector deliveries",
+        );
+        assert.equal(
+          wakeAlertWorker.mock.callCount(), wakes + 1,
+          "re-importing an existing release must not wake the alert worker again",
+        );
       });
       await t.test("failed post-import design setup rolls back catalog and alert changes", async () => {
         const failedReleaseId = "admin-access-import-design-failure";

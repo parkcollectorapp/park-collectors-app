@@ -757,6 +757,7 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  let queuedReleaseAlerts = false;
   await db.transaction(async (tx) => {
     const optedInMembers = await tx
       .select({ id: collectorProfilesTable.id })
@@ -795,7 +796,7 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
         isUpcomingRelease(values.releaseDate) &&
         optedInMembers.length
       ) {
-        await tx
+        const deliveries = await tx
           .insert(releaseAlertDeliveriesTable)
           .values(
             optedInMembers.map((member) => ({
@@ -803,12 +804,14 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
               bucketId: values.id,
             })),
           )
-          .onConflictDoNothing();
+          .onConflictDoNothing()
+          .returning({ id: releaseAlertDeliveriesTable.id });
+        if (deliveries.length > 0) queuedReleaseAlerts = true;
       }
     }
     await seedPreviouslyConfirmedDesign(tx);
   });
-  wakeReleaseAlertWorker();
+  if (queuedReleaseAlerts) wakeReleaseAlertWorker();
   res.json(ImportCatalogResponse.parse(await catalogSummary()));
 });
 
