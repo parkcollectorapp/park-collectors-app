@@ -1,0 +1,201 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CollectorProfileGate } from './CollectorProfileGate';
+
+const mocks = vi.hoisted(() => ({
+  useGetMyProfile: vi.fn(),
+  useSaveMyProfile: vi.fn(),
+  useLocation: vi.fn(),
+  useUser: vi.fn(),
+  signOut: vi.fn(),
+  mutate: vi.fn(),
+  queryClient: {
+    setQueryData: vi.fn(),
+    invalidateQueries: vi.fn(),
+  },
+  profileResult: {
+    isLoading: false,
+    data: undefined as unknown,
+    error: undefined as unknown,
+    refetch: vi.fn(),
+  },
+}));
+
+vi.mock('@clerk/react', () => ({
+  useClerk: () => ({ signOut: mocks.signOut }),
+  useUser: mocks.useUser,
+}));
+
+vi.mock('@tanstack/react-query', () => ({
+  useQueryClient: () => mocks.queryClient,
+}));
+
+vi.mock('wouter', async importOriginal => {
+  const actual = await importOriginal<typeof import('wouter')>();
+  return {
+    ...actual,
+    useLocation: mocks.useLocation,
+  };
+});
+
+vi.mock('@workspace/api-client-react', () => ({
+  getGetCollectorSummaryQueryKey: () => ['collector-summary'],
+  getGetMyProfileQueryKey: () => ['my-profile'],
+  getGetMyShelfQueryKey: () => ['my-shelf'],
+  useGetMyProfile: mocks.useGetMyProfile,
+  useSaveMyProfile: mocks.useSaveMyProfile,
+}));
+
+describe('CollectorProfileGate profile recovery', () => {
+  afterEach(cleanup);
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    mocks.queryClient.setQueryData.mockReset();
+    mocks.queryClient.invalidateQueries.mockReset();
+    mocks.mutate.mockReset();
+    mocks.profileResult = {
+      isLoading: false,
+      data: undefined,
+      error: {
+        status: 404,
+        data: { error: 'Collector profile not found.' },
+      },
+      refetch: vi.fn(),
+    };
+    mocks.useLocation.mockReturnValue(['/account', vi.fn()]);
+    mocks.useUser.mockReturnValue({
+      isLoaded: true,
+      isSignedIn: true,
+      user: {
+        fullName: 'Casey Collector',
+        primaryEmailAddress: { emailAddress: 'casey@example.test' },
+      },
+    });
+    mocks.useGetMyProfile.mockImplementation(() => mocks.profileResult);
+    mocks.useSaveMyProfile.mockImplementation(() => ({
+      isPending: false,
+      mutate: mocks.mutate,
+    }));
+  });
+
+  it('shows profile completion to a signed-in collector with the missing-profile 404', () => {
+    render(
+      <CollectorProfileGate>
+        <p>Collector cabinet</p>
+      </CollectorProfileGate>,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Complete your collector profile' }),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Your name')).toHaveProperty(
+      'value',
+      'Casey Collector',
+    );
+    expect(
+      screen.queryByRole('heading', { name: 'Sign in to enter the catalog' }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('heading', { name: 'Your collection could not be opened' }),
+    ).toBeNull();
+  });
+
+  it('unlocks the app after a successful profile save', () => {
+    const savedProfile = { name: 'Casey Collector' };
+    mocks.queryClient.setQueryData.mockImplementation((_key, profile) => {
+      mocks.profileResult = {
+        ...mocks.profileResult,
+        data: profile,
+        error: undefined,
+      };
+      return profile;
+    });
+    mocks.mutate.mockImplementation((_variables, callbacks) => {
+      callbacks.onSuccess(savedProfile);
+    });
+
+    const view = render(
+      <CollectorProfileGate>
+        <p>Collector cabinet</p>
+      </CollectorProfileGate>,
+    );
+
+    fireEvent.change(screen.getByLabelText('Phone number'), {
+      target: { value: '555-0100' },
+    });
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: /I confirm that I am a member of the Facebook group/,
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save profile & continue' }));
+
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      {
+        data: {
+          name: 'Casey Collector',
+          phone: '555-0100',
+          groupConfirmed: true,
+          shareCollection: false,
+          showContact: false,
+          releaseEmails: true,
+        },
+      },
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    );
+    expect(mocks.queryClient.setQueryData).toHaveBeenCalledWith(
+      ['my-profile'],
+      savedProfile,
+    );
+
+    act(() => view.rerender(
+      <CollectorProfileGate>
+        <p>Collector cabinet</p>
+      </CollectorProfileGate>,
+    ));
+    expect(screen.getByText('Collector cabinet')).toBeTruthy();
+  });
+
+  it('keeps the completion form usable after a failed save', () => {
+    mocks.mutate.mockImplementation((_variables, callbacks) => {
+      callbacks.onError({
+        status: 503,
+        data: { error: 'Profile service is temporarily unavailable.' },
+      });
+    });
+
+    render(
+      <CollectorProfileGate>
+        <p>Collector cabinet</p>
+      </CollectorProfileGate>,
+    );
+
+    fireEvent.change(screen.getByLabelText('Phone number'), {
+      target: { value: '555-0100' },
+    });
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: /I confirm that I am a member of the Facebook group/,
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save profile & continue' }));
+
+    expect(
+      screen.getByRole('alert').textContent,
+    ).toBe('Profile service is temporarily unavailable.');
+    expect(screen.getByLabelText('Your name')).toHaveProperty(
+      'value',
+      'Casey Collector',
+    );
+    expect(screen.getByLabelText('Phone number')).toHaveProperty(
+      'value',
+      '555-0100',
+    );
+    expect(screen.getByRole('button', { name: 'Save profile & continue' })).toHaveProperty(
+      'disabled',
+      false,
+    );
+    expect(screen.queryByText('Collector cabinet')).toBeNull();
+  });
+});
