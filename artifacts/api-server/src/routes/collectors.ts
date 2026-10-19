@@ -322,9 +322,7 @@ router.get("/collectors/buckets", async (req, res): Promise<void> => {
   const memberId = await requireProfile(req, res);
   if (!memberId) return;
   const { groupCatalogRecords } = await loadCatalogDesigns();
-  const rows = await db.select().from(catalogDesignHistoryTable)
-    .where(parsed.data.beforeId ? lt(catalogDesignHistoryTable.id, parsed.data.beforeId) : undefined)
-    .orderBy(desc(catalogDesignHistoryTable.id)).limit(26);
+  const rows = await db.select().from(bucketsTable).orderBy(desc(bucketsTable.year));
   res.json(GetBucketsResponse.parse(await addDesignInsights(groupCatalogRecords(rows), memberId)));
 });
 
@@ -332,19 +330,16 @@ router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
   const memberId = await requireProfile(req, res);
   if (!memberId) return;
   const { groupCatalogRecords, designReleaseIds } = await loadCatalogDesigns();
-  const params = GetMemberParams.safeParse(req.params);
+  const params = GetBucketParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const rows = await db.select().from(catalogDesignHistoryTable)
-    .where(parsed.data.beforeId ? lt(catalogDesignHistoryTable.id, parsed.data.beforeId) : undefined)
-    .orderBy(desc(catalogDesignHistoryTable.id)).limit(26);
-  const [bucket] = await db
+  const rows = await db
     .select()
     .from(bucketsTable)
-    .where(eq(bucketsTable.id, parsed.data.bucketId))
-    .limit(1);
+    .where(inArray(bucketsTable.id, [...designReleaseIds(params.data.id)]));
+  const [bucket] = await addDesignInsights(groupCatalogRecords(rows), memberId);
   if (!bucket) {
     res.status(404).json({ error: "Bucket not found." });
     return;
@@ -356,19 +351,20 @@ router.get("/collectors/releases", async (req, res): Promise<void> => {
   const memberId = await requireProfile(req, res);
   if (!memberId) return;
   const { upcomingDesigns } = await loadCatalogDesigns();
-  const rows = await db.select().from(catalogDesignHistoryTable)
-    .where(parsed.data.beforeId ? lt(catalogDesignHistoryTable.id, parsed.data.beforeId) : undefined)
-    .orderBy(desc(catalogDesignHistoryTable.id)).limit(26);
+  const rows = await db
+    .select()
+    .from(bucketsTable)
+    .orderBy(asc(bucketsTable.releaseDate), asc(bucketsTable.id));
   res.json(GetReleasesResponse.parse(await addDesignInsights(upcomingDesigns(rows), memberId)));
 });
 
 router.get("/collectors/me", async (req, res): Promise<void> => {
-  const id = await requireProfile(req, res);
+  const id = currentUserId(req);
   if (!id) {
     res.status(401).json({ error: "Sign in is required." });
     return;
   }
-  const profile = await getProfile(params.data.id);
+  const profile = await getProfile(id);
   if (!profile) {
     res.status(404).json({ error: "Collector profile not found." });
     return;
@@ -383,12 +379,12 @@ router.get("/collectors/me", async (req, res): Promise<void> => {
 });
 
 router.put("/collectors/me", async (req, res): Promise<void> => {
-  const id = await requireProfile(req, res);
+  const id = currentUserId(req);
   if (!id) {
     res.status(401).json({ error: "Sign in is required." });
     return;
   }
-  const parsed = ImportCatalogBody.safeParse(req.body);
+  const parsed = SaveMyProfileBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
@@ -398,7 +394,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
     return;
   }
   const user = await clerkClient.users.getUser(id);
-  const email = await getAdminEmail(req);
+  const email = user.primaryEmailAddress?.emailAddress;
   if (!email) {
     res.status(400).json({ error: "A verified email address is required." });
     return;
@@ -446,8 +442,8 @@ router.get("/collectors/shelf", async (req, res): Promise<void> => {
 router.patch("/collectors/buckets/:id/state", async (req, res): Promise<void> => {
   const memberId = await requireProfile(req, res);
   if (!memberId) return;
-  const params = GetMemberParams.safeParse(req.params);
-  const parsed = ImportCatalogBody.safeParse(req.body);
+  const params = UpdateBucketStateParams.safeParse(req.params);
+  const parsed = UpdateBucketStateBody.safeParse(req.body);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
@@ -467,9 +463,23 @@ router.patch("/collectors/buckets/:id/state", async (req, res): Promise<void> =>
 router.get("/collectors/listings", async (req, res): Promise<void> => {
   if (!(await requireProfile(req, res))) return;
   const { canonicalDesignId } = await loadCatalogDesigns();
-  const rows = await db.select().from(catalogDesignHistoryTable)
-    .where(parsed.data.beforeId ? lt(catalogDesignHistoryTable.id, parsed.data.beforeId) : undefined)
-    .orderBy(desc(catalogDesignHistoryTable.id)).limit(26);
+  const rows = await db
+    .select({
+      id: listingsTable.id,
+      bucketId: listingsTable.bucketId,
+      bucketName: bucketsTable.name,
+      memberId: listingsTable.memberId,
+      memberName: collectorProfilesTable.name,
+      type: listingsTable.type,
+      price: listingsTable.price,
+      condition: listingsTable.condition,
+      notes: listingsTable.notes,
+      createdAt: listingsTable.createdAt,
+    })
+    .from(listingsTable)
+    .innerJoin(bucketsTable, eq(listingsTable.bucketId, bucketsTable.id))
+    .innerJoin(collectorProfilesTable, eq(listingsTable.memberId, collectorProfilesTable.id))
+    .orderBy(desc(listingsTable.createdAt));
   res.json(
     GetListingsResponse.parse(
       rows.map((row) => ({
@@ -487,7 +497,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   const { canonicalDesignId, designReleaseIds } = await loadCatalogDesigns();
   const memberId = await requireProfile(req, res);
   if (!memberId) return;
-  const parsed = ImportCatalogBody.safeParse(req.body);
+  const parsed = CreateListingBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
@@ -495,13 +505,13 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   const [bucket] = await db
     .select()
     .from(bucketsTable)
-    .where(eq(bucketsTable.id, parsed.data.bucketId))
+    .where(inArray(bucketsTable.id, [...designReleaseIds(parsed.data.bucketId)]))
     .limit(1);
   if (!bucket) {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }
-  const profile = await getProfile(params.data.id);
+  const profile = await getProfile(memberId);
   if (!profile) {
     res.status(403).json({ error: "Complete your collector profile first." });
     return;
@@ -527,8 +537,8 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   const { canonicalDesignId } = await loadCatalogDesigns();
   const memberId = await requireProfile(req, res);
   if (!memberId) return;
-  const params = GetMemberParams.safeParse(req.params);
-  const parsed = ImportCatalogBody.safeParse(req.body);
+  const params = EditListingParams.safeParse(req.params);
+  const parsed = EditListingBody.safeParse(req.body);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
@@ -560,7 +570,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Listing not found." });
     return;
   }
-  const profile = await getProfile(params.data.id);
+  const profile = await getProfile(memberId);
   res.json(
     EditListingResponse.parse({
       ...row,
@@ -577,7 +587,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
 router.delete("/collectors/listings/:id", async (req, res): Promise<void> => {
   const memberId = await requireProfile(req, res);
   if (!memberId) return;
-  const params = GetMemberParams.safeParse(req.params);
+  const params = DeleteListingParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
@@ -652,7 +662,7 @@ router.get("/collectors/admin/design-history", async (req, res): Promise<void> =
     return;
   }
   res.setHeader("Cache-Control", "private, no-store");
-  const parsed = ImportCatalogBody.safeParse(req.body);
+  const parsed = GetDesignHistoryQueryParams.safeParse(req.query);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid history cursor." });
     return;
@@ -681,7 +691,7 @@ router.post("/collectors/admin/designs", async (req, res): Promise<void> => {
     res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
     return;
   }
-  const parsed = ImportCatalogBody.safeParse(req.body);
+  const parsed = CombineCatalogDesignsBody.safeParse(req.body);
   if (!parsed.success || parsed.data.confirmedIdentical !== true) {
     res.status(400).json({ error: "Review the releases and explicitly confirm they are the same physical design." });
     return;
@@ -701,7 +711,7 @@ router.post("/collectors/admin/designs/separation-preview", async (req, res): Pr
     res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
     return;
   }
-  const parsed = ImportCatalogBody.safeParse(req.body);
+  const parsed = PreviewDesignSeparationBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Review every release and choose valid resulting groups." });
     return;
@@ -720,7 +730,7 @@ router.post("/collectors/admin/designs/separate", async (req, res): Promise<void
     res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
     return;
   }
-  const parsed = ImportCatalogBody.safeParse(req.body);
+  const parsed = SeparateCatalogDesignBody.safeParse(req.body);
   if (!parsed.success || parsed.data.confirmed !== true) {
     res.status(400).json({ error: "Explicitly confirm the reviewed groups and how collector choices carry forward." });
     return;
