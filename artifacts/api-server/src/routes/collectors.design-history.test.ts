@@ -17,6 +17,7 @@ const getUser = mock.fn(async (id: string) => ({
     emailAddress: id === ownerId ? ownerEmail : "collector@example.invalid",
   },
 }));
+const restoreCombination = mock.fn(async (_historyId: number, _ownerId: string) => []);
 mock.module("@clerk/express", {
   namedExports: {
     getAuth: (req: Request) => ({ userId: req.get("x-test-user") ?? null }),
@@ -25,6 +26,13 @@ mock.module("@clerk/express", {
 });
 mock.module(new URL("../lib/catalogDesignStore.ts", import.meta.url).href, {
   namedExports: { ...designStore, seedPreviouslyConfirmedDesign: async () => {} },
+});
+mock.module(new URL("../lib/catalogDesignSeparation.ts", import.meta.url).href, {
+  namedExports: {
+    previewDesignSeparation: async () => ({ reviewToken: "test", designs: [] }),
+    separateDesign: async () => [],
+    restoreCombinationFromHistory: restoreCombination,
+  },
 });
 mock.module(new URL("../lib/releaseAlerts.ts", import.meta.url).href, {
   namedExports: {
@@ -105,6 +113,11 @@ test("GET /api/collectors/admin/design-history regression checks", async (t) => 
     const address = server.address();
     assert.ok(address && typeof address === "object");
     const endpoint = `http://127.0.0.1:${address.port}/api/collectors/admin/design-history`;
+    const restoreRequest = (id: string, user: string | null = ownerId) =>
+      fetch(`${endpoint}/${id}/restore`, {
+        method: "POST",
+        headers: user === null ? {} : { "x-test-user": user },
+      });
     const request = (query = "", user: string | null = ownerId) =>
       fetch(`${endpoint}${query}`, {
         headers: user === null ? {} : { "x-test-user": user },
@@ -140,6 +153,30 @@ test("GET /api/collectors/admin/design-history regression checks", async (t) => 
         assert.deepEqual(await response.json(), { error: "Owner access is required." });
         assert.equal(select.mock.callCount(), reads);
         assert.equal(getUser.mock.calls.at(-1)?.arguments[0], "history-test-collector");
+      });
+
+      await t.test("restore route is owner-only and validates history IDs before mutation", async () => {
+        const before = restoreCombination.mock.callCount();
+        const anonymous = await restoreRequest("1", null);
+        assert.equal(anonymous.status, 401);
+        assertPrivate(anonymous);
+        assert.equal(restoreCombination.mock.callCount(), before);
+
+        const nonOwner = await restoreRequest("1", "history-test-collector");
+        assert.equal(nonOwner.status, 403);
+        assertPrivate(nonOwner);
+        assert.equal(restoreCombination.mock.callCount(), before);
+
+        const invalid = await restoreRequest("not-an-id");
+        assert.equal(invalid.status, 400);
+        assertPrivate(invalid);
+        assert.equal(restoreCombination.mock.callCount(), before);
+
+        const restored = await restoreRequest("76");
+        assert.equal(restored.status, 200);
+        assertPrivate(restored);
+        assert.deepEqual(await restored.json(), []);
+        assert.deepEqual(restoreCombination.mock.calls.at(-1)?.arguments, [76, ownerId]);
       });
 
       await t.test("owners receive only the documented snapshot shape with no-store", async () => {

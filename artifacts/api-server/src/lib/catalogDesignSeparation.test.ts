@@ -4,7 +4,11 @@ import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { db, pool, bucketsTable, bucketStatesTable, collectorProfilesTable, listingsTable, catalogDesignHistoryTable } from "@workspace/db";
 import { combineDesignsInTransaction, loadCatalogDesigns } from "./catalogDesignStore";
-import { previewSeparationInTransaction, separateDesignInTransaction } from "./catalogDesignSeparation";
+import {
+  previewSeparationInTransaction,
+  restoreCombinationFromHistoryInTransaction,
+  separateDesignInTransaction,
+} from "./catalogDesignSeparation";
 import { updateDesignStateInTransaction } from "./catalogStateStore";
 import { SeparateCatalogDesignBody } from "@workspace/api-zod";
 
@@ -85,6 +89,62 @@ test("reviewed separation preserves choices, links, listings, counts and atomic 
       assert.ok(separation);
       assert.equal(new Set(separation.releases.map(r => r.resultingCanonicalId)).size, 3);
       await assert.rejects(separateDesignInTransaction(tx, { ...revised, reviewToken: fresh.reviewToken }, early));
+      throw rollback;
+    });
+  } catch (error) { if (error !== rollback) throw error; }
+  assert.equal((await db.select().from(bucketsTable).where(eq(bucketsTable.id, `${prefix}-a`))).length, 0);
+});
+
+test("history restore reverses a combine into its exact prior groups without changing collector states", async () => {
+  const rollback = new Error("rollback fixtures");
+  const prefix = `test-${randomUUID()}`;
+  try {
+    await db.transaction(async tx => {
+      const ids = ["a", "b", "c", "d"].map(s => `${prefix}-${s}`);
+      const owner = `${prefix}-owner`;
+      await tx.insert(bucketsTable).values(ids.map(id => ({
+        id, name: "Restore fixture design", year: 2020, destination: "Fixture", park: "Fixture",
+      })));
+      await tx.insert(collectorProfilesTable).values({
+        id: owner, name: "Transaction-only fixture", email: `${owner}@example.invalid`, phone: "fixture",
+      });
+      await tx.insert(bucketStatesTable).values([
+        { memberId: owner, bucketId: ids[0], owned: true },
+        { memberId: owner, bucketId: ids[3], wishlisted: true },
+      ]);
+
+      await combineDesignsInTransaction(tx, { releaseIds: ids.slice(0, 2), canonicalId: ids[0] }, owner);
+      await combineDesignsInTransaction(tx, { releaseIds: ids.slice(2), canonicalId: ids[2] }, owner);
+      const combined = await combineDesignsInTransaction(tx, { releaseIds: ids, canonicalId: ids[2] }, owner);
+      const history = (await tx.select().from(catalogDesignHistoryTable)
+        .where(eq(catalogDesignHistoryTable.confirmedBy, owner)))
+        .find(entry => entry.canonicalId === ids[2] && entry.releases.length === ids.length);
+      assert.ok(history);
+      const stateBefore = await tx.select().from(bucketStatesTable).where(eq(bucketStatesTable.memberId, owner));
+
+      await assert.rejects(
+        restoreCombinationFromHistoryInTransaction(tx, history.id, `${prefix}-other-owner`),
+        /Only the owner who made this combination/,
+      );
+      const restored = await restoreCombinationFromHistoryInTransaction(tx, history.id, owner);
+      assert.equal(restored.length, 2);
+      assert.equal((await loadCatalogDesigns(tx)).canonicalDesignId(ids[1]), ids[0]);
+      assert.equal((await loadCatalogDesigns(tx)).canonicalDesignId(ids[3]), ids[2]);
+      assert.deepEqual(
+        await tx.select().from(bucketStatesTable).where(eq(bucketStatesTable.memberId, owner)),
+        stateBefore,
+      );
+      const newHistory = (await tx.select().from(catalogDesignHistoryTable)
+        .where(eq(catalogDesignHistoryTable.confirmedBy, owner)))
+        .find(entry => entry.id > history.id);
+      assert.ok(newHistory);
+      assert.equal(newHistory.releases.length, ids.length);
+      assert.equal(new Set(newHistory.releases.map(release => release.resultingCanonicalId)).size, 2);
+      await assert.rejects(
+        restoreCombinationFromHistoryInTransaction(tx, history.id, owner),
+        /A later owner decision changed these releases/,
+      );
+      assert.equal(combined.releases.length, ids.length);
       throw rollback;
     });
   } catch (error) { if (error !== rollback) throw error; }

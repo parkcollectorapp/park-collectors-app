@@ -8,3 +8,7 @@
 .dh-group { border-left: 2px solid hsl(var(--primary)); padding-left: 16px; margin: 14px 0; }
 .dh-id { font-family: monospace; }
 .dh-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+.dh-restore { margin-top: 22px; padding-top: 16px; border-top: 1px solid hsl(var(--border)); }
+.dh-restore-confirm { border-radius: 12px; padding: 14px; background: hsl(var(--muted) / .35); }
+.dh-restore-result { color: hsl(var(--primary)); font-weight: 600; }
+.dh-restore-error { color: hsl(var(--destructive)); font-weight: 600; }
