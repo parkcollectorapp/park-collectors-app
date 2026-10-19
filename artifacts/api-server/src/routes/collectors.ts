@@ -30,6 +30,7 @@ import { updateDesignState } from "../lib/catalogStateStore";
 import { previewDesignSeparation, separateDesign } from "../lib/catalogDesignSeparation";
 import { PreviewDesignSeparationBody, PreviewDesignSeparationResponse, SeparateCatalogDesignBody, SeparateCatalogDesignResponse } from "@workspace/api-zod";
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
+import { getAiRatingsForDesign } from "../lib/aiRatings";
 import {
   CreateListingBody,
   CreateListingResponse,
@@ -153,6 +154,7 @@ async function addDesignInsights<T extends BucketDesignSummary>(
   if (!releaseIds.length) {
     return designs.map((design) => ({
       ...design,
+      aiRatings: getAiRatingsForDesign(design.id),
       communityRatingAverage: null,
       communityRatingCount: 0,
       myRating: null,
@@ -209,6 +211,7 @@ async function addDesignInsights<T extends BucketDesignSummary>(
     const value = candidates[0];
     return {
       ...design,
+      aiRatings: getAiRatingsForDesign(design.id),
       communityRatingAverage: ratingBreakdown.overallRating.average,
       communityRatingCount: ratingBreakdown.overallRating.count,
       myRating: myVote?.rating ?? null,

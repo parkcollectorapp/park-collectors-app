@@ -139,17 +139,11 @@
   color: #a99bb8;
   background: transparent;
   border: 0;
-  cursor: pointer;
+  cursor: default;
 }
 
-.rating-star.active,
-.rating-star:hover {
+.rating-star.active {
   color: #e9c966;
-}
-
-.rating-star:disabled {
-  opacity: .55;
-  cursor: wait;
 }
 
 .rating-hint {

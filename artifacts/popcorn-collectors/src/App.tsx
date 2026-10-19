@@ -123,7 +123,7 @@ function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }
       <p className="bucket-meta">{releaseSummary}</p>
       <div className="bucket-tags">{bucket.characters?.slice(0, 2).map(c => <span key={c}>{c}</span>)}</div>
       <div className="bucket-insights">
-        <span><Star size={13} fill={bucket.communityRatingAverage ? 'currentColor' : 'none'} />{bucket.communityRatingCount ? `${bucket.communityRatingAverage?.toFixed(1)} · ${bucket.communityRatingCount}` : 'Not yet rated'}</span>
+        <span><Star size={13} fill={bucket.aiRatings ? 'currentColor' : 'none'} />{bucket.aiRatings ? `AI ${bucket.aiRatings.overallRating} / 5` : 'AI rating pending'}</span>
         <span>{bucket.marketValue ? `${formatMoney(bucket.marketValue.low, bucket.marketValue.currency)}–${formatMoney(bucket.marketValue.high, bucket.marketValue.currency)}` : 'Value not verified'}</span>
       </div>
       <div className="bucket-actions">
@@ -191,24 +191,7 @@ function BucketDetail() {
           <button className="button-quiet" onClick={() => setState('wishlisted', !wished)} disabled={mutation.isPending}><Heart size={16} fill={wished ? 'currentColor' : 'none'} />{wished ? 'On my wishlist' : 'Add to wishlist'}</button>
         </div>
         <ReleaseHistory bucket={bucket} />
-        <BucketRating
-          bucket={bucket}
-          saving={mutation.isPending}
-          onRate={(category, rating) => {
-            if (!isSignedIn) { setLocation('/sign-in'); return; }
-            const data = category === 'designAppeal' ? { designAppeal: rating }
-              : category === 'overallAssessment' ? { overallAssessment: rating }
-              : category === 'rarityLimitedProduction' ? { rarityLimitedProduction: rating }
-              : category === 'interactiveFeatures' ? { interactiveFeatures: rating }
-              : category === 'collectorValuePotential' ? { collectorValuePotential: rating }
-              : { overallRating: rating };
-            mutation.mutate({ id: bucket.id, data }, { onSuccess: () => {
-              void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() });
-              void qc.invalidateQueries({ queryKey: getGetBucketQueryKey(bucket.id) });
-              void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() });
-            } });
-          }}
-        />
+        <BucketRating bucket={bucket} />
         <section className="market-value-panel surface">
           <div className="eyebrow">COLLECTOR MARKET</div>
           <h2 className="story">Current value</h2>
@@ -240,31 +223,23 @@ const ratingCategories: Array<{ key: RatingCategory; label: string }> = [
   { key: 'overallRating', label: 'Overall Rating' },
 ];
 
-function BucketRating({ bucket, saving, onRate }: { bucket: Bucket; saving: boolean; onRate: (category: RatingCategory, rating: number | null) => void }) {
+function BucketRating({ bucket }: { bucket: Bucket }) {
+  const ratings = bucket.aiRatings;
   return <section className="bucket-rating surface" aria-label="Collector rating">
-    <div className="eyebrow">COLLECTOR RATINGS · COMMUNITY AVERAGE</div>
+    <div className="eyebrow">AI-GENERATED COLLECTOR RATINGS</div>
     <div className="rating-category-list">{ratingCategories.map(({ key, label }) => {
-      const summary = bucket.ratingBreakdown?.[key];
-      const personalRating = bucket.myRatings?.[key] ?? null;
+      const score = ratings?.[key];
       return <div className="rating-category-row" key={key}>
         <div className="rating-category-head">
           <span className="rating-category-title">{label}</span>
-          <span className="rating-average">{summary?.count ? `${summary.average?.toFixed(1)} / 5 · ${summary.count} ${summary.count === 1 ? 'rating' : 'ratings'}` : 'No ratings yet'}</span>
+          <span className="rating-average">{score ? `${score} / 5` : 'AI score pending'}</span>
         </div>
-        <div className="rating-controls" role="group" aria-label={`Rate ${label} from one to five stars`}>
-          {[1, 2, 3, 4, 5].map(value => <button
-            key={value}
-            type="button"
-            className={`rating-star ${personalRating !== null && value <= personalRating ? 'active' : ''}`}
-            aria-label={`${label}: ${value} out of 5`}
-            aria-pressed={personalRating === value}
-            disabled={saving}
-            onClick={() => onRate(key, personalRating === value ? null : value)}
-          ><Star size={21} fill={personalRating !== null && value <= personalRating ? 'currentColor' : 'none'} /></button>)}
+        <div className="rating-controls" aria-label={`${label}: ${score ?? 'pending'} out of 5 stars`}>
+          {[1, 2, 3, 4, 5].map(value => <span key={value} className={`rating-star ${score !== undefined && value <= score ? 'active' : ''}`} aria-hidden="true"><Star size={21} fill={score !== undefined && value <= score ? 'currentColor' : 'none'} /></span>)}
         </div>
       </div>;
     })}</div>
-    <p className="rating-hint">Select one to five stars for each category. Select your current score again to clear that category.</p>
+    <p className="rating-hint">{ratings ? `Generated by ${ratings.model} on ${new Date(ratings.generatedAt).toLocaleDateString()}. ${ratings.photoUsed ? 'A catalog photo was available.' : 'No catalog photo was available; this score uses catalog details only.'} These are AI estimates, not member votes or verified resale values.` : 'AI estimates are being prepared for this design.'}</p>
   </section>;
 }
 

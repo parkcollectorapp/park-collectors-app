@@ -46,7 +46,9 @@ const ratingKeys = [
   "overallRating",
 ] as const;
 
-function validateScores(value: unknown): AiRatingValues {
+type GeneratedScores = Omit<AiRatingValues, "photoUsed">;
+
+function validateScores(value: unknown): GeneratedScores {
   if (!value || typeof value !== "object") throw new Error("Model returned a non-object rating.");
   const candidate = value as Record<string, unknown>;
   const scores = Object.fromEntries(ratingKeys.map((key) => [key, candidate[key]]));
@@ -56,7 +58,7 @@ function validateScores(value: unknown): AiRatingValues {
       throw new Error(`Model returned an invalid ${key} score.`);
     }
   }
-  return Object.fromEntries(ratingKeys.map((key) => [key, scores[key]])) as Omit<AiRatingValues, "photoUsed"> as AiRatingValues;
+  return Object.fromEntries(ratingKeys.map((key) => [key, scores[key]])) as GeneratedScores;
 }
 
 async function readExisting(): Promise<Dataset> {
@@ -112,6 +114,11 @@ function ratingPrompt(item: RatingInput, photoUsed: boolean) {
 }
 
 async function main() {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    console.log("Usage: pnpm --filter @workspace/api-server run generate-ai-ratings [--force]");
+    console.log("Generates and stores 1–5 AI reference scores for every grouped catalog design. --force regenerates existing scores.");
+    return;
+  }
   const force = process.argv.includes("--force");
   const storage = new ObjectStorageService();
   const [records, memberships] = await Promise.all([

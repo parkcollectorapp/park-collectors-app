@@ -1,5 +1,2418 @@
 {
   "model": "gpt-5.4-mini",
-  "generatedAt": "",
-  "scores": {}
+  "generatedAt": "2026-10-19T02:12:27.756Z",
+  "scores": {
+    "1": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "2": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "3": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "4": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "5": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "9": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "11": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "12": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "13": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "14": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "15": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "17": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": false
+    },
+    "18": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "19": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "20": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "22": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "23": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "24": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "25": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "26": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "27": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "29": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "30": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "31": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "32": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "34": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "36": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "37": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "38": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "39": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "40": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "41": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "42": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "43": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "44": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "45": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "48": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": true
+    },
+    "52": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "53": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "55": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "56": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "58": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "60": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "61": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "62": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "63": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "64": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "65": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "66": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "68": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "71": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "73": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "74": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "76": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "77": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "78": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "79": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "81": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "83": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "84": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "85": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "88": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "89": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "90": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "91": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "93": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "94": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "95": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "96": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "97": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "98": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "100": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "101": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "102": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "105": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "106": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "107": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "108": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "109": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "110": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "111": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "112": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "117": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "118": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "119": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "120": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "123": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "124": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "125": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "130": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "131": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "132": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "134": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "143": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "145": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "146": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "147": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "148": {
+      "designAppeal": 5,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "150": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "151": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "152": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "153": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "154": {
+      "designAppeal": 5,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "155": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "156": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "157": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "158": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "159": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "160": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 5,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "161": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "162": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "163": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "164": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": false
+    },
+    "165": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "166": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "167": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "168": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "170": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": false
+    },
+    "171": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "172": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": false
+    },
+    "173": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "175": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": false
+    },
+    "176": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "177": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "178": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "180": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "181": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "182": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "183": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "184": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "185": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "186": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "187": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "188": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "189": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "190": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "191": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "192": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "193": {
+      "designAppeal": 5,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "194": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "195": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "196": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 5,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 5,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "197": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 5,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "198": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "199": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "202": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": false
+    },
+    "203": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "204": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "205": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "206": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "207": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "209": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "210": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "211": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "213": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "214": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "215": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "217": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "218": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "219": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "221": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "223": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "224": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "226": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "227": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "228": {
+      "designAppeal": 5,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "229": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "230": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "231": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "232": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "233": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "235": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "236": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "237": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "238": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "239": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "241": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "243": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "244": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "245": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "247": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": false
+    },
+    "248": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "250": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "251": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "252": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "253": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "255": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "257": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "258": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "263": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "264": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "265": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "266": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "267": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 5,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "268": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "269": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "270": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "271": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "272": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "274": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "275": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "276": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "277": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "278": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "279": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "280": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "281": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "282": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "285": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "286": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "287": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "288": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "289": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": false
+    },
+    "290": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "291": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "292": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "293": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "294": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "296": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "297": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "298": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "299": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "300": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "301": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "303": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "305": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": false
+    },
+    "306": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "307": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "308": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "310": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "311": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "313": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "315": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "316": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "317": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "319": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "320": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "321": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "322": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "323": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "324": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 5,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "325": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "327": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "328": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "332": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "334": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "336": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 4,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "338": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "339": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "341": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "342": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "343": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 1,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    },
+    "347": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "348": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "349": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "350": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "351": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 4,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "352": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "355": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "356": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "357": {
+      "designAppeal": 5,
+      "overallAssessment": 5,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 5,
+      "photoUsed": true
+    },
+    "358": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "359": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "360": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "362": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "363": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "364": {
+      "designAppeal": 3,
+      "overallAssessment": 3,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 3,
+      "collectorValuePotential": 3,
+      "overallRating": 3,
+      "photoUsed": false
+    },
+    "366": {
+      "designAppeal": 4,
+      "overallAssessment": 4,
+      "rarityLimitedProduction": 3,
+      "interactiveFeatures": 4,
+      "collectorValuePotential": 4,
+      "overallRating": 4,
+      "photoUsed": true
+    }
+  }
 }
