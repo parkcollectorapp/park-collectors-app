@@ -9,6 +9,41 @@ import {
 } from '@workspace/api-client-react';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
+const completionDraftStorageKey = (userId: string) => `collector-profile-completion-draft:${userId}`;
+
+type ProfileCompletionDraft = { name?: string; phone?: string };
+
+function readCompletionDraft(userId?: string): ProfileCompletionDraft {
+  if (!userId) return {};
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(completionDraftStorageKey(userId)) ?? '{}');
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {};
+    return {
+      name: typeof stored.name === 'string' ? stored.name : undefined,
+      phone: typeof stored.phone === 'string' ? stored.phone : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+function clearCompletionDraft(userId?: string) {
+  if (!userId) return;
+  try {
+    sessionStorage.removeItem(completionDraftStorageKey(userId));
+  } catch {
+    // Keep profile completion from failing if session storage is unavailable.
+  }
+}
+
+function saveCompletionDraft(userId: string | undefined, draft: ProfileCompletionDraft) {
+  if (!userId) return;
+  try {
+    sessionStorage.setItem(completionDraftStorageKey(userId), JSON.stringify(draft));
+  } catch {
+    // Keep the form usable if session storage is unavailable.
+  }
+}
 
 export function apiFailure(error: unknown): { status?: number; data?: { error?: string } } {
   return error && typeof error === 'object'
@@ -76,8 +111,9 @@ function pendingProfile(): { name?: string; phone?: string; groupConfirmed?: boo
 function CompleteCollectorProfile() {
   const { user } = useUser();
   const [pending] = useState(pendingProfile);
-  const [name, setName] = useState(pending.name ?? user?.fullName ?? '');
-  const [phone, setPhone] = useState(pending.phone ?? '');
+  const [draft] = useState(() => readCompletionDraft(user?.id));
+  const [name, setName] = useState(draft.name ?? pending.name ?? user?.fullName ?? '');
+  const [phone, setPhone] = useState(draft.phone ?? pending.phone ?? '');
   const [confirmed, setConfirmed] = useState(pending.groupConfirmed === true);
   const [message, setMessage] = useState('');
   const save = useSaveMyProfile();
@@ -95,6 +131,7 @@ function CompleteCollectorProfile() {
     }, {
       onSuccess: profile => {
         sessionStorage.removeItem('collector-signup-profile');
+        clearCompletionDraft(user?.id);
         qc.setQueryData(getGetMyProfileQueryKey(), profile);
         void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() });
         void qc.invalidateQueries({ queryKey: getGetCollectorSummaryQueryKey() });
@@ -111,9 +148,9 @@ function CompleteCollectorProfile() {
         <p>We ask for your confirmation, but the app cannot verify Facebook membership.</p>
         <a className="button-quiet group-open" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group</a>
       </div></div>
-      <label>Your name<input className="input-night" autoComplete="name" required minLength={1} maxLength={120} value={name} onChange={e => setName(e.target.value)} /></label>
+      <label>Your name<input className="input-night" autoComplete="name" required minLength={1} maxLength={120} value={name} onChange={e => { const nextName = e.target.value; setName(nextName); saveCompletionDraft(user?.id, { name: nextName, phone }); }} /></label>
       <label>Email address<input className="input-night" type="email" readOnly value={user?.primaryEmailAddress?.emailAddress ?? ''} /></label>
-      <label>Phone number<input className="input-night" type="tel" autoComplete="tel" required minLength={5} maxLength={40} value={phone} onChange={e => setPhone(e.target.value)} /></label>
+      <label>Phone number<input className="input-night" type="tel" autoComplete="tel" required minLength={5} maxLength={40} value={phone} onChange={e => { const nextPhone = e.target.value; setPhone(nextPhone); saveCompletionDraft(user?.id, { name, phone: nextPhone }); }} /></label>
       <label className="confirm-check"><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand this app cannot verify membership.</span></label>
       <p className="auth-footnote">Your collection and contact information are private by default. New-release email alerts start enabled; you can turn them off in Account settings. <Link href="/privacy">Privacy Policy</Link></p>
       {message && <p className="form-error" role="alert">{message}</p>}

@@ -68,6 +68,7 @@ describe('CollectorProfileGate profile recovery', () => {
       isLoaded: true,
       isSignedIn: true,
       user: {
+        id: 'user_123',
         fullName: 'Casey Collector',
         primaryEmailAddress: { emailAddress: 'casey@example.test' },
       },
@@ -99,6 +100,27 @@ describe('CollectorProfileGate profile recovery', () => {
     expect(
       screen.queryByRole('heading', { name: 'Your collection could not be opened' }),
     ).toBeNull();
+  });
+
+  it('restores the latest unsaved name and phone after a page refresh', () => {
+    const props = {
+      children: <p>Collector cabinet</p>,
+    };
+    const firstView = render(<CollectorProfileGate {...props} />);
+
+    fireEvent.change(screen.getByLabelText('Your name'), {
+      target: { value: 'Casey Updated' },
+    });
+    fireEvent.change(screen.getByLabelText('Phone number'), {
+      target: { value: '555-0199' },
+    });
+
+    firstView.unmount();
+    render(<CollectorProfileGate {...props} />);
+
+    expect(screen.getByLabelText('Your name')).toHaveProperty('value', 'Casey Updated');
+    expect(screen.getByLabelText('Phone number')).toHaveProperty('value', '555-0199');
+    expect(screen.getByRole('checkbox')).toHaveProperty('checked', false);
   });
 
   it('unlocks the app after a successful profile save', () => {
@@ -148,6 +170,7 @@ describe('CollectorProfileGate profile recovery', () => {
       ['my-profile'],
       savedProfile,
     );
+    expect(sessionStorage.getItem('collector-profile-completion-draft:user_123')).toBeNull();
 
     act(() => view.rerender(
       <CollectorProfileGate>
@@ -165,7 +188,7 @@ describe('CollectorProfileGate profile recovery', () => {
       });
     });
 
-    render(
+    const view = render(
       <CollectorProfileGate>
         <p>Collector cabinet</p>
       </CollectorProfileGate>,
@@ -197,5 +220,30 @@ describe('CollectorProfileGate profile recovery', () => {
       false,
     );
     expect(screen.queryByText('Collector cabinet')).toBeNull();
+
+    view.unmount();
+    render(
+      <CollectorProfileGate>
+        <p>Collector cabinet</p>
+      </CollectorProfileGate>,
+    );
+    expect(screen.getByLabelText('Your name')).toHaveProperty('value', 'Casey Collector');
+    expect(screen.getByLabelText('Phone number')).toHaveProperty('value', '555-0100');
+    expect(screen.getByRole('checkbox')).toHaveProperty('checked', false);
+  });
+
+  it('keeps group confirmation required before profile submission', () => {
+    render(
+      <CollectorProfileGate>
+        <p>Collector cabinet</p>
+      </CollectorProfileGate>,
+    );
+
+    expect(screen.getByRole('checkbox')).toHaveProperty('checked', false);
+    expect(screen.getByRole('button', { name: 'Save profile & continue' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    expect(mocks.mutate).not.toHaveBeenCalled();
   });
 });
