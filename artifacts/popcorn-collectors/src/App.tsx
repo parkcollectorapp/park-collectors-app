@@ -317,6 +317,7 @@ function Collection({ wishlist = false }: { wishlist?: boolean }) {
   return <>
     <TitleBlock eyebrow={wishlist ? 'SOMEDAY, SOON' : 'YOUR PRIVATE CABINET'} title={wishlist ? 'The wish list' : 'My collection'} desc={wishlist ? 'A little list of the memories you hope to bring home.' : 'A personal cabinet of park-day memories, gathered one piece at a time.'} action={<div className="collection-header-actions">{!wishlist && <Link href="/listings" className="button-gold"><Plus size={17} /> List a piece</Link>}<Link href="/privacy" className="text-link">Privacy policy <ArrowRight size={14} /></Link></div>} />
     {!wishlist && <div className="progress-panel surface"><div className="progress-top"><div><span className="eyebrow">COLLECTOR CHECKLIST</span><h2 className="story">{count} <span>of {targetCount}</span></h2></div><span className="progress-percent">{percent}%</span></div><div className="progress-track"><span style={{ width: `${percent}%` }} /></div><p>Your checklist is yours to keep. Every mark is a memory found.</p></div>}
+    {!wishlist && <p className="collection-details-help">For any bucket below, add what you paid, where you bought it, and a personal memory.</p>}
     {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : buckets.length ? <div className="bucket-grid collection-grid">{buckets.map(bucket => <div className="collection-entry" key={bucket.id}>
       <BucketCard
         bucket={bucket}
@@ -334,11 +335,11 @@ function Collection({ wishlist = false }: { wishlist?: boolean }) {
           {bucket.purchaseLocation && <span> · Bought at {bucket.purchaseLocation}</span>}
           {bucket.memory && <p>{bucket.memory}</p>}
         </div>}
-        <button type="button" className="collection-details-button" onClick={() => editDetails(bucket)}>
-          {bucket.purchasePrice != null || bucket.purchaseLocation || bucket.memory ? 'Edit my purchase details' : 'Add purchase details & memory'}
+        <button type="button" className="collection-details-button" aria-label={`Add or edit purchase details for ${bucket.name}`} onClick={() => editDetails(bucket)}>
+          {bucket.purchasePrice != null || bucket.purchaseLocation || bucket.memory ? 'Edit paid amount & purchase location' : 'Add amount paid & where you bought it'}
         </button>
       </>}
-    </div>)}</div> : <EmptyState title={wishlist ? 'Your wish list is waiting' : 'Your cabinet is ready for its first memory'} detail={wishlist ? 'Browse the catalog and save the pieces you hope to find.' : 'Mark a bucket as yours from the catalog to begin your checklist.'} icon={wishlist ? Heart : TicketCheck} action={<Link href="/" className="button-gold">Explore the catalog <ArrowRight size={16} /></Link>} />}
+    </div>)}</div> : <EmptyState title={wishlist ? 'Your wish list is waiting' : 'Your cabinet is ready for its first memory'} detail={wishlist ? 'Browse the catalog and save the pieces you hope to find.' : 'Mark a bucket as yours from the catalog. Then use the purchase-details button beneath it to record what you paid and where you bought it.'} icon={wishlist ? Heart : TicketCheck} action={<Link href="/" className="button-gold">Explore the catalog <ArrowRight size={16} /></Link>} />}
     {editingBucket && <div className="modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setEditingBucket(null); }}>
       <section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="collection-details-title">
         <div className="modal-head"><div><div className="eyebrow">PRIVATE TO YOU</div><h2 className="story" id="collection-details-title">{editingBucket.name}</h2></div><button className="icon-only" type="button" onClick={() => setEditingBucket(null)} aria-label="Close purchase details"><X /></button></div>

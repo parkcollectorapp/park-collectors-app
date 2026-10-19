@@ -23,6 +23,13 @@
   min-width: 0;
 }
 
+.collection-details-help {
+  margin: 14px 0 18px;
+  color: #e5d8ae;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .collection-private-preview {
   padding: 11px 13px;
   border-radius: 12px;
@@ -38,14 +45,15 @@
 }
 
 .collection-details-button {
-  min-height: 42px;
+  min-height: 48px;
   border: 1px solid rgba(220, 187, 98, .48);
   border-radius: 12px;
-  padding: 9px 12px;
+  padding: 10px 13px;
   color: #f0d98d;
-  background: linear-gradient(135deg, #292344, #211c3d);
+  background: linear-gradient(135deg, #3a2f54, #292344);
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
   transition: border-color .18s ease, background .18s ease;
 }
