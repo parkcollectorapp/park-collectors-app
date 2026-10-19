@@ -179,6 +179,31 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
         }
       });
 
+      await t.test("POST ignores request-supplied listing identity and creation dates", async () => {
+        const before = await snapshot();
+        const spoofedCreatedAt = "2000-01-01T00:00:00.000Z";
+        const response = await request("POST", undefined, ownerId, {
+          ...listingInput,
+          id: 9000,
+          createdAt: spoofedCreatedAt,
+          created_at: spoofedCreatedAt,
+        });
+        assert.equal(response.status, 201);
+        const created = await response.json() as { id: string; createdAt: string };
+        assert.notEqual(created.id, "9000");
+        assert.notEqual(created.createdAt, spoofedCreatedAt);
+
+        const after = await snapshot();
+        for (const fixture of before) {
+          assert.deepEqual(after.find((listing) => listing.id === fixture.id), fixture);
+        }
+        const createdRow = after.find((listing) => listing.id === Number(created.id));
+        assert.ok(createdRow);
+        assert.equal(createdRow.id, Number(created.id));
+        assert.equal(createdRow.createdAt, created.createdAt);
+        assert.notEqual(createdRow.createdAt, spoofedCreatedAt);
+      });
+
       await t.test("a collector can create a listing for their own profile", async () => {
         const response = await request("POST", undefined, ownerId, listingInput);
         assert.equal(response.status, 201);
@@ -221,6 +246,31 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
         assert.ok(row);
         assert.equal(row.memberId, ownerId);
         assert.equal(row.notes, listingInput.notes);
+      });
+
+      await t.test("PUT ignores request-supplied listing identity and creation dates", async () => {
+        const before = await snapshot();
+        const original = before.find((listing) => listing.id === 1);
+        assert.ok(original);
+        const spoofedCreatedAt = "2000-01-01T00:00:00.000Z";
+        const response = await request("PUT", 1, ownerId, {
+          ...listingInput,
+          id: 9000,
+          createdAt: spoofedCreatedAt,
+          created_at: spoofedCreatedAt,
+        });
+        assert.equal(response.status, 200);
+        const updated = await response.json() as { id: string; createdAt: string };
+        assert.equal(updated.id, "1");
+        assert.equal(updated.createdAt, original.createdAt);
+        assert.notEqual(updated.createdAt, spoofedCreatedAt);
+
+        const after = await snapshot();
+        const updatedRow = after.find((listing) => listing.id === 1);
+        assert.ok(updatedRow);
+        assert.equal(updatedRow.id, original.id);
+        assert.equal(updatedRow.createdAt, original.createdAt);
+        assert.deepEqual(after.find((listing) => listing.id === 2), before.find((listing) => listing.id === 2));
       });
 
       await t.test("malformed listing IDs are rejected without changing fixtures", async () => {
