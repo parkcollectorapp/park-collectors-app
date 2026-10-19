@@ -30,6 +30,7 @@ import './release-history.css';
 import { BucketContributions } from '@/components/BucketContributions';
 import { ContributionModeration } from '@/components/ContributionModeration';
 import { CombineDesigns } from '@/components/CombineDesigns';
+import './collection-details.css';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -103,6 +104,10 @@ function EmptyState({ title, detail, icon: Icon = Sparkles, action }: { title: s
   return <div className="empty-panel"><div className="empty-icon"><Icon size={25} /></div><h3 className="story">{title}</h3><p>{detail}</p>{action}</div>;
 }
 
+function formatMoney(value: number, currency = 'USD') {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
+}
+
 function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }: { bucket: Bucket; owned?: boolean; wishlisted?: boolean; onOwn?: () => void; onWish?: () => void }) {
   const years = [...new Set(bucket.releases.map(release => release.year))].sort((a, b) => a - b);
   const releaseSummary = bucket.releases.length > 1
@@ -117,6 +122,10 @@ function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }
       <Link href={`/bucket/${bucket.id}`} className="bucket-title story">{bucket.name}</Link>
       <p className="bucket-meta">{releaseSummary}</p>
       <div className="bucket-tags">{bucket.characters?.slice(0, 2).map(c => <span key={c}>{c}</span>)}</div>
+      <div className="bucket-insights">
+        <span><Star size={13} fill={bucket.communityRatingAverage ? 'currentColor' : 'none'} />{bucket.communityRatingCount ? `${bucket.communityRatingAverage?.toFixed(1)} · ${bucket.communityRatingCount}` : 'Not yet rated'}</span>
+        <span>{bucket.marketValue ? `${formatMoney(bucket.marketValue.low, bucket.marketValue.currency)}–${formatMoney(bucket.marketValue.high, bucket.marketValue.currency)}` : 'Value not verified'}</span>
+      </div>
       <div className="bucket-actions">
         {onOwn && <button type="button" className={`icon-action ${owned ? 'selected' : ''}`} onClick={onOwn} aria-label={owned ? 'Remove from collection' : 'Add to collection'} title={owned ? 'In your collection' : 'Add to collection'}><Check size={16} /> <span>{owned ? 'Collected' : 'I have this'}</span></button>}
         {onWish && <button type="button" className={`icon-action ${wishlisted ? 'selected' : ''}`} onClick={onWish} aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}><Heart size={16} fill={wishlisted ? 'currentColor' : 'none'} /><span>{wishlisted ? 'Wished' : 'Wish'}</span></button>}
@@ -182,6 +191,30 @@ function BucketDetail() {
           <button className="button-quiet" onClick={() => setState('wishlisted', !wished)} disabled={mutation.isPending}><Heart size={16} fill={wished ? 'currentColor' : 'none'} />{wished ? 'On my wishlist' : 'Add to wishlist'}</button>
         </div>
         <ReleaseHistory bucket={bucket} />
+        <BucketRating
+          bucket={bucket}
+          saving={mutation.isPending}
+          onRate={(rating) => {
+            if (!isSignedIn) { setLocation('/sign-in'); return; }
+            mutation.mutate({ id: bucket.id, data: { rating } }, { onSuccess: () => {
+              void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() });
+              void qc.invalidateQueries({ queryKey: getGetBucketQueryKey(bucket.id) });
+            } });
+          }}
+        />
+        <section className="market-value-panel surface">
+          <div className="eyebrow">COLLECTOR MARKET</div>
+          <h2 className="story">Current value</h2>
+          {bucket.marketValue ? <>
+            <p className="market-value-range">{formatMoney(bucket.marketValue.low, bucket.marketValue.currency)}–{formatMoney(bucket.marketValue.high, bucket.marketValue.currency)}</p>
+            <p className="market-value-source">Based on {bucket.marketValue.method.toLowerCase()} · {bucket.marketValue.sourceName} · checked {bucket.marketValue.asOf}</p>
+            <a href={bucket.marketValue.sourceUrl} target="_blank" rel="noreferrer" className="text-link">View source <ArrowRight size={14} /></a>
+          </> : <>
+            <p className="market-value-range">No reliable estimate found yet</p>
+            <p className="market-value-source">We only show a range when a source has usable evidence for this exact design. Condition and completeness can change resale prices.</p>
+          </>}
+          <a href={`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(`${bucket.name} Disney popcorn bucket`)}&LH_Complete=1&LH_Sold=1`} target="_blank" rel="noreferrer" className="text-link">Search completed sales <ArrowRight size={14} /></a>
+        </section>
       </section>
     </div>
     <BucketContributions key={bucket.id} bucket={bucket} signedIn={Boolean(isSignedIn)} />
@@ -189,16 +222,114 @@ function BucketDetail() {
 }
 function TagGroup({ label, values = [] }: { label: string; values?: string[] }) { if (!values.length) return null; return <div className="tag-group"><span>{label}</span><div>{values.map(v => <i key={v}>{v}</i>)}</div></div>; }
 
+function BucketRating({ bucket, saving, onRate }: { bucket: Bucket; saving: boolean; onRate: (rating: number | null) => void }) {
+  return <section className="bucket-rating surface" aria-label="Collector rating">
+    <div>
+      <div className="eyebrow">COLLECTOR RATING</div>
+      <p className="rating-summary">{bucket.communityRatingCount
+        ? `${bucket.communityRatingAverage?.toFixed(1)} out of 5 · ${bucket.communityRatingCount} ${bucket.communityRatingCount === 1 ? 'rating' : 'ratings'}`
+        : 'No ratings yet'}</p>
+    </div>
+    <div className="rating-controls" role="group" aria-label="Rate this bucket from one to five stars">
+      {[1, 2, 3, 4, 5].map(value => <button
+        key={value}
+        type="button"
+        className={`rating-star ${bucket.myRating !== null && bucket.myRating !== undefined && value <= bucket.myRating ? 'active' : ''}`}
+        aria-label={`Rate ${value} out of 5`}
+        aria-pressed={bucket.myRating === value}
+        disabled={saving}
+        onClick={() => onRate(bucket.myRating === value ? null : value)}
+      ><Star size={21} fill={bucket.myRating !== null && bucket.myRating !== undefined && value <= bucket.myRating ? 'currentColor' : 'none'} /></button>)}
+    </div>
+    <p className="rating-hint">{bucket.myRating ? `Your rating: ${bucket.myRating}/5 · choose a star to update or clear it.` : 'Choose a star to add your rating.'}</p>
+  </section>;
+}
+
 function Collection({ wishlist = false }: { wishlist?: boolean }) {
   const { data: shelf, isLoading, isError, refetch } = useGetMyShelf();
   const { data: summary } = useGetCollectorSummary();
   const update = useUpdateBucketState();
   const qc = useQueryClient();
+  const [editingBucket, setEditingBucket] = useState<Bucket | null>(null);
+  const [details, setDetails] = useState({ purchasePrice: '', purchaseLocation: '', memory: '' });
+  const [detailsError, setDetailsError] = useState('');
   const buckets = wishlist ? shelf?.wishlist || [] : shelf?.owned || [];
   const count = wishlist ? buckets.length : buckets.length;
   const targetCount = summary?.targetCount ?? 0;
   const percent = targetCount ? Math.min(100, Math.round(count / targetCount * 100)) : 0;
-  return <><TitleBlock eyebrow={wishlist ? 'SOMEDAY, SOON' : 'YOUR PRIVATE CABINET'} title={wishlist ? 'The wish list' : 'My collection'} desc={wishlist ? 'A little list of the memories you hope to bring home.' : 'A personal cabinet of park-day memories, gathered one piece at a time.'} action={<div className="collection-header-actions">{!wishlist && <Link href="/listings" className="button-gold"><Plus size={17} /> List a piece</Link>}<Link href="/privacy" className="text-link">Privacy policy <ArrowRight size={14} /></Link></div>} />{!wishlist && <div className="progress-panel surface"><div className="progress-top"><div><span className="eyebrow">COLLECTOR CHECKLIST</span><h2 className="story">{count} <span>of {targetCount}</span></h2></div><span className="progress-percent">{percent}%</span></div><div className="progress-track"><span style={{ width: `${percent}%` }} /></div><p>Your checklist is yours to keep. Every mark is a memory found.</p></div>}{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : buckets.length ? <div className="bucket-grid collection-grid">{buckets.map(b => <BucketCard key={b.id} bucket={b} owned={!wishlist} wishlisted={wishlist} onOwn={() => update.mutate({ id: b.id, data: wishlist ? { owned: true, wishlisted: false } : { owned: false } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); } })} onWish={wishlist ? () => update.mutate({ id: b.id, data: { wishlisted: false } }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }) }) : undefined} />)}</div> : <EmptyState title={wishlist ? 'Your wish list is waiting' : 'Your cabinet is ready for its first memory'} detail={wishlist ? 'Browse the catalog and save the pieces you hope to find.' : 'Mark a bucket as yours from the catalog to begin your checklist.'} icon={wishlist ? Heart : TicketCheck} action={<Link href="/" className="button-gold">Explore the catalog <ArrowRight size={16} /></Link>} />}</>;
+  const editDetails = (bucket: Bucket) => {
+    setEditingBucket(bucket);
+    setDetails({
+      purchasePrice: bucket.purchasePrice == null ? '' : String(bucket.purchasePrice),
+      purchaseLocation: bucket.purchaseLocation ?? '',
+      memory: bucket.memory ?? '',
+    });
+    setDetailsError('');
+  };
+  const saveDetails = (event: FormEvent) => {
+    event.preventDefault();
+    if (!editingBucket) return;
+    const rawPrice = details.purchasePrice.trim();
+    const purchasePrice = rawPrice ? Number(rawPrice) : null;
+    if (purchasePrice !== null && (!Number.isFinite(purchasePrice) || purchasePrice < 0)) {
+      setDetailsError('Enter a valid purchase price of zero or more.');
+      return;
+    }
+    update.mutate({
+      id: editingBucket.id,
+      data: {
+        purchasePrice,
+        purchaseLocation: details.purchaseLocation.trim() || null,
+        memory: details.memory.trim() || null,
+      },
+    }, {
+      onSuccess: () => {
+        void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() });
+        setEditingBucket(null);
+        setDetailsError('');
+      },
+      onError: () => setDetailsError('Could not save these private details. Please try again.'),
+    });
+  };
+  return <>
+    <TitleBlock eyebrow={wishlist ? 'SOMEDAY, SOON' : 'YOUR PRIVATE CABINET'} title={wishlist ? 'The wish list' : 'My collection'} desc={wishlist ? 'A little list of the memories you hope to bring home.' : 'A personal cabinet of park-day memories, gathered one piece at a time.'} action={<div className="collection-header-actions">{!wishlist && <Link href="/listings" className="button-gold"><Plus size={17} /> List a piece</Link>}<Link href="/privacy" className="text-link">Privacy policy <ArrowRight size={14} /></Link></div>} />
+    {!wishlist && <div className="progress-panel surface"><div className="progress-top"><div><span className="eyebrow">COLLECTOR CHECKLIST</span><h2 className="story">{count} <span>of {targetCount}</span></h2></div><span className="progress-percent">{percent}%</span></div><div className="progress-track"><span style={{ width: `${percent}%` }} /></div><p>Your checklist is yours to keep. Every mark is a memory found.</p></div>}
+    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : buckets.length ? <div className="bucket-grid collection-grid">{buckets.map(bucket => <div className="collection-entry" key={bucket.id}>
+      <BucketCard
+        bucket={bucket}
+        owned={!wishlist}
+        wishlisted={wishlist}
+        onOwn={() => update.mutate({ id: bucket.id, data: wishlist ? { owned: true, wishlisted: false } : { owned: false } }, { onSuccess: () => {
+          void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() });
+          void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() });
+        } })}
+        onWish={wishlist ? () => update.mutate({ id: bucket.id, data: { wishlisted: false } }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }) }) : undefined}
+      />
+      {!wishlist && <>
+        {(bucket.purchasePrice != null || bucket.purchaseLocation || bucket.memory) && <div className="collection-private-preview surface">
+          <span>{bucket.purchasePrice != null ? `Paid ${formatMoney(bucket.purchasePrice)}` : 'Purchase price not added'}</span>
+          {bucket.purchaseLocation && <span> · Bought at {bucket.purchaseLocation}</span>}
+          {bucket.memory && <p>{bucket.memory}</p>}
+        </div>}
+        <button type="button" className="collection-details-button" onClick={() => editDetails(bucket)}>
+          {bucket.purchasePrice != null || bucket.purchaseLocation || bucket.memory ? 'Edit my purchase details' : 'Add purchase details & memory'}
+        </button>
+      </>}
+    </div>)}</div> : <EmptyState title={wishlist ? 'Your wish list is waiting' : 'Your cabinet is ready for its first memory'} detail={wishlist ? 'Browse the catalog and save the pieces you hope to find.' : 'Mark a bucket as yours from the catalog to begin your checklist.'} icon={wishlist ? Heart : TicketCheck} action={<Link href="/" className="button-gold">Explore the catalog <ArrowRight size={16} /></Link>} />}
+    {editingBucket && <div className="modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setEditingBucket(null); }}>
+      <section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="collection-details-title">
+        <div className="modal-head"><div><div className="eyebrow">PRIVATE TO YOU</div><h2 className="story" id="collection-details-title">{editingBucket.name}</h2></div><button className="icon-only" type="button" onClick={() => setEditingBucket(null)} aria-label="Close purchase details"><X /></button></div>
+        <p className="collection-private-note"><LockKeyhole size={15} /> These notes and purchase details are only visible in your account. They are not shared with members.</p>
+        <form className="form-stack" onSubmit={saveDetails}>
+          <label>How much did you pay? (USD)<input className="input-night" type="number" min="0" max="99999999.99" step="0.01" value={details.purchasePrice} onChange={event => setDetails({ ...details, purchasePrice: event.target.value })} placeholder="e.g. 35.00" /></label>
+          <label>Where did you buy it?<input className="input-night" type="text" maxLength={200} value={details.purchaseLocation} onChange={event => setDetails({ ...details, purchaseLocation: event.target.value })} placeholder="Park, shop, or online seller" /></label>
+          <label>Your memory<textarea className="input-night" rows={4} maxLength={2000} value={details.memory} onChange={event => setDetails({ ...details, memory: event.target.value })} placeholder="What do you remember about finding this bucket?" /></label>
+          {detailsError && <p className="form-error" role="alert">{detailsError}</p>}
+          <button className="button-gold form-submit" type="submit" disabled={update.isPending}>{update.isPending ? 'Saving…' : 'Save to my collection'}</button>
+        </form>
+      </section>
+    </div>}
+  </>;
 }
 
 function Releases() {

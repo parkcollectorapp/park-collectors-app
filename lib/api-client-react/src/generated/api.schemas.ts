@@ -51,6 +51,18 @@ export interface BucketRelease {
   imageUrl: string | null;
 }
 
+export interface MarketValue {
+  low: number;
+  high: number;
+  currency: string;
+  sourceName: string;
+  sourceUrl: string;
+  method: string;
+  /** @nullable */
+  observedSales: number | null;
+  asOf: string;
+}
+
 export interface Bucket {
   id: string;
   name: string;
@@ -71,6 +83,18 @@ export interface Bucket {
   verification: string | null;
   owned: boolean;
   releases: BucketRelease[];
+  /** @nullable */
+  communityRatingAverage?: number | null;
+  communityRatingCount?: number;
+  /** @nullable */
+  myRating?: number | null;
+  marketValue?: MarketValue | null;
+  /** @nullable */
+  purchasePrice?: number | null;
+  /** @nullable */
+  purchaseLocation?: string | null;
+  /** @nullable */
+  memory?: string | null;
 }
 
 export interface DesignSeparationPreview {
@@ -278,6 +302,28 @@ export interface ListingInput {
 export interface BucketStateInput {
   owned?: boolean;
   wishlisted?: boolean;
+  /**
+     * @minimum 0
+     * @maximum 99999999.99
+     * @nullable
+     */
+  purchasePrice?: number | null;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  purchaseLocation?: string | null;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  memory?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating?: number | null;
 }
 
 export interface Success {

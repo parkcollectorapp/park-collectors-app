@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { BucketRelease } from './bucketRelease';
+import type { MarketValue } from './marketValue';
 
 export interface Bucket {
   id: string;
@@ -26,4 +27,16 @@ export interface Bucket {
   verification: string | null;
   owned: boolean;
   releases: BucketRelease[];
+  /** @nullable */
+  communityRatingAverage?: number | null;
+  communityRatingCount?: number;
+  /** @nullable */
+  myRating?: number | null;
+  marketValue?: MarketValue | null;
+  /** @nullable */
+  purchasePrice?: number | null;
+  /** @nullable */
+  purchaseLocation?: string | null;
+  /** @nullable */
+  memory?: string | null;
 }

@@ -77,11 +77,53 @@ export const bucketStatesTable = pgTable(
       .references(() => bucketsTable.id, { onDelete: "cascade" }),
     owned: boolean("owned").notNull().default(false),
     wishlisted: boolean("wishlisted").notNull().default(false),
+    purchasePrice: numeric("purchase_price", { precision: 10, scale: 2 }),
+    purchaseLocation: text("purchase_location"),
+    memory: text("memory"),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.memberId, table.bucketId] })],
+);
+
+export const bucketRatingsTable = pgTable(
+  "bucket_ratings",
+  {
+    memberId: text("member_id")
+      .notNull()
+      .references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+    bucketId: text("bucket_id")
+      .notNull()
+      .references(() => bucketsTable.id, { onDelete: "cascade" }),
+    rating: integer("rating").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.memberId, table.bucketId] })],
+);
+
+export const bucketMarketValuesTable = pgTable(
+  "bucket_market_values",
+  {
+    id: serial("id").primaryKey(),
+    bucketId: text("bucket_id")
+      .notNull()
+      .unique()
+      .references(() => bucketsTable.id, { onDelete: "cascade" }),
+    low: numeric("low", { precision: 10, scale: 2 }).notNull(),
+    high: numeric("high", { precision: 10, scale: 2 }).notNull(),
+    currency: text("currency").notNull().default("USD"),
+    sourceName: text("source_name").notNull(),
+    sourceUrl: text("source_url").notNull(),
+    method: text("method").notNull(),
+    observedSales: integer("observed_sales"),
+    asOf: date("as_of", { mode: "string" }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
 );
 
 export const listingsTable = pgTable("listings", {

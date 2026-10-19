@@ -735,6 +735,30 @@
             "items": {
               "$ref": "#/components/schemas/BucketRelease"
             }
+          },
+          "communityRatingAverage": {
+            "type": ["number", "null"]
+          },
+          "communityRatingCount": {
+            "type": "integer"
+          },
+          "myRating": {
+            "type": ["integer", "null"]
+          },
+          "marketValue": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/MarketValue" },
+              { "type": "null" }
+            ]
+          },
+          "purchasePrice": {
+            "type": ["number", "null"]
+          },
+          "purchaseLocation": {
+            "type": ["string", "null"]
+          },
+          "memory": {
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -754,6 +778,29 @@
           "verification",
           "owned",
           "releases"
+        ]
+      },
+      "MarketValue": {
+        "type": "object",
+        "properties": {
+          "low": { "type": "number" },
+          "high": { "type": "number" },
+          "currency": { "type": "string" },
+          "sourceName": { "type": "string" },
+          "sourceUrl": { "type": "string", "format": "uri" },
+          "method": { "type": "string" },
+          "observedSales": { "type": ["integer", "null"] },
+          "asOf": { "type": "string", "format": "date" }
+        },
+        "required": [
+          "low",
+          "high",
+          "currency",
+          "sourceName",
+          "sourceUrl",
+          "method",
+          "observedSales",
+          "asOf"
         ]
       },
       "BucketRelease": {
@@ -981,6 +1028,24 @@
           },
           "wishlisted": {
             "type": "boolean"
+          },
+          "purchasePrice": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 99999999.99
+          },
+          "purchaseLocation": {
+            "type": ["string", "null"],
+            "maxLength": 200
+          },
+          "memory": {
+            "type": ["string", "null"],
+            "maxLength": 2000
+          },
+          "rating": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 5
           }
         },
         "required": []

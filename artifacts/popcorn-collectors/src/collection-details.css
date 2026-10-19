@@ -1,0 +1,169 @@
+.bucket-insights {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 10px;
+  min-height: 25px;
+  margin: 9px 0 10px;
+  color: #d3c58f;
+  font-size: 10px;
+}
+
+.bucket-insights span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.collection-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.collection-private-preview {
+  padding: 11px 13px;
+  border-radius: 12px;
+  color: #e5d8ae;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.collection-private-preview p {
+  margin: 7px 0 0;
+  color: #c7bed3;
+  white-space: pre-wrap;
+}
+
+.collection-details-button {
+  min-height: 42px;
+  border: 1px solid rgba(220, 187, 98, .48);
+  border-radius: 12px;
+  padding: 9px 12px;
+  color: #f0d98d;
+  background: linear-gradient(135deg, #292344, #211c3d);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.collection-details-button:hover {
+  border-color: #e6c66d;
+  background: linear-gradient(135deg, #383053, #282246);
+}
+
+.collection-private-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 17px;
+  color: #d1c69f;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.collection-private-note svg {
+  flex: none;
+  color: #e5c86f;
+  margin-top: 1px;
+}
+
+.bucket-rating,
+.market-value-panel {
+  margin-top: 16px;
+  border: 1px solid rgba(215, 184, 97, .35);
+  border-radius: 15px;
+  padding: 16px;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(104, 73, 151, .18), transparent 45%),
+    rgba(19, 18, 43, .82);
+}
+
+.bucket-rating {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 15px;
+  align-items: center;
+}
+
+.rating-summary {
+  margin: 5px 0 0;
+  color: #eee1ba;
+  font-size: 13px;
+}
+
+.rating-controls {
+  display: flex;
+  gap: 3px;
+}
+
+.rating-star {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 38px;
+  padding: 0;
+  color: #a99bb8;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.rating-star.active,
+.rating-star:hover {
+  color: #e9c966;
+}
+
+.rating-star:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.rating-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #aaa2b9;
+  font-size: 10px;
+}
+
+.market-value-panel .story {
+  margin: 5px 0 0;
+  color: #f1e2b7;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.market-value-range {
+  margin: 10px 0 4px;
+  color: #f0d37a;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.market-value-source {
+  margin: 5px 0 10px;
+  color: #bdb5c8;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.market-value-panel > .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 7px 16px 0 0;
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .bucket-rating {
+    grid-template-columns: 1fr;
+  }
+
+  .rating-controls {
+    margin: 2px 0 0 -5px;
+  }
+}

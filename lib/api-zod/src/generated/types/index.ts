@@ -33,6 +33,7 @@ export * from './listing';
 export * from './listingInput';
 export * from './listingInputType';
 export * from './listingType';
+export * from './marketValue';
 export * from './member';
 export * from './memberDetail';
 export * from './profile';

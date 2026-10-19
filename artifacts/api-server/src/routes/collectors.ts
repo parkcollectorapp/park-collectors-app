@@ -11,6 +11,8 @@ import {
 } from "drizzle-orm";
 import {
   bucketsTable,
+  bucketMarketValuesTable,
+  bucketRatingsTable,
   bucketStatesTable,
   collectorProfilesTable,
   db,
@@ -123,7 +125,73 @@ async function requireProfile(req: Request, res: Response): Promise<string | nul
   return id;
 }
 
-async function rowsForShelf(memberId: string) {
+type BucketDesignSummary = {
+  id: string;
+  releases: Array<{ id: string }>;
+};
+
+async function addDesignInsights<T extends BucketDesignSummary>(
+  designs: T[],
+  viewerId?: string,
+) {
+  const releaseIds = [...new Set(designs.flatMap((design) =>
+    [design.id, ...design.releases.map((release) => release.id)],
+  ))];
+  if (!releaseIds.length) {
+    return designs.map((design) => ({
+      ...design,
+      communityRatingAverage: null,
+      communityRatingCount: 0,
+      myRating: null,
+      marketValue: null,
+    }));
+  }
+  const [ratings, values] = await Promise.all([
+    db.select().from(bucketRatingsTable).where(inArray(bucketRatingsTable.bucketId, releaseIds)),
+    db.select().from(bucketMarketValuesTable).where(inArray(bucketMarketValuesTable.bucketId, releaseIds)),
+  ]);
+
+  return designs.map((design) => {
+    const ids = new Set([design.id, ...design.releases.map((release) => release.id)]);
+    const votesByMember = new Map<string, (typeof ratings)[number]>();
+    for (const vote of ratings) {
+      if (!ids.has(vote.bucketId)) continue;
+      const current = votesByMember.get(vote.memberId);
+      if (!current || vote.bucketId === design.id ||
+        (current.bucketId !== design.id && vote.updatedAt > current.updatedAt)) {
+        votesByMember.set(vote.memberId, vote);
+      }
+    }
+    const votes = [...votesByMember.values()];
+    const average = votes.length
+      ? Math.round((votes.reduce((sum, vote) => sum + vote.rating, 0) / votes.length) * 10) / 10
+      : null;
+    const candidates = values.filter((value) => ids.has(value.bucketId))
+      .sort((left, right) =>
+        Number(right.bucketId === design.id) - Number(left.bucketId === design.id) ||
+        right.asOf.localeCompare(left.asOf),
+      );
+    const value = candidates[0];
+    return {
+      ...design,
+      communityRatingAverage: average,
+      communityRatingCount: votes.length,
+      myRating: viewerId ? votesByMember.get(viewerId)?.rating ?? null : null,
+      marketValue: value ? {
+        low: Number(value.low),
+        high: Number(value.high),
+        currency: value.currency,
+        sourceName: value.sourceName,
+        sourceUrl: value.sourceUrl,
+        method: value.method,
+        observedSales: value.observedSales,
+        asOf: value.asOf,
+      } : null,
+    };
+  });
+}
+
+async function rowsForShelf(memberId: string, includePrivateDetails = false, viewerId?: string) {
   const { selectedDesignIds, groupCatalogRecords, canonicalDesignId } = await loadCatalogDesigns();
   const states = await db
     .select()
@@ -155,9 +223,22 @@ async function rowsForShelf(memberId: string) {
       .where(eq(listingsTable.memberId, memberId))
       .orderBy(desc(listingsTable.createdAt)),
   ]);
-  const designs = groupCatalogRecords(catalogRows);
+  const designs = await addDesignInsights(groupCatalogRecords(catalogRows), viewerId);
+  const owned = designs.filter((design) => ownedIds.has(design.id));
   return {
-    owned: designs.filter((design) => ownedIds.has(design.id)),
+    owned: includePrivateDetails ? owned.map((design) => {
+      const ids = new Set([design.id, ...design.releases.map((release) => release.id)]);
+      const hasDetails = (state: typeof states[number]) =>
+        state.purchasePrice !== null || state.purchaseLocation !== null || state.memory !== null;
+      const detail = states.find((state) => state.bucketId === design.id && hasDetails(state)) ??
+        states.find((state) => ids.has(state.bucketId) && hasDetails(state));
+      return {
+        ...design,
+        purchasePrice: detail?.purchasePrice == null ? null : Number(detail.purchasePrice),
+        purchaseLocation: detail?.purchaseLocation ?? null,
+        memory: detail?.memory ?? null,
+      };
+    }) : owned,
     wishlist: designs.filter((design) => wishlistIds.has(design.id)),
     listings: listingRows.map((listing) => ({
       ...listing,
@@ -197,14 +278,16 @@ router.get("/collectors/summary", async (req, res): Promise<void> => {
 });
 
 router.get("/collectors/buckets", async (req, res): Promise<void> => {
-  if (!(await requireProfile(req, res))) return;
+  const memberId = await requireProfile(req, res);
+  if (!memberId) return;
   const { groupCatalogRecords } = await loadCatalogDesigns();
   const rows = await db.select().from(bucketsTable).orderBy(desc(bucketsTable.year));
-  res.json(GetBucketsResponse.parse(groupCatalogRecords(rows)));
+  res.json(GetBucketsResponse.parse(await addDesignInsights(groupCatalogRecords(rows), memberId)));
 });
 
 router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
-  if (!(await requireProfile(req, res))) return;
+  const memberId = await requireProfile(req, res);
+  if (!memberId) return;
   const { groupCatalogRecords, designReleaseIds } = await loadCatalogDesigns();
   const params = GetBucketParams.safeParse(req.params);
   if (!params.success) {
@@ -215,7 +298,7 @@ router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
     .select()
     .from(bucketsTable)
     .where(inArray(bucketsTable.id, [...designReleaseIds(params.data.id)]));
-  const [bucket] = groupCatalogRecords(rows);
+  const [bucket] = await addDesignInsights(groupCatalogRecords(rows), memberId);
   if (!bucket) {
     res.status(404).json({ error: "Bucket not found." });
     return;
@@ -224,13 +307,14 @@ router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
 });
 
 router.get("/collectors/releases", async (req, res): Promise<void> => {
-  if (!(await requireProfile(req, res))) return;
+  const memberId = await requireProfile(req, res);
+  if (!memberId) return;
   const { upcomingDesigns } = await loadCatalogDesigns();
   const rows = await db
     .select()
     .from(bucketsTable)
     .orderBy(asc(bucketsTable.releaseDate), asc(bucketsTable.id));
-  res.json(GetReleasesResponse.parse(upcomingDesigns(rows)));
+  res.json(GetReleasesResponse.parse(await addDesignInsights(upcomingDesigns(rows), memberId)));
 });
 
 router.get("/collectors/me", async (req, res): Promise<void> => {
@@ -311,7 +395,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
 router.get("/collectors/shelf", async (req, res): Promise<void> => {
   const id = await requireProfile(req, res);
   if (!id) return;
-  res.json(GetMyShelfResponse.parse(await rowsForShelf(id)));
+  res.json(GetMyShelfResponse.parse(await rowsForShelf(id, true, id)));
 });
 
 router.patch("/collectors/buckets/:id/state", async (req, res): Promise<void> => {

@@ -181,7 +181,23 @@ export const GetBucketsResponseItem = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })
 export const GetBucketsResponse = zod.array(GetBucketsResponseItem)
 
@@ -221,7 +237,23 @@ export const GetBucketResponse = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })
 
 
@@ -256,7 +288,23 @@ export const GetReleasesResponseItem = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })
 export const GetReleasesResponse = zod.array(GetReleasesResponseItem)
 
@@ -335,7 +383,23 @@ export const GetMyShelfResponse = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })),
   "wishlist": zod.array(zod.object({
   "id": zod.string(),
@@ -368,7 +432,23 @@ export const GetMyShelfResponse = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
   "id": zod.string(),
@@ -389,9 +469,24 @@ export const UpdateBucketStateParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const updateBucketStateBodyPurchasePriceMin = 0;
+export const updateBucketStateBodyPurchasePriceMax = 99999999.99;
+
+export const updateBucketStateBodyPurchaseLocationMax = 200;
+
+export const updateBucketStateBodyMemoryMax = 2000;
+
+export const updateBucketStateBodyRatingMax = 5;
+
+
+
 export const UpdateBucketStateBody = zod.object({
   "owned": zod.boolean().optional(),
-  "wishlisted": zod.boolean().optional()
+  "wishlisted": zod.boolean().optional(),
+  "purchasePrice": zod.number().min(updateBucketStateBodyPurchasePriceMin).max(updateBucketStateBodyPurchasePriceMax).nullish(),
+  "purchaseLocation": zod.string().max(updateBucketStateBodyPurchaseLocationMax).nullish(),
+  "memory": zod.string().max(updateBucketStateBodyMemoryMax).nullish(),
+  "rating": zod.number().int().min(1).max(updateBucketStateBodyRatingMax).nullish()
 })
 
 export const UpdateBucketStateResponse = zod.object({
@@ -545,7 +640,23 @@ export const GetMemberResponse = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })),
   "wishlist": zod.array(zod.object({
   "id": zod.string(),
@@ -578,7 +689,23 @@ export const GetMemberResponse = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
   "id": zod.string(),
@@ -677,7 +804,23 @@ export const GetAdminDesignsResponseItem = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })
 export const GetAdminDesignsResponse = zod.array(GetAdminDesignsResponseItem)
 
@@ -726,7 +869,23 @@ export const CombineCatalogDesignsResponse = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })
 
 
@@ -779,7 +938,23 @@ export const PreviewDesignSeparationResponse = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 }))
 })
 
@@ -834,7 +1009,23 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable()
-}))
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
 })
 export const SeparateCatalogDesignResponse = zod.array(SeparateCatalogDesignResponseItem)
 

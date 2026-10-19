@@ -1,17 +1,26 @@
-import { db, bucketsTable, bucketStatesTable } from "@workspace/db";
+import { db, bucketsTable, bucketRatingsTable, bucketStatesTable } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { loadCatalogDesigns, lockDesignMembership } from "./catalogDesignStore";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type StateChange = { owned?: boolean; wishlisted?: boolean };
+type StateChange = {
+  owned?: boolean;
+  wishlisted?: boolean;
+  purchasePrice?: number | null;
+  purchaseLocation?: string | null;
+  memory?: string | null;
+  rating?: number | null;
+};
 
 export async function updateDesignStateInTransaction(
   tx: Transaction, memberId: string, releaseId: string, change: StateChange,
 ) {
   await lockDesignMembership(tx);
-  const { designReleaseIds } = await loadCatalogDesigns(tx);
+  const { designReleaseIds, canonicalDesignId } = await loadCatalogDesigns(tx);
+  const releaseIds = [...designReleaseIds(releaseId)];
+  const canonicalId = canonicalDesignId(releaseId);
   const buckets = await tx.select({ id: bucketsTable.id }).from(bucketsTable)
-    .where(inArray(bucketsTable.id, [...designReleaseIds(releaseId)]));
+    .where(inArray(bucketsTable.id, releaseIds));
   if (!buckets.length) return false;
   const old = await tx.select().from(bucketStatesTable).where(and(
     eq(bucketStatesTable.memberId, memberId),
@@ -30,6 +39,50 @@ export async function updateDesignStateInTransaction(
       updatedAt: new Date(),
     },
   });
+
+  const detailFields = ["purchasePrice", "purchaseLocation", "memory"] as const;
+  if (detailFields.some((field) => change[field] !== undefined)) {
+    const oldCanonical = old.find((state) => state.bucketId === canonicalId);
+    await tx.insert(bucketStatesTable).values({
+      memberId,
+      bucketId: canonicalId,
+      owned: change.owned ?? old.some((state) => state.owned),
+      wishlisted: change.wishlisted ?? old.some((state) => state.wishlisted),
+      purchasePrice: change.purchasePrice === undefined
+        ? oldCanonical?.purchasePrice ?? null
+        : change.purchasePrice === null ? null : String(change.purchasePrice),
+      purchaseLocation: change.purchaseLocation === undefined
+        ? oldCanonical?.purchaseLocation ?? null
+        : change.purchaseLocation,
+      memory: change.memory === undefined ? oldCanonical?.memory ?? null : change.memory,
+      updatedAt: new Date(),
+    }).onConflictDoUpdate({
+      target: [bucketStatesTable.memberId, bucketStatesTable.bucketId],
+      set: {
+        ...(change.purchasePrice === undefined ? {} : {
+          purchasePrice: change.purchasePrice === null ? null : String(change.purchasePrice),
+        }),
+        ...(change.purchaseLocation === undefined ? {} : { purchaseLocation: change.purchaseLocation }),
+        ...(change.memory === undefined ? {} : { memory: change.memory }),
+        updatedAt: new Date(),
+      },
+    });
+  }
+
+  if (change.rating !== undefined) {
+    await tx.delete(bucketRatingsTable).where(and(
+      eq(bucketRatingsTable.memberId, memberId),
+      inArray(bucketRatingsTable.bucketId, releaseIds),
+    ));
+    if (change.rating !== null) {
+      await tx.insert(bucketRatingsTable).values({
+        memberId,
+        bucketId: canonicalId,
+        rating: change.rating,
+        updatedAt: new Date(),
+      });
+    }
+  }
   return true;
 }
 

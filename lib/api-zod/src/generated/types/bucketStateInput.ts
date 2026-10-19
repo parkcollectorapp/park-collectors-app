@@ -8,4 +8,26 @@
 export interface BucketStateInput {
   owned?: boolean;
   wishlisted?: boolean;
+  /**
+     * @minimum 0
+     * @maximum 99999999.99
+     * @nullable
+     */
+  purchasePrice?: number | null;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  purchaseLocation?: string | null;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  memory?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 5
+     * @nullable
+     */
+  rating?: number | null;
 }
