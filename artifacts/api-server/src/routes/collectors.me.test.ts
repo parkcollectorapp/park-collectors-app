@@ -10,6 +10,7 @@ import * as designStore from "../lib/catalogDesignStore";
 const createUserId = "my-profile-new-user";
 const existingUserId = "my-profile-existing-user";
 const unrelatedUserId = "my-profile-unrelated-user";
+const missingProfileUserId = "my-profile-missing-user";
 const usersWithoutPrimaryEmail = new Set<string>();
 const getUser = mock.fn(async (id: string) => ({
   primaryEmailAddress: usersWithoutPrimaryEmail.has(id)
@@ -125,6 +126,26 @@ test("GET and PUT /api/collectors/me enforce identity and save privacy preferenc
         assert.equal(select.mock.callCount(), beforeReads);
         assert.equal(insert.mock.callCount(), beforeWrites);
         assert.equal(getUser.mock.callCount(), beforeLookups);
+      });
+
+      await t.test("authenticated GET for a missing profile returns 404 without touching unrelated profiles", async () => {
+        const beforeReads = select.mock.callCount();
+        const beforeWrites = insert.mock.callCount();
+        const beforeLookups = getUser.mock.callCount();
+        const beforeProfiles = await tx.select().from(collectorProfilesTable);
+
+        const response = await request("GET", missingProfileUserId);
+
+        assert.equal(response.status, 404);
+        assert.deepEqual(await response.json(), { error: "Collector profile not found." });
+        assert.equal(select.mock.callCount(), beforeReads + 1,
+          "the request should make only the authenticated profile lookup");
+        assert.equal(insert.mock.callCount(), beforeWrites,
+          "a missing-profile GET must not create or change a profile");
+        assert.equal(getUser.mock.callCount(), beforeLookups,
+          "a missing-profile GET must not need an identity-provider lookup");
+        assert.deepEqual(await tx.select().from(collectorProfilesTable), beforeProfiles,
+          "unrelated collector profiles must remain unchanged");
       });
 
       await t.test("GET returns only the authenticated collector's profile", async () => {
