@@ -1,8 +1,9 @@
 import { db, bucketsTable, catalogDesignMembersTable, catalogDesignHistoryTable } from "@workspace/db";
 import { inArray, sql } from "drizzle-orm";
-import { catalogDesigns } from "./catalogDesigns";
+import { catalogDesigns, type CatalogRecord } from "./catalogDesigns";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export const EXACT_NAME_GROUP_CONFIRMATION = "owner-approved-exact-name-rule";
 
 // Serialize membership edits and collector state writes so a removal cannot race
 // a combination and leave a selected release hidden inside the new design.
@@ -14,9 +15,73 @@ export async function loadCatalogDesigns(client: Transaction | typeof db = db) {
   return catalogDesigns(await client.select().from(catalogDesignMembersTable));
 }
 
-// Data-only bootstrap of designs already explicitly confirmed by the owner.
-// This is not schema migration or name-based inference. Never overwrite a later
-// owner choice. Runs before the first catalog request (also after a catalog import).
+// Apply the owner's approved exact-name grouping rule to current catalog rows.
+// Existing split groups are left alone, so an explicit separation is not undone.
+export async function seedExactNameDesignGroupsInTransaction(
+  tx: Transaction,
+  records: CatalogRecord[],
+  confirmedBy = EXACT_NAME_GROUP_CONFIRMATION,
+) {
+  const groups = new Map<string, CatalogRecord[]>();
+  for (const record of records) {
+    const group = groups.get(record.name) ?? [];
+    group.push(record);
+    groups.set(record.name, group);
+  }
+  let createdGroups = 0;
+  let includedReleases = 0;
+
+  for (const releases of groups.values()) {
+    if (releases.length < 2) continue;
+    releases.sort((a, b) =>
+      (a.releaseDate ?? "9999").localeCompare(b.releaseDate ?? "9999") ||
+      a.id.localeCompare(b.id),
+    );
+    const ids = releases.map((release) => release.id);
+    const existing = await tx.select().from(catalogDesignMembersTable)
+      .where(inArray(catalogDesignMembersTable.releaseId, ids));
+    const existingById = new Map(existing.map((member) => [member.releaseId, member]));
+    const existingCanonicalIds = new Set(existing.map((member) => member.canonicalId));
+
+    // Multiple canonical IDs mean an owner has deliberately split this name
+    // into separate designs. Do not undo that choice automatically.
+    if (existingCanonicalIds.size > 1) continue;
+    const canonicalId = existing[0]?.canonicalId ?? releases[0].id;
+    if (!ids.includes(canonicalId)) continue;
+
+    const missing = releases.filter((release) => !existingById.has(release.id));
+    if (!missing.length) continue;
+
+    const confirmedAt = new Date();
+    const previousCanonicalId = (id: string) => existingById.get(id)?.canonicalId ?? id;
+    await tx.insert(catalogDesignHistoryTable).values({
+      confirmedBy,
+      confirmedAt,
+      canonicalId,
+      releases: releases.map((release) => ({
+        id: release.id,
+        name: release.name,
+        year: release.year,
+        releaseDate: release.releaseDate,
+        destination: release.destination,
+        park: release.park,
+        previousCanonicalId: previousCanonicalId(release.id),
+      })).sort((a, b) => a.id.localeCompare(b.id)),
+    });
+    await tx.insert(catalogDesignMembersTable).values(missing.map((release) => ({
+      releaseId: release.id,
+      canonicalId,
+      confirmedBy,
+      confirmedAt,
+    })));
+    createdGroups += 1;
+    includedReleases += missing.length;
+  }
+  return { createdGroups, includedReleases };
+}
+
+// Data-only bootstrap of owner-approved design groupings. Never overwrite an
+// existing owner choice. Runs before the first catalog request (also after import).
 export async function seedPreviouslyConfirmedDesign() {
   await db.transaction(async (tx) => {
     await lockDesignMembership(tx);
@@ -41,6 +106,8 @@ export async function seedPreviouslyConfirmedDesign() {
         releaseId, canonicalId: design.canonicalId, confirmedBy: "prior-owner-confirmation",
       })));
     }
+    const records = await tx.select().from(bucketsTable);
+    await seedExactNameDesignGroupsInTransaction(tx, records);
   });
 }
 

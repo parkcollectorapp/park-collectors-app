@@ -4,6 +4,9 @@ import { getGetDesignHistoryQueryKey, useGetDesignHistory, type DesignHistoryEnt
 import '../design-history.css';
 
 function Entry({ entry }: { entry: DesignHistoryEntry }) {
+  const confirmedBy = entry.confirmedBy === 'owner-approved-exact-name-rule'
+    ? 'Owner-approved exact-name rule'
+    : `${entry.confirmedBy} (owner account ID)`;
   const label = (id: string) => {
     const release = entry.releases.find(r => r.id === id);
     return release ? `${release.name} · ${release.park || release.destination} · ${release.releaseDate || release.year} (ID: ${id})` : `Release ID: ${id}`;
@@ -14,8 +17,8 @@ function Entry({ entry }: { entry: DesignHistoryEntry }) {
   const kind = isSeparation ? 'Separation' : 'Combination';
   return <details className="dh-entry surface" data-testid={`history-entry-${entry.id}`}>
     <summary><strong className="story">{isSeparation ? `${label(entry.canonicalId)} → ${resultingIds.length} groups (${entry.releases.length} releases)` : `${entry.releases.length} releases → ${label(entry.canonicalId)}`}</strong><span>{kind} #{entry.id} · <time dateTime={entry.confirmedAt}>{new Date(entry.confirmedAt).toLocaleString()}</time></span></summary>
-    <div className="dh-details">
-      <p><strong>Confirmed by:</strong> <span className="dh-id">{entry.confirmedBy}</span> (owner account ID)</p>
+     <div className="dh-details">
+      <p><strong>Confirmed by:</strong> <span className="dh-id">{confirmedBy}</span></p>
       <h3 className="story">Before this {kind.toLowerCase()}</h3>
       {previousIds.map(id => <div className="dh-group" key={id}>
         <p><strong>Grouping / display release:</strong> {label(id)}</p>
@@ -47,7 +50,7 @@ export function DesignHistory() {
     <div className="cd-head surface"><div className="import-icon"><History /></div><div>
       <div className="eyebrow">PRIVATE OWNER RECORD</div>
       <h2 className="story" id="design-history-title">Design combination &amp; separation history</h2>
-      <p>Newest confirmations first. Open a record to inspect the original releases and their grouping before and after each combination or separation. Names are labels, never proof of identity.</p>
+      <p>Newest confirmations first. Exact-name repeats follow the owner's approved grouping rule. Other combinations require explicit owner review.</p>
       <p className="cd-hint">History starts with confirmations made after this feature was added. Earlier decisions cannot be reconstructed from the latest membership. Release details below are saved as they were at confirmation.</p>
     </div></div>
     <div className="dh-actions"><button className="button-quiet" disabled={isFetching} onClick={() => { if (beforeId) setCursors([]); else void refetch(); }} data-testid="button-history-refresh">Refresh latest</button></div>

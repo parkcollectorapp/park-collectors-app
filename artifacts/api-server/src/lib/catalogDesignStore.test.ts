@@ -3,7 +3,7 @@ import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 import { db, pool, bucketsTable, bucketStatesTable, collectorProfilesTable, listingsTable, catalogDesignMembersTable, catalogDesignHistoryTable } from "@workspace/db";
-import { combineDesignsInTransaction, DesignCombinationError, loadCatalogDesigns } from "./catalogDesignStore";
+import { combineDesignsInTransaction, DesignCombinationError, loadCatalogDesigns, seedExactNameDesignGroupsInTransaction } from "./catalogDesignStore";
 import { updateDesignStateInTransaction } from "./catalogStateStore";
 import { CombineCatalogDesignsBody } from "@workspace/api-zod";
 
@@ -129,4 +129,48 @@ test("API contract requires explicit identical-design confirmation", () => {
   assert.equal(CombineCatalogDesignsBody.safeParse({ ...valid, confirmedIdentical: false }).success, false);
   assert.equal(CombineCatalogDesignsBody.safeParse({ releaseIds: ["one", "two"], canonicalId: "one" }).success, false);
   assert.equal(CombineCatalogDesignsBody.safeParse({ ...valid, releaseIds: ["one"] }).success, false);
+});
+
+test("owner-approved exact-name rule groups releases and preserves explicitly separated names", async () => {
+  const rollback = new Error("test rollback");
+  const prefix = `exact-name-${randomUUID()}`;
+  const confirmation = `${prefix}-owner-rule`;
+  const ids = ["older", "newer", "split-a", "split-b", "unique"].map(suffix => `${prefix}-${suffix}`);
+  try {
+    await db.transaction(async tx => {
+      await tx.insert(bucketsTable).values([
+        { id: ids[0], name: "Same exact name", year: 2020, releaseDate: "2020-01-01", destination: "Park A", park: "Area A", notes: "Original record" },
+        { id: ids[1], name: "Same exact name", year: 2021, releaseDate: "2021-01-01", destination: "Park B", park: "Area B", notes: "Re-release" },
+        { id: ids[2], name: "Owner-separated name", year: 2022, destination: "Park A", park: "Area A", notes: "" },
+        { id: ids[3], name: "Owner-separated name", year: 2022, destination: "Park B", park: "Area B", notes: "" },
+        { id: ids[4], name: "Unique exact name", year: 2023, destination: "Park A", park: "Area A", notes: "" },
+      ]);
+      await tx.insert(catalogDesignMembersTable).values([
+        { releaseId: ids[2], canonicalId: ids[2], confirmedBy: confirmation },
+        { releaseId: ids[3], canonicalId: ids[3], confirmedBy: confirmation },
+      ]);
+
+      const records = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      const result = await seedExactNameDesignGroupsInTransaction(tx, records, confirmation);
+      assert.deepEqual(result, { createdGroups: 1, includedReleases: 2 });
+
+      const resolver = await loadCatalogDesigns(tx);
+      assert.equal(resolver.canonicalDesignId(ids[0]), ids[0]);
+      assert.equal(resolver.canonicalDesignId(ids[1]), ids[0]);
+      assert.equal(resolver.canonicalDesignId(ids[2]), ids[2]);
+      assert.equal(resolver.canonicalDesignId(ids[3]), ids[3]);
+      assert.equal(resolver.canonicalDesignId(ids[4]), ids[4]);
+
+      const history = await tx.select().from(catalogDesignHistoryTable).where(eq(catalogDesignHistoryTable.confirmedBy, confirmation));
+      assert.equal(history.length, 1);
+      assert.equal(history[0].canonicalId, ids[0]);
+      assert.deepEqual(history[0].releases.map(release => [release.id, release.previousCanonicalId]).sort(([a], [b]) => a.localeCompare(b)), [
+        [ids[0], ids[0]], [ids[1], ids[1]],
+      ].sort(([a], [b]) => a.localeCompare(b)));
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+  assert.deepEqual(await db.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), []);
 });

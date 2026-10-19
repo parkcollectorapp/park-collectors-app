@@ -21,11 +21,11 @@ The owner subsequently specified that both park entries must be named “Haunted
 
 ## One catalog entry per confirmed identical design
 
-The owner approved showing one entry per unique design, with all destinations, parks, and release dates together in its release history, starting with the confirmed Hatbox Ghost pair.
+The owner approved showing one entry per unique design, with all destinations, parks, and release dates together in its release history, starting with the confirmed Hatbox Ghost pair. On 2026-10-18, the owner explicitly approved combining every repeated exact catalog name across parks and years.
 
-**Why:** The same physical bucket design can be released at different parks or times; collectors should not need separate checklist or wishlist entries for each release.
+**Why:** The same physical bucket design can be released at different parks or times; collectors should not need separate checklist or wishlist entries for each release. The owner selected exact-name matching as the grouping rule for repeated records.
 
-**How to apply:** Preserve every original release record. Combine only owner-confirmed identical designs, never names alone. Carry owned and wishlist selections forward if any release was selected; removing a design must clear every associated selection. Count unique designs in progress and member statistics, keep original release links working, and search/filter across every associated release.
+**How to apply:** Preserve every original release record. Combine all existing exact-name repeats per the owner's explicit rule; keep differently named entries separate unless the owner confirms they match. Preserve every park/date in release history, carry owned and wishlist selections forward if any release was selected, keep original release links working, and search/filter across every associated release. Never undo an explicit owner separation automatically.
 
 
 ## Safe verification of design combinations
