@@ -17,6 +17,7 @@ const PHOTO_OVERRIDES: Record<string, string | null> = {
   "10": "/api/storage/public-objects/bucket-photos/3-9a5d7211f31c.webp",
   "24": "/api/storage/public-objects/bucket-photos/24.jpg",
   "28": "/api/storage/public-objects/bucket-photos/24.jpg",
+  "164": "/api/storage/public-objects/bucket-photos/164-a329edc86804.webp",
 };
 const SOURCE_DIR = process.env.PHOTO_SOURCE_DIR ?? "/tmp/bucket-photos";
 const PUBLIC_ASSET_PATH = "bucket-photos";

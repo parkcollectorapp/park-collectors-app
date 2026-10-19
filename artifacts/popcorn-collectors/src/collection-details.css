@@ -79,6 +79,41 @@
   margin-top: 1px;
 }
 
+.purchase-details-panel {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 15px;
+  border: 1px solid rgba(220, 187, 98, .6);
+  background: linear-gradient(145deg, #302243, #17152f);
+}
+
+.purchase-details-panel h2 {
+  margin: 8px 0 12px;
+  color: #f1df9b;
+}
+
+.purchase-details-fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.purchase-details-fields label {
+  display: grid;
+  gap: 8px;
+  color: #eee1ba;
+}
+
+.purchase-details-fields input,
+.purchase-details-fields textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 .bucket-rating,
 .market-value-panel {
   margin-top: 16px;

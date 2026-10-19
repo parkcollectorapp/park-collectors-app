@@ -74,6 +74,7 @@ test("member directory shows all collectors while respecting collection and cont
     // No defaults/indexes/FKs are copied from the permanent tables.
     const tables = [
       "collector_profiles", "bucket_states", "listings", "buckets", "catalog_design_members",
+      "bucket_ratings", "bucket_market_values",
     ];
     for (const table of tables) {
       await tx.execute(sql.raw(
@@ -138,6 +139,14 @@ test("member directory shows all collectors while respecting collection and cont
       };
       const shared = profiles.filter(profile => profile.shareCollection);
 
+      await t.test("signed-out visitors cannot read member names or collection totals", async () => {
+        for (const url of [endpoint, `${endpoint}/${encodeURIComponent(viewerId)}`]) {
+          const response = await fetch(url);
+          assert.equal(response.status, 401);
+          assert.deepEqual(await response.json(), { error: "Sign in is required." });
+        }
+      });
+
       await t.test("authenticated directory lists all profiles with owned totals and hides private wishlist totals", async () => {
         const rows = await directory() as ReturnType<typeof publicMember>[];
         assert.deepEqual(rows, [...profiles]
@@ -193,7 +202,7 @@ test("member directory shows all collectors while respecting collection and cont
         }
       });
 
-      await t.test("revoking collection sharing hides a formerly public profile despite contact opt-in", async () => {
+      await t.test("revoking collection sharing keeps the member total visible but hides item lists", async () => {
         const profile = shared.find(profile => profile.showContact)!;
         await tx.update(collectorProfilesTable).set({ shareCollection: false })
           .where(eq(collectorProfilesTable.id, profile.id));

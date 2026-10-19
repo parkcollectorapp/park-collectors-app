@@ -30,6 +30,7 @@ import './release-history.css';
 import { BucketContributions } from '@/components/BucketContributions';
 import { ContributionModeration } from '@/components/ContributionModeration';
 import { CombineDesigns } from '@/components/CombineDesigns';
+import { PurchaseDetailsForm } from '@/components/PurchaseDetailsForm';
 import './collection-details.css';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
@@ -162,12 +163,13 @@ function BucketDetail() {
   const { isSignedIn } = useUser();
   const [, setLocation] = useLocation();
   const { data: bucket, isLoading, isError, refetch } = useGetBucket(id, { query: { enabled: !!id, queryKey: getGetBucketQueryKey(id) } });
-  const { data: shelf } = useGetMyShelf({ query: { queryKey: getGetMyShelfQueryKey(), enabled: Boolean(isSignedIn) } });
+  const { data: shelf, isLoading: shelfLoading, isError: shelfError, refetch: refetchShelf } = useGetMyShelf({ query: { queryKey: getGetMyShelfQueryKey(), enabled: Boolean(isSignedIn) } });
   const mutation = useUpdateBucketState();
   const qc = useQueryClient();
   if (isLoading) return <LoadingState />;
   if (isError || !bucket) return <ErrorState retry={() => void refetch()} />;
-  const owned = shelf?.owned.some(x => x.id === bucket.id) || false;
+  const ownedBucket = shelf?.owned.find(x => x.id === bucket.id);
+  const owned = Boolean(ownedBucket);
   const wished = shelf?.wishlist.some(x => x.id === bucket.id) || false;
   const setState = (field: 'owned' | 'wishlisted', value: boolean) => {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
@@ -190,6 +192,13 @@ function BucketDetail() {
           <button className="button-gold" onClick={() => setState('owned', !owned)} disabled={mutation.isPending}><Check size={17} />{owned ? 'In your collection' : 'Add to my collection'}</button>
           <button className="button-quiet" onClick={() => setState('wishlisted', !wished)} disabled={mutation.isPending}><Heart size={16} fill={wished ? 'currentColor' : 'none'} />{wished ? 'On my wishlist' : 'Add to wishlist'}</button>
         </div>
+        {isSignedIn && (shelfError
+          ? <div className="purchase-details-panel surface"><p>Your private collection details could not be loaded.</p><button className="button-quiet" onClick={() => void refetchShelf()}>Try again</button></div>
+          : shelfLoading
+            ? <p role="status">Loading your private collection details…</p>
+            : ownedBucket
+              ? <PurchaseDetailsForm key={ownedBucket.id} bucket={ownedBucket} />
+              : <p className="collection-details-help">Add this bucket to My Collection to record what you paid, where you acquired it, and a memory.</p>)}
         <ReleaseHistory bucket={bucket} />
         <BucketRating bucket={bucket} />
         <section className="market-value-panel surface">
