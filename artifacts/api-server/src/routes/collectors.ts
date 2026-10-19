@@ -418,27 +418,40 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
+  const listingId = Number(params.data.id);
+  if (!Number.isSafeInteger(listingId) || listingId < 1 || listingId > 2_147_483_647) {
+    res.status(400).json({ error: "Invalid listing ID." });
+    return;
+  }
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const [bucket] = await db
+    .select()
+    .from(bucketsTable)
+    .where(eq(bucketsTable.id, parsed.data.bucketId))
+    .limit(1);
+  if (!bucket) {
+    res.status(404).json({ error: "Bucket not found." });
     return;
   }
   const [row] = await db
     .update(listingsTable)
     .set({ ...parsed.data, price: String(parsed.data.price) })
-    .where(and(eq(listingsTable.id, Number(params.data.id)), eq(listingsTable.memberId, memberId)))
+    .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId)))
     .returning();
   if (!row) {
     res.status(404).json({ error: "Listing not found." });
     return;
   }
-  const [bucket] = await db.select().from(bucketsTable).where(eq(bucketsTable.id, row.bucketId));
   const profile = await getProfile(memberId);
   res.json(
     EditListingResponse.parse({
       ...row,
       bucketId: canonicalDesignId(row.bucketId),
       id: String(row.id),
-      bucketName: bucket?.name ?? "",
+      bucketName: bucket.name,
       memberName: profile?.name ?? "",
       price: Number(row.price),
       createdAt: row.createdAt.toISOString(),

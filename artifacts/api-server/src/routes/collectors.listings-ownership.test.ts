@@ -141,7 +141,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
       const endpoint = `http://127.0.0.1:${address.port}/api/collectors/listings`;
       const request = (
         method: "POST" | "PUT" | "DELETE",
-        id?: number,
+        id?: number | string,
         userId: string | null = ownerId,
         body?: Record<string, unknown>,
       ) => fetch(id === undefined ? endpoint : `${endpoint}/${id}`, {
@@ -221,6 +221,55 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
         assert.ok(row);
         assert.equal(row.memberId, ownerId);
         assert.equal(row.notes, listingInput.notes);
+      });
+
+      await t.test("malformed listing IDs are rejected without changing fixtures", async () => {
+        for (const id of ["not-a-number", "1.5", "2147483648"]) {
+          const before = await snapshot();
+          const response = await request("PUT", id, ownerId, listingInput);
+          assert.equal(response.status, 400, `ID ${id} should be a client error`);
+          const body = await response.json() as { error: string };
+          assert.equal(typeof body.error, "string");
+          assert.ok(body.error.length > 0);
+          assert.deepEqual(await snapshot(), before, `ID ${id} must not change fixtures`);
+        }
+      });
+
+      await t.test("invalid edit values are rejected without changing fixtures", async () => {
+        const invalidBodies = [
+          { ...listingInput, price: -0.01 },
+          { ...listingInput, type: "giveaway" },
+          { ...listingInput, condition: "" },
+          { ...listingInput, notes: "x".repeat(2001) },
+        ];
+        for (const body of invalidBodies) {
+          const before = await snapshot();
+          const response = await request("PUT", 1, ownerId, body);
+          assert.equal(response.status, 400);
+          const responseBody = await response.json() as { error: string };
+          assert.equal(typeof responseBody.error, "string");
+          assert.ok(responseBody.error.length > 0);
+          assert.deepEqual(await snapshot(), before);
+        }
+      });
+
+      await t.test("an unknown bucket is rejected without changing fixtures", async () => {
+        const before = await snapshot();
+        const response = await request("PUT", 1, ownerId, {
+          ...listingInput,
+          bucketId: "listing-fixture-missing-bucket",
+        });
+        assert.equal(response.status, 404);
+        assert.deepEqual(await response.json(), { error: "Bucket not found." });
+        assert.deepEqual(await snapshot(), before);
+      });
+
+      await t.test("a missing listing returns not found without changing fixtures", async () => {
+        const before = await snapshot();
+        const response = await request("PUT", 9999, ownerId, listingInput);
+        assert.equal(response.status, 404);
+        assert.deepEqual(await response.json(), { error: "Listing not found." });
+        assert.deepEqual(await snapshot(), before);
       });
 
       await t.test("PUT cannot reassign an existing listing through memberId", async () => {
