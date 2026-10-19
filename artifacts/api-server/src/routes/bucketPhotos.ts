@@ -38,6 +38,7 @@ router.get(
       const response = await objectStorageService.downloadObject(file, 86400);
       res.status(response.status);
       response.headers.forEach((value, key) => res.setHeader(key, value));
+      res.setHeader("Cache-Control", "private, no-store");
 
       if (response.body) {
         Readable.fromWeb(

@@ -39,6 +39,30 @@ test("preserves both full release records and does not mutate input", () => {
   assert.deepEqual(rows, original);
 });
 
+test("confirmed 2010-2011 Mickey Snowman re-releases appear as one design with every park release", () => {
+  const snowmen = catalogDesigns([
+    { releaseId: "4", canonicalId: "4" },
+    { releaseId: "7", canonicalId: "4" },
+    { releaseId: "8", canonicalId: "4" },
+  ]);
+  const rows = [
+    record("4", { name: "Mickey Snowman", year: 2010, releaseDate: "2010-11-01", destination: "Walt Disney World", park: "Magic Kingdom / resort-wide" }),
+    record("7", { name: "Mickey Snowman", year: 2011, releaseDate: "2011-11-01", destination: "Disneyland Resort", park: "Disneyland Park" }),
+    record("8", { name: "Mickey Snowman", year: 2011, releaseDate: "2011-12-22", destination: "Walt Disney World", park: "Magic Kingdom" }),
+    record("9", { name: "Unrelated design", year: 2011 }),
+  ];
+  const designs = snowmen.groupCatalogRecords(rows);
+  assert.equal(designs.length, 2);
+  const [snowman] = designs.filter((design) => design.id === "4");
+  assert.equal(snowman.releases.length, 3);
+  assert.deepEqual(snowman.releases.map(({ year, park }) => [year, park]), [
+    [2010, "Magic Kingdom / resort-wide"],
+    [2011, "Disneyland Park"],
+    [2011, "Magic Kingdom"],
+  ]);
+  assert.equal(snowman.releases.filter((release) => release.year === 2011).length, 2);
+});
+
 test("retains photo and stable canonical link when only the second release exists", () => {
   const [design] = groupCatalogRecords([record("28", { imageUrl: "/correct-photo.jpg" })]);
   assert.equal(design.id, "24");

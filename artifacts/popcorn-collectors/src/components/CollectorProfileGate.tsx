@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { useUser } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'wouter';
-import { LoaderCircle, Star } from 'lucide-react';
+import { LoaderCircle, LockKeyhole, Star } from 'lucide-react';
 import {
   getGetCollectorSummaryQueryKey, getGetMyProfileQueryKey, getGetMyShelfQueryKey,
   useGetMyProfile, useSaveMyProfile,

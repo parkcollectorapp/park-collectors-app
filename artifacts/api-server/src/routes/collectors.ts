@@ -109,6 +109,7 @@ async function getProfile(id: string) {
 }
 
 async function requireProfile(req: Request, res: Response): Promise<string | null> {
+  res.setHeader("Cache-Control", "private, no-store");
   const id = currentUserId(req);
   if (!id) {
     res.status(401).json({ error: "Sign in is required." });

@@ -79,9 +79,13 @@ function Shell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { isSignedIn } = useUser();
   const { signOut } = useClerk();
-  const { data: summary } = useGetCollectorSummary({ query: { queryKey: getGetCollectorSummaryQueryKey(), refetchInterval: 60_000 } });
+  const { data: summary } = useGetCollectorSummary({ query: { queryKey: getGetCollectorSummaryQueryKey(), enabled: Boolean(isSignedIn), refetchInterval: 60_000 } });
   const newReleaseCount = summary?.newCount ?? 0;
-  return <div className="app-shell"><Ribbon /><header className="topbar"><button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button><nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${loc === href ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}</Link>)}</nav><div className="user-nav">{isSignedIn ? <><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div></header><main className="page-content">{children}</main><Footer /></div>;
+  return <div className="app-shell"><Ribbon /><header className="topbar">
+    {isSignedIn && <button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>}
+    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${loc === href ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}</Link>)}</nav>}
+    <div className="user-nav">{isSignedIn ? <><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
+  </header><main className="page-content">{children}</main><Footer /></div>;
 }
 
 function Footer() {
@@ -100,7 +104,25 @@ function EmptyState({ title, detail, icon: Icon = Sparkles, action }: { title: s
 }
 
 function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }: { bucket: Bucket; owned?: boolean; wishlisted?: boolean; onOwn?: () => void; onWish?: () => void }) {
-  return <article className="bucket-card surface" data-testid={`card-bucket-${bucket.id}`}><Link href={`/bucket/${bucket.id}`} className={`bucket-art ${bucket.imageUrl ? 'has-bucket-photo' : ''}`} aria-label={`View ${bucket.name}`}>{bucket.imageUrl ? <img src={bucket.imageUrl} alt={bucket.name} loading="lazy" /> : <><div className="art-stars"><span /><span /><span /></div><div className="bucket-illustration" aria-hidden="true"><div className="bucket-lid" /><div className="bucket-body"><div className="bucket-stamp"><Sparkles size={24} /><span>PHOTO<br />PENDING</span></div></div><div className="bucket-handle" /></div></>}{bucket.isNew && <span className="new-badge">NEW</span>}</Link><div className="bucket-details"><Link href={`/bucket/${bucket.id}`} className="bucket-title story">{bucket.name}</Link><p className="bucket-meta">{bucket.year}{bucket.park ? ` · ${bucket.park}` : ''}</p><div className="bucket-tags">{bucket.characters?.slice(0, 2).map(c => <span key={c}>{c}</span>)}</div><div className="bucket-actions">{onOwn && <button type="button" className={`icon-action ${owned ? 'selected' : ''}`} onClick={onOwn} aria-label={owned ? 'Remove from collection' : 'Add to collection'} title={owned ? 'In your collection' : 'Add to collection'}><Check size={16} /> <span>{owned ? 'Collected' : 'I have this'}</span></button>}{onWish && <button type="button" className={`icon-action ${wishlisted ? 'selected' : ''}`} onClick={onWish} aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}><Heart size={16} fill={wishlisted ? 'currentColor' : 'none'} /><span>{wishlisted ? 'Wished' : 'Wish'}</span></button>}</div></div></article>;
+  const years = [...new Set(bucket.releases.map(release => release.year))].sort((a, b) => a - b);
+  const releaseSummary = bucket.releases.length > 1
+    ? `${years.join(' & ')} · ${bucket.releases.length} releases`
+    : `${bucket.year}${bucket.park ? ` · ${bucket.park}` : ''}`;
+  return <article className="bucket-card surface" data-testid={`card-bucket-${bucket.id}`}>
+    <Link href={`/bucket/${bucket.id}`} className={`bucket-art ${bucket.imageUrl ? 'has-bucket-photo' : ''}`} aria-label={`View ${bucket.name}`}>
+      {bucket.imageUrl ? <img src={bucket.imageUrl} alt={bucket.name} loading="lazy" /> : <><div className="art-stars"><span /><span /><span /></div><div className="bucket-illustration" aria-hidden="true"><div className="bucket-lid" /><div className="bucket-body"><div className="bucket-stamp"><Sparkles size={24} /><span>PHOTO<br />PENDING</span></div></div><div className="bucket-handle" /></div></>}
+      {bucket.isNew && <span className="new-badge">NEW</span>}
+    </Link>
+    <div className="bucket-details">
+      <Link href={`/bucket/${bucket.id}`} className="bucket-title story">{bucket.name}</Link>
+      <p className="bucket-meta">{releaseSummary}</p>
+      <div className="bucket-tags">{bucket.characters?.slice(0, 2).map(c => <span key={c}>{c}</span>)}</div>
+      <div className="bucket-actions">
+        {onOwn && <button type="button" className={`icon-action ${owned ? 'selected' : ''}`} onClick={onOwn} aria-label={owned ? 'Remove from collection' : 'Add to collection'} title={owned ? 'In your collection' : 'Add to collection'}><Check size={16} /> <span>{owned ? 'Collected' : 'I have this'}</span></button>}
+        {onWish && <button type="button" className={`icon-action ${wishlisted ? 'selected' : ''}`} onClick={onWish} aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}><Heart size={16} fill={wishlisted ? 'currentColor' : 'none'} /><span>{wishlisted ? 'Wished' : 'Wish'}</span></button>}
+      </div>
+    </div>
+  </article>;
 }
 
 function Catalog() {
@@ -303,10 +325,46 @@ function SignupGate() {
 function SignInPage() {
   return <><TitleBlock eyebrow="WELCOME BACK" title="Your memories are waiting" desc="Sign in to return to your cabinet and your collector community." /><div className="clerk-auth-panel surface"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div></>;
 }
+
+function LandingPage() {
+  return <>
+    <div className="home-logo-banner surface"><img src={`${basePath}/collectors-logo.png`} alt="Disney Popcorn Bucket Collectors App logo with fireworks, a castle, and popcorn buckets" fetchPriority="high" /></div>
+    <section className="hero-cabinet landing-hero surface">
+      <div className="hero-copy">
+        <div className="eyebrow"><Sparkles size={14} /> A HOME FOR DISNEY POPCORN BUCKET COLLECTORS</div>
+        <h1 className="story">Keep every park-day treasure <em>close at hand.</em></h1>
+        <p>Explore the collector catalog, keep track of your favorites, and find your place in a community built around Disney popcorn buckets.</p>
+        <div className="hero-buttons">
+          <Link href="/sign-up" className="button-gold">Create your account <ArrowRight size={17} /></Link>
+          <Link href="/sign-in" className="button-quiet">Already a member? Sign in</Link>
+        </div>
+        <div className="hero-stats"><span><strong>MEMBER ACCESS</strong> catalog and collector tools</span><i /><span><strong>YOUR CABINET</strong> collection and wishlist</span></div>
+      </div>
+      <div className="hero-scene landing-scene" aria-hidden="true"><div className="firework firework-one" /><div className="firework firework-two" /><div className="hero-castle"><i /><b /><span /></div><div className="hero-glow" /></div>
+    </section>
+    <div className="sparkle-divider"><span>✦</span><span>✧</span><span>✦</span></div>
+    <section className="landing-features" aria-labelledby="landing-features-title">
+      <div className="landing-section-heading"><div className="eyebrow">MADE FOR COLLECTORS</div><h2 id="landing-features-title" className="story">Your collection, all in one place</h2><p>Sign in or create an account to open the member catalog and collector features.</p></div>
+      <div className="landing-feature-grid">
+        <article className="landing-feature surface"><Compass /><h3 className="story">Explore the catalog</h3><p>Search bucket designs and browse release details by year, park, character, season, and festival.</p></article>
+        <article className="landing-feature surface"><Heart /><h3 className="story">Build your cabinet</h3><p>Mark the buckets you own, keep a wishlist, and follow new releases.</p></article>
+        <article className="landing-feature surface"><ShieldCheck /><h3 className="story">Share with care</h3><p>Find other collectors and share bucket information or photos for owner review.</p></article>
+      </div>
+    </section>
+    <section className="landing-group surface">
+      <div className="eyebrow"><LockKeyhole size={14} /> COLLECTOR MEMBERSHIP</div>
+      <h2 className="story">Join the collector community</h2>
+      <p>Account creation asks you to confirm that you have joined the Disney Popcorn Bucket Collectors Buy Sale Trade Facebook group. The app cannot verify Facebook membership.</p>
+      <div className="hero-buttons"><Link href="/sign-up" className="button-gold">Join the app <ArrowRight size={17} /></Link><a className="button-quiet" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group</a></div>
+      <p className="landing-privacy"><Link href="/privacy">Read the privacy policy</Link> before creating your account.</p>
+    </section>
+  </>;
+}
+
 function HomeRedirect() {
   const { isSignedIn } = useUser();
   if (isSignedIn && sessionStorage.getItem('collector-signup-profile')) return <Redirect to="/account" />;
-  return <Catalog />;
+  return isSignedIn ? <Catalog /> : <LandingPage />;
 }
 function ProtectedAccount({ children }: { children: ReactNode }) { return <><Show when="signed-in">{children}</Show><Show when="signed-out"><div className="signed-out-panel surface"><LockKeyhole /><h2 className="story">Your cabinet is just for you</h2><p>Sign in to keep your collection, wish list, and account settings close.</p><Link href="/sign-in" className="button-gold">Sign in to continue</Link></div></Show></>; }
 function RoutedErrorBoundary({ children }: { children: ReactNode }) { const [location] = useLocation(); return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>; }

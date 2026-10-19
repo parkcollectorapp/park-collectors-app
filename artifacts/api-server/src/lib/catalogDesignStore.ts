@@ -14,21 +14,33 @@ export async function loadCatalogDesigns(client: Transaction | typeof db = db) {
   return catalogDesigns(await client.select().from(catalogDesignMembersTable));
 }
 
-// Data-only bootstrap of the pair already explicitly confirmed by the owner.
+// Data-only bootstrap of designs already explicitly confirmed by the owner.
 // This is not schema migration or name-based inference. Never overwrite a later
 // owner choice. Runs before the first catalog request (also after a catalog import).
 export async function seedPreviouslyConfirmedDesign() {
   await db.transaction(async (tx) => {
     await lockDesignMembership(tx);
-    const releases = await tx.select({ id: bucketsTable.id }).from(bucketsTable)
-      .where(inArray(bucketsTable.id, ["24", "28"]));
-    if (releases.length !== 2) return;
-    const existing = await tx.select().from(catalogDesignMembersTable)
-      .where(inArray(catalogDesignMembersTable.releaseId, ["24", "28"]));
-    if (existing.length) return;
-    await tx.insert(catalogDesignMembersTable).values(["24", "28"].map((releaseId) => ({
-      releaseId, canonicalId: "24", confirmedBy: "prior-owner-confirmation",
-    })));
+    const confirmedDesigns = [
+      { releaseIds: ["24", "28"], canonicalId: "24" },
+      { releaseIds: ["4", "7", "8"], canonicalId: "4" },
+    ];
+    for (const design of confirmedDesigns) {
+      const releases = await tx.select({ id: bucketsTable.id, name: bucketsTable.name, year: bucketsTable.year })
+        .from(bucketsTable)
+        .where(inArray(bucketsTable.id, design.releaseIds));
+      if (releases.length !== design.releaseIds.length) continue;
+      if (design.canonicalId === "4" && releases.some(
+        (release) => release.name !== "Mickey Snowman" ||
+          (release.id === "4" && release.year !== 2010) ||
+          (["7", "8"].includes(release.id) && release.year !== 2011),
+      )) continue;
+      const existing = await tx.select().from(catalogDesignMembersTable)
+        .where(inArray(catalogDesignMembersTable.releaseId, design.releaseIds));
+      if (existing.length) continue;
+      await tx.insert(catalogDesignMembersTable).values(design.releaseIds.map((releaseId) => ({
+        releaseId, canonicalId: design.canonicalId, confirmedBy: "prior-owner-confirmation",
+      })));
+    }
   });
 }
 
