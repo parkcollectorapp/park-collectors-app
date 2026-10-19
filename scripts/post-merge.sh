@@ -1,4 +1,4 @@
 #!/bin/bash
-set -e
-pnpm install --frozen-lockfile
-pnpm --filter db push
+set -euo pipefail
+CI=true pnpm install --frozen-lockfile
+pnpm --filter @workspace/db run push
