@@ -193,7 +193,6 @@ router.patch("/collectors/admin/contributions/:id", async (req, res): Promise<vo
 });
 
 router.get("/collectors/contributions/:id/photo", async (req, res): Promise<void> => {
-  if (!(await requireMember(req, res))) return;
   const params = GetContributionPhotoParams.safeParse(req.params);
   if (!params.success || !/^[1-9]\d*$/.test(params.data.id)) { res.status(404).json({ error: "Photo not found." }); return; }
   const [row] = await db.select().from(bucketContributionsTable).where(eq(bucketContributionsTable.id, Number(params.data.id)));

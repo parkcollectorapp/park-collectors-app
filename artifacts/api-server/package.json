@@ -14,7 +14,8 @@
     "test:design-history-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.design-history.test.ts",
     "test:listings-ownership-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.listings-ownership.test.ts",
     "test:members-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.members.test.ts",
-    "test:my-profile-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.me.test.ts"
+    "test:my-profile-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.me.test.ts",
+    "test:contributions-api": "node --experimental-test-module-mocks --import tsx --test src/routes/contributions.test.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.79",
