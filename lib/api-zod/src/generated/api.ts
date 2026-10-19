@@ -1199,6 +1199,127 @@ export const GetDesignHistoryResponse = zod.object({
 })
 
 
+/**
+ * Restore the exact prior design groups recorded before a combine, only when no later history has changed those releases.
+ */
+
+
+
+export const RestoreDesignCombinationParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const restoreDesignCombinationResponseAiRatingsOneDesignAppealMax = 5;
+
+export const restoreDesignCombinationResponseAiRatingsOneOverallAssessmentMax = 5;
+
+export const restoreDesignCombinationResponseAiRatingsOneRarityLimitedProductionMax = 5;
+
+export const restoreDesignCombinationResponseAiRatingsOneInteractiveFeaturesMax = 5;
+
+export const restoreDesignCombinationResponseAiRatingsOneCollectorValuePotentialMax = 5;
+
+export const restoreDesignCombinationResponseAiRatingsOneOverallRatingMax = 5;
+
+
+
+export const RestoreDesignCombinationResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "notes": zod.string(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "imageUrl": zod.string().nullable(),
+  "isNew": zod.boolean(),
+  "datePrecision": zod.string(),
+  "verification": zod.string().nullable(),
+  "owned": zod.boolean(),
+  "releases": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "year": zod.number().int(),
+  "releaseDate": zod.string().nullable(),
+  "destination": zod.string(),
+  "park": zod.string(),
+  "datePrecision": zod.string(),
+  "notes": zod.string(),
+  "verification": zod.string().nullable(),
+  "characters": zod.array(zod.string()),
+  "seasons": zod.array(zod.string()),
+  "festivals": zod.array(zod.string()),
+  "owned": zod.boolean(),
+  "imageUrl": zod.string().nullable()
+})),
+  "communityRatingAverage": zod.number().nullish(),
+  "communityRatingCount": zod.number().int().optional(),
+  "myRating": zod.number().int().nullish(),
+  "ratingBreakdown": zod.object({
+  "designAppeal": zod.object({
+  "average": zod.number().nullable(),
+  "count": zod.number().int()
+}),
+  "overallAssessment": zod.object({
+  "average": zod.number().nullable(),
+  "count": zod.number().int()
+}),
+  "rarityLimitedProduction": zod.object({
+  "average": zod.number().nullable(),
+  "count": zod.number().int()
+}),
+  "interactiveFeatures": zod.object({
+  "average": zod.number().nullable(),
+  "count": zod.number().int()
+}),
+  "collectorValuePotential": zod.object({
+  "average": zod.number().nullable(),
+  "count": zod.number().int()
+}),
+  "overallRating": zod.object({
+  "average": zod.number().nullable(),
+  "count": zod.number().int()
+})
+}).optional(),
+  "aiRatings": zod.union([zod.object({
+  "designAppeal": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneDesignAppealMax),
+  "overallAssessment": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneOverallAssessmentMax),
+  "rarityLimitedProduction": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneRarityLimitedProductionMax),
+  "interactiveFeatures": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneInteractiveFeaturesMax),
+  "collectorValuePotential": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneCollectorValuePotentialMax),
+  "overallRating": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneOverallRatingMax),
+  "model": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "photoUsed": zod.boolean()
+}),zod.null()]),
+  "myRatings": zod.object({
+  "designAppeal": zod.number().int().nullable(),
+  "overallAssessment": zod.number().int().nullable(),
+  "rarityLimitedProduction": zod.number().int().nullable(),
+  "interactiveFeatures": zod.number().int().nullable(),
+  "collectorValuePotential": zod.number().int().nullable(),
+  "overallRating": zod.number().int().nullable()
+}).optional(),
+  "marketValue": zod.union([zod.object({
+  "low": zod.number(),
+  "high": zod.number(),
+  "currency": zod.string(),
+  "sourceName": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "method": zod.string(),
+  "observedSales": zod.number().int().nullable(),
+  "asOf": zod.coerce.date()
+}),zod.null()]).optional(),
+  "purchasePrice": zod.number().nullish(),
+  "purchaseLocation": zod.string().nullish(),
+  "memory": zod.string().nullish()
+})
+export const RestoreDesignCombinationResponse = zod.array(RestoreDesignCombinationResponseItem)
+
+
 export const getAdminDesignsResponseAiRatingsOneDesignAppealMax = 5;
 
 export const getAdminDesignsResponseAiRatingsOneOverallAssessmentMax = 5;

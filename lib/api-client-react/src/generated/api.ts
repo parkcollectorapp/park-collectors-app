@@ -1866,6 +1866,77 @@ export function useGetDesignHistory<TData = Awaited<ReturnType<typeof getDesignH
 
 
 
+export const getRestoreDesignCombinationUrl = (id: number,) => {
+
+
+
+
+  return `/api/collectors/admin/design-history/${id}/restore`
+}
+
+/**
+ * Restore the exact prior design groups recorded before a combine, only when no later history has changed those releases.
+ */
+export const restoreDesignCombination = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Bucket[]> => {
+
+  return customFetch<Bucket[]>(getRestoreDesignCombinationUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRestoreDesignCombinationMutationKey = () => ['restoreDesignCombination'] as const;
+
+export const getRestoreDesignCombinationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreDesignCombination>>, TError,RestoreDesignCombinationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof restoreDesignCombination>>, TError,RestoreDesignCombinationMutationVariables, TContext> => {
+
+const mutationKey = getRestoreDesignCombinationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof restoreDesignCombination>>, RestoreDesignCombinationMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  restoreDesignCombination(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RestoreDesignCombinationMutationResult = NonNullable<Awaited<ReturnType<typeof restoreDesignCombination>>>
+
+    export type RestoreDesignCombinationMutationError = ErrorType<void>
+    export type RestoreDesignCombinationMutationVariables = {id: number}
+
+    export const useRestoreDesignCombination = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreDesignCombination>>, TError,RestoreDesignCombinationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof restoreDesignCombination>>,
+        TError,
+        RestoreDesignCombinationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRestoreDesignCombinationMutationOptions(options));
+    }
+
 export const getGetAdminDesignsUrl = () => {
 
 

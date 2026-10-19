@@ -451,6 +451,23 @@
         }
       }
     },
+    "/collectors/admin/design-history/{id}/restore": {
+      "post": {
+        "operationId": "restoreDesignCombination",
+        "tags": ["collectors"],
+        "description": "Restore the exact prior design groups recorded before a combine, only when no later history has changed those releases.",
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1}}
+        ],
+        "responses": {
+          "200": {"description": "Restored prior design groups", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Bucket"}}}}},
+          "401": {"description": "Sign-in required"},
+          "403": {"description": "Owner access required"},
+          "404": {"description": "History entry not found"},
+          "409": {"description": "The combine is no longer safe to restore"}
+        }
+      }
+    },
     "/collectors/admin/designs": {
       "get": {
         "operationId": "getAdminDesigns",

@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
-import { db, bucketsTable, catalogDesignMembersTable, catalogDesignHistoryTable } from "@workspace/db";
-import { inArray } from "drizzle-orm";
+import {
+  db, bucketsTable, catalogDesignMembersTable, catalogDesignHistoryTable,
+} from "@workspace/db";
+import { eq, gt, inArray } from "drizzle-orm";
 import { catalogDesigns } from "./catalogDesigns";
 import { DesignCombinationError, loadCatalogDesigns, lockDesignMembership } from "./catalogDesignStore";
 
@@ -83,6 +85,77 @@ export async function separateDesignInTransaction(
 
 export function separateDesign(input: Separation & { reviewToken: string }, ownerId: string) {
   return db.transaction(tx => separateDesignInTransaction(tx, input, ownerId));
+}
+
+export async function restoreCombinationFromHistoryInTransaction(
+  tx: Transaction,
+  historyId: number,
+  ownerId: string,
+) {
+  await lockDesignMembership(tx);
+  const [history] = await tx.select().from(catalogDesignHistoryTable)
+    .where(eq(catalogDesignHistoryTable.id, historyId)).limit(1);
+  if (!history) throw new DesignCombinationError(404, "The combination history entry was not found.");
+  if (history.confirmedBy !== ownerId) {
+    throw new DesignCombinationError(403, "Only the owner who made this combination can restore it.");
+  }
+  if (history.releases.length < 2 || history.releases.some(release => release.resultingCanonicalId)) {
+    throw new DesignCombinationError(409, "Only a recorded combination can be restored this way.");
+  }
+
+  const releaseIds = history.releases.map(release => release.id);
+  if (new Set(releaseIds).size !== releaseIds.length) {
+    throw new DesignCombinationError(409, "The saved history contains duplicate release records.");
+  }
+  const releaseIdSet = new Set(releaseIds);
+  const groupsByCanonical = new Map<string, string[]>();
+  for (const release of history.releases) {
+    if (!releaseIdSet.has(release.previousCanonicalId)) {
+      throw new DesignCombinationError(409, "The saved history cannot restore a complete prior design group.");
+    }
+    const group = groupsByCanonical.get(release.previousCanonicalId) ?? [];
+    group.push(release.id);
+    groupsByCanonical.set(release.previousCanonicalId, group);
+  }
+  if (groupsByCanonical.size < 2) {
+    throw new DesignCombinationError(409, "The saved history does not contain multiple prior designs.");
+  }
+
+  const laterHistory = await tx.select({ releases: catalogDesignHistoryTable.releases })
+    .from(catalogDesignHistoryTable)
+    .where(gt(catalogDesignHistoryTable.id, history.id));
+  if (laterHistory.some(entry => entry.releases.some(release => releaseIdSet.has(release.id)))) {
+    throw new DesignCombinationError(409, "A later owner decision changed these releases. Review the current catalog instead.");
+  }
+
+  const current = await loadCatalogDesigns(tx);
+  const currentlyGroupedIds = [...current.designReleaseIds(history.canonicalId)].sort();
+  if (JSON.stringify(currentlyGroupedIds) !== JSON.stringify([...releaseIds].sort())) {
+    throw new DesignCombinationError(409, "These releases no longer match the combined design. Review the current catalog instead.");
+  }
+  const records = await tx.select({ id: bucketsTable.id }).from(bucketsTable)
+    .where(inArray(bucketsTable.id, releaseIds));
+  if (records.length !== releaseIds.length) {
+    throw new DesignCombinationError(409, "A release from this history no longer exists.");
+  }
+
+  const input: Separation = {
+    sourceId: history.canonicalId,
+    groups: [...groupsByCanonical].map(([canonicalId, groupReleaseIds]) => ({
+      canonicalId,
+      releaseIds: groupReleaseIds,
+    })),
+  };
+  const preview = await previewSeparationInTransaction(tx, input);
+  return separateDesignInTransaction(
+    tx,
+    { ...input, reviewToken: preview.reviewToken },
+    ownerId,
+  );
+}
+
+export function restoreCombinationFromHistory(historyId: number, ownerId: string) {
+  return db.transaction(tx => restoreCombinationFromHistoryInTransaction(tx, historyId, ownerId));
 }
 
 // Exported for rolled-back persistence tests without nested connections.

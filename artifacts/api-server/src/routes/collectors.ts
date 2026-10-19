@@ -27,7 +27,7 @@ import {
 import { isUpcomingRelease } from "../lib/upcomingReleases";
 import { combineDesigns, DesignCombinationError, loadCatalogDesigns, seedPreviouslyConfirmedDesign } from "../lib/catalogDesignStore";
 import { updateDesignState } from "../lib/catalogStateStore";
-import { previewDesignSeparation, separateDesign } from "../lib/catalogDesignSeparation";
+import { previewDesignSeparation, restoreCombinationFromHistory, separateDesign } from "../lib/catalogDesignSeparation";
 import { PreviewDesignSeparationBody, PreviewDesignSeparationResponse, SeparateCatalogDesignBody, SeparateCatalogDesignResponse } from "@workspace/api-zod";
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import { getAiRatingsForDesign } from "../lib/aiRatings";
@@ -63,6 +63,8 @@ import {
   GetAdminDesignsResponse,
   GetDesignHistoryQueryParams,
   GetDesignHistoryResponse,
+  RestoreDesignCombinationParams,
+  RestoreDesignCombinationResponse,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -686,6 +688,26 @@ router.get("/collectors/admin/design-history", async (req, res): Promise<void> =
     entries: rows.slice(0, 25).map((row) => ({ ...row, confirmedAt: row.confirmedAt.toISOString() })),
     hasMore: rows.length > 25,
   }));
+});
+
+router.post("/collectors/admin/design-history/:id/restore", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (!await getAdminEmail(req)) {
+    res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
+    return;
+  }
+  const parsed = RestoreDesignCombinationParams.safeParse(req.params);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid design history entry." });
+    return;
+  }
+  try {
+    const designs = await restoreCombinationFromHistory(parsed.data.id, currentUserId(req)!);
+    res.json(RestoreDesignCombinationResponse.parse(designs));
+  } catch (error) {
+    if (!(error instanceof DesignCombinationError)) throw error;
+    res.status(error.status).json({ error: error.message });
+  }
 });
 
 router.get("/collectors/admin/designs", async (req, res): Promise<void> => {
