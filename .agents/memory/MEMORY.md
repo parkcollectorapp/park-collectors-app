@@ -1,6 +1,7 @@
 - [Catalog data policy](catalog-data-policy.md) — use only owner-supplied records and explicit owner corrections; never invent bucket data.
 - [Design fidelity](design-fidelity.md) — preserve the specified fireworks-night Disney look across every screen; do not simplify or reinterpret it.
 - [Email integration constraints](email-integration-constraints.md) — Resend is send-only; read failures do not mean sending is disconnected.
+- [Release alert identity](release-alert-policy.md) — notify only for upcoming designs with no prior exact-name release or existing grouped release.
 - [Clerk route response handling](clerk-route-response-handling.md) — stop collector routes when Clerk has already sent an auth response; never write a second response.
 - [Collector membership](collector-membership-policy.md) — direct or social sign-in must not bypass collector details and explicit Facebook-group confirmation.
 - [Member contributions](member-contribution-policy.md) — bucket information and photos from members stay private until the owner approves them.

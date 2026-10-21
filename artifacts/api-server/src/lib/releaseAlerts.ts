@@ -8,7 +8,7 @@ import {
 } from "@workspace/db";
 import { logger } from "./logger";
 import { buildReleaseEmail } from "./releaseEmailContent";
-import { isUpcomingRelease } from "./upcomingReleases";
+import { loadCatalogDesigns } from "./catalogDesignStore";
 
 const connectors = new ReplitConnectors();
 const SEND_INTERVAL_MS = 15_000;
@@ -91,20 +91,11 @@ async function deliverPendingAlerts(): Promise<void> {
         status: releaseAlertDeliveriesTable.status,
         email: collectorProfilesTable.email,
         releaseEmails: collectorProfilesTable.releaseEmails,
-        bucketName: bucketsTable.name,
-        releaseDate: bucketsTable.releaseDate,
-        destination: bucketsTable.destination,
-        park: bucketsTable.park,
-        imageUrl: bucketsTable.imageUrl,
       })
       .from(releaseAlertDeliveriesTable)
       .innerJoin(
         collectorProfilesTable,
         eq(releaseAlertDeliveriesTable.memberId, collectorProfilesTable.id),
-      )
-      .innerJoin(
-        bucketsTable,
-        eq(releaseAlertDeliveriesTable.bucketId, bucketsTable.id),
       )
       .where(
         and(
@@ -117,6 +108,11 @@ async function deliverPendingAlerts(): Promise<void> {
       )
       .orderBy(asc(releaseAlertDeliveriesTable.createdAt))
       .limit(BATCH_SIZE);
+    const catalogRecords = due.length ? await db.select().from(bucketsTable) : [];
+    const releaseDesigns = due.length
+      ? (await loadCatalogDesigns()).upcomingDesigns(catalogRecords)
+      : [];
+    const upcomingByDesignId = new Map(releaseDesigns.map((design) => [design.id, design]));
 
     for (const delivery of due) {
       const [claimed] = await db
@@ -137,7 +133,8 @@ async function deliverPendingAlerts(): Promise<void> {
         .returning({ id: releaseAlertDeliveriesTable.id });
       if (!claimed) continue;
 
-      if (!delivery.releaseEmails || !isUpcomingRelease(delivery.releaseDate)) {
+      const design = upcomingByDesignId.get(delivery.bucketId);
+      if (!delivery.releaseEmails || !delivery.email.trim() || !design) {
         await db
           .update(releaseAlertDeliveriesTable)
           .set({ status: "skipped", lockedAt: null })
@@ -146,7 +143,14 @@ async function deliverPendingAlerts(): Promise<void> {
       }
 
       try {
-        await sendAlertEmail(delivery);
+        await sendAlertEmail({
+          ...delivery,
+          bucketName: design.name,
+          releaseDate: design.releaseDate,
+          destination: design.destination,
+          park: design.park,
+          imageUrl: design.imageUrl,
+        });
         await db
           .update(releaseAlertDeliveriesTable)
           .set({ status: "sent", sentAt: new Date(), lockedAt: null })

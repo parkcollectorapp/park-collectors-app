@@ -8,6 +8,7 @@ import {
   eq,
   inArray,
   lt,
+  ne,
 } from "drizzle-orm";
 import {
   bucketsTable,
@@ -796,10 +797,24 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
   }
   let queuedReleaseAlerts = false;
   await db.transaction(async (tx) => {
+    const existingBuckets = await tx.select({
+      id: bucketsTable.id,
+      name: bucketsTable.name,
+    }).from(bucketsTable);
+    const existingBucketIds = new Set(
+      existingBuckets.map((bucket) => bucket.id),
+    );
+    const existingBucketNames = new Set(
+      existingBuckets.map((bucket) => bucket.name),
+    );
+    const insertedBucketIds = new Set<string>();
     const optedInMembers = await tx
       .select({ id: collectorProfilesTable.id })
       .from(collectorProfilesTable)
-      .where(eq(collectorProfilesTable.releaseEmails, true));
+      .where(and(
+        eq(collectorProfilesTable.releaseEmails, true),
+        ne(collectorProfilesTable.email, ""),
+      ));
     for (const record of parsed.data.buckets) {
       const values = {
         id: String(record.id),
@@ -829,24 +844,33 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
           .where(eq(bucketsTable.id, values.id));
         continue;
       }
-      if (
-        isUpcomingRelease(values.releaseDate) &&
-        optedInMembers.length
-      ) {
+      insertedBucketIds.add(values.id);
+    }
+    await seedPreviouslyConfirmedDesign(tx);
+    if (optedInMembers.length && insertedBucketIds.size) {
+      const records = await tx.select().from(bucketsTable);
+      const { groupCatalogRecords } = await loadCatalogDesigns(tx);
+      const newUpcomingDesignIds = groupCatalogRecords(records)
+        .filter((design) =>
+          design.releases.some((release) =>
+            insertedBucketIds.has(release.id) && isUpcomingRelease(release.releaseDate),
+          ) &&
+          !design.releases.some((release) =>
+            existingBucketIds.has(release.id) || existingBucketNames.has(release.name),
+          ),
+        )
+        .map((design) => design.id);
+      if (newUpcomingDesignIds.length) {
         const deliveries = await tx
           .insert(releaseAlertDeliveriesTable)
-          .values(
-            optedInMembers.map((member) => ({
-              memberId: member.id,
-              bucketId: values.id,
-            })),
-          )
+          .values(newUpcomingDesignIds.flatMap((bucketId) =>
+            optedInMembers.map((member) => ({ memberId: member.id, bucketId })),
+          ))
           .onConflictDoNothing()
           .returning({ id: releaseAlertDeliveriesTable.id });
         if (deliveries.length > 0) queuedReleaseAlerts = true;
       }
     }
-    await seedPreviouslyConfirmedDesign(tx);
   });
   if (queuedReleaseAlerts) wakeReleaseAlertWorker();
   res.json(ImportCatalogResponse.parse(await catalogSummary()));

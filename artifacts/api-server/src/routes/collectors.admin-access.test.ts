@@ -341,6 +341,11 @@ test("owner catalog API access control regression checks", async (t) => {
             joinedAt, shareCollection: false, showContact: false,
             releaseEmails: true, groupConfirmed: true,
           },
+          {
+            id: "admin-access-empty-email", name: "Fixture member without email",
+            email: "", phone: "fixture-empty-email-phone", joinedAt,
+            shareCollection: false, showContact: false, releaseEmails: true, groupConfirmed: true,
+          },
         ]);
         const before = await snapshot();
         const wakes = wakeAlertWorker.mock.callCount();
@@ -355,12 +360,22 @@ test("owner catalog API access control regression checks", async (t) => {
               id: "28", name: "Fixture confirmed release 28", year: 2011,
               destination: "Fixture destination", park: "Fixture park",
             },
+            {
+              id: "admin-access-import-rerelease",
+              name: "Fixture release a updated",
+              year: 2999,
+              releaseDate: "2999-01-02",
+              datePrecision: "day",
+              destination: "Fixture re-release destination",
+              park: "Fixture re-release park",
+              notes: "Same design, later release",
+            },
           ],
         };
         const response = await request(endpoints[3], ownerId, importPayload);
         assert.equal(response.status, 200);
         const result = ImportCatalogResponse.parse(await response.json());
-        assert.equal(result.releaseCount, before.releases.length + 3);
+        assert.equal(result.releaseCount, before.releases.length + 4);
         assert.equal(result.memberCount, before.profiles.length);
         assert.equal(result.listingCount, before.listings.length);
         const after = await snapshot();
@@ -369,7 +384,7 @@ test("owner catalog API access control regression checks", async (t) => {
         assert.deepEqual(after.releases.find(release => release.id === releases[0].id), {
           ...releases[0], name: "Fixture release a updated",
         });
-        assert.equal(after.releases.length, before.releases.length + 3);
+        assert.equal(after.releases.length, before.releases.length + 4);
         assert.deepEqual(
           after.members.filter(member => ["24", "28"].includes(member.releaseId))
             .map(({ releaseId, canonicalId, confirmedBy }) => ({ releaseId, canonicalId, confirmedBy })),
@@ -386,7 +401,9 @@ test("owner catalog API access control regression checks", async (t) => {
             { memberId: optedInId, bucketId: "admin-access-import-upcoming" },
             { memberId: secondOptedInId, bucketId: "admin-access-import-upcoming" },
           ].sort((a, b) => a.memberId.localeCompare(b.memberId)),
+          "only the genuinely new upcoming design should be queued, not its re-release",
         );
+        assert.equal(after.alerts.some((alert) => alert.memberId === "admin-access-empty-email"), false);
         assert.equal(wakeAlertWorker.mock.callCount(), wakes + 1);
         assert.equal(getUser.mock.calls.at(-1)?.arguments[0], ownerId);
 
