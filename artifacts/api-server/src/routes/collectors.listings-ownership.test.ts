@@ -315,6 +315,24 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
         }
       });
 
+      await t.test("invalid new listing values are rejected without changing fixtures", async () => {
+        const invalidBodies = [
+          { ...listingInput, type: "giveaway" },
+          { ...listingInput, price: -0.01 },
+          { ...listingInput, condition: "" },
+          { ...listingInput, notes: "x".repeat(2001) },
+        ];
+        for (const body of invalidBodies) {
+          const before = await snapshot();
+          const response = await request("POST", undefined, ownerId, body);
+          assert.equal(response.status, 400);
+          const responseBody = await response.json() as { error: string };
+          assert.equal(typeof responseBody.error, "string");
+          assert.ok(responseBody.error.length > 0);
+          assert.deepEqual(await snapshot(), before);
+        }
+      });
+
       await t.test("an unknown bucket is rejected without changing fixtures", async () => {
         const before = await snapshot();
         const response = await request("PUT", 1, ownerId, {
