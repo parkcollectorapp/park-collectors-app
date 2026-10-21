@@ -11,6 +11,7 @@ import {
   collectorProfilesTable,
   listingsTable,
 } from "@workspace/db";
+import { GetListingsResponse } from "@workspace/api-zod";
 import * as designStore from "../lib/catalogDesignStore";
 
 // Keep the real route, schemas, and PostgreSQL statements; only isolate
@@ -56,7 +57,7 @@ const profiles = [ownerId, otherId].map((id) => ({
   phone: "fixture-phone",
   joinedAt,
   shareCollection: false,
-  showContact: false,
+  showContact: id === ownerId,
   releaseEmails: false,
   groupConfirmed: true,
 }));
@@ -140,7 +141,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
       assert.ok(address && typeof address === "object");
       const endpoint = `http://127.0.0.1:${address.port}/api/collectors/listings`;
       const request = (
-        method: "POST" | "PUT" | "DELETE",
+        method: "GET" | "POST" | "PUT" | "DELETE",
         id?: number | string,
         userId: string | null = ownerId,
         body?: Record<string, unknown>,
@@ -154,6 +155,17 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
       });
       const snapshot = async () => (await tx.select().from(listingsTable).orderBy(asc(listingsTable.id)))
         .map((listing) => ({ ...listing, createdAt: listing.createdAt.toISOString() }));
+
+      await t.test("GET listings omits contact details even when a collector shares them", async () => {
+        const response = await request("GET");
+        assert.equal(response.status, 200);
+        const body = await response.json() as Array<Record<string, unknown>>;
+        const ownerListing = body.find((listing) => listing.memberId === ownerId);
+        assert.ok(ownerListing);
+        assert.equal("email" in ownerListing, false);
+        assert.equal("phone" in ownerListing, false);
+        assert.deepEqual(GetListingsResponse.parse(body), body);
+      });
 
       await t.test("anonymous callers cannot create, edit, or delete listings", async () => {
         const before = await snapshot();
