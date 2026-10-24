@@ -1314,6 +1314,12 @@
       "CatalogImport": {
         "type": "object",
         "properties": {
+          "confirmedNewDesignReleaseIds": {
+            "type": "array",
+            "description": "Owner-reviewed release IDs confirmed to be genuinely new physical designs, never sold at any park. Omit or leave empty to import without sending emails. Known existing designs are still excluded by the server.",
+            "items": { "type": "string", "minLength": 1 },
+            "maxItems": 1000
+          },
           "buckets": {
             "type": "array",
             "items": {

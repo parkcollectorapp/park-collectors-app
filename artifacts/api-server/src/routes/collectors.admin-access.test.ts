@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { after, mock, test } from "node:test";
 import express, { type Request } from "express";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   GetAdminStatsResponse, CombineCatalogDesignsResponse, ImportCatalogResponse,
 } from "@workspace/api-zod";
@@ -326,7 +326,30 @@ test("owner catalog API access control regression checks", async (t) => {
         assert.equal(refreshed.status, 200);
         assert.deepEqual(await refreshed.json(), [result]);
       });
-      await t.test("owner import may update catalog rows and queues alerts for opted-in members", async () => {
+      await t.test("unreviewed differently named upcoming records import without requesting alerts", async () => {
+        await tx.insert(collectorProfilesTable).values({
+          id: "admin-access-unreviewed-member", name: "Fixture opted-in",
+          email: "unreviewed@example.invalid", phone: "fixture-phone",
+          releaseEmails: true, groupConfirmed: true,
+        });
+        const before = await snapshot();
+        const wakes = wakeAlertWorker.mock.callCount();
+        const response = await request(endpoints[3], ownerId, {
+          buckets: [{
+            id: "admin-access-renamed-unreviewed", name: "Fixture differently named re-release",
+            year: 2999, releaseDate: "2999-01-01",
+            destination: "Fixture destination", park: "Fixture park",
+            confirmedNewDesign: true,
+          }],
+        });
+        assert.equal(response.status, 200);
+        const after = await snapshot();
+        assert.equal(after.releases.length, before.releases.length + 1);
+        assert.deepEqual(after.alerts, before.alerts);
+        assert.equal(wakeAlertWorker.mock.callCount(), wakes);
+        await tx.delete(collectorProfilesTable).where(eq(collectorProfilesTable.id, "admin-access-unreviewed-member"));
+      });
+      await t.test("owner-confirmed new designs queue alerts only for opted-in members", async () => {
         const optedInId = "admin-access-opted-in";
         const secondOptedInId = "admin-access-second-opted-in";
         await tx.insert(collectorProfilesTable).values([
@@ -350,6 +373,12 @@ test("owner catalog API access control regression checks", async (t) => {
         const before = await snapshot();
         const wakes = wakeAlertWorker.mock.callCount();
         const importPayload = {
+          confirmedNewDesignReleaseIds: [
+            "admin-access-import-upcoming",
+            // Even explicit confirmation must not override known-repeat checks.
+            "admin-access-import-rerelease",
+            "24", "28",
+          ],
           buckets: [
             ...importBody.buckets,
             {
@@ -404,6 +433,10 @@ test("owner catalog API access control regression checks", async (t) => {
           "only the genuinely new upcoming design should be queued, not its re-release",
         );
         assert.equal(after.alerts.some((alert) => alert.memberId === "admin-access-empty-email"), false);
+        assert.ok(after.alerts.every(alert =>
+          alert.newDesignConfirmedBy === ownerId && alert.newDesignConfirmedAt instanceof Date));
+        assert.ok(after.alerts.every(alert =>
+          JSON.stringify(alert.confirmedDesignReleaseIds) === JSON.stringify(["admin-access-import-upcoming"])));
         assert.equal(wakeAlertWorker.mock.callCount(), wakes + 1);
         assert.equal(getUser.mock.calls.at(-1)?.arguments[0], ownerId);
 

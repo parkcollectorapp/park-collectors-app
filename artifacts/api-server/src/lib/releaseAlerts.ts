@@ -9,6 +9,7 @@ import {
 import { logger } from "./logger";
 import { buildReleaseEmail } from "./releaseEmailContent";
 import { loadCatalogDesigns } from "./catalogDesignStore";
+import { hasCurrentNewDesignConfirmation } from "./releaseAlertSafety";
 
 const connectors = new ReplitConnectors();
 const SEND_INTERVAL_MS = 15_000;
@@ -77,7 +78,7 @@ async function resetStaleDeliveries(): Promise<void> {
     );
 }
 
-async function deliverPendingAlerts(): Promise<void> {
+export async function deliverPendingAlerts(): Promise<void> {
   if (workerBusy) return;
   workerBusy = true;
   try {
@@ -89,6 +90,9 @@ async function deliverPendingAlerts(): Promise<void> {
         bucketId: releaseAlertDeliveriesTable.bucketId,
         attempts: releaseAlertDeliveriesTable.attempts,
         status: releaseAlertDeliveriesTable.status,
+        newDesignConfirmedAt: releaseAlertDeliveriesTable.newDesignConfirmedAt,
+        newDesignConfirmedBy: releaseAlertDeliveriesTable.newDesignConfirmedBy,
+        confirmedDesignReleaseIds: releaseAlertDeliveriesTable.confirmedDesignReleaseIds,
         email: collectorProfilesTable.email,
         releaseEmails: collectorProfilesTable.releaseEmails,
       })
@@ -134,10 +138,16 @@ async function deliverPendingAlerts(): Promise<void> {
       if (!claimed) continue;
 
       const design = upcomingByDesignId.get(delivery.bucketId);
-      if (!delivery.releaseEmails || !delivery.email.trim() || !design) {
+      const confirmed = hasCurrentNewDesignConfirmation(delivery, design);
+      if (!confirmed || !delivery.releaseEmails || !delivery.email.trim() || !design) {
         await db
           .update(releaseAlertDeliveriesTable)
-          .set({ status: "skipped", lockedAt: null })
+          .set({
+            status: "skipped", lockedAt: null,
+            lastError: !confirmed
+              ? "Owner confirmation is missing or the reviewed design group changed."
+              : "Member opted out, email missing, or design is no longer upcoming.",
+          })
           .where(eq(releaseAlertDeliveriesTable.id, delivery.id));
         continue;
       }

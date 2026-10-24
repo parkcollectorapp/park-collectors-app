@@ -1814,9 +1814,13 @@ export const SeparateCatalogDesignResponse = zod.array(SeparateCatalogDesignResp
 
 
 
+export const importCatalogBodyConfirmedNewDesignReleaseIdsMax = 1000;
+
+
 
 
 export const ImportCatalogBody = zod.object({
+  "confirmedNewDesignReleaseIds": zod.array(zod.string().min(1)).max(importCatalogBodyConfirmedNewDesignReleaseIdsMax).optional().describe('Owner-reviewed release IDs confirmed to be genuinely new physical designs, never sold at any park. Omit or leave empty to import without sending emails. Known existing designs are still excluded by the server.'),
   "buckets": zod.array(zod.object({
   "id": zod.union([zod.string(),zod.number().int()]),
   "name": zod.string().min(1),

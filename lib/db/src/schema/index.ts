@@ -163,6 +163,10 @@ export const releaseAlertDeliveriesTable = pgTable(
       .defaultNow(),
     lockedAt: timestamp("locked_at", { withTimezone: true }),
     sentAt: timestamp("sent_at", { withTimezone: true }),
+    // NULL on legacy queue rows: those deliveries must never send automatically.
+    newDesignConfirmedAt: timestamp("new_design_confirmed_at", { withTimezone: true }),
+    newDesignConfirmedBy: text("new_design_confirmed_by"),
+    confirmedDesignReleaseIds: text("confirmed_design_release_ids").array(),
     lastError: text("last_error"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

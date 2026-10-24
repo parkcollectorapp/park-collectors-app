@@ -7,5 +7,11 @@
 import type { CatalogBucketInput } from './catalogBucketInput';
 
 export interface CatalogImport {
+  /**
+     * Owner-reviewed release IDs confirmed to be genuinely new physical designs, never sold at any park. Omit or leave empty to import without sending emails. Known existing designs are still excluded by the server.
+     * @maxItems 1000
+     * @items.minLength 1
+     */
+  confirmedNewDesignReleaseIds?: string[];
   buckets: CatalogBucketInput[];
 }

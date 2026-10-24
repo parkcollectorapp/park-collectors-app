@@ -796,6 +796,9 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
     return;
   }
   let queuedReleaseAlerts = false;
+  // Imported file content is not evidence of a new physical design. The
+  // owner must explicitly review these IDs separately from catalog data.
+  const confirmedNewDesignReleaseIds = new Set(parsed.data.confirmedNewDesignReleaseIds ?? []);
   await db.transaction(async (tx) => {
     const existingBuckets = await tx.select({
       id: bucketsTable.id,
@@ -850,21 +853,27 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
     if (optedInMembers.length && insertedBucketIds.size) {
       const records = await tx.select().from(bucketsTable);
       const { groupCatalogRecords } = await loadCatalogDesigns(tx);
-      const newUpcomingDesignIds = groupCatalogRecords(records)
+      const newUpcomingDesigns = groupCatalogRecords(records)
         .filter((design) =>
           design.releases.some((release) =>
-            insertedBucketIds.has(release.id) && isUpcomingRelease(release.releaseDate),
+            insertedBucketIds.has(release.id) &&
+            confirmedNewDesignReleaseIds.has(release.id) &&
+            isUpcomingRelease(release.releaseDate),
           ) &&
           !design.releases.some((release) =>
             existingBucketIds.has(release.id) || existingBucketNames.has(release.name),
           ),
-        )
-        .map((design) => design.id);
-      if (newUpcomingDesignIds.length) {
+        );
+      if (newUpcomingDesigns.length) {
         const deliveries = await tx
           .insert(releaseAlertDeliveriesTable)
-          .values(newUpcomingDesignIds.flatMap((bucketId) =>
-            optedInMembers.map((member) => ({ memberId: member.id, bucketId })),
+          .values(newUpcomingDesigns.flatMap((design) =>
+            optedInMembers.map((member) => ({
+              memberId: member.id, bucketId: design.id,
+              newDesignConfirmedAt: new Date(),
+              newDesignConfirmedBy: currentUserId(req)!,
+              confirmedDesignReleaseIds: design.releases.map((release) => release.id),
+            })),
           ))
           .onConflictDoNothing()
           .returning({ id: releaseAlertDeliveriesTable.id });

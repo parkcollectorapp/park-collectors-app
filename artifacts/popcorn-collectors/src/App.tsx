@@ -6,13 +6,13 @@ import { shadcn } from '@clerk/themes';
 import {
   ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, CircleUserRound,
   Compass, Filter, Heart, LoaderCircle, LockKeyhole, LogOut, Menu, Plus,
-  Search, ShieldCheck, Sparkles, Star, TicketCheck, Upload, X,
+  Search, ShieldCheck, Sparkles, Star, TicketCheck, X,
 } from 'lucide-react';
 import {
   useGetCollectorSummary, useGetBuckets, useGetBucket, useGetReleases, useGetMyProfile,
   useSaveMyProfile, useGetMyShelf, useUpdateBucketState, useGetListings, useCreateListing,
   useEditListing, useDeleteListing, useGetMembers, useGetMember, useGetAdminStats,
-  useImportCatalog, getGetBucketsQueryKey, getGetMyShelfQueryKey, getGetListingsQueryKey,
+  getGetBucketsQueryKey, getGetMyShelfQueryKey, getGetListingsQueryKey,
   getGetMembersQueryKey, getGetCollectorSummaryQueryKey, getGetBucketQueryKey,
   getGetReleasesQueryKey, getGetMyProfileQueryKey, getGetMemberQueryKey,
 } from '@workspace/api-client-react';
@@ -28,6 +28,7 @@ import { ReleaseHistory } from '@/components/ReleaseHistory';
 import { catalogOptions, matchesCatalog } from '@/lib/catalogFilters';
 import './release-history.css';
 import { BucketContributions } from '@/components/BucketContributions';
+import { CatalogImportPanel } from '@/components/CatalogImportPanel';
 import { ContributionModeration } from '@/components/ContributionModeration';
 import { CombineDesigns } from '@/components/CombineDesigns';
 import { PurchaseDetailsForm } from '@/components/PurchaseDetailsForm';
@@ -420,23 +421,9 @@ function ToggleRow({ title, text, checked, onChange }: { title: string; text: st
 
 function Admin() {
   const { data, isLoading, isError, refetch } = useGetAdminStats();
-  const importMutation = useImportCatalog();
-  const qc = useQueryClient();
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
   if (isLoading) return <LoadingState />;
   if (isError || !data) return <><TitleBlock eyebrow="OWNER'S DESK" title="Catalog steward" desc="This dashboard is available only when the server grants admin access." /><ErrorState retry={() => void refetch()} /></>;
-  const upload = async (file?: File) => {
-    if (!file) return;
-    setBusy(true); setMessage('');
-    try {
-      const parsed = JSON.parse(await file.text()) as unknown;
-      const catalog = Array.isArray(parsed) ? parsed : (parsed as { buckets?: unknown })?.buckets;
-      if (!Array.isArray(catalog)) throw new Error('Expected a JSON array or an object with a buckets array.');
-      importMutation.mutate({ data: { buckets: catalog as Bucket[] } }, { onSuccess: result => { setMessage(`Catalog import complete. ${result.catalogCount} unique designs from ${result.releaseCount} park release records are now available.`); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetReleasesQueryKey() }); void qc.invalidateQueries({ queryKey: getGetCollectorSummaryQueryKey() }); setBusy(false); }, onError: () => { setMessage('The catalog could not be imported. Check the file format and try again.'); setBusy(false); } });
-    } catch (err) { setMessage(err instanceof Error ? err.message : 'Could not read that file.'); setBusy(false); }
-  };
-  return <><TitleBlock eyebrow="OWNER'S DESK" title="Catalog steward" desc="The community at a glance. Admin access is confirmed by the server, never the browser." /><div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><section className="import-panel surface"><div className="import-icon"><Upload /></div><div><div className="eyebrow">REAL RECORDS ONLY</div><h2 className="story">Import the catalog</h2><p>Upload a JSON file containing actual bucket records. This does not create sample catalog entries.</p><label className="button-gold file-button">Choose JSON file<input type="file" accept="application/json,.json" onChange={e => void upload(e.target.files?.[0])} disabled={busy} /></label>{busy && <span className="inline-progress"><LoaderCircle size={16} /> Importing…</span>}{message && <p role="status" className="import-result">{message}</p>}</div></section><CombineDesigns /><section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name}</strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section><ContributionModeration /></>;
+  return <><TitleBlock eyebrow="OWNER'S DESK" title="Catalog steward" desc="The community at a glance. Admin access is confirmed by the server, never the browser." /><div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><CatalogImportPanel /><CombineDesigns /><section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name}</strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section><ContributionModeration /></>;
 }
 
 function Privacy() {

@@ -1,0 +1,11 @@
+.catalog-import-content { min-width: 0; width: 100%; }
+.catalog-import-review { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--gold, #d7b85f); }
+.catalog-import-review h3 { color: var(--gold, #d7b85f); margin: 1rem 0 .5rem; }
+.catalog-import-candidates { max-height: 24rem; overflow-y: auto; margin: 1rem 0; }
+.catalog-import-confirmation { display: flex; gap: .8rem; padding: 1rem; margin: .6rem 0; border: 1px solid #b99b5066; border-radius: 12px; background: #211633; cursor: pointer; }
+.catalog-import-confirmation input { flex-shrink: 0; width: 1.25rem; height: 1.25rem; accent-color: #d7b85f; margin-top: .2rem; }
+.catalog-import-confirmation small { display: block; color: #d9cde7; margin-top: .5rem; }
+.catalog-import-confirmation span { min-width: 0; overflow-wrap: anywhere; }
+.catalog-import-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1rem 0; }
+.catalog-import-actions button { white-space: normal; }
+@media (max-width: 600px) { .catalog-import-actions { flex-direction: column; } }

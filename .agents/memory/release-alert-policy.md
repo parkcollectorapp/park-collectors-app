@@ -3,8 +3,8 @@ name: Release alert identity
 description: The rule for distinguishing a new upcoming popcorn bucket design from a re-release before emailing members.
 ---
 
-Only email members about an upcoming design when the imported record is genuinely new, not a re-release. Existing exact-name records and persisted grouped releases count as the same existing design and must not trigger another alert. Respect each member's release-email opt-out and require a usable sign-up email.
+Only email members about an upcoming design when the owner explicitly confirms that it is a genuinely new physical design, not a re-release. Importing alone must not authorize emails; confirmations start unchecked. Existing exact-name records and persisted grouped releases count as the same existing design and must not trigger another alert, even when selected. Respect each member's release-email opt-out and require a usable sign-up email.
 
-**Why:** the owner specifically requires new-release alerts to exclude re-releases; the catalog retains multiple park/date records for the same physical design.
+**Why:** the owner specifically requires new-release alerts to exclude re-releases; names cannot reliably distinguish a renamed re-release from a new physical design. A missed announcement is safer than automatically emailing an unreviewed re-release.
 
-**How to apply:** evaluate alerts after catalog design grouping is applied, compare against the pre-import catalog, and queue one delivery per opted-in member and canonical design. If a differently named re-release has not been grouped with its existing design, the catalog identity must be corrected before it can be reliably suppressed.
+**How to apply:** require a deliberate owner decision separate from uploaded catalog data, then evaluate existing-name/group safeguards. Preserve the reviewed group identity so later regrouping invalidates the email authorization. Legacy queued deliveries without confirmation must not send. Never guess identity with fuzzy name matching or alter the catalog to justify an email.
