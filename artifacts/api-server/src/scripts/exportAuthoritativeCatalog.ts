@@ -26,14 +26,14 @@ try {
   primary.owned = true;
   primary.seasons = [...new Set([...primary.seasons, "Halloween"])];
   primary.releaseHistory = releases;
-  const records = rows.filter(row => !["3", "6", "10"].includes(row.id))
+  const records = rows.filter(row => !["3", "6", "10", "206"].includes(row.id))
     .sort((a, b) => Number(a.id) - Number(b.id));
-  if (records.length !== 363 || records.filter(row => row.imageUrl).length !== 350)
+  if (records.length !== 362 || records.filter(row => row.imageUrl).length !== 349)
     throw new Error("Snapshot coverage does not match the approved catalog.");
   const directory = new URL("../data/", import.meta.url);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL("authoritativeCatalog.json", directory), JSON.stringify(records, null, 2) + "\n");
-  console.log("Exported 363 catalog records, 350 photos; no member data exported.");
+  console.log("Exported 362 catalog records, 349 photos; no member data exported.");
 } finally {
   await pool.end();
 }

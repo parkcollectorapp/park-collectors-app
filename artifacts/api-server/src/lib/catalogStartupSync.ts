@@ -6,6 +6,9 @@ type Row = Record<string, any>;
 const MERGE = "owner-approved-mickey-ghost";
 const ALL_IDS = ["2", "3", "6", "10"];
 const REMOVED_IDS = ["3", "6", "10"];
+// Explicit owner-approved removals only. Absence from a snapshot does NOT
+// authorize deleting future owner-added catalog records.
+const EXCLUDED_IDS = ["206"];
 const PLACEHOLDERS = ["22", "25", "63", "166", "244", "245", "247", "264", "298", "303", "308", "348", "364"];
 const BACKUP_TABLES = [
   "buckets", "bucket_states", "bucket_ratings", "bucket_market_values",
@@ -105,8 +108,9 @@ async function remapMemberRows(client: Client) {
  * The catalog JSON is bundled into the deployed server by esbuild.
  */
 export async function syncCatalogInTransaction(client: Client) {
-  if (catalog.length !== 363 || new Set(catalog.map(row => row.id)).size !== 363 ||
-      catalog.filter(row => row.imageUrl).length !== 350 ||
+  if (catalog.length !== 362 || new Set(catalog.map(row => row.id)).size !== 362 ||
+      catalog.some(row => EXCLUDED_IDS.includes(row.id)) ||
+      catalog.filter(row => row.imageUrl).length !== 349 ||
       JSON.stringify(catalog.filter(row => !row.imageUrl).map(row => row.id).sort()) !== JSON.stringify([...PLACEHOLDERS].sort()))
     throw new Error("Authoritative catalog failed count/placeholder validation.");
     await client.query("SET LOCAL lock_timeout = '30s'");
@@ -136,11 +140,27 @@ export async function syncCatalogInTransaction(client: Client) {
         VALUES ('2','2',$1) ON CONFLICT (release_id) DO UPDATE SET canonical_id='2',confirmed_by=EXCLUDED.confirmed_by`, [MERGE]);
       await client.query("DELETE FROM buckets WHERE id=ANY($1::text[])", [REMOVED_IDS]);
     }
+    // Keep any other releases in an existing production design group together
+    // if its old display row was excluded. Never delete those other releases.
+    for (const excludedId of EXCLUDED_IDS) {
+      const remaining = (await client.query(`SELECT release_id FROM catalog_design_members
+        WHERE canonical_id=$1 AND NOT (release_id=ANY($2::text[])) ORDER BY release_id`,
+      [excludedId, EXCLUDED_IDS])).rows;
+      if (remaining.length) {
+        await client.query(`UPDATE catalog_design_members SET canonical_id=$1
+          WHERE canonical_id=$2 AND NOT (release_id=ANY($3::text[]))`,
+        [remaining[0].release_id, excludedId, EXCLUDED_IDS]);
+      }
+    }
+    await client.query("DELETE FROM catalog_design_members WHERE release_id=ANY($1::text[])", [EXCLUDED_IDS]);
+    // All other live bucket references use ON DELETE CASCADE, restricted to
+    // the excluded bucket. Accounts and references to other buckets stay intact.
+    await client.query("DELETE FROM buckets WHERE id=ANY($1::text[])", [EXCLUDED_IDS]);
     const result = (await client.query(`SELECT count(*)::int AS records,
       count(NULLIF(image_url,''))::int AS photos FROM buckets`)).rows[0];
     const synced = (await client.query(`SELECT count(*)::int AS records,
       count(NULLIF(image_url,''))::int AS photos FROM buckets WHERE id=ANY($1::text[])`, [catalog.map(row => row.id)])).rows[0];
-    if (synced.records !== 363 || synced.photos !== 350)
+    if (synced.records !== 362 || synced.photos !== 349)
       throw new Error(`Catalog sync coverage mismatch; transaction rolled back.`);
     // Do not delete future owner-added designs or prevent their next startup.
     return { ...result, placeholders: result.records - result.photos, merged: needsMerge };
