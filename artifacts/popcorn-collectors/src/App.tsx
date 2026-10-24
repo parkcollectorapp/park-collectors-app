@@ -427,7 +427,17 @@ function Admin() {
   const { data, isLoading, isError, refetch } = useGetAdminStats();
   if (isLoading) return <LoadingState />;
   if (isError || !data) return <><TitleBlock eyebrow="OWNER'S DESK" title="Catalog steward" desc="This dashboard is available only when the server grants admin access." /><ErrorState retry={() => void refetch()} /></>;
-  return <><TitleBlock eyebrow="OWNER'S DESK" title="Catalog steward" desc="The community at a glance. Admin access is confirmed by the server, never the browser." /><div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div><CatalogImportPanel /><CombineDesigns /><section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name}</strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section><ContributionModeration /></>;
+  return <>
+    <TitleBlock eyebrow="OWNER'S DESK" title="Owner dashboard" desc="The community at a glance. Admin access is confirmed by the server, never the browser." />
+    <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+    <section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name}</strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section>
+    <ContributionModeration />
+    <section>
+      <TitleBlock eyebrow="CATALOG MANAGEMENT" title="Catalog steward" />
+      <CatalogImportPanel />
+      <CombineDesigns />
+    </section>
+  </>;
 }
 
 function Privacy() {
