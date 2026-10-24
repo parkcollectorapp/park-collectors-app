@@ -2,6 +2,7 @@ import {
   boolean,
   date,
   integer,
+  jsonb,
   numeric,
   pgTable,
   primaryKey,
@@ -13,6 +14,18 @@ import {
 
 export * from "./catalog-designs";
 export * from "./catalog-design-history";
+export * from "./catalog-merge-backups";
+
+export type ArchivedCatalogRelease = {
+  id: string;
+  name: string;
+  year: number;
+  releaseDate: string | null;
+  destination: string;
+  park: string;
+  notes: string;
+  datePrecision: string;
+};
 
 export const bucketsTable = pgTable("buckets", {
   id: text("id").primaryKey(),
@@ -29,6 +42,7 @@ export const bucketsTable = pgTable("buckets", {
   festivals: text("festivals").array().notNull().default([]),
   owned: boolean("owned").notNull().default(false),
   imageUrl: text("image_url"),
+  releaseHistory: jsonb("release_history").$type<ArchivedCatalogRelease[]>().notNull().default([]),
 });
 
 export const collectorProfilesTable = pgTable("collector_profiles", {

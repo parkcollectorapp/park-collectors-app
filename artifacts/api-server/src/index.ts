@@ -1,5 +1,5 @@
-import app from "./app";
 import { logger } from "./lib/logger";
+import { syncAuthoritativeCatalog } from "./lib/catalogStartupSync";
 
 const rawPort = process.env["PORT"];
 
@@ -15,11 +15,22 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, (err) => {
+async function start() {
+  const catalog = await syncAuthoritativeCatalog();
+  logger.info({ catalog }, "Authoritative catalog synchronized");
+  // Importing routes starts the email worker. Do that only AFTER the atomic sync.
+  const { default: app } = await import("./app");
+  app.listen(port, (err) => {
   if (err) {
     logger.error({ err }, "Error listening on port");
     process.exit(1);
   }
 
   logger.info({ port }, "Server listening");
+  });
+}
+
+start().catch(err => {
+  logger.fatal({ err }, "Catalog startup sync failed; server not started");
+  process.exit(1);
 });

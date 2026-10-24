@@ -1,7 +1,9 @@
 import type { bucketsTable } from "@workspace/db";
 import { isUpcomingRelease, releaseDay } from "./upcomingReleases";
 
-export type CatalogRecord = typeof bucketsTable.$inferSelect;
+export type CatalogRecord = Omit<typeof bucketsTable.$inferSelect, "releaseHistory"> & {
+  releaseHistory?: (typeof bucketsTable.$inferSelect)["releaseHistory"];
+};
 
 export type DesignMembership = { releaseId: string; canonicalId: string };
 
@@ -16,6 +18,9 @@ export function catalogDesigns(members: readonly DesignMembership[]) {
   }
 
   function canonicalDesignId(id: string): string {
+    // Retired URLs and contribution selections resolve to the surviving row,
+    // but only once this database has applied the owner-approved merge.
+    if (["3", "6", "10"].includes(id) && canonicalIds.get("2") === "2") return "2";
     return canonicalIds.get(id) ?? id;
   }
 
@@ -39,6 +44,13 @@ export function catalogDesigns(members: readonly DesignMembership[]) {
     return [...groups.entries()].map(([id, releases]) => {
       releases.sort((a, b) => (a.releaseDate ?? "9999").localeCompare(b.releaseDate ?? "9999") || a.id.localeCompare(b.id));
       const primary = releases.find((record) => record.id === id) ?? releases[0];
+      // Physically merged releases remain searchable and visible in the existing
+      // release-history UI without recreating their deleted catalog records.
+      const displayReleases = releases.flatMap(record =>
+        record.releaseHistory?.length
+          ? record.releaseHistory.map(release => ({ ...record, ...release, releaseHistory: [] }))
+          : [record],
+      ).sort((a, b) => (a.releaseDate ?? "9999").localeCompare(b.releaseDate ?? "9999") || a.id.localeCompare(b.id));
       return {
         ...primary,
         id,
@@ -48,7 +60,7 @@ export function catalogDesigns(members: readonly DesignMembership[]) {
         seasons: [...new Set(releases.flatMap((record) => record.seasons))],
         festivals: [...new Set(releases.flatMap((record) => record.festivals))],
         isNew: releases.some((record) => isUpcomingRelease(record.releaseDate, today)),
-        releases,
+        releases: displayReleases,
       };
     });
   }

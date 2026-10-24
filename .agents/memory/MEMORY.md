@@ -1,4 +1,5 @@
 - [Catalog data policy](catalog-data-policy.md) — use only owner-supplied records and explicit owner corrections; never invent bucket data.
+- [Catalog publishing policy](catalog-publishing-policy.md) — bundled catalog authority must reach production without replacing member data; explicit merges require safe remaps.
 - [Design fidelity](design-fidelity.md) — preserve the specified fireworks-night Disney look across every screen; do not simplify or reinterpret it.
 - [Email integration constraints](email-integration-constraints.md) — Resend is send-only; read failures do not mean sending is disconnected.
 - [Release alert identity](release-alert-policy.md) — notify only for upcoming designs with no prior exact-name release or existing grouped release.

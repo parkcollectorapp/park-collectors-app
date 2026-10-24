@@ -113,7 +113,9 @@ router.post("/collectors/buckets/:id/contributions", async (req, res): Promise<v
   if (!params.success || !body.success) { res.status(400).json({ error: "Check your submission and try again." }); return; }
   const information = body.data.information?.trim() ?? "";
   if (!information && !body.data.photoUploadId) { res.status(400).json({ error: "Add information or a photo before submitting." }); return; }
-  const [bucket] = await db.select().from(bucketsTable).where(eq(bucketsTable.id, params.data.id));
+  const { canonicalDesignId } = await loadCatalogDesigns();
+  const releaseId = ["3", "6", "10"].includes(params.data.id) ? canonicalDesignId(params.data.id) : params.data.id;
+  const [bucket] = await db.select().from(bucketsTable).where(eq(bucketsTable.id, releaseId));
   if (!bucket) { res.status(404).json({ error: "Bucket release not found." }); return; }
   const [pending] = await db.select({ value: count() }).from(bucketContributionsTable).where(and(
     eq(bucketContributionsTable.memberId, memberId), eq(bucketContributionsTable.status, "pending"),
