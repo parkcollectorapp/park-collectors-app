@@ -14,3 +14,17 @@ mtime_ms = 1792275893429
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/dc62b915-e962-457d-8f5c-8d899a815125/d292c34d-40ba-4b99-84f0-37c04e614da2"
 storage_version_token = "1792275910048656"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "3pReVVlZ51qSQ3NAtWXt8"
+uri = "file://.local/reports/bucket-photo-storage-audit.csv"
+type = "table"
+title = "Complete bucket photo storage audit"
+description = "All 355 stored objects, file sizes and image types, catalog bucket IDs linked to each object, and the 99 identical verified photos re-uploaded in this pass."
+logical_id = "5be2279a-27da-4059-ad3f-6b97997c1385"
+content_hash = "sha256:2844c4c9cddbd046cea9416d4252eb338abc1547bc2e613b23bdce828966ac40"
+size = 19963
+mtime_ms = 1792863231403
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/5be2279a-27da-4059-ad3f-6b97997c1385/21837ae4-fe3f-4dd2-834f-274f530f5047"
+storage_version_token = "1792863357543861"
+content_type = "text/csv"

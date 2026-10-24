@@ -65,3 +65,11 @@ Verify the published catalog independently of development. Republishing applicat
 **Why:** The published app used a separate, empty catalog despite a complete development import. Existing production member data must not be overwritten to restore catalog records.
 
 **How to apply:** Restore catalog-only records through the authenticated owner import, preserving member and collection tables. Validate exported photo links against the import contract and check live catalog counts afterward.
+
+## Photo coverage audits
+
+Match photos by the exact stored URL across all image formats, including shared owner-corrected photos. Report original release records, grouped design cards, and unique storage objects separately.
+
+**Why:** Owner-approved corrections can share one custom-named photo across releases. A JPG-only or bucket-ID-only comparison falsely reports missing images, and grouped catalog totals are not release-record totals.
+
+**How to apply:** Check actual object existence and signed-in image decoding before calling a photo working. Distinguish draft verification from published-app verification; a nonempty URL alone is not proof of a rendering photo.
