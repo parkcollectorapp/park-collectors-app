@@ -7,6 +7,7 @@
     "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",
     "build": "node ./build.mjs",
     "import-bucket-photos": "tsx ./src/scripts/importBucketPhotos.ts",
+    "import-missing-bucket-photos": "tsx ./src/scripts/importMissingBucketPhotos.ts",
     "generate-ai-ratings": "tsx ./src/scripts/generateAiRatings.ts",
     "test:ai-ratings": "node --import tsx --test src/lib/aiRatings.test.ts",
     "start": "node --enable-source-maps ./dist/index.mjs",

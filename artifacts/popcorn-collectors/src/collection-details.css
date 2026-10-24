@@ -30,6 +30,14 @@
   line-height: 1.5;
 }
 
+.catalog-photo-credit {
+  margin: 10px 4px 0;
+  color: #d9c98f;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}
+
 .collection-private-preview {
   padding: 11px 13px;
   border-radius: 12px;

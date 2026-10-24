@@ -24,6 +24,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { ContactPage, ContactSection } from '@/components/ContactSection';
 import { CollectorProfileGate, apiFailure } from '@/components/CollectorProfileGate';
 import { toast } from '@/hooks/use-toast';
+import { catalogPhotoCredit } from '@/lib/catalogPhotoCredits';
 import { ReleaseHistory } from '@/components/ReleaseHistory';
 import { catalogOptions, matchesCatalog } from '@/lib/catalogFilters';
 import './release-history.css';
@@ -179,7 +180,10 @@ function BucketDetail() {
   return <>
     <Link href="/" className="back-link"><ArrowLeft size={16} /> Back to catalog</Link>
     <div className="detail-layout">
-      <div className="detail-art surface"><BucketCard bucket={bucket} /></div>
+       <div className="detail-art surface">
+         <BucketCard bucket={bucket} />
+         {catalogPhotoCredit(bucket) && <p className="catalog-photo-credit">{catalogPhotoCredit(bucket)}</p>}
+       </div>
       <section className="detail-copy surface">
         <div className="eyebrow">{bucket.releases.length > 1 ? `${bucket.releases.length} recorded park releases` : `${bucket.destination} · ${bucket.park}`}</div>
         <h1 className="story">{bucket.name}</h1>
