@@ -1,0 +1,13 @@
+{
+  "source": "Owner's collector guide data",
+  "asOf": "2026-10-24",
+  "ratings": {
+    "208": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.7 },
+    "219": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 3, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.5 },
+    "200": { "designAppeal": null, "overallAssessment": null, "rarityLimitedProduction": null, "interactiveFeatures": null, "collectorValuePotential": null, "overallRating": 4.7 }
+  },
+  "marketValues": {
+    "208": { "low": 55, "high": 75, "method": "Owner-supplied condition guide: Mint/New $55–75; Excellent $45–54; Very Good $36–44; Good $28–35; Fair under $28." },
+    "219": { "low": 50, "high": 70, "method": "Owner-supplied condition guide: Mint/New $50–70; Excellent $42–49; Very Good $34–41; Good $25–33; Fair under $25." }
+  }
+}

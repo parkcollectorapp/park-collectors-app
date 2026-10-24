@@ -1,4 +1,5 @@
 import aiRatingData from "../data/ai-ratings.json" with { type: "json" };
+import ownerGuide from "../data/ownerCollectorGuide.json";
 
 export interface AiRatingValues {
   designAppeal: number;
@@ -18,7 +19,14 @@ interface AiRatingDataset {
 
 const dataset = aiRatingData as AiRatingDataset;
 
-export function getAiRatingsForDesign(designId: string) {
+export function getAiRatingsForDesign(designId: string, releaseIds: string[] = []) {
+  // Match the owner's original release ID even when it shares a design page.
+  const ownerId = [designId, ...releaseIds].find(id => Object.hasOwn(ownerGuide.ratings, id));
+  if (ownerId) {
+    const scores = ownerGuide.ratings[ownerId as keyof typeof ownerGuide.ratings];
+    return { ...scores, source: ownerGuide.source, model: "Owner's collector guide",
+      generatedAt: `${ownerGuide.asOf}T00:00:00.000Z`, photoUsed: false };
+  }
   const scores = dataset.scores[designId];
   if (!scores || !dataset.generatedAt) return null;
   return { ...scores, model: dataset.model, generatedAt: dataset.generatedAt };

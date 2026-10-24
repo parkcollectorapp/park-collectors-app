@@ -4,6 +4,8 @@ description: Owner decisions for community ratings, private collection details, 
 ---
 
 - Displayed collector ratings are AI-generated 1–5 scores for Design Appeal, Overall Assessment, Rarity & Limited Production, Interactive Features, Collector Value Potential, and Overall Rating. Keep member votes stored but do not present their averages as the rating.
+- Owner-supplied collector-guide ratings take precedence over generated scores for only the explicitly supplied releases, including their shared design pages. Preserve fractional overall scores and leave unsupplied categories empty.
+- Owner-supplied condition value guides are accepted as attributed owner evidence, not independently researched sales. Preserve the full condition breakdown and do not invent a public source URL.
 - AI scores may use available catalog photos and owner-supplied metadata. Treat missing information conservatively: do not infer limited production from age or destination; use neutral scores when evidence is absent. Collector Value Potential is not a dollar estimate.
 - Research market estimates across all 268 grouped catalog designs. Only display a value when it has reliable, design-specific evidence and a dated source; do not guess when evidence is unavailable.
 - Purchase price, purchase location, and personal memories belong to the individual collector's private collection and must not be exposed in shared member views.
@@ -12,3 +14,7 @@ description: Owner decisions for community ratings, private collection details, 
 **Why:** the owner chose these six categories and later asked to replace community averages with ChatGPT-generated scores for every grouped design. Market prices vary by design and evidence quality.
 
 **How to apply:** preserve existing member votes without displaying them as the primary score; label AI estimates clearly, disclose when a photo was unavailable, and keep each collector's purchase details private. Make every displayed market range traceable to a source and check date.
+
+**Why owner-guide precedence:** The owner explicitly provided three verified guide entries to replace their AI scores, with partial categories for one and decimal overall ratings. These must not be rounded, filled with defaults, or attributed to the original AI generation.
+
+**How to apply owner-guide precedence:** Bundle the authoritative owner entries for deployment; use existing market-value storage for dollar ranges and condition details. Keep the integer-only member-vote schema unchanged and preserve all unrelated ratings.

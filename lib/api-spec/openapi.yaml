@@ -840,12 +840,13 @@
       "AiRatingScores": {
         "type": "object",
         "properties": {
-          "designAppeal": { "type": "integer", "minimum": 1, "maximum": 5 },
-          "overallAssessment": { "type": "integer", "minimum": 1, "maximum": 5 },
-          "rarityLimitedProduction": { "type": "integer", "minimum": 1, "maximum": 5 },
-          "interactiveFeatures": { "type": "integer", "minimum": 1, "maximum": 5 },
-          "collectorValuePotential": { "type": "integer", "minimum": 1, "maximum": 5 },
-          "overallRating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "designAppeal": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+          "overallAssessment": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+          "rarityLimitedProduction": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+          "interactiveFeatures": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+          "collectorValuePotential": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+          "overallRating": { "type": "number", "minimum": 1, "maximum": 5 },
+          "source": { "type": "string" },
           "model": { "type": "string" },
           "generatedAt": { "type": "string", "format": "date-time" },
           "photoUsed": { "type": "boolean" }
@@ -888,7 +889,12 @@
           "high": { "type": "number" },
           "currency": { "type": "string" },
           "sourceName": { "type": "string" },
-          "sourceUrl": { "type": "string", "format": "uri" },
+          "sourceUrl": {
+            "anyOf": [
+              { "type": "string", "format": "uri" },
+              { "type": "string", "enum": [""] }
+            ]
+          },
           "method": { "type": "string" },
           "observedSales": { "type": ["integer", "null"] },
           "asOf": { "type": "string", "format": "date" }

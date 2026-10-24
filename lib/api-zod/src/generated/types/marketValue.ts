@@ -10,7 +10,7 @@ export interface MarketValue {
   high: number;
   currency: string;
   sourceName: string;
-  sourceUrl: string;
+  sourceUrl: string | '';
   method: string;
   /** @nullable */
   observedSales: number | null;

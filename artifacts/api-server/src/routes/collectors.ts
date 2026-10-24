@@ -157,7 +157,7 @@ async function addDesignInsights<T extends BucketDesignSummary>(
   if (!releaseIds.length) {
     return designs.map((design) => ({
       ...design,
-      aiRatings: getAiRatingsForDesign(design.id),
+      aiRatings: getAiRatingsForDesign(design.id, design.releases.map(release => release.id)),
       communityRatingAverage: null,
       communityRatingCount: 0,
       myRating: null,
@@ -214,7 +214,7 @@ async function addDesignInsights<T extends BucketDesignSummary>(
     const value = candidates[0];
     return {
       ...design,
-      aiRatings: getAiRatingsForDesign(design.id),
+      aiRatings: getAiRatingsForDesign(design.id, design.releases.map(release => release.id)),
       communityRatingAverage: ratingBreakdown.overallRating.average,
       communityRatingCount: ratingBreakdown.overallRating.count,
       myRating: myVote?.rating ?? null,
@@ -720,7 +720,7 @@ router.get("/collectors/admin/designs", async (req, res): Promise<void> => {
   const records = await db.select().from(bucketsTable).orderBy(desc(bucketsTable.year), asc(bucketsTable.id));
   res.json(GetAdminDesignsResponse.parse(groupCatalogRecords(records).map((design) => ({
     ...design,
-    aiRatings: getAiRatingsForDesign(design.id),
+    aiRatings: getAiRatingsForDesign(design.id, design.releases.map(release => release.id)),
   }))));
 });
 
@@ -738,7 +738,7 @@ router.post("/collectors/admin/designs", async (req, res): Promise<void> => {
     const design = await combineDesigns(parsed.data, currentUserId(req)!);
     res.json(CombineCatalogDesignsResponse.parse({
       ...design,
-      aiRatings: getAiRatingsForDesign(design.id),
+      aiRatings: getAiRatingsForDesign(design.id, design.releases.map(release => release.id)),
     }));
   } catch (error) {
     if (!(error instanceof DesignCombinationError)) throw error;

@@ -9,33 +9,39 @@ export interface AiRatingScores {
   /**
      * @minimum 1
      * @maximum 5
+     * @nullable
      */
-  designAppeal: number;
+  designAppeal: number | null;
   /**
      * @minimum 1
      * @maximum 5
+     * @nullable
      */
-  overallAssessment: number;
+  overallAssessment: number | null;
   /**
      * @minimum 1
      * @maximum 5
+     * @nullable
      */
-  rarityLimitedProduction: number;
+  rarityLimitedProduction: number | null;
   /**
      * @minimum 1
      * @maximum 5
+     * @nullable
      */
-  interactiveFeatures: number;
+  interactiveFeatures: number | null;
   /**
      * @minimum 1
      * @maximum 5
+     * @nullable
      */
-  collectorValuePotential: number;
+  collectorValuePotential: number | null;
   /**
      * @minimum 1
      * @maximum 5
      */
   overallRating: number;
+  source?: string;
   model: string;
   generatedAt: Date;
   photoUsed: boolean;

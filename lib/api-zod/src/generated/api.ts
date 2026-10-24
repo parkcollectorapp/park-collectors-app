@@ -226,12 +226,13 @@ export const GetBucketsResponseItem = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(getBucketsResponseAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(getBucketsResponseAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -249,7 +250,7 @@ export const GetBucketsResponseItem = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -341,12 +342,13 @@ export const GetBucketResponse = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(getBucketResponseAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(getBucketResponseAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(getBucketResponseAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(getBucketResponseAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(getBucketResponseAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(getBucketResponseAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(getBucketResponseAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(getBucketResponseAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getBucketResponseAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(getBucketResponseAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(getBucketResponseAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(getBucketResponseAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -364,7 +366,7 @@ export const GetBucketResponse = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -451,12 +453,13 @@ export const GetReleasesResponseItem = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(getReleasesResponseAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(getReleasesResponseAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -474,7 +477,7 @@ export const GetReleasesResponseItem = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -617,12 +620,13 @@ export const GetMyShelfResponse = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(getMyShelfResponseOwnedItemAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -640,7 +644,7 @@ export const GetMyShelfResponse = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -711,12 +715,13 @@ export const GetMyShelfResponse = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(getMyShelfResponseWishlistItemAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -734,7 +739,7 @@ export const GetMyShelfResponse = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -1007,12 +1012,13 @@ export const GetMemberResponse = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(getMemberResponseShelfOwnedItemAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -1030,7 +1036,7 @@ export const GetMemberResponse = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -1101,12 +1107,13 @@ export const GetMemberResponse = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(getMemberResponseShelfWishlistItemAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -1124,7 +1131,7 @@ export const GetMemberResponse = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -1285,12 +1292,13 @@ export const RestoreDesignCombinationResponseItem = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(restoreDesignCombinationResponseAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(restoreDesignCombinationResponseAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -1308,7 +1316,7 @@ export const RestoreDesignCombinationResponseItem = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -1396,12 +1404,13 @@ export const GetAdminDesignsResponseItem = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(getAdminDesignsResponseAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(getAdminDesignsResponseAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -1419,7 +1428,7 @@ export const GetAdminDesignsResponseItem = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -1520,12 +1529,13 @@ export const CombineCatalogDesignsResponse = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(combineCatalogDesignsResponseAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(combineCatalogDesignsResponseAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -1543,7 +1553,7 @@ export const CombineCatalogDesignsResponse = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -1648,12 +1658,13 @@ export const PreviewDesignSeparationResponse = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(previewDesignSeparationResponseDesignsItemAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -1671,7 +1682,7 @@ export const PreviewDesignSeparationResponse = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()
@@ -1778,12 +1789,13 @@ export const SeparateCatalogDesignResponseItem = zod.object({
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
-  "designAppeal": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneDesignAppealMax),
-  "overallAssessment": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneOverallAssessmentMax),
-  "rarityLimitedProduction": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneRarityLimitedProductionMax),
-  "interactiveFeatures": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneInteractiveFeaturesMax),
-  "collectorValuePotential": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneCollectorValuePotentialMax),
-  "overallRating": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneOverallRatingMax),
+  "designAppeal": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneDesignAppealMax).nullable(),
+  "overallAssessment": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneOverallAssessmentMax).nullable(),
+  "rarityLimitedProduction": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneRarityLimitedProductionMax).nullable(),
+  "interactiveFeatures": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneInteractiveFeaturesMax).nullable(),
+  "collectorValuePotential": zod.number().int().min(1).max(separateCatalogDesignResponseAiRatingsOneCollectorValuePotentialMax).nullable(),
+  "overallRating": zod.number().min(1).max(separateCatalogDesignResponseAiRatingsOneOverallRatingMax),
+  "source": zod.string().optional(),
   "model": zod.string(),
   "generatedAt": zod.coerce.date(),
   "photoUsed": zod.boolean()
@@ -1801,7 +1813,7 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.string().url(),
+  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
   "method": zod.string(),
   "observedSales": zod.number().int().nullable(),
   "asOf": zod.coerce.date()

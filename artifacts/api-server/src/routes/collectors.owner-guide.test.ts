@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import { randomUUID } from "node:crypto";
+import { after, mock, test } from "node:test";
+import express from "express";
+import { eq } from "drizzle-orm";
+import { db, pool, collectorProfilesTable } from "@workspace/db";
+import { GetBucketResponse, GetBucketsResponse } from "@workspace/api-zod";
+import * as designStore from "../lib/catalogDesignStore";
+import guide from "../data/ownerCollectorGuide.json";
+
+const id = `owner-guide-test-${randomUUID()}`;
+mock.module("@clerk/express", {
+  namedExports: {
+    getAuth: () => ({ userId: id }),
+    clerkClient: { users: { getUser: async () => ({ primaryEmailAddress: { emailAddress: "fixture@example.invalid" } }) } },
+  },
+});
+mock.module(new URL("../lib/catalogDesignStore.ts", import.meta.url).href, {
+  namedExports: { ...designStore, seedPreviouslyConfirmedDesign: async () => {} },
+});
+mock.module(new URL("../lib/releaseAlerts.ts", import.meta.url).href, {
+  namedExports: { startReleaseAlertWorker: () => {}, wakeReleaseAlertWorker: () => {} },
+});
+after(async () => {
+  await db.delete(collectorProfilesTable).where(eq(collectorProfilesTable.id, id));
+  mock.restoreAll();
+  await pool.end();
+});
+
+test("real detail/catalog response schemas preserve grouped owner scores and condition values", async () => {
+  await db.insert(collectorProfilesTable).values({
+    id, name: "Temporary guide verification", email: `${id}@example.invalid`,
+    phone: "5550100", groupConfirmed: true, releaseEmails: false,
+  });
+  const { default: router } = await import("./collectors");
+  const app = express();
+  app.use("/api", router);
+  const server = createServer(app).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const base = `http://127.0.0.1:${address.port}/api`;
+  try {
+    for (const bucketId of ["208", "219", "200"] as const) {
+      const response = await fetch(`${base}/collectors/buckets/${bucketId}`);
+      assert.equal(response.status, 200, `${bucketId}: ${await response.clone().text()}`);
+      const body = GetBucketResponse.parse(await response.json());
+      assert.ok(body.aiRatings);
+      for (const [key, value] of Object.entries(guide.ratings[bucketId]))
+        assert.equal(body.aiRatings[key as keyof typeof body.aiRatings], value, `${bucketId}.${key}`);
+      assert.equal(body.aiRatings.source, guide.source);
+      if (bucketId === "200") {
+        assert.equal(body.marketValue, null);
+      } else {
+        assert.ok(body.marketValue);
+        assert.equal(body.marketValue.low, guide.marketValues[bucketId].low);
+        assert.equal(body.marketValue.high, guide.marketValues[bucketId].high);
+        assert.equal(body.marketValue.method, guide.marketValues[bucketId].method);
+        assert.equal(body.marketValue.sourceName, guide.source);
+        assert.equal(body.marketValue.sourceUrl, "");
+      }
+    }
+    const response = await fetch(`${base}/collectors/buckets`);
+    assert.equal(response.status, 200, await response.clone().text());
+    const rows = GetBucketsResponse.parse(await response.json());
+    for (const [canonicalId, score] of [["199", 4.7], ["219", 4.5], ["190", 4.7]]) {
+      assert.equal(rows.find(row => row.id === canonicalId)?.aiRatings?.overallRating, score);
+    }
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+  }
+});

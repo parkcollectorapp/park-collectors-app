@@ -1,5 +1,6 @@
 import { pool, type PoolClient } from "@workspace/db";
 import catalog from "../data/authoritativeCatalog.json";
+import ownerGuide from "../data/ownerCollectorGuide.json";
 
 type Client = PoolClient;
 type Row = Record<string, any>;
@@ -156,6 +157,23 @@ export async function syncCatalogInTransaction(client: Client) {
     // All other live bucket references use ON DELETE CASCADE, restricted to
     // the excluded bucket. Accounts and references to other buckets stay intact.
     await client.query("DELETE FROM buckets WHERE id=ANY($1::text[])", [EXCLUDED_IDS]);
+    // Authoritative owner values only; never rewrite other designs or member votes.
+    // Fractional/partial ratings ship in ownerCollectorGuide.json and are resolved
+    // by the API without coercing them into the integer-only member-vote table.
+    for (const [bucketId, value] of Object.entries(ownerGuide.marketValues)) {
+      await client.query(`INSERT INTO bucket_market_values
+        (bucket_id,low,high,currency,source_name,source_url,method,observed_sales,as_of)
+        VALUES ($1,$2,$3,'USD',$4,'',$5,NULL,$6)
+        ON CONFLICT (bucket_id) DO UPDATE SET low=EXCLUDED.low,high=EXCLUDED.high,
+        currency=EXCLUDED.currency,source_name=EXCLUDED.source_name,source_url=EXCLUDED.source_url,
+        method=EXCLUDED.method,observed_sales=EXCLUDED.observed_sales,as_of=EXCLUDED.as_of
+        WHERE (bucket_market_values.low,bucket_market_values.high,bucket_market_values.currency,
+          bucket_market_values.source_name,bucket_market_values.source_url,bucket_market_values.method,
+          bucket_market_values.observed_sales,bucket_market_values.as_of)
+        IS DISTINCT FROM (EXCLUDED.low,EXCLUDED.high,EXCLUDED.currency,EXCLUDED.source_name,
+          EXCLUDED.source_url,EXCLUDED.method,EXCLUDED.observed_sales,EXCLUDED.as_of)`,
+      [bucketId, value.low, value.high, ownerGuide.source, value.method, ownerGuide.asOf]);
+    }
     const result = (await client.query(`SELECT count(*)::int AS records,
       count(NULLIF(image_url,''))::int AS photos FROM buckets`)).rows[0];
     const synced = (await client.query(`SELECT count(*)::int AS records,
