@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import dataset from "../data/ai-ratings.json" with { type: "json" };
 import { getAiRatingsForDesign } from "./aiRatings";
+import ownerGuide from "../data/ownerCollectorGuide.json";
 
 const ratingKeys = [
   "designAppeal",
@@ -50,8 +51,27 @@ test("owner guide overrides only specified releases, including grouped design pa
   for (const key of ratingKeys.filter(key => key !== "overallRating"))
     assert.equal(coach?.[key], null);
   for (const [id, scores] of Object.entries(dataset.scores)) {
-    if (["208", "219", "200"].includes(id)) continue;
+    if (Object.hasOwn(ownerGuide.ratings, id)) continue;
     const actual = getAiRatingsForDesign(id);
     for (const key of ratingKeys) assert.equal(actual?.[key], scores[key], `${id}.${key} changed`);
   }
+});
+
+test("release-specific guide scores preserve the earlier tin guide and decimal categories", () => {
+  assert.equal(Object.keys(ownerGuide.ratings).length, 19);
+  assert.equal(Object.keys(ownerGuide.marketValues).length, 18);
+  assert.equal(getAiRatingsForDesign("219", ["219", "309"], "219")?.overallRating, 4.5);
+  assert.equal(getAiRatingsForDesign("219", ["219", "309"], "309")?.overallRating, 4.9);
+  assert.equal(getAiRatingsForDesign("219", ["219", "309"], "291")?.overallRating, 4.5);
+  assert.equal(getAiRatingsForDesign("291")?.designAppeal, 4.5);
+  assert.equal(getAiRatingsForDesign("291")?.rarityLimitedProduction, 3.5);
+  assert.deepEqual(ownerGuide.marketValues["208"], {
+    low: 55, high: 75,
+    method: "Owner-supplied condition guide: Mint/New $55–75; Excellent $45–54; Very Good $36–44; Good $28–35; Fair under $28.",
+  });
+  assert.deepEqual(ownerGuide.marketValues["219"], {
+    low: 50, high: 70,
+    method: "Owner-supplied condition guide: Mint/New $50–70; Excellent $42–49; Very Good $34–41; Good $25–33; Fair under $25.",
+  });
+  assert.equal(Object.hasOwn(ownerGuide.marketValues, "200"), false);
 });

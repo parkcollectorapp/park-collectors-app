@@ -840,11 +840,11 @@
       "AiRatingScores": {
         "type": "object",
         "properties": {
-          "designAppeal": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
-          "overallAssessment": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
-          "rarityLimitedProduction": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
-          "interactiveFeatures": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
-          "collectorValuePotential": { "type": ["integer", "null"], "minimum": 1, "maximum": 5 },
+          "designAppeal": { "type": ["number", "null"], "minimum": 1, "maximum": 5 },
+          "overallAssessment": { "type": ["number", "null"], "minimum": 1, "maximum": 5 },
+          "rarityLimitedProduction": { "type": ["number", "null"], "minimum": 1, "maximum": 5 },
+          "interactiveFeatures": { "type": ["number", "null"], "minimum": 1, "maximum": 5 },
+          "collectorValuePotential": { "type": ["number", "null"], "minimum": 1, "maximum": 5 },
           "overallRating": { "type": "number", "minimum": 1, "maximum": 5 },
           "source": { "type": "string" },
           "model": { "type": "string" },

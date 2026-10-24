@@ -4,10 +4,42 @@
   "ratings": {
     "208": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.7 },
     "219": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 3, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.5 },
-    "200": { "designAppeal": null, "overallAssessment": null, "rarityLimitedProduction": null, "interactiveFeatures": null, "collectorValuePotential": null, "overallRating": 4.7 }
+    "200": { "designAppeal": null, "overallAssessment": null, "rarityLimitedProduction": null, "interactiveFeatures": null, "collectorValuePotential": null, "overallRating": 4.7 },
+    "265": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 5, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 5.0 },
+    "267": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 4, "collectorValuePotential": 5, "overallRating": 4.8 },
+    "273": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.5 },
+    "283": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 4, "collectorValuePotential": 5, "overallRating": 4.8 },
+    "284": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 4, "collectorValuePotential": 5, "overallRating": 4.8 },
+    "288": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 5, "overallRating": 4.7 },
+    "291": { "designAppeal": 4.5, "overallAssessment": 5, "rarityLimitedProduction": 3.5, "interactiveFeatures": 5, "collectorValuePotential": 3, "overallRating": 4.8 },
+    "294": { "designAppeal": 4.5, "overallAssessment": 5, "rarityLimitedProduction": 3.5, "interactiveFeatures": 4.5, "collectorValuePotential": 3.5, "overallRating": 4.7 },
+    "293": { "designAppeal": 4.5, "overallAssessment": 4.5, "rarityLimitedProduction": 3.5, "interactiveFeatures": 5, "collectorValuePotential": 3.5, "overallRating": 4.8 },
+    "304": { "designAppeal": 4, "overallAssessment": 4, "rarityLimitedProduction": 4, "interactiveFeatures": 2, "collectorValuePotential": 4, "overallRating": 4.2 },
+    "310": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 4, "collectorValuePotential": 4, "overallRating": 4.5 },
+    "316": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.4 },
+    "312": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.4 },
+    "311": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.4 },
+    "313": { "designAppeal": 4, "overallAssessment": 4, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.2 },
+    "309": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 4.9 }
   },
   "marketValues": {
     "208": { "low": 55, "high": 75, "method": "Owner-supplied condition guide: Mint/New $55–75; Excellent $45–54; Very Good $36–44; Good $28–35; Fair under $28." },
-    "219": { "low": 50, "high": 70, "method": "Owner-supplied condition guide: Mint/New $50–70; Excellent $42–49; Very Good $34–41; Good $25–33; Fair under $25." }
+    "219": { "low": 50, "high": 70, "method": "Owner-supplied condition guide: Mint/New $50–70; Excellent $42–49; Very Good $34–41; Good $25–33; Fair under $25." },
+    "265": { "low": 135, "high": 135, "method": "Owner's 2025 WDW collector guide: Fair under $65; Good $79; Very Good $94; Excellent $109; Mint $135." },
+    "267": { "low": 75, "high": 75, "method": "Owner's 2025 WDW collector guide: Fair $50; Good $55; Very Good $60; Excellent $68; Mint $75." },
+    "273": { "low": 90, "high": 90, "method": "Owner's 2025 WDW collector guide: Fair $50; Good $60; Very Good $68; Excellent $78; Mint $90." },
+    "283": { "low": 120, "high": 120, "method": "Owner's 2025 WDW collector guide: Fair under $50; Good $64; Very Good $79; Excellent $94; Mint $120." },
+    "284": { "low": 115, "high": 115, "method": "Owner's 2025 WDW collector guide: Fair under $45; Good $59; Very Good $74; Excellent $89; Mint $115." },
+    "288": { "low": 65, "high": 65, "method": "Owner's 2025 WDW collector guide: Fair $45; Good $52; Very Good $56; Excellent $62; Mint $65." },
+    "291": { "low": 95, "high": 95, "method": "Owner's 2025 WDW collector guide: Fair $34; Good $49; Very Good $64; Excellent $74; Mint $95." },
+    "294": { "low": 70, "high": 70, "method": "Owner's 2025 WDW collector guide: Fair $15; Good $34; Very Good $44; Excellent $54; Mint $70." },
+    "293": { "low": 75, "high": 75, "method": "Owner's 2025 WDW collector guide: Fair $24; Good $34; Very Good $44; Excellent $55; Mint $75." },
+    "304": { "low": 65, "high": 65, "method": "Owner's 2025 WDW collector guide: Fair $25; Good $34; Very Good $44; Excellent $54; Mint $65." },
+    "310": { "low": 85, "high": 85, "method": "Owner's 2025 WDW collector guide: Fair under $40; Good $49; Very Good $59; Excellent $69; Mint $85." },
+    "316": { "low": 90, "high": 90, "method": "Owner's 2025 WDW collector guide: Fair under $45; Good $54; Very Good $64; Excellent $74; Mint $90." },
+    "312": { "low": 85, "high": 85, "method": "Owner's 2025 WDW collector guide: Fair under $40; Good $49; Very Good $59; Excellent $69; Mint $85." },
+    "311": { "low": 80, "high": 80, "method": "Owner's 2025 WDW collector guide: Fair $35 & under; Good $44; Very Good $54; Excellent $64; Mint $80." },
+    "313": { "low": 56, "high": 56, "method": "Owner's 2025 WDW collector guide: Fair $24; Good $31; Very Good $39; Excellent $47; Mint $56." },
+    "309": { "low": 110, "high": 110, "method": "Owner's 2025 WDW collector guide: Fair under $60; Good $69; Very Good $79; Excellent $89; Mint $110." }
   }
 }

@@ -43,7 +43,7 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
   assert.ok(address && typeof address !== "string");
   const base = `http://127.0.0.1:${address.port}/api`;
   try {
-    for (const bucketId of ["208", "219", "200"] as const) {
+    for (const bucketId of Object.keys(guide.ratings) as (keyof typeof guide.ratings)[]) {
       const response = await fetch(`${base}/collectors/buckets/${bucketId}`);
       assert.equal(response.status, 200, `${bucketId}: ${await response.clone().text()}`);
       const body = GetBucketResponse.parse(await response.json());

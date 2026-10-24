@@ -150,6 +150,7 @@ function summarizeRatings(values: Array<number | null | undefined>) {
 async function addDesignInsights<T extends BucketDesignSummary>(
   designs: T[],
   viewerId?: string,
+  requestedReleaseId?: string,
 ) {
   const releaseIds = [...new Set(designs.flatMap((design) =>
     [design.id, ...design.releases.map((release) => release.id)],
@@ -208,13 +209,14 @@ async function addDesignInsights<T extends BucketDesignSummary>(
     const myVote = viewerId ? votesByMember.get(viewerId) : undefined;
     const candidates = values.filter((value) => ids.has(value.bucketId))
       .sort((left, right) =>
+        Number(right.bucketId === requestedReleaseId) - Number(left.bucketId === requestedReleaseId) ||
         Number(right.bucketId === design.id) - Number(left.bucketId === design.id) ||
         right.asOf.localeCompare(left.asOf),
       );
     const value = candidates[0];
     return {
       ...design,
-      aiRatings: getAiRatingsForDesign(design.id, design.releases.map(release => release.id)),
+      aiRatings: getAiRatingsForDesign(design.id, design.releases.map(release => release.id), requestedReleaseId),
       communityRatingAverage: ratingBreakdown.overallRating.average,
       communityRatingCount: ratingBreakdown.overallRating.count,
       myRating: myVote?.rating ?? null,
@@ -351,7 +353,7 @@ router.get("/collectors/buckets/:id", async (req, res): Promise<void> => {
     .select()
     .from(bucketsTable)
     .where(inArray(bucketsTable.id, [...designReleaseIds(params.data.id)]));
-  const [bucket] = await addDesignInsights(groupCatalogRecords(rows), memberId);
+  const [bucket] = await addDesignInsights(groupCatalogRecords(rows), memberId, params.data.id);
   if (!bucket) {
     res.status(404).json({ error: "Bucket not found." });
     return;

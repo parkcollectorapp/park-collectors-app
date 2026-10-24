@@ -19,9 +19,11 @@ interface AiRatingDataset {
 
 const dataset = aiRatingData as AiRatingDataset;
 
-export function getAiRatingsForDesign(designId: string, releaseIds: string[] = []) {
+export function getAiRatingsForDesign(designId: string, releaseIds: string[] = [], requestedReleaseId?: string) {
   // Match the owner's original release ID even when it shares a design page.
-  const ownerId = [designId, ...releaseIds].find(id => Object.hasOwn(ownerGuide.ratings, id));
+  const candidates = requestedReleaseId && [designId, ...releaseIds].includes(requestedReleaseId)
+    ? [requestedReleaseId, designId, ...releaseIds] : [designId, ...releaseIds];
+  const ownerId = candidates.find(id => Object.hasOwn(ownerGuide.ratings, id));
   if (ownerId) {
     const scores = ownerGuide.ratings[ownerId as keyof typeof ownerGuide.ratings];
     return { ...scores, source: ownerGuide.source, model: "Owner's collector guide",
