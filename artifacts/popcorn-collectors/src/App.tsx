@@ -39,6 +39,7 @@ import './collection-details.css';
 import { AccountMembership, FoundingBadge, FoundingSpotsPromo } from '@/components/Membership';
 import { isFoundingFlag, myMembershipKey } from '@/hooks/use-membership';
 
+import { LandingPage } from '@/components/LandingPage';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
@@ -471,42 +472,6 @@ function SignupGate() {
 
 function SignInPage() {
   return <><TitleBlock eyebrow="WELCOME BACK" title="Your memories are waiting" desc="Sign in to return to your cabinet and your collector community." /><div className="clerk-auth-panel surface"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div></>;
-}
-
-function LandingPage() {
-  return <>
-    <div className="home-logo-banner surface"><img src={`${basePath}/collectors-logo.png`} alt="Disney Popcorn Bucket Collectors App logo with fireworks, a castle, and popcorn buckets" fetchPriority="high" /></div>
-    <FoundingSpotsPromo />
-    <section className="hero-cabinet landing-hero surface">
-      <div className="hero-copy">
-        <div className="eyebrow"><Sparkles size={14} /> A HOME FOR DISNEY POPCORN BUCKET COLLECTORS</div>
-        <h1 className="story">Keep every park-day treasure <em>close at hand.</em></h1>
-        <p>Explore the collector catalog, keep track of your favorites, and find your place in a community built around Disney popcorn buckets.</p>
-        <div className="hero-buttons">
-          <Link href="/sign-up" className="button-gold">Create your account <ArrowRight size={17} /></Link>
-          <Link href="/sign-in" className="button-quiet">Already a member? Sign in</Link>
-        </div>
-        <div className="hero-stats"><span><strong>MEMBER ACCESS</strong> catalog and collector tools</span><i /><span><strong>YOUR CABINET</strong> collection and wishlist</span></div>
-      </div>
-      <div className="hero-scene landing-scene" aria-hidden="true"><div className="firework firework-one" /><div className="firework firework-two" /><div className="hero-castle"><i /><b /><span /></div><div className="hero-glow" /></div>
-    </section>
-    <div className="sparkle-divider"><span>✦</span><span>✧</span><span>✦</span></div>
-    <section className="landing-features" aria-labelledby="landing-features-title">
-      <div className="landing-section-heading"><div className="eyebrow">MADE FOR COLLECTORS</div><h2 id="landing-features-title" className="story">Your collection, all in one place</h2><p>Sign in or create an account to open the member catalog and collector features.</p></div>
-      <div className="landing-feature-grid">
-        <article className="landing-feature surface"><Compass /><h3 className="story">Explore the catalog</h3><p>Search bucket designs and browse release details by year, park, character, season, and festival.</p></article>
-        <article className="landing-feature surface"><Heart /><h3 className="story">Build your cabinet</h3><p>Mark the buckets you own, keep a wishlist, and follow new releases.</p></article>
-        <article className="landing-feature surface"><ShieldCheck /><h3 className="story">Share with care</h3><p>Find other collectors and share bucket information or photos for owner review.</p></article>
-      </div>
-    </section>
-    <section className="landing-group surface">
-      <div className="eyebrow"><LockKeyhole size={14} /> COLLECTOR MEMBERSHIP</div>
-      <h2 className="story">Join the collector community</h2>
-      <p>Account creation asks you to confirm that you have joined the Disney Popcorn Bucket Collectors Buy Sale Trade Facebook group. The app cannot verify Facebook membership.</p>
-      <div className="hero-buttons"><Link href="/sign-up" className="button-gold">Join the app <ArrowRight size={17} /></Link><a className="button-quiet" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group</a></div>
-      <p className="landing-privacy"><Link href="/privacy">Read the privacy policy</Link> before creating your account.</p>
-    </section>
-  </>;
 }
 
 function HomeRedirect() {

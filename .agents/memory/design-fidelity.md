@@ -14,3 +14,9 @@ Bucket photos must be centered and show the entire supplied image without croppi
 **Why:** The owner said several photos were cutting off the bucket and asked for all pictures to be centered and show the whole bucket.
 
 **How to apply:** Preserve this requirement across catalog cards, bucket details, shared collections, and member contribution and review photos. Keep the existing Disney theme around any unused space.
+
+The public landing page must retain the wooden-sign Here We Go Vacations branding alongside the supplied collectors logo, in the same midnight-purple/gold theme.
+
+**Why:** The owner explicitly requested this co-branding rather than a generic landing-page restyle.
+
+**How to apply:** Preserve both brand identities when updating public marketing content; do not replace the collectors logo with the travel-business wordmark.

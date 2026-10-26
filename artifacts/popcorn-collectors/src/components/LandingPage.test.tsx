@@ -1,0 +1,51 @@
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { LandingPage } from './LandingPage';
+
+const status=vi.hoisted(()=>({
+  data:undefined as undefined | {foundingSpotsLeft:number;foundingLimit:number;monthlyPrice:string},
+  isError:false,isFetching:false,refetch:vi.fn(),
+}));
+vi.mock('@/hooks/use-membership',()=>({useMembershipStatus:()=>status}));
+describe('public landing membership offer',()=>{
+  beforeEach(()=>{
+    status.data={foundingSpotsLeft:48,foundingLimit:50,monthlyPrice:'$4.99'};
+    status.isError=false;status.isFetching=false;status.refetch.mockReset();
+  });
+  afterEach(cleanup);
+  it('shows six ordered sections and live free offers linking into existing signup',()=>{
+    const {container}=render(<LandingPage />);
+    expect(container.querySelectorAll('section')).toHaveLength(6);
+    expect(screen.getByRole('heading',{level:1}).textContent).toBe('Disney Popcorn Bucket Collectors');
+    expect(screen.getByRole('heading',{name:'Everything your collection needs'})).toBeTruthy();
+    for(const position of ['hero','pricing','final']){
+      expect(screen.getByTestId(`text-spots-${position}`).textContent).toBe('48 of 50 free Founding Member spots left');
+      const link=screen.getByTestId(`link-join-${position}`);
+      expect(link.getAttribute('href')).toBe('/sign-up');
+      expect(link.textContent).toContain('Claim your free Founding Member spot');
+    }
+    expect(screen.getByTestId('link-signin-hero').getAttribute('href')).toBe('/sign-in');
+    expect(container.querySelectorAll('details')).toHaveLength(4);
+    expect(container.querySelector('a[href="/privacy"]')).toBeTruthy();
+  });
+  it('switches every offer when the same live count reaches zero',()=>{
+    const view=render(<LandingPage />);
+    status.data={...status.data!,foundingSpotsLeft:0};
+    view.rerender(<LandingPage />);
+    for(const position of ['hero','pricing','final']){
+      expect(screen.getByTestId(`link-join-${position}`).textContent).toContain('Join now — $4.99/month');
+      expect(screen.getByTestId(`text-spots-${position}`).textContent).toContain('All 50 Founding Member spots are claimed');
+    }
+    expect(screen.queryByText('Claim your free Founding Member spot')).toBeNull();
+  });
+  it('does not invent availability while loading or on error and supports retry',()=>{
+    status.data=undefined;
+    const view=render(<LandingPage />);
+    expect(screen.getByTestId('text-spots-hero').textContent).toContain('Checking');
+    expect(screen.getByTestId('link-join-hero').textContent).toContain('Join the collectors');
+    status.isError=true;view.rerender(<LandingPage />);
+    fireEvent.click(screen.getByTestId('button-retry-hero'));
+    expect(status.refetch).toHaveBeenCalledOnce();
+    expect(screen.queryByText(/48 of 50/)).toBeNull();
+  });
+});
