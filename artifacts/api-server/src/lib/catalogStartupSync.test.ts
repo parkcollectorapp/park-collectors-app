@@ -14,7 +14,7 @@ test("original prices sync verbatim and price-only updates preserve other data (
     const before = await snapshot();
     await syncOriginalPrices(client);
     const rows = (await client.query("SELECT id,original_price FROM buckets WHERE original_price IS NOT NULL")).rows;
-    assert.equal(rows.length, 18);
+    assert.equal(rows.length, 255);
     assert.deepEqual(Object.fromEntries(rows.map(r => [r.id, r.original_price])), originalPrices);
     assert.equal((await client.query("SELECT original_price FROM buckets WHERE id='1'")).rows[0].original_price, null);
     await syncOriginalPrices(client, { "208": "¥2,500 + Tax" });

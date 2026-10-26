@@ -68,7 +68,7 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
     assert.equal(response.status, 200, await response.clone().text());
     const rows = GetBucketsResponse.parse(await response.json());
     assert.equal(rows.find(row => row.id === "1")?.originalPrice, null);
-    for (const [canonicalId, price] of [["199", "$24.99"], ["286", "$55.00"]]) {
+    for (const [canonicalId, price] of [["199", originalPrices["199"]], ["286", originalPrices["286"]]]) {
       const detail = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/${canonicalId}`)).json());
       assert.equal(detail.originalPrice, price);
     }
