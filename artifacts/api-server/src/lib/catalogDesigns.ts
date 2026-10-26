@@ -1,9 +1,10 @@
 import type { bucketsTable } from "@workspace/db";
 import { isUpcomingRelease, releaseDay } from "./upcomingReleases";
 
-export type CatalogRecord = Omit<typeof bucketsTable.$inferSelect, "releaseHistory" | "originalPrice"> & {
+export type CatalogRecord = Omit<typeof bucketsTable.$inferSelect, "releaseHistory" | "originalPrice" | "rareFact"> & {
   releaseHistory?: (typeof bucketsTable.$inferSelect)["releaseHistory"];
   originalPrice?: string | null;
+  rareFact?: string | null;
 };
 
 export type DesignMembership = { releaseId: string; canonicalId: string };
@@ -57,6 +58,7 @@ export function catalogDesigns(members: readonly DesignMembership[]) {
         id,
         imageUrl: primary.imageUrl ?? releases.find((record) => record.imageUrl)?.imageUrl ?? null,
         originalPrice: primary.originalPrice ?? releases.find(record => record.originalPrice)?.originalPrice ?? null,
+        rareFact: primary.rareFact ?? releases.find(record => record.rareFact)?.rareFact ?? null,
         owned: releases.some((record) => record.owned),
         characters: [...new Set(releases.flatMap((record) => record.characters))],
         seasons: [...new Set(releases.flatMap((record) => record.seasons))],

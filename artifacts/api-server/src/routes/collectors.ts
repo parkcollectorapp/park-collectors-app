@@ -135,7 +135,8 @@ async function requireProfile(req: Request, res: Response): Promise<string | nul
 type BucketDesignSummary = {
   id: string;
   originalPrice?: string | null;
-  releases: Array<{ id: string; originalPrice?: string | null }>;
+  rareFact?: string | null;
+  releases: Array<{ id: string; originalPrice?: string | null; rareFact?: string | null }>;
 };
 
 function summarizeRatings(values: Array<number | null | undefined>) {
@@ -221,6 +222,9 @@ async function addDesignInsights<T extends BucketDesignSummary>(
       originalPrice: requestedRelease && requestedRelease.id !== design.id
         ? requestedRelease.originalPrice ?? null
         : design.originalPrice ?? null,
+      rareFact: requestedRelease && requestedRelease.id !== design.id
+        ? requestedRelease.rareFact ?? null
+        : design.rareFact ?? null,
       aiRatings: getAiRatingsForDesign(design.id, design.releases.map(release => release.id), requestedReleaseId),
       communityRatingAverage: ratingBreakdown.overallRating.average,
       communityRatingCount: ratingBreakdown.overallRating.count,
@@ -842,6 +846,7 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
         owned: record.owned ?? false,
         imageUrl: record.imageUrl ?? null,
         ...(record.originalPrice !== undefined ? { originalPrice: record.originalPrice } : {}),
+        ...(record.rareFact !== undefined ? { rareFact: record.rareFact } : {}),
       };
       const [inserted] = await tx
         .insert(bucketsTable)

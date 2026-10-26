@@ -2,6 +2,7 @@ import { pool, type PoolClient } from "@workspace/db";
 import catalog from "../data/authoritativeCatalog.json";
 import ownerGuide from "../data/ownerCollectorGuide.json";
 import originalPrices from "../data/originalPrices.json";
+import rareFacts from "../data/rareFacts.json";
 
 type Client = PoolClient;
 type Row = Record<string, any>;
@@ -16,6 +17,16 @@ export async function syncOriginalPrices(client: Client, prices: Record<string, 
   }
 }
 const MERGE = "owner-approved-mickey-ghost";
+// Like original prices, rare facts are an independent authoritative field bundle.
+// Omitted IDs are not updates; null explicitly clears a previously supplied fact.
+export async function syncRareFacts(client: Client, facts: Record<string, string | null> = rareFacts) {
+  for (const [id, fact] of Object.entries(facts)) {
+    await client.query(
+      "UPDATE buckets SET rare_fact=$2 WHERE id=$1 AND rare_fact IS DISTINCT FROM $2",
+      [id, fact],
+    );
+  }
+}
 const ALL_IDS = ["2", "3", "6", "10"];
 const REMOVED_IDS = ["3", "6", "10"];
 // Explicit owner-approved removals only. Absence from a snapshot does NOT
@@ -192,6 +203,7 @@ export async function syncCatalogInTransaction(client: Client) {
     if (synced.records !== 362 || synced.photos !== 349)
       throw new Error(`Catalog sync coverage mismatch; transaction rolled back.`);
     await syncOriginalPrices(client);
+    await syncRareFacts(client);
 
     // Do not delete future owner-added designs or prevent their next startup.
     return { ...result, placeholders: result.records - result.photos, merged: needsMerge };

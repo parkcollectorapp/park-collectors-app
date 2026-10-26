@@ -736,6 +736,10 @@
             "type": ["string", "null"],
             "description": "Original retail price at release, preserved verbatim including currency and tax notation."
           },
+          "rareFact": {
+            "type": ["string", "null"],
+            "description": "Optional owner-supplied rare fact about this bucket."
+          },
           "isNew": {
             "type": "boolean"
           },
@@ -932,7 +936,8 @@
           "festivals": { "type": "array", "items": { "type": "string" } },
           "owned": { "type": "boolean" },
           "imageUrl": { "type": ["string", "null"] },
-          "originalPrice": { "type": ["string", "null"] }
+          "originalPrice": { "type": ["string", "null"] },
+          "rareFact": { "type": ["string", "null"] }
         }
       },
       "Profile": {
@@ -1375,6 +1380,10 @@
           "originalPrice": {
             "type": ["string", "null"],
             "description": "Optional original retail price text. Omit to preserve an existing price."
+          },
+          "rareFact": {
+            "type": ["string", "null"],
+            "description": "Optional rare fact text. Omit to preserve an existing fact; null clears it."
           },
           "imageUrl": {
             "type": [

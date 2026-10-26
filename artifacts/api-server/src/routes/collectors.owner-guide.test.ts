@@ -48,6 +48,7 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
       const response = await fetch(`${base}/collectors/buckets/${bucketId}`);
       assert.equal(response.status, 200, `${bucketId}: ${await response.clone().text()}`);
       const body = GetBucketResponse.parse(await response.json());
+      assert.equal(body.rareFact, null, `${bucketId}: rare fact remains empty`);
       assert.equal(body.originalPrice, originalPrices[bucketId as keyof typeof originalPrices] ?? null, `${bucketId}: original price`);
       assert.ok(body.aiRatings);
       for (const [key, value] of Object.entries(guide.ratings[bucketId]))
@@ -68,6 +69,9 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
     assert.equal(response.status, 200, await response.clone().text());
     const rows = GetBucketsResponse.parse(await response.json());
     assert.equal(rows.find(row => row.id === "1")?.originalPrice, null);
+    assert.equal(rows.find(row => row.id === "1")?.rareFact, null);
+    const bucket1 = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/1`)).json());
+    assert.equal(bucket1.rareFact, null);
     for (const [canonicalId, price] of [["199", originalPrices["199"]], ["286", originalPrices["286"]]]) {
       const detail = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/${canonicalId}`)).json());
       assert.equal(detail.originalPrice, price);

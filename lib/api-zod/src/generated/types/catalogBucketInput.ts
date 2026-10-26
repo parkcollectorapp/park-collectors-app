@@ -17,6 +17,11 @@ export interface CatalogBucketInput {
      * @nullable
      */
   originalPrice?: string | null;
+  /**
+     * Optional rare fact text. Omit to preserve an existing fact; null clears it.
+     * @nullable
+     */
+  rareFact?: string | null;
   /** @nullable */
   imageUrl?: string | null;
   datePrecision?: string;

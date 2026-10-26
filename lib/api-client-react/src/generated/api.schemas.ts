@@ -51,6 +51,8 @@ export interface BucketRelease {
   imageUrl: string | null;
   /** @nullable */
   originalPrice?: string | null;
+  /** @nullable */
+  rareFact?: string | null;
 }
 
 export interface RatingCategorySummary {
@@ -156,6 +158,11 @@ export interface Bucket {
      * @nullable
      */
   originalPrice?: string | null;
+  /**
+     * Optional owner-supplied rare fact about this bucket.
+     * @nullable
+     */
+  rareFact?: string | null;
   isNew: boolean;
   datePrecision: string;
   /** @nullable */
@@ -490,6 +497,11 @@ export interface CatalogBucketInput {
      * @nullable
      */
   originalPrice?: string | null;
+  /**
+     * Optional rare fact text. Omit to preserve an existing fact; null clears it.
+     * @nullable
+     */
+  rareFact?: string | null;
   /** @nullable */
   imageUrl?: string | null;
   datePrecision?: string;

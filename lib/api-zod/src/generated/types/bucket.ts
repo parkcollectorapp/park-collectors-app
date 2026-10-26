@@ -29,6 +29,11 @@ export interface Bucket {
      * @nullable
      */
   originalPrice?: string | null;
+  /**
+     * Optional owner-supplied rare fact about this bucket.
+     * @nullable
+     */
+  rareFact?: string | null;
   isNew: boolean;
   datePrecision: string;
   /** @nullable */

@@ -25,4 +25,6 @@ export interface BucketRelease {
   imageUrl: string | null;
   /** @nullable */
   originalPrice?: string | null;
+  /** @nullable */
+  rareFact?: string | null;
 }
