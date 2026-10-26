@@ -258,6 +258,7 @@ export type ContributionSubmission = PublicContribution & ({
   park: string;
   memberName: string;
   memberEmail: string;
+  memberFoundingMember?: boolean;
 });
 
 export interface ContributionInput {
@@ -309,6 +310,7 @@ export interface HealthStatus {
 }
 
 export interface Profile {
+  foundingMember?: boolean;
   id: string;
   name: string;
   email: string;
@@ -347,6 +349,7 @@ export const ListingType = {
 } as const;
 
 export interface Listing {
+  sellerFoundingMember?: boolean;
   id: string;
   bucketId: string;
   bucketName: string;
@@ -459,6 +462,7 @@ export interface Summary {
 }
 
 export interface Member {
+  foundingMember?: boolean;
   id: string;
   name: string;
   ownedCount: number;

@@ -7,6 +7,7 @@ import {
   getGetCollectorSummaryQueryKey, getGetMyProfileQueryKey, getGetMyShelfQueryKey,
   useGetMyProfile, useSaveMyProfile,
 } from '@workspace/api-client-react';
+import { MembershipCheck } from '@/components/Membership';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const completionDraftStorageKey = (userId: string) => `collector-profile-completion-draft:${userId}`;
@@ -74,7 +75,7 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
   if (!isSignedIn && isLanding) return <>{children}</>;
   if (!isSignedIn) return <SignInRequired />;
   if (profile.isLoading) return <div className="empty-panel" role="status"><LoaderCircle className="animate-spin" /><p>Opening your collector profile…</p></div>;
-  if (profile.data) return <>{children}</>;
+  if (profile.data) return <MembershipCheck>{children}</MembershipCheck>;
   const failure = apiFailure(profile.error);
   if (failure.status === 404 && failure.data?.error === 'Collector profile not found.') {
     return <CompleteCollectorProfile />;

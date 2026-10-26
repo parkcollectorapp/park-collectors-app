@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
+import { CreditCard, LoaderCircle, LockKeyhole, RefreshCw, Sparkles, Star } from 'lucide-react';
+import {
+  clearMemberCaches, myMembershipKey, MembershipError, useMembershipStatus, useMyMembership,
+  useOpenPortal, useStartCheckout, useVerifyCheckout, type MyMembership,
+} from '@/hooks/use-membership';
+import '../membership.css';
+
+export function FoundingBadge({ show, compact = false }: { show: boolean; compact?: boolean }) {
+  if (!show) return null;
+  return <span className={`founding-badge ${compact ? 'founding-badge-compact' : ''}`} data-testid="badge-founding-member"><Star size={compact ? 10 : 12} fill="currentColor" aria-hidden="true" />Founding Member</span>;
+}
+
+export function FoundingSpotsPromo({ variant = 'landing' }: { variant?: 'landing' | 'signup' }) {
+  const { data, isLoading, isError } = useMembershipStatus();
+  const spotsLeft = data && data.foundingSpotsLeft > 0;
+  return <aside className={`founding-promo surface founding-promo-${variant}`} aria-live="polite" data-testid="promo-founding-spots">
+    <div className="founding-promo-burst" aria-hidden="true" />
+    <div className="eyebrow"><Sparkles size={13} aria-hidden="true" /> {spotsLeft ? 'FOUNDING COLLECTORS' : 'COLLECTOR MEMBERSHIP'}</div>
+    {isLoading ? <div className="founding-promo-skeleton skeleton" aria-label="Loading founding spots" />
+      : isError || !data ? <p className="founding-promo-line story">$4.99/month — cancel anytime</p>
+      : <p className="founding-promo-line story" data-testid="text-founding-spots">{spotsLeft ? `Founding Member spots left: ${data.foundingSpotsLeft} of ${data.foundingLimit} — free forever` : `${data.monthlyPrice}/month — cancel anytime`}</p>}
+    {spotsLeft && <div className="founding-meter" aria-hidden="true"><span style={{ transform: `scaleX(${Math.max(0, Math.min(1, data.foundingSpotsLeft / data.foundingLimit))})` }} /></div>}
+    <p className="founding-promo-note">Founding eligibility is decided when your collector profile is saved — not when your sign-in account is created. Spots are not held or reserved before your profile is complete.</p>
+  </aside>;
+}
+
+function readCheckoutParams() {
+  const params = new URLSearchParams(window.location.search);
+  return { result: params.get('membership'), sessionId: params.get('session_id') };
+}
+
+function stripCheckoutParams() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('membership');
+  url.searchParams.delete('session_id');
+  window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+}
+
+/** Runs after the collector profile exists. Renders children only once the server confirms access. */
+export function MembershipCheck({ children }: { children: ReactNode }) {
+  const [location] = useLocation();
+  const qc = useQueryClient();
+  const [checkout] = useState(readCheckoutParams);
+  const [canceled, setCanceled] = useState(checkout.result === 'canceled');
+  const verifying = checkout.result === 'success' && Boolean(checkout.sessionId);
+  const verify = useVerifyCheckout();
+  const verifyRef = useRef(verify.mutate);
+  verifyRef.current = verify.mutate;
+  const started = useRef(false);
+  const [verified, setVerified] = useState(!verifying);
+  const me = useMyMembership({ enabled: verified });
+  const allowWithoutAccess = location === '/account';
+
+  const runVerify = () => {
+    if (!checkout.sessionId) return;
+    verifyRef.current(checkout.sessionId, {
+      onSuccess: result => { qc.setQueryData(myMembershipKey, result); stripCheckoutParams(); setVerified(true); },
+    });
+  };
+  useEffect(() => {
+    if (verifying && !started.current) { started.current = true; runVerify(); }
+    if (checkout.result === 'canceled') stripCheckoutParams();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const hasAccess = me.data?.hasAccess === true;
+  const lostAccess = me.data && !hasAccess;
+  useEffect(() => { if (lostAccess) clearMemberCaches(qc); }, [lostAccess, qc]);
+
+  if (!verified) {
+    if (verify.isError) return <section className="membership-panel surface" role="alert">
+      <div className="membership-crest"><RefreshCw size={24} /></div>
+      <div className="eyebrow">CHECKOUT RECEIVED</div>
+      <h1 className="story">We couldn't confirm your subscription yet</h1>
+      <p>{verify.error instanceof MembershipError && verify.error.data?.error ? verify.error.data.error : 'Payment confirmations can take a moment to arrive. Your profile and collection are safe.'}</p>
+      <div className="gate-actions"><button type="button" className="button-gold" onClick={runVerify} disabled={verify.isPending} data-testid="button-retry-verify">{verify.isPending ? 'Checking…' : 'Check again'}</button><button type="button" className="button-quiet" onClick={() => { stripCheckoutParams(); setVerified(true); }}>Continue to membership</button></div>
+    </section>;
+    return <section className="membership-panel surface" role="status">
+      <div className="membership-crest membership-crest-spin"><LoaderCircle size={24} className="animate-spin" /></div>
+      <div className="eyebrow">ONE MOMENT</div>
+      <h1 className="story">Confirming your membership…</h1>
+      <p>We're verifying your checkout with the payment provider before opening the cabinet.</p>
+    </section>;
+  }
+
+  if (me.isLoading) return <div className="membership-panel surface" role="status"><div className="skeleton membership-skeleton" /><p>Checking your collector membership…</p></div>;
+  if (me.isError || !me.data) return <section className="membership-panel surface" role="alert">
+    <div className="membership-crest"><LockKeyhole size={24} /></div>
+    <h1 className="story">Membership could not be checked</h1>
+    <p>{me.error instanceof MembershipError && me.error.status === 401 ? 'Your sign-in session has expired. Please sign in again.' : 'The cabinet stays closed until your membership is confirmed. Nothing has changed with your account.'}</p>
+    <button type="button" className="button-gold" onClick={() => void me.refetch()} data-testid="button-retry-membership">Try again</button>
+  </section>;
+
+  if (hasAccess || allowWithoutAccess) return <>{allowWithoutAccess && !hasAccess && <MembershipNotice membership={me.data} />}{children}</>;
+  return <MembershipRequired membership={me.data} canceled={canceled} onDismissCanceled={() => setCanceled(false)} />;
+}
+
+function stateCopy(membership: MyMembership) {
+  if (membership.state === 'paused') return { eyebrow: 'MEMBERSHIP PAUSED', title: 'Your cabinet is resting', body: 'Your subscription is paused or a payment needs attention. Your collection, wishlist, and profile are saved exactly as you left them — resume to open the catalog again.' };
+  return { eyebrow: 'ONE LAST STEP', title: 'Start your collector membership', body: 'All founding spots were taken by the time your profile was saved. Your profile and collection are kept — start a subscription to open the catalog.' };
+}
+
+function MembershipNotice({ membership }: { membership: MyMembership }) {
+  return <div className="membership-notice surface" role="status"><LockKeyhole size={16} aria-hidden="true" /><span>{membership.state === 'paused' ? 'Your membership is paused.' : 'Your membership is not active yet.'} You can update account settings here; the catalog opens once your subscription is active.</span></div>;
+}
+
+function MembershipRequired({ membership, canceled, onDismissCanceled }: { membership: MyMembership; canceled: boolean; onDismissCanceled: () => void }) {
+  const copy = stateCopy(membership);
+  const status = useMembershipStatus();
+  const price = status.data?.monthlyPrice ?? '$4.99';
+  return <section className="membership-panel membership-required surface" aria-labelledby="membership-required-title">
+    <div className="membership-scene" aria-hidden="true"><div className="firework firework-one" /><div className="hero-castle"><i /><b /><span /></div></div>
+    <div className="eyebrow">{copy.eyebrow}</div>
+    <h1 id="membership-required-title" className="story">{copy.title}</h1>
+    {canceled && <p className="membership-alert" role="alert">Checkout was canceled — no charge was made. Your profile is saved whenever you're ready. <button type="button" className="clear-button" onClick={onDismissCanceled}>Dismiss</button></p>}
+    <p>{copy.body}</p>
+    <p className="membership-price story">{price}/month — cancel anytime</p>
+    <ManageMembershipActions membership={membership} />
+    <p className="auth-footnote">Member number {membership.memberNumber}. Payments are handled securely by Stripe.</p>
+  </section>;
+}
+
+export function ManageMembershipActions({ membership }: { membership: MyMembership }) {
+  const checkout = useStartCheckout();
+  const portal = useOpenPortal();
+  const [error, setError] = useState('');
+  const go = (mutation: typeof checkout) => {
+    setError('');
+    mutation.mutate(undefined, {
+      onSuccess: ({ url }) => { window.location.assign(url); },
+      onError: err => setError(err instanceof MembershipError && err.status === 503 ? 'Subscriptions are opening shortly. Please check back soon.' : (err instanceof MembershipError && err.data?.error) || 'That could not be opened. Please try again.'),
+    });
+  };
+  const needsCheckout = !membership.hasAccess && !membership.hasSubscription;
+  return <div className="membership-actions">
+    <div className="gate-actions">
+      {needsCheckout && <button type="button" className="button-gold" disabled={!membership.checkoutAvailable || checkout.isPending} onClick={() => go(checkout)} data-testid="button-start-subscription">{checkout.isPending ? <><LoaderCircle size={16} className="animate-spin" /> Opening checkout…</> : <><CreditCard size={16} /> {membership.checkoutAvailable ? 'Subscribe & open the cabinet' : 'Subscriptions opening shortly'}</>}</button>}
+      {membership.hasSubscription && <button type="button" className={membership.hasAccess ? 'button-quiet' : 'button-gold'} disabled={portal.isPending} onClick={() => go(portal)} data-testid="button-manage-subscription">{portal.isPending ? <><LoaderCircle size={16} className="animate-spin" /> Opening…</> : <><CreditCard size={16} /> {membership.state === 'paused' ? 'Resume or update payment' : 'Manage subscription'}</>}</button>}
+    </div>
+    {error && <p className="form-error" role="alert">{error}</p>}
+  </div>;
+}
+
+/** Account section: shows founding/paid status and subscription management. */
+export function AccountMembership() {
+  const me = useMyMembership({ enabled: true });
+  if (me.isLoading) return <div className="skeleton membership-skeleton" aria-label="Loading membership" />;
+  if (me.isError || !me.data) return <div className="membership-card surface" role="alert"><p>Membership details could not be loaded.</p><button type="button" className="button-quiet" onClick={() => void me.refetch()}>Try again</button></div>;
+  const m = me.data;
+  const label = m.foundingMember ? 'Founding Member — free forever' : m.state === 'active' ? 'Active monthly membership' : m.state === 'paused' ? 'Membership paused' : 'Subscription not started';
+  return <section className="membership-card surface" aria-labelledby="account-membership-title" data-testid="section-account-membership">
+    <div className="form-section-title"><Star size={20} /><div><h2 id="account-membership-title" className="story">Membership</h2><p>Member number {m.memberNumber}</p></div></div>
+    <p className="membership-state" data-testid="text-membership-state"><FoundingBadge show={m.foundingMember} /> {!m.foundingMember && label}</p>
+    {!m.foundingMember && <ManageMembershipActions membership={m} />}
+  </section>;
+}

@@ -640,7 +640,8 @@
               "status":{"type":"string","enum":["pending","approved","rejected"]},
               "reviewNote":{"type":"string"},"reviewedAt":{"type":["string","null"]},
               "bucketName":{"type":"string"},"destination":{"type":"string"},"park":{"type":"string"},
-              "memberName":{"type":"string"},"memberEmail":{"type":"string"}
+              "memberName":{"type":"string"},"memberEmail":{"type":"string"},
+              "memberFoundingMember":{"type":"boolean"}
             }
           }
         ]
@@ -943,6 +944,7 @@
       "Profile": {
         "type": "object",
         "properties": {
+          "foundingMember": { "type": "boolean" },
           "id": {
             "type": "string"
           },
@@ -1052,6 +1054,7 @@
       "Listing": {
         "type": "object",
         "properties": {
+          "sellerFoundingMember": { "type": "boolean" },
           "id": {
             "type": "string"
           },
@@ -1237,6 +1240,7 @@
       "Member": {
         "type": "object",
         "properties": {
+          "foundingMember": { "type": "boolean" },
           "id": {
             "type": "string"
           },

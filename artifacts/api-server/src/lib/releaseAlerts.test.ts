@@ -37,6 +37,10 @@ const database = {
   }),
 };
 mock.module("@workspace/db", { namedExports: { ...tables, db: database } });
+let membershipAccess = true;
+mock.module(new URL("./membershipAccess.ts", import.meta.url).href, {
+  namedExports: { getMembership: async () => ({hasAccess:membershipAccess}) },
+});
 mock.module("@replit/connectors-sdk", { namedExports: {
   ReplitConnectors: class { proxy = proxy; },
 } });
@@ -84,5 +88,14 @@ test("worker never emails an unconfirmed or changed design, and respects member 
       if (oldUrl === undefined) delete process.env.POPCORN_APP_URL;
       else process.env.POPCORN_APP_URL = oldUrl;
     }
+  });
+  await t.test("pending or paused members do not receive release emails",async () => {
+    writes.length = 0;proxy.mock.resetCalls();designs=[currentDesign];due=[original];
+    membershipAccess=false;
+    try {
+      await deliverPendingAlerts();
+      assert.equal(proxy.mock.callCount(),0);
+      assert.ok(writes.some(value=>value.status==="skipped"));
+    } finally {membershipAccess=true;}
   });
 });

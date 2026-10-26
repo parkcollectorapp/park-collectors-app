@@ -32,6 +32,7 @@ import { previewDesignSeparation, restoreCombinationFromHistory, separateDesign 
 import { PreviewDesignSeparationBody, PreviewDesignSeparationResponse, SeparateCatalogDesignBody, SeparateCatalogDesignResponse } from "@workspace/api-zod";
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import { getAiRatingsForDesign } from "../lib/aiRatings";
+import { saveCollectorProfile } from "../lib/membershipEnrollment";
 import {
   CreateListingBody,
   CreateListingResponse,
@@ -269,6 +270,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         bucketName: bucketsTable.name,
         memberId: listingsTable.memberId,
         memberName: collectorProfilesTable.name,
+        sellerFoundingMember: collectorProfilesTable.foundingMember,
         type: listingsTable.type,
         price: listingsTable.price,
         condition: listingsTable.condition,
@@ -324,6 +326,7 @@ async function publicMemberRows() {
     return {
       id: profile.id,
       name: profile.name,
+      foundingMember: profile.foundingMember,
       ownedCount: selectedDesignIds(memberStates, "owned").size,
       wishlistCount: profile.shareCollection
         ? selectedDesignIds(memberStates, "wishlisted").size
@@ -382,6 +385,7 @@ router.get("/collectors/releases", async (req, res): Promise<void> => {
 });
 
 router.get("/collectors/me", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control","private, no-store");
   const id = currentUserId(req);
   if (!id) {
     res.status(401).json({ error: "Sign in is required." });
@@ -402,6 +406,7 @@ router.get("/collectors/me", async (req, res): Promise<void> => {
 });
 
 router.put("/collectors/me", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control","private, no-store");
   const id = currentUserId(req);
   if (!id) {
     res.status(401).json({ error: "Sign in is required." });
@@ -422,9 +427,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
     res.status(400).json({ error: "A verified email address is required." });
     return;
   }
-  const [profile] = await db
-    .insert(collectorProfilesTable)
-    .values({
+  await saveCollectorProfile({
       id,
       name: parsed.data.name,
       phone: parsed.data.phone,
@@ -432,21 +435,8 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       shareCollection: parsed.data.shareCollection,
       showContact: parsed.data.showContact,
       releaseEmails: parsed.data.releaseEmails,
-      groupConfirmed: true,
-    })
-    .onConflictDoUpdate({
-      target: collectorProfilesTable.id,
-      set: {
-        name: parsed.data.name,
-        phone: parsed.data.phone,
-        email,
-        shareCollection: parsed.data.shareCollection,
-        showContact: parsed.data.showContact,
-        releaseEmails: parsed.data.releaseEmails,
-        groupConfirmed: true,
-      },
-    })
-    .returning();
+  });
+  const profile = (await getProfile(id))!;
   res.json(
     SaveMyProfileResponse.parse({
       ...profile,
@@ -493,6 +483,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       bucketName: bucketsTable.name,
       memberId: listingsTable.memberId,
       memberName: collectorProfilesTable.name,
+      sellerFoundingMember: collectorProfilesTable.foundingMember,
       type: listingsTable.type,
       price: listingsTable.price,
       condition: listingsTable.condition,
@@ -550,6 +541,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
       id: String(listing.id),
       bucketName: bucket.name,
       memberName: profile.name,
+      sellerFoundingMember: profile.foundingMember,
       price: Number(listing.price),
       createdAt: listing.createdAt.toISOString(),
     }),
@@ -601,6 +593,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
       id: String(row.id),
       bucketName: bucket.name,
       memberName: profile?.name ?? "",
+      sellerFoundingMember: profile?.foundingMember ?? false,
       price: Number(row.price),
       createdAt: row.createdAt.toISOString(),
     }),

@@ -47,6 +47,7 @@ async function submissionRows(memberId?: string) {
     contribution: bucketContributionsTable,
     bucketName: bucketsTable.name, destination: bucketsTable.destination, park: bucketsTable.park,
     memberName: collectorProfilesTable.name, memberEmail: collectorProfilesTable.email,
+    memberFoundingMember: collectorProfilesTable.foundingMember,
   }).from(bucketContributionsTable)
     .innerJoin(bucketsTable, eq(bucketContributionsTable.bucketId, bucketsTable.id))
     .innerJoin(collectorProfilesTable, eq(bucketContributionsTable.memberId, collectorProfilesTable.id))

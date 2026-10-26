@@ -8,3 +8,9 @@ Signing in alone does not satisfy collector membership requirements. Direct sign
 **Why:** The owner requires Facebook-group confirmation for signup, while the app cannot actually verify Facebook membership. Missing signup details must be collected, not fabricated or silently marked confirmed.
 
 **How to apply:** Preserve a recoverable profile-completion path for authenticated people with no collector profile, including those without signup details saved on their current device. Keep privacy information accessible during onboarding and show failed saves explicitly.
+
+The first 50 collector profiles, ordered by profile creation (not Clerk sign-up), are founding members with free lifetime access and a visible badge. Later profiles require a $4.99/month membership. The owner must never be paywalled.
+
+**Why:** The owner explicitly chose a first-50-free-forever membership model. Completing the existing Facebook confirmation is still required before enrollment.
+
+**How to apply:** Keep founding eligibility permanent across edits and restarts; never let concurrent sign-ups allocate more than 50 founding places. Pause access, not member data, when a paid subscription lapses. Release alerts are restricted to founding/active members who remain opted in. Missing payment configuration must leave founding access working and show “subscriptions opening shortly” to later members. Use the owner's environment-secret Stripe configuration rather than silently switching credential sources.

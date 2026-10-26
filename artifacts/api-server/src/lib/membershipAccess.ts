@@ -1,0 +1,51 @@
+import type { Request, Response, NextFunction } from "express";
+import { collectorProfilesTable, db, pool } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { currentUserId, isAdminEmail } from "./collectorAccess";
+import { membershipState } from "./membershipPolicy";
+import { stripeReady } from "../stripeClient";
+
+export async function getMembership(id: string) {
+  const [profile] = await db.select().from(collectorProfilesTable).where(eq(collectorProfilesTable.id,id));
+  if (!profile) return null;
+  let status: string | null = null;
+  let hasSubscription = false;
+  const owner = isAdminEmail(profile.email);
+  if (!profile.foundingMember && !owner && stripeReady() && profile.stripeCustomerId) {
+    // Stripe data belongs in the sync-managed stripe schema, not duplicate tables.
+    const { rows: [subscription] } = await pool.query(`SELECT status FROM stripe.subscriptions s
+      WHERE customer=$1 AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(s.items->'data') item
+        WHERE item->'price'->>'id'=$2)
+      ORDER BY CASE WHEN status='active' THEN 0 ELSE 1 END,created DESC LIMIT 1`,
+    [profile.stripeCustomerId,process.env.STRIPE_PRICE_ID!]);
+    status = subscription?.status ?? null;
+    hasSubscription = !!subscription && !["canceled","incomplete_expired"].includes(subscription.status);
+  }
+  const state = membershipState(profile.foundingMember, status);
+  return {
+    foundingMember: profile.foundingMember, memberNumber: profile.memberNumber,
+    state, hasAccess: owner || state === "founding" || state === "active",
+    hasSubscription, checkoutAvailable: stripeReady(),
+  };
+}
+
+// A server-side guard covers catalog, photos, contributions and marketplace,
+// including URLs entered directly, not just the frontend navigation.
+export async function membershipAccess(req: Request, res: Response, next: NextFunction) {
+  if (res.headersSent) return;
+  if ((!req.path.startsWith("/collectors") && !req.path.startsWith("/storage/")) ||
+      req.path === "/collectors/me") return next();
+  res.setHeader("Cache-Control","private, no-store");
+  const id = currentUserId(req);
+  if (!id) { res.status(401).json({error:"Sign in is required."}); return; }
+  const [profile] = await db.select().from(collectorProfilesTable).where(eq(collectorProfilesTable.id,id));
+  if (!profile?.groupConfirmed) {
+    res.status(403).json({error:"Complete your collector profile first."}); return;
+  }
+  const membership = await getMembership(id);
+  if (!membership?.hasAccess) {
+    res.status(402).json({error:"Membership subscription required.",code:"MEMBERSHIP_REQUIRED",membership}); return;
+  }
+  next();
+}

@@ -1,5 +1,7 @@
 import { logger } from "./lib/logger";
 import { syncAuthoritativeCatalog } from "./lib/catalogStartupSync";
+import { initializeMembership } from "./lib/membershipEnrollment";
+import { initializeStripe } from "./stripeClient";
 
 const rawPort = process.env["PORT"];
 
@@ -18,6 +20,8 @@ if (Number.isNaN(port) || port <= 0) {
 async function start() {
   const catalog = await syncAuthoritativeCatalog();
   logger.info({ catalog }, "Authoritative catalog synchronized");
+  await initializeMembership();
+  await initializeStripe();
   // Importing routes starts the email worker. Do that only AFTER the atomic sync.
   const { default: app } = await import("./app");
   app.listen(port, (err) => {

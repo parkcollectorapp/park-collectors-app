@@ -53,10 +53,20 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   email: text("email").notNull().unique(),
   phone: text("phone").notNull(),
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  // Assigned once, in collector-profile creation order, under an enrollment lock.
+  memberNumber: integer("member_number").unique(),
+  foundingMember: boolean("founding_member").notNull().default(false),
+  stripeCustomerId: text("stripe_customer_id").unique(),
   shareCollection: boolean("share_collection").notNull().default(false),
   showContact: boolean("show_contact").notNull().default(false),
   releaseEmails: boolean("release_emails").notNull().default(true),
   groupConfirmed: boolean("group_confirmed").notNull().default(false),
+});
+
+// A persistent high-water mark: deleting a profile never reopens a founding spot.
+export const membershipEnrollmentTable = pgTable("membership_enrollment", {
+  id: text("id").primaryKey(),
+  lastNumber: integer("last_number").notNull().default(0),
 });
 
 export const contributionUploadsTable = pgTable("contribution_uploads", {

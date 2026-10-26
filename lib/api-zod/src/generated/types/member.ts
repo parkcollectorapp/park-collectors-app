@@ -6,6 +6,7 @@
  */
 
 export interface Member {
+  foundingMember?: boolean;
   id: string;
   name: string;
   ownedCount: number;

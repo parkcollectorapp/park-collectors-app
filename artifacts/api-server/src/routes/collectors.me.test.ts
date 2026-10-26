@@ -33,6 +33,17 @@ mock.module(new URL("../lib/releaseAlerts.ts", import.meta.url).href, {
     wakeReleaseAlertWorker: () => {},
   },
 });
+// Keep this profile/privacy suite inside its existing rollback-only transaction.
+// Actual enrollment ordering and the first-50 boundary are tested separately.
+mock.module(new URL("../lib/membershipEnrollment.ts", import.meta.url).href, {
+  namedExports: {
+    saveCollectorProfile: async (input: Parameters<typeof import("../lib/membershipEnrollment").saveCollectorProfile>[0]) => {
+      const {id,...details} = input;
+      await db.insert(collectorProfilesTable).values({...input,groupConfirmed:true})
+        .onConflictDoUpdate({target:collectorProfilesTable.id,set:{...details,groupConfirmed:true}});
+    },
+  },
+});
 
 after(async () => {
   mock.restoreAll();
@@ -44,6 +55,9 @@ const existingProfiles = [
   {
     id: existingUserId,
     name: "Existing authenticated collector",
+    memberNumber: null,
+    foundingMember: false,
+    stripeCustomerId: null,
     email: `${existingUserId}@example.invalid`,
     phone: "existing-phone",
     joinedAt,
@@ -55,6 +69,9 @@ const existingProfiles = [
   {
     id: unrelatedUserId,
     name: "Unrelated collector",
+    memberNumber: null,
+    foundingMember: false,
+    stripeCustomerId: null,
     email: `${unrelatedUserId}@example.invalid`,
     phone: "unrelated-phone",
     joinedAt,
@@ -161,6 +178,7 @@ test("GET and PUT /api/collectors/me enforce identity and save privacy preferenc
           showContact: false,
           releaseEmails: false,
           isAdmin: false,
+          foundingMember: false,
         });
       });
 

@@ -6,6 +6,7 @@
  */
 
 export interface Profile {
+  foundingMember?: boolean;
   id: string;
   name: string;
   email: string;

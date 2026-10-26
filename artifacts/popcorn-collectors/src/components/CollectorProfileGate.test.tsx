@@ -25,6 +25,10 @@ vi.mock('@clerk/react', () => ({
   useClerk: () => ({ signOut: mocks.signOut }),
   useUser: mocks.useUser,
 }));
+// These tests cover the profile/FB gate; membership has its own boundary tests.
+vi.mock('@/components/Membership', () => ({
+  MembershipCheck: ({children}: {children: import('react').ReactNode}) => children,
+}));
 
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => mocks.queryClient,

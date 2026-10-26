@@ -51,7 +51,8 @@ export const SubmitBucketContributionResponse = zod.object({
   "destination": zod.string(),
   "park": zod.string(),
   "memberName": zod.string(),
-  "memberEmail": zod.string()
+  "memberEmail": zod.string(),
+  "memberFoundingMember": zod.boolean().optional()
 }))
 
 
@@ -85,7 +86,8 @@ export const GetMyContributionsResponseItem = zod.object({
   "destination": zod.string(),
   "park": zod.string(),
   "memberName": zod.string(),
-  "memberEmail": zod.string()
+  "memberEmail": zod.string(),
+  "memberFoundingMember": zod.boolean().optional()
 }))
 export const GetMyContributionsResponse = zod.array(GetMyContributionsResponseItem)
 
@@ -105,7 +107,8 @@ export const GetContributionReviewQueueResponseItem = zod.object({
   "destination": zod.string(),
   "park": zod.string(),
   "memberName": zod.string(),
-  "memberEmail": zod.string()
+  "memberEmail": zod.string(),
+  "memberFoundingMember": zod.boolean().optional()
 }))
 export const GetContributionReviewQueueResponse = zod.array(GetContributionReviewQueueResponseItem)
 
@@ -502,6 +505,7 @@ export const GetReleasesResponse = zod.array(GetReleasesResponseItem)
 
 
 export const GetMyProfileResponse = zod.object({
+  "foundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
@@ -531,6 +535,7 @@ export const SaveMyProfileBody = zod.object({
 })
 
 export const SaveMyProfileResponse = zod.object({
+  "foundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
@@ -769,6 +774,7 @@ export const GetMyShelfResponse = zod.object({
   "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
+  "sellerFoundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -828,6 +834,7 @@ export const UpdateBucketStateResponse = zod.object({
 
 
 export const GetListingsResponseItem = zod.object({
+  "sellerFoundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -859,6 +866,7 @@ export const CreateListingBody = zod.object({
 })
 
 export const CreateListingResponse = zod.object({
+  "sellerFoundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -893,6 +901,7 @@ export const EditListingBody = zod.object({
 })
 
 export const EditListingResponse = zod.object({
+  "sellerFoundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -916,6 +925,7 @@ export const DeleteListingResponse = zod.object({
 
 
 export const GetMembersResponseItem = zod.object({
+  "foundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "ownedCount": zod.number().int(),
@@ -960,6 +970,7 @@ export const getMemberResponseShelfWishlistItemAiRatingsOneOverallRatingMax = 5;
 
 export const GetMemberResponse = zod.object({
   "member": zod.object({
+  "foundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "ownedCount": zod.number().int(),
@@ -1169,6 +1180,7 @@ export const GetMemberResponse = zod.object({
   "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
+  "sellerFoundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -1190,6 +1202,7 @@ export const GetAdminStatsResponse = zod.object({
   "wishlistCount": zod.number().int(),
   "listingCount": zod.number().int(),
   "members": zod.array(zod.object({
+  "foundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
