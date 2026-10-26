@@ -2,8 +2,30 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
-import { syncCatalogInTransaction, mergeCollectorStates } from "./catalogStartupSync";
+import { syncCatalogInTransaction, mergeCollectorStates, syncOriginalPrices } from "./catalogStartupSync";
+import originalPrices from "../data/originalPrices.json";
 import { catalogDesigns } from "./catalogDesigns";
+
+test("original prices sync verbatim and price-only updates preserve other data (rolled back)", async () => {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const snapshot = async () => (await client.query(`SELECT jsonb_agg(to_jsonb(b)-'original_price' ORDER BY id) AS data FROM buckets b`)).rows[0].data;
+    const before = await snapshot();
+    await syncOriginalPrices(client);
+    const rows = (await client.query("SELECT id,original_price FROM buckets WHERE original_price IS NOT NULL")).rows;
+    assert.equal(rows.length, 18);
+    assert.deepEqual(Object.fromEntries(rows.map(r => [r.id, r.original_price])), originalPrices);
+    assert.equal((await client.query("SELECT original_price FROM buckets WHERE id='1'")).rows[0].original_price, null);
+    await syncOriginalPrices(client, { "208": "¥2,500 + Tax" });
+    assert.equal((await client.query("SELECT original_price FROM buckets WHERE id='208'")).rows[0].original_price, "¥2,500 + Tax");
+    assert.equal((await client.query("SELECT original_price FROM buckets WHERE id='219'")).rows[0].original_price, "$28.00");
+    assert.deepEqual(await snapshot(), before);
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+  }
+});
 
 test("collector state merge unions choices and retains conflicting purchase details", () => {
   const merged = mergeCollectorStates([

@@ -176,6 +176,7 @@ export const GetBucketsResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -194,7 +195,8 @@ export const GetBucketsResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -292,6 +294,7 @@ export const GetBucketResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -310,7 +313,8 @@ export const GetBucketResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -403,6 +407,7 @@ export const GetReleasesResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -421,7 +426,8 @@ export const GetReleasesResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -570,6 +576,7 @@ export const GetMyShelfResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -588,7 +595,8 @@ export const GetMyShelfResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -665,6 +673,7 @@ export const GetMyShelfResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -683,7 +692,8 @@ export const GetMyShelfResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -962,6 +972,7 @@ export const GetMemberResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -980,7 +991,8 @@ export const GetMemberResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -1057,6 +1069,7 @@ export const GetMemberResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -1075,7 +1088,8 @@ export const GetMemberResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -1242,6 +1256,7 @@ export const RestoreDesignCombinationResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -1260,7 +1275,8 @@ export const RestoreDesignCombinationResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -1354,6 +1370,7 @@ export const GetAdminDesignsResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -1372,7 +1389,8 @@ export const GetAdminDesignsResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -1479,6 +1497,7 @@ export const CombineCatalogDesignsResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -1497,7 +1516,8 @@ export const CombineCatalogDesignsResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -1608,6 +1628,7 @@ export const PreviewDesignSeparationResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -1626,7 +1647,8 @@ export const PreviewDesignSeparationResponse = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -1739,6 +1761,7 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -1757,7 +1780,8 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "seasons": zod.array(zod.string()),
   "festivals": zod.array(zod.string()),
   "owned": zod.boolean(),
-  "imageUrl": zod.string().nullable()
+  "imageUrl": zod.string().nullable(),
+  "originalPrice": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.number().int().optional(),
@@ -1838,6 +1862,7 @@ export const ImportCatalogBody = zod.object({
   "name": zod.string().min(1),
   "year": zod.number().int(),
   "releaseDate": zod.coerce.date().nullish(),
+  "originalPrice": zod.string().nullish().describe('Optional original retail price text. Omit to preserve an existing price.'),
   "imageUrl": zod.string().url().nullish(),
   "datePrecision": zod.string().optional(),
   "destination": zod.string(),

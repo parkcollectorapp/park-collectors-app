@@ -9,6 +9,7 @@ import { db, pool, collectorProfilesTable } from "@workspace/db";
 import { GetBucketResponse, GetBucketsResponse } from "@workspace/api-zod";
 import * as designStore from "../lib/catalogDesignStore";
 import guide from "../data/ownerCollectorGuide.json";
+import originalPrices from "../data/originalPrices.json";
 
 const id = `owner-guide-test-${randomUUID()}`;
 mock.module("@clerk/express", {
@@ -47,6 +48,7 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
       const response = await fetch(`${base}/collectors/buckets/${bucketId}`);
       assert.equal(response.status, 200, `${bucketId}: ${await response.clone().text()}`);
       const body = GetBucketResponse.parse(await response.json());
+      assert.equal(body.originalPrice, originalPrices[bucketId as keyof typeof originalPrices] ?? null, `${bucketId}: original price`);
       assert.ok(body.aiRatings);
       for (const [key, value] of Object.entries(guide.ratings[bucketId]))
         assert.equal(body.aiRatings[key as keyof typeof body.aiRatings], value, `${bucketId}.${key}`);
@@ -65,6 +67,11 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
     const response = await fetch(`${base}/collectors/buckets`);
     assert.equal(response.status, 200, await response.clone().text());
     const rows = GetBucketsResponse.parse(await response.json());
+    assert.equal(rows.find(row => row.id === "1")?.originalPrice, null);
+    for (const [canonicalId, price] of [["199", "$24.99"], ["286", "$55.00"]]) {
+      const detail = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/${canonicalId}`)).json());
+      assert.equal(detail.originalPrice, price);
+    }
     for (const [canonicalId, score] of [["199", 4.7], ["219", 4.5], ["190", 4.7]]) {
       assert.equal(rows.find(row => row.id === canonicalId)?.aiRatings?.overallRating, score);
     }

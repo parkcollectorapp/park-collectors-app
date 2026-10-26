@@ -732,6 +732,10 @@
               "null"
             ]
           },
+          "originalPrice": {
+            "type": ["string", "null"],
+            "description": "Original retail price at release, preserved verbatim including currency and tax notation."
+          },
           "isNew": {
             "type": "boolean"
           },
@@ -927,7 +931,8 @@
           "seasons": { "type": "array", "items": { "type": "string" } },
           "festivals": { "type": "array", "items": { "type": "string" } },
           "owned": { "type": "boolean" },
-          "imageUrl": { "type": ["string", "null"] }
+          "imageUrl": { "type": ["string", "null"] },
+          "originalPrice": { "type": ["string", "null"] }
         }
       },
       "Profile": {
@@ -1366,6 +1371,10 @@
               "null"
             ],
             "format": "date"
+          },
+          "originalPrice": {
+            "type": ["string", "null"],
+            "description": "Optional original retail price text. Omit to preserve an existing price."
           },
           "imageUrl": {
             "type": [

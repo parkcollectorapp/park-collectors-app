@@ -1,9 +1,20 @@
 import { pool, type PoolClient } from "@workspace/db";
 import catalog from "../data/authoritativeCatalog.json";
 import ownerGuide from "../data/ownerCollectorGuide.json";
+import originalPrices from "../data/originalPrices.json";
 
 type Client = PoolClient;
 type Row = Record<string, any>;
+// A price-only bundle allows later batches to update just this field.
+// Omitted IDs remain untouched; explicit null clears a known price.
+export async function syncOriginalPrices(client: Client, prices: Record<string, string | null> = originalPrices) {
+  for (const [id, price] of Object.entries(prices)) {
+    await client.query(
+      "UPDATE buckets SET original_price=$2 WHERE id=$1 AND original_price IS DISTINCT FROM $2",
+      [id, price],
+    );
+  }
+}
 const MERGE = "owner-approved-mickey-ghost";
 const ALL_IDS = ["2", "3", "6", "10"];
 const REMOVED_IDS = ["3", "6", "10"];
@@ -180,6 +191,8 @@ export async function syncCatalogInTransaction(client: Client) {
       count(NULLIF(image_url,''))::int AS photos FROM buckets WHERE id=ANY($1::text[])`, [catalog.map(row => row.id)])).rows[0];
     if (synced.records !== 362 || synced.photos !== 349)
       throw new Error(`Catalog sync coverage mismatch; transaction rolled back.`);
+    await syncOriginalPrices(client);
+
     // Do not delete future owner-added designs or prevent their next startup.
     return { ...result, placeholders: result.records - result.photos, merged: needsMerge };
 }

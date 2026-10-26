@@ -12,6 +12,11 @@ export interface CatalogBucketInput {
   year: number;
   /** @nullable */
   releaseDate?: Date | null;
+  /**
+     * Optional original retail price text. Omit to preserve an existing price.
+     * @nullable
+     */
+  originalPrice?: string | null;
   /** @nullable */
   imageUrl?: string | null;
   datePrecision?: string;

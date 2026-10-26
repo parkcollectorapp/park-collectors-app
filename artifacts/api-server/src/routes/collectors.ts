@@ -134,7 +134,8 @@ async function requireProfile(req: Request, res: Response): Promise<string | nul
 
 type BucketDesignSummary = {
   id: string;
-  releases: Array<{ id: string }>;
+  originalPrice?: string | null;
+  releases: Array<{ id: string; originalPrice?: string | null }>;
 };
 
 function summarizeRatings(values: Array<number | null | undefined>) {
@@ -188,6 +189,7 @@ async function addDesignInsights<T extends BucketDesignSummary>(
 
   return designs.map((design) => {
     const ids = new Set([design.id, ...design.releases.map((release) => release.id)]);
+    const requestedRelease = design.releases.find(release => release.id === requestedReleaseId);
     const votesByMember = new Map<string, (typeof ratings)[number]>();
     for (const vote of ratings) {
       if (!ids.has(vote.bucketId)) continue;
@@ -216,6 +218,9 @@ async function addDesignInsights<T extends BucketDesignSummary>(
     const value = candidates[0];
     return {
       ...design,
+      originalPrice: requestedRelease && requestedRelease.id !== design.id
+        ? requestedRelease.originalPrice ?? null
+        : design.originalPrice ?? null,
       aiRatings: getAiRatingsForDesign(design.id, design.releases.map(release => release.id), requestedReleaseId),
       communityRatingAverage: ratingBreakdown.overallRating.average,
       communityRatingCount: ratingBreakdown.overallRating.count,
@@ -836,6 +841,7 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
         festivals: record.festivals ?? EMPTY_BUCKETS.festivals,
         owned: record.owned ?? false,
         imageUrl: record.imageUrl ?? null,
+        ...(record.originalPrice !== undefined ? { originalPrice: record.originalPrice } : {}),
       };
       const [inserted] = await tx
         .insert(bucketsTable)

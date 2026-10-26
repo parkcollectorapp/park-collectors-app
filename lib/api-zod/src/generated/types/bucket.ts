@@ -24,6 +24,11 @@ export interface Bucket {
   festivals: string[];
   /** @nullable */
   imageUrl: string | null;
+  /**
+     * Original retail price at release, preserved verbatim including currency and tax notation.
+     * @nullable
+     */
+  originalPrice?: string | null;
   isNew: boolean;
   datePrecision: string;
   /** @nullable */

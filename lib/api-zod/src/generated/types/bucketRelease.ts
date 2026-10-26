@@ -23,4 +23,6 @@ export interface BucketRelease {
   owned: boolean;
   /** @nullable */
   imageUrl: string | null;
+  /** @nullable */
+  originalPrice?: string | null;
 }

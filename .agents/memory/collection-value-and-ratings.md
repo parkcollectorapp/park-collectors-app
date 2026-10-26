@@ -23,3 +23,11 @@ description: Owner decisions for community ratings, private collection details, 
 **Why release-specific entries:** The owner supplied distinct 2023 and 2025 Gold Musical Rotating Tin scores and values while explicitly requiring the earlier entries to remain unchanged.
 
 **How to apply release-specific entries:** A request for a particular release should return its supplied guide scores and values. The shared design's default must not erase the separate release-year evidence. Preserve fractional category scores as well as fractional overall ratings.
+
+## Original retail prices
+
+Original price means the retail/purchase price at release, not a member's paid amount or the current resale estimate. Preserve owner-supplied text verbatim, including currency symbols and “+ Tax”; unknown prices must not produce an empty detail row.
+
+**Why:** The owner explicitly wants release prices loaded in separate batches without altering ratings, values, photos, or other catalog fields.
+
+**How to apply:** Treat later price batches as price-only updates. Omitted IDs preserve their existing prices; do not infer prices from market values or member purchases. Retain release-specific differences within grouped designs.

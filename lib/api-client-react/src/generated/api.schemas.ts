@@ -49,6 +49,8 @@ export interface BucketRelease {
   owned: boolean;
   /** @nullable */
   imageUrl: string | null;
+  /** @nullable */
+  originalPrice?: string | null;
 }
 
 export interface RatingCategorySummary {
@@ -149,6 +151,11 @@ export interface Bucket {
   festivals: string[];
   /** @nullable */
   imageUrl: string | null;
+  /**
+     * Original retail price at release, preserved verbatim including currency and tax notation.
+     * @nullable
+     */
+  originalPrice?: string | null;
   isNew: boolean;
   datePrecision: string;
   /** @nullable */
@@ -478,6 +485,11 @@ export interface CatalogBucketInput {
   year: number;
   /** @nullable */
   releaseDate?: string | null;
+  /**
+     * Optional original retail price text. Omit to preserve an existing price.
+     * @nullable
+     */
+  originalPrice?: string | null;
   /** @nullable */
   imageUrl?: string | null;
   datePrecision?: string;
