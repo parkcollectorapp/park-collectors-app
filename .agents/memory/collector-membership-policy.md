@@ -14,3 +14,9 @@ The first 50 collector profiles, ordered by profile creation (not Clerk sign-up)
 **Why:** The owner explicitly chose a first-50-free-forever membership model. Completing the existing Facebook confirmation is still required before enrollment.
 
 **How to apply:** Keep founding eligibility permanent across edits and restarts; never let concurrent sign-ups allocate more than 50 founding places. Pause access, not member data, when a paid subscription lapses. Release alerts are restricted to founding/active members who remain opted in. Missing payment configuration must leave founding access working and show “subscriptions opening shortly” to later members. Use the owner's environment-secret Stripe configuration rather than silently switching credential sources.
+
+Verify payment activation from authoritative subscription state, not merely a signed checkout-completed event.
+
+**Why:** Real Stripe test-mode verification showed that the synchronization SDK accepts a checkout-completed event without synchronizing its subscription; a subscription-created event then grants access. A signed checkout event alone is not proof that access activated.
+
+**How to apply:** Test checkout and subscription lifecycle events separately and confirm the protected API response after each. Keep simulated later events in a later timestamp interval: SDK refetches use millisecond timestamps, whereas Stripe events use whole seconds, so same-second synthetic cancellation can be discarded as older.
