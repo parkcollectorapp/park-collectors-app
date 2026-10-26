@@ -10,6 +10,7 @@ import { GetBucketResponse, GetBucketsResponse } from "@workspace/api-zod";
 import * as designStore from "../lib/catalogDesignStore";
 import guide from "../data/ownerCollectorGuide.json";
 import originalPrices from "../data/originalPrices.json";
+import rareFacts from "../data/rareFacts.json";
 
 const id = `owner-guide-test-${randomUUID()}`;
 mock.module("@clerk/express", {
@@ -48,7 +49,7 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
       const response = await fetch(`${base}/collectors/buckets/${bucketId}`);
       assert.equal(response.status, 200, `${bucketId}: ${await response.clone().text()}`);
       const body = GetBucketResponse.parse(await response.json());
-      assert.equal(body.rareFact, null, `${bucketId}: rare fact remains empty`);
+      assert.equal(body.rareFact, rareFacts[bucketId as keyof typeof rareFacts] ?? null, `${bucketId}: rare fact`);
       assert.equal(body.originalPrice, originalPrices[bucketId as keyof typeof originalPrices] ?? null, `${bucketId}: original price`);
       assert.ok(body.aiRatings);
       for (const [key, value] of Object.entries(guide.ratings[bucketId]))
@@ -72,6 +73,12 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
     assert.equal(rows.find(row => row.id === "1")?.rareFact, null);
     const bucket1 = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/1`)).json());
     assert.equal(bucket1.rareFact, null);
+    for (const id of ["292", "142", "336", "356", "366"] as const) {
+      const response = await fetch(`${base}/collectors/buckets/${id}`);
+      assert.equal(response.status, 200);
+      const detail = GetBucketResponse.parse(await response.json());
+      assert.equal(detail.rareFact, rareFacts[id], `${id}: supplied fact survives API`);
+    }
     for (const [canonicalId, price] of [["199", originalPrices["199"]], ["286", originalPrices["286"]]]) {
       const detail = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/${canonicalId}`)).json());
       assert.equal(detail.originalPrice, price);

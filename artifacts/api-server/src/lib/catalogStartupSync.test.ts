@@ -28,21 +28,23 @@ test("original prices sync verbatim and price-only updates preserve other data (
   }
 });
 
-test("rare facts bundle starts empty and fact-only updates preserve other data (rolled back)", async () => {
+test("rare facts bundle syncs all supplied texts and fact-only updates preserve other data (rolled back)", async () => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    assert.deepEqual(rareFacts, {});
-    assert.equal((await client.query("SELECT count(*)::int AS n FROM buckets WHERE rare_fact IS NOT NULL")).rows[0].n, 0);
+    assert.equal(Object.keys(rareFacts).length, 295);
     const snapshot = async () => (await client.query("SELECT jsonb_agg(to_jsonb(b)-'rare_fact' ORDER BY id) AS data FROM buckets b")).rows[0].data;
     const before = await snapshot();
     await syncRareFacts(client);
+    const rows = (await client.query("SELECT id,rare_fact FROM buckets WHERE rare_fact IS NOT NULL")).rows;
+    assert.equal(rows.length, 295);
+    assert.deepEqual(Object.fromEntries(rows.map(row => [row.id, row.rare_fact])), rareFacts);
     assert.equal((await client.query("SELECT rare_fact FROM buckets WHERE id='1'")).rows[0].rare_fact, null);
     // A real existing bucket is changed only inside this rolled-back transaction.
     await syncRareFacts(client, { "1": "Temporary test fact" });
-    await syncRareFacts(client);
+    await syncRareFacts(client, {});
     assert.equal((await client.query("SELECT rare_fact FROM buckets WHERE id='1'")).rows[0].rare_fact, "Temporary test fact");
-    assert.equal((await client.query("SELECT rare_fact FROM buckets WHERE id='2'")).rows[0].rare_fact, null);
+    assert.equal((await client.query("SELECT rare_fact FROM buckets WHERE id='2'")).rows[0].rare_fact, rareFacts["2"]);
     await syncRareFacts(client, { "1": null });
     assert.equal((await client.query("SELECT rare_fact FROM buckets WHERE id='1'")).rows[0].rare_fact, null);
     assert.deepEqual(await snapshot(), before);
