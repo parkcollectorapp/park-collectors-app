@@ -2,6 +2,7 @@ import { logger } from "./lib/logger";
 import { syncAuthoritativeCatalog } from "./lib/catalogStartupSync";
 import { initializeMembership } from "./lib/membershipEnrollment";
 import { initializeStripe } from "./stripeClient";
+import { applyApprovedCollectionTransfers } from "./lib/ownerCollectionTransfer";
 
 const rawPort = process.env["PORT"];
 
@@ -21,6 +22,8 @@ async function start() {
   const catalog = await syncAuthoritativeCatalog();
   logger.info({ catalog }, "Authoritative catalog synchronized");
   await initializeMembership();
+  const collectionTransfers = await applyApprovedCollectionTransfers();
+  logger.info({ collectionTransfers }, "Approved owner collection transfers checked");
   await initializeStripe();
   // Importing routes starts the email worker. Do that only AFTER the atomic sync.
   const { default: app } = await import("./app");

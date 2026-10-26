@@ -74,7 +74,7 @@ const releases = ["a", "b", "c"].map((suffix, index) => ({
   year: 2024 + index, releaseDate: null, datePrecision: "year",
   destination: "Fixture destination", park: "Fixture park", notes: "",
   verification: null, characters: [], seasons: [], festivals: [],
-  owned: false, imageUrl: null,
+  owned: false, imageUrl: null, originalPrice: null, rareFact: null, releaseHistory: [],
 }));
 const combineBody = {
   releaseIds: releases.map(release => release.id),
@@ -279,7 +279,7 @@ test("owner catalog API access control regression checks", async (t) => {
           profiles.map(profile => ({
             id: profile.id, name: profile.name, email: profile.email, phone: profile.phone,
             joinedAt: joinedAt.toISOString(), shareCollection: false, showContact: false,
-            releaseEmails: false, isAdmin: profile.id === ownerId,
+            releaseEmails: false, foundingMember: false, isAdmin: profile.id === ownerId,
           })).sort((a, b) => a.id.localeCompare(b.id)));
         assert.equal(getUser.mock.calls.at(-1)?.arguments[0], ownerId);
         assert.deepEqual(await snapshot(), before);

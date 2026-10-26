@@ -1,4 +1,18 @@
 ---
+
+## Collection transfers are narrower than identity merges
+
+When moving an owner's collection between sign-ins, preserve credentials,
+membership standing, privacy choices and financial history unless the owner
+explicitly authorizes changing those separately. Bound an approved transfer to
+the source collection at approval time; do not continually reconcile accounts.
+
+**Why:** A repeated startup transfer could otherwise undo later collection edits,
+and deleting a sign-in or payout history is not necessary to move ownership.
+
+**How to apply:** Transfer ownership atomically, deduplicate overlaps, preserve
+conflicting purchase details and memories, and verify against the live database
+after publishing rather than calling a draft-only test a completed live transfer.
 name: Collector membership policy
 description: Authentication must not bypass the owner's collector signup requirements.
 ---
