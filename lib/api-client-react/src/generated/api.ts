@@ -23,6 +23,7 @@ import type {
   Bucket,
   BucketStateInput,
   CatalogImport,
+  CollectorRankings,
   ContributionInput,
   ContributionReviewInput,
   ContributionSubmission,
@@ -37,11 +38,15 @@ import type {
   HealthStatus,
   Listing,
   ListingInput,
+  MarketplaceLink,
+  MarketplaceOrder,
+  MarketplaceOrderAction,
   Member,
   MemberDetail,
   Profile,
   ProfileInput,
   PublicContribution,
+  SellerPayoutStatus,
   Shelf,
   Success,
   Summary
@@ -1631,6 +1636,438 @@ export function useGetMembers<TData = Awaited<ReturnType<typeof getMembers>>, TE
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetMembersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSellerPayoutsUrl = () => {
+
+
+
+
+  return `/api/collectors/marketplace/payouts`
+}
+
+export const getSellerPayouts = async ( options?: Parameters<typeof customFetch>[1]): Promise<SellerPayoutStatus> => {
+
+  return customFetch<SellerPayoutStatus>(getGetSellerPayoutsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSellerPayoutsQueryKey = () => {
+    return [
+    `/api/collectors/marketplace/payouts`
+    ] as const;
+    }
+
+
+export const getGetSellerPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof getSellerPayouts>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSellerPayouts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSellerPayoutsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSellerPayouts>>> = ({ signal }) => getSellerPayouts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSellerPayouts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSellerPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof getSellerPayouts>>>
+export type GetSellerPayoutsQueryError = ErrorType<unknown>
+
+
+
+export function useGetSellerPayouts<TData = Awaited<ReturnType<typeof getSellerPayouts>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSellerPayouts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSellerPayoutsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getOnboardSellerUrl = () => {
+
+
+
+
+  return `/api/collectors/marketplace/onboard`
+}
+
+export const onboardSeller = async ( options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceLink> => {
+
+  return customFetch<MarketplaceLink>(getOnboardSellerUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getOnboardSellerMutationKey = () => ['onboardSeller'] as const;
+
+export const getOnboardSellerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof onboardSeller>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof onboardSeller>>, TError,void, TContext> => {
+
+const mutationKey = getOnboardSellerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof onboardSeller>>, void> = () => {
+
+
+          return  onboardSeller(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OnboardSellerMutationResult = NonNullable<Awaited<ReturnType<typeof onboardSeller>>>
+
+    export type OnboardSellerMutationError = ErrorType<unknown>
+
+
+    export const useOnboardSeller = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof onboardSeller>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof onboardSeller>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getOnboardSellerMutationOptions(options));
+    }
+
+export const getCheckoutListingUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/marketplace/listings/${id}/checkout`
+}
+
+export const checkoutListing = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceLink> => {
+
+  return customFetch<MarketplaceLink>(getCheckoutListingUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckoutListingMutationKey = () => ['checkoutListing'] as const;
+
+export const getCheckoutListingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkoutListing>>, TError,CheckoutListingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkoutListing>>, TError,CheckoutListingMutationVariables, TContext> => {
+
+const mutationKey = getCheckoutListingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkoutListing>>, CheckoutListingMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  checkoutListing(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckoutListingMutationResult = NonNullable<Awaited<ReturnType<typeof checkoutListing>>>
+
+    export type CheckoutListingMutationError = ErrorType<unknown>
+    export type CheckoutListingMutationVariables = {id: string}
+
+    export const useCheckoutListing = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkoutListing>>, TError,CheckoutListingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkoutListing>>,
+        TError,
+        CheckoutListingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckoutListingMutationOptions(options));
+    }
+
+export const getGetMarketplaceOrdersUrl = () => {
+
+
+
+
+  return `/api/collectors/marketplace/orders`
+}
+
+export const getMarketplaceOrders = async ( options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder[]> => {
+
+  return customFetch<MarketplaceOrder[]>(getGetMarketplaceOrdersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMarketplaceOrdersQueryKey = () => {
+    return [
+    `/api/collectors/marketplace/orders`
+    ] as const;
+    }
+
+
+export const getGetMarketplaceOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getMarketplaceOrders>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketplaceOrders>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMarketplaceOrdersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMarketplaceOrders>>> = ({ signal }) => getMarketplaceOrders({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMarketplaceOrders>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMarketplaceOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof getMarketplaceOrders>>>
+export type GetMarketplaceOrdersQueryError = ErrorType<unknown>
+
+
+
+export function useGetMarketplaceOrders<TData = Awaited<ReturnType<typeof getMarketplaceOrders>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMarketplaceOrders>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMarketplaceOrdersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getActOnMarketplaceOrderUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/marketplace/orders/${id}/action`
+}
+
+export const actOnMarketplaceOrder = async (id: string,
+    marketplaceOrderAction: MarketplaceOrderAction, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getActOnMarketplaceOrderUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(marketplaceOrderAction)
+  }
+);}
+
+
+
+
+
+export const getActOnMarketplaceOrderMutationKey = () => ['actOnMarketplaceOrder'] as const;
+
+export const getActOnMarketplaceOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnMarketplaceOrder>>, TError,ActOnMarketplaceOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actOnMarketplaceOrder>>, TError,ActOnMarketplaceOrderMutationVariables, TContext> => {
+
+const mutationKey = getActOnMarketplaceOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actOnMarketplaceOrder>>, ActOnMarketplaceOrderMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  actOnMarketplaceOrder(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActOnMarketplaceOrderMutationResult = NonNullable<Awaited<ReturnType<typeof actOnMarketplaceOrder>>>
+    export type ActOnMarketplaceOrderMutationBody = BodyType<MarketplaceOrderAction>
+    export type ActOnMarketplaceOrderMutationError = ErrorType<unknown>
+    export type ActOnMarketplaceOrderMutationVariables = {id: string;data: BodyType<MarketplaceOrderAction>}
+
+    export const useActOnMarketplaceOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnMarketplaceOrder>>, TError,ActOnMarketplaceOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof actOnMarketplaceOrder>>,
+        TError,
+        ActOnMarketplaceOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActOnMarketplaceOrderMutationOptions(options));
+    }
+
+export const getGetCollectorRankingsUrl = () => {
+
+
+
+
+  return `/api/collectors/rankings`
+}
+
+export const getCollectorRankings = async ( options?: Parameters<typeof customFetch>[1]): Promise<CollectorRankings> => {
+
+  return customFetch<CollectorRankings>(getGetCollectorRankingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCollectorRankingsQueryKey = () => {
+    return [
+    `/api/collectors/rankings`
+    ] as const;
+    }
+
+
+export const getGetCollectorRankingsQueryOptions = <TData = Awaited<ReturnType<typeof getCollectorRankings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCollectorRankings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCollectorRankingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCollectorRankings>>> = ({ signal }) => getCollectorRankings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCollectorRankings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCollectorRankingsQueryResult = NonNullable<Awaited<ReturnType<typeof getCollectorRankings>>>
+export type GetCollectorRankingsQueryError = ErrorType<unknown>
+
+
+
+export function useGetCollectorRankings<TData = Awaited<ReturnType<typeof getCollectorRankings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCollectorRankings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCollectorRankingsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

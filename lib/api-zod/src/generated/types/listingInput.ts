@@ -7,9 +7,17 @@
 import type { ListingInputType } from './listingInputType';
 
 export interface ListingInput {
+  /**
+     * @minimum 0
+     * @maximum 999999.99
+     */
+  shippingPrice?: number;
   bucketId: string;
   type: ListingInputType;
-  /** @minimum 0 */
+  /**
+     * @minimum 0
+     * @maximum 999999.99
+     */
   price: number;
   /**
      * @minLength 1

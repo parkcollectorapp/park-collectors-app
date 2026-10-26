@@ -33,9 +33,10 @@ async function billingMember(req: Request, res: Response) {
 
 router.get("/membership/status", async (_req, res) => {
   const {rows:[row]} = await pool.query(`SELECT (SELECT count(*)::int FROM collector_profiles) AS count,
-    COALESCE((SELECT last_number FROM membership_enrollment WHERE id='collectors'),0) AS last`);
+    COALESCE((SELECT last_number FROM membership_enrollment WHERE id='collectors'),0) AS last,
+    (SELECT count(*)::int FROM buckets) AS catalog_count`);
   res.json({profileCount:row.count,foundingLimit:FOUNDING_LIMIT,
-    foundingSpotsLeft:foundingSpotsLeft(row.last),monthlyPrice:"$4.99",checkoutAvailable:stripeReady()});
+    foundingSpotsLeft:foundingSpotsLeft(row.last),monthlyPrice:"$4.99",checkoutAvailable:stripeReady(),catalogCount:row.catalog_count});
 });
 
 router.get("/membership/me", async (req,res) => {

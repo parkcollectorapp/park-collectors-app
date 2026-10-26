@@ -2795,27 +2795,6 @@
     "releaseHistory": []
   },
   {
-    "id": "146",
-    "name": "Jack Skellington Glow-in-the-Dark",
-    "year": 2021,
-    "releaseDate": "2021-09-03",
-    "datePrecision": "Season only",
-    "destination": "Disneyland Resort",
-    "park": "Disneyland Resort",
-    "notes": "Halloween Time release",
-    "verification": "Moderate",
-    "characters": [
-      "Jack Skellington"
-    ],
-    "seasons": [
-      "Halloween"
-    ],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/146.jpg",
-    "releaseHistory": []
-  },
-  {
     "id": "147",
     "name": "Tokyo DisneySea 20th Time to Shine",
     "year": 2021,
@@ -2852,7 +2831,28 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/148.jpg",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "146",
+        "name": "Jack Skellington Glow-in-the-Dark",
+        "year": 2021,
+        "releaseDate": "2021-09-03",
+        "destination": "Disneyland Resort",
+        "park": "Disneyland Resort",
+        "notes": "Halloween Time release",
+        "datePrecision": "Season only"
+      },
+      {
+        "id": "148",
+        "name": "Jack Skellington Light-Up",
+        "year": 2021,
+        "releaseDate": "2021-09-04",
+        "destination": "Walt Disney World",
+        "park": "Magic Kingdom",
+        "notes": "Halloween release, Annual Passholder exclusive",
+        "datePrecision": "Exact"
+      }
+    ]
   },
   {
     "id": "149",
@@ -2968,7 +2968,39 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/154.jpg",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "154",
+        "name": "Mickey Mummy",
+        "year": 2021,
+        "releaseDate": "2021-10-07",
+        "destination": "Walt Disney World",
+        "park": "Magic Kingdom",
+        "notes": "Halloween release; glow-in-the-dark, sold across all four parks and Disney Springs",
+        "datePrecision": "Exact"
+      },
+      {
+        "id": "167",
+        "name": "Mickey Mummy Glow-in-the-Dark",
+        "year": 2022,
+        "releaseDate": "2022-08-12",
+        "destination": "Walt Disney World",
+        "park": "Magic Kingdom",
+        "notes": "returned for Mickey's Not-So-Scary Halloween Party 2022",
+        "datePrecision": "Exact",
+        "festivals": ["Halloween Party"]
+      },
+      {
+        "id": "169",
+        "name": "Mickey Mummy Glow-in-the-Dark",
+        "year": 2022,
+        "releaseDate": "2022-09-02",
+        "destination": "Disneyland Resort",
+        "park": "Disneyland Park",
+        "notes": "Halloween Time 2022",
+        "datePrecision": "Exact"
+      }
+    ]
   },
   {
     "id": "155",
@@ -3203,29 +3235,6 @@
     "releaseHistory": []
   },
   {
-    "id": "167",
-    "name": "Mickey Mummy Glow-in-the-Dark",
-    "year": 2022,
-    "releaseDate": "2022-08-12",
-    "datePrecision": "Exact",
-    "destination": "Walt Disney World",
-    "park": "Magic Kingdom",
-    "notes": "Updated glow-in-the-dark version for Mickey's Not-So-Scary Halloween Party",
-    "verification": "Strong",
-    "characters": [
-      "Mickey"
-    ],
-    "seasons": [
-      "Halloween"
-    ],
-    "festivals": [
-      "Halloween Party"
-    ],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/167.jpg",
-    "releaseHistory": []
-  },
-  {
     "id": "168",
     "name": "Magic Key Mickey Balloon",
     "year": 2022,
@@ -3242,27 +3251,6 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/168.jpg",
-    "releaseHistory": []
-  },
-  {
-    "id": "169",
-    "name": "Mickey Mummy Glow-in-the-Dark",
-    "year": 2022,
-    "releaseDate": "2022-09-02",
-    "datePrecision": "Exact",
-    "destination": "Disneyland Resort",
-    "park": "Disneyland Park",
-    "notes": "Updated glow-in-the-dark version for Halloween Time",
-    "verification": "Strong",
-    "characters": [
-      "Mickey"
-    ],
-    "seasons": [
-      "Halloween"
-    ],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/169.jpg",
     "releaseHistory": []
   },
   {
@@ -3402,7 +3390,7 @@
   },
   {
     "id": "177",
-    "name": "Holiday Musical Rotating Tin",
+    "name": "Red Christmas Rotating Musical Tin",
     "year": 2022,
     "releaseDate": "2022-11-08",
     "datePrecision": "Exact",
@@ -3417,7 +3405,38 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/177.jpg",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "177",
+        "name": "Holiday Musical Rotating Tin",
+        "year": 2022,
+        "releaseDate": "2022-11-08",
+        "destination": "Walt Disney World",
+        "park": "Magic Kingdom / resort-wide",
+        "notes": "first sold at the first Christmas party",
+        "datePrecision": "Exact"
+      },
+      {
+        "id": "179",
+        "name": "Holiday Musical Rotating Tin",
+        "year": 2022,
+        "releaseDate": "2022-11-11",
+        "destination": "Disneyland Resort",
+        "park": "Disneyland Park / Disney California Adventure",
+        "notes": "Disneyland debut",
+        "datePrecision": "Exact"
+      },
+      {
+        "id": "180",
+        "name": "Musical Rotating Christmas Popcorn Tin",
+        "year": 2022,
+        "releaseDate": "2022-11-18",
+        "destination": "Hong Kong Disneyland Resort",
+        "park": "Hong Kong Disneyland",
+        "notes": "released with A Disney Christmas",
+        "datePrecision": "Event start"
+      }
+    ]
   },
   {
     "id": "178",
@@ -3436,44 +3455,6 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/178.jpg",
-    "releaseHistory": []
-  },
-  {
-    "id": "179",
-    "name": "Holiday Musical Rotating Tin",
-    "year": 2022,
-    "releaseDate": "2022-11-11",
-    "datePrecision": "Exact",
-    "destination": "Disneyland Resort",
-    "park": "Disneyland Park / Disney California Adventure",
-    "notes": "Disneyland debut of the red musical rotating tin",
-    "verification": "Strong",
-    "characters": [],
-    "seasons": [
-      "Christmas"
-    ],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/179.jpg",
-    "releaseHistory": []
-  },
-  {
-    "id": "180",
-    "name": "Musical Rotating Christmas Popcorn Tin",
-    "year": 2022,
-    "releaseDate": "2022-11-18",
-    "datePrecision": "Event start",
-    "destination": "Hong Kong Disneyland Resort",
-    "park": "Hong Kong Disneyland",
-    "notes": "Released with A Disney Christmas",
-    "verification": "Strong",
-    "characters": [],
-    "seasons": [
-      "Christmas"
-    ],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/180.jpg",
     "releaseHistory": []
   },
   {
@@ -3632,24 +3613,28 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/188.jpg",
-    "releaseHistory": []
-  },
-  {
-    "id": "189",
-    "name": "Disney100 Purple & Platinum",
-    "year": 2023,
-    "releaseDate": "2023-02-28",
-    "datePrecision": "Exact",
-    "destination": "Walt Disney World",
-    "park": "EPCOT / resort-wide",
-    "notes": "Commemorative lidded bucket; included as a premium anniversary design",
-    "verification": "Strong",
-    "characters": [],
-    "seasons": [],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/189.jpg",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "188",
+        "name": "Platinum Disney100 Mickey Balloon",
+        "year": 2023,
+        "releaseDate": "2023-01-27",
+        "destination": "Disneyland Resort",
+        "park": "Disneyland Park / Disney California Adventure",
+        "notes": "Disney100 celebration release",
+        "datePrecision": "Event start"
+      },
+      {
+        "id": "189",
+        "name": "Disney100 Purple & Platinum",
+        "year": 2023,
+        "releaseDate": "2023-02-28",
+        "destination": "Walt Disney World",
+        "park": "EPCOT / resort-wide",
+        "notes": "east-coast release of the same bucket",
+        "datePrecision": "Exact"
+      }
+    ]
   },
   {
     "id": "190",
@@ -4904,29 +4889,6 @@
     "releaseHistory": []
   },
   {
-    "id": "256",
-    "name": "Mickey Elf",
-    "year": 2024,
-    "releaseDate": "2024-11-08",
-    "datePrecision": "Exact",
-    "destination": "Walt Disney World",
-    "park": "Magic Kingdom",
-    "notes": "Mickey's Very Merry Christmas Party debut",
-    "verification": "Strong",
-    "characters": [
-      "Mickey"
-    ],
-    "seasons": [
-      "Christmas"
-    ],
-    "festivals": [
-      "Christmas Party"
-    ],
-    "owned": true,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/256.jpg",
-    "releaseHistory": []
-  },
-  {
     "id": "257",
     "name": "Santa Sulley",
     "year": 2024,
@@ -4967,27 +4929,6 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/258.jpg",
-    "releaseHistory": []
-  },
-  {
-    "id": "259",
-    "name": "Mickey Elf",
-    "year": 2024,
-    "releaseDate": "2024-11-21",
-    "datePrecision": "Exact",
-    "destination": "Disneyland Resort",
-    "park": "Disneyland Park",
-    "notes": "Holiday season release",
-    "verification": "Strong",
-    "characters": [
-      "Mickey"
-    ],
-    "seasons": [
-      "Christmas"
-    ],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/259.jpg",
     "releaseHistory": []
   },
   {
@@ -5982,7 +5923,7 @@
   },
   {
     "id": "311",
-    "name": "Mickey Mouse Elf",
+    "name": "Mickey Elf",
     "year": 2025,
     "releaseDate": "2025-11-07",
     "datePrecision": "Exact",
@@ -5999,7 +5940,38 @@
     "festivals": [],
     "owned": true,
     "imageUrl": "/api/storage/public-objects/bucket-photos/311.jpg",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "256",
+        "name": "Mickey Elf",
+        "year": 2024,
+        "releaseDate": "2024-11-08",
+        "destination": "Walt Disney World",
+        "park": "Magic Kingdom",
+        "notes": "Mickey's Very Merry Christmas Party debut",
+        "datePrecision": "Exact"
+      },
+      {
+        "id": "259",
+        "name": "Mickey Elf",
+        "year": 2024,
+        "releaseDate": "2024-11-21",
+        "destination": "Disneyland Resort",
+        "park": "Disneyland Park",
+        "notes": "Holiday season release",
+        "datePrecision": "Exact"
+      },
+      {
+        "id": "311",
+        "name": "Mickey Mouse Elf",
+        "year": 2025,
+        "releaseDate": "2025-11-07",
+        "destination": "Walt Disney World",
+        "park": "EPCOT",
+        "notes": "Returning holiday specialty design",
+        "datePrecision": "Exact"
+      }
+    ]
   },
   {
     "id": "312",

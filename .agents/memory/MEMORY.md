@@ -10,3 +10,4 @@
 - [Collection values and ratings](collection-value-and-ratings.md) — community ratings are 1–5 stars; estimates must be sourced, dated, and cover the grouped catalog.
 - [Member directory visibility](member-directory-visibility.md) — all signed-in members see names and owned totals; itemized collections and contact details remain opt-in.
 - [Dependency validation](dependency-validation.md) — rebuild shared declarations after validation-library upgrades before diagnosing downstream type errors.
+- [Marketplace payout policy](marketplace-payout-policy.md) — 5% of item plus shipping; Stripe holds platform funds until confirmed delivery; no personal-bank escrow.

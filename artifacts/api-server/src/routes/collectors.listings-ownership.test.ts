@@ -60,6 +60,7 @@ const profiles = [ownerId, otherId].map((id) => ({
   showContact: id === ownerId,
   releaseEmails: false,
   groupConfirmed: true,
+  foundingMember: false,
 }));
 
 test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) => {
@@ -87,6 +88,8 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
     await tx.execute(sql`
       ALTER TABLE pg_temp.listings ALTER COLUMN created_at SET DEFAULT now()
     `);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN shipping_price SET DEFAULT '0'`);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN status SET DEFAULT 'listed'`);
     await tx.execute(sql`SET LOCAL search_path TO pg_temp`);
     for (const name of tableNames) {
       const [location] = (await tx.execute(sql`
@@ -108,6 +111,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
       seasons: [],
       festivals: [],
       owned: false,
+      releaseHistory: [],
     });
     await tx.insert(collectorProfilesTable).values(profiles);
     await tx.insert(listingsTable).values([

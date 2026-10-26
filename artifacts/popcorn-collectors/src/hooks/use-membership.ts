@@ -6,6 +6,7 @@ export type MembershipStatus = {
   foundingLimit: number;
   monthlyPrice: string;
   checkoutAvailable: boolean;
+  catalogCount?: number;
 };
 
 export type MembershipState = 'founding' | 'active' | 'pending_subscription' | 'paused';

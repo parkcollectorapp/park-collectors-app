@@ -23,6 +23,11 @@ export function catalogDesigns(members: readonly DesignMembership[]) {
     // Retired URLs and contribution selections resolve to the surviving row,
     // but only once this database has applied the owner-approved merge.
     if (["3", "6", "10"].includes(id) && canonicalIds.get("2") === "2") return "2";
+    if (["256", "259"].includes(id) && canonicalIds.get("311") === "311") return "311";
+    if (id === "189" && canonicalIds.get("188") === "188") return "188";
+    if (["179", "180"].includes(id) && canonicalIds.get("177") === "177") return "177";
+    if (id === "146" && canonicalIds.get("148") === "148") return "148";
+    if (["167", "169"].includes(id) && canonicalIds.get("154") === "154") return "154";
     return canonicalIds.get(id) ?? id;
   }
 

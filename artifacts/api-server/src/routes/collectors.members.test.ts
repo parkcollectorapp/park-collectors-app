@@ -6,6 +6,7 @@ import express, { type Request } from "express";
 import { eq, sql } from "drizzle-orm";
 import { db, pool, bucketsTable, bucketStatesTable, collectorProfilesTable, listingsTable } from "@workspace/db";
 import * as designStore from "../lib/catalogDesignStore";
+import { GetCollectorRankingsResponse } from "@workspace/api-zod";
 
 // Keep the route, serializers, design resolver, and PostgreSQL queries real.
 // Disable only unrelated startup writes/workers, as in the history API harness.
@@ -33,6 +34,7 @@ const profiles = [false, true].flatMap((shareCollection) =>
     shareCollection,
     showContact,
     releaseEmails: true,
+    foundingMember: false,
     groupConfirmed: true,
     joinedAt: new Date("2026-01-01T12:00:00.000Z"),
   })),
@@ -57,6 +59,7 @@ function publicMember(profile: typeof profiles[number], showContact = profile.sh
   return {
     id: profile.id,
     name: profile.name,
+    foundingMember: profile.foundingMember,
     ownedCount: 1,
     wishlistCount: profile.shareCollection ? 1 : null,
     shareCollection: profile.shareCollection,
@@ -95,7 +98,7 @@ test("member directory shows all collectors while respecting collection and cont
     await tx.insert(bucketsTable).values({
       id: bucketId, name: "Test fixture, not catalog data", year: 2026,
       destination: "Fixture destination", park: "Fixture park",
-      datePrecision: "day", notes: "", characters: [], seasons: [], festivals: [], owned: false,
+      datePrecision: "day", notes: "", characters: [], seasons: [], festivals: [], owned: false, releaseHistory: [],
     });
     await tx.insert(bucketStatesTable).values(profiles.map((profile) => ({
       memberId: profile.id, bucketId, owned: true, wishlisted: true,
@@ -104,6 +107,7 @@ test("member directory shows all collectors while respecting collection and cont
     await tx.insert(listingsTable).values(profiles.map((profile, index) => ({
       id: index + 1, memberId: profile.id, bucketId, type: "sale",
       price: "12.00", condition: "Fixture condition", notes: "Fixture listing",
+      shippingPrice: "0", status: "listed",
       createdAt: new Date("2026-01-01T12:00:00.000Z"),
     })));
 
@@ -138,9 +142,10 @@ test("member directory shows all collectors while respecting collection and cont
         };
       };
       const shared = profiles.filter(profile => profile.shareCollection);
+      const rankingsUrl = endpoint.replace(/members$/, "rankings");
 
       await t.test("signed-out visitors cannot read member names or collection totals", async () => {
-        for (const url of [endpoint, `${endpoint}/${encodeURIComponent(viewerId)}`]) {
+        for (const url of [endpoint, rankingsUrl, `${endpoint}/${encodeURIComponent(viewerId)}`]) {
           const response = await fetch(url);
           assert.equal(response.status, 401);
           assert.deepEqual(await response.json(), { error: "Sign in is required." });
@@ -157,7 +162,7 @@ test("member directory shows all collectors while respecting collection and cont
       });
 
       await t.test("private profiles show totals but withhold owned and wishlist bucket lists", async () => {
-        for (const profile of profiles.filter(profile => !profile.shareCollection)) {
+        for (const profile of profiles.filter(profile => !profile.shareCollection && profile.id !== viewerId)) {
           const result = await detail(profile.id);
           assert.deepEqual(result.member, publicMember(profile));
           assert.deepEqual(result.shelf.owned, []);
@@ -172,6 +177,29 @@ test("member directory shows all collectors while respecting collection and cont
         const missing = await request("privacy-fixture-missing");
         assert.equal(missing.status, 404);
         assert.deepEqual(await missing.json(), { error: "Member not found." });
+      });
+
+      await t.test("private owner sees own shelf; rankings exclude other private identities/counts and all contact fields", async () => {
+        const own = await detail(viewerId);
+        assert.deepEqual(own.shelf.owned.map(bucket => bucket.id), [bucketId]);
+        assert.deepEqual(own.shelf.wishlist.map(bucket => bucket.id), [bucketId]);
+        const response = await fetch(rankingsUrl, { headers: { "x-test-user": viewerId } });
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("cache-control"), "private, no-store");
+        const result = GetCollectorRankingsResponse.parse(await response.json());
+        assert.equal(result.catalogTotal, 1);
+        assert.deepEqual(result.entries.map((entry: { id: string }) => entry.id).sort(), shared.map(p => p.id).sort());
+        assert.equal(result.yourRank.id, viewerId);
+        assert.equal(result.yourRank.ownedCount, 1);
+        assert.equal(result.yourRank.percentage, 100);
+        const allowed = ["id", "name", "rank", "ownedCount", "percentage", "foundingMember", "shareCollection"].sort();
+        for (const entry of [...result.entries, result.yourRank]) {
+          assert.deepEqual(Object.keys(entry).sort(), allowed);
+          assert.equal(entry.rank, 1);
+        }
+        const hidden = profiles.find(p => !p.shareCollection && p.id !== viewerId)!;
+        assert.equal(JSON.stringify(result).includes(hidden.id), false);
+        assert.equal(JSON.stringify(result).includes(hidden.name), false);
       });
 
       await t.test("shared detail exposes exactly the intended member fields and that collector's shelf", async () => {
@@ -213,6 +241,8 @@ test("member directory shows all collectors while respecting collection and cont
         assert.deepEqual(result.member, publicMember(updatedProfile));
         assert.deepEqual(result.shelf.owned, []);
         assert.deepEqual(result.shelf.wishlist, []);
+        const rankings = GetCollectorRankingsResponse.parse(await fetch(rankingsUrl, { headers: { "x-test-user": viewerId } }).then(res => res.json()));
+        assert.equal(rankings.entries.some((entry: { id: string }) => entry.id === profile.id), false);
       });
     } finally {
       if (server) {

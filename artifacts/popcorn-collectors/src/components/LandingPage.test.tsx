@@ -3,13 +3,13 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { LandingPage } from './LandingPage';
 
 const status=vi.hoisted(()=>({
-  data:undefined as undefined | {foundingSpotsLeft:number;foundingLimit:number;monthlyPrice:string},
+  data:undefined as undefined | {foundingSpotsLeft:number;foundingLimit:number;monthlyPrice:string;catalogCount?:number},
   isError:false,isFetching:false,refetch:vi.fn(),
 }));
 vi.mock('@/hooks/use-membership',()=>({useMembershipStatus:()=>status}));
 describe('public landing membership offer',()=>{
   beforeEach(()=>{
-    status.data={foundingSpotsLeft:48,foundingLimit:50,monthlyPrice:'$4.99'};
+    status.data={foundingSpotsLeft:48,foundingLimit:50,monthlyPrice:'$4.99',catalogCount:360};
     status.isError=false;status.isFetching=false;status.refetch.mockReset();
   });
   afterEach(cleanup);
@@ -27,6 +27,16 @@ describe('public landing membership offer',()=>{
     expect(screen.getByTestId('link-signin-hero').getAttribute('href')).toBe('/sign-in');
     expect(container.querySelectorAll('details')).toHaveLength(4);
     expect(container.querySelector('a[href="/privacy"]')).toBeTruthy();
+    expect(screen.getByText(/All 360 premium buckets/)).toBeTruthy();
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('360-bucket');
+  });
+  it('uses the live catalog count rather than a fixed catalog size',()=>{
+    const view=render(<LandingPage />);
+    status.data={...status.data!,catalogCount:361};
+    view.rerender(<LandingPage />);
+    expect(screen.getByText(/All 361 premium buckets/)).toBeTruthy();
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('361-bucket');
+    expect(screen.queryByText(/All 360 premium buckets/)).toBeNull();
   });
   it('switches every offer when the same live count reaches zero',()=>{
     const view=render(<LandingPage />);

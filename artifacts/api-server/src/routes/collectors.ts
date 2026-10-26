@@ -9,6 +9,7 @@ import {
   inArray,
   lt,
   ne,
+  or,
 } from "drizzle-orm";
 import {
   bucketsTable,
@@ -33,6 +34,8 @@ import { PreviewDesignSeparationBody, PreviewDesignSeparationResponse, SeparateC
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import { getAiRatingsForDesign } from "../lib/aiRatings";
 import { saveCollectorProfile } from "../lib/membershipEnrollment";
+import { collectorRankings } from "../lib/collectorRankings";
+import { saleAmounts } from "../lib/marketplacePolicy";
 import {
   CreateListingBody,
   CreateListingResponse,
@@ -50,6 +53,7 @@ import {
   GetMemberParams,
   GetMemberResponse,
   GetMembersResponse,
+  GetCollectorRankingsResponse,
   GetMyProfileResponse,
   GetMyShelfResponse,
   GetReleasesResponse,
@@ -273,6 +277,8 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         sellerFoundingMember: collectorProfilesTable.foundingMember,
         type: listingsTable.type,
         price: listingsTable.price,
+        shippingPrice: listingsTable.shippingPrice,
+        status: listingsTable.status,
         condition: listingsTable.condition,
         notes: listingsTable.notes,
         createdAt: listingsTable.createdAt,
@@ -308,6 +314,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
       bucketId: canonicalDesignId(listing.bucketId),
       id: String(listing.id),
       price: Number(listing.price),
+      shippingPrice: Number(listing.shippingPrice ?? 0),
       createdAt: listing.createdAt.toISOString(),
     })),
   };
@@ -486,6 +493,8 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       sellerFoundingMember: collectorProfilesTable.foundingMember,
       type: listingsTable.type,
       price: listingsTable.price,
+      shippingPrice: listingsTable.shippingPrice,
+      status: listingsTable.status,
       condition: listingsTable.condition,
       notes: listingsTable.notes,
       createdAt: listingsTable.createdAt,
@@ -501,6 +510,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
         bucketId: canonicalDesignId(row.bucketId),
         id: String(row.id),
         price: Number(row.price),
+        shippingPrice: Number(row.shippingPrice ?? 0),
         createdAt: row.createdAt.toISOString(),
       })),
     ),
@@ -515,6 +525,10 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
+  }
+  if (parsed.data.type !== "trade") {
+    try { saleAmounts(parsed.data.price, parsed.data.shippingPrice ?? 0); }
+    catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
   }
   const [bucket] = await db
     .select()
@@ -532,7 +546,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   }
   const [listing] = await db
     .insert(listingsTable)
-    .values({ ...parsed.data, bucketId: bucket.id, price: String(parsed.data.price), memberId })
+    .values({ ...parsed.data, bucketId: bucket.id, price: String(parsed.data.price), shippingPrice: String(parsed.data.shippingPrice ?? 0), memberId })
     .returning();
   res.status(201).json(
     CreateListingResponse.parse({
@@ -543,6 +557,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
       memberName: profile.name,
       sellerFoundingMember: profile.foundingMember,
       price: Number(listing.price),
+      shippingPrice: Number(listing.shippingPrice ?? 0),
       createdAt: listing.createdAt.toISOString(),
     }),
   );
@@ -567,6 +582,10 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  if (parsed.data.type !== "trade") {
+    try { saleAmounts(parsed.data.price, parsed.data.shippingPrice ?? 0); }
+    catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
+  }
   const [bucket] = await db
     .select()
     .from(bucketsTable)
@@ -578,8 +597,8 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   }
   const [row] = await db
     .update(listingsTable)
-    .set({ ...parsed.data, price: String(parsed.data.price) })
-    .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId)))
+    .set({ ...parsed.data, price: String(parsed.data.price), shippingPrice: String(parsed.data.shippingPrice ?? 0) })
+    .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
     .returning();
   if (!row) {
     res.status(404).json({ error: "Listing not found." });
@@ -595,6 +614,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
       memberName: profile?.name ?? "",
       sellerFoundingMember: profile?.foundingMember ?? false,
       price: Number(row.price),
+      shippingPrice: Number(row.shippingPrice ?? 0),
       createdAt: row.createdAt.toISOString(),
     }),
   );
@@ -610,7 +630,7 @@ router.delete("/collectors/listings/:id", async (req, res): Promise<void> => {
   }
   const deleted = await db
     .delete(listingsTable)
-    .where(and(eq(listingsTable.id, Number(params.data.id)), eq(listingsTable.memberId, memberId)))
+    .where(and(eq(listingsTable.id, Number(params.data.id)), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
     .returning({ id: listingsTable.id });
   if (!deleted.length) {
     res.status(404).json({ error: "Listing not found." });
@@ -624,8 +644,36 @@ router.get("/collectors/members", async (req, res): Promise<void> => {
   res.json(GetMembersResponse.parse(await publicMemberRows()));
 });
 
+router.get("/collectors/rankings", async (req, res): Promise<void> => {
+  const viewer = await requireProfile(req, res);
+  if (!viewer) return;
+  const [{ selectedDesignIds }, profiles, catalogRows] = await Promise.all([
+    loadCatalogDesigns(),
+    db.select({
+      id: collectorProfilesTable.id,
+      name: collectorProfilesTable.name,
+      foundingMember: collectorProfilesTable.foundingMember,
+      shareCollection: collectorProfilesTable.shareCollection,
+    }).from(collectorProfilesTable).where(or(
+      eq(collectorProfilesTable.shareCollection, true),
+      eq(collectorProfilesTable.id, viewer),
+    )),
+    db.select({ total: count() }).from(bucketsTable),
+  ]);
+  const states = await db.select().from(bucketStatesTable)
+    .where(inArray(bucketStatesTable.memberId, profiles.map(profile => profile.id)));
+  const members = profiles.map(profile => ({
+    ...profile,
+    ownedCount: selectedDesignIds(states.filter(state => state.memberId === profile.id), "owned").size,
+  }));
+  res.json(GetCollectorRankingsResponse.parse(
+    collectorRankings(members, viewer, Number(catalogRows[0]?.total ?? 0)),
+  ));
+});
+
 router.get("/collectors/members/:id", async (req, res): Promise<void> => {
-  if (!(await requireProfile(req, res))) return;
+  const viewer = await requireProfile(req, res);
+  if (!viewer) return;
   const params = GetMemberParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -641,7 +689,7 @@ router.get("/collectors/members/:id", async (req, res): Promise<void> => {
   res.json(
     GetMemberResponse.parse({
       member,
-      shelf: profile.shareCollection
+      shelf: profile.shareCollection || viewer === profile.id
         ? shelf
         : { ...shelf, owned: [], wishlist: [] },
     }),

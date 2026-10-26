@@ -167,9 +167,48 @@ export const listingsTable = pgTable("listings", {
     .references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
   type: text("type").notNull(),
   price: numeric("price", { precision: 10, scale: 2 }).notNull().default("0"),
+  shippingPrice: numeric("shipping_price", { precision: 10, scale: 2 }).notNull().default("0"),
+  status: text("status").notNull().default("listed"),
   condition: text("condition").notNull(),
   notes: text("notes").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const sellerPayoutAccountsTable = pgTable("seller_payout_accounts", {
+  memberId: text("member_id").primaryKey().references(() => collectorProfilesTable.id),
+  stripeAccountId: text("stripe_account_id").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const marketplaceOrdersTable = pgTable("marketplace_orders", {
+  id: text("id").primaryKey(),
+  listingId: integer("listing_id").references(() => listingsTable.id, { onDelete: "set null" }),
+  buyerId: text("buyer_id").notNull().references(() => collectorProfilesTable.id),
+  sellerId: text("seller_id").notNull().references(() => collectorProfilesTable.id),
+  bucketId: text("bucket_id").notNull(),
+  bucketName: text("bucket_name").notNull(),
+  sellerAccountId: text("seller_account_id").notNull(),
+  state: text("state").notNull().default("listed"),
+  itemCents: integer("item_cents").notNull(),
+  shippingCents: integer("shipping_cents").notNull(),
+  grossCents: integer("gross_cents").notNull(),
+  feeCents: integer("fee_cents").notNull(),
+  netCents: integer("net_cents").notNull(),
+  checkoutSessionId: text("checkout_session_id").unique(),
+  paymentIntentId: text("payment_intent_id").unique(),
+  chargeId: text("charge_id").unique(),
+  transferId: text("transfer_id").unique(),
+  refundId: text("refund_id").unique(),
+  carrier: text("carrier"),
+  trackingNumber: text("tracking_number"),
+  shippingDetails: jsonb("shipping_details"),
+  deliveryConfirmedBy: text("delivery_confirmed_by"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+  shippedAt: timestamp("shipped_at", { withTimezone: true }),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+  releasedAt: timestamp("released_at", { withTimezone: true }),
+  refundedAt: timestamp("refunded_at", { withTimezone: true }),
 });
 
 export const releaseAlertDeliveriesTable = pgTable(

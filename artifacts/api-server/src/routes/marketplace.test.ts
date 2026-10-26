@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { after, mock, test } from "node:test";
+import { createServer } from "node:http";
+import express, { type Request } from "express";
+import * as actualDb from "@workspace/db";
+
+const orderId = "10000000-0000-4000-8000-000000000001";
+const storedOrder = {
+  id: orderId, buyer_id: "buyer", buyer_name: "Buyer", seller_id: "seller", seller_name: "Seller",
+  bucket_name: "Isolated fixture", state: "paid", item_cents: 10000, shipping_cents: 1000,
+  gross_cents: 11000, fee_cents: 550, net_cents: 10450, created_at: new Date(),
+  paid_at: new Date(), carrier: null, tracking_number: null, transfer_id: null, refund_id: null,
+  shipping_details: { name: "Private recipient", address: { line1: "Private address" } },
+};
+mock.module("@workspace/db", { namedExports: { ...actualDb, pool: {
+  query: async (sql: string, params: unknown[]) => {
+    if (sql.includes("FROM collector_profiles WHERE")) return { rows: params[0] === "missing" ? [] : [{ id: params[0], email: `${params[0]}@example.invalid`, group_confirmed: true }] };
+    if (sql.includes("JOIN collector_profiles")) return { rows: params[1] || ["buyer", "seller"].includes(String(params[0])) ? [storedOrder] : [] };
+    return { rows: [] };
+  },
+} } });
+mock.module(new URL("../lib/collectorAccess.ts", import.meta.url).href, { namedExports: {
+  currentUserId: (req: Request) => req.get("x-test-user") ?? null,
+  isAdminEmail: (email: string) => email === "owner@example.invalid",
+} });
+mock.module(new URL("../lib/membershipAccess.ts", import.meta.url).href, { namedExports: {
+  getMembership: async (id: string) => ({ hasAccess: id !== "lapsed" }),
+} });
+mock.module(new URL("../stripeClient.ts", import.meta.url).href, { namedExports: {
+  stripeReady: () => false,
+  getStripeClient: () => { throw new Error("Stripe must not be called in this unavailable-configuration test."); },
+} });
+after(() => mock.restoreAll());
+
+test("orders and shipping details are private to buyer/seller/owner; lapsed members cannot buy or sell", async () => {
+  const { default: routes } = await import("./marketplace");
+  const app = express(); app.use(express.json()); app.use("/api", routes);
+  const server = createServer(app); server.listen(0, "127.0.0.1"); await once(server, "listening");
+  const address = server.address(); assert.ok(address && typeof address === "object");
+  const base = `http://127.0.0.1:${address.port}/api/collectors/marketplace`;
+  const request = (user?: string, path = "/orders", post = false) => fetch(`${base}${path}`, {
+    method: post ? "POST" : "GET", headers: { ...(user ? { "x-test-user": user } : {}), "Content-Type": "application/json" },
+    ...(post ? { body: JSON.stringify({ action: "release" }) } : {}),
+  });
+  try {
+    assert.equal((await request()).status, 401);
+    assert.equal((await request("missing")).status, 403);
+    for (const path of ["/orders", "/payouts", "/onboard", "/listings/1/checkout", `/orders/${orderId}/action`]) {
+      assert.equal((await request("lapsed", path, !["/orders", "/payouts"].includes(path))).status, 402);
+    }
+    for (const user of ["buyer", "seller", "owner"]) {
+      const response = await request(user);
+      assert.equal(response.status, 200); assert.equal(response.headers.get("cache-control"), "private, no-store");
+      const data = await response.json() as Array<{ shippingDetails: unknown }>;
+      assert.equal(data.length, 1); assert.deepEqual(data[0].shippingDetails, storedOrder.shipping_details);
+    }
+    const outsider = await request("outsider");
+    assert.equal(outsider.status, 200);
+    assert.deepEqual(await outsider.json(), []);
+    const payouts = await request("seller", "/payouts");
+    const status = await payouts.json() as { checkoutAvailable: boolean };
+    assert.equal(status.checkoutAvailable, false);
+  } finally {
+    await new Promise<void>((resolve, reject) => { server.close(error => error ? reject(error) : resolve()); server.closeAllConnections(); });
+  }
+});

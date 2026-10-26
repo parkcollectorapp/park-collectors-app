@@ -1,0 +1,97 @@
+import { Router, type Request, type Response } from "express";
+import { pool } from "@workspace/db";
+import { currentUserId, isAdminEmail } from "../lib/collectorAccess";
+import { getMembership } from "../lib/membershipAccess";
+import { MarketplaceError } from "../lib/marketplacePolicy";
+import { withMarketplace } from "../lib/marketplace";
+import { stripeReady } from "../stripeClient";
+import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse } from "@workspace/api-zod";
+
+const router = Router();
+
+function originFor(req: Request) {
+  const origins = [process.env.REPLIT_DOMAINS, process.env.REPLIT_DEV_DOMAIN].filter(Boolean)
+    .flatMap(value => value!.split(",")).map(value => `https://${value.trim()}`);
+  if (process.env.POPCORN_APP_URL) origins.push(new URL(process.env.POPCORN_APP_URL).origin);
+  const origin = req.get("origin");
+  if (!origin || !origins.includes(origin)) throw new MarketplaceError("Open payments from the app's configured URL.", 400);
+  return origin;
+}
+
+async function member(req: Request) {
+  const id = currentUserId(req);
+  if (!id) throw new MarketplaceError("Sign in is required.", 401);
+  const { rows: [profile] } = await pool.query("SELECT id,email,group_confirmed FROM collector_profiles WHERE id=$1", [id]);
+  if (!profile?.group_confirmed) throw new MarketplaceError("Complete your collector profile first.", 403);
+  if (!(await getMembership(id))?.hasAccess) throw new MarketplaceError("Active membership is required.", 402);
+  return { id, email: profile.email as string, admin: isAdminEmail(profile.email) };
+}
+
+async function orderRows(viewer: { id: string; admin: boolean }, orderId?: string) {
+  const { rows } = await pool.query(`SELECT o.*,b.name AS buyer_name,s.name AS seller_name FROM marketplace_orders o
+    JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
+    WHERE ($2::boolean OR o.buyer_id=$1 OR o.seller_id=$1) AND ($3::text IS NULL OR o.id=$3)
+    ORDER BY o.created_at DESC`, [viewer.id,viewer.admin,orderId ?? null]);
+  return rows.map(row => ({
+    id: row.id, buyerId: row.buyer_id, buyerName: row.buyer_name, sellerId: row.seller_id, sellerName: row.seller_name,
+    bucketName: row.bucket_name, state: row.state, itemCents: row.item_cents, shippingCents: row.shipping_cents,
+    grossCents: row.gross_cents, feeCents: row.fee_cents, netCents: row.net_cents,
+    createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
+    shippedAt: row.shipped_at?.toISOString() ?? null, deliveredAt: row.delivered_at?.toISOString() ?? null,
+    releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,
+    carrier: row.carrier, trackingNumber: row.tracking_number, transferId: row.transfer_id,
+    refundId: row.refund_id, shippingDetails: row.shipping_details,
+  }));
+}
+
+function run(handler: (req: Request, res: Response) => Promise<void>) {
+  return async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    try { await handler(req, res); }
+    catch (error) {
+      if (error instanceof MarketplaceError) { res.status(error.status).json({ error: error.message }); return; }
+      req.log?.error({ err: error }, "Marketplace request failed");
+      res.status(502).json({ error: "Stripe could not complete this request. No successful payout is assumed. Please refresh and retry or contact the owner." });
+    }
+  };
+}
+
+router.get("/collectors/marketplace/payouts", run(async (req, res) => {
+  const viewer = await member(req);
+  if (!stripeReady()) {
+    res.json({ connected: false, ready: false, checkoutAvailable: false, message: "Marketplace payments are opening shortly. You may create listings; buyers cannot pay until Stripe and your payout account are ready." }); return;
+  }
+  res.json(await withMarketplace(service => service.payoutStatus(viewer.id)));
+}));
+
+router.post("/collectors/marketplace/onboard", run(async (req, res) => {
+  const viewer = await member(req);
+  const link = await withMarketplace(service => service.onboard(viewer, originFor(req)));
+  res.json({ url: link.url });
+}));
+
+router.post("/collectors/marketplace/listings/:id/checkout", run(async (req, res) => {
+  const viewer = await member(req);
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) throw new MarketplaceError("Invalid listing.", 400);
+  const { rows: [seller] } = await pool.query("SELECT member_id FROM listings WHERE id=$1", [id]);
+  if (!seller || !(await getMembership(seller.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
+  res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req))));
+}));
+
+router.get("/collectors/marketplace/orders", run(async (req, res) => {
+  res.json(GetMarketplaceOrdersResponse.parse(await orderRows(await member(req))));
+}));
+
+router.post("/collectors/marketplace/orders/:id/action", run(async (req, res) => {
+  const viewer = await member(req);
+  originFor(req);
+  const id = String(req.params.id);
+  const body = ActOnMarketplaceOrderBody.safeParse(req.body);
+  if (!body.success || !/^[0-9a-f-]{36}$/i.test(id)) throw new MarketplaceError("Invalid order action.", 400);
+  await withMarketplace(service => service.act(id, viewer.id, viewer.admin, body.data.action, body.data.carrier, body.data.trackingNumber));
+  const [result] = await orderRows(viewer, id);
+  res.json(ActOnMarketplaceOrderResponse.parse(result));
+}));
+
+export default router;

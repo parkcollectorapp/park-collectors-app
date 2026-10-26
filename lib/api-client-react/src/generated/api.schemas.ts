@@ -350,6 +350,8 @@ export const ListingType = {
 
 export interface Listing {
   sellerFoundingMember?: boolean;
+  shippingPrice?: number;
+  status?: string;
   id: string;
   bucketId: string;
   bucketName: string;
@@ -378,9 +380,17 @@ export const ListingInputType = {
 } as const;
 
 export interface ListingInput {
+  /**
+     * @minimum 0
+     * @maximum 999999.99
+     */
+  shippingPrice?: number;
   bucketId: string;
   type: ListingInputType;
-  /** @minimum 0 */
+  /**
+     * @minimum 0
+     * @maximum 999999.99
+     */
   price: number;
   /**
      * @minLength 1
@@ -474,6 +484,101 @@ export interface Member {
   email: string | null;
   /** @nullable */
   phone: string | null;
+}
+
+export interface MarketplaceLink {
+  url: string;
+}
+
+export interface SellerPayoutStatus {
+  connected: boolean;
+  ready: boolean;
+  checkoutAvailable: boolean;
+  message: string;
+}
+
+export type MarketplaceOrderActionAction = typeof MarketplaceOrderActionAction[keyof typeof MarketplaceOrderActionAction];
+
+
+export const MarketplaceOrderActionAction = {
+  verify: 'verify',
+  ship: 'ship',
+  receive: 'receive',
+  confirm_delivery: 'confirm_delivery',
+  release: 'release',
+  refund: 'refund',
+  cancel: 'cancel',
+} as const;
+
+export interface MarketplaceOrderAction {
+  action: MarketplaceOrderActionAction;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  carrier?: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  trackingNumber?: string;
+}
+
+/**
+ * @nullable
+ */
+export type MarketplaceOrderShippingDetails = { [key: string]: unknown } | null;
+
+export interface MarketplaceOrder {
+  id: string;
+  buyerId: string;
+  buyerName: string;
+  sellerId: string;
+  sellerName: string;
+  bucketName: string;
+  state: string;
+  itemCents: number;
+  shippingCents: number;
+  grossCents: number;
+  feeCents: number;
+  netCents: number;
+  createdAt: string;
+  /** @nullable */
+  paidAt?: string | null;
+  /** @nullable */
+  shippedAt?: string | null;
+  /** @nullable */
+  deliveredAt?: string | null;
+  /** @nullable */
+  releasedAt?: string | null;
+  /** @nullable */
+  refundedAt?: string | null;
+  /** @nullable */
+  carrier: string | null;
+  /** @nullable */
+  trackingNumber: string | null;
+  /** @nullable */
+  transferId: string | null;
+  /** @nullable */
+  refundId: string | null;
+  /** @nullable */
+  shippingDetails: MarketplaceOrderShippingDetails;
+}
+
+export interface CollectorRankingEntry {
+  id: string;
+  name: string;
+  rank: number;
+  ownedCount: number;
+  percentage: number;
+  foundingMember: boolean;
+  shareCollection: boolean;
+}
+
+export interface CollectorRankings {
+  catalogTotal: number;
+  entries: CollectorRankingEntry[];
+  yourRank: CollectorRankingEntry;
 }
 
 export interface MemberDetail {

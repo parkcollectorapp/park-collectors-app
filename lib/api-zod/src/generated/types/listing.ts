@@ -8,6 +8,8 @@ import type { ListingType } from './listingType';
 
 export interface Listing {
   sellerFoundingMember?: boolean;
+  shippingPrice?: number;
+  status?: string;
   id: string;
   bucketId: string;
   bucketName: string;

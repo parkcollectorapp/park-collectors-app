@@ -390,6 +390,32 @@
         }
       }
     },
+    "/collectors/marketplace/payouts": {
+      "get": {"operationId":"getSellerPayouts","responses":{"200":{"description":"Current Stripe Connect readiness","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerPayoutStatus"}}}}}}
+    },
+    "/collectors/marketplace/onboard": {
+      "post": {"operationId":"onboardSeller","responses":{"200":{"description":"Stripe Express onboarding link","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
+    },
+    "/collectors/marketplace/listings/{id}/checkout": {
+      "post": {"operationId":"checkoutListing","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Buyer Checkout URL","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
+    },
+    "/collectors/marketplace/orders": {
+      "get": {"operationId":"getMarketplaceOrders","responses":{"200":{"description":"Own orders; all orders for owner","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}}
+    },
+    "/collectors/marketplace/orders/{id}/action": {
+      "post": {"operationId":"actOnMarketplaceOrder","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrderAction"}}}},"responses":{"200":{"description":"Updated order","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
+    },
+    "/collectors/rankings": {
+      "get": {
+        "operationId": "getCollectorRankings",
+        "responses": {
+          "200": {
+            "description": "Opt-in collection rankings, plus the viewer's private rank",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CollectorRankings"}}}
+          }
+        }
+      }
+    },
     "/collectors/members/{id}": {
       "get": {
         "operationId": "getMember",
@@ -1055,6 +1081,8 @@
         "type": "object",
         "properties": {
           "sellerFoundingMember": { "type": "boolean" },
+          "shippingPrice": {"type":"number"},
+          "status": {"type":"string"},
           "id": {
             "type": "string"
           },
@@ -1107,6 +1135,7 @@
       "ListingInput": {
         "type": "object",
         "properties": {
+          "shippingPrice": {"type":"number","minimum":0,"maximum":999999.99,"default":0},
           "bucketId": {
             "type": "string"
           },
@@ -1120,7 +1149,8 @@
           },
           "price": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 999999.99
           },
           "condition": {
             "type": "string",
@@ -1285,6 +1315,54 @@
           "email",
           "phone"
         ]
+      },
+      "MarketplaceLink": {
+        "type":"object","required":["url"],"properties":{"url":{"type":"string"}}
+      },
+      "SellerPayoutStatus": {
+        "type":"object","required":["connected","ready","checkoutAvailable","message"],
+        "properties":{"connected":{"type":"boolean"},"ready":{"type":"boolean"},"checkoutAvailable":{"type":"boolean"},"message":{"type":"string"}}
+      },
+      "MarketplaceOrderAction": {
+        "type":"object","required":["action"],
+        "properties":{
+          "action":{"type":"string","enum":["verify","ship","receive","confirm_delivery","release","refund","cancel"]},
+          "carrier":{"type":"string","minLength":1,"maxLength":100},
+          "trackingNumber":{"type":"string","minLength":1,"maxLength":200}
+        }
+      },
+      "MarketplaceOrder": {
+        "type":"object",
+        "required":["id","buyerId","buyerName","sellerId","sellerName","bucketName","state","itemCents","shippingCents","grossCents","feeCents","netCents","createdAt","carrier","trackingNumber","transferId","refundId","shippingDetails"],
+        "properties":{
+          "id":{"type":"string"},"buyerId":{"type":"string"},"buyerName":{"type":"string"},"sellerId":{"type":"string"},"sellerName":{"type":"string"},"bucketName":{"type":"string"},
+          "state":{"type":"string"},"itemCents":{"type":"integer"},"shippingCents":{"type":"integer"},"grossCents":{"type":"integer"},"feeCents":{"type":"integer"},"netCents":{"type":"integer"},
+          "createdAt":{"type":"string"},"paidAt":{"type":["string","null"]},"shippedAt":{"type":["string","null"]},"deliveredAt":{"type":["string","null"]},"releasedAt":{"type":["string","null"]},"refundedAt":{"type":["string","null"]},
+          "carrier":{"type":["string","null"]},"trackingNumber":{"type":["string","null"]},"transferId":{"type":["string","null"]},"refundId":{"type":["string","null"]},
+          "shippingDetails":{"type":["object","null"],"additionalProperties":true}
+        }
+      },
+      "CollectorRankingEntry": {
+        "type": "object",
+        "required": ["id", "name", "rank", "ownedCount", "percentage", "foundingMember", "shareCollection"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "rank": {"type": "integer"},
+          "ownedCount": {"type": "integer"},
+          "percentage": {"type": "number"},
+          "foundingMember": {"type": "boolean"},
+          "shareCollection": {"type": "boolean"}
+        }
+      },
+      "CollectorRankings": {
+        "type": "object",
+        "required": ["catalogTotal", "entries", "yourRank"],
+        "properties": {
+          "catalogTotal": {"type": "integer"},
+          "entries": {"type": "array", "items": {"$ref": "#/components/schemas/CollectorRankingEntry"}},
+          "yourRank": {"$ref": "#/components/schemas/CollectorRankingEntry"}
+        }
       },
       "MemberDetail": {
         "type": "object",

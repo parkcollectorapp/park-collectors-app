@@ -56,7 +56,7 @@ function WoodenSign() {
 }
 
 const features = [
-  { icon: BookOpen, title: 'The complete catalog', text: 'All 362 premium buckets released worldwide, in one place — with photos for the designs we have them for.' },
+  { icon: BookOpen, title: 'The complete catalog', text: 'Premium buckets released worldwide, in one place — with photos for the designs we have them for.' },
   { icon: Tag, title: 'Original release prices', text: 'Original prices on bucket pages when known, including original currency and tax notes.' },
   { icon: Gem, title: 'Rare facts', text: 'Rare and limited-edition details, shown only where they are actually known.' },
   { icon: Star, title: 'Ratings and market values', text: 'Collector ratings and condition-based market values, wherever a published guide supports them.' },
@@ -68,6 +68,8 @@ const features = [
 
 export function LandingPage() {
   const { offer, retry, fetching } = useOffer();
+  const { data: membership } = useMembershipStatus();
+  const catalogCount = membership?.catalogCount;
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -76,9 +78,9 @@ export function LandingPage() {
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
     const prevDesc = meta.content;
     document.title = 'Disney Popcorn Bucket Collectors — Catalog, Checklist & Trading for Premium Buckets';
-    meta.content = 'The complete collector’s companion for Disney premium popcorn buckets: a 362-bucket worldwide catalog, original prices, checklist, wishlist and trading. First 50 Founding Members join free.';
+    meta.content = `The complete collector’s companion for Disney premium popcorn buckets: ${catalogCount == null ? 'a worldwide catalog' : `a ${catalogCount}-bucket worldwide catalog`}, original prices, checklist, wishlist and trading. First 50 Founding Members join free.`;
     return () => { document.title = prevTitle; if (created) meta?.remove(); else if (meta) meta.content = prevDesc; };
-  }, []);
+  }, [catalogCount]);
 
   const price = offer.kind === 'free' || offer.kind === 'paid' ? offer.price : '$4.99';
 
@@ -104,8 +106,8 @@ export function LandingPage() {
       <ul className="lp-features">
         {features.map(({ icon: Icon, title, text }, i) => <li key={title} className={`lp-feature ${i === 0 ? 'lp-feature-lead' : ''}`}>
           <span className="lp-feature-icon" aria-hidden="true">{i === 0 ? <Camera size={20} /> : <Icon size={20} />}</span>
-          <h3>{title}</h3><p>{text}</p>
-          {i === 0 && <span className="lp-big-num" aria-hidden="true">362</span>}
+          <h3>{title}</h3><p>{i === 0 && catalogCount != null ? `All ${catalogCount} premium buckets released worldwide, in one place — with photos for the designs we have them for.` : text}</p>
+          {i === 0 && catalogCount != null && <span className="lp-big-num" aria-hidden="true">{catalogCount}</span>}
         </li>)}
       </ul>
     </section>

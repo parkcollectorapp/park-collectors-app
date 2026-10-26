@@ -29,6 +29,21 @@ export async function syncRareFacts(client: Client, facts: Record<string, string
 }
 const ALL_IDS = ["2", "3", "6", "10"];
 const REMOVED_IDS = ["3", "6", "10"];
+const ELF_IDS = ["311", "256", "259"];
+const ELF_REMOVED_IDS = ["256", "259"];
+const ELF_MERGE = "owner-approved-2024-2025-mickey-elf";
+const DISNEY100_IDS = ["188", "189"];
+const DISNEY100_REMOVED_IDS = ["189"];
+const DISNEY100_MERGE = "owner-approved-disney100-platinum-balloon";
+const RED_TIN_IDS = ["177", "179", "180"];
+const RED_TIN_REMOVED_IDS = ["179", "180"];
+const RED_TIN_MERGE = "owner-approved-red-christmas-musical-tin";
+const JACK_IDS = ["148", "146"];
+const JACK_REMOVED_IDS = ["146"];
+const JACK_MERGE = "owner-approved-2021-jack-skellington-face";
+const MICKEY_MUMMY_IDS = ["154", "167", "169"];
+const MICKEY_MUMMY_REMOVED_IDS = ["167", "169"];
+const MICKEY_MUMMY_MERGE = "owner-approved-mickey-mummy-2021-2022";
 // Explicit owner-approved removals only. Absence from a snapshot does NOT
 // authorize deleting future owner-added catalog records.
 const EXCLUDED_IDS = ["206"];
@@ -36,17 +51,19 @@ const PLACEHOLDERS = ["22", "25", "63", "166", "244", "245", "247", "264", "298"
 const BACKUP_TABLES = [
   "buckets", "bucket_states", "bucket_ratings", "bucket_market_values",
   "listings", "bucket_contributions", "release_alert_deliveries", "catalog_design_members",
+  "marketplace_orders",
 ] as const;
 
-async function backupMergeRows(client: Client) {
+async function backupMergeRows(client: Client, merge = MERGE, ids = ALL_IDS) {
   for (const table of BACKUP_TABLES) {
+    if (table === "marketplace_orders" && !(await client.query("SELECT to_regclass('marketplace_orders') AS name")).rows[0].name) continue;
     // Table and column names are internal constants, never request input.
     const column = table === "buckets" ? "id" : table === "catalog_design_members" ? "release_id" : "bucket_id";
     await client.query(`
       INSERT INTO catalog_merge_backups (key, merge, table_name, original_row)
       SELECT $1 || ':' || $2 || ':' || md5(to_jsonb(t)::text), $1, $2, to_jsonb(t)
       FROM ${table} t WHERE ${column} = ANY($3::text[])
-      ON CONFLICT (key) DO NOTHING`, [MERGE, table, ALL_IDS]);
+      ON CONFLICT (key) DO NOTHING`, [merge, table, ids]);
   }
 }
 
@@ -74,13 +91,15 @@ export function mergeCollectorStates(rows: Row[]) {
   };
 }
 
-async function remapMemberRows(client: Client) {
+async function remapMemberRows(client: Client, canonical = "2", ids = ALL_IDS, removed = REMOVED_IDS) {
+  // All identifiers below are internal owner-approved constants, not input.
+  const ALL_IDS = ids, REMOVED_IDS = removed;
   const states = (await client.query("SELECT * FROM bucket_states WHERE bucket_id = ANY($1::text[]) FOR UPDATE", [ALL_IDS])).rows;
   for (const memberId of new Set(states.map(row => row.member_id))) {
     const merged = mergeCollectorStates(states.filter(row => row.member_id === memberId));
     await client.query(`INSERT INTO bucket_states
       (member_id,bucket_id,owned,wishlisted,purchase_price,purchase_location,memory,updated_at)
-      VALUES ($1,'2',$2,$3,$4,$5,$6,$7)
+      VALUES ($1,'${canonical}',$2,$3,$4,$5,$6,$7)
       ON CONFLICT (member_id,bucket_id) DO UPDATE SET
       owned=EXCLUDED.owned,wishlisted=EXCLUDED.wishlisted,purchase_price=EXCLUDED.purchase_price,
       purchase_location=EXCLUDED.purchase_location,memory=EXCLUDED.memory,updated_at=EXCLUDED.updated_at`,
@@ -94,7 +113,7 @@ async function remapMemberRows(client: Client) {
     const rows = ratings.filter(row => row.member_id === memberId);
     const values = columns.map(column => rows.find(row => row[column] !== null)?.[column] ?? null);
     await client.query(`INSERT INTO bucket_ratings (member_id,bucket_id,${columns.join(",")},updated_at)
-      VALUES ($1,'2',$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (member_id,bucket_id)
+      VALUES ($1,'${canonical}',$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (member_id,bucket_id)
       DO UPDATE SET ${columns.map(column => `${column}=EXCLUDED.${column}`).join(",")},updated_at=EXCLUDED.updated_at`,
     [memberId, ...values, rows[0].updated_at]);
   }
@@ -102,27 +121,33 @@ async function remapMemberRows(client: Client) {
 
   // Preserve distinct sale/trade offers (different prices/conditions/notes may be
   // separate physical copies). Only collapse genuinely identical offers.
-  await client.query("UPDATE listings SET bucket_id='2' WHERE bucket_id = ANY($1::text[])", [REMOVED_IDS]);
-  await client.query(`DELETE FROM listings a USING listings b WHERE a.bucket_id='2' AND b.bucket_id='2'
+  const hasOrders = !!(await client.query("SELECT to_regclass('marketplace_orders') AS name")).rows[0].name;
+  await client.query(`UPDATE listings SET bucket_id='${canonical}' WHERE bucket_id = ANY($1::text[])`, [REMOVED_IDS]);
+  await client.query(`DELETE FROM listings a USING listings b WHERE a.bucket_id='${canonical}' AND b.bucket_id='${canonical}'
     AND a.id>b.id AND a.member_id=b.member_id AND a.type=b.type AND a.price=b.price
-    AND a.condition=b.condition AND a.notes=b.notes`);
-  await client.query("UPDATE bucket_contributions SET bucket_id='2' WHERE bucket_id = ANY($1::text[])", [REMOVED_IDS]);
+    AND a.condition=b.condition AND a.notes=b.notes AND a.shipping_price=b.shipping_price
+    AND a.status='listed' AND b.status='listed'
+    ${hasOrders ? "AND NOT EXISTS (SELECT 1 FROM marketplace_orders o WHERE o.listing_id IN (a.id,b.id))" : ""}`);
+  if (hasOrders) await client.query(`UPDATE marketplace_orders SET bucket_id='${canonical}' WHERE bucket_id=ANY($1::text[])`, [REMOVED_IDS]);
+  await client.query(`UPDATE bucket_contributions SET bucket_id='${canonical}' WHERE bucket_id = ANY($1::text[])`, [REMOVED_IDS]);
 
   // Values and delivery history have unique bucket keys. Keep the newest value
   // and strongest delivery status; originals remain intact in the backup.
   await client.query(`DELETE FROM bucket_market_values a USING bucket_market_values b
     WHERE a.bucket_id=ANY($1::text[]) AND b.bucket_id=ANY($1::text[])
-    AND (a.updated_at,a.id)<(b.updated_at,b.id)`, [ALL_IDS]);
-  await client.query("UPDATE bucket_market_values SET bucket_id='2' WHERE bucket_id=ANY($1::text[])", [REMOVED_IDS]);
+    AND ${canonical === "311"
+      ? "((a.bucket_id='311')::int,a.updated_at,a.id)<((b.bucket_id='311')::int,b.updated_at,b.id)"
+      : "(a.updated_at,a.id)<(b.updated_at,b.id)"}`, [ALL_IDS]);
+  await client.query(`UPDATE bucket_market_values SET bucket_id='${canonical}' WHERE bucket_id=ANY($1::text[])`, [REMOVED_IDS]);
   await client.query(`DELETE FROM release_alert_deliveries a USING release_alert_deliveries b
     WHERE a.bucket_id=ANY($1::text[]) AND b.bucket_id=ANY($1::text[]) AND a.member_id=b.member_id
     AND ((CASE WHEN a.status='sent' THEN 1 ELSE 0 END),a.id)
       < ((CASE WHEN b.status='sent' THEN 1 ELSE 0 END),b.id)`, [ALL_IDS]);
-  await client.query("UPDATE release_alert_deliveries SET bucket_id='2' WHERE bucket_id=ANY($1::text[])", [REMOVED_IDS]);
-  // Historical 2010–2012 releases are not newly announced designs.
+  await client.query(`UPDATE release_alert_deliveries SET bucket_id='${canonical}' WHERE bucket_id=ANY($1::text[])`, [REMOVED_IDS]);
+   // Historical releases are not newly announced designs.
   await client.query(`UPDATE release_alert_deliveries SET status='skipped',locked_at=NULL,
     last_error='Historical releases merged; not a new design'
-    WHERE bucket_id='2' AND status IN ('pending','processing','failed')`);
+    WHERE bucket_id='${canonical}' AND status IN ('pending','processing','failed')`);
 }
 
 /**
@@ -131,9 +156,9 @@ async function remapMemberRows(client: Client) {
  * The catalog JSON is bundled into the deployed server by esbuild.
  */
 export async function syncCatalogInTransaction(client: Client) {
-  if (catalog.length !== 362 || new Set(catalog.map(row => row.id)).size !== 362 ||
-      catalog.some(row => EXCLUDED_IDS.includes(row.id)) ||
-      catalog.filter(row => row.imageUrl).length !== 349 ||
+  if (catalog.length !== 354 || new Set(catalog.map(row => row.id)).size !== 354 ||
+      catalog.some(row => [...EXCLUDED_IDS, ...REMOVED_IDS, ...ELF_REMOVED_IDS, ...DISNEY100_REMOVED_IDS, ...RED_TIN_REMOVED_IDS, ...JACK_REMOVED_IDS, ...MICKEY_MUMMY_REMOVED_IDS].includes(row.id)) ||
+      catalog.filter(row => row.imageUrl).length !== 341 ||
       JSON.stringify(catalog.filter(row => !row.imageUrl).map(row => row.id).sort()) !== JSON.stringify([...PLACEHOLDERS].sort()))
     throw new Error("Authoritative catalog failed count/placeholder validation.");
     await client.query("SET LOCAL lock_timeout = '30s'");
@@ -142,7 +167,17 @@ export async function syncCatalogInTransaction(client: Client) {
     await client.query(`LOCK TABLE buckets,bucket_states,bucket_ratings,bucket_market_values,
       listings,bucket_contributions,release_alert_deliveries,catalog_design_members IN SHARE ROW EXCLUSIVE MODE`);
     const needsMerge = (await client.query("SELECT id FROM buckets WHERE id=ANY($1::text[])", [REMOVED_IDS])).rowCount! > 0;
+    const needsElfMerge = (await client.query("SELECT id FROM buckets WHERE id=ANY($1::text[])", [ELF_REMOVED_IDS])).rowCount! > 0;
+    const needsDisney100Merge = (await client.query("SELECT id FROM buckets WHERE id=ANY($1::text[])", [DISNEY100_REMOVED_IDS])).rowCount! > 0;
+    const needsRedTinMerge = (await client.query("SELECT id FROM buckets WHERE id=ANY($1::text[])", [RED_TIN_REMOVED_IDS])).rowCount! > 0;
+    const needsJackMerge = (await client.query("SELECT id FROM buckets WHERE id=ANY($1::text[])", [JACK_REMOVED_IDS])).rowCount! > 0;
+    const needsMickeyMummyMerge = (await client.query("SELECT id FROM buckets WHERE id=ANY($1::text[])", [MICKEY_MUMMY_REMOVED_IDS])).rowCount! > 0;
     if (needsMerge) await backupMergeRows(client);
+    if (needsElfMerge) await backupMergeRows(client, ELF_MERGE, ELF_IDS);
+    if (needsDisney100Merge) await backupMergeRows(client, DISNEY100_MERGE, DISNEY100_IDS);
+    if (needsRedTinMerge) await backupMergeRows(client, RED_TIN_MERGE, RED_TIN_IDS);
+    if (needsJackMerge) await backupMergeRows(client, JACK_MERGE, JACK_IDS);
+    if (needsMickeyMummyMerge) await backupMergeRows(client, MICKEY_MUMMY_MERGE, MICKEY_MUMMY_IDS);
     for (const row of catalog) {
       await client.query(`INSERT INTO buckets
         (id,name,year,release_date,date_precision,destination,park,notes,verification,characters,seasons,festivals,owned,image_url,release_history)
@@ -163,6 +198,58 @@ export async function syncCatalogInTransaction(client: Client) {
         VALUES ('2','2',$1) ON CONFLICT (release_id) DO UPDATE SET canonical_id='2',confirmed_by=EXCLUDED.confirmed_by`, [MERGE]);
       await client.query("DELETE FROM buckets WHERE id=ANY($1::text[])", [REMOVED_IDS]);
     }
+    if (needsElfMerge) {
+      await remapMemberRows(client, "311", ELF_IDS, ELF_REMOVED_IDS);
+      await client.query("UPDATE catalog_design_members SET canonical_id='311' WHERE canonical_id=ANY($1::text[])", [ELF_REMOVED_IDS]);
+      await client.query("DELETE FROM catalog_design_members WHERE release_id=ANY($1::text[])", [ELF_REMOVED_IDS]);
+      await client.query("DELETE FROM buckets WHERE id=ANY($1::text[])", [ELF_REMOVED_IDS]);
+    }
+    // This explicit self-membership prevents exact-name grouping from joining
+    // the modern Elf with the untouched 2014/2019 designs.
+    await client.query(`INSERT INTO catalog_design_members (release_id,canonical_id,confirmed_by)
+      VALUES ('311','311',$1) ON CONFLICT (release_id) DO UPDATE
+      SET canonical_id='311',confirmed_by=EXCLUDED.confirmed_by
+      WHERE catalog_design_members.canonical_id IS DISTINCT FROM '311'`, [ELF_MERGE]);
+    if (needsDisney100Merge) {
+      await remapMemberRows(client, "188", DISNEY100_IDS, DISNEY100_REMOVED_IDS);
+      await client.query("UPDATE catalog_design_members SET canonical_id='188' WHERE canonical_id=ANY($1::text[])", [DISNEY100_REMOVED_IDS]);
+      await client.query("DELETE FROM catalog_design_members WHERE release_id=ANY($1::text[])", [DISNEY100_REMOVED_IDS]);
+      await client.query("DELETE FROM buckets WHERE id=ANY($1::text[])", [DISNEY100_REMOVED_IDS]);
+    }
+    await client.query(`INSERT INTO catalog_design_members (release_id,canonical_id,confirmed_by)
+      VALUES ('188','188',$1) ON CONFLICT (release_id) DO UPDATE
+      SET canonical_id='188',confirmed_by=EXCLUDED.confirmed_by
+      WHERE catalog_design_members.canonical_id IS DISTINCT FROM '188'`, [DISNEY100_MERGE]);
+    if (needsRedTinMerge) {
+      await remapMemberRows(client, "177", RED_TIN_IDS, RED_TIN_REMOVED_IDS);
+      await client.query("UPDATE catalog_design_members SET canonical_id='177' WHERE canonical_id=ANY($1::text[])", [RED_TIN_REMOVED_IDS]);
+      await client.query("DELETE FROM catalog_design_members WHERE release_id=ANY($1::text[])", [RED_TIN_REMOVED_IDS]);
+      await client.query("DELETE FROM buckets WHERE id=ANY($1::text[])", [RED_TIN_REMOVED_IDS]);
+    }
+    await client.query(`INSERT INTO catalog_design_members (release_id,canonical_id,confirmed_by)
+      VALUES ('177','177',$1) ON CONFLICT (release_id) DO UPDATE
+      SET canonical_id='177',confirmed_by=EXCLUDED.confirmed_by
+      WHERE catalog_design_members.canonical_id IS DISTINCT FROM '177'`, [RED_TIN_MERGE]);
+    if (needsJackMerge) {
+      await remapMemberRows(client, "148", JACK_IDS, JACK_REMOVED_IDS);
+      await client.query("UPDATE catalog_design_members SET canonical_id='148' WHERE canonical_id=ANY($1::text[])", [JACK_REMOVED_IDS]);
+      await client.query("DELETE FROM catalog_design_members WHERE release_id=ANY($1::text[])", [JACK_REMOVED_IDS]);
+      await client.query("DELETE FROM buckets WHERE id=ANY($1::text[])", [JACK_REMOVED_IDS]);
+    }
+    await client.query(`INSERT INTO catalog_design_members (release_id,canonical_id,confirmed_by)
+      VALUES ('148','148',$1) ON CONFLICT (release_id) DO UPDATE
+      SET canonical_id='148',confirmed_by=EXCLUDED.confirmed_by
+      WHERE catalog_design_members.canonical_id IS DISTINCT FROM '148'`, [JACK_MERGE]);
+    if (needsMickeyMummyMerge) {
+      await remapMemberRows(client, "154", MICKEY_MUMMY_IDS, MICKEY_MUMMY_REMOVED_IDS);
+      await client.query("UPDATE catalog_design_members SET canonical_id='154' WHERE canonical_id=ANY($1::text[])", [MICKEY_MUMMY_REMOVED_IDS]);
+      await client.query("DELETE FROM catalog_design_members WHERE release_id=ANY($1::text[])", [MICKEY_MUMMY_REMOVED_IDS]);
+      await client.query("DELETE FROM buckets WHERE id=ANY($1::text[])", [MICKEY_MUMMY_REMOVED_IDS]);
+    }
+    await client.query(`INSERT INTO catalog_design_members (release_id,canonical_id,confirmed_by)
+      VALUES ('154','154',$1) ON CONFLICT (release_id) DO UPDATE
+      SET canonical_id='154',confirmed_by=EXCLUDED.confirmed_by
+      WHERE catalog_design_members.canonical_id IS DISTINCT FROM '154'`, [MICKEY_MUMMY_MERGE]);
     // Keep any other releases in an existing production design group together
     // if its old display row was excluded. Never delete those other releases.
     for (const excludedId of EXCLUDED_IDS) {
@@ -200,13 +287,13 @@ export async function syncCatalogInTransaction(client: Client) {
       count(NULLIF(image_url,''))::int AS photos FROM buckets`)).rows[0];
     const synced = (await client.query(`SELECT count(*)::int AS records,
       count(NULLIF(image_url,''))::int AS photos FROM buckets WHERE id=ANY($1::text[])`, [catalog.map(row => row.id)])).rows[0];
-    if (synced.records !== 362 || synced.photos !== 349)
+    if (synced.records !== catalog.length || synced.photos !== catalog.filter(row => row.imageUrl).length)
       throw new Error(`Catalog sync coverage mismatch; transaction rolled back.`);
     await syncOriginalPrices(client);
     await syncRareFacts(client);
 
     // Do not delete future owner-added designs or prevent their next startup.
-    return { ...result, placeholders: result.records - result.photos, merged: needsMerge };
+    return { ...result, placeholders: result.records - result.photos, merged: needsMerge || needsElfMerge || needsDisney100Merge || needsRedTinMerge || needsJackMerge || needsMickeyMummyMerge };
 }
 
 export async function syncAuthoritativeCatalog() {

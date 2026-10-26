@@ -62,7 +62,7 @@ export const requestContributionUploadBodySizeMax = 8388608;
 
 export const RequestContributionUploadBody = zod.object({
   "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
-  "size": zod.number().int().min(1).max(requestContributionUploadBodySizeMax)
+  "size": zod.int().min(1).max(requestContributionUploadBodySizeMax)
 })
 
 export const RequestContributionUploadResponse = zod.object({
@@ -144,12 +144,12 @@ export const HealthCheckResponse = zod.object({
 
 
 export const GetCollectorSummaryResponse = zod.object({
-  "catalogCount": zod.number().int(),
-  "releaseCount": zod.number().int(),
-  "targetCount": zod.number().int(),
-  "newCount": zod.number().int(),
-  "memberCount": zod.number().int(),
-  "listingCount": zod.number().int()
+  "catalogCount": zod.int(),
+  "releaseCount": zod.int(),
+  "targetCount": zod.int(),
+  "newCount": zod.int(),
+  "memberCount": zod.int(),
+  "listingCount": zod.int()
 })
 
 
@@ -170,7 +170,7 @@ export const getBucketsResponseAiRatingsOneOverallRatingMax = 5;
 export const GetBucketsResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -188,7 +188,7 @@ export const GetBucketsResponseItem = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -204,32 +204,32 @@ export const GetBucketsResponseItem = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -245,21 +245,21 @@ export const GetBucketsResponseItem = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -290,7 +290,7 @@ export const getBucketResponseAiRatingsOneOverallRatingMax = 5;
 export const GetBucketResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -308,7 +308,7 @@ export const GetBucketResponse = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -324,32 +324,32 @@ export const GetBucketResponse = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -365,21 +365,21 @@ export const GetBucketResponse = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -405,7 +405,7 @@ export const getReleasesResponseAiRatingsOneOverallRatingMax = 5;
 export const GetReleasesResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -423,7 +423,7 @@ export const GetReleasesResponseItem = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -439,32 +439,32 @@ export const GetReleasesResponseItem = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -480,21 +480,21 @@ export const GetReleasesResponseItem = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -578,7 +578,7 @@ export const GetMyShelfResponse = zod.object({
   "owned": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -596,7 +596,7 @@ export const GetMyShelfResponse = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -612,32 +612,32 @@ export const GetMyShelfResponse = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -653,21 +653,21 @@ export const GetMyShelfResponse = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -677,7 +677,7 @@ export const GetMyShelfResponse = zod.object({
   "wishlist": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -695,7 +695,7 @@ export const GetMyShelfResponse = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -711,32 +711,32 @@ export const GetMyShelfResponse = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -752,21 +752,21 @@ export const GetMyShelfResponse = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -775,6 +775,8 @@ export const GetMyShelfResponse = zod.object({
 })),
   "listings": zod.array(zod.object({
   "sellerFoundingMember": zod.boolean().optional(),
+  "shippingPrice": zod.number().optional(),
+  "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -820,12 +822,12 @@ export const UpdateBucketStateBody = zod.object({
   "purchasePrice": zod.number().min(updateBucketStateBodyPurchasePriceMin).max(updateBucketStateBodyPurchasePriceMax).nullish(),
   "purchaseLocation": zod.string().max(updateBucketStateBodyPurchaseLocationMax).nullish(),
   "memory": zod.string().max(updateBucketStateBodyMemoryMax).nullish(),
-  "designAppeal": zod.number().int().min(1).max(updateBucketStateBodyDesignAppealMax).nullish(),
-  "overallAssessment": zod.number().int().min(1).max(updateBucketStateBodyOverallAssessmentMax).nullish(),
-  "rarityLimitedProduction": zod.number().int().min(1).max(updateBucketStateBodyRarityLimitedProductionMax).nullish(),
-  "interactiveFeatures": zod.number().int().min(1).max(updateBucketStateBodyInteractiveFeaturesMax).nullish(),
-  "collectorValuePotential": zod.number().int().min(1).max(updateBucketStateBodyCollectorValuePotentialMax).nullish(),
-  "overallRating": zod.number().int().min(1).max(updateBucketStateBodyOverallRatingMax).nullish()
+  "designAppeal": zod.int().min(1).max(updateBucketStateBodyDesignAppealMax).nullish(),
+  "overallAssessment": zod.int().min(1).max(updateBucketStateBodyOverallAssessmentMax).nullish(),
+  "rarityLimitedProduction": zod.int().min(1).max(updateBucketStateBodyRarityLimitedProductionMax).nullish(),
+  "interactiveFeatures": zod.int().min(1).max(updateBucketStateBodyInteractiveFeaturesMax).nullish(),
+  "collectorValuePotential": zod.int().min(1).max(updateBucketStateBodyCollectorValuePotentialMax).nullish(),
+  "overallRating": zod.int().min(1).max(updateBucketStateBodyOverallRatingMax).nullish()
 })
 
 export const UpdateBucketStateResponse = zod.object({
@@ -835,6 +837,8 @@ export const UpdateBucketStateResponse = zod.object({
 
 export const GetListingsResponseItem = zod.object({
   "sellerFoundingMember": zod.boolean().optional(),
+  "shippingPrice": zod.number().optional(),
+  "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -849,7 +853,12 @@ export const GetListingsResponseItem = zod.object({
 export const GetListingsResponse = zod.array(GetListingsResponseItem)
 
 
+export const createListingBodyShippingPriceDefault = 0;
+export const createListingBodyShippingPriceMin = 0;
+export const createListingBodyShippingPriceMax = 999999.99;
+
 export const createListingBodyPriceMin = 0;
+export const createListingBodyPriceMax = 999999.99;
 
 export const createListingBodyConditionMax = 100;
 
@@ -858,15 +867,18 @@ export const createListingBodyNotesMax = 2000;
 
 
 export const CreateListingBody = zod.object({
+  "shippingPrice": zod.number().min(createListingBodyShippingPriceMin).max(createListingBodyShippingPriceMax).default(createListingBodyShippingPriceDefault),
   "bucketId": zod.string(),
   "type": zod.enum(['sale', 'trade', 'both']),
-  "price": zod.number().min(createListingBodyPriceMin),
+  "price": zod.number().min(createListingBodyPriceMin).max(createListingBodyPriceMax),
   "condition": zod.string().min(1).max(createListingBodyConditionMax),
   "notes": zod.string().max(createListingBodyNotesMax)
 })
 
 export const CreateListingResponse = zod.object({
   "sellerFoundingMember": zod.boolean().optional(),
+  "shippingPrice": zod.number().optional(),
+  "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -884,7 +896,12 @@ export const EditListingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const editListingBodyShippingPriceDefault = 0;
+export const editListingBodyShippingPriceMin = 0;
+export const editListingBodyShippingPriceMax = 999999.99;
+
 export const editListingBodyPriceMin = 0;
+export const editListingBodyPriceMax = 999999.99;
 
 export const editListingBodyConditionMax = 100;
 
@@ -893,15 +910,18 @@ export const editListingBodyNotesMax = 2000;
 
 
 export const EditListingBody = zod.object({
+  "shippingPrice": zod.number().min(editListingBodyShippingPriceMin).max(editListingBodyShippingPriceMax).default(editListingBodyShippingPriceDefault),
   "bucketId": zod.string(),
   "type": zod.enum(['sale', 'trade', 'both']),
-  "price": zod.number().min(editListingBodyPriceMin),
+  "price": zod.number().min(editListingBodyPriceMin).max(editListingBodyPriceMax),
   "condition": zod.string().min(1).max(editListingBodyConditionMax),
   "notes": zod.string().max(editListingBodyNotesMax)
 })
 
 export const EditListingResponse = zod.object({
   "sellerFoundingMember": zod.boolean().optional(),
+  "shippingPrice": zod.number().optional(),
+  "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -928,14 +948,130 @@ export const GetMembersResponseItem = zod.object({
   "foundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
-  "ownedCount": zod.number().int(),
-  "wishlistCount": zod.number().int().nullable(),
+  "ownedCount": zod.int(),
+  "wishlistCount": zod.int().nullable(),
   "shareCollection": zod.boolean(),
-  "listingCount": zod.number().int(),
+  "listingCount": zod.int(),
   "email": zod.string().nullable(),
   "phone": zod.string().nullable()
 })
 export const GetMembersResponse = zod.array(GetMembersResponseItem)
+
+
+export const GetSellerPayoutsResponse = zod.object({
+  "connected": zod.boolean(),
+  "ready": zod.boolean(),
+  "checkoutAvailable": zod.boolean(),
+  "message": zod.string()
+})
+
+
+export const OnboardSellerResponse = zod.object({
+  "url": zod.string()
+})
+
+
+export const CheckoutListingParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const CheckoutListingResponse = zod.object({
+  "url": zod.string()
+})
+
+
+export const GetMarketplaceOrdersResponseItem = zod.object({
+  "id": zod.string(),
+  "buyerId": zod.string(),
+  "buyerName": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "bucketName": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "feeCents": zod.int(),
+  "netCents": zod.int(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "shippedAt": zod.string().nullish(),
+  "deliveredAt": zod.string().nullish(),
+  "releasedAt": zod.string().nullish(),
+  "refundedAt": zod.string().nullish(),
+  "carrier": zod.string().nullable(),
+  "trackingNumber": zod.string().nullable(),
+  "transferId": zod.string().nullable(),
+  "refundId": zod.string().nullable(),
+  "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+export const GetMarketplaceOrdersResponse = zod.array(GetMarketplaceOrdersResponseItem)
+
+
+export const ActOnMarketplaceOrderParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const actOnMarketplaceOrderBodyCarrierMax = 100;
+
+export const actOnMarketplaceOrderBodyTrackingNumberMax = 200;
+
+
+
+export const ActOnMarketplaceOrderBody = zod.object({
+  "action": zod.enum(['verify', 'ship', 'receive', 'confirm_delivery', 'release', 'refund', 'cancel']),
+  "carrier": zod.string().min(1).max(actOnMarketplaceOrderBodyCarrierMax).optional(),
+  "trackingNumber": zod.string().min(1).max(actOnMarketplaceOrderBodyTrackingNumberMax).optional()
+})
+
+export const ActOnMarketplaceOrderResponse = zod.object({
+  "id": zod.string(),
+  "buyerId": zod.string(),
+  "buyerName": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "bucketName": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "feeCents": zod.int(),
+  "netCents": zod.int(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "shippedAt": zod.string().nullish(),
+  "deliveredAt": zod.string().nullish(),
+  "releasedAt": zod.string().nullish(),
+  "refundedAt": zod.string().nullish(),
+  "carrier": zod.string().nullable(),
+  "trackingNumber": zod.string().nullable(),
+  "transferId": zod.string().nullable(),
+  "refundId": zod.string().nullable(),
+  "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
+export const GetCollectorRankingsResponse = zod.object({
+  "catalogTotal": zod.int(),
+  "entries": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "rank": zod.int(),
+  "ownedCount": zod.int(),
+  "percentage": zod.number(),
+  "foundingMember": zod.boolean(),
+  "shareCollection": zod.boolean()
+})),
+  "yourRank": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "rank": zod.int(),
+  "ownedCount": zod.int(),
+  "percentage": zod.number(),
+  "foundingMember": zod.boolean(),
+  "shareCollection": zod.boolean()
+})
+})
 
 
 export const GetMemberParams = zod.object({
@@ -973,10 +1109,10 @@ export const GetMemberResponse = zod.object({
   "foundingMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
-  "ownedCount": zod.number().int(),
-  "wishlistCount": zod.number().int().nullable(),
+  "ownedCount": zod.int(),
+  "wishlistCount": zod.int().nullable(),
   "shareCollection": zod.boolean(),
-  "listingCount": zod.number().int(),
+  "listingCount": zod.int(),
   "email": zod.string().nullable(),
   "phone": zod.string().nullable()
 }),
@@ -984,7 +1120,7 @@ export const GetMemberResponse = zod.object({
   "owned": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1002,7 +1138,7 @@ export const GetMemberResponse = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1018,32 +1154,32 @@ export const GetMemberResponse = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -1059,21 +1195,21 @@ export const GetMemberResponse = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -1083,7 +1219,7 @@ export const GetMemberResponse = zod.object({
   "wishlist": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1101,7 +1237,7 @@ export const GetMemberResponse = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1117,32 +1253,32 @@ export const GetMemberResponse = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -1158,21 +1294,21 @@ export const GetMemberResponse = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -1181,6 +1317,8 @@ export const GetMemberResponse = zod.object({
 })),
   "listings": zod.array(zod.object({
   "sellerFoundingMember": zod.boolean().optional(),
+  "shippingPrice": zod.number().optional(),
+  "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -1197,10 +1335,10 @@ export const GetMemberResponse = zod.object({
 
 
 export const GetAdminStatsResponse = zod.object({
-  "signups": zod.number().int(),
-  "ownedCount": zod.number().int(),
-  "wishlistCount": zod.number().int(),
-  "listingCount": zod.number().int(),
+  "signups": zod.int(),
+  "ownedCount": zod.int(),
+  "wishlistCount": zod.int(),
+  "listingCount": zod.int(),
   "members": zod.array(zod.object({
   "foundingMember": zod.boolean().optional(),
   "id": zod.string(),
@@ -1228,14 +1366,14 @@ export const GetDesignHistoryQueryParams = zod.object({
 
 export const GetDesignHistoryResponse = zod.object({
   "entries": zod.array(zod.object({
-  "id": zod.number().int(),
+  "id": zod.int(),
   "confirmedBy": zod.string(),
   "confirmedAt": zod.coerce.date(),
   "canonicalId": zod.string(),
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1274,7 +1412,7 @@ export const restoreDesignCombinationResponseAiRatingsOneOverallRatingMax = 5;
 export const RestoreDesignCombinationResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1292,7 +1430,7 @@ export const RestoreDesignCombinationResponseItem = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1308,32 +1446,32 @@ export const RestoreDesignCombinationResponseItem = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -1349,21 +1487,21 @@ export const RestoreDesignCombinationResponseItem = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -1390,7 +1528,7 @@ export const getAdminDesignsResponseAiRatingsOneOverallRatingMax = 5;
 export const GetAdminDesignsResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1408,7 +1546,7 @@ export const GetAdminDesignsResponseItem = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1424,32 +1562,32 @@ export const GetAdminDesignsResponseItem = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -1465,21 +1603,21 @@ export const GetAdminDesignsResponseItem = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -1519,7 +1657,7 @@ export const combineCatalogDesignsResponseAiRatingsOneOverallRatingMax = 5;
 export const CombineCatalogDesignsResponse = zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1537,7 +1675,7 @@ export const CombineCatalogDesignsResponse = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1553,32 +1691,32 @@ export const CombineCatalogDesignsResponse = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -1594,21 +1732,21 @@ export const CombineCatalogDesignsResponse = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -1652,7 +1790,7 @@ export const PreviewDesignSeparationResponse = zod.object({
   "designs": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1670,7 +1808,7 @@ export const PreviewDesignSeparationResponse = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1686,32 +1824,32 @@ export const PreviewDesignSeparationResponse = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -1727,21 +1865,21 @@ export const PreviewDesignSeparationResponse = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -1787,7 +1925,7 @@ export const separateCatalogDesignResponseAiRatingsOneOverallRatingMax = 5;
 export const SeparateCatalogDesignResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1805,7 +1943,7 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "releases": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.string().nullable(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1821,32 +1959,32 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "rareFact": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
-  "communityRatingCount": zod.number().int().optional(),
-  "myRating": zod.number().int().nullish(),
+  "communityRatingCount": zod.int().optional(),
+  "myRating": zod.int().nullish(),
   "ratingBreakdown": zod.object({
   "designAppeal": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallAssessment": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "rarityLimitedProduction": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "interactiveFeatures": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "collectorValuePotential": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 }),
   "overallRating": zod.object({
   "average": zod.number().nullable(),
-  "count": zod.number().int()
+  "count": zod.int()
 })
 }).optional(),
   "aiRatings": zod.union([zod.object({
@@ -1862,21 +2000,21 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "photoUsed": zod.boolean()
 }),zod.null()]),
   "myRatings": zod.object({
-  "designAppeal": zod.number().int().nullable(),
-  "overallAssessment": zod.number().int().nullable(),
-  "rarityLimitedProduction": zod.number().int().nullable(),
-  "interactiveFeatures": zod.number().int().nullable(),
-  "collectorValuePotential": zod.number().int().nullable(),
-  "overallRating": zod.number().int().nullable()
+  "designAppeal": zod.int().nullable(),
+  "overallAssessment": zod.int().nullable(),
+  "rarityLimitedProduction": zod.int().nullable(),
+  "interactiveFeatures": zod.int().nullable(),
+  "collectorValuePotential": zod.int().nullable(),
+  "overallRating": zod.int().nullable()
 }).optional(),
   "marketValue": zod.union([zod.object({
   "low": zod.number(),
   "high": zod.number(),
   "currency": zod.string(),
   "sourceName": zod.string(),
-  "sourceUrl": zod.union([zod.string().url(),zod.enum([''])]),
+  "sourceUrl": zod.union([zod.url(),zod.enum([''])]),
   "method": zod.string(),
-  "observedSales": zod.number().int().nullable(),
+  "observedSales": zod.int().nullable(),
   "asOf": zod.coerce.date()
 }),zod.null()]).optional(),
   "purchasePrice": zod.number().nullish(),
@@ -1895,13 +2033,13 @@ export const importCatalogBodyConfirmedNewDesignReleaseIdsMax = 1000;
 export const ImportCatalogBody = zod.object({
   "confirmedNewDesignReleaseIds": zod.array(zod.string().min(1)).max(importCatalogBodyConfirmedNewDesignReleaseIdsMax).optional().describe('Owner-reviewed release IDs confirmed to be genuinely new physical designs, never sold at any park. Omit or leave empty to import without sending emails. Known existing designs are still excluded by the server.'),
   "buckets": zod.array(zod.object({
-  "id": zod.union([zod.string(),zod.number().int()]),
+  "id": zod.union([zod.string(),zod.int()]),
   "name": zod.string().min(1),
-  "year": zod.number().int(),
+  "year": zod.int(),
   "releaseDate": zod.coerce.date().nullish(),
   "originalPrice": zod.string().nullish().describe('Optional original retail price text. Omit to preserve an existing price.'),
   "rareFact": zod.string().nullish().describe('Optional rare fact text. Omit to preserve an existing fact; null clears it.'),
-  "imageUrl": zod.string().url().nullish(),
+  "imageUrl": zod.url().nullish(),
   "datePrecision": zod.string().optional(),
   "destination": zod.string(),
   "park": zod.string(),
@@ -1915,12 +2053,12 @@ export const ImportCatalogBody = zod.object({
 })
 
 export const ImportCatalogResponse = zod.object({
-  "catalogCount": zod.number().int(),
-  "releaseCount": zod.number().int(),
-  "targetCount": zod.number().int(),
-  "newCount": zod.number().int(),
-  "memberCount": zod.number().int(),
-  "listingCount": zod.number().int()
+  "catalogCount": zod.int(),
+  "releaseCount": zod.int(),
+  "targetCount": zod.int(),
+  "newCount": zod.int(),
+  "memberCount": zod.int(),
+  "listingCount": zod.int()
 })
 
 

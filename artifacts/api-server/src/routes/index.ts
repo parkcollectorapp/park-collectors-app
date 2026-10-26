@@ -4,11 +4,13 @@ import collectorsRouter from "./collectors";
 import bucketPhotosRouter from "./bucketPhotos";
 import contributionsRouter from "./contributions";
 import membershipRouter from "./membership";
+import marketplaceRouter from "./marketplace";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(membershipRouter);
+router.use(marketplaceRouter);
 router.use(collectorsRouter);
 router.use(bucketPhotosRouter);
 router.use(contributionsRouter);

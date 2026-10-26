@@ -1,0 +1,137 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'wouter';
+import { useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, Landmark, LoaderCircle, PackageCheck, RefreshCw, ShieldCheck, Truck } from 'lucide-react';
+import {
+  useGetSellerPayouts, useOnboardSeller, useCheckoutListing, useGetMarketplaceOrders, useActOnMarketplaceOrder,
+  getGetSellerPayoutsQueryKey, getGetMarketplaceOrdersQueryKey, getGetListingsQueryKey,
+} from '@workspace/api-client-react';
+import type { Listing, MarketplaceOrder } from '@workspace/api-client-react';
+import { apiFailure } from '@/components/CollectorProfileGate';
+import { availableActions, centsLabel, quote, stateLabels, type OrderActionName } from '@/lib/marketplaceMoney';
+import './marketplace.css';
+
+const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
+
+export const FEE_COPY = 'A 5% seller fee is deducted from your payout.';
+export const FUNDS_COPY = 'Payments are held in the platform Stripe balance until delivery is confirmed, then released to the seller. This is not a legal escrow service. Stripe processing fees are paid by the platform. All sale payments happen only through platform Stripe checkout; never pay or accept payment directly.';
+
+export function PayoutCard() {
+  const { data, isLoading, isError, refetch } = useGetSellerPayouts({ query: { queryKey: getGetSellerPayoutsQueryKey(), refetchOnMount: 'always' } });
+  const onboard = useOnboardSeller();
+  const [error, setError] = useState('');
+  useEffect(() => { if (window.location.search.includes('onboarding')) void refetch(); }, [refetch]);
+  const start = () => { setError(''); onboard.mutate(undefined, { onSuccess: r => { window.location.assign(r.url); }, onError: e => setError(errText(e, 'Could not open Stripe onboarding. Please try again.')) }); };
+  return <section className="payout-card surface" data-testid="card-payouts">
+    <div className="payout-head"><Landmark size={20} /><div><div className="eyebrow">SELLER PAYOUTS</div><h2 className="story">Stripe payout account</h2></div></div>
+    {isLoading ? <p role="status">Checking your payout account…</p> : isError || !data ? <div><p className="form-error">Payout status could not be loaded.</p><button className="button-quiet" onClick={() => void refetch()}>Try again</button></div> : <>
+      <p data-testid="status-payouts"><strong>{data.ready ? 'Ready for payouts' : data.connected ? 'Setup incomplete' : 'Not connected'}</strong> · {data.message}</p>
+      {!data.checkoutAvailable && <p className="market-warning"><AlertTriangle size={15} /> Marketplace checkout is not available right now. Buyers cannot pay until it is configured.</p>}
+      {!data.ready && <p className="market-warning"><AlertTriangle size={15} /> Until your payout account is ready, buyers cannot check out your sale listings.</p>}
+      <button className="button-gold" onClick={start} disabled={onboard.isPending} data-testid="button-onboard">{onboard.isPending ? 'Opening Stripe…' : data.connected ? (data.ready ? 'Manage payout account' : 'Finish payout setup') : 'Connect payout account'}</button>
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </>}
+  </section>;
+}
+
+export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; isOwn: boolean; signedIn?: boolean }) {
+  const checkout = useCheckoutListing();
+  const [error, setError] = useState('');
+  if (item.type === 'trade') return <div className="listing-money"><strong>Trade only</strong></div>;
+  const q = quote(item.price, item.shippingPrice ?? 0);
+  const status = item.status ?? 'listed';
+  const buy = () => { setError(''); checkout.mutate({ id: item.id }, { onSuccess: r => { window.location.assign(r.url); }, onError: e => setError(errText(e, 'Checkout could not start. The seller may not be ready for payouts yet.')) }); };
+  return <div className="listing-money" data-testid={`money-listing-${item.id}`}>
+    <div className="money-row"><span>Item</span><span>{centsLabel(q.itemCents)}</span></div>
+    <div className="money-row"><span>Shipping</span><span>{item.shippingPrice === undefined ? 'Not set' : centsLabel(q.shippingCents)}</span></div>
+    <div className="money-row money-total"><span>Total</span><strong data-testid={`text-total-${item.id}`}>{centsLabel(q.grossCents)}</strong></div>
+    {isOwn && <div className="money-row money-net"><span>Your expected payout</span><span data-testid={`text-net-${item.id}`}>{centsLabel(q.netCents)} after {centsLabel(q.feeCents)} fee</span></div>}
+    {status !== 'listed' && <span className="order-pill">{status === 'reserved' ? 'Checkout in progress' : 'Sold'}</span>}
+    {!isOwn && signedIn && status === 'listed' && <button className="button-gold buy-button" onClick={buy} disabled={checkout.isPending} data-testid={`button-buy-${item.id}`}>{checkout.isPending ? <><LoaderCircle size={15} className="spin" /> Opening checkout…</> : `Buy for ${centsLabel(q.grossCents)}`}</button>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+  </div>;
+}
+
+function Address({ details }: { details: MarketplaceOrder['shippingDetails'] }) {
+  if (!details) return <span>Not provided yet</span>;
+  const d = details as { name?: string; address?: Record<string, string | null> };
+  const a = d.address ?? {};
+  return <span>{[d.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(' '), a.country].filter(Boolean).join(', ')}</span>;
+}
+
+const actionLabel: Record<OrderActionName, string> = {
+  verify: 'Recheck payment', ship: 'Mark shipped', receive: 'Item received', confirm_delivery: 'Confirm delivery',
+  release: 'Release funds to seller', refund: 'Refund buyer', cancel: 'Cancel order',
+};
+const confirmCopy: Partial<Record<OrderActionName, string>> = {
+  receive: 'Confirm you received this item. This releases the funds to the seller and cannot be undone.',
+  confirm_delivery: 'Confirm you have checked the carrier tracking and it shows delivered. No funds are transferred until you release them separately.',
+  release: 'Release the seller payout now? This transfers funds from the platform Stripe balance.',
+  refund: 'Refund the buyer in full? Refunds may take several days and can show as pending.',
+  cancel: 'Cancel this checkout? Any open Stripe checkout session will be expired first.',
+};
+
+export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; meId?: string; isOwner: boolean }) {
+  const qc = useQueryClient();
+  const act = useActOnMarketplaceOrder();
+  const [error, setError] = useState('');
+  const [shipOpen, setShipOpen] = useState(false);
+  const [carrier, setCarrier] = useState('');
+  const [tracking, setTracking] = useState('');
+  const role = { isBuyer: order.buyerId === meId, isSeller: order.sellerId === meId, isOwner };
+  const actions = availableActions(order.state, role);
+  const run = (action: OrderActionName, extra?: { carrier: string; trackingNumber: string }) => {
+    const c = confirmCopy[action];
+    if (c && !window.confirm(c)) return;
+    setError('');
+    act.mutate({ id: order.id, data: { action, ...extra } }, {
+      onSuccess: () => { setShipOpen(false); void qc.invalidateQueries({ queryKey: getGetMarketplaceOrdersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); },
+      onError: e => setError(errText(e, 'The server did not confirm this change. Nothing was updated.')),
+    });
+  };
+  const submitShip = (e: FormEvent) => { e.preventDefault(); if (!carrier.trim() || !tracking.trim()) { setError('Carrier and tracking number are both required.'); return; } run('ship', { carrier: carrier.trim(), trackingNumber: tracking.trim() }); };
+  const showMoney = role.isSeller || isOwner;
+  return <article className="order-card surface" data-testid={`card-order-${order.id}`}>
+    <div className="listing-heading"><span className={`order-pill state-${order.state}`} data-testid={`status-order-${order.id}`}>{stateLabels[order.state] ?? order.state}</span><span className="listing-date">{new Date(order.createdAt).toLocaleDateString()}</span></div>
+    <h3 className="story">{order.bucketName}</h3>
+    <p className="order-parties">Buyer <strong>{order.buyerName}</strong>{role.isBuyer && ' (you)'} · Seller <strong>{order.sellerName}</strong>{role.isSeller && ' (you)'}</p>
+    <div className="money-grid">
+      <span>Item {centsLabel(order.itemCents)}</span><span>Shipping {centsLabel(order.shippingCents)}</span><strong>Total {centsLabel(order.grossCents)}</strong>
+      {showMoney && <><span>5% fee {centsLabel(order.feeCents)}</span><strong>Seller net {centsLabel(order.netCents)}</strong></>}
+    </div>
+    {(order.carrier || order.trackingNumber) && <p className="order-meta"><Truck size={14} /> {order.carrier} · {order.trackingNumber}</p>}
+    {(role.isSeller || isOwner || role.isBuyer) && order.state !== 'listed' && <p className="order-meta">Ship to: <Address details={order.shippingDetails} /></p>}
+    <p className="order-meta">{[['Paid', order.paidAt], ['Shipped', order.shippedAt], ['Delivered', order.deliveredAt], ['Released', order.releasedAt], ['Refunded', order.refundedAt]].filter(([, v]) => v).map(([k, v]) => `${k} ${new Date(v as string).toLocaleDateString()}`).join(' · ')}</p>
+    {isOwner && (order.transferId || order.refundId) && <p className="order-meta">{order.transferId && `Transfer ${order.transferId}`} {order.refundId && `Refund ${order.refundId}`}</p>}
+    {order.state === 'refund_pending' && <p className="market-warning">Refund requested with Stripe. It may take several days to complete.</p>}
+    {['refund_failed', 'partial_refund_review', 'disputed'].includes(order.state) && <p className="market-warning">Funds release is blocked. The owner must review this payment in Stripe and resolve the refund or dispute.</p>}
+    {order.state === 'shipped' && role.isBuyer && <p className="order-meta">When the bucket arrives, confirm below. Confirming receipt releases the funds to the seller.</p>}
+    {shipOpen && <form className="ship-form" onSubmit={submitShip}><label>Carrier<input className="input-night" maxLength={100} value={carrier} onChange={e => setCarrier(e.target.value)} data-testid={`input-carrier-${order.id}`} /></label><label>Tracking number<input className="input-night" maxLength={200} value={tracking} onChange={e => setTracking(e.target.value)} data-testid={`input-tracking-${order.id}`} /></label><button className="button-gold" disabled={act.isPending} data-testid={`button-submit-ship-${order.id}`}>{act.isPending ? 'Saving…' : 'Save shipment'}</button></form>}
+    {actions.length > 0 && <div className="order-actions">{actions.map(a => <button key={a} className={a === 'refund' || a === 'cancel' ? 'small-action danger-action' : a === 'verify' ? 'button-quiet' : 'button-gold'} disabled={act.isPending} onClick={() => a === 'ship' ? setShipOpen(!shipOpen) : run(a)} data-testid={`button-${a}-${order.id}`}>{a === 'verify' && <RefreshCw size={14} />}{a === 'receive' && <PackageCheck size={14} />}{act.isPending && act.variables?.data.action === a ? 'Working…' : actionLabel[a]}</button>)}</div>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+  </article>;
+}
+
+function OrdersList({ meId, isOwner, empty }: { meId?: string; isOwner: boolean; empty: string }) {
+  const { data, isLoading, isError, refetch } = useGetMarketplaceOrders({ query: { queryKey: getGetMarketplaceOrdersQueryKey(), refetchInterval: 30_000 } });
+  if (isLoading) return <div className="loading-grid" aria-label="Loading"><div className="skeleton skeleton-wide" /><div className="skeleton" /></div>;
+  if (isError) return <div className="empty-panel"><p>Orders could not be loaded.</p><button className="button-quiet" onClick={() => void refetch()}>Try again</button></div>;
+  if (!data?.length) return <div className="empty-panel"><ShieldCheck size={24} /><p>{empty}</p></div>;
+  return <div className="order-grid">{data.map(o => <OrderCard key={o.id} order={o} meId={meId} isOwner={isOwner} />)}</div>;
+}
+
+export function OrdersPage({ meId, isOwner }: { meId?: string; isOwner: boolean }) {
+  const checkout = new URLSearchParams(window.location.search).get('checkout');
+  return <>
+    <Link href="/listings" className="back-link">Back to marketplace</Link>
+    <div className="title-block reveal"><div><div className="eyebrow">THE COLLECTOR EXCHANGE</div><h1 className="story">My orders</h1><p className="intro-copy">Purchases and sales, from checkout to delivery.</p></div></div>
+    {checkout === 'success' && <p className="community-note" data-testid="status-checkout">Checkout returned. Payment is confirmed only after the server verifies it with Stripe. Use Recheck payment if the order still shows awaiting checkout.</p>}
+    {checkout === 'canceled' && <p className="community-note" data-testid="status-checkout">You left Checkout. Use Recheck payment below to confirm the payment status before canceling a reservation.</p>}
+    <p className="community-note">{FUNDS_COPY}</p>
+    <OrdersList meId={meId} isOwner={isOwner} empty="No orders yet. Purchases and sales will appear here." />
+  </>;
+}
+
+export function AdminOrders({ meId }: { meId?: string }) {
+  return <section className="admin-members"><div className="title-block"><div><div className="eyebrow">MARKETPLACE</div><h2 className="story">All orders</h2><p className="intro-copy">Confirm delivery only after checking tracking. Release funds is a separate step.</p></div></div><OrdersList meId={meId} isOwner empty="No marketplace orders have been placed." /></section>;
+}

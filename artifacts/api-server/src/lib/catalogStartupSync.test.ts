@@ -5,6 +5,7 @@ import { pool } from "@workspace/db";
 import { syncCatalogInTransaction, mergeCollectorStates, syncOriginalPrices, syncRareFacts } from "./catalogStartupSync";
 import originalPrices from "../data/originalPrices.json";
 import rareFacts from "../data/rareFacts.json";
+import catalog from "../data/authoritativeCatalog.json";
 import { catalogDesigns } from "./catalogDesigns";
 
 test("original prices sync verbatim and price-only updates preserve other data (rolled back)", async () => {
@@ -15,7 +16,7 @@ test("original prices sync verbatim and price-only updates preserve other data (
     const before = await snapshot();
     await syncOriginalPrices(client);
     const rows = (await client.query("SELECT id,original_price FROM buckets WHERE original_price IS NOT NULL")).rows;
-    assert.equal(rows.length, 255);
+    assert.equal(rows.length, Object.keys(originalPrices).length);
     assert.deepEqual(Object.fromEntries(rows.map(r => [r.id, r.original_price])), originalPrices);
     assert.equal((await client.query("SELECT original_price FROM buckets WHERE id='1'")).rows[0].original_price, null);
     await syncOriginalPrices(client, { "208": "¥2,500 + Tax" });
@@ -32,12 +33,12 @@ test("rare facts bundle syncs all supplied texts and fact-only updates preserve 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    assert.equal(Object.keys(rareFacts).length, 295);
+    assert.equal(Object.keys(rareFacts).length, 287);
     const snapshot = async () => (await client.query("SELECT jsonb_agg(to_jsonb(b)-'rare_fact' ORDER BY id) AS data FROM buckets b")).rows[0].data;
     const before = await snapshot();
     await syncRareFacts(client);
     const rows = (await client.query("SELECT id,rare_fact FROM buckets WHERE rare_fact IS NOT NULL")).rows;
-    assert.equal(rows.length, 295);
+    assert.equal(rows.length, Object.keys(rareFacts).length);
     assert.deepEqual(Object.fromEntries(rows.map(row => [row.id, row.rare_fact])), rareFacts);
     assert.equal((await client.query("SELECT rare_fact FROM buckets WHERE id='1'")).rows[0].rare_fact, null);
     // A real existing bucket is changed only inside this rolled-back transaction.
@@ -48,7 +49,7 @@ test("rare facts bundle syncs all supplied texts and fact-only updates preserve 
     await syncRareFacts(client, { "1": null });
     assert.equal((await client.query("SELECT rare_fact FROM buckets WHERE id='1'")).rows[0].rare_fact, null);
     assert.deepEqual(await snapshot(), before);
-    assert.equal((await client.query("SELECT count(original_price)::int AS n FROM buckets")).rows[0].n, 255);
+    assert.equal((await client.query("SELECT count(original_price)::int AS n FROM buckets")).rows[0].n, Object.keys(originalPrices).length);
   } finally {
     await client.query("ROLLBACK");
     client.release();
@@ -65,6 +66,260 @@ test("collector state merge unions choices and retains conflicting purchase deta
   assert.equal(merged.purchasePrice, "18.00");
   for (const text of ["12.00", "18.00", "Magic Kingdom", "A collector", "First trip", "Birthday"])
     assert.ok(merged.memory?.includes(text));
+});
+
+test("Mickey Mummy retains its debut data and unions selections without including Stitch", async () => {
+  const client=await pool.connect();
+  const memberId=`mickey-mummy-test-${randomUUID()}`;
+  try {
+    await client.query("BEGIN");
+    await client.query(`INSERT INTO buckets (id,name,year,destination,park)
+      SELECT id,'Mickey Mummy Glow-in-the-Dark',2022,'Fixture','Fixture'
+      FROM unnest(ARRAY['167','169']) id ON CONFLICT DO NOTHING`);
+    const stitch=(await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id IN ('294','295') ORDER BY id")).rows;
+    const canonical=(await client.query("SELECT image_url,original_price,rare_fact FROM buckets WHERE id='154'")).rows;
+    await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed)
+      VALUES ($1,'Isolated Mickey Mummy test',$2,'',true)`,[memberId,`${memberId}@example.invalid`]);
+    await client.query(`INSERT INTO bucket_states (member_id,bucket_id,owned,wishlisted,purchase_price,purchase_location,memory)
+      VALUES ($1,'154',true,false,20,'Magic Kingdom','Debut memory'),
+      ($1,'167',true,false,24,'Halloween party','Party memory'),
+      ($1,'169',false,true,26,'Disneyland','California memory')`,[memberId]);
+    await client.query(`INSERT INTO listings (member_id,bucket_id,type,price,condition,notes)
+      VALUES ($1,'167','sale',40,'Good','Same offer'),($1,'169','sale',40,'Good','Same offer')`,[memberId]);
+    await client.query(`INSERT INTO bucket_contributions (member_id,bucket_id,information)
+      VALUES ($1,'169','Keep this member submission')`,[memberId]);
+    const result=await syncCatalogInTransaction(client);
+    assert.equal(result.records,354); assert.equal(result.photos,341); assert.equal(result.merged,true);
+    assert.deepEqual((await client.query("SELECT image_url,original_price,rare_fact FROM buckets WHERE id='154'")).rows,canonical);
+    assert.deepEqual((await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id IN ('294','295') ORDER BY id")).rows,stitch);
+    const states=(await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows;
+    assert.equal(states.length,1); assert.equal(states[0].bucket_id,"154");
+    assert.equal(states[0].owned,true); assert.equal(states[0].wishlisted,true);
+    for(const text of ["Debut memory","Party memory","California memory","20.00","24.00","26.00"]) assert.ok(states[0].memory.includes(text));
+    assert.equal((await client.query("SELECT id FROM listings WHERE member_id=$1 AND bucket_id='154'",[memberId])).rowCount,1);
+    assert.equal((await client.query("SELECT id FROM bucket_contributions WHERE member_id=$1 AND bucket_id='154'",[memberId])).rowCount,1);
+    for(const table of ["bucket_states","listings","bucket_ratings","bucket_contributions","release_alert_deliveries"])
+      assert.equal((await client.query(`SELECT * FROM ${table} WHERE bucket_id IN ('167','169')`)).rowCount,0);
+    assert.equal((await client.query("SELECT id FROM buckets WHERE id IN ('167','169')")).rowCount,0);
+    const resolver=catalogDesigns([{releaseId:"154",canonicalId:"154"}]);
+    assert.equal(resolver.canonicalDesignId("167"),"154"); assert.equal(resolver.canonicalDesignId("169"),"154");
+    assert.equal(resolver.canonicalDesignId("294"),"294"); assert.equal(resolver.canonicalDesignId("295"),"295");
+    const design=resolver.groupCatalogRecords(catalog.filter(row=>row.id==="154"))[0];
+    assert.equal(design.name,"Mickey Mummy");
+    assert.deepEqual(design.releases.map(row=>row.id),["154","167","169"]);
+    assert.ok(design.releases.find(row=>row.id==="167")!.festivals.includes("Halloween Party"));
+    assert.ok(design.releases.every(row=>!row.notes?.includes("Updated")));
+    assert.equal((await syncCatalogInTransaction(client)).merged,false);
+    assert.deepEqual((await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows,states);
+  } finally {
+    await client.query("ROLLBACK"); client.release();
+  }
+});
+
+test("Jack face merge preserves 148 canonical data and the unrelated Jack designs", async () => {
+  const client=await pool.connect();
+  const memberId=`jack-face-test-${randomUUID()}`;
+  try {
+    await client.query("BEGIN");
+    await client.query(`INSERT INTO buckets (id,name,year,destination,park)
+      VALUES ('146','Jack Skellington Glow-in-the-Dark',2021,'Disneyland Resort','Disneyland Resort')
+      ON CONFLICT DO NOTHING`);
+    const before=(await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id IN ('17','214','293','302') ORDER BY id")).rows;
+    const canonical=(await client.query("SELECT image_url,original_price,rare_fact FROM buckets WHERE id='148'")).rows;
+    await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed)
+      VALUES ($1,'Isolated Jack test',$2,'',true)`,[memberId,`${memberId}@example.invalid`]);
+    await client.query(`INSERT INTO bucket_states (member_id,bucket_id,owned,wishlisted,purchase_price,purchase_location,memory)
+      VALUES ($1,'146',true,false,20,'Disneyland','West coast'),
+      ($1,'148',true,true,21,'Magic Kingdom','East coast')`,[memberId]);
+    await client.query(`INSERT INTO listings (member_id,bucket_id,type,price,condition,notes)
+      VALUES ($1,'146','sale',40,'Good','Identical offer'),($1,'148','sale',40,'Good','Identical offer')`,[memberId]);
+    const result=await syncCatalogInTransaction(client);
+    assert.equal(result.records,354); assert.equal(result.photos,341); assert.equal(result.merged,true);
+    assert.deepEqual((await client.query("SELECT image_url,original_price,rare_fact FROM buckets WHERE id='148'")).rows,canonical);
+    assert.deepEqual((await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id IN ('17','214','293','302') ORDER BY id")).rows,before);
+    const states=(await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows;
+    assert.equal(states.length,1); assert.equal(states[0].bucket_id,"148");
+    assert.equal(states[0].owned,true); assert.equal(states[0].wishlisted,true);
+    for (const text of ["West coast","East coast","20.00","21.00"]) assert.ok(states[0].memory.includes(text));
+    assert.equal((await client.query("SELECT id FROM listings WHERE member_id=$1 AND bucket_id='148'",[memberId])).rowCount,1);
+    assert.equal((await client.query("SELECT id FROM buckets WHERE id='146'")).rowCount,0);
+    const resolver=catalogDesigns([{releaseId:"148",canonicalId:"148"}]);
+    assert.equal(resolver.canonicalDesignId("146"),"148");
+    const designs=resolver.groupCatalogRecords(catalog.filter(row=>["148","17","214","293","302"].includes(row.id)));
+    assert.equal(designs.length,5);
+    assert.deepEqual(designs.find(row=>row.id==="148")!.releases.map(row=>row.id),["146","148"]);
+    assert.equal((await syncCatalogInTransaction(client)).merged,false);
+    assert.deepEqual((await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows,states);
+  } finally {
+    await client.query("ROLLBACK"); client.release();
+  }
+});
+
+test("red musical tin combines three resorts without changing either gold tin", async () => {
+  const client = await pool.connect();
+  const memberId = `red-tin-test-${randomUUID()}`;
+  try {
+    await client.query("BEGIN");
+    await client.query(`INSERT INTO buckets (id,name,year,destination,park)
+      SELECT id,'Red tin fixture',2022,'Fixture','Fixture' FROM unnest(ARRAY['179','180']) id ON CONFLICT DO NOTHING`);
+    const goldBefore=(await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id IN ('219','309') ORDER BY id")).rows;
+    const canonicalBefore=(await client.query("SELECT image_url,original_price,rare_fact FROM buckets WHERE id='177'")).rows;
+    await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed)
+      VALUES ($1,'Isolated red tin test',$2,'',true)`, [memberId,`${memberId}@example.invalid`]);
+    await client.query(`INSERT INTO bucket_states (member_id,bucket_id,owned,wishlisted,purchase_price,purchase_location,memory)
+      VALUES ($1,'177',true,false,28,'Magic Kingdom','First party'),
+      ($1,'179',true,true,28.25,'Disneyland','Second resort'),
+      ($1,'180',true,false,35,'Hong Kong Disneyland','Third resort')`, [memberId]);
+    await client.query(`INSERT INTO listings (member_id,bucket_id,type,price,shipping_price,condition,notes)
+      VALUES ($1,'179','sale',50,5,'Good','Identical offer'),
+      ($1,'180','sale',50,5,'Good','Identical offer')`, [memberId]);
+    await client.query(`INSERT INTO bucket_contributions (member_id,bucket_id,information)
+      VALUES ($1,'180','Keep this red tin submission')`, [memberId]);
+    const result=await syncCatalogInTransaction(client);
+    assert.equal(result.records,354); assert.equal(result.photos,341); assert.equal(result.merged,true);
+    assert.deepEqual((await client.query("SELECT image_url,original_price,rare_fact FROM buckets WHERE id='177'")).rows,canonicalBefore);
+    assert.deepEqual((await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id IN ('219','309') ORDER BY id")).rows,goldBefore);
+    const record=(await client.query("SELECT * FROM buckets WHERE id='177'")).rows[0];
+    assert.equal(record.name,"Red Christmas Rotating Musical Tin");
+    assert.deepEqual(record.release_history.map((r:{id:string})=>r.id),["177","179","180"]);
+    const states=(await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows;
+    assert.equal(states.length,1); assert.equal(states[0].bucket_id,"177");
+    assert.equal(states[0].owned,true); assert.equal(states[0].wishlisted,true);
+    for (const detail of ["First party","Second resort","Third resort","28.00","28.25","35.00"])
+      assert.ok(states[0].memory.includes(detail));
+    assert.equal((await client.query("SELECT id FROM listings WHERE member_id=$1 AND bucket_id='177'",[memberId])).rowCount,1);
+    assert.equal((await client.query("SELECT id FROM bucket_contributions WHERE member_id=$1 AND bucket_id='177'",[memberId])).rowCount,1);
+    for (const table of ["bucket_states","listings","bucket_contributions","bucket_ratings","release_alert_deliveries"])
+      assert.equal((await client.query(`SELECT * FROM ${table} WHERE bucket_id IN ('179','180')`)).rowCount,0);
+    assert.equal((await client.query("SELECT id FROM buckets WHERE id IN ('179','180')")).rowCount,0);
+    const resolver=catalogDesigns([{releaseId:"177",canonicalId:"177"}]);
+    assert.equal(resolver.canonicalDesignId("179"),"177");
+    assert.equal(resolver.canonicalDesignId("180"),"177");
+    assert.equal(resolver.canonicalDesignId("219"),"219");
+    const designs=resolver.groupCatalogRecords(catalog.filter(row=>["177","219","309"].includes(row.id)));
+    assert.equal(designs.length,3);
+    assert.equal(designs.find(row=>row.id==="177")!.releases.length,3);
+    assert.equal((await syncCatalogInTransaction(client)).merged,false);
+    assert.deepEqual((await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows,states);
+  } finally {
+    await client.query("ROLLBACK"); client.release();
+  }
+});
+
+test("Disney100 balloon merge keeps 188 photo/price, preserves 193 and member data, and is repeatable", async () => {
+  const client = await pool.connect();
+  const memberId = `disney100-test-${randomUUID()}`;
+  try {
+    await client.query("BEGIN");
+    await client.query(`INSERT INTO buckets (id,name,year,destination,park,rare_fact)
+      VALUES ('189','Disney100 Purple & Platinum',2023,'Walt Disney World','EPCOT / resort-wide',$1)
+      ON CONFLICT DO NOTHING`, [rareFacts["188"]]);
+    const purpleBefore=(await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id='193'")).rows;
+    const canonicalBefore=(await client.query("SELECT image_url,original_price FROM buckets WHERE id='188'")).rows;
+    await client.query("UPDATE buckets SET rare_fact='Superseded fact' WHERE id='188'");
+    await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed)
+      VALUES ($1,'Isolated Disney100 test',$2,'',true)`, [memberId,`${memberId}@example.invalid`]);
+    await client.query(`INSERT INTO bucket_states (member_id,bucket_id,owned,wishlisted,purchase_price,purchase_location,memory)
+      VALUES ($1,'188',true,false,19.50,'Disneyland','West coast memory'),
+      ($1,'189',true,true,13,'EPCOT','East coast memory')`, [memberId]);
+    await client.query(`INSERT INTO listings (member_id,bucket_id,type,price,shipping_price,condition,notes)
+      VALUES ($1,'188','sale',40,5,'Good','Identical offer'),
+      ($1,'189','sale',40,5,'Good','Identical offer'),
+      ($1,'189','trade',0,0,'New','Distinct trade copy')`, [memberId]);
+    await client.query(`INSERT INTO bucket_contributions (member_id,bucket_id,information)
+      VALUES ($1,'189','Preserve this contribution')`, [memberId]);
+    await client.query(`INSERT INTO bucket_ratings (member_id,bucket_id,rating)
+      VALUES ($1,'189',5)`, [memberId]);
+    await client.query(`INSERT INTO release_alert_deliveries (member_id,bucket_id,status)
+      VALUES ($1,'188','sent'),($1,'189','pending')`, [memberId]);
+    const result=await syncCatalogInTransaction(client);
+    assert.equal(result.records,354); assert.equal(result.photos,341); assert.equal(result.merged,true);
+    assert.equal((await client.query("SELECT id FROM buckets WHERE id='189'")).rowCount,0);
+    assert.deepEqual((await client.query("SELECT image_url,original_price FROM buckets WHERE id='188'")).rows,canonicalBefore);
+    assert.deepEqual((await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id='193'")).rows,purpleBefore);
+    const record=(await client.query("SELECT * FROM buckets WHERE id='188'")).rows[0];
+    assert.equal(record.rare_fact,rareFacts["188"]);
+    assert.deepEqual(record.release_history.map((r:{id:string})=>r.id),["188","189"]);
+    const states=(await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows;
+    assert.equal(states.length,1); assert.equal(states[0].bucket_id,"188");
+    assert.equal(states[0].owned,true); assert.equal(states[0].wishlisted,true);
+    for (const detail of ["West coast memory","East coast memory","19.50","13.00"]) assert.ok(states[0].memory.includes(detail));
+    assert.equal((await client.query("SELECT id FROM listings WHERE member_id=$1 AND bucket_id='188'",[memberId])).rowCount,2);
+    for (const table of ["bucket_states","listings","bucket_contributions","bucket_ratings","release_alert_deliveries"])
+      assert.equal((await client.query(`SELECT * FROM ${table} WHERE bucket_id='189'`)).rowCount,0);
+    assert.equal((await client.query("SELECT * FROM bucket_contributions WHERE member_id=$1 AND bucket_id='188'",[memberId])).rowCount,1);
+    assert.equal((await client.query("SELECT * FROM release_alert_deliveries WHERE member_id=$1 AND bucket_id='188' AND status='sent'",[memberId])).rowCount,1);
+    const resolver=catalogDesigns([{releaseId:"188",canonicalId:"188"}]);
+    assert.equal(resolver.canonicalDesignId("189"),"188");
+    assert.equal(resolver.canonicalDesignId("193"),"193");
+    const designs=resolver.groupCatalogRecords(catalog.filter(row=>["188","193"].includes(row.id)));
+    assert.equal(designs.length,2);
+    assert.equal(designs.find(row=>row.id==="188")!.releases.length,2);
+    assert.equal((await syncCatalogInTransaction(client)).merged,false);
+    assert.deepEqual((await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows,states);
+  } finally {
+    await client.query("ROLLBACK"); client.release();
+  }
+});
+
+test("modern Elf merge preserves canonical data, legacy designs, member details and paid-order listings", async () => {
+  const client = await pool.connect();
+  const memberId = `elf-merge-test-${randomUUID()}`;
+  try {
+    await client.query("BEGIN");
+    await client.query(`INSERT INTO buckets (id,name,year,destination,park)
+      SELECT id,'Mickey Elf',2024,'Fixture','Fixture' FROM unnest(ARRAY['256','259']) id ON CONFLICT DO NOTHING`);
+    const before = (await client.query("SELECT id,to_jsonb(b) AS data FROM buckets b WHERE id=ANY($1::text[])", [["30","113","311"]])).rows;
+    const guideBefore = (await client.query("SELECT to_jsonb(v) AS data FROM bucket_market_values v WHERE bucket_id='311'")).rows;
+    const groupsBefore = (await client.query("SELECT * FROM catalog_design_members WHERE release_id IN ('30','113') ORDER BY release_id")).rows;
+    await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed)
+      VALUES ($1,'Isolated Elf test',$2,'',true)`, [memberId,`${memberId}@example.invalid`]);
+    await client.query(`INSERT INTO bucket_states (member_id,bucket_id,owned,wishlisted,purchase_price,purchase_location,memory)
+      VALUES ($1,'256',true,false,27.25,'Magic Kingdom','Party memory'),
+      ($1,'259',false,true,33.49,'Disneyland','Holiday memory'),($1,'311',true,false,27,'EPCOT','Canonical memory')`, [memberId]);
+    await client.query(`INSERT INTO listings (member_id,bucket_id,type,price,shipping_price,condition,notes)
+      VALUES ($1,'256','sale',50,5,'Good','Identical'),($1,'259','sale',50,5,'Good','Identical'),
+      ($1,'259','sale',50,10,'Good','Identical')`, [memberId]);
+    const paidListing = (await client.query(`INSERT INTO listings (member_id,bucket_id,type,price,shipping_price,condition,notes)
+      VALUES ($1,'256','sale',50,5,'Good','Identical') RETURNING id`, [memberId])).rows[0].id;
+    const orderId = randomUUID();
+    await client.query(`INSERT INTO marketplace_orders (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,
+      state,item_cents,shipping_cents,gross_cents,fee_cents,net_cents)
+      VALUES ($1,$2,$3,$3,'256','Mickey Elf','acct_isolated_fixture','paid',5000,500,5500,275,5225)`,
+      [orderId,paidListing,memberId]);
+    const result = await syncCatalogInTransaction(client);
+    assert.equal(result.records,354); assert.equal(result.photos,341);
+    const rows = (await client.query("SELECT * FROM bucket_states WHERE member_id=$1", [memberId])).rows;
+    assert.equal(rows.length,1); assert.equal(rows[0].bucket_id,"311");
+    assert.equal(rows[0].owned,true); assert.equal(rows[0].wishlisted,true);
+    for (const text of ["Party memory","Holiday memory","Canonical memory","27.25","33.49"]) assert.ok(rows[0].memory.includes(text));
+    const listings = (await client.query("SELECT bucket_id,shipping_price FROM listings WHERE member_id=$1", [memberId])).rows;
+    assert.equal(listings.length,3); assert.ok(listings.every(row=>row.bucket_id==="311"));
+    assert.deepEqual(listings.map(row=>row.shipping_price).sort(),["10.00","5.00","5.00"]);
+    const paidOrder=(await client.query("SELECT * FROM marketplace_orders WHERE id=$1",[orderId])).rows[0];
+    assert.equal(paidOrder.bucket_id,"311"); assert.equal(paidOrder.listing_id,paidListing);
+    assert.equal(paidOrder.state,"paid"); assert.equal(paidOrder.net_cents,5225);
+    const modern = (await client.query("SELECT * FROM buckets WHERE id='311'")).rows[0];
+    const original = before.find(row=>row.id==="311")!.data;
+    for (const column of ["image_url","original_price","rare_fact","owned","year"]) assert.deepEqual(modern[column],original[column]);
+    assert.equal(new Date(modern.release_date).toISOString().slice(0,10),original.release_date);
+    assert.equal(modern.name,"Mickey Elf");
+    assert.deepEqual(modern.release_history.map((release:{id:string})=>release.id),["256","259","311"]);
+    assert.deepEqual((await client.query("SELECT to_jsonb(v) AS data FROM bucket_market_values v WHERE bucket_id='311'")).rows,guideBefore);
+    for (const id of ["30","113"]) assert.deepEqual((await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id=$1",[id])).rows[0].data,before.find(row=>row.id===id)!.data);
+    assert.deepEqual((await client.query("SELECT * FROM catalog_design_members WHERE release_id IN ('30','113') ORDER BY release_id")).rows,groupsBefore);
+    const membership=(await client.query("SELECT release_id,canonical_id FROM catalog_design_members")).rows;
+    const resolver=catalogDesigns(membership.map(row=>({releaseId:row.release_id,canonicalId:row.canonical_id})));
+    assert.equal(resolver.canonicalDesignId("256"),"311");
+    assert.equal(resolver.canonicalDesignId("259"),"311");
+    assert.equal(resolver.canonicalDesignId("311"),"311");
+    assert.equal((await client.query("SELECT id FROM buckets WHERE id IN ('256','259')")).rowCount,0);
+    const again=await syncCatalogInTransaction(client);
+    assert.equal(again.merged,false);
+    assert.deepEqual((await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows,rows);
+  } finally {
+    await client.query("ROLLBACK"); client.release();
+  }
 });
 
 test("startup sync preserves member data, merges four releases, and is idempotent (rolled back)", async () => {
@@ -96,8 +351,8 @@ test("startup sync preserves member data, merges four releases, and is idempoten
       VALUES ($1,'3','sent'),($1,'6','pending')`, [memberId]);
     const accountsBefore = (await client.query("SELECT count(*) FROM collector_profiles")).rows;
     const first = await syncCatalogInTransaction(client);
-    assert.equal(first.records, 362);
-    assert.equal(first.photos, 349);
+    assert.equal(first.records, 354);
+    assert.equal(first.photos, 341);
     assert.equal(first.merged, true);
     const [state] = (await client.query("SELECT * FROM bucket_states WHERE member_id=$1", [memberId])).rows;
     assert.equal(state.bucket_id, "2");
@@ -170,8 +425,8 @@ test("explicit removal cleans only 206 references and preserves future owner-add
     }
     const profileBefore = (await client.query("SELECT to_jsonb(p) AS data FROM collector_profiles p WHERE id=$1", [memberId])).rows;
     const first = await syncCatalogInTransaction(client);
-    assert.equal(first.records, 363); // 362 bundled records plus the unrelated future design.
-    assert.equal(first.photos, 349);
+    assert.equal(first.records, 355); // Bundled records plus the unrelated future design.
+    assert.equal(first.photos, 341);
     assert.equal((await client.query("SELECT id FROM buckets WHERE id='206'")).rowCount, 0);
     for (const [index, table] of memberTables.entries()) {
       assert.equal((await client.query(`SELECT * FROM ${table} WHERE bucket_id='206'`)).rowCount, 0);

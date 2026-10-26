@@ -33,6 +33,85 @@ The owner also confirmed that all three “Talking Mickey” releases (Disneylan
 
 **How to apply:** retain each release's original title, date, and park in the history; use the original “Death Star” and “70th Celebration Talking Mickey Mouse” records as the respective display titles.
 
+### Mickey Mummy glow-in-the-dark rereleases
+
+The owner confirms the 2021 Mickey Mummy was already glow-in-the-dark and sold
+across all four Walt Disney World parks and Disney Springs. The 2022 Walt Disney
+World and Disneyland releases are returns of that same design, not upgrades.
+
+**Why:** The imported “Updated glow-in-the-dark” descriptions incorrectly implied
+a separate version.
+
+**How to apply:** Use “Mickey Mummy” as the shared design title, preserve the 2021
+photo, debut price and availability fact, and retain all three release histories.
+Do not include Stitch Mummy, a different character and design.
+
+### Jack Skellington face bucket feature names
+
+The owner confirms the 2021 Disneyland “Jack Skellington Glow-in-the-Dark” and
+Walt Disney World “Jack Skellington Light-Up” entries are the same Annual
+Passholder-exclusive face bucket, with LEDs cycling white, orange, green and
+purple. “Light-Up” is the canonical design title.
+
+**Why:** These were duplicate feature-based names, not separate physical designs.
+
+**How to apply:** Retain both September releases in one history, keeping the
+Light-Up photo, original price and AP-exclusive Disney Springs fact. Do not
+include the Coffin, Mickey Ghost/Jack-o'-Lantern or Gravestone designs.
+
+### Red Christmas musical tin across resorts
+
+The owner confirms the November 2022 Walt Disney World, Disneyland and Hong
+Kong red wind-up musical tins are one design, named “Red Christmas Rotating
+Musical Tin.” The gold musical rotating tins are different and excluded.
+
+**Why:** The same red physical tin was cataloged under different resort titles;
+matching musical features do not make the gold versions the same design.
+
+**How to apply:** Keep all three November releases in the red tin's history.
+Preserve its original photo, price and Christmas Fantasy Parade music fact;
+never include gold variants in this owner-approved combination.
+
+### Disney100 platinum balloon across both coasts
+
+The owner confirms “Platinum Disney100 Mickey Balloon” and “Disney100 Purple &
+Platinum” are the same physical bucket despite different coast-specific castle
+prints: Cinderella Castle for Walt Disney World and Sleeping Beauty Castle for
+Disneyland. “Purple Disney100 Mickey Balloon” remains a separate design.
+
+**Why:** The owner explicitly identified the two differently named coastal
+releases as one design, but excluded the purple balloon from that combination.
+
+**How to apply:** Retain both coastal releases in the platinum balloon's history,
+keep its original photo and researched price, and use the fact explaining both
+castle prints. Do not automatically combine the separate purple design.
+
+### Modern Mickey Elf exception to exact-name grouping
+
+The owner confirms the 2024 party Elf and its 2024 Disneyland/2025 EPCOT
+releases are one design, but the 2014 and 2019 “Mickey Elf” entries are different
+older designs and must not be included in that merge. Keep the modern design's
+own photo and collector-guide data as canonical.
+
+**Why:** Matching “Mickey Elf” names do not establish identical physical designs;
+this explicit owner correction takes precedence over the broad exact-name rule.
+
+**How to apply:** Preserve the modern design as its own confirmed group, retain
+all three park releases in history, and never automatically join it to older
+Elves merely because their display names match. Do not alter the older entries
+as a side effect of the modern merge.
+
+The owner identifies the 2014 Elf by its red jacket, green elf hat and green
+boots with gold buckles; the 2019 Elf has a tall red-and-white striped hat, red
+jacket and black boots with gold buckles. Neither uses the modern green-tunic
+design's photo.
+
+**Why:** The owner corrected photos that incorrectly represented both older
+designs as the modern Elf.
+
+**How to apply:** Keep these three designs' photos distinct; do not reuse the
+modern photo across the older records.
+
 
 ## Safe verification of design combinations
 
