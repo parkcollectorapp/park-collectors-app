@@ -7,6 +7,13 @@
 import * as zod from 'zod';
 
 
+export const GetListingPhotoParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetListingPhotoResponse = zod.unknown()
+
+
 export const searchChatMembersQueryQMax = 100;
 
 
@@ -999,6 +1006,9 @@ export const GetMyShelfResponse = zod.object({
   "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
+  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoIds": zod.array(zod.string()).optional(),
+  "photoUrls": zod.array(zod.string()).optional(),
   "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
@@ -1063,6 +1073,9 @@ export const UpdateBucketStateResponse = zod.object({
 
 
 export const GetListingsResponseItem = zod.object({
+  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoIds": zod.array(zod.string()).optional(),
+  "photoUrls": zod.array(zod.string()).optional(),
   "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
@@ -1081,6 +1094,10 @@ export const GetListingsResponseItem = zod.object({
 })
 export const GetListingsResponse = zod.array(GetListingsResponseItem)
 
+
+export const createListingBodyPhotoSourceDefault = `catalog`;
+export const createListingBodyPhotoIdsDefault = [];
+export const createListingBodyPhotoIdsMax = 5;
 
 export const createListingBodyShippingPriceDefault = 0;
 export const createListingBodyShippingPriceMin = 0;
@@ -1103,6 +1120,8 @@ export const createListingBodyNotesMax = 2000;
 
 
 export const CreateListingBody = zod.object({
+  "photoSource": zod.enum(['catalog', 'upload']).default(createListingBodyPhotoSourceDefault),
+  "photoIds": zod.array(zod.uuid()).max(createListingBodyPhotoIdsMax).default(createListingBodyPhotoIdsDefault),
   "shippingPrice": zod.number().min(createListingBodyShippingPriceMin).max(createListingBodyShippingPriceMax).default(createListingBodyShippingPriceDefault),
   "sellerZip": zod.string().max(createListingBodySellerZipMax).regex(createListingBodySellerZipRegExp).nullish(),
   "packageWeightOz": zod.number().min(1).max(createListingBodyPackageWeightOzMax).multipleOf(createListingBodyPackageWeightOzMultipleOf).nullish(),
@@ -1114,6 +1133,9 @@ export const CreateListingBody = zod.object({
 })
 
 export const CreateListingResponse = zod.object({
+  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoIds": zod.array(zod.string()).optional(),
+  "photoUrls": zod.array(zod.string()).optional(),
   "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
@@ -1136,6 +1158,10 @@ export const EditListingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const editListingBodyPhotoSourceDefault = `catalog`;
+export const editListingBodyPhotoIdsDefault = [];
+export const editListingBodyPhotoIdsMax = 5;
+
 export const editListingBodyShippingPriceDefault = 0;
 export const editListingBodyShippingPriceMin = 0;
 export const editListingBodyShippingPriceMax = 999999.99;
@@ -1157,6 +1183,8 @@ export const editListingBodyNotesMax = 2000;
 
 
 export const EditListingBody = zod.object({
+  "photoSource": zod.enum(['catalog', 'upload']).default(editListingBodyPhotoSourceDefault),
+  "photoIds": zod.array(zod.uuid()).max(editListingBodyPhotoIdsMax).default(editListingBodyPhotoIdsDefault),
   "shippingPrice": zod.number().min(editListingBodyShippingPriceMin).max(editListingBodyShippingPriceMax).default(editListingBodyShippingPriceDefault),
   "sellerZip": zod.string().max(editListingBodySellerZipMax).regex(editListingBodySellerZipRegExp).nullish(),
   "packageWeightOz": zod.number().min(1).max(editListingBodyPackageWeightOzMax).multipleOf(editListingBodyPackageWeightOzMultipleOf).nullish(),
@@ -1168,6 +1196,9 @@ export const EditListingBody = zod.object({
 })
 
 export const EditListingResponse = zod.object({
+  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoIds": zod.array(zod.string()).optional(),
+  "photoUrls": zod.array(zod.string()).optional(),
   "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
@@ -1632,6 +1663,9 @@ export const GetMemberResponse = zod.object({
   "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
+  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoIds": zod.array(zod.string()).optional(),
+  "photoUrls": zod.array(zod.string()).optional(),
   "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),

@@ -47,6 +47,7 @@ import { canViewCollection, canViewWishlist } from '@/components/shelfAccess';
 import { LandingPage } from '@/components/LandingPage';
 import { AdminOrders, ListingMoney, OrdersPage, PayoutCard } from '@/components/Marketplace';
 import { ListingSaleFields } from '@/components/ListingSaleFields';
+import { ListingPhotoPicker, ListingPhotos } from '@/components/ListingPhotos';
 import { validateListingMoney } from '@/lib/marketplaceMoney';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
@@ -394,6 +395,7 @@ function Listings() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Listing | null>(null);
+  const [photosBusy, setPhotosBusy] = useState(false);
   const [form, setForm] = useState<ListingInput>({ bucketId: '', type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '' });
   const [error, setError] = useState('');
   useEffect(() => {
@@ -408,8 +410,8 @@ function Listings() {
     setLocation('/listings', { replace: true });
   }, [requestedBucket, buckets, setLocation]);
   const ownListings = listings?.filter(l => l.memberId === profile?.id) || [];
-  const reset = (listing?: Listing) => { setEditing(listing || null); setForm(listing ? { bucketId: listing.bucketId, type: listing.type, price: listing.price, shippingPrice: 0, sellerZip: listing.sellerZip, packageWeightOz: listing.packageWeightOz, condition: listing.condition, notes: listing.notes } : { bucketId: '', type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '' }); setError(''); setOpen(true); };
-  const submit = (e: FormEvent) => { e.preventDefault(); if (!form.bucketId || !form.condition.trim()) { setError('Choose a bucket and describe its condition.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice); if (moneyError) { setError(moneyError); return; } const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); setOpen(false); }; if (editing) edit.mutate({ id: editing.id, data: form }, { onSuccess: onDone, onError: () => setError('Could not update this listing. Please try again.') }); else create.mutate({ data: form }, { onSuccess: onDone, onError: () => setError('Could not publish this listing. Please try again.') }); };
+  const reset = (listing?: Listing) => { setEditing(listing || null); setForm(listing ? { bucketId: listing.bucketId, type: listing.type, price: listing.price, shippingPrice: 0, sellerZip: listing.sellerZip, packageWeightOz: listing.packageWeightOz, condition: listing.condition, notes: listing.notes, photoSource: listing.photoSource ?? 'catalog', photoIds: listing.photoIds ?? [] } : { bucketId: '', type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '', photoSource: 'catalog', photoIds: [] }); setError(''); setOpen(true); };
+  const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (!form.bucketId || !form.condition.trim()) { setError('Choose a bucket and describe its condition.'); return; } if (form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice); if (moneyError) { setError(moneyError); return; } const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); setOpen(false); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data: form }, { onSuccess: onDone, onError }); else create.mutate({ data: form }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => { if (window.confirm(`Remove your listing for ${listing.bucketName}?`)) remove.mutate({ id: listing.id }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }) }); };
   return <>
     <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions"><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><button className="button-gold" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />
@@ -417,21 +419,24 @@ function Listings() {
     <PayoutCard />
     {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : listings?.length ? <div className="listing-grid">{listings.map(item => <article key={item.id} className="listing-card surface">
       <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
-      <h2 className="story">{item.bucketName}</h2><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link> <FoundingBadge show={isFoundingFlag(item, 'sellerFoundingMember')} compact /></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>
+      <ListingPhotos listing={item} />
+      <h2 className="story">{item.bucketName}</h2><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>
       <div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
       {item.notes && <p className="listing-notes">{item.notes}</p>}
       {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" onClick={() => reset(item)}>Edit</button><button className="small-action danger-action" onClick={() => deleteOne(item)}>Remove</button></div>}
     </article>)}</div> : <EmptyState title="No listings just yet" detail="The exchange will grow as collectors post pieces for sale or trade." icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create the first listing</button>} />}
-    {open && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title">
-      <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : 'New listing'}</h2></div><button className="icon-only" onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
+    {open && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !photosBusy && !create.isPending && !edit.isPending) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title">
+      <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : 'New listing'}</h2></div><button className="icon-only" disabled={photosBusy || create.isPending || edit.isPending} onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
       <form onSubmit={submit} className="form-stack">
         <label>Bucket<select className="input-night" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value })}><option value="">Choose from catalog</option>{buckets?.map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label>
         <label>Offer type<select className="input-night" value={form.type} onChange={e => setForm({ ...form, type: e.target.value as ListingInput['type'] })}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
+        <ListingPhotoPicker source={form.photoSource} photoIds={form.photoIds} catalogUrl={buckets?.find(bucket => bucket.id === form.bucketId)?.imageUrl}
+          onChange={patch => { setForm(current => ({ ...current, ...patch })); setError(''); }} onBusy={setPhotosBusy} />
         {form.type !== 'trade' ? <ListingSaleFields form={form} setForm={setForm} /> : <p className="listing-fee-preview">Trade-only listings have no checkout. Arrange trades respectfully with the other collector.</p>}
         <label>Condition<input className="input-night" maxLength={100} value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })} placeholder="Describe the item's condition" /></label>
         <label>Notes<textarea className="input-night" maxLength={2000} rows={4} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="What should another collector know?" /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button-gold form-submit" disabled={create.isPending || edit.isPending}>{create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save changes' : 'Publish listing'}</button>
+        <button className="button-gold form-submit" disabled={photosBusy || create.isPending || edit.isPending}>{photosBusy ? 'Uploading photos…' : create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save changes' : 'Publish listing'}</button>
       </form>
     </section></div>}
   </>;

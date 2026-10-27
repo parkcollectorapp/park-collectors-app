@@ -38,6 +38,7 @@ import { getAiRatingsForDesign } from "../lib/aiRatings";
 import { saveCollectorProfile } from "../lib/membershipEnrollment";
 import { collectorRankings } from "../lib/collectorRankings";
 import { saleAmounts } from "../lib/marketplacePolicy";
+import { listingPhotoUrls, prepareListingPhotos } from "../lib/listingPhotos";
 import {
   CreateListingBody,
   CreateListingResponse,
@@ -274,6 +275,9 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         id: listingsTable.id,
         bucketId: listingsTable.bucketId,
         bucketName: bucketsTable.name,
+        catalogImageUrl: bucketsTable.imageUrl,
+        photoSource: listingsTable.photoSource,
+        photoIds: listingsTable.photoIds,
         memberId: listingsTable.memberId,
         memberName: collectorProfilesTable.name,
         sellerFreeYearMember: sql<boolean>`coalesce(${collectorProfilesTable.freeAccessUntil} > now(), false)`,
@@ -313,6 +317,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
     wishlist: designs.filter((design) => wishlistIds.has(design.id)),
     listings: listingRows.map((listing) => ({
       ...listing,
+      photoUrls: listingPhotoUrls(listing, listing.catalogImageUrl),
       bucketId: canonicalDesignId(listing.bucketId),
       id: String(listing.id),
       price: Number(listing.price),
@@ -495,6 +500,9 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       id: listingsTable.id,
       bucketId: listingsTable.bucketId,
       bucketName: bucketsTable.name,
+      catalogImageUrl: bucketsTable.imageUrl,
+      photoSource: listingsTable.photoSource,
+      photoIds: listingsTable.photoIds,
       memberId: listingsTable.memberId,
       memberName: collectorProfilesTable.name,
       sellerFreeYearMember: sql<boolean>`coalesce(${collectorProfilesTable.freeAccessUntil} > now(), false)`,
@@ -516,6 +524,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
     GetListingsResponse.parse(
       rows.map((row) => ({
         ...row,
+        photoUrls: listingPhotoUrls(row, row.catalogImageUrl),
         bucketId: canonicalDesignId(row.bucketId),
         id: String(row.id),
         price: Number(row.price),
@@ -559,15 +568,22 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
     res.status(403).json({ error: "Complete your collector profile first." });
     return;
   }
+  let photoIds: string[];
+  try {
+    photoIds = await prepareListingPhotos(memberId, parsed.data.photoSource, parsed.data.photoIds);
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message }); return;
+  }
   const [listing] = await db
     .insert(listingsTable)
-    .values({ ...parsed.data, bucketId: bucket.id, price: String(parsed.data.price), shippingPrice: "0",
+    .values({ ...parsed.data, photoIds, bucketId: bucket.id, price: String(parsed.data.price), shippingPrice: "0",
       sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
       packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz), memberId })
     .returning();
   res.status(201).json(
     CreateListingResponse.parse({
       ...listing,
+      photoUrls: listingPhotoUrls(listing, bucket.imageUrl),
       bucketId: canonicalDesignId(listing.bucketId),
       id: String(listing.id),
       bucketName: bucket.name,
@@ -617,9 +633,18 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }
+  const [editable] = await db.select({ id: listingsTable.id }).from(listingsTable)
+    .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")));
+  if (!editable) { res.status(404).json({ error: "Listing not found." }); return; }
+  let photoIds: string[];
+  try {
+    photoIds = await prepareListingPhotos(memberId, parsed.data.photoSource, parsed.data.photoIds);
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message }); return;
+  }
   const [row] = await db
     .update(listingsTable)
-    .set({ ...parsed.data, price: String(parsed.data.price), shippingPrice: "0",
+    .set({ ...parsed.data, photoIds, price: String(parsed.data.price), shippingPrice: "0",
       sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
       packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz) })
     .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
@@ -632,6 +657,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   res.json(
     EditListingResponse.parse({
       ...row,
+      photoUrls: listingPhotoUrls(row, bucket.imageUrl),
       bucketId: canonicalDesignId(row.bucketId),
       id: String(row.id),
       bucketName: bucket.name,

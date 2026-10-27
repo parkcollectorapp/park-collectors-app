@@ -5,6 +5,7 @@
 - [Member welcome policy](member-welcome-policy.md) — welcome only newly completed sign-ups; never backfill existing members or resend on sign-in.
 - [Release alert identity](release-alert-policy.md) — notify only for upcoming designs with no prior exact-name release or existing grouped release.
 - [Clerk route response handling](clerk-route-response-handling.md) — stop collector routes when Clerk has already sent an auth response; never write a second response.
+- [Clerk browser testing](clerk-testing.md) — use example.com for isolated test identities; Clerk may require extra verification to delete the test identity.
 - [Collector membership](collector-membership-policy.md) — direct or social sign-in must not bypass collector details and explicit Facebook-group confirmation.
 - [Member contributions](member-contribution-policy.md) — bucket information and photos from members stay private until the owner approves them.
 - [Legacy design confirmations](design-history-policy.md) — do not invent historical events from latest membership or seed timestamps.

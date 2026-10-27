@@ -1,0 +1,39 @@
+import { Router, type IRouter } from "express";
+import { and, eq, sql } from "drizzle-orm";
+import { collectorProfilesTable, contributionUploadsTable, db, listingsTable } from "@workspace/db";
+import { currentUserId } from "../lib/collectorAccess";
+import { ObjectStorageService } from "../lib/objectStorage";
+
+const router: IRouter = Router();
+const storage = new ObjectStorageService();
+
+router.get("/collectors/listing-photos/:id", async (req, res): Promise<void> => {
+  const memberId = currentUserId(req);
+  if (!memberId) { res.status(401).json({ error: "Sign in to view listing photos." }); return; }
+  const [profile] = await db.select({ id: collectorProfilesTable.id }).from(collectorProfilesTable)
+    .where(eq(collectorProfilesTable.id, memberId));
+  if (!profile) { res.status(403).json({ error: "Complete your collector profile first." }); return; }
+  const id = String(req.params.id);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) { res.status(404).end(); return; }
+  const [upload] = await db.select().from(contributionUploadsTable).where(eq(contributionUploadsTable.id, id));
+  if (!upload?.consumedAt || !upload.objectPath.startsWith("/objects/listing-photos/")) {
+    res.status(404).end(); return;
+  }
+  if (upload.memberId !== memberId) {
+    const [listing] = await db.select({ id: listingsTable.id }).from(listingsTable).where(and(
+      eq(listingsTable.photoSource, "upload"), sql`${listingsTable.photoIds} @> ${JSON.stringify([id])}::jsonb`,
+    )).limit(1);
+    if (!listing) { res.status(404).end(); return; }
+  }
+  try {
+    const file = await storage.getObjectEntityFile(upload.objectPath);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Content-Type", upload.contentType);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    const stream = file.createReadStream();
+    stream.on("error", () => { if (res.headersSent) res.destroy(); else res.status(404).end(); });
+    stream.pipe(res);
+  } catch { res.status(404).end(); }
+});
+
+export default router;

@@ -178,6 +178,8 @@ export const bucketMarketValuesTable = pgTable(
 
 export const listingsTable = pgTable("listings", {
   id: serial("id").primaryKey(),
+  photoSource: text("photo_source").notNull().default("catalog"),
+  photoIds: jsonb("photo_ids").$type<string[]>().notNull().default([]),
   bucketId: text("bucket_id")
     .notNull()
     .references(() => bucketsTable.id, { onDelete: "cascade" }),

@@ -4,9 +4,13 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { ListingInputPhotoSource } from './listingInputPhotoSource';
 import type { ListingInputType } from './listingInputType';
 
 export interface ListingInput {
+  photoSource?: ListingInputPhotoSource;
+  /** @maxItems 5 */
+  photoIds?: string[];
   /**
      * @minimum 0
      * @maximum 999999.99

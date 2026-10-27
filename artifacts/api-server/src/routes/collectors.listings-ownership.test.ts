@@ -10,6 +10,7 @@ import {
   bucketsTable,
   collectorProfilesTable,
   listingsTable,
+  contributionUploadsTable,
 } from "@workspace/db";
 import { GetListingsResponse } from "@workspace/api-zod";
 import * as designStore from "../lib/catalogDesignStore";
@@ -71,7 +72,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
     // Shadow every table touched by the listing routes. Do not copy defaults
     // (especially the permanent serial sequence) or read/write real records.
     const tableNames = [
-      "buckets", "collector_profiles", "listings", "catalog_design_members",
+      "buckets", "collector_profiles", "listings", "catalog_design_members", "contribution_uploads",
     ];
     for (const name of tableNames) {
       await tx.execute(sql`
@@ -92,6 +93,8 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
     `);
     await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN shipping_price SET DEFAULT '0'`);
     await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN status SET DEFAULT 'listed'`);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN photo_source SET DEFAULT 'catalog'`);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN photo_ids SET DEFAULT '[]'::jsonb`);
     await tx.execute(sql`SET LOCAL search_path TO pg_temp`);
     for (const name of tableNames) {
       const [location] = (await tx.execute(sql`
@@ -113,6 +116,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
       seasons: [],
       festivals: [],
       owned: false,
+      imageUrl: "/api/storage/public-objects/bucket-photos/fixture.jpg",
       releaseHistory: [],
     });
     await tx.insert(collectorProfilesTable).values(profiles);
@@ -171,6 +175,51 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
         assert.equal("email" in ownerListing, false);
         assert.equal("phone" in ownerListing, false);
         assert.deepEqual(GetListingsResponse.parse(body), body);
+      });
+
+      await t.test("catalog photos are the default and are returned with listings", async () => {
+        const response = await request("POST", undefined, ownerId, listingInput);
+        assert.equal(response.status, 201);
+        const body = await response.json() as { photoSource: string; photoIds: string[]; photoUrls: string[] };
+        assert.equal(body.photoSource, "catalog");
+        assert.deepEqual(body.photoIds, []);
+        assert.deepEqual(body.photoUrls, ["/api/storage/public-objects/bucket-photos/fixture.jpg"]);
+      });
+
+      await t.test("own uploaded photos persist on create/edit and are returned to other members", async () => {
+        const photoId = "ef239759-fbfc-4b13-a614-5468cd9cf525";
+        await tx.insert(contributionUploadsTable).values({
+          id: photoId, memberId: ownerId, objectPath: "/objects/listing-photos/fixture",
+          contentType: "image/jpeg", size: 100, consumedAt: new Date(), createdAt: new Date(),
+        });
+        const response = await request("POST", undefined, ownerId, {
+          ...listingInput, photoSource: "upload", photoIds: [photoId],
+        });
+        assert.equal(response.status, 201);
+        const listing = await response.json() as { id: string; photoIds: string[]; photoUrls: string[] };
+        assert.deepEqual(listing.photoIds, [photoId]);
+        assert.deepEqual(listing.photoUrls, [`/api/collectors/listing-photos/${photoId}`]);
+        const edited = await request("PUT", listing.id, ownerId, {
+          ...listingInput, photoSource: "upload", photoIds: [photoId], notes: "Photo edit test",
+        });
+        assert.equal(edited.status, 200);
+        const visible = await (await request("GET", undefined, otherId)).json() as Array<{ id: string; photoUrls: string[] }>;
+        assert.deepEqual(visible.find(row => row.id === listing.id)?.photoUrls, listing.photoUrls);
+        const changed = await request("PUT", listing.id, ownerId, { ...listingInput, photoSource: "catalog" });
+        assert.equal(changed.status, 200);
+        assert.deepEqual((await changed.json() as { photoIds: string[] }).photoIds, []);
+      });
+
+      await t.test("a seller cannot use another member's photo or an empty uploaded-photo choice", async () => {
+        const before = await snapshot();
+        const stolen = await request("POST", undefined, otherId, {
+          ...listingInput, photoSource: "upload", photoIds: ["ef239759-fbfc-4b13-a614-5468cd9cf525"],
+        });
+        assert.equal(stolen.status, 400);
+        assert.match((await stolen.json() as { error: string }).error, /belong/);
+        const empty = await request("POST", undefined, ownerId, { ...listingInput, photoSource: "upload", photoIds: [] });
+        assert.equal(empty.status, 400);
+        assert.deepEqual(await snapshot(), before);
       });
 
       await t.test("anonymous callers cannot create, edit, or delete listings", async () => {

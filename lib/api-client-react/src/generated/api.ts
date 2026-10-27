@@ -95,6 +95,77 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getGetListingPhotoUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/listing-photos/${id}`
+}
+
+export const getListingPhoto = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetListingPhotoUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetListingPhotoQueryKey = (id: string,) => {
+    return [
+    `/api/collectors/listing-photos/${id}`
+    ] as const;
+    }
+
+
+export const getGetListingPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getListingPhoto>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getListingPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetListingPhotoQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getListingPhoto>>> = ({ signal }) => getListingPhoto(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getListingPhoto>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetListingPhotoQueryResult = NonNullable<Awaited<ReturnType<typeof getListingPhoto>>>
+export type GetListingPhotoQueryError = ErrorType<void>
+
+
+
+export function useGetListingPhoto<TData = Awaited<ReturnType<typeof getListingPhoto>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getListingPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetListingPhotoQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getSearchChatMembersUrl = (params?: SearchChatMembersParams,) => {
   const normalizedParams = new URLSearchParams();
 

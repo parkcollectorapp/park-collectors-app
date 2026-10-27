@@ -1,0 +1,14 @@
+.listing-photo-picker { border: 1px solid #d5b45d66; border-radius: 12px; padding: 16px; min-width: 0; }
+.listing-photo-picker legend { color: #eed28a; padding: 0 6px; font-weight: 600; }
+.listing-photo-choices { display: flex; flex-wrap: wrap; gap: 14px; }
+.listing-photo-choices label { display: flex; align-items: center; gap: 8px; }
+.listing-photo-picker p, .listing-photo-label { color: #c9c4d9; font-size: .85rem; line-height: 1.5; }
+.listing-photo-preview { display: block; width: 100%; height: 180px; object-fit: contain; margin-top: 12px; border-radius: 10px; background: #15122a; }
+.listing-main-photo { display: block; width: 100%; height: 230px; object-fit: contain; border-radius: 10px; background: #15122a; }
+.listing-photo-label { display: block; margin: 8px 0; }
+.listing-photo-thumbnails { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.listing-photo-thumbnails > div { display: grid; gap: 6px; }
+.listing-photo-thumbnails img { display: block; width: 72px; height: 72px; object-fit: contain; border-radius: 6px; background: #15122a; }
+.listing-photo-thumbnails > button { padding: 3px; border: 1px solid #746444; border-radius: 8px; background: transparent; cursor: pointer; }
+.listing-photo-thumbnails > button[aria-pressed="true"] { border: 2px solid #eed28a; }
+.listing-photo-empty { padding: 28px 12px; text-align: center; color: #c9c4d9; background: #15122a; border-radius: 10px; }

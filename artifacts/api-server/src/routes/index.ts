@@ -7,11 +7,13 @@ import membershipRouter from "./membership";
 import marketplaceRouter from "./marketplace";
 import messagesRouter from "./messages";
 import welcomeRouter from "./welcome";
+import listingPhotosRouter from "./listingPhotos";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(welcomeRouter);
+router.use(listingPhotosRouter);
 router.use(membershipRouter);
 router.use(marketplaceRouter);
 router.use(messagesRouter);

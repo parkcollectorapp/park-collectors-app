@@ -10,6 +10,13 @@
     }
   ],
   "paths": {
+    "/collectors/listing-photos/{id}": {
+      "get": {
+        "operationId": "getListingPhoto",
+        "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],
+        "responses": {"200":{"description":"Member-only listing photo","content":{"image/jpeg":{"schema":{"type":"string","format":"binary"}}}},"404":{"description":"Photo not available"}}
+      }
+    },
     "/collectors/messages/members": {
       "get":{"operationId":"searchChatMembers","parameters":[{"name":"q","in":"query","schema":{"type":"string","maxLength":100}}],
       "responses":{"200":{"description":"Eligible members; no contact information","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ChatMember"}}}}}}}
@@ -1166,6 +1173,9 @@
       "Listing": {
         "type": "object",
         "properties": {
+          "photoSource": {"type":"string","enum":["catalog","upload"]},
+          "photoIds": {"type":"array","items":{"type":"string"}},
+          "photoUrls": {"type":"array","items":{"type":"string"}},
           "sellerFreeYearMember": { "type": "boolean" },
           "shippingPrice": {"type":"number"},
           "sellerZip": {"type":["string","null"]},
@@ -1223,6 +1233,8 @@
       "ListingInput": {
         "type": "object",
         "properties": {
+          "photoSource": {"type":"string","enum":["catalog","upload"],"default":"catalog"},
+          "photoIds": {"type":"array","maxItems":5,"uniqueItems":true,"items":{"type":"string","format":"uuid"},"default":[]},
           "shippingPrice": {"type":"number","minimum":0,"maximum":999999.99,"default":0},
           "sellerZip": {"type":["string","null"],"pattern":"^[0-9]{5}(-[0-9]{4})?$","maxLength":10},
           "packageWeightOz": {"type":["number","null"],"minimum":1,"maximum":1120,"multipleOf":0.01},

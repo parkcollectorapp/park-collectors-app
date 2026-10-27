@@ -437,6 +437,14 @@ export interface ProfileInput {
   releaseEmails: boolean;
 }
 
+export type ListingPhotoSource = typeof ListingPhotoSource[keyof typeof ListingPhotoSource];
+
+
+export const ListingPhotoSource = {
+  catalog: 'catalog',
+  upload: 'upload',
+} as const;
+
 export type ListingType = typeof ListingType[keyof typeof ListingType];
 
 
@@ -447,6 +455,9 @@ export const ListingType = {
 } as const;
 
 export interface Listing {
+  photoSource?: ListingPhotoSource;
+  photoIds?: string[];
+  photoUrls?: string[];
   sellerFreeYearMember?: boolean;
   shippingPrice?: number;
   /** @nullable */
@@ -472,6 +483,14 @@ export interface Shelf {
   listings: Listing[];
 }
 
+export type ListingInputPhotoSource = typeof ListingInputPhotoSource[keyof typeof ListingInputPhotoSource];
+
+
+export const ListingInputPhotoSource = {
+  catalog: 'catalog',
+  upload: 'upload',
+} as const;
+
 export type ListingInputType = typeof ListingInputType[keyof typeof ListingInputType];
 
 
@@ -482,6 +501,9 @@ export const ListingInputType = {
 } as const;
 
 export interface ListingInput {
+  photoSource?: ListingInputPhotoSource;
+  /** @maxItems 5 */
+  photoIds?: string[];
   /**
      * @minimum 0
      * @maximum 999999.99

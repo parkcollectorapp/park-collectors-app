@@ -4,9 +4,13 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { ListingPhotoSource } from './listingPhotoSource';
 import type { ListingType } from './listingType';
 
 export interface Listing {
+  photoSource?: ListingPhotoSource;
+  photoIds?: string[];
+  photoUrls?: string[];
   sellerFreeYearMember?: boolean;
   shippingPrice?: number;
   /** @nullable */
