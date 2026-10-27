@@ -67,6 +67,21 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   groupConfirmed: boolean("group_confirmed").notNull().default(false),
 });
 
+// Only newly completed profiles get a row; existing members are never backfilled.
+export const memberWelcomesTable = pgTable("member_welcomes", {
+  memberId: text("member_id").primaryKey().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  message: text("message").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
+  emailSentAt: timestamp("email_sent_at", { withTimezone: true }),
+  status: text("status").notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  firstAttemptAt: timestamp("first_attempt_at", { withTimezone: true }),
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+  lastError: text("last_error"),
+});
+
 // A persistent high-water mark: deleting a profile never reopens a free-year spot.
 export const membershipEnrollmentTable = pgTable("membership_enrollment", {
   id: text("id").primaryKey(),

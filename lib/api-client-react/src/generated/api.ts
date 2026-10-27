@@ -56,6 +56,7 @@ import type {
   MarketplaceShippingQuote,
   Member,
   MemberDetail,
+  MemberWelcome,
   Profile,
   ProfileInput,
   PublicContribution,
@@ -1767,6 +1768,145 @@ export function useGetReleases<TData = Awaited<ReturnType<typeof getReleases>>, 
 
 
 
+
+export const getGetMemberWelcomeUrl = () => {
+
+
+
+
+  return `/api/collectors/welcome`
+}
+
+export const getMemberWelcome = async ( options?: Parameters<typeof customFetch>[1]): Promise<MemberWelcome> => {
+
+  return customFetch<MemberWelcome>(getGetMemberWelcomeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMemberWelcomeQueryKey = () => {
+    return [
+    `/api/collectors/welcome`
+    ] as const;
+    }
+
+
+export const getGetMemberWelcomeQueryOptions = <TData = Awaited<ReturnType<typeof getMemberWelcome>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberWelcome>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMemberWelcomeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMemberWelcome>>> = ({ signal }) => getMemberWelcome({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberWelcome>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMemberWelcomeQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberWelcome>>>
+export type GetMemberWelcomeQueryError = ErrorType<void>
+
+
+
+export function useGetMemberWelcome<TData = Awaited<ReturnType<typeof getMemberWelcome>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberWelcome>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMemberWelcomeQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDismissMemberWelcomeUrl = () => {
+
+
+
+
+  return `/api/collectors/welcome/dismiss`
+}
+
+export const dismissMemberWelcome = async ( options?: Parameters<typeof customFetch>[1]): Promise<MemberWelcome> => {
+
+  return customFetch<MemberWelcome>(getDismissMemberWelcomeUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getDismissMemberWelcomeMutationKey = () => ['dismissMemberWelcome'] as const;
+
+export const getDismissMemberWelcomeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissMemberWelcome>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof dismissMemberWelcome>>, TError,void, TContext> => {
+
+const mutationKey = getDismissMemberWelcomeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof dismissMemberWelcome>>, void> = () => {
+
+
+          return  dismissMemberWelcome(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DismissMemberWelcomeMutationResult = NonNullable<Awaited<ReturnType<typeof dismissMemberWelcome>>>
+
+    export type DismissMemberWelcomeMutationError = ErrorType<void>
+
+
+    export const useDismissMemberWelcome = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissMemberWelcome>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof dismissMemberWelcome>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDismissMemberWelcomeMutationOptions(options));
+    }
 
 export const getGetMyProfileUrl = () => {
 

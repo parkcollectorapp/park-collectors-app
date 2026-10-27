@@ -202,6 +202,26 @@
         }
       }
     },
+    "/collectors/welcome": {
+      "get": {
+        "operationId": "getMemberWelcome",
+        "responses": {
+          "200": { "description": "One-time welcome, or null for existing/dismissed members",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberWelcome" } } } },
+          "401": { "description": "Sign in required" }
+        }
+      }
+    },
+    "/collectors/welcome/dismiss": {
+      "post": {
+        "operationId": "dismissMemberWelcome",
+        "responses": {
+          "200": { "description": "Welcome dismissed for the signed-in member",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberWelcome" } } } },
+          "401": { "description": "Sign in required" }
+        }
+      }
+    },
     "/collectors/me": {
       "get": {
         "operationId": "getMyProfile",
@@ -620,6 +640,14 @@
   },
   "components": {
     "schemas": {
+      "MemberWelcome": {
+        "type": "object",
+        "required": ["subject", "message"],
+        "properties": {
+          "subject": { "type": "string" },
+          "message": { "type": ["string", "null"] }
+        }
+      },
       "ChatMember":{"type":"object","required":["id","name","freeYearMember"],"properties":{"id":{"type":"string"},"name":{"type":"string"},"freeYearMember":{"type":"boolean"}}},
       "ChatMessage":{"type":"object","required":["id","senderId","body","createdAt"],"properties":{"id":{"type":"integer"},"senderId":{"type":"string"},"senderName":{"type":"string"},"body":{"type":"string"},"createdAt":{"type":"string","format":"date-time"}}},
       "ChatConversation":{"type":"object","required":["id","member","lastMessage","unreadCount","blockedByMe","blockedByThem","updatedAt"],"properties":{"id":{"type":"string"},"member":{"$ref":"#/components/schemas/ChatMember"},"lastMessage":{"type":["string","null"]},"unreadCount":{"type":"integer"},"blockedByMe":{"type":"boolean"},"blockedByThem":{"type":"boolean"},"updatedAt":{"type":"string","format":"date-time"}}},

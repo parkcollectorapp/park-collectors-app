@@ -714,6 +714,18 @@ export const GetReleasesResponseItem = zod.object({
 export const GetReleasesResponse = zod.array(GetReleasesResponseItem)
 
 
+export const GetMemberWelcomeResponse = zod.object({
+  "subject": zod.string(),
+  "message": zod.string().nullable()
+})
+
+
+export const DismissMemberWelcomeResponse = zod.object({
+  "subject": zod.string(),
+  "message": zod.string().nullable()
+})
+
+
 export const GetMyProfileResponse = zod.object({
   "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),

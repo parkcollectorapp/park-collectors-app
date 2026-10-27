@@ -6,10 +6,12 @@ import contributionsRouter from "./contributions";
 import membershipRouter from "./membership";
 import marketplaceRouter from "./marketplace";
 import messagesRouter from "./messages";
+import welcomeRouter from "./welcome";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(welcomeRouter);
 router.use(membershipRouter);
 router.use(marketplaceRouter);
 router.use(messagesRouter);

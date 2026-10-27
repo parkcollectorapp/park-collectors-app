@@ -27,6 +27,12 @@ The owner subsequently specified that both park entries must be named “Haunted
 
 ## One catalog entry per confirmed identical design
 
+All member-facing catalog totals and collection-completion percentages must count grouped designs, not individual release records.
+
+**Why:** The owner requires the Collectors total to match the Catalog total; re-releases must not inflate the denominator.
+
+**How to apply:** Use the same live design grouping as the catalog grid, including rankings and public feature counts. Never hard-code the current total.
+
 The owner approved showing one entry per unique design, with all destinations, parks, and release dates together in its release history, starting with the confirmed Hatbox Ghost pair. On 2026-10-18, the owner explicitly approved combining every repeated exact catalog name across parks and years.
 
 **Why:** The same physical bucket design can be released at different parks or times; collectors should not need separate checklist or wishlist entries for each release. The owner selected exact-name matching as the grouping rule for repeated records.

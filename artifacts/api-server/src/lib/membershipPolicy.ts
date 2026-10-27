@@ -7,7 +7,8 @@ export function isFreeYearNumber(memberNumber: number): boolean {
 
 // No trial or incomplete payment grants membership. Cancel-at-period-end remains
 // active until Stripe actually ends the paid subscription.
-export function membershipState(freeAccessUntil: Date | string | null, status?: string | null, now = new Date()): MembershipState {
+export function membershipState(freeAccessUntil: Date | string | null, status?: string | null, now = new Date(), lifetimeFree = false): MembershipState {
+  if (lifetimeFree) return "active";
   if (freeAccessUntil && new Date(freeAccessUntil).getTime() > now.getTime()) return "free_year";
   if (status === "active") return "active";
   return status ? "paused" : "pending_subscription";

@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { currentUserId, isAdminEmail } from "./collectorAccess";
 import { membershipState } from "./membershipPolicy";
 import { stripeReady } from "../stripeClient";
+import { hasLifetimeMembership } from "./lifetimeMembership";
 
 export async function getMembership(id: string) {
   const [profile] = await db.select().from(collectorProfilesTable).where(eq(collectorProfilesTable.id,id));
@@ -11,8 +12,9 @@ export async function getMembership(id: string) {
   let status: string | null = null;
   let hasSubscription = false;
   const owner = isAdminEmail(profile.email);
+  const lifetimeFree = hasLifetimeMembership(profile.email);
   const inFreeYear = membershipState(profile.freeAccessUntil) === "free_year";
-  if (!inFreeYear && !owner && stripeReady() && profile.stripeCustomerId) {
+  if (!inFreeYear && !owner && !lifetimeFree && stripeReady() && profile.stripeCustomerId) {
     // Stripe data belongs in the sync-managed stripe schema, not duplicate tables.
     const { rows: [subscription] } = await pool.query(`SELECT status FROM stripe.subscriptions s
       WHERE customer=$1 AND EXISTS (
@@ -23,9 +25,10 @@ export async function getMembership(id: string) {
     status = subscription?.status ?? null;
     hasSubscription = !!subscription && !["canceled","incomplete_expired"].includes(subscription.status);
   }
-  const state = membershipState(profile.freeAccessUntil, status);
+  const state = membershipState(profile.freeAccessUntil, status, new Date(), lifetimeFree);
   return {
-    freeAccessUntil: profile.freeAccessUntil?.toISOString() ?? null, memberNumber: profile.memberNumber,
+    freeAccessUntil: lifetimeFree ? null : profile.freeAccessUntil?.toISOString() ?? null, memberNumber: profile.memberNumber,
+    lifetimeFree,
     state, hasAccess: owner || state === "free_year" || state === "active",
     hasSubscription, checkoutAvailable: stripeReady(),
   };
@@ -36,7 +39,8 @@ export async function getMembership(id: string) {
 export async function membershipAccess(req: Request, res: Response, next: NextFunction) {
   if (res.headersSent) return;
   if ((!req.path.startsWith("/collectors") && !req.path.startsWith("/storage/")) ||
-      req.path === "/collectors/me") return next();
+      req.path === "/collectors/me" || req.path === "/collectors/welcome" ||
+      req.path === "/collectors/welcome/dismiss") return next();
   res.setHeader("Cache-Control","private, no-store");
   const id = currentUserId(req);
   if (!id) { res.status(401).json({error:"Sign in is required."}); return; }

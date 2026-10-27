@@ -4,6 +4,7 @@ import { initializeMembership } from "./lib/membershipEnrollment";
 import { initializeStripe } from "./stripeClient";
 import { applyApprovedCollectionTransfers } from "./lib/ownerCollectionTransfer";
 import { applyApprovedAccountCleanups } from "./lib/approvedAccountCleanup";
+import { startWelcomeWorker } from "./lib/memberWelcomes";
 
 const rawPort = process.env["PORT"];
 
@@ -30,6 +31,7 @@ async function start() {
   await initializeStripe();
   // Importing routes starts the email worker. Do that only AFTER the atomic sync.
   const { default: app } = await import("./app");
+  startWelcomeWorker();
   app.listen(port, (err) => {
   if (err) {
     logger.error({ err }, "Error listening on port");

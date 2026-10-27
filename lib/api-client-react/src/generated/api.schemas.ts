@@ -4,6 +4,12 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface MemberWelcome {
+  subject: string;
+  /** @nullable */
+  message: string | null;
+}
+
 export interface ChatMember {
   id: string;
   name: string;

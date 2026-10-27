@@ -6,6 +6,7 @@ import { AccountMembership, MembershipCheck, FoundingBadge } from './Membership'
 const fixture=vi.hoisted(()=>({
   location:'/',
   membership:{
+    lifetimeFree:false,
     freeAccessUntil:null as string | null,memberNumber:51,state:'pending_subscription',hasAccess:false,
     checkoutAvailable:false,hasSubscription:false,
   },
@@ -31,7 +32,7 @@ describe('membership rendering never exposes catalog content before access is ve
   beforeEach(()=>{
     window.history.replaceState(null,'','/');
     fixture.location='/';
-    fixture.membership={freeAccessUntil:null,memberNumber:51,state:'pending_subscription',hasAccess:false,
+    fixture.membership={lifetimeFree:false,freeAccessUntil:null,memberNumber:51,state:'pending_subscription',hasAccess:false,
       checkoutAvailable:false,hasSubscription:false};
     fixture.verify.mockReset();
   });
@@ -65,6 +66,15 @@ describe('membership rendering never exposes catalog content before access is ve
     show();
     expect(screen.getByText(/Your free year has ended/)).toBeTruthy();
     expect(screen.queryByText('Protected catalog content')).toBeNull();
+  });
+  it('lifetime membership shows no expiry or subscription requirement',()=>{
+    fixture.membership.lifetimeFree=true;
+    fixture.membership.hasAccess=true;
+    fixture.membership.state='active';
+    render(<AccountMembership />);
+    expect(screen.getByText('Lifetime free membership — no subscription required')).toBeTruthy();
+    expect(screen.queryByText('Active monthly membership')).toBeNull();
+    expect(screen.queryByTestId('button-start-subscription')).toBeNull();
   });
   it('paused access hides catalog, retains profile settings, and offers resubscribe',()=>{
     fixture.membership.state='paused';

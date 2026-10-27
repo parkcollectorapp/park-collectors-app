@@ -151,7 +151,8 @@ export function AccountMembership() {
   if (me.isError || !me.data) return <div className="membership-card surface" role="alert"><p>Membership details could not be loaded.</p><button type="button" className="button-quiet" onClick={() => void me.refetch()}>Try again</button></div>;
   const m = me.data;
   const inFreeYear = m.state === 'free_year';
-  const label = inFreeYear && m.freeAccessUntil
+  const label = m.lifetimeFree ? 'Lifetime free membership — no subscription required'
+    : inFreeYear && m.freeAccessUntil
     ? `Free year ends ${new Date(m.freeAccessUntil).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} — then $4.99/month`
     : m.state === 'active' ? 'Active monthly membership' : m.state === 'paused' ? 'Membership paused' : 'Subscription not started';
   return <section className="membership-card surface" aria-labelledby="account-membership-title" data-testid="section-account-membership">

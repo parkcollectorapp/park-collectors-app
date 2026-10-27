@@ -8,6 +8,7 @@ import {
   useGetMyProfile, useSaveMyProfile,
 } from '@workspace/api-client-react';
 import { MembershipCheck } from '@/components/Membership';
+import { MemberWelcome } from '@/components/MemberWelcome';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const completionDraftStorageKey = (userId: string) => `collector-profile-completion-draft:${userId}`;
@@ -53,7 +54,7 @@ export function apiFailure(error: unknown): { status?: number; data?: { error?: 
 }
 
 export function CollectorProfileGate({ children }: { children: ReactNode }) {
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
   const { signOut } = useClerk();
   const [location] = useLocation();
   const bypass = location === '/privacy' || location === '/contact' || location.startsWith('/sign-');
@@ -75,7 +76,7 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
   if (!isSignedIn && isLanding) return <>{children}</>;
   if (!isSignedIn) return <SignInRequired />;
   if (profile.isLoading) return <div className="empty-panel" role="status"><LoaderCircle className="animate-spin" /><p>Opening your collector profile…</p></div>;
-  if (profile.data) return <MembershipCheck>{children}</MembershipCheck>;
+  if (profile.data) return <>{user && <MemberWelcome key={user.id} memberId={user.id} />}<MembershipCheck>{children}</MembershipCheck></>;
   const failure = apiFailure(profile.error);
   if (failure.status === 404 && failure.data?.error === 'Collector profile not found.') {
     return <CompleteCollectorProfile />;

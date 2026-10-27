@@ -23,11 +23,17 @@ Signing in alone does not satisfy collector membership requirements. Direct sign
 
 **How to apply:** Preserve a recoverable profile-completion path for authenticated people with no collector profile, including those without signup details saved on their current device. Keep privacy information accessible during onboarding and show failed saves explicitly.
 
-The first 50 numbered collector profiles receive a free first year, then require a $4.99/month subscription like later members. Use each member's original profile-creation date, not the date of the policy change. Do not advertise lifetime access or founding status. The existing owner-access exception remains.
+The first 50 numbered collector profiles receive a free first year, then require a $4.99/month subscription like later members. Use each member's original profile-creation date, not the date of the policy change. Do not advertise lifetime access or founding status as the general offer. The existing owner-access exception remains.
 
 **Why:** On 2026-10-27 the owner explicitly replaced the former first-50-free-forever offer with a first-50-free-year offer. Existing members must not receive a restarted year or lose their existing enrollment order. Completing Facebook confirmation is still required before enrollment.
 
 **How to apply:** Preserve assigned member numbers and the enrollment high-water mark, even after deletions. Free access lasts 12 calendar months from original enrollment, then protected access and alerts require active paid membership; retain all member data when access pauses. Missing payment configuration must leave unexpired free-year access working and show “subscriptions opening shortly” to members who need a subscription. Use the owner's environment-secret Stripe configuration rather than silently switching credential sources.
+
+The owner may explicitly grant lifetime free membership to individual accounts. Such exceptions do not expire, do not require a subscription, and do not grant owner/admin permissions.
+
+**Why:** On 2026-10-27 the owner approved two individual lifetime exemptions without changing the public first-50-free-year offer.
+
+**How to apply:** Preserve narrowly scoped approved exemptions across publishing and billing changes. Never infer lifetime entitlement from a display name or extend it to all early members; leave enrollment order, original dates, collection data, and ordinary subscription rules unchanged.
 
 Verify payment activation from authoritative subscription state, not merely a signed checkout-completed event.
 

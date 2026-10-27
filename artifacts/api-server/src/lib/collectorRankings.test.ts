@@ -1,9 +1,33 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { collectorRankings } from "./collectorRankings";
+import { catalogDesigns, type CatalogRecord } from "./catalogDesigns";
 
 const member = (id: string, ownedCount: number, shareCollection = true) => ({
   id, name: id, ownedCount, shareCollection, freeYearMember: false,
+});
+
+test("rankings use the catalog's grouped designs for totals and percentages, not release rows", () => {
+  const records: CatalogRecord[] = Array.from({ length: 347 }, (_, i) => ({
+    id: String(i + 1000), name: `Bucket ${i}`, year: 2025,
+    destination: "Test resort", park: "Test park", releaseDate: "2025-01-01",
+    characters: [], seasons: [], festivals: [],
+    datePrecision: "day", notes: "", verification: null, owned: false, imageUrl: null,
+  }));
+  const designs = catalogDesigns(records.slice(254).flatMap((record, i) => [
+    { releaseId: records[i].id, canonicalId: records[i].id },
+    { releaseId: record.id, canonicalId: records[i].id },
+  ]));
+  const catalogTotal = designs.groupCatalogRecords(records).length;
+  assert.equal(catalogTotal, 254);
+  const states = [
+    { bucketId: records[0].id, owned: true, wishlisted: false },
+    { bucketId: records[254].id, owned: true, wishlisted: false },
+  ];
+  assert.equal(designs.selectedDesignIds(states, "owned").size, 1);
+  const rankings = collectorRankings([member("self", 127)], "self", catalogTotal);
+  assert.equal(rankings.catalogTotal, 254);
+  assert.equal(rankings.yourRank.percentage, 50);
 });
 
 test("rankings only expose opted-in members and private self; ties share rank", () => {

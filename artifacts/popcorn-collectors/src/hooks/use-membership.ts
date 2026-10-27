@@ -12,6 +12,7 @@ export type MembershipStatus = {
 export type MembershipState = 'free_year' | 'active' | 'pending_subscription' | 'paused';
 
 export type MyMembership = {
+  lifetimeFree?: boolean;
   freeAccessUntil: string | null;
   memberNumber: number;
   state: MembershipState;

@@ -1,5 +1,6 @@
 import { pool, type PoolClient } from "@workspace/db";
 import { isFreeYearNumber } from "./membershipPolicy";
+import { welcomeMessage } from "./welcomeContent";
 
 // Both startup backfill and profile creation use this transaction-level lock.
 export async function enrollmentLock(client: PoolClient) {
@@ -68,6 +69,12 @@ export async function upsertProfileWithinEnrollment(client: PoolClient, input: P
       wishlist_private=COALESCE($10,collector_profiles.wishlist_private)`,
   [input.id,input.name,input.phone,input.email,input.shareCollection,input.showContact,input.releaseEmails,
     memberNumber,memberNumber !== null && isFreeYearNumber(memberNumber),input.wishlistPrivate ?? null]);
+  // Same transaction as successful profile creation/group confirmation.
+  // Edits, sign-ins and existing-member backfills never enqueue a welcome.
+  if (memberNumber !== null) {
+    await client.query(`INSERT INTO member_welcomes(member_id,message) VALUES($1,$2)
+      ON CONFLICT(member_id) DO NOTHING`, [input.id, welcomeMessage(input.name)]);
+  }
 }
 
 export async function saveCollectorProfile(input: ProfileInput) {

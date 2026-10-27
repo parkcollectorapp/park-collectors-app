@@ -672,7 +672,7 @@ router.get("/collectors/members", async (req, res): Promise<void> => {
 router.get("/collectors/rankings", async (req, res): Promise<void> => {
   const viewer = await requireProfile(req, res);
   if (!viewer) return;
-  const [{ selectedDesignIds }, profiles, catalogRows] = await Promise.all([
+  const [{ selectedDesignIds, groupCatalogRecords }, profiles, catalogRows] = await Promise.all([
     loadCatalogDesigns(),
     db.select({
       id: collectorProfilesTable.id,
@@ -683,7 +683,7 @@ router.get("/collectors/rankings", async (req, res): Promise<void> => {
       eq(collectorProfilesTable.shareCollection, true),
       eq(collectorProfilesTable.id, viewer),
     )),
-    db.select({ total: count() }).from(bucketsTable),
+    db.select().from(bucketsTable),
   ]);
   const states = await db.select().from(bucketStatesTable)
     .where(inArray(bucketStatesTable.memberId, profiles.map(profile => profile.id)));
@@ -692,7 +692,7 @@ router.get("/collectors/rankings", async (req, res): Promise<void> => {
     ownedCount: selectedDesignIds(states.filter(state => state.memberId === profile.id), "owned").size,
   }));
   res.json(GetCollectorRankingsResponse.parse(
-    collectorRankings(members, viewer, Number(catalogRows[0]?.total ?? 0)),
+    collectorRankings(members, viewer, groupCatalogRecords(catalogRows).length),
   ));
 });
 

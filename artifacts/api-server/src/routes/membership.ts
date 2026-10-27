@@ -1,11 +1,12 @@
 import { Router, type Request, type Response } from "express";
-import { collectorProfilesTable, db, pool } from "@workspace/db";
+import { bucketsTable, collectorProfilesTable, db, pool } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { currentUserId } from "../lib/collectorAccess";
 import { getMembership } from "../lib/membershipAccess";
 import { FREE_YEAR_LIMIT, freeYearSpotsLeft } from "../lib/membershipPolicy";
 import { getStripeClient, getStripeSync, stripeReady } from "../stripeClient";
 import { MEMBERSHIP_CHECKOUT_OPTIONS, MEMBERSHIP_PAYMENT_METHOD_POLICY } from "../lib/checkoutPaymentMethods";
+import { loadCatalogDesigns } from "../lib/catalogDesignStore";
 
 const router = Router();
 router.use("/membership", (_req, res, next) => {
@@ -33,11 +34,14 @@ async function billingMember(req: Request, res: Response) {
 }
 
 router.get("/membership/status", async (_req, res) => {
-  const {rows:[row]} = await pool.query(`SELECT (SELECT count(*)::int FROM collector_profiles) AS count,
-    COALESCE((SELECT last_number FROM membership_enrollment WHERE id='collectors'),0) AS last,
-    (SELECT count(*)::int FROM buckets) AS catalog_count`);
+  const [{ rows: [row] }, { groupCatalogRecords }, catalogRows] = await Promise.all([
+    pool.query(`SELECT (SELECT count(*)::int FROM collector_profiles) AS count,
+      COALESCE((SELECT last_number FROM membership_enrollment WHERE id='collectors'),0) AS last`),
+    loadCatalogDesigns(),
+    db.select().from(bucketsTable),
+  ]);
   res.json({profileCount:row.count,freeYearLimit:FREE_YEAR_LIMIT,
-    freeYearSpotsLeft:freeYearSpotsLeft(row.last),monthlyPrice:"$4.99",checkoutAvailable:stripeReady(),catalogCount:row.catalog_count});
+    freeYearSpotsLeft:freeYearSpotsLeft(row.last),monthlyPrice:"$4.99",checkoutAvailable:stripeReady(),catalogCount:groupCatalogRecords(catalogRows).length});
 });
 
 router.get("/membership/me", async (req,res) => {

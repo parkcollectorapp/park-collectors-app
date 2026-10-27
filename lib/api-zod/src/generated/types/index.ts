@@ -59,6 +59,7 @@ export * from './marketplaceShippingQuote';
 export * from './marketValue';
 export * from './member';
 export * from './memberDetail';
+export * from './memberWelcome';
 export * from './personalRatings';
 export * from './profile';
 export * from './profileInput';
