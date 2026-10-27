@@ -505,7 +505,7 @@ function Account() {
   const saveProfile = (e: FormEvent) => { e.preventDefault(); setMessage(''); const data: ProfileInput = { ...form, groupConfirmed: true }; save.mutate({ data }, { onSuccess: () => { setMessage('Your settings have been saved.'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMembersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMemberQueryKey(profile.id) }); }, onError: () => setMessage('We could not save those changes. Please try again.') }); };
   return <>
     <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin ? <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link> : undefined} />
-    <AccountMembership /><ContactSection /><PayoutCard />
+    <AccountMembership /><PayoutCard />
     <form className="account-form surface" onSubmit={saveProfile}>
       <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div>
       <label>Display name<input className="input-night" required minLength={1} maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
@@ -520,6 +520,7 @@ function Account() {
       {message && <p className={message.startsWith('Your') ? 'success-message' : 'form-error'} role="status">{message}</p>}
       <button className="button-gold form-submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save preferences'}</button>
     </form>
+    <ContactSection />
   </>;
 }
 

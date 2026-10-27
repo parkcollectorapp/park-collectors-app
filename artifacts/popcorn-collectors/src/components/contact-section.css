@@ -11,6 +11,8 @@
 }
 .owner-contact h2 { color: #f4db91; font-size: clamp(28px, 4vw, 38px); margin: 10px 0 6px; }
 .owner-contact-business { color: #fff5dd; margin: 0 0 24px; font-size: 16px; }
+.owner-contact-feedback { color: #e3d9ee; max-width: 72ch; margin: 0 0 24px; font-size: 14px; line-height: 1.75; }
+.account-form + .owner-contact { margin-top: 28px; }
 .owner-contact-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; font-style: normal; }
 .owner-contact-links a {
   display: flex; align-items: center; gap: 12px; min-width: 0;

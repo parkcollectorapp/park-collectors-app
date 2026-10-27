@@ -21,10 +21,12 @@ The public landing page must retain the wooden-sign Here We Go Vacations brandin
 
 **How to apply:** Preserve both brand identities when updating public marketing content; do not replace the collectors logo with the travel-business wordmark.
 
-Show the owner-contact section only beneath membership on the Account page,
-not in the shared footer or on other pages.
+Show “Contact Builder” only at the bottom of the Account page, after settings,
+not in the shared footer or on other pages. Include the owner's invitation for
+comments and improvement suggestions.
 
-**Why:** The owner asked to stop repeating the contact section throughout the app.
+**Why:** The owner asked to stop repeating contact information throughout the app,
+then explicitly renamed the section and moved it below account settings.
 
 **How to apply:** Keep contact details accessible within Account without restoring
 a global contact panel.
