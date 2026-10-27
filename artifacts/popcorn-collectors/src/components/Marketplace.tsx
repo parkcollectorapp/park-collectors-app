@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Landmark, LoaderCircle, PackageCheck, RefreshCw, ShieldCheck, Truck } from 'lucide-react';
@@ -21,7 +21,21 @@ export function PayoutCard() {
   const { data, isLoading, isError, refetch } = useGetSellerPayouts({ query: { queryKey: getGetSellerPayoutsQueryKey(), refetchOnMount: 'always' } });
   const onboard = useOnboardSeller();
   const [error, setError] = useState('');
-  useEffect(() => { if (window.location.search.includes('onboarding')) void refetch(); }, [refetch]);
+  const refreshStarted = useRef(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const payoutReturn = url.searchParams.get('payouts');
+    if (payoutReturn === 'return') void refetch();
+    if (payoutReturn === 'refresh' && !refreshStarted.current) {
+      refreshStarted.current = true;
+      url.searchParams.delete('payouts');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      onboard.mutate(undefined, {
+        onSuccess: result => window.location.assign(result.url),
+        onError: e => setError(errText(e, 'Could not renew Stripe onboarding. Please try again.')),
+      });
+    }
+  }, [refetch, onboard.mutate]);
   const start = () => { setError(''); onboard.mutate(undefined, { onSuccess: r => { window.location.assign(r.url); }, onError: e => setError(errText(e, 'Could not open Stripe onboarding. Please try again.')) }); };
   return <section className="payout-card surface" data-testid="card-payouts">
     <div className="payout-head"><Landmark size={20} /><div><div className="eyebrow">SELLER PAYOUTS</div><h2 className="story">Stripe payout account</h2></div></div>

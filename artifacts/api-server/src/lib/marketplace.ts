@@ -32,8 +32,11 @@ export class Marketplace {
   async payoutStatus(memberId: string) {
     const { rows: [stored] } = await this.sql.query("SELECT stripe_account_id FROM seller_payout_accounts WHERE member_id=$1", [memberId]);
     if (!stored) return { connected: false, ready: false, checkoutAvailable: stripeReady(), message: "Connect a Stripe payout account before buyers can purchase your listings." };
-    const account = await this.stripe.accounts.retrieve(stored.stripe_account_id);
-    const ready = !account.deleted && account.details_submitted && account.payouts_enabled && account.capabilities?.transfers === "active";
+    const account = await this.stripe.v2.core.accounts.retrieve(stored.stripe_account_id, {
+      include: ["configuration.recipient", "requirements"],
+    });
+    const balance = account.configuration?.recipient?.capabilities?.stripe_balance;
+    const ready = !account.closed && balance?.stripe_transfers?.status === "active" && balance?.payouts?.status === "active";
     return { connected: true, ready: !!ready, checkoutAvailable: stripeReady(), message: ready ? "Stripe payout account is ready." : "Finish Stripe onboarding and resolve any verification requirements before a sale." };
   }
 
@@ -44,15 +47,24 @@ export class Marketplace {
       let accountId = stored?.stripe_account_id;
       if (!accountId) {
         const platform = await this.stripe.accounts.retrieve(null);
-        const account = await this.stripe.accounts.create({
-          type: "express", country: platform.country ?? "US", email: member.email,
-          capabilities: { transfers: { requested: true } }, metadata: { collectorProfileId: member.id },
-        }, { idempotencyKey: `market-seller:${member.id}` });
+        const account = await this.stripe.v2.core.accounts.create({
+          dashboard: "express",
+          contact_email: member.email,
+          identity: { country: platform.country ?? "US" },
+          defaults: { responsibilities: { fees_collector: "application", losses_collector: "application" } },
+          configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
+          metadata: { collectorProfileId: member.id },
+        }, { idempotencyKey: `market-seller-v2:${member.id}` });
         accountId = account.id;
         await this.sql.query("INSERT INTO seller_payout_accounts (member_id,stripe_account_id) VALUES ($1,$2)", [member.id, accountId]);
       }
-      return this.stripe.accountLinks.create({ account: accountId, type: "account_onboarding",
-        refresh_url: `${origin}/listings?payouts=refresh`, return_url: `${origin}/listings?payouts=return` });
+      return this.stripe.v2.core.accountLinks.create({
+        account: accountId,
+        use_case: { type: "account_onboarding", account_onboarding: {
+          refresh_url: `${origin}/listings?payouts=refresh`,
+          return_url: `${origin}/listings?payouts=return`,
+        } },
+      });
     } finally {
       await this.sql.query("SELECT pg_advisory_unlock(hashtextextended($1,0))", [`market-seller:${member.id}`]);
     }

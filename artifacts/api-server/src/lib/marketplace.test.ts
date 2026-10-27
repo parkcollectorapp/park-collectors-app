@@ -34,6 +34,12 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
   const transfers: { id: string; amount: number; destination: string; reversed: boolean; metadata: { marketplaceOrderId: string } }[] = [];
   let refundCount = 0, payoutReady = true;
   const stripe = {
+    v2: { core: { accounts: { retrieve: async () => ({
+      configuration: { recipient: { capabilities: { stripe_balance: {
+        payouts: { status: payoutReady ? "active" : "pending" },
+        stripe_transfers: { status: payoutReady ? "active" : "pending" },
+      } } } },
+    }) } } },
     accounts: { retrieve: async (id: string | null) => id ? { details_submitted: true, payouts_enabled: payoutReady, capabilities: { transfers: payoutReady ? "active" : "pending" } }
       : { country: "US", settings: { payouts: { schedule: { interval: "manual" } } } } },
     checkout: { sessions: {
