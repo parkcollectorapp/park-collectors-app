@@ -153,7 +153,7 @@ function CompleteCollectorProfile() {
       <label>Email address<input className="input-night" type="email" readOnly value={user?.primaryEmailAddress?.emailAddress ?? ''} /></label>
       <label>Phone number<input className="input-night" type="tel" autoComplete="tel" required minLength={5} maxLength={40} value={phone} onChange={e => { const nextPhone = e.target.value; setPhone(nextPhone); saveCompletionDraft(user?.id, { name, phone: nextPhone }); }} /></label>
       <label className="confirm-check"><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand this app cannot verify membership.</span></label>
-      <p className="auth-footnote">Your collection and contact information are private by default. New-release email alerts start enabled; you can turn them off in Account settings. <Link href="/privacy">Privacy Policy</Link></p>
+      <p className="auth-footnote">Your collection and contact information are private by default. Your wishlist is shared with signed-in members unless you make it private in Account settings. New-release email alerts start enabled; you can turn them off in Account settings. <Link href="/privacy">Privacy Policy</Link></p>
       {message && <p className="form-error" role="alert">{message}</p>}
       <button className="button-gold form-submit" type="submit" disabled={!confirmed || !name.trim() || phone.trim().length < 5 || save.isPending}>{save.isPending ? 'Saving profile…' : 'Save profile & continue'}</button>
     </form>

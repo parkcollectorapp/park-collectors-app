@@ -6,12 +6,13 @@
  */
 
 export interface Profile {
-  foundingMember?: boolean;
+  freeYearMember?: boolean;
   id: string;
   name: string;
   email: string;
   phone: string;
   joinedAt: string;
+  wishlistPrivate: boolean;
   shareCollection: boolean;
   showContact: boolean;
   releaseEmails: boolean;

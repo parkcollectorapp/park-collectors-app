@@ -1,5 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { clerkClient } from "@clerk/express";
+import { usZip } from "../lib/marketplaceShipping";
 import {
   and,
   asc,
@@ -10,6 +11,7 @@ import {
   lt,
   ne,
   or,
+  sql,
 } from "drizzle-orm";
 import {
   bucketsTable,
@@ -274,7 +276,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         bucketName: bucketsTable.name,
         memberId: listingsTable.memberId,
         memberName: collectorProfilesTable.name,
-        sellerFoundingMember: collectorProfilesTable.foundingMember,
+        sellerFreeYearMember: sql<boolean>`coalesce(${collectorProfilesTable.freeAccessUntil} > now(), false)`,
         type: listingsTable.type,
         price: listingsTable.price,
         shippingPrice: listingsTable.shippingPrice,
@@ -333,12 +335,13 @@ async function publicMemberRows() {
     return {
       id: profile.id,
       name: profile.name,
-      foundingMember: profile.foundingMember,
+      freeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
       ownedCount: selectedDesignIds(memberStates, "owned").size,
-      wishlistCount: profile.shareCollection
+      wishlistCount: !profile.wishlistPrivate
         ? selectedDesignIds(memberStates, "wishlisted").size
         : null,
       shareCollection: profile.shareCollection,
+      wishlistPrivate: profile.wishlistPrivate,
       listingCount: listings.filter((listing) => listing.memberId === profile.id).length,
       email: profile.showContact ? profile.email : null,
       phone: profile.showContact ? profile.phone : null,
@@ -406,6 +409,7 @@ router.get("/collectors/me", async (req, res): Promise<void> => {
   res.json(
     GetMyProfileResponse.parse({
       ...profile,
+      freeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
       joinedAt: profile.joinedAt.toISOString(),
       isAdmin: isAdminEmail(profile.email),
     }),
@@ -440,6 +444,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       phone: parsed.data.phone,
       email,
       shareCollection: parsed.data.shareCollection,
+      wishlistPrivate: parsed.data.wishlistPrivate,
       showContact: parsed.data.showContact,
       releaseEmails: parsed.data.releaseEmails,
   });
@@ -447,6 +452,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
   res.json(
     SaveMyProfileResponse.parse({
       ...profile,
+      freeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
       joinedAt: profile.joinedAt.toISOString(),
       isAdmin: isAdminEmail(email),
     }),
@@ -481,7 +487,8 @@ router.patch("/collectors/buckets/:id/state", async (req, res): Promise<void> =>
 });
 
 router.get("/collectors/listings", async (req, res): Promise<void> => {
-  if (!(await requireProfile(req, res))) return;
+  const viewerId = await requireProfile(req, res);
+  if (!viewerId) return;
   const { canonicalDesignId } = await loadCatalogDesigns();
   const rows = await db
     .select({
@@ -490,10 +497,12 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       bucketName: bucketsTable.name,
       memberId: listingsTable.memberId,
       memberName: collectorProfilesTable.name,
-      sellerFoundingMember: collectorProfilesTable.foundingMember,
+      sellerFreeYearMember: sql<boolean>`coalesce(${collectorProfilesTable.freeAccessUntil} > now(), false)`,
       type: listingsTable.type,
       price: listingsTable.price,
       shippingPrice: listingsTable.shippingPrice,
+      sellerZip: listingsTable.sellerZip,
+      packageWeightOz: listingsTable.packageWeightOz,
       status: listingsTable.status,
       condition: listingsTable.condition,
       notes: listingsTable.notes,
@@ -511,6 +520,8 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
         id: String(row.id),
         price: Number(row.price),
         shippingPrice: Number(row.shippingPrice ?? 0),
+        sellerZip: row.memberId === viewerId ? row.sellerZip : undefined,
+        packageWeightOz: row.memberId === viewerId && row.packageWeightOz != null ? Number(row.packageWeightOz) : undefined,
         createdAt: row.createdAt.toISOString(),
       })),
     ),
@@ -527,7 +538,11 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
     return;
   }
   if (parsed.data.type !== "trade") {
-    try { saleAmounts(parsed.data.price, parsed.data.shippingPrice ?? 0); }
+    try {
+      saleAmounts(parsed.data.price, 0);
+      if (!parsed.data.sellerZip) throw new Error("Enter your ship-from ZIP. Shipping is calculated for the buyer at checkout.");
+      usZip(parsed.data.sellerZip);
+    }
     catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
   }
   const [bucket] = await db
@@ -546,7 +561,9 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   }
   const [listing] = await db
     .insert(listingsTable)
-    .values({ ...parsed.data, bucketId: bucket.id, price: String(parsed.data.price), shippingPrice: String(parsed.data.shippingPrice ?? 0), memberId })
+    .values({ ...parsed.data, bucketId: bucket.id, price: String(parsed.data.price), shippingPrice: "0",
+      sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
+      packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz), memberId })
     .returning();
   res.status(201).json(
     CreateListingResponse.parse({
@@ -555,9 +572,10 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
       id: String(listing.id),
       bucketName: bucket.name,
       memberName: profile.name,
-      sellerFoundingMember: profile.foundingMember,
+      sellerFreeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
       price: Number(listing.price),
       shippingPrice: Number(listing.shippingPrice ?? 0),
+      packageWeightOz: listing.packageWeightOz == null ? null : Number(listing.packageWeightOz),
       createdAt: listing.createdAt.toISOString(),
     }),
   );
@@ -583,7 +601,11 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
     return;
   }
   if (parsed.data.type !== "trade") {
-    try { saleAmounts(parsed.data.price, parsed.data.shippingPrice ?? 0); }
+    try {
+      saleAmounts(parsed.data.price, 0);
+      if (!parsed.data.sellerZip) throw new Error("Enter your ship-from ZIP. Shipping is calculated for the buyer at checkout.");
+      usZip(parsed.data.sellerZip);
+    }
     catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
   }
   const [bucket] = await db
@@ -597,7 +619,9 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   }
   const [row] = await db
     .update(listingsTable)
-    .set({ ...parsed.data, price: String(parsed.data.price), shippingPrice: String(parsed.data.shippingPrice ?? 0) })
+    .set({ ...parsed.data, price: String(parsed.data.price), shippingPrice: "0",
+      sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
+      packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz) })
     .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
     .returning();
   if (!row) {
@@ -612,9 +636,10 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
       id: String(row.id),
       bucketName: bucket.name,
       memberName: profile?.name ?? "",
-      sellerFoundingMember: profile?.foundingMember ?? false,
+      sellerFreeYearMember: !!profile?.freeAccessUntil && profile.freeAccessUntil > new Date(),
       price: Number(row.price),
       shippingPrice: Number(row.shippingPrice ?? 0),
+      packageWeightOz: row.packageWeightOz == null ? null : Number(row.packageWeightOz),
       createdAt: row.createdAt.toISOString(),
     }),
   );
@@ -652,7 +677,7 @@ router.get("/collectors/rankings", async (req, res): Promise<void> => {
     db.select({
       id: collectorProfilesTable.id,
       name: collectorProfilesTable.name,
-      foundingMember: collectorProfilesTable.foundingMember,
+      freeYearMember: sql<boolean>`coalesce(${collectorProfilesTable.freeAccessUntil} > now(), false)`,
       shareCollection: collectorProfilesTable.shareCollection,
     }).from(collectorProfilesTable).where(or(
       eq(collectorProfilesTable.shareCollection, true),
@@ -689,9 +714,11 @@ router.get("/collectors/members/:id", async (req, res): Promise<void> => {
   res.json(
     GetMemberResponse.parse({
       member,
-      shelf: profile.shareCollection || viewer === profile.id
-        ? shelf
-        : { ...shelf, owned: [], wishlist: [] },
+      shelf: {
+        ...shelf,
+        owned: profile.shareCollection || viewer === profile.id ? shelf.owned : [],
+        wishlist: !profile.wishlistPrivate || viewer === profile.id ? shelf.wishlist : [],
+      },
     }),
   );
 });
@@ -716,6 +743,7 @@ router.get("/collectors/admin", async (req, res): Promise<void> => {
       listingCount: listingCount.value,
       members: members.map((profile) => ({
         ...profile,
+        freeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
         joinedAt: profile.joinedAt.toISOString(),
         isAdmin: isAdminEmail(profile.email),
       })),

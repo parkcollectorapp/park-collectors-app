@@ -7,8 +7,12 @@
 import type { ListingType } from './listingType';
 
 export interface Listing {
-  sellerFoundingMember?: boolean;
+  sellerFreeYearMember?: boolean;
   shippingPrice?: number;
+  /** @nullable */
+  sellerZip?: string | null;
+  /** @nullable */
+  packageWeightOz?: number | null;
   status?: string;
   id: string;
   bucketId: string;

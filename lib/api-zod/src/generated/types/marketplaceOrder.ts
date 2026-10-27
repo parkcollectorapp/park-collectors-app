@@ -17,8 +17,17 @@ export interface MarketplaceOrder {
   itemCents: number;
   shippingCents: number;
   grossCents: number;
-  feeCents: number;
-  netCents: number;
+  feeCents?: number;
+  netCents?: number;
+  /** @nullable */
+  platformFeeCents?: number | null;
+  /** @nullable */
+  processingFeeCents?: number | null;
+  /** @nullable */
+  feeModel?: string | null;
+  quantity?: number;
+  shippingEstimated?: boolean;
+  shippingLabel?: string;
   createdAt: string;
   /** @nullable */
   paidAt?: string | null;

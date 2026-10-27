@@ -11,6 +11,6 @@ export interface CollectorRankingEntry {
   rank: number;
   ownedCount: number;
   percentage: number;
-  foundingMember: boolean;
+  freeYearMember: boolean;
   shareCollection: boolean;
 }

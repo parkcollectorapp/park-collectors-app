@@ -4,6 +4,96 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface ChatMember {
+  id: string;
+  name: string;
+  freeYearMember: boolean;
+}
+
+export interface ChatMessage {
+  id: number;
+  senderId: string;
+  senderName?: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface ChatConversation {
+  id: string;
+  member: ChatMember;
+  /** @nullable */
+  lastMessage: string | null;
+  unreadCount: number;
+  blockedByMe: boolean;
+  blockedByThem: boolean;
+  updatedAt: string;
+}
+
+export interface ChatThread {
+  conversation: ChatConversation;
+  messages: ChatMessage[];
+  hasMore: boolean;
+}
+
+export interface ChatStartInput {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  memberId: string;
+}
+
+export interface ChatSendInput {
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  body: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  clientNonce: string;
+}
+
+export interface ChatReadInput {
+  /** @minimum 1 */
+  throughId: number;
+}
+
+export interface ChatHistoryInput {
+  /** @minimum 1 */
+  before: number;
+}
+
+export interface ChatBlockInput {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  memberId: string;
+  blocked: boolean;
+}
+
+export interface ChatReportInput {
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  reason: string;
+}
+
+export interface ChatReport {
+  id: number;
+  conversationId: string;
+  reporterName: string;
+  memberOneName: string;
+  memberTwoName: string;
+  reason: string;
+  createdAt: string;
+  messages: ChatMessage[];
+}
+
 export interface DesignSeparationGroup {
   /** @minLength 1 */
   canonicalId: string;
@@ -258,7 +348,7 @@ export type ContributionSubmission = PublicContribution & ({
   park: string;
   memberName: string;
   memberEmail: string;
-  memberFoundingMember?: boolean;
+  memberFreeYearMember?: boolean;
 });
 
 export interface ContributionInput {
@@ -310,12 +400,13 @@ export interface HealthStatus {
 }
 
 export interface Profile {
-  foundingMember?: boolean;
+  freeYearMember?: boolean;
   id: string;
   name: string;
   email: string;
   phone: string;
   joinedAt: string;
+  wishlistPrivate: boolean;
   shareCollection: boolean;
   showContact: boolean;
   releaseEmails: boolean;
@@ -334,6 +425,7 @@ export interface ProfileInput {
      */
   phone: string;
   groupConfirmed: true;
+  wishlistPrivate?: boolean;
   shareCollection: boolean;
   showContact: boolean;
   releaseEmails: boolean;
@@ -349,8 +441,12 @@ export const ListingType = {
 } as const;
 
 export interface Listing {
-  sellerFoundingMember?: boolean;
+  sellerFreeYearMember?: boolean;
   shippingPrice?: number;
+  /** @nullable */
+  sellerZip?: string | null;
+  /** @nullable */
+  packageWeightOz?: number | null;
   status?: string;
   id: string;
   bucketId: string;
@@ -385,6 +481,18 @@ export interface ListingInput {
      * @maximum 999999.99
      */
   shippingPrice?: number;
+  /**
+     * @maxLength 10
+     * @nullable
+     * @pattern ^[0-9]{5}(-[0-9]{4})?$
+     */
+  sellerZip?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 1120
+     * @nullable
+     */
+  packageWeightOz?: number | null;
   bucketId: string;
   type: ListingInputType;
   /**
@@ -472,12 +580,13 @@ export interface Summary {
 }
 
 export interface Member {
-  foundingMember?: boolean;
+  freeYearMember?: boolean;
   id: string;
   name: string;
   ownedCount: number;
   /** @nullable */
   wishlistCount: number | null;
+  wishlistPrivate: boolean;
   shareCollection: boolean;
   listingCount: number;
   /** @nullable */
@@ -488,6 +597,71 @@ export interface Member {
 
 export interface MarketplaceLink {
   url: string;
+}
+
+export type MarketplaceDeliveryAddressCountry = typeof MarketplaceDeliveryAddressCountry[keyof typeof MarketplaceDeliveryAddressCountry];
+
+
+export const MarketplaceDeliveryAddressCountry = {
+  US: 'US',
+} as const;
+
+export interface MarketplaceDeliveryAddress {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  line1: string;
+  /** @maxLength 200 */
+  line2?: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  city: string;
+  /** @pattern ^[A-Za-z]{2}$ */
+  state: string;
+  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  postalCode: string;
+  country: MarketplaceDeliveryAddressCountry;
+}
+
+export type ShippingQuoteInputCountry = typeof ShippingQuoteInputCountry[keyof typeof ShippingQuoteInputCountry];
+
+
+export const ShippingQuoteInputCountry = {
+  US: 'US',
+} as const;
+
+export interface ShippingQuoteInput {
+  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  postalCode: string;
+  country?: ShippingQuoteInputCountry;
+}
+
+export interface MarketplaceCheckoutInput {
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  quoteToken: string;
+  address: MarketplaceDeliveryAddress;
+}
+
+export interface MarketplaceShippingQuote {
+  quoteToken: string;
+  itemCents: number;
+  shippingCents: number;
+  grossCents: number;
+  estimated: boolean;
+  testRate: boolean;
+  label: string;
+  expiresAt: string;
 }
 
 export interface SellerPayoutStatus {
@@ -540,8 +714,17 @@ export interface MarketplaceOrder {
   itemCents: number;
   shippingCents: number;
   grossCents: number;
-  feeCents: number;
-  netCents: number;
+  feeCents?: number;
+  netCents?: number;
+  /** @nullable */
+  platformFeeCents?: number | null;
+  /** @nullable */
+  processingFeeCents?: number | null;
+  /** @nullable */
+  feeModel?: string | null;
+  quantity?: number;
+  shippingEstimated?: boolean;
+  shippingLabel?: string;
   createdAt: string;
   /** @nullable */
   paidAt?: string | null;
@@ -571,7 +754,7 @@ export interface CollectorRankingEntry {
   rank: number;
   ownedCount: number;
   percentage: number;
-  foundingMember: boolean;
+  freeYearMember: boolean;
   shareCollection: boolean;
 }
 
@@ -634,6 +817,13 @@ export interface CatalogImport {
   confirmedNewDesignReleaseIds?: string[];
   buckets: CatalogBucketInput[];
 }
+
+export type SearchChatMembersParams = {
+/**
+ * @maxLength 100
+ */
+q?: string;
+};
 
 export type GetDesignHistoryParams = {
 /**

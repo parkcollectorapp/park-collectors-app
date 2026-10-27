@@ -4,12 +4,16 @@ import Stripe from "stripe";
 import { pool } from "@workspace/db";
 import { Marketplace } from "./marketplace";
 import { mayAct, saleAmounts } from "./marketplacePolicy";
+import { calculateShipping } from "./marketplaceShipping";
+import { sellerFees } from "@workspace/api-zod/marketplace-policy";
 
 after(async () => { await pool.end(); });
 
-test("seller fee is exactly 5% of item plus shipping, rounded to cents", () => {
-  assert.deepEqual(saleAmounts("100.00", "10.00"), { itemCents: 10000, shippingCents: 1000, grossCents: 11000, feeCents: 550, netCents: 10450 });
-  assert.equal(saleAmounts("24.99", "5.00").feeCents, 150);
+test("seller pays $5 per bucket and 2.99% plus 30 cents per transaction, rounded to cents", () => {
+  assert.deepEqual(saleAmounts("100.00", "10.00"), { itemCents: 10000, shippingCents: 1000, grossCents: 11000, platformFeeCents: 500, processingFeeCents: 359, feeCents: 859, netCents: 10141 });
+  assert.equal(saleAmounts("24.99", "5.00").feeCents, 620);
+  assert.deepEqual(sellerFees(11000, 2), { platformFeeCents: 1000, processingFeeCents: 359, feeCents: 1359, netCents: 9641 });
+  assert.throws(() => saleAmounts("5", "0"), /cover/);
   for (const args of [[0, 10], [10, -1], [1.001, 0], [999999.99, 1], [NaN, 0]]) assert.throws(() => saleAmounts(args[0], args[1]));
 });
 
@@ -33,14 +37,20 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     accounts: { retrieve: async (id: string | null) => id ? { details_submitted: true, payouts_enabled: payoutReady, capabilities: { transfers: payoutReady ? "active" : "pending" } }
       : { country: "US", settings: { payouts: { schedule: { interval: "manual" } } } } },
     checkout: { sessions: {
-      create: async (params: { client_reference_id: string; metadata: { marketplaceOrderId: string }; payment_intent_data: { transfer_group: string }; line_items: Array<{ price_data: { unit_amount: number } }> }) => {
+      create: async (params: { ui_mode?: string; client_reference_id: string; metadata: { marketplaceOrderId: string }; payment_intent_data: { transfer_group: string; shipping: unknown }; line_items: Array<{ price_data: { unit_amount: number; product_data: { name: string } } }> }) => {
+        assert.equal(params.ui_mode, "hosted_page");
+        assert.equal("allowed_payment_method_types" in params, false, "Dashboard methods must not be restricted to cards");
+        assert.equal("payment_method_types" in params, false);
+        assert.equal("excluded_payment_method_types" in params, false);
         assert.equal(params.payment_intent_data.transfer_group, params.metadata.marketplaceOrderId);
+        assert.equal(params.line_items.length, 2, "buyer sees only item and shipping, never seller fees");
+        assert.ok(params.line_items[1].price_data.product_data.name.startsWith("Shipping"));
         const id = `cs_test_${sessions.size + 1}`;
         const session = { id, client_reference_id: params.client_reference_id, metadata: params.metadata,
           status: "open", payment_status: "unpaid", currency: "usd", mode: "payment",
           amount_total: params.line_items.reduce((total, line) => total + line.price_data.unit_amount, 0),
           url: `https://checkout.stripe.com/c/pay/${id}`, payment_intent: `pi_${id}`,
-          collected_information: { shipping_details: { name: "Fixture Buyer", address: { line1: "Test address", country: "US" } } },
+          collected_information: { shipping_details: params.payment_intent_data.shipping },
         };
         sessions.set(id, session); return session;
       },
@@ -69,19 +79,31 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
       ('seller','Fixture Seller','fixture-seller@example.invalid','fixture',true)`);
     await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture','Not real catalog data',2026,'Fixture','Fixture')");
     await client.query("INSERT INTO seller_payout_accounts (member_id,stripe_account_id) VALUES ('seller','acct_fixture')");
-    for (const id of [1,2,3,4]) await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,condition) VALUES ($1,'fixture','seller','sale',100,10,'Fixture')", [id]);
+    for (const id of [1,2,3,4]) await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,seller_zip,condition) VALUES ($1,'fixture','seller','sale',100,0,'30301','Fixture')", [id]);
     const market = new Marketplace(client, stripe);
+    const address = { name: "Fixture Buyer", line1: "Test address", city: "Beverly Hills", state: "CA", postalCode: "90210", country: "US" };
+    const checkoutFor = async (id: number, buyer: string) => {
+      const listing = (await client.query("SELECT * FROM listings WHERE id=$1", [id])).rows[0];
+      const { quoteToken } = await calculateShipping(listing, buyer, address.postalCode, "US", {
+        apiKey: "fixture_not_a_real_key", fetch: (async () => new Response(JSON.stringify({ rates: [{ rate: "10.00", currency: "USD", carrier: "Fixture", service: "Ground" }] }))) as typeof fetch,
+      });
+      return market.checkout(id, buyer, "https://example.invalid", { quoteToken, address });
+    };
     assert.equal((await market.payoutStatus("seller")).ready, true);
     payoutReady = false;
-    await assert.rejects(market.checkout(1, "buyer", "https://example.invalid"), /onboarding/);
+    await assert.rejects(checkoutFor(1, "buyer"), /onboarding/);
     payoutReady = true;
-    await assert.rejects(market.checkout(1, "seller", "https://example.invalid"), /own listing/);
-    const checkout = await market.checkout(1, "buyer", "https://example.invalid");
+    await assert.rejects(checkoutFor(1, "seller"), /own listing/);
+    const checkout = await checkoutFor(1, "buyer");
     assert.match(checkout.url, /^https:\/\/checkout.stripe.com\//);
     let { rows: [order] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=1");
     assert.equal(order.state, "listed");
-    assert.equal(order.gross_cents, 11000); assert.equal(order.fee_cents, 550); assert.equal(order.net_cents, 10450);
-    await assert.rejects(market.checkout(1, "someone-else", "https://example.invalid"), /reserved|sold/);
+    assert.equal(order.gross_cents, 11000); assert.equal(order.platform_fee_cents, 500); assert.equal(order.processing_fee_cents, 359);
+    assert.equal(order.fee_cents, 859); assert.equal(order.net_cents, 10141);
+    assert.equal(order.shipping_quote.estimated, false);
+    await checkoutFor(1, "buyer"); // same shipping/address safely resumes the same Checkout session
+    assert.equal(sessions.size, 1);
+    await assert.rejects(checkoutFor(1, "someone-else"), /reserved|sold/);
     const session = sessions.get(order.checkout_session_id)!;
     session.status = "complete"; session.payment_status = "paid";
     // Signature verification uses a generated test-only signing secret, not a
@@ -102,11 +124,11 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal((await market.order(order.id)).state, "shipped");
     await market.act(order.id, "buyer", false, "receive");
     assert.equal((await market.order(order.id)).state, "released");
-    assert.equal(transfers.length, 1); assert.equal(transfers[0].amount, 10450);
+    assert.equal(transfers.length, 1); assert.equal(transfers[0].amount, 10141);
     await assert.rejects(market.act(order.id, "buyer", false, "receive"), /not allowed/);
     assert.equal(transfers.length, 1);
 
-    await market.checkout(2, "buyer", "https://example.invalid");
+    await checkoutFor(2, "buyer");
     let { rows: [refundOrder] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=2");
     const paid2 = sessions.get(refundOrder.checkout_session_id)!; paid2.status = "complete"; paid2.payment_status = "paid";
     await market.act(refundOrder.id, "buyer", false, "verify");
@@ -115,14 +137,14 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(refundOrder.state, "refunded"); assert.equal(refundCount, 1);
     assert.equal(transfers.length, 1);
 
-    await market.checkout(3, "buyer", "https://example.invalid");
+    await checkoutFor(3, "buyer");
     const { rows: [cancel] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=3");
     await market.act(cancel.id, "buyer", false, "cancel");
     assert.equal((await market.order(cancel.id)).state, "canceled");
     assert.equal((await client.query("SELECT status FROM listings WHERE id=3")).rows[0].status, "listed");
 
     // Owner confirmation and transfer are deliberately distinct steps.
-    await market.checkout(4, "buyer", "https://example.invalid");
+    await checkoutFor(4, "buyer");
     const { rows: [manual] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=4");
     const paid4 = sessions.get(manual.checkout_session_id)!; paid4.status = "complete"; paid4.payment_status = "paid";
     await market.act(manual.id, "buyer", false, "verify");

@@ -7,6 +7,216 @@
 import * as zod from 'zod';
 
 
+export const searchChatMembersQueryQMax = 100;
+
+
+
+export const SearchChatMembersQueryParams = zod.object({
+  "q": zod.coerce.string().max(searchChatMembersQueryQMax).optional()
+})
+
+export const SearchChatMembersResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "freeYearMember": zod.boolean()
+})
+export const SearchChatMembersResponse = zod.array(SearchChatMembersResponseItem)
+
+
+export const GetChatConversationsResponseItem = zod.object({
+  "id": zod.string(),
+  "member": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "freeYearMember": zod.boolean()
+}),
+  "lastMessage": zod.string().nullable(),
+  "unreadCount": zod.int(),
+  "blockedByMe": zod.boolean(),
+  "blockedByThem": zod.boolean(),
+  "updatedAt": zod.coerce.date()
+})
+export const GetChatConversationsResponse = zod.array(GetChatConversationsResponseItem)
+
+
+export const startChatConversationBodyMemberIdMax = 255;
+
+
+
+export const StartChatConversationBody = zod.object({
+  "memberId": zod.string().min(1).max(startChatConversationBodyMemberIdMax)
+})
+
+export const StartChatConversationResponse = zod.object({
+  "id": zod.string(),
+  "member": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "freeYearMember": zod.boolean()
+}),
+  "lastMessage": zod.string().nullable(),
+  "unreadCount": zod.int(),
+  "blockedByMe": zod.boolean(),
+  "blockedByThem": zod.boolean(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const GetChatThreadParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetChatThreadResponse = zod.object({
+  "conversation": zod.object({
+  "id": zod.string(),
+  "member": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "freeYearMember": zod.boolean()
+}),
+  "lastMessage": zod.string().nullable(),
+  "unreadCount": zod.int(),
+  "blockedByMe": zod.boolean(),
+  "blockedByThem": zod.boolean(),
+  "updatedAt": zod.coerce.date()
+}),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "senderId": zod.string(),
+  "senderName": zod.string().optional(),
+  "body": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "hasMore": zod.boolean()
+})
+
+
+export const LoadChatHistoryParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+
+
+
+export const LoadChatHistoryBody = zod.object({
+  "before": zod.int().min(1)
+})
+
+export const LoadChatHistoryResponse = zod.object({
+  "conversation": zod.object({
+  "id": zod.string(),
+  "member": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "freeYearMember": zod.boolean()
+}),
+  "lastMessage": zod.string().nullable(),
+  "unreadCount": zod.int(),
+  "blockedByMe": zod.boolean(),
+  "blockedByThem": zod.boolean(),
+  "updatedAt": zod.coerce.date()
+}),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "senderId": zod.string(),
+  "senderName": zod.string().optional(),
+  "body": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "hasMore": zod.boolean()
+})
+
+
+export const SendChatMessageParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const sendChatMessageBodyBodyMax = 4000;
+
+export const sendChatMessageBodyClientNonceMax = 80;
+
+
+
+export const SendChatMessageBody = zod.object({
+  "body": zod.string().min(1).max(sendChatMessageBodyBodyMax),
+  "clientNonce": zod.string().min(1).max(sendChatMessageBodyClientNonceMax)
+})
+
+export const SendChatMessageResponse = zod.object({
+  "id": zod.int(),
+  "senderId": zod.string(),
+  "senderName": zod.string().optional(),
+  "body": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const MarkChatReadParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+
+
+
+export const MarkChatReadBody = zod.object({
+  "throughId": zod.int().min(1)
+})
+
+export const MarkChatReadResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const setChatBlockBodyMemberIdMax = 255;
+
+
+
+export const SetChatBlockBody = zod.object({
+  "memberId": zod.string().min(1).max(setChatBlockBodyMemberIdMax),
+  "blocked": zod.boolean()
+})
+
+export const SetChatBlockResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const ReportChatConversationParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const reportChatConversationBodyReasonMax = 1000;
+
+
+
+export const ReportChatConversationBody = zod.object({
+  "reason": zod.string().min(1).max(reportChatConversationBodyReasonMax)
+})
+
+export const ReportChatConversationResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const GetChatReportsResponseItem = zod.object({
+  "id": zod.int(),
+  "conversationId": zod.string(),
+  "reporterName": zod.string(),
+  "memberOneName": zod.string(),
+  "memberTwoName": zod.string(),
+  "reason": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "senderId": zod.string(),
+  "senderName": zod.string().optional(),
+  "body": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+export const GetChatReportsResponse = zod.array(GetChatReportsResponseItem)
+
+
 export const GetBucketContributionsParams = zod.object({
   "id": zod.coerce.string()
 })
@@ -52,7 +262,7 @@ export const SubmitBucketContributionResponse = zod.object({
   "park": zod.string(),
   "memberName": zod.string(),
   "memberEmail": zod.string(),
-  "memberFoundingMember": zod.boolean().optional()
+  "memberFreeYearMember": zod.boolean().optional()
 }))
 
 
@@ -87,7 +297,7 @@ export const GetMyContributionsResponseItem = zod.object({
   "park": zod.string(),
   "memberName": zod.string(),
   "memberEmail": zod.string(),
-  "memberFoundingMember": zod.boolean().optional()
+  "memberFreeYearMember": zod.boolean().optional()
 }))
 export const GetMyContributionsResponse = zod.array(GetMyContributionsResponseItem)
 
@@ -108,7 +318,7 @@ export const GetContributionReviewQueueResponseItem = zod.object({
   "park": zod.string(),
   "memberName": zod.string(),
   "memberEmail": zod.string(),
-  "memberFoundingMember": zod.boolean().optional()
+  "memberFreeYearMember": zod.boolean().optional()
 }))
 export const GetContributionReviewQueueResponse = zod.array(GetContributionReviewQueueResponseItem)
 
@@ -505,12 +715,13 @@ export const GetReleasesResponse = zod.array(GetReleasesResponseItem)
 
 
 export const GetMyProfileResponse = zod.object({
-  "foundingMember": zod.boolean().optional(),
+  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
   "joinedAt": zod.string(),
+  "wishlistPrivate": zod.boolean(),
   "shareCollection": zod.boolean(),
   "showContact": zod.boolean(),
   "releaseEmails": zod.boolean(),
@@ -529,18 +740,20 @@ export const SaveMyProfileBody = zod.object({
   "name": zod.string().min(1).max(saveMyProfileBodyNameMax),
   "phone": zod.string().min(saveMyProfileBodyPhoneMin).max(saveMyProfileBodyPhoneMax),
   "groupConfirmed": zod.literal(true),
+  "wishlistPrivate": zod.boolean().optional(),
   "shareCollection": zod.boolean(),
   "showContact": zod.boolean(),
   "releaseEmails": zod.boolean()
 })
 
 export const SaveMyProfileResponse = zod.object({
-  "foundingMember": zod.boolean().optional(),
+  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
   "joinedAt": zod.string(),
+  "wishlistPrivate": zod.boolean(),
   "shareCollection": zod.boolean(),
   "showContact": zod.boolean(),
   "releaseEmails": zod.boolean(),
@@ -774,8 +987,10 @@ export const GetMyShelfResponse = zod.object({
   "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
-  "sellerFoundingMember": zod.boolean().optional(),
+  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
+  "sellerZip": zod.string().nullish(),
+  "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
@@ -836,8 +1051,10 @@ export const UpdateBucketStateResponse = zod.object({
 
 
 export const GetListingsResponseItem = zod.object({
-  "sellerFoundingMember": zod.boolean().optional(),
+  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
+  "sellerZip": zod.string().nullish(),
+  "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
@@ -857,6 +1074,13 @@ export const createListingBodyShippingPriceDefault = 0;
 export const createListingBodyShippingPriceMin = 0;
 export const createListingBodyShippingPriceMax = 999999.99;
 
+export const createListingBodySellerZipMax = 10;
+
+
+export const createListingBodySellerZipRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const createListingBodyPackageWeightOzMax = 1120;
+export const createListingBodyPackageWeightOzMultipleOf = 0.01;
+
 export const createListingBodyPriceMin = 0;
 export const createListingBodyPriceMax = 999999.99;
 
@@ -868,6 +1092,8 @@ export const createListingBodyNotesMax = 2000;
 
 export const CreateListingBody = zod.object({
   "shippingPrice": zod.number().min(createListingBodyShippingPriceMin).max(createListingBodyShippingPriceMax).default(createListingBodyShippingPriceDefault),
+  "sellerZip": zod.string().max(createListingBodySellerZipMax).regex(createListingBodySellerZipRegExp).nullish(),
+  "packageWeightOz": zod.number().min(1).max(createListingBodyPackageWeightOzMax).multipleOf(createListingBodyPackageWeightOzMultipleOf).nullish(),
   "bucketId": zod.string(),
   "type": zod.enum(['sale', 'trade', 'both']),
   "price": zod.number().min(createListingBodyPriceMin).max(createListingBodyPriceMax),
@@ -876,8 +1102,10 @@ export const CreateListingBody = zod.object({
 })
 
 export const CreateListingResponse = zod.object({
-  "sellerFoundingMember": zod.boolean().optional(),
+  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
+  "sellerZip": zod.string().nullish(),
+  "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
@@ -900,6 +1128,13 @@ export const editListingBodyShippingPriceDefault = 0;
 export const editListingBodyShippingPriceMin = 0;
 export const editListingBodyShippingPriceMax = 999999.99;
 
+export const editListingBodySellerZipMax = 10;
+
+
+export const editListingBodySellerZipRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const editListingBodyPackageWeightOzMax = 1120;
+export const editListingBodyPackageWeightOzMultipleOf = 0.01;
+
 export const editListingBodyPriceMin = 0;
 export const editListingBodyPriceMax = 999999.99;
 
@@ -911,6 +1146,8 @@ export const editListingBodyNotesMax = 2000;
 
 export const EditListingBody = zod.object({
   "shippingPrice": zod.number().min(editListingBodyShippingPriceMin).max(editListingBodyShippingPriceMax).default(editListingBodyShippingPriceDefault),
+  "sellerZip": zod.string().max(editListingBodySellerZipMax).regex(editListingBodySellerZipRegExp).nullish(),
+  "packageWeightOz": zod.number().min(1).max(editListingBodyPackageWeightOzMax).multipleOf(editListingBodyPackageWeightOzMultipleOf).nullish(),
   "bucketId": zod.string(),
   "type": zod.enum(['sale', 'trade', 'both']),
   "price": zod.number().min(editListingBodyPriceMin).max(editListingBodyPriceMax),
@@ -919,8 +1156,10 @@ export const EditListingBody = zod.object({
 })
 
 export const EditListingResponse = zod.object({
-  "sellerFoundingMember": zod.boolean().optional(),
+  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
+  "sellerZip": zod.string().nullish(),
+  "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
@@ -945,11 +1184,12 @@ export const DeleteListingResponse = zod.object({
 
 
 export const GetMembersResponseItem = zod.object({
-  "foundingMember": zod.boolean().optional(),
+  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "ownedCount": zod.int(),
   "wishlistCount": zod.int().nullable(),
+  "wishlistPrivate": zod.boolean(),
   "shareCollection": zod.boolean(),
   "listingCount": zod.int(),
   "email": zod.string().nullable(),
@@ -975,8 +1215,59 @@ export const CheckoutListingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const checkoutListingBodyQuoteTokenMax = 5000;
+
+export const checkoutListingBodyAddressNameMax = 200;
+
+export const checkoutListingBodyAddressLine1Max = 200;
+
+export const checkoutListingBodyAddressLine2Max = 200;
+
+export const checkoutListingBodyAddressCityMax = 200;
+
+export const checkoutListingBodyAddressStateRegExp = new RegExp('^[A-Za-z]{2}$');
+export const checkoutListingBodyAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+
+
+export const CheckoutListingBody = zod.object({
+  "quoteToken": zod.string().min(1).max(checkoutListingBodyQuoteTokenMax),
+  "address": zod.object({
+  "name": zod.string().min(1).max(checkoutListingBodyAddressNameMax),
+  "line1": zod.string().min(1).max(checkoutListingBodyAddressLine1Max),
+  "line2": zod.string().max(checkoutListingBodyAddressLine2Max).optional(),
+  "city": zod.string().min(1).max(checkoutListingBodyAddressCityMax),
+  "state": zod.string().regex(checkoutListingBodyAddressStateRegExp),
+  "postalCode": zod.string().regex(checkoutListingBodyAddressPostalCodeRegExp),
+  "country": zod.enum(['US'])
+})
+})
+
 export const CheckoutListingResponse = zod.object({
   "url": zod.string()
+})
+
+
+export const QuoteListingShippingParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const quoteListingShippingBodyPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const quoteListingShippingBodyCountryDefault = `US`;
+
+export const QuoteListingShippingBody = zod.object({
+  "postalCode": zod.string().regex(quoteListingShippingBodyPostalCodeRegExp),
+  "country": zod.enum(['US']).default(quoteListingShippingBodyCountryDefault)
+})
+
+export const QuoteListingShippingResponse = zod.object({
+  "quoteToken": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "estimated": zod.boolean(),
+  "testRate": zod.boolean(),
+  "label": zod.string(),
+  "expiresAt": zod.string()
 })
 
 
@@ -991,8 +1282,14 @@ export const GetMarketplaceOrdersResponseItem = zod.object({
   "itemCents": zod.int(),
   "shippingCents": zod.int(),
   "grossCents": zod.int(),
-  "feeCents": zod.int(),
-  "netCents": zod.int(),
+  "feeCents": zod.int().optional(),
+  "netCents": zod.int().optional(),
+  "platformFeeCents": zod.int().nullish(),
+  "processingFeeCents": zod.int().nullish(),
+  "feeModel": zod.string().nullish(),
+  "quantity": zod.int().optional(),
+  "shippingEstimated": zod.boolean().optional(),
+  "shippingLabel": zod.string().optional(),
   "createdAt": zod.string(),
   "paidAt": zod.string().nullish(),
   "shippedAt": zod.string().nullish(),
@@ -1035,8 +1332,14 @@ export const ActOnMarketplaceOrderResponse = zod.object({
   "itemCents": zod.int(),
   "shippingCents": zod.int(),
   "grossCents": zod.int(),
-  "feeCents": zod.int(),
-  "netCents": zod.int(),
+  "feeCents": zod.int().optional(),
+  "netCents": zod.int().optional(),
+  "platformFeeCents": zod.int().nullish(),
+  "processingFeeCents": zod.int().nullish(),
+  "feeModel": zod.string().nullish(),
+  "quantity": zod.int().optional(),
+  "shippingEstimated": zod.boolean().optional(),
+  "shippingLabel": zod.string().optional(),
   "createdAt": zod.string(),
   "paidAt": zod.string().nullish(),
   "shippedAt": zod.string().nullish(),
@@ -1059,7 +1362,7 @@ export const GetCollectorRankingsResponse = zod.object({
   "rank": zod.int(),
   "ownedCount": zod.int(),
   "percentage": zod.number(),
-  "foundingMember": zod.boolean(),
+  "freeYearMember": zod.boolean(),
   "shareCollection": zod.boolean()
 })),
   "yourRank": zod.object({
@@ -1068,7 +1371,7 @@ export const GetCollectorRankingsResponse = zod.object({
   "rank": zod.int(),
   "ownedCount": zod.int(),
   "percentage": zod.number(),
-  "foundingMember": zod.boolean(),
+  "freeYearMember": zod.boolean(),
   "shareCollection": zod.boolean()
 })
 })
@@ -1106,11 +1409,12 @@ export const getMemberResponseShelfWishlistItemAiRatingsOneOverallRatingMax = 5;
 
 export const GetMemberResponse = zod.object({
   "member": zod.object({
-  "foundingMember": zod.boolean().optional(),
+  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "ownedCount": zod.int(),
   "wishlistCount": zod.int().nullable(),
+  "wishlistPrivate": zod.boolean(),
   "shareCollection": zod.boolean(),
   "listingCount": zod.int(),
   "email": zod.string().nullable(),
@@ -1316,8 +1620,10 @@ export const GetMemberResponse = zod.object({
   "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
-  "sellerFoundingMember": zod.boolean().optional(),
+  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
+  "sellerZip": zod.string().nullish(),
+  "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
@@ -1340,12 +1646,13 @@ export const GetAdminStatsResponse = zod.object({
   "wishlistCount": zod.int(),
   "listingCount": zod.int(),
   "members": zod.array(zod.object({
-  "foundingMember": zod.boolean().optional(),
+  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
   "phone": zod.string(),
   "joinedAt": zod.string(),
+  "wishlistPrivate": zod.boolean(),
   "shareCollection": zod.boolean(),
   "showContact": zod.boolean(),
   "releaseEmails": zod.boolean(),

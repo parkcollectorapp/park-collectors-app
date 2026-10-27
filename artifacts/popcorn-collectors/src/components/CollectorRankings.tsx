@@ -11,7 +11,7 @@ function Row({ entry, total, mine }: { entry: CollectorRankingEntry; total: numb
   return <li className={`rank-row ${mine ? 'rank-row-mine' : ''} ${entry.rank <= 3 ? `rank-top rank-top-${entry.rank}` : ''}`} data-testid={`row-rank-${entry.id}`} aria-current={mine ? 'true' : undefined}>
     <span className="rank-number" aria-label={`Rank ${entry.rank}`}>{entry.rank <= 3 ? <Crown size={14} aria-hidden="true" /> : null}{entry.rank}</span>
     <span className="rank-avatar" aria-hidden="true">{initials(entry.name)}</span>
-    <span className="rank-name"><Link href={`/members/${entry.id}`} data-testid={`link-rank-${entry.id}`}>{entry.name}</Link>{mine && <span className="rank-you">You</span>}<FoundingBadge show={entry.foundingMember} compact /></span>
+    <span className="rank-name"><Link href={`/members/${entry.id}`} data-testid={`link-rank-${entry.id}`}>{entry.name}</Link>{mine && <span className="rank-you">You</span>}<FoundingBadge show={entry.freeYearMember} compact /></span>
     <span className="rank-count"><strong>{entry.ownedCount}</strong> of {total}</span>
     <span className="rank-pct"><span className="rank-bar" aria-hidden="true"><i style={{ transform: `scaleX(${total ? Math.min(1, entry.ownedCount / total) : 0})` }} /></span>{pct(entry.ownedCount, total)}</span>
   </li>;

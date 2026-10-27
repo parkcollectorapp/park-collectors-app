@@ -23,6 +23,17 @@ import type {
   Bucket,
   BucketStateInput,
   CatalogImport,
+  ChatBlockInput,
+  ChatConversation,
+  ChatHistoryInput,
+  ChatMember,
+  ChatMessage,
+  ChatReadInput,
+  ChatReport,
+  ChatReportInput,
+  ChatSendInput,
+  ChatStartInput,
+  ChatThread,
   CollectorRankings,
   ContributionInput,
   ContributionReviewInput,
@@ -38,16 +49,20 @@ import type {
   HealthStatus,
   Listing,
   ListingInput,
+  MarketplaceCheckoutInput,
   MarketplaceLink,
   MarketplaceOrder,
   MarketplaceOrderAction,
+  MarketplaceShippingQuote,
   Member,
   MemberDetail,
   Profile,
   ProfileInput,
   PublicContribution,
+  SearchChatMembersParams,
   SellerPayoutStatus,
   Shelf,
+  ShippingQuoteInput,
   Success,
   Summary
 } from './api.schemas';
@@ -78,6 +93,793 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getSearchChatMembersUrl = (params?: SearchChatMembersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/collectors/messages/members?${stringifiedParams}` : `/api/collectors/messages/members`
+}
+
+export const searchChatMembers = async (params?: SearchChatMembersParams, options?: Parameters<typeof customFetch>[1]): Promise<ChatMember[]> => {
+
+  return customFetch<ChatMember[]>(getSearchChatMembersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchChatMembersQueryKey = (params?: SearchChatMembersParams,) => {
+    return [
+    `/api/collectors/messages/members`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchChatMembersQueryOptions = <TData = Awaited<ReturnType<typeof searchChatMembers>>, TError = ErrorType<unknown>>(params?: SearchChatMembersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchChatMembers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchChatMembersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchChatMembers>>> = ({ signal }) => searchChatMembers(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchChatMembers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SearchChatMembersQueryResult = NonNullable<Awaited<ReturnType<typeof searchChatMembers>>>
+export type SearchChatMembersQueryError = ErrorType<unknown>
+
+
+
+export function useSearchChatMembers<TData = Awaited<ReturnType<typeof searchChatMembers>>, TError = ErrorType<unknown>>(
+ params?: SearchChatMembersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchChatMembers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSearchChatMembersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetChatConversationsUrl = () => {
+
+
+
+
+  return `/api/collectors/messages/conversations`
+}
+
+export const getChatConversations = async ( options?: Parameters<typeof customFetch>[1]): Promise<ChatConversation[]> => {
+
+  return customFetch<ChatConversation[]>(getGetChatConversationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetChatConversationsQueryKey = () => {
+    return [
+    `/api/collectors/messages/conversations`
+    ] as const;
+    }
+
+
+export const getGetChatConversationsQueryOptions = <TData = Awaited<ReturnType<typeof getChatConversations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getChatConversations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetChatConversationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getChatConversations>>> = ({ signal }) => getChatConversations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChatConversations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetChatConversationsQueryResult = NonNullable<Awaited<ReturnType<typeof getChatConversations>>>
+export type GetChatConversationsQueryError = ErrorType<unknown>
+
+
+
+export function useGetChatConversations<TData = Awaited<ReturnType<typeof getChatConversations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getChatConversations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetChatConversationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getStartChatConversationUrl = () => {
+
+
+
+
+  return `/api/collectors/messages/conversations`
+}
+
+export const startChatConversation = async (chatStartInput: ChatStartInput, options?: Parameters<typeof customFetch>[1]): Promise<ChatConversation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ChatConversation>(getStartChatConversationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatStartInput)
+  }
+);}
+
+
+
+
+
+export const getStartChatConversationMutationKey = () => ['startChatConversation'] as const;
+
+export const getStartChatConversationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startChatConversation>>, TError,StartChatConversationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startChatConversation>>, TError,StartChatConversationMutationVariables, TContext> => {
+
+const mutationKey = getStartChatConversationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startChatConversation>>, StartChatConversationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  startChatConversation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartChatConversationMutationResult = NonNullable<Awaited<ReturnType<typeof startChatConversation>>>
+    export type StartChatConversationMutationBody = BodyType<ChatStartInput>
+    export type StartChatConversationMutationError = ErrorType<unknown>
+    export type StartChatConversationMutationVariables = {data: BodyType<ChatStartInput>}
+
+    export const useStartChatConversation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startChatConversation>>, TError,StartChatConversationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startChatConversation>>,
+        TError,
+        StartChatConversationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartChatConversationMutationOptions(options));
+    }
+
+export const getGetChatThreadUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/messages/conversations/${id}`
+}
+
+export const getChatThread = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ChatThread> => {
+
+  return customFetch<ChatThread>(getGetChatThreadUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetChatThreadQueryKey = (id: string,) => {
+    return [
+    `/api/collectors/messages/conversations/${id}`
+    ] as const;
+    }
+
+
+export const getGetChatThreadQueryOptions = <TData = Awaited<ReturnType<typeof getChatThread>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getChatThread>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetChatThreadQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getChatThread>>> = ({ signal }) => getChatThread(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChatThread>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetChatThreadQueryResult = NonNullable<Awaited<ReturnType<typeof getChatThread>>>
+export type GetChatThreadQueryError = ErrorType<unknown>
+
+
+
+export function useGetChatThread<TData = Awaited<ReturnType<typeof getChatThread>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getChatThread>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetChatThreadQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getLoadChatHistoryUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/messages/conversations/${id}/history`
+}
+
+export const loadChatHistory = async (id: string,
+    chatHistoryInput: ChatHistoryInput, options?: Parameters<typeof customFetch>[1]): Promise<ChatThread> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ChatThread>(getLoadChatHistoryUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatHistoryInput)
+  }
+);}
+
+
+
+
+
+export const getLoadChatHistoryMutationKey = () => ['loadChatHistory'] as const;
+
+export const getLoadChatHistoryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loadChatHistory>>, TError,LoadChatHistoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof loadChatHistory>>, TError,LoadChatHistoryMutationVariables, TContext> => {
+
+const mutationKey = getLoadChatHistoryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loadChatHistory>>, LoadChatHistoryMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  loadChatHistory(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoadChatHistoryMutationResult = NonNullable<Awaited<ReturnType<typeof loadChatHistory>>>
+    export type LoadChatHistoryMutationBody = BodyType<ChatHistoryInput>
+    export type LoadChatHistoryMutationError = ErrorType<unknown>
+    export type LoadChatHistoryMutationVariables = {id: string;data: BodyType<ChatHistoryInput>}
+
+    export const useLoadChatHistory = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loadChatHistory>>, TError,LoadChatHistoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof loadChatHistory>>,
+        TError,
+        LoadChatHistoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLoadChatHistoryMutationOptions(options));
+    }
+
+export const getSendChatMessageUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/messages/conversations/${id}/messages`
+}
+
+export const sendChatMessage = async (id: string,
+    chatSendInput: ChatSendInput, options?: Parameters<typeof customFetch>[1]): Promise<ChatMessage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ChatMessage>(getSendChatMessageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatSendInput)
+  }
+);}
+
+
+
+
+
+export const getSendChatMessageMutationKey = () => ['sendChatMessage'] as const;
+
+export const getSendChatMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendChatMessage>>, TError,SendChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendChatMessage>>, TError,SendChatMessageMutationVariables, TContext> => {
+
+const mutationKey = getSendChatMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendChatMessage>>, SendChatMessageMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  sendChatMessage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendChatMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendChatMessage>>>
+    export type SendChatMessageMutationBody = BodyType<ChatSendInput>
+    export type SendChatMessageMutationError = ErrorType<unknown>
+    export type SendChatMessageMutationVariables = {id: string;data: BodyType<ChatSendInput>}
+
+    export const useSendChatMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendChatMessage>>, TError,SendChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendChatMessage>>,
+        TError,
+        SendChatMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendChatMessageMutationOptions(options));
+    }
+
+export const getMarkChatReadUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/messages/conversations/${id}/read`
+}
+
+export const markChatRead = async (id: string,
+    chatReadInput: ChatReadInput, options?: Parameters<typeof customFetch>[1]): Promise<Success> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Success>(getMarkChatReadUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatReadInput)
+  }
+);}
+
+
+
+
+
+export const getMarkChatReadMutationKey = () => ['markChatRead'] as const;
+
+export const getMarkChatReadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markChatRead>>, TError,MarkChatReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof markChatRead>>, TError,MarkChatReadMutationVariables, TContext> => {
+
+const mutationKey = getMarkChatReadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markChatRead>>, MarkChatReadMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  markChatRead(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkChatReadMutationResult = NonNullable<Awaited<ReturnType<typeof markChatRead>>>
+    export type MarkChatReadMutationBody = BodyType<ChatReadInput>
+    export type MarkChatReadMutationError = ErrorType<unknown>
+    export type MarkChatReadMutationVariables = {id: string;data: BodyType<ChatReadInput>}
+
+    export const useMarkChatRead = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markChatRead>>, TError,MarkChatReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof markChatRead>>,
+        TError,
+        MarkChatReadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarkChatReadMutationOptions(options));
+    }
+
+export const getSetChatBlockUrl = () => {
+
+
+
+
+  return `/api/collectors/messages/blocks`
+}
+
+export const setChatBlock = async (chatBlockInput: ChatBlockInput, options?: Parameters<typeof customFetch>[1]): Promise<Success> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Success>(getSetChatBlockUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatBlockInput)
+  }
+);}
+
+
+
+
+
+export const getSetChatBlockMutationKey = () => ['setChatBlock'] as const;
+
+export const getSetChatBlockMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setChatBlock>>, TError,SetChatBlockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setChatBlock>>, TError,SetChatBlockMutationVariables, TContext> => {
+
+const mutationKey = getSetChatBlockMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setChatBlock>>, SetChatBlockMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  setChatBlock(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetChatBlockMutationResult = NonNullable<Awaited<ReturnType<typeof setChatBlock>>>
+    export type SetChatBlockMutationBody = BodyType<ChatBlockInput>
+    export type SetChatBlockMutationError = ErrorType<unknown>
+    export type SetChatBlockMutationVariables = {data: BodyType<ChatBlockInput>}
+
+    export const useSetChatBlock = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setChatBlock>>, TError,SetChatBlockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setChatBlock>>,
+        TError,
+        SetChatBlockMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetChatBlockMutationOptions(options));
+    }
+
+export const getReportChatConversationUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/messages/conversations/${id}/report`
+}
+
+export const reportChatConversation = async (id: string,
+    chatReportInput: ChatReportInput, options?: Parameters<typeof customFetch>[1]): Promise<Success> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Success>(getReportChatConversationUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatReportInput)
+  }
+);}
+
+
+
+
+
+export const getReportChatConversationMutationKey = () => ['reportChatConversation'] as const;
+
+export const getReportChatConversationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportChatConversation>>, TError,ReportChatConversationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportChatConversation>>, TError,ReportChatConversationMutationVariables, TContext> => {
+
+const mutationKey = getReportChatConversationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportChatConversation>>, ReportChatConversationMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reportChatConversation(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportChatConversationMutationResult = NonNullable<Awaited<ReturnType<typeof reportChatConversation>>>
+    export type ReportChatConversationMutationBody = BodyType<ChatReportInput>
+    export type ReportChatConversationMutationError = ErrorType<unknown>
+    export type ReportChatConversationMutationVariables = {id: string;data: BodyType<ChatReportInput>}
+
+    export const useReportChatConversation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportChatConversation>>, TError,ReportChatConversationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reportChatConversation>>,
+        TError,
+        ReportChatConversationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReportChatConversationMutationOptions(options));
+    }
+
+export const getGetChatReportsUrl = () => {
+
+
+
+
+  return `/api/collectors/messages/reports`
+}
+
+export const getChatReports = async ( options?: Parameters<typeof customFetch>[1]): Promise<ChatReport[]> => {
+
+  return customFetch<ChatReport[]>(getGetChatReportsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetChatReportsQueryKey = () => {
+    return [
+    `/api/collectors/messages/reports`
+    ] as const;
+    }
+
+
+export const getGetChatReportsQueryOptions = <TData = Awaited<ReturnType<typeof getChatReports>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getChatReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetChatReportsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getChatReports>>> = ({ signal }) => getChatReports({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChatReports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetChatReportsQueryResult = NonNullable<Awaited<ReturnType<typeof getChatReports>>>
+export type GetChatReportsQueryError = ErrorType<unknown>
+
+
+
+export function useGetChatReports<TData = Awaited<ReturnType<typeof getChatReports>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getChatReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetChatReportsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetBucketContributionsUrl = (id: string,) => {
 
@@ -1795,14 +2597,29 @@ export const getCheckoutListingUrl = (id: string,) => {
   return `/api/collectors/marketplace/listings/${id}/checkout`
 }
 
-export const checkoutListing = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceLink> => {
+export const checkoutListing = async (id: string,
+    marketplaceCheckoutInput: MarketplaceCheckoutInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceLink> => {
 
-  return customFetch<MarketplaceLink>(getCheckoutListingUrl(id),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceLink>(getCheckoutListingUrl(id),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(marketplaceCheckoutInput)
   }
 );}
 
@@ -1827,9 +2644,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkoutListing>>, CheckoutListingMutationVariables> = (props) => {
-          const {id} = props ?? {};
+          const {id,data} = props ?? {};
 
-          return  checkoutListing(id,requestOptions)
+          return  checkoutListing(id,data,requestOptions)
         }
 
 
@@ -1840,9 +2657,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CheckoutListingMutationResult = NonNullable<Awaited<ReturnType<typeof checkoutListing>>>
-
+    export type CheckoutListingMutationBody = BodyType<MarketplaceCheckoutInput>
     export type CheckoutListingMutationError = ErrorType<unknown>
-    export type CheckoutListingMutationVariables = {id: string}
+    export type CheckoutListingMutationVariables = {id: string;data: BodyType<MarketplaceCheckoutInput>}
 
     export const useCheckoutListing = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkoutListing>>, TError,CheckoutListingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -1853,6 +2670,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCheckoutListingMutationOptions(options));
+    }
+
+export const getQuoteListingShippingUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/marketplace/listings/${id}/shipping-quote`
+}
+
+export const quoteListingShipping = async (id: string,
+    shippingQuoteInput: ShippingQuoteInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceShippingQuote> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceShippingQuote>(getQuoteListingShippingUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(shippingQuoteInput)
+  }
+);}
+
+
+
+
+
+export const getQuoteListingShippingMutationKey = () => ['quoteListingShipping'] as const;
+
+export const getQuoteListingShippingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteListingShipping>>, TError,QuoteListingShippingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof quoteListingShipping>>, TError,QuoteListingShippingMutationVariables, TContext> => {
+
+const mutationKey = getQuoteListingShippingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof quoteListingShipping>>, QuoteListingShippingMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  quoteListingShipping(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QuoteListingShippingMutationResult = NonNullable<Awaited<ReturnType<typeof quoteListingShipping>>>
+    export type QuoteListingShippingMutationBody = BodyType<ShippingQuoteInput>
+    export type QuoteListingShippingMutationError = ErrorType<unknown>
+    export type QuoteListingShippingMutationVariables = {id: string;data: BodyType<ShippingQuoteInput>}
+
+    export const useQuoteListingShipping = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteListingShipping>>, TError,QuoteListingShippingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof quoteListingShipping>>,
+        TError,
+        QuoteListingShippingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQuoteListingShippingMutationOptions(options));
     }
 
 export const getGetMarketplaceOrdersUrl = () => {

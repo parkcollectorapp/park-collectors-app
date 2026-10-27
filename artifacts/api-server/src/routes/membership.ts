@@ -3,8 +3,9 @@ import { collectorProfilesTable, db, pool } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { currentUserId } from "../lib/collectorAccess";
 import { getMembership } from "../lib/membershipAccess";
-import { FOUNDING_LIMIT, foundingSpotsLeft } from "../lib/membershipPolicy";
+import { FREE_YEAR_LIMIT, freeYearSpotsLeft } from "../lib/membershipPolicy";
 import { getStripeClient, getStripeSync, stripeReady } from "../stripeClient";
+import { MEMBERSHIP_CHECKOUT_OPTIONS, MEMBERSHIP_PAYMENT_METHOD_POLICY } from "../lib/checkoutPaymentMethods";
 
 const router = Router();
 router.use("/membership", (_req, res, next) => {
@@ -35,8 +36,8 @@ router.get("/membership/status", async (_req, res) => {
   const {rows:[row]} = await pool.query(`SELECT (SELECT count(*)::int FROM collector_profiles) AS count,
     COALESCE((SELECT last_number FROM membership_enrollment WHERE id='collectors'),0) AS last,
     (SELECT count(*)::int FROM buckets) AS catalog_count`);
-  res.json({profileCount:row.count,foundingLimit:FOUNDING_LIMIT,
-    foundingSpotsLeft:foundingSpotsLeft(row.last),monthlyPrice:"$4.99",checkoutAvailable:stripeReady(),catalogCount:row.catalog_count});
+  res.json({profileCount:row.count,freeYearLimit:FREE_YEAR_LIMIT,
+    freeYearSpotsLeft:freeYearSpotsLeft(row.last),monthlyPrice:"$4.99",checkoutAvailable:stripeReady(),catalogCount:row.catalog_count});
 });
 
 router.get("/membership/me", async (req,res) => {
@@ -82,14 +83,23 @@ router.post("/membership/checkout", async (req,res) => {
       res.json({url:portal.url}); return;
     }
     const open = await stripe.checkout.sessions.list({customer:customerId,status:"open",limit:100});
-    const session = open.data.find(s => s.metadata?.collectorProfileId === profile.id) ??
+    const memberSessions = open.data.filter(s => s.metadata?.collectorProfileId === profile.id);
+    // Existing sessions may have offered BNPL before this policy. Retire only
+    // this member's open sessions; never touch a completed checkout.
+    for (const candidate of memberSessions) {
+      if (candidate.metadata?.paymentMethodPolicy !== MEMBERSHIP_PAYMENT_METHOD_POLICY) {
+        await stripe.checkout.sessions.expire(candidate.id);
+      }
+    }
+    const session = memberSessions.find(s => s.metadata?.paymentMethodPolicy === MEMBERSHIP_PAYMENT_METHOD_POLICY) ??
       await stripe.checkout.sessions.create({
+        ...MEMBERSHIP_CHECKOUT_OPTIONS,
         customer:customerId, mode:"subscription",line_items:[{price:price.id,quantity:1}],
-        client_reference_id:profile.id,metadata:{collectorProfileId:profile.id},
+        client_reference_id:profile.id,metadata:{collectorProfileId:profile.id,paymentMethodPolicy:MEMBERSHIP_PAYMENT_METHOD_POLICY},
         subscription_data:{metadata:{collectorProfileId:profile.id}},
         success_url:`${origin}/?membership=success&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url:`${origin}/?membership=canceled`,
-      },{idempotencyKey:`collector-checkout:${profile.id}:${Math.floor(Date.now()/60000)}`});
+      },{idempotencyKey:`collector-checkout-wallets:${profile.id}:${Math.floor(Date.now()/60000)}`});
     res.json({url:session.url});
   } catch (error) {
     await client.query("ROLLBACK");

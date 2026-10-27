@@ -17,6 +17,7 @@ export interface ProfileInput {
      */
   phone: string;
   groupConfirmed: true;
+  wishlistPrivate?: boolean;
   shareCollection: boolean;
   showContact: boolean;
   releaseEmails: boolean;

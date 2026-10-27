@@ -5,12 +5,14 @@ import bucketPhotosRouter from "./bucketPhotos";
 import contributionsRouter from "./contributions";
 import membershipRouter from "./membership";
 import marketplaceRouter from "./marketplace";
+import messagesRouter from "./messages";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(membershipRouter);
 router.use(marketplaceRouter);
+router.use(messagesRouter);
 router.use(collectorsRouter);
 router.use(bucketPhotosRouter);
 router.use(contributionsRouter);

@@ -437,6 +437,10 @@ importers:
         version: 4.6.7
 
   artifacts/popcorn-collectors:
+    dependencies:
+      '@workspace/api-zod':
+        specifier: workspace:*
+        version: link:../../lib/api-zod
     devDependencies:
       '@clerk/react':
         specifier: ^6.18.1

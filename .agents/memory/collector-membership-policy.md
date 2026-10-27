@@ -23,11 +23,11 @@ Signing in alone does not satisfy collector membership requirements. Direct sign
 
 **How to apply:** Preserve a recoverable profile-completion path for authenticated people with no collector profile, including those without signup details saved on their current device. Keep privacy information accessible during onboarding and show failed saves explicitly.
 
-The first 50 collector profiles, ordered by profile creation (not Clerk sign-up), are founding members with free lifetime access and a visible badge. Later profiles require a $4.99/month membership. The owner must never be paywalled.
+The first 50 numbered collector profiles receive a free first year, then require a $4.99/month subscription like later members. Use each member's original profile-creation date, not the date of the policy change. Do not advertise lifetime access or founding status. The existing owner-access exception remains.
 
-**Why:** The owner explicitly chose a first-50-free-forever membership model. Completing the existing Facebook confirmation is still required before enrollment.
+**Why:** On 2026-10-27 the owner explicitly replaced the former first-50-free-forever offer with a first-50-free-year offer. Existing members must not receive a restarted year or lose their existing enrollment order. Completing Facebook confirmation is still required before enrollment.
 
-**How to apply:** Keep founding eligibility permanent across edits and restarts; never let concurrent sign-ups allocate more than 50 founding places. Pause access, not member data, when a paid subscription lapses. Release alerts are restricted to founding/active members who remain opted in. Missing payment configuration must leave founding access working and show “subscriptions opening shortly” to later members. Use the owner's environment-secret Stripe configuration rather than silently switching credential sources.
+**How to apply:** Preserve assigned member numbers and the enrollment high-water mark, even after deletions. Free access lasts 12 calendar months from original enrollment, then protected access and alerts require active paid membership; retain all member data when access pauses. Missing payment configuration must leave unexpired free-year access working and show “subscriptions opening shortly” to members who need a subscription. Use the owner's environment-secret Stripe configuration rather than silently switching credential sources.
 
 Verify payment activation from authoritative subscription state, not merely a signed checkout-completed event.
 

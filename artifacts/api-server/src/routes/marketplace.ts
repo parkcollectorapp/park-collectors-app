@@ -5,7 +5,8 @@ import { getMembership } from "../lib/membershipAccess";
 import { MarketplaceError } from "../lib/marketplacePolicy";
 import { withMarketplace } from "../lib/marketplace";
 import { stripeReady } from "../stripeClient";
-import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse } from "@workspace/api-zod";
+import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse, CheckoutListingBody, QuoteListingShippingBody } from "@workspace/api-zod";
+import { calculateShipping } from "../lib/marketplaceShipping";
 
 const router = Router();
 
@@ -35,7 +36,11 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
   return rows.map(row => ({
     id: row.id, buyerId: row.buyer_id, buyerName: row.buyer_name, sellerId: row.seller_id, sellerName: row.seller_name,
     bucketName: row.bucket_name, state: row.state, itemCents: row.item_cents, shippingCents: row.shipping_cents,
-    grossCents: row.gross_cents, feeCents: row.fee_cents, netCents: row.net_cents,
+    grossCents: row.gross_cents,
+    ...((viewer.admin || row.seller_id === viewer.id) ? { feeCents: row.fee_cents, netCents: row.net_cents,
+      platformFeeCents: row.platform_fee_cents, processingFeeCents: row.processing_fee_cents, feeModel: row.fee_model } : {}),
+    shippingEstimated: row.shipping_quote?.estimated ?? false, shippingLabel: row.shipping_quote?.label ?? "Shipping",
+    quantity: row.quantity,
     createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
     shippedAt: row.shipped_at?.toISOString() ?? null, deliveredAt: row.delivered_at?.toISOString() ?? null,
     releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,
@@ -76,7 +81,22 @@ router.post("/collectors/marketplace/listings/:id/checkout", run(async (req, res
   if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) throw new MarketplaceError("Invalid listing.", 400);
   const { rows: [seller] } = await pool.query("SELECT member_id FROM listings WHERE id=$1", [id]);
   if (!seller || !(await getMembership(seller.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
-  res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req))));
+  const body = CheckoutListingBody.safeParse(req.body);
+  if (!body.success) throw new MarketplaceError("A shipping quote and complete delivery address are required.", 400);
+  res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req), { quoteToken: body.data.quoteToken, address: body.data.address })));
+}));
+
+router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (req, res) => {
+  const viewer = await member(req);
+  originFor(req);
+  const id = Number(req.params.id);
+  const body = QuoteListingShippingBody.safeParse(req.body);
+  if (!Number.isSafeInteger(id) || id < 1 || !body.success) throw new MarketplaceError("Enter a valid listing and delivery ZIP.", 400);
+  const { rows: [listing] } = await pool.query("SELECT * FROM listings WHERE id=$1", [id]);
+  if (!listing || listing.type === "trade" || !["listed", "reserved"].includes(listing.status)) throw new MarketplaceError("Listing unavailable.", 404);
+  if (listing.member_id === viewer.id) throw new MarketplaceError("You cannot buy your own listing.", 400);
+  if (!(await getMembership(listing.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
+  res.json(await calculateShipping(listing, viewer.id, body.data.postalCode, body.data.country));
 }));
 
 router.get("/collectors/marketplace/orders", run(async (req, res) => {

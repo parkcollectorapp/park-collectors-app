@@ -1,5 +1,5 @@
 import { pool, type PoolClient } from "@workspace/db";
-import { isFoundingNumber } from "./membershipPolicy";
+import { isFreeYearNumber } from "./membershipPolicy";
 
 // Both startup backfill and profile creation use this transaction-level lock.
 export async function enrollmentLock(client: PoolClient) {
@@ -15,9 +15,19 @@ export async function assignExistingMembers(client: PoolClient) {
   for (const { id } of missing.rows) {
     const { rows: [counter] } = await client.query(
       "UPDATE membership_enrollment SET last_number=last_number+1 WHERE id='collectors' RETURNING last_number");
-    await client.query("UPDATE collector_profiles SET member_number=$2,founding_member=$3 WHERE id=$1",
-      [id, counter.last_number, isFoundingNumber(counter.last_number)]);
+    await client.query("UPDATE collector_profiles SET member_number=$2 WHERE id=$1",
+      [id, counter.last_number]);
   }
+  // Data-only conversion, including production on its next startup after schema
+  // approval. UTC calendar-year arithmetic preserves original enrollment dates,
+  // and handles leap-day anniversaries without granting a new year on restart.
+  await client.query(`UPDATE collector_profiles
+    SET free_access_until = CASE WHEN member_number BETWEEN 1 AND 50
+      THEN ((joined_at AT TIME ZONE 'UTC') + interval '12 months') AT TIME ZONE 'UTC' ELSE NULL END,
+      founding_member = false
+    WHERE founding_member OR free_access_until IS DISTINCT FROM
+      CASE WHEN member_number BETWEEN 1 AND 50
+      THEN ((joined_at AT TIME ZONE 'UTC') + interval '12 months') AT TIME ZONE 'UTC' ELSE NULL END`);
 }
 
 export async function initializeMembership() {
@@ -35,6 +45,7 @@ export async function initializeMembership() {
 type ProfileInput = {
   id: string; name: string; phone: string; email: string;
   shareCollection: boolean; showContact: boolean; releaseEmails: boolean;
+  wishlistPrivate?: boolean;
 };
 
 export async function upsertProfileWithinEnrollment(client: PoolClient, input: ProfileInput) {
@@ -47,13 +58,16 @@ export async function upsertProfileWithinEnrollment(client: PoolClient, input: P
     memberNumber = counter.last_number;
   }
   await client.query(`INSERT INTO collector_profiles
-    (id,name,phone,email,share_collection,show_contact,release_emails,group_confirmed,member_number,founding_member,joined_at)
-    VALUES($1,$2,$3,$4,$5,$6,$7,true,$8,$9,clock_timestamp())
+    (id,name,phone,email,share_collection,show_contact,release_emails,group_confirmed,member_number,free_access_until,joined_at,wishlist_private)
+    VALUES($1,$2,$3,$4,$5,$6,$7,true,$8,
+      CASE WHEN $9 THEN ((statement_timestamp() AT TIME ZONE 'UTC') + interval '12 months') AT TIME ZONE 'UTC' ELSE NULL END,
+      statement_timestamp(),COALESCE($10,false))
     ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,phone=EXCLUDED.phone,email=EXCLUDED.email,
       share_collection=EXCLUDED.share_collection,show_contact=EXCLUDED.show_contact,
-      release_emails=EXCLUDED.release_emails,group_confirmed=true`,
+      release_emails=EXCLUDED.release_emails,group_confirmed=true,
+      wishlist_private=COALESCE($10,collector_profiles.wishlist_private)`,
   [input.id,input.name,input.phone,input.email,input.shareCollection,input.showContact,input.releaseEmails,
-    memberNumber,memberNumber !== null && isFoundingNumber(memberNumber)]);
+    memberNumber,memberNumber !== null && isFreeYearNumber(memberNumber),input.wishlistPrivate ?? null]);
 }
 
 export async function saveCollectorProfile(input: ProfileInput) {

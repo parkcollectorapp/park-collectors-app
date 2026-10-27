@@ -57,11 +57,13 @@ const existingProfiles = [
     name: "Existing authenticated collector",
     memberNumber: null,
     foundingMember: false,
+    freeAccessUntil: null,
     stripeCustomerId: null,
     email: `${existingUserId}@example.invalid`,
     phone: "existing-phone",
     joinedAt,
     shareCollection: false,
+    wishlistPrivate: false,
     showContact: false,
     releaseEmails: false,
     groupConfirmed: true,
@@ -71,11 +73,13 @@ const existingProfiles = [
     name: "Unrelated collector",
     memberNumber: null,
     foundingMember: false,
+    freeAccessUntil: null,
     stripeCustomerId: null,
     email: `${unrelatedUserId}@example.invalid`,
     phone: "unrelated-phone",
     joinedAt,
     shareCollection: true,
+    wishlistPrivate: false,
     showContact: true,
     releaseEmails: true,
     groupConfirmed: true,
@@ -87,6 +91,7 @@ const saveBody = {
   phone: "updated-phone",
   groupConfirmed: true,
   shareCollection: true,
+  wishlistPrivate: true,
   showContact: false,
   releaseEmails: false,
 };
@@ -174,11 +179,12 @@ test("GET and PUT /api/collectors/me enforce identity and save privacy preferenc
           email: `${existingUserId}@example.invalid`,
           phone: "existing-phone",
           joinedAt: joinedAt.toISOString(),
+          wishlistPrivate: false,
           shareCollection: false,
           showContact: false,
           releaseEmails: false,
           isAdmin: false,
-          foundingMember: false,
+          freeYearMember: false,
         });
       });
 
@@ -195,6 +201,7 @@ test("GET and PUT /api/collectors/me enforce identity and save privacy preferenc
         assert.equal(result.name, saveBody.name);
         assert.equal(result.phone, saveBody.phone);
         assert.equal(result.shareCollection, saveBody.shareCollection);
+        assert.equal(result.wishlistPrivate, true);
         assert.equal(result.showContact, saveBody.showContact);
         assert.equal(result.releaseEmails, saveBody.releaseEmails);
         assert.equal(result.isAdmin, false);
@@ -204,6 +211,7 @@ test("GET and PUT /api/collectors/me enforce identity and save privacy preferenc
         assert.ok(created);
         assert.equal(created.groupConfirmed, true);
         assert.equal(created.shareCollection, saveBody.shareCollection);
+        assert.equal(created.wishlistPrivate, true);
         assert.equal(created.showContact, saveBody.showContact);
         assert.equal(created.releaseEmails, saveBody.releaseEmails);
         assert.deepEqual(await (await request("GET", createUserId)).json(), result);

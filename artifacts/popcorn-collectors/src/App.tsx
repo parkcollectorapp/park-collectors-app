@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
 import { RareFact } from './components/RareFact';
+import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -8,7 +9,7 @@ import { shadcn } from '@clerk/themes';
 import {
   ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, CircleUserRound,
   Compass, Filter, Heart, LoaderCircle, LockKeyhole, LogOut, Menu, Plus,
-  Search, ShieldCheck, Sparkles, Star, TicketCheck, X,
+  MessageCircle, Search, ShieldCheck, Sparkles, Star, TicketCheck, X,
 } from 'lucide-react';
 import {
   useGetCollectorSummary, useGetBuckets, useGetBucket, useGetReleases, useGetMyProfile,
@@ -19,7 +20,7 @@ import {
   getGetReleasesQueryKey, getGetMyProfileQueryKey, getGetMemberQueryKey,
 } from '@workspace/api-client-react';
 import type { Bucket, Listing, ListingInput, ProfileInput } from '@workspace/api-client-react';
-import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useParams } from 'wouter';
+import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useParams, useSearch } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -41,10 +42,12 @@ import { isFoundingFlag, myMembershipKey } from '@/hooks/use-membership';
 
 import { ProfileShelfTabs } from '@/components/ProfileShelfTabs';
 import { CollectorRankingsView } from '@/components/CollectorRankings';
-import { canViewShelf } from '@/components/shelfAccess';
+import { canViewCollection, canViewWishlist } from '@/components/shelfAccess';
 import { LandingPage } from '@/components/LandingPage';
-import { AdminOrders, FEE_COPY, FUNDS_COPY, ListingMoney, OrdersPage, PayoutCard } from '@/components/Marketplace';
-import { quote, centsLabel, validateListingMoney } from '@/lib/marketplaceMoney';
+import { AdminOrders, ListingMoney, OrdersPage, PayoutCard } from '@/components/Marketplace';
+import { ListingSaleFields } from '@/components/ListingSaleFields';
+import { validateListingMoney } from '@/lib/marketplaceMoney';
+import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
@@ -85,7 +88,7 @@ function Ribbon() {
 
 const nav = [
   ['Catalog', '/', Compass], ['My collection', '/collection', TicketCheck], ['Wishlist', '/wishlist', Heart],
-  ['Marketplace', '/listings', Bookmark], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound],
+  ['Marketplace', '/listings', Bookmark], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound], ['Messages', '/messages', MessageCircle],
 ] as const;
 
 function Shell({ children }: { children: ReactNode }) {
@@ -95,10 +98,11 @@ function Shell({ children }: { children: ReactNode }) {
   const { signOut } = useClerk();
   const { data: summary } = useGetCollectorSummary({ query: { queryKey: getGetCollectorSummaryQueryKey(), enabled: Boolean(isSignedIn), refetchInterval: 60_000 } });
   const newReleaseCount = summary?.newCount ?? 0;
+  const unreadMessages = useChatUnread(Boolean(isSignedIn));
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn), retry: false } });
   return <div className="app-shell"><Ribbon /><header className="topbar">
     {isSignedIn && <button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>}
-    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${loc === href ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}</Link>)}</nav>}
+    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${loc === href || (href === '/messages' && loc.startsWith('/messages/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}</nav>}
     <div className="user-nav">{isSignedIn ? <>{me?.name && isFoundingFlag(me) ? <span className="header-identity"><span className="header-name">{me.name}</span><FoundingBadge show compact /></span> : null}<Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
   </header><main className="page-content">{children}</main><Footer /></div>;
 }
@@ -217,6 +221,7 @@ function BucketDetail() {
             : ownedBucket
               ? <PurchaseDetailsForm key={ownedBucket.id} bucket={ownedBucket} />
               : <p className="collection-details-help">Add this bucket to My Collection to record what you paid, where you acquired it, and a memory.</p>)}
+        <BucketMarketplaceEntry bucketId={bucket.id} signedIn={Boolean(isSignedIn)} />
         <ReleaseHistory bucket={bucket} />
         <BucketRating bucket={bucket} />
         <section className="market-value-panel surface">
@@ -373,6 +378,9 @@ function Releases() {
 }
 
 function Listings() {
+  const search = useSearch();
+  const [, setLocation] = useLocation();
+  const requestedBucket = new URLSearchParams(search).get('bucketId');
   const { data: listings, isLoading, isError, refetch } = useGetListings();
   const { data: buckets } = useGetBuckets();
   const { data: profile } = useGetMyProfile();
@@ -384,21 +392,55 @@ function Listings() {
   const [editing, setEditing] = useState<Listing | null>(null);
   const [form, setForm] = useState<ListingInput>({ bucketId: '', type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '' });
   const [error, setError] = useState('');
+  useEffect(() => {
+    if (!requestedBucket || !buckets) return;
+    if (buckets.some(bucket => bucket.id === requestedBucket)) {
+      setEditing(null);
+      setForm({ bucketId: requestedBucket, type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '' });
+      setError('');
+      setOpen(true);
+    }
+    // Consume the entry request once, so refetches cannot reopen/reset the form.
+    setLocation('/listings', { replace: true });
+  }, [requestedBucket, buckets, setLocation]);
   const ownListings = listings?.filter(l => l.memberId === profile?.id) || [];
-  const reset = (listing?: Listing) => { setEditing(listing || null); setForm(listing ? { bucketId: listing.bucketId, type: listing.type, price: listing.price, shippingPrice: listing.shippingPrice ?? 0, condition: listing.condition, notes: listing.notes } : { bucketId: '', type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '' }); setError(''); setOpen(true); };
+  const reset = (listing?: Listing) => { setEditing(listing || null); setForm(listing ? { bucketId: listing.bucketId, type: listing.type, price: listing.price, shippingPrice: 0, sellerZip: listing.sellerZip, packageWeightOz: listing.packageWeightOz, condition: listing.condition, notes: listing.notes } : { bucketId: '', type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '' }); setError(''); setOpen(true); };
   const submit = (e: FormEvent) => { e.preventDefault(); if (!form.bucketId || !form.condition.trim()) { setError('Choose a bucket and describe its condition.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice); if (moneyError) { setError(moneyError); return; } const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); setOpen(false); }; if (editing) edit.mutate({ id: editing.id, data: form }, { onSuccess: onDone, onError: () => setError('Could not update this listing. Please try again.') }); else create.mutate({ data: form }, { onSuccess: onDone, onError: () => setError('Could not publish this listing. Please try again.') }); };
   const deleteOne = (listing: Listing) => { if (window.confirm(`Remove your listing for ${listing.bucketName}?`)) remove.mutate({ id: listing.id }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }) }); };
-  return <><TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions"><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><button className="button-gold" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} /><div className="community-note"><LockKeyhole size={16} /><span>Connect with care. Sale payments happen only through platform Stripe checkout. No direct payments, and never share payment details in public notes.</span></div><PayoutCard />{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : listings?.length ? <div className="listing-grid">{listings.map(item => <article key={item.id} className="listing-card surface"><div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div><h2 className="story">{item.bucketName}</h2><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link> <FoundingBadge show={isFoundingFlag(item, 'sellerFoundingMember')} compact /></div><div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />{item.notes && <p className="listing-notes">{item.notes}</p>}{profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" onClick={() => reset(item)}>Edit</button><button className="small-action danger-action" onClick={() => deleteOne(item)}>Remove</button></div>}</article>)}</div> : <EmptyState title="No listings just yet" detail="The exchange will grow as collectors post pieces for sale or trade." icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create the first listing</button>} />}{open && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title"><div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : 'New listing'}</h2></div><button className="icon-only" onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div><form onSubmit={submit} className="form-stack"><label>Bucket<select className="input-night" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value })}><option value="">Choose from catalog</option>{buckets?.map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label><label>Offer type<select className="input-night" value={form.type} onChange={e => setForm({ ...form, type: e.target.value as ListingInput['type'] })}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>{form.type !== 'trade' ? <><label>Item price in USD<input className="input-night" type="number" min="0.01" step="0.01" required value={form.price} onChange={e => setForm({ ...form, price: Number(e.target.value) })} data-testid="input-price" /></label><label>Shipping price in USD (you set this)<input className="input-night" type="number" min="0" step="0.01" required value={form.shippingPrice ?? ''} onChange={e => setForm({ ...form, shippingPrice: e.target.value === '' ? undefined : Number(e.target.value) })} data-testid="input-shipping" /></label><div className="listing-fee-preview" data-testid="text-fee-preview"><strong>Before you list: {FEE_COPY}</strong>{(() => { const q = quote(form.price || 0, form.shippingPrice ?? 0); return <span>Buyer pays {centsLabel(q.grossCents)} · fee {centsLabel(q.feeCents)} · your expected payout {centsLabel(q.netCents)}</span>; })()}<span>{FUNDS_COPY}</span><span className="market-warning">Buyers cannot check out until your Stripe payout account is ready. Connect it from the payout card on the marketplace.</span></div></> : <p className="listing-fee-preview">Trade-only listings have no checkout. Arrange trades respectfully with the other collector.</p>}<label>Condition<input className="input-night" maxLength={100} value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })} placeholder="Describe the item's condition" /></label><label>Notes<textarea className="input-night" maxLength={2000} rows={4} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="What should another collector know?" /></label>{error && <p className="form-error" role="alert">{error}</p>}<button className="button-gold form-submit" disabled={create.isPending || edit.isPending}>{create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save changes' : 'Publish listing'}</button></form></section></div>}</>;
+  return <>
+    <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions"><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><button className="button-gold" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />
+    <div className="community-note"><LockKeyhole size={16} /><span>Connect with care. Sale payments happen only through platform Stripe checkout. No direct payments, and never share payment details in public notes.</span></div>
+    <PayoutCard />
+    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : listings?.length ? <div className="listing-grid">{listings.map(item => <article key={item.id} className="listing-card surface">
+      <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
+      <h2 className="story">{item.bucketName}</h2><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link> <FoundingBadge show={isFoundingFlag(item, 'sellerFoundingMember')} compact /></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>
+      <div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
+      {item.notes && <p className="listing-notes">{item.notes}</p>}
+      {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" onClick={() => reset(item)}>Edit</button><button className="small-action danger-action" onClick={() => deleteOne(item)}>Remove</button></div>}
+    </article>)}</div> : <EmptyState title="No listings just yet" detail="The exchange will grow as collectors post pieces for sale or trade." icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create the first listing</button>} />}
+    {open && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title">
+      <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : 'New listing'}</h2></div><button className="icon-only" onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
+      <form onSubmit={submit} className="form-stack">
+        <label>Bucket<select className="input-night" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value })}><option value="">Choose from catalog</option>{buckets?.map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label>
+        <label>Offer type<select className="input-night" value={form.type} onChange={e => setForm({ ...form, type: e.target.value as ListingInput['type'] })}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
+        {form.type !== 'trade' ? <ListingSaleFields form={form} setForm={setForm} /> : <p className="listing-fee-preview">Trade-only listings have no checkout. Arrange trades respectfully with the other collector.</p>}
+        <label>Condition<input className="input-night" maxLength={100} value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })} placeholder="Describe the item's condition" /></label>
+        <label>Notes<textarea className="input-night" maxLength={2000} rows={4} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="What should another collector know?" /></label>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <button className="button-gold form-submit" disabled={create.isPending || edit.isPending}>{create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save changes' : 'Publish listing'}</button>
+      </form>
+    </section></div>}
+  </>;
 }
 
 function Members() {
-  const { data, isLoading, isError, refetch } = useGetMembers();
+  const { data, isLoading, isError, refetch } = useGetMembers({ query: { queryKey: getGetMembersQueryKey(), refetchOnMount: 'always', refetchInterval: 30_000 } });
   const [search, setSearch] = useState('');
   const [view, setView] = useState<'directory' | 'rankings'>('directory');
   const results = data?.filter(m => m.name.toLowerCase().includes(search.toLowerCase())) || [];
   const tabs = <div className="shelf-tablist" role="tablist" aria-label="Collectors view">{([['directory', 'Directory'], ['rankings', 'Top Collectors']] as const).map(([k, l]) => <button key={k} type="button" role="tab" id={`members-tab-${k}`} aria-selected={view === k} aria-controls="members-panel" className={`shelf-tab ${view === k ? 'shelf-tab-active' : ''}`} onClick={() => setView(k)} data-testid={`tab-members-${k}`}>{l}</button>)}</div>;
   if (view === 'rankings') return <><TitleBlock eyebrow="COLLECTOR COMMUNITY" title="Top Collectors" desc="A friendly leaderboard of collectors who share their cabinets." />{tabs}<div id="members-panel" role="tabpanel" aria-labelledby="members-tab-rankings"><RankingsPanel /></div></>;
-  return <><TitleBlock eyebrow="COLLECTOR COMMUNITY" title="Meet the collectors" desc="Every member appears here with their owned-bucket total. Individual bucket lists and contact details are shown only when shared." />{tabs}<label className="search-field members-search"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a collector by name" aria-label="Search collectors" /></label>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : results.length ? <div className="members-grid">{results.map(member => <Link href={`/members/${member.id}`} key={member.id} className="member-card surface"><div className="member-avatar">{member.name.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase()}</div><div className="member-card-main"><h2 className="story">{member.name} <FoundingBadge show={isFoundingFlag(member)} compact /></h2><p>{member.ownedCount} collected{member.shareCollection && member.wishlistCount !== null ? ` · ${member.wishlistCount} wished` : ''}</p></div><ArrowRight size={16} /></Link>)}</div> : <EmptyState title={data?.length ? 'No collector found' : 'No collectors yet'} detail={data?.length ? 'Try another name.' : 'Member profiles appear here after collectors complete account setup.'} icon={CircleUserRound} />}</>;
+  return <><TitleBlock eyebrow="COLLECTOR COMMUNITY" title="Meet the collectors" desc="Open a collector's profile to browse their shared ISO / Wish List. Individual collections and contact details remain opt-in." />{tabs}<label className="search-field members-search"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a collector by name" aria-label="Search collectors" /></label>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : results.length ? <div className="members-grid">{results.map(member => <Link href={`/members/${member.id}`} key={member.id} className="member-card surface"><div className="member-avatar">{member.name.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase()}</div><div className="member-card-main"><h2 className="story">{member.name} <FoundingBadge show={isFoundingFlag(member)} compact /></h2><p>{member.ownedCount} collected{member.wishlistCount !== null ? ` · ${member.wishlistCount} wished` : ''}</p></div><ArrowRight size={16} /></Link>)}</div> : <EmptyState title={data?.length ? 'No collector found' : 'No collectors yet'} detail={data?.length ? 'Try another name.' : 'Member profiles appear here after collectors complete account setup.'} icon={CircleUserRound} />}</>;
 }
 
 function RankingsPanel() {
@@ -408,11 +450,28 @@ function RankingsPanel() {
 
 function MemberDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
-  const { data, isLoading, isError, refetch } = useGetMember(id, { query: { enabled: !!id, queryKey: getGetMemberQueryKey(id) } });
+  const { data, isLoading, isError, refetch } = useGetMember(id, { query: { enabled: !!id, queryKey: getGetMemberQueryKey(id), refetchOnMount: 'always', refetchInterval: 30_000 } });
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), retry: false } });
   if (isLoading) return <LoadingState />;
   if (isError || !data) return <ErrorState retry={() => void refetch()} />;
-  return <><Link href="/members" className="back-link"><ArrowLeft size={16} /> All collectors</Link><section className="member-profile surface"><div className="member-avatar large-avatar">{data.member.name.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase()}</div><div><div className="eyebrow">COLLECTOR PROFILE</div><h1 className="story">{data.member.name}</h1><FoundingBadge show={isFoundingFlag(data.member)} /><p>{data.member.ownedCount} collected{data.member.shareCollection && data.member.wishlistCount !== null ? ` · ${data.member.wishlistCount} wished` : ''} · {data.member.listingCount} listings</p>{(data.member.email || data.member.phone) && <div className="member-contact">{data.member.email && <a href={`mailto:${data.member.email}`}>{data.member.email}</a>}{data.member.phone && <a href={`tel:${data.member.phone}`}>{data.member.phone}</a>}</div>}</div></section>{canViewShelf(data.member, me?.id) ? <><TitleBlock title={me?.id === data.member.id ? 'Your shelf' : 'Shared shelf'} desc="ISO pieces first, then the cabinet itself." /><ProfileShelfTabs profileId={data.member.id} isOwn={me?.id === data.member.id && !data.member.shareCollection} owned={data.shelf.owned} wishlist={data.shelf.wishlist} renderBucket={b => <BucketCard bucket={b} />} /></> : <section className="empty-panel"><LockKeyhole size={26} /><h3 className="story">Collection details are private</h3><p>You can see this member's owned-bucket total, but they have not shared their individual collection or wishlist.</p></section>}<TitleBlock eyebrow="FOR SALE OR TRADE" title="Their listings" />{data.shelf.listings.length ? <div className="listing-grid">{data.shelf.listings.map(item => <article key={item.id} className="listing-card surface"><div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div><h2 className="story">{item.bucketName}</h2><div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={me?.id === item.memberId} />{item.notes && <p className="listing-notes">{item.notes}</p>}</article>)}</div> : <EmptyState title="No active listings" detail="This collector has no pieces currently listed." icon={Bookmark} />}</>;
+  return <>
+    <Link href="/members" className="back-link"><ArrowLeft size={16} /> All collectors</Link>
+    <section className="member-profile surface">
+      <div className="member-avatar large-avatar">{data.member.name.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase()}</div>
+      <div><div className="eyebrow">COLLECTOR PROFILE</div><h1 className="story">{data.member.name}</h1>
+        <FoundingBadge show={isFoundingFlag(data.member)} />
+        <div className="member-message-action"><MessageButton memberId={data.member.id} memberName={data.member.name} className="button-quiet" testId="button-message-member" /></div>
+        <p>{data.member.ownedCount} collected{data.member.wishlistCount !== null ? ` · ${data.member.wishlistCount} wished` : ''} · {data.member.listingCount} listings</p>
+        {(data.member.email || data.member.phone) && <div className="member-contact">{data.member.email && <a href={`mailto:${data.member.email}`}>{data.member.email}</a>}{data.member.phone && <a href={`tel:${data.member.phone}`}>{data.member.phone}</a>}</div>}
+      </div>
+    </section>
+    <TitleBlock title={me?.id === data.member.id ? 'Your shelf' : 'Shared shelf'} desc="Wish lists are shared with members unless made private. Collection sharing is a separate choice." />
+    <ProfileShelfTabs profileId={data.member.id} isOwn={me?.id === data.member.id}
+      canViewCollection={canViewCollection(data.member, me?.id)} canViewWishlist={canViewWishlist(data.member, me?.id)}
+      owned={data.shelf.owned} wishlist={data.shelf.wishlist} renderBucket={b => <BucketCard bucket={b} />} />
+    <TitleBlock eyebrow="FOR SALE OR TRADE" title="Their listings" />
+    {data.shelf.listings.length ? <div className="listing-grid">{data.shelf.listings.map(item => <article key={item.id} className="listing-card surface"><div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div><h2 className="story">{item.bucketName}</h2><div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={me?.id === item.memberId} />{item.notes && <p className="listing-notes">{item.notes}</p>}<div className="listing-controls"><MessageButton memberId={item.memberId} memberName={data.member.name} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></article>)}</div> : <EmptyState title="No active listings" detail="This collector has no pieces currently listed." icon={Bookmark} />}
+  </>;
 }
 
 function Account() {
@@ -420,10 +479,10 @@ function Account() {
   const save = useSaveMyProfile();
   const saveProfileMutation = save.mutate;
   const qc = useQueryClient();
-  const [form, setForm] = useState({ name: '', phone: '', shareCollection: false, showContact: false, releaseEmails: true });
+  const [form, setForm] = useState({ name: '', phone: '', shareCollection: false, wishlistPrivate: false, showContact: false, releaseEmails: true });
   const [message, setMessage] = useState('');
   const importedSignup = useRef(false);
-  useEffect(() => { if (profile) setForm({ name: profile.name, phone: profile.phone, shareCollection: profile.shareCollection, showContact: profile.showContact, releaseEmails: profile.releaseEmails }); }, [profile]);
+  useEffect(() => { if (profile) setForm({ name: profile.name, phone: profile.phone, shareCollection: profile.shareCollection, wishlistPrivate: profile.wishlistPrivate, showContact: profile.showContact, releaseEmails: profile.releaseEmails }); }, [profile]);
   useEffect(() => {
     if (importedSignup.current) return;
     const pending = sessionStorage.getItem('collector-signup-profile');
@@ -439,8 +498,25 @@ function Account() {
   }, [saveProfileMutation, qc]);
   if (isLoading) return <LoadingState />;
   if (isError || !profile) return <div><TitleBlock title="Your account" /><ErrorState retry={() => void refetch()} /><div className="auth-inline"><Link href="/sign-in">Sign in to manage your account</Link></div></div>;
-  const saveProfile = (e: FormEvent) => { e.preventDefault(); setMessage(''); const data: ProfileInput = { ...form, groupConfirmed: true }; save.mutate({ data }, { onSuccess: () => { setMessage('Your settings have been saved.'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); }, onError: () => setMessage('We could not save those changes. Please try again.') }); };
-  return <><TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Your display name and owned-bucket total appear in the member directory. Choose whether to share your itemized collection and contact details." action={profile.isAdmin ? <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link> : undefined} /><AccountMembership /><PayoutCard /><form className="account-form surface" onSubmit={saveProfile}><div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div><label>Display name<input className="input-night" required minLength={1} maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label><label>Email address<input className="input-night" value={profile.email} readOnly /></label><label>Phone number<input className="input-night" required minLength={5} maxLength={40} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label><div className="gold-line" /><ToggleRow title="Email me about new releases" text="Get an email when a newly added bucket appears in New Releases. On by default; sent to your sign-up email." checked={form.releaseEmails} onChange={v => setForm({ ...form, releaseEmails: v })} /><ToggleRow title="Share my collection" text="Allow members to browse your owned buckets and wishlist. Your name and owned total appear either way." checked={form.shareCollection} onChange={v => setForm({ ...form, shareCollection: v })} /><ToggleRow title="Show my contact details" text="Allow members to see your email and phone number." checked={form.showContact} onChange={v => setForm({ ...form, showContact: v })} /><p className="privacy-reminder"><LockKeyhole size={15} /> Individual collection details and contact information are off by default. Your name and owned total are visible to signed-in members. You can change these settings at any time. <Link href="/privacy">Read the Privacy Policy</Link></p>{message && <p className={message.startsWith('Your') ? 'success-message' : 'form-error'} role="status">{message}</p>}<button className="button-gold form-submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save preferences'}</button></form></>;
+  const saveProfile = (e: FormEvent) => { e.preventDefault(); setMessage(''); const data: ProfileInput = { ...form, groupConfirmed: true }; save.mutate({ data }, { onSuccess: () => { setMessage('Your settings have been saved.'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMembersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMemberQueryKey(profile.id) }); }, onError: () => setMessage('We could not save those changes. Please try again.') }); };
+  return <>
+    <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin ? <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link> : undefined} />
+    <AccountMembership /><PayoutCard />
+    <form className="account-form surface" onSubmit={saveProfile}>
+      <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div>
+      <label>Display name<input className="input-night" required minLength={1} maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
+      <label>Email address<input className="input-night" value={profile.email} readOnly /></label>
+      <label>Phone number<input className="input-night" required minLength={5} maxLength={40} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
+      <div className="gold-line" />
+      <ToggleRow title="Email me about new releases" text="Get an email when a newly added bucket appears in New Releases. On by default; sent to your sign-up email." checked={form.releaseEmails} onChange={v => setForm({ ...form, releaseEmails: v })} />
+      <ToggleRow title="Make my wishlist private" text="When on, other members cannot see your wishlist or its count. Off by default: shared with signed-in members only." checked={form.wishlistPrivate} onChange={v => setForm({ ...form, wishlistPrivate: v })} />
+      <ToggleRow title="Share my collection" text="Allow members to browse your owned buckets. This does not affect wishlist privacy. Your name and owned total appear either way." checked={form.shareCollection} onChange={v => setForm({ ...form, shareCollection: v })} />
+      <ToggleRow title="Show my contact details" text="Allow members to see your email and phone number." checked={form.showContact} onChange={v => setForm({ ...form, showContact: v })} />
+      <p className="privacy-reminder"><LockKeyhole size={15} /> Wishlists are shared with signed-in members unless made private. Individual collections and contact information remain off by default. Your name and owned total are visible to signed-in members. <Link href="/privacy">Read the Privacy Policy</Link></p>
+      {message && <p className={message.startsWith('Your') ? 'success-message' : 'form-error'} role="status">{message}</p>}
+      <button className="button-gold form-submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save preferences'}</button>
+    </form>
+  </>;
 }
 
 function ToggleRow({ title, text, checked, onChange }: { title: string; text: string; checked: boolean; onChange: (v: boolean) => void }) { return <label className="toggle-row"><span><strong>{title}</strong><small>{text}</small></span><input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} /><i aria-hidden="true" /></label>; }
@@ -465,7 +541,7 @@ function Admin() {
 }
 
 function Privacy() {
-  return <><TitleBlock eyebrow="A PROMISE TO OUR COMMUNITY" title="Privacy Policy" desc="Your collector story belongs to you. These are the controls we put in your hands." /><div className="privacy-grid"><article className="privacy-card surface"><LockKeyhole /><h2 className="story">Your information stays yours</h2><p>We never sell or rent your personal information. If you opt in to new-release alerts, your sign-up email is processed by Resend, our transactional email provider, only to deliver those alerts. If you choose a paid membership, Stripe, our payment processor, receives your billing details and email address to process membership payments; this app never stores your card number. We do not share your information with other third parties. Inside the signed-in member directory, all members can see your display name and total owned-bucket count. The Share my collection setting controls whether members can browse your individual owned buckets and wishlist; contact details remain hidden unless you opt in separately.</p></article><article className="privacy-card surface"><Heart /><h2 className="story">Membership is your call</h2><p>Joining the Facebook group is a community expectation for new accounts. We ask for your confirmation, but cannot verify group membership.</p><a className="text-link" href={groupUrl} target="_blank" rel="noreferrer">Visit the group <ArrowRight size={15} /></a></article><article className="privacy-card surface"><ShieldCheck /><h2 className="story">Thoughtful trading</h2><p>Keep payment information private. Use care and your own judgment when arranging a sale or trade with another collector.</p></article></div><div className="privacy-cta"><p>Want to review your sharing choices?</p><Link href="/account" className="button-gold">Visit account settings</Link></div></>;
+  return <><TitleBlock eyebrow="A PROMISE TO OUR COMMUNITY" title="Privacy Policy" desc="Your collector story belongs to you. These are the controls we put in your hands." /><div className="privacy-grid"><article className="privacy-card surface"><LockKeyhole /><h2 className="story">Your information stays yours</h2><p>We never sell or rent your personal information. If you opt in to new-release alerts, your sign-up email is processed by Resend, our transactional email provider, only to deliver those alerts. If you choose a paid membership, Stripe, our payment processor, receives your billing details and email address to process membership payments; this app never stores your card number. We do not share your information with other third parties. Inside the signed-in member directory, all members can see your display name and total owned-bucket count. Wishlists are shared with signed-in members by default, never with logged-out visitors. Turn on Make my wishlist private in Account &amp; privacy to hide your wishlist and its count from other members. Share my collection separately controls your individual owned buckets and remains off by default; contact details remain hidden unless you opt in separately.</p></article><article className="privacy-card surface"><Heart /><h2 className="story">Membership is your call</h2><p>Joining the Facebook group is a community expectation for new accounts. We ask for your confirmation, but cannot verify group membership.</p><a className="text-link" href={groupUrl} target="_blank" rel="noreferrer">Visit the group <ArrowRight size={15} /></a></article><article className="privacy-card surface"><ShieldCheck /><h2 className="story">Thoughtful trading</h2><p>Keep payment information private. Use care and your own judgment when arranging a sale or trade with another collector.</p></article></div><div className="privacy-cta"><p>Want to review your sharing choices?</p><Link href="/account" className="button-gold">Visit account settings</Link></div></>;
 }
 
 function SignupGate() {
@@ -512,6 +588,8 @@ function Router() {
     <Route path="/wishlist"><Page><ProtectedAccount><Collection wishlist /></ProtectedAccount></Page></Route>
     <Route path="/listings"><Page><ProtectedAccount><Listings /></ProtectedAccount></Page></Route>
     <Route path="/releases"><Page><Releases /></Page></Route>
+    <Route path="/messages/:id">{params => <Page><ProtectedAccount><MessagesPage conversationId={params.id} /></ProtectedAccount></Page>}</Route>
+    <Route path="/messages"><Page><ProtectedAccount><MessagesPage /></ProtectedAccount></Page></Route>
     <Route path="/members/:id"><Page><MemberDetailPage /></Page></Route>
     <Route path="/members"><Page><Members /></Page></Route>
     <Route path="/privacy"><Page><Privacy /></Page></Route>

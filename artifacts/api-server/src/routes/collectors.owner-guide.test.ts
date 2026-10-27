@@ -73,7 +73,7 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
     assert.equal(rows.find(row => row.id === "1")?.rareFact, null);
     const bucket1 = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/1`)).json());
     assert.equal(bucket1.rareFact, null);
-    for (const id of ["292", "142", "336", "356", "366"] as const) {
+    for (const id of ["96", "142", "336", "356", "366"] as const) {
       const response = await fetch(`${base}/collectors/buckets/${id}`);
       assert.equal(response.status, 200);
       const detail = GetBucketResponse.parse(await response.json());

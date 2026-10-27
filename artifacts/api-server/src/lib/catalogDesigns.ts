@@ -28,6 +28,8 @@ export function catalogDesigns(members: readonly DesignMembership[]) {
     if (["179", "180"].includes(id) && canonicalIds.get("177") === "177") return "177";
     if (id === "146" && canonicalIds.get("148") === "148") return "148";
     if (["167", "169"].includes(id) && canonicalIds.get("154") === "154") return "154";
+    if (["301", "302"].includes(id) && canonicalIds.get("293") === "293") return "293";
+    if (["98", "128"].includes(id) && canonicalIds.get("96") === "96") return "96";
     return canonicalIds.get(id) ?? id;
   }
 

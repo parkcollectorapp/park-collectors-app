@@ -278,8 +278,8 @@ test("owner catalog API access control regression checks", async (t) => {
         assert.deepEqual(result.members.sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)),
           profiles.map(profile => ({
             id: profile.id, name: profile.name, email: profile.email, phone: profile.phone,
-            joinedAt: joinedAt.toISOString(), shareCollection: false, showContact: false,
-            releaseEmails: false, foundingMember: false, isAdmin: profile.id === ownerId,
+            joinedAt: joinedAt.toISOString(), wishlistPrivate: false, shareCollection: false, showContact: false,
+            releaseEmails: false, freeYearMember: false, isAdmin: profile.id === ownerId,
           })).sort((a, b) => a.id.localeCompare(b.id)));
         assert.equal(getUser.mock.calls.at(-1)?.arguments[0], ownerId);
         assert.deepEqual(await snapshot(), before);

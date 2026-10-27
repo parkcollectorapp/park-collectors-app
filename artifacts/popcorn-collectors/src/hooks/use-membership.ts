@@ -2,17 +2,17 @@ import { useMutation, useQuery, type QueryClient } from '@tanstack/react-query';
 
 export type MembershipStatus = {
   profileCount: number;
-  foundingSpotsLeft: number;
-  foundingLimit: number;
+  freeYearSpotsLeft: number;
+  freeYearLimit: number;
   monthlyPrice: string;
   checkoutAvailable: boolean;
   catalogCount?: number;
 };
 
-export type MembershipState = 'founding' | 'active' | 'pending_subscription' | 'paused';
+export type MembershipState = 'free_year' | 'active' | 'pending_subscription' | 'paused';
 
 export type MyMembership = {
-  foundingMember: boolean;
+  freeAccessUntil: string | null;
   memberNumber: number;
   state: MembershipState;
   hasAccess: boolean;
@@ -89,5 +89,6 @@ export function clearMemberCaches(qc: QueryClient) {
 }
 
 export function isFoundingFlag(record: unknown, field: 'foundingMember' | 'sellerFoundingMember' | 'memberFoundingMember' = 'foundingMember') {
-  return Boolean(record && typeof record === 'object' && (record as Record<string, unknown>)[field] === true);
+  const currentField = { foundingMember: 'freeYearMember', sellerFoundingMember: 'sellerFreeYearMember', memberFoundingMember: 'memberFreeYearMember' }[field];
+  return Boolean(record && typeof record === 'object' && (record as Record<string, unknown>)[currentField] === true);
 }

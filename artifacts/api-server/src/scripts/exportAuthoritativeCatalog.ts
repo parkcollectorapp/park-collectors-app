@@ -46,9 +46,17 @@ try {
   if (mummy?.releaseHistory.length !== 3 ||
       ["154","167","169"].some(id => !mummy.releaseHistory.some(release => release.id === id)))
     throw new Error("The owner-approved Mickey Mummy merge must be applied before exporting.");
-  const records = rows.filter(row => !["3", "6", "10", "206", "256", "259", "189", "179", "180", "146", "167", "169"].includes(row.id))
-    .sort((a, b) => Number(a.id) - Number(b.id));
-  if (records.length !== 354 || records.filter(row => row.imageUrl).length !== 341)
+  for (const [survivor, ids] of [["293", ["293", "301", "302"]], ["96", ["96", "98", "128"]]] as const) {
+    const row = rows.find(row => row.id === survivor);
+    if (row?.releaseHistory.length !== 3 || ids.some(id => !row.releaseHistory.some(release => release.id === id)))
+      throw new Error(`Owner-approved merge ${survivor} must retain all three releases.`);
+  }
+  const records = rows.filter(row => !["3", "6", "10", "206", "256", "259", "189", "179", "180", "146", "167", "169", "322", "292", "77", "301", "302", "98", "128"].includes(row.id))
+    .sort((a, b) => Number(a.id) - Number(b.id))
+    // These fields have independent authoritative bundles; avoid duplicating
+    // their values in a catalog export.
+    .map(({ originalPrice: _price, rareFact: _fact, ...record }) => record);
+  if (records.length !== 347 || records.filter(row => row.imageUrl).length !== 334)
     throw new Error("Snapshot coverage does not match the approved catalog.");
   const directory = new URL("../data/", import.meta.url);
   await mkdir(directory, { recursive: true });

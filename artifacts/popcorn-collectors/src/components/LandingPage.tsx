@@ -22,9 +22,9 @@ function useOffer(): { offer: Offer; retry: () => void; fetching: boolean } {
   const retry = () => void q.refetch();
   if (q.data) {
     const price = q.data.monthlyPrice || '$4.99';
-    const left = Math.max(0, q.data.foundingSpotsLeft);
+    const left = Math.max(0, q.data.freeYearSpotsLeft);
     return {
-      offer: left > 0 ? { kind: 'free', left, limit: q.data.foundingLimit, price } : { kind: 'paid', limit: q.data.foundingLimit, price },
+      offer: left > 0 ? { kind: 'free', left, limit: q.data.freeYearLimit, price } : { kind: 'paid', limit: q.data.freeYearLimit, price },
       retry, fetching: q.isFetching,
     };
   }
@@ -32,7 +32,7 @@ function useOffer(): { offer: Offer; retry: () => void; fetching: boolean } {
 }
 
 function ctaLabel(offer: Offer) {
-  if (offer.kind === 'free') return 'Claim your free Founding Member spot';
+  if (offer.kind === 'free') return 'Claim your free-year spot';
   if (offer.kind === 'paid') return `Join now — ${offer.price}/month`;
   return 'Join the collectors';
 }
@@ -42,10 +42,10 @@ function JoinCta({ offer, id }: { offer: Offer; id: string }) {
 }
 
 function SpotsCounter({ offer, retry, fetching, id }: { offer: Offer; retry: () => void; fetching: boolean; id: string }) {
-  if (offer.kind === 'free') return <p className="lp-counter" role="status" data-testid={`text-spots-${id}`}><strong>{offer.left} of {offer.limit}</strong> free Founding Member spots left</p>;
-  if (offer.kind === 'paid') return <p className="lp-counter lp-counter-paid" role="status" data-testid={`text-spots-${id}`}>All {offer.limit} Founding Member spots are claimed. Full membership is {offer.price}/month, cancel anytime.</p>;
-  if (offer.kind === 'error') return <p className="lp-counter lp-counter-muted" role="status" data-testid={`text-spots-${id}`}>We couldn't check Founding Member spots right now. <button type="button" className="lp-retry" onClick={retry} disabled={fetching} data-testid={`button-retry-${id}`}><RefreshCw size={13} aria-hidden="true" /> {fetching ? 'Checking…' : 'Try again'}</button></p>;
-  return <p className="lp-counter lp-counter-muted" role="status" aria-live="polite" data-testid={`text-spots-${id}`}><span className="lp-pulse" aria-hidden="true" /> Checking Founding Member spots…</p>;
+  if (offer.kind === 'free') return <p className="lp-counter" role="status" data-testid={`text-spots-${id}`}><strong>{offer.left} of {offer.limit}</strong> free-year spots left</p>;
+  if (offer.kind === 'paid') return <p className="lp-counter lp-counter-paid" role="status" data-testid={`text-spots-${id}`}>All {offer.limit} free-year spots are claimed. Full membership is {offer.price}/month, cancel anytime.</p>;
+  if (offer.kind === 'error') return <p className="lp-counter lp-counter-muted" role="status" data-testid={`text-spots-${id}`}>We couldn't check free-year spots right now. <button type="button" className="lp-retry" onClick={retry} disabled={fetching} data-testid={`button-retry-${id}`}><RefreshCw size={13} aria-hidden="true" /> {fetching ? 'Checking…' : 'Try again'}</button></p>;
+  return <p className="lp-counter lp-counter-muted" role="status" aria-live="polite" data-testid={`text-spots-${id}`}><span className="lp-pulse" aria-hidden="true" /> Checking free-year spots…</p>;
 }
 
 function WoodenSign() {
@@ -63,7 +63,7 @@ const features = [
   { icon: ListChecks, title: 'Checklist and wishlist', text: 'Mark what you own, note what you paid, and keep a running list of the ones still out there.' },
   { icon: Repeat, title: 'Buy, sell and trade', text: 'A marketplace for collectors who already know each other from the group.' },
   { icon: BellRing, title: 'New-design emails', text: 'Email alerts for genuinely new announced designs. Re-releases never trigger an alert.' },
-  { icon: EyeOff, title: 'Private by default', text: 'Collection sharing starts switched off. You decide if anyone else sees your shelf.' },
+  { icon: EyeOff, title: 'Your privacy choices', text: 'Collections and contact details stay private unless shared. Wishlists are shared with members by default; you can make yours private.' },
 ];
 
 export function LandingPage() {
@@ -78,7 +78,7 @@ export function LandingPage() {
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
     const prevDesc = meta.content;
     document.title = 'Disney Popcorn Bucket Collectors — Catalog, Checklist & Trading for Premium Buckets';
-    meta.content = `The complete collector’s companion for Disney premium popcorn buckets: ${catalogCount == null ? 'a worldwide catalog' : `a ${catalogCount}-bucket worldwide catalog`}, original prices, checklist, wishlist and trading. First 50 Founding Members join free.`;
+    meta.content = `The complete collector’s companion for Disney premium popcorn buckets: ${catalogCount == null ? 'a worldwide catalog' : `a ${catalogCount}-bucket worldwide catalog`}, original prices, checklist, wishlist and trading. First 50 Members get the app FREE for the 1st year — then $4.99/month.`;
     return () => { document.title = prevTitle; if (created) meta?.remove(); else if (meta) meta.content = prevDesc; };
   }, [catalogCount]);
 
@@ -125,20 +125,20 @@ export function LandingPage() {
     {/* 4 PRICING */}
     <section className="lp-section" aria-labelledby="lp-pricing">
       <div className="lp-head"><p className="lp-eyebrow">Membership</p><h2 id="lp-pricing" className="story">Two ways in, the same full access</h2>
-        <p className="lp-lede">The first 50 members join free, forever. Once those Founding Member places are gone, new memberships become paid — and every Founder stays free for good.</p></div>
+        <p className="lp-lede">First 50 Members get the app FREE for the 1st year — then $4.99/month. Members joining after the first 50 subscribe for $4.99/month from the start.</p></div>
       <div className="lp-prices">
         <article className={`lp-price lp-price-founder ${offer.kind === 'paid' ? 'is-closed' : ''}`} aria-labelledby="lp-plan-founder">
-          <span className="lp-badge"><Crown size={13} aria-hidden="true" /> Founding Member badge</span>
-          <h3 id="lp-plan-founder">Founding Member</h3>
-          <p className="lp-amount">$0 <small>forever</small></p>
-          <p>For the first 50 collectors. Full access and a badge beside your name, for as long as the app runs.</p>
+          <span className="lp-badge"><Crown size={13} aria-hidden="true" /> First 50 Members</span>
+          <h3 id="lp-plan-founder">Free first year</h3>
+          <p className="lp-amount">$0 <small>for the 1st year</small></p>
+          <p>Full access for 12 months from enrollment, then $4.99/month. A subscription is required after your free year ends.</p>
           <SpotsCounter offer={offer} retry={retry} fetching={fetching} id="pricing" />
         </article>
         <article className="lp-price" aria-labelledby="lp-plan-member">
           <span className="lp-badge lp-badge-quiet"><BadgeCheck size={13} aria-hidden="true" /> Full access</span>
           <h3 id="lp-plan-member">Member</h3>
           <p className="lp-amount">$4.99 <small>/month</small></p>
-          <p>Everything Founders get: catalog, checklist, wishlist, values, marketplace and alerts. Cancel anytime.</p>
+          <p>Full access: catalog, checklist, wishlist, values, marketplace and alerts. Cancel anytime.</p>
         </article>
       </div>
       <div className="lp-center"><JoinCta offer={offer} id="pricing" /></div>
@@ -150,7 +150,8 @@ export function LandingPage() {
       <div className="lp-faq">
         <details><summary>Why do I need to be in the Facebook group?</summary><p>Trading only works when people trust each other. Tying the app to the {groupName} means the collectors you buy from, sell to and trade with are part of a community with its own history and reputation. The app cannot verify group membership for you, so we ask you to join first.</p></details>
         <details><summary>What happens to my email and data?</summary><p>We never sell, rent or share your information with anyone for their marketing. Collection sharing is off by default. To run the app we use a few service providers that process data only to do their job: Clerk for sign-in, Stripe for payments and Resend for email. Details are in the <Link href="/privacy">Privacy Policy</Link>.</p></details>
-        <details><summary>What if I miss a Founding Member spot?</summary><p>You can still join for {price}/month. Members get exactly the same access as Founders — the only differences are the price and the badge.</p></details>
+        <details><summary>What if I miss a free-year spot?</summary><p>You can still join for {price}/month with the same full access.</p></details>
+        <details><summary>What happens after my free year?</summary><p>Your free year runs for 12 months from your original enrollment date. After it ends, subscribe for {price}/month to keep using the app. Your profile and collection are kept if you do not subscribe.</p></details>
         <details><summary>Can I cancel anytime?</summary><p>Yes. Cancel whenever you like from your account. Your collection data stays in your account.</p></details>
       </div>
     </section>

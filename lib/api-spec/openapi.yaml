@@ -10,6 +10,47 @@
     }
   ],
   "paths": {
+    "/collectors/messages/members": {
+      "get":{"operationId":"searchChatMembers","parameters":[{"name":"q","in":"query","schema":{"type":"string","maxLength":100}}],
+      "responses":{"200":{"description":"Eligible members; no contact information","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ChatMember"}}}}}}}
+    },
+    "/collectors/messages/conversations": {
+      "get":{"operationId":"getChatConversations","responses":{"200":{"description":"Own conversations only","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ChatConversation"}}}}}}},
+      "post":{"operationId":"startChatConversation","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatStartInput"}}}},
+      "responses":{"200":{"description":"Existing or new 1:1 conversation","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatConversation"}}}}}}
+    },
+    "/collectors/messages/conversations/{id}": {
+      "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+      "get":{"operationId":"getChatThread",
+      "responses":{"200":{"description":"Latest 50 messages, or older page","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatThread"}}}}}}
+    },
+    "/collectors/messages/conversations/{id}/history": {
+      "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+      "post":{"operationId":"loadChatHistory","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatHistoryInput"}}}},
+      "responses":{"200":{"description":"Older message page","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatThread"}}}}}}
+    },
+    "/collectors/messages/conversations/{id}/messages": {
+      "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+      "post":{"operationId":"sendChatMessage","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatSendInput"}}}},
+      "responses":{"201":{"description":"Persisted message, idempotent per client nonce","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatMessage"}}}}}}
+    },
+    "/collectors/messages/conversations/{id}/read": {
+      "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+      "post":{"operationId":"markChatRead","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatReadInput"}}}},
+      "responses":{"200":{"description":"Read through the specified visible message","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Success"}}}}}}
+    },
+    "/collectors/messages/blocks": {
+      "post":{"operationId":"setChatBlock","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatBlockInput"}}}},
+      "responses":{"200":{"description":"Own block preference saved","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Success"}}}}}}
+    },
+    "/collectors/messages/conversations/{id}/report": {
+      "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+      "post":{"operationId":"reportChatConversation","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ChatReportInput"}}}},
+      "responses":{"200":{"description":"Private report saved for the owner","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Success"}}}}}}
+    },
+    "/collectors/messages/reports": {
+      "get":{"operationId":"getChatReports","responses":{"200":{"description":"Owner-only reported conversations","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ChatReport"}}}}}}}
+    },
     "/collectors/buckets/{id}/contributions": {
       "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
       "get": {
@@ -397,7 +438,10 @@
       "post": {"operationId":"onboardSeller","responses":{"200":{"description":"Stripe Express onboarding link","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
     },
     "/collectors/marketplace/listings/{id}/checkout": {
-      "post": {"operationId":"checkoutListing","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Buyer Checkout URL","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
+      "post": {"operationId":"checkoutListing","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceCheckoutInput"}}}},"responses":{"200":{"description":"Buyer Checkout URL","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
+    },
+    "/collectors/marketplace/listings/{id}/shipping-quote": {
+      "post": {"operationId":"quoteListingShipping","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ShippingQuoteInput"}}}},"responses":{"200":{"description":"Signed shipping quote","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceShippingQuote"}}}}}}
     },
     "/collectors/marketplace/orders": {
       "get": {"operationId":"getMarketplaceOrders","responses":{"200":{"description":"Own orders; all orders for owner","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}}
@@ -576,6 +620,17 @@
   },
   "components": {
     "schemas": {
+      "ChatMember":{"type":"object","required":["id","name","freeYearMember"],"properties":{"id":{"type":"string"},"name":{"type":"string"},"freeYearMember":{"type":"boolean"}}},
+      "ChatMessage":{"type":"object","required":["id","senderId","body","createdAt"],"properties":{"id":{"type":"integer"},"senderId":{"type":"string"},"senderName":{"type":"string"},"body":{"type":"string"},"createdAt":{"type":"string","format":"date-time"}}},
+      "ChatConversation":{"type":"object","required":["id","member","lastMessage","unreadCount","blockedByMe","blockedByThem","updatedAt"],"properties":{"id":{"type":"string"},"member":{"$ref":"#/components/schemas/ChatMember"},"lastMessage":{"type":["string","null"]},"unreadCount":{"type":"integer"},"blockedByMe":{"type":"boolean"},"blockedByThem":{"type":"boolean"},"updatedAt":{"type":"string","format":"date-time"}}},
+      "ChatThread":{"type":"object","required":["conversation","messages","hasMore"],"properties":{"conversation":{"$ref":"#/components/schemas/ChatConversation"},"messages":{"type":"array","items":{"$ref":"#/components/schemas/ChatMessage"}},"hasMore":{"type":"boolean"}}},
+      "ChatStartInput":{"type":"object","required":["memberId"],"properties":{"memberId":{"type":"string","minLength":1,"maxLength":255}}},
+      "ChatSendInput":{"type":"object","required":["body","clientNonce"],"properties":{"body":{"type":"string","minLength":1,"maxLength":4000},"clientNonce":{"type":"string","minLength":1,"maxLength":80}}},
+      "ChatReadInput":{"type":"object","required":["throughId"],"properties":{"throughId":{"type":"integer","minimum":1}}},
+      "ChatHistoryInput":{"type":"object","required":["before"],"properties":{"before":{"type":"integer","minimum":1}}},
+      "ChatBlockInput":{"type":"object","required":["memberId","blocked"],"properties":{"memberId":{"type":"string","minLength":1,"maxLength":255},"blocked":{"type":"boolean"}}},
+      "ChatReportInput":{"type":"object","required":["reason"],"properties":{"reason":{"type":"string","minLength":1,"maxLength":1000}}},
+      "ChatReport":{"type":"object","required":["id","conversationId","reporterName","memberOneName","memberTwoName","reason","createdAt","messages"],"properties":{"id":{"type":"integer"},"conversationId":{"type":"string"},"reporterName":{"type":"string"},"memberOneName":{"type":"string"},"memberTwoName":{"type":"string"},"reason":{"type":"string"},"createdAt":{"type":"string","format":"date-time"},"messages":{"type":"array","items":{"$ref":"#/components/schemas/ChatMessage"}}}},
       "DesignSeparationGroup": {
         "type": "object", "required": ["canonicalId", "releaseIds"],
         "properties": {
@@ -667,7 +722,7 @@
               "reviewNote":{"type":"string"},"reviewedAt":{"type":["string","null"]},
               "bucketName":{"type":"string"},"destination":{"type":"string"},"park":{"type":"string"},
               "memberName":{"type":"string"},"memberEmail":{"type":"string"},
-              "memberFoundingMember":{"type":"boolean"}
+              "memberFreeYearMember":{"type":"boolean"}
             }
           }
         ]
@@ -970,7 +1025,7 @@
       "Profile": {
         "type": "object",
         "properties": {
-          "foundingMember": { "type": "boolean" },
+          "freeYearMember": { "type": "boolean" },
           "id": {
             "type": "string"
           },
@@ -986,6 +1041,7 @@
           "joinedAt": {
             "type": "string"
           },
+          "wishlistPrivate": { "type": "boolean" },
           "shareCollection": {
             "type": "boolean"
           },
@@ -1005,6 +1061,7 @@
           "email",
           "phone",
           "joinedAt",
+          "wishlistPrivate",
           "shareCollection",
           "showContact",
           "releaseEmails",
@@ -1030,6 +1087,7 @@
               true
             ]
           },
+          "wishlistPrivate": { "type": "boolean" },
           "shareCollection": {
             "type": "boolean"
           },
@@ -1080,8 +1138,10 @@
       "Listing": {
         "type": "object",
         "properties": {
-          "sellerFoundingMember": { "type": "boolean" },
+          "sellerFreeYearMember": { "type": "boolean" },
           "shippingPrice": {"type":"number"},
+          "sellerZip": {"type":["string","null"]},
+          "packageWeightOz": {"type":["number","null"]},
           "status": {"type":"string"},
           "id": {
             "type": "string"
@@ -1136,6 +1196,8 @@
         "type": "object",
         "properties": {
           "shippingPrice": {"type":"number","minimum":0,"maximum":999999.99,"default":0},
+          "sellerZip": {"type":["string","null"],"pattern":"^[0-9]{5}(-[0-9]{4})?$","maxLength":10},
+          "packageWeightOz": {"type":["number","null"],"minimum":1,"maximum":1120,"multipleOf":0.01},
           "bucketId": {
             "type": "string"
           },
@@ -1270,7 +1332,7 @@
       "Member": {
         "type": "object",
         "properties": {
-          "foundingMember": { "type": "boolean" },
+          "freeYearMember": { "type": "boolean" },
           "id": {
             "type": "string"
           },
@@ -1286,6 +1348,7 @@
               "null"
             ]
           },
+          "wishlistPrivate": { "type": "boolean" },
           "shareCollection": {
             "type": "boolean"
           },
@@ -1310,6 +1373,7 @@
           "name",
           "ownedCount",
           "wishlistCount",
+          "wishlistPrivate",
           "shareCollection",
           "listingCount",
           "email",
@@ -1318,6 +1382,30 @@
       },
       "MarketplaceLink": {
         "type":"object","required":["url"],"properties":{"url":{"type":"string"}}
+      },
+      "MarketplaceDeliveryAddress": {
+        "type":"object","required":["name","line1","city","state","postalCode","country"],
+        "properties":{
+          "name":{"type":"string","minLength":1,"maxLength":200},
+          "line1":{"type":"string","minLength":1,"maxLength":200},
+          "line2":{"type":"string","maxLength":200},
+          "city":{"type":"string","minLength":1,"maxLength":200},
+          "state":{"type":"string","pattern":"^[A-Za-z]{2}$"},
+          "postalCode":{"type":"string","pattern":"^[0-9]{5}(-[0-9]{4})?$"},
+          "country":{"type":"string","enum":["US"]}
+        }
+      },
+      "ShippingQuoteInput": {
+        "type":"object","required":["postalCode"],
+        "properties":{"postalCode":{"type":"string","pattern":"^[0-9]{5}(-[0-9]{4})?$"},"country":{"type":"string","enum":["US"],"default":"US"}}
+      },
+      "MarketplaceCheckoutInput": {
+        "type":"object","required":["quoteToken","address"],
+        "properties":{"quoteToken":{"type":"string","minLength":1,"maxLength":5000},"address":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"}}
+      },
+      "MarketplaceShippingQuote": {
+        "type":"object","required":["quoteToken","itemCents","shippingCents","grossCents","estimated","testRate","label","expiresAt"],
+        "properties":{"quoteToken":{"type":"string"},"itemCents":{"type":"integer"},"shippingCents":{"type":"integer"},"grossCents":{"type":"integer"},"estimated":{"type":"boolean"},"testRate":{"type":"boolean"},"label":{"type":"string"},"expiresAt":{"type":"string"}}
       },
       "SellerPayoutStatus": {
         "type":"object","required":["connected","ready","checkoutAvailable","message"],
@@ -1333,10 +1421,12 @@
       },
       "MarketplaceOrder": {
         "type":"object",
-        "required":["id","buyerId","buyerName","sellerId","sellerName","bucketName","state","itemCents","shippingCents","grossCents","feeCents","netCents","createdAt","carrier","trackingNumber","transferId","refundId","shippingDetails"],
+        "required":["id","buyerId","buyerName","sellerId","sellerName","bucketName","state","itemCents","shippingCents","grossCents","createdAt","carrier","trackingNumber","transferId","refundId","shippingDetails"],
         "properties":{
           "id":{"type":"string"},"buyerId":{"type":"string"},"buyerName":{"type":"string"},"sellerId":{"type":"string"},"sellerName":{"type":"string"},"bucketName":{"type":"string"},
           "state":{"type":"string"},"itemCents":{"type":"integer"},"shippingCents":{"type":"integer"},"grossCents":{"type":"integer"},"feeCents":{"type":"integer"},"netCents":{"type":"integer"},
+          "platformFeeCents":{"type":["integer","null"]},"processingFeeCents":{"type":["integer","null"]},"feeModel":{"type":["string","null"]},
+          "quantity":{"type":"integer"},"shippingEstimated":{"type":"boolean"},"shippingLabel":{"type":"string"},
           "createdAt":{"type":"string"},"paidAt":{"type":["string","null"]},"shippedAt":{"type":["string","null"]},"deliveredAt":{"type":["string","null"]},"releasedAt":{"type":["string","null"]},"refundedAt":{"type":["string","null"]},
           "carrier":{"type":["string","null"]},"trackingNumber":{"type":["string","null"]},"transferId":{"type":["string","null"]},"refundId":{"type":["string","null"]},
           "shippingDetails":{"type":["object","null"],"additionalProperties":true}
@@ -1344,14 +1434,14 @@
       },
       "CollectorRankingEntry": {
         "type": "object",
-        "required": ["id", "name", "rank", "ownedCount", "percentage", "foundingMember", "shareCollection"],
+        "required": ["id", "name", "rank", "ownedCount", "percentage", "freeYearMember", "shareCollection"],
         "properties": {
           "id": {"type": "string"},
           "name": {"type": "string"},
           "rank": {"type": "integer"},
           "ownedCount": {"type": "integer"},
           "percentage": {"type": "number"},
-          "foundingMember": {"type": "boolean"},
+          "freeYearMember": {"type": "boolean"},
           "shareCollection": {"type": "boolean"}
         }
       },

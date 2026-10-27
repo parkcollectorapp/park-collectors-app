@@ -10,20 +10,20 @@ import '../membership.css';
 
 export function FoundingBadge({ show, compact = false }: { show: boolean; compact?: boolean }) {
   if (!show) return null;
-  return <span className={`founding-badge ${compact ? 'founding-badge-compact' : ''}`} data-testid="badge-founding-member"><Star size={compact ? 10 : 12} fill="currentColor" aria-hidden="true" />Founding Member</span>;
+  return <span className={`founding-badge ${compact ? 'founding-badge-compact' : ''}`} data-testid="badge-free-year-member"><Star size={compact ? 10 : 12} fill="currentColor" aria-hidden="true" />Free year</span>;
 }
 
 export function FoundingSpotsPromo({ variant = 'landing' }: { variant?: 'landing' | 'signup' }) {
   const { data, isLoading, isError } = useMembershipStatus();
-  const spotsLeft = data && data.foundingSpotsLeft > 0;
+  const spotsLeft = data && data.freeYearSpotsLeft > 0;
   return <aside className={`founding-promo surface founding-promo-${variant}`} aria-live="polite" data-testid="promo-founding-spots">
     <div className="founding-promo-burst" aria-hidden="true" />
-    <div className="eyebrow"><Sparkles size={13} aria-hidden="true" /> {spotsLeft ? 'FOUNDING COLLECTORS' : 'COLLECTOR MEMBERSHIP'}</div>
-    {isLoading ? <div className="founding-promo-skeleton skeleton" aria-label="Loading founding spots" />
+    <div className="eyebrow"><Sparkles size={13} aria-hidden="true" /> {spotsLeft ? 'FIRST 50 MEMBERS' : 'COLLECTOR MEMBERSHIP'}</div>
+    {isLoading ? <div className="founding-promo-skeleton skeleton" aria-label="Loading free-year spots" />
       : isError || !data ? <p className="founding-promo-line story">$4.99/month — cancel anytime</p>
-      : <p className="founding-promo-line story" data-testid="text-founding-spots">{spotsLeft ? `Founding Member spots left: ${data.foundingSpotsLeft} of ${data.foundingLimit} — free forever` : `${data.monthlyPrice}/month — cancel anytime`}</p>}
-    {spotsLeft && <div className="founding-meter" aria-hidden="true"><span style={{ transform: `scaleX(${Math.max(0, Math.min(1, data.foundingSpotsLeft / data.foundingLimit))})` }} /></div>}
-    <p className="founding-promo-note">Founding eligibility is decided when your collector profile is saved — not when your sign-in account is created. Spots are not held or reserved before your profile is complete.</p>
+      : <p className="founding-promo-line story" data-testid="text-free-year-spots">{spotsLeft ? `${data.freeYearSpotsLeft} of ${data.freeYearLimit} free-year spots left` : `${data.monthlyPrice}/month — cancel anytime`}</p>}
+    {spotsLeft && <div className="founding-meter" aria-hidden="true"><span style={{ transform: `scaleX(${Math.max(0, Math.min(1, data.freeYearSpotsLeft / data.freeYearLimit))})` }} /></div>}
+    <p className="founding-promo-note">First 50 Members get the app FREE for the 1st year — then $4.99/month. Your free year starts when your collector profile is created. Spots are not reserved before your profile is complete.</p>
   </aside>;
 }
 
@@ -100,7 +100,7 @@ export function MembershipCheck({ children }: { children: ReactNode }) {
 
 function stateCopy(membership: MyMembership) {
   if (membership.state === 'paused') return { eyebrow: 'MEMBERSHIP PAUSED', title: 'Your cabinet is resting', body: 'Your subscription is paused or a payment needs attention. Your collection, wishlist, and profile are saved exactly as you left them — resume to open the catalog again.' };
-  return { eyebrow: 'ONE LAST STEP', title: 'Start your collector membership', body: 'All founding spots were taken by the time your profile was saved. Your profile and collection are kept — start a subscription to open the catalog.' };
+  return { eyebrow: 'ONE LAST STEP', title: 'Start your collector membership', body: membership.freeAccessUntil ? 'Your free year has ended. Your profile, collection, and wishlist are saved — subscribe for $4.99/month to open the catalog again.' : 'The first 50 free-year spots have been claimed. Your profile and collection are kept — start a $4.99/month subscription to open the catalog.' };
 }
 
 function MembershipNotice({ membership }: { membership: MyMembership }) {
@@ -144,16 +144,19 @@ export function ManageMembershipActions({ membership }: { membership: MyMembersh
   </div>;
 }
 
-/** Account section: shows founding/paid status and subscription management. */
+/** Account section: shows time-limited free access and subscription management. */
 export function AccountMembership() {
   const me = useMyMembership({ enabled: true });
   if (me.isLoading) return <div className="skeleton membership-skeleton" aria-label="Loading membership" />;
   if (me.isError || !me.data) return <div className="membership-card surface" role="alert"><p>Membership details could not be loaded.</p><button type="button" className="button-quiet" onClick={() => void me.refetch()}>Try again</button></div>;
   const m = me.data;
-  const label = m.foundingMember ? 'Founding Member — free forever' : m.state === 'active' ? 'Active monthly membership' : m.state === 'paused' ? 'Membership paused' : 'Subscription not started';
+  const inFreeYear = m.state === 'free_year';
+  const label = inFreeYear && m.freeAccessUntil
+    ? `Free year ends ${new Date(m.freeAccessUntil).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} — then $4.99/month`
+    : m.state === 'active' ? 'Active monthly membership' : m.state === 'paused' ? 'Membership paused' : 'Subscription not started';
   return <section className="membership-card surface" aria-labelledby="account-membership-title" data-testid="section-account-membership">
     <div className="form-section-title"><Star size={20} /><div><h2 id="account-membership-title" className="story">Membership</h2><p>Member number {m.memberNumber}</p></div></div>
-    <p className="membership-state" data-testid="text-membership-state"><FoundingBadge show={m.foundingMember} /> {!m.foundingMember && label}</p>
-    {!m.foundingMember && <ManageMembershipActions membership={m} />}
+    <p className="membership-state" data-testid="text-membership-state"><FoundingBadge show={inFreeYear} /> {label}</p>
+    {!inFreeYear && <ManageMembershipActions membership={m} />}
   </section>;
 }

@@ -1,0 +1,100 @@
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { SHIPPING_CONFIG as config } from "./shippingConfig";
+import { MarketplaceError } from "./marketplacePolicy";
+
+type ShippingListing = { id: number; bucket_id: string; price: string | number; seller_zip: string | null; package_weight_oz: string | number | null };
+export type DeliveryAddress = { name: string; line1: string; line2?: string; city: string; state: string; postalCode: string; country: string };
+export type ShippingQuote = {
+  listingId: number; buyerId: string; fingerprint: string; postalCode: string; country: "US";
+  shippingCents: number; estimated: boolean; testRate: boolean; label: string; expiresAt: number;
+  parcel: { weightOz: number; length: number; width: number; height: number };
+};
+const signingKey = process.env.SESSION_SECRET || randomBytes(32).toString("hex");
+export function usZip(value: string) {
+  const zip = value?.trim();
+  if (!/^\d{5}(-\d{4})?$/.test(zip) || zip.slice(0, 3) === "000") throw new MarketplaceError("Enter a valid US ZIP code. Marketplace shipping currently supports US addresses.", 400);
+  return zip.slice(0, 5);
+}
+function fingerprint(listing: ShippingListing) {
+  return createHash("sha256").update(JSON.stringify([listing.id, listing.bucket_id, listing.price, listing.seller_zip, listing.package_weight_oz, config])).digest("hex");
+}
+export function estimateShipping(from: string, to: string, parcel: ShippingQuote["parcel"]) {
+  const origin = usZip(from), destination = usZip(to);
+  const [lat1, lon1] = config.zipRegions[Number(origin[0])];
+  const [lat2, lon2] = config.zipRegions[Number(destination[0])];
+  const rad = Math.PI / 180;
+  const a = Math.sin((lat2-lat1)*rad/2)**2 + Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin((lon2-lon1)*rad/2)**2;
+  const miles = origin.slice(0, 3) === destination.slice(0, 3) ? 0 : 3959 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  const zone = config.distanceBandsMiles.findIndex(limit => miles <= limit);
+  const billableLb = Math.ceil(Math.max(parcel.weightOz/16, parcel.length*parcel.width*parcel.height/config.dimensionalDivisor));
+  const row = config.estimates.find(rate => billableLb <= rate.maxLb);
+  if (!row) throw new MarketplaceError("This package needs an owner-reviewed shipping quote.", 400);
+  return { shippingCents: row.cents[zone], zone, billableLb };
+}
+export async function calculateShipping(listing: ShippingListing, buyerId: string, postalCode: string, country = "US", dependencies: { apiKey?: string; fetch?: typeof fetch; now?: number } = {}) {
+  if (country !== "US") throw new MarketplaceError("Marketplace shipping currently supports US addresses only.", 400);
+  if (!listing.seller_zip) throw new MarketplaceError("The seller must add a ship-from ZIP to this listing before checkout.", 409);
+  const from = usZip(listing.seller_zip), to = usZip(postalCode);
+  const parcel = { ...(config.bucketParcels[listing.bucket_id] ?? config.defaultParcel) };
+  if (listing.package_weight_oz !== null && listing.package_weight_oz !== undefined) parcel.weightOz = Number(listing.package_weight_oz);
+  if (!Number.isFinite(parcel.weightOz) || parcel.weightOz <= 0 || parcel.weightOz > 1120) throw new MarketplaceError("Package weight must be between 0 and 70 pounds.", 400);
+  const apiKey = dependencies.apiKey ?? process.env.EASYPOST_API_KEY;
+  let shippingCents: number, label: string, estimated = !apiKey, testRate = false;
+  if (apiKey) {
+    // Rate lookup only: this never buys a shipping label.
+    let response: Response;
+    try {
+      response = await (dependencies.fetch ?? fetch)("https://api.easypost.com/beta/rates", {
+        method: "POST", signal: AbortSignal.timeout(15_000),
+        headers: { Authorization: `Basic ${Buffer.from(`${apiKey}:`).toString("base64")}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ shipment: { from_address: { zip: from, country: "US" }, to_address: { zip: to, country: "US" },
+          parcel: { weight: parcel.weightOz, length: parcel.length, width: parcel.width, height: parcel.height } } }),
+      });
+    } catch { throw new MarketplaceError("EasyPost could not be reached. No shipping charge was created. Try again shortly.", 503); }
+    if (!response.ok) throw new MarketplaceError(`EasyPost rate lookup failed (HTTP ${response.status}). Ask the owner to check the shipping configuration.`, 503);
+    const result = await response.json() as { rates?: { rate: string; currency: string; carrier: string; service: string; mode?: string }[] };
+    const rates = (result.rates ?? []).filter(rate => rate.currency?.toUpperCase() === "USD" && Number.isFinite(Number(rate.rate)) && Number(rate.rate) > 0)
+      .sort((a,b) => Number(a.rate)-Number(b.rate));
+    if (!rates.length) throw new MarketplaceError("EasyPost returned no available US shipping rates for this package.", 409);
+    shippingCents = Math.round(Number(rates[0].rate)*100);
+    testRate = rates[0].mode === "test";
+    label = `${testRate ? "EasyPost test rate · " : ""}${rates[0].carrier} ${rates[0].service}`;
+  } else {
+    const estimate = estimateShipping(from, to, parcel);
+    shippingCents = estimate.shippingCents;
+    label = `Estimated shipping · weight/distance band ${estimate.zone + 1}`;
+  }
+  const quote: ShippingQuote = { listingId: listing.id, buyerId, fingerprint: fingerprint(listing), postalCode: to, country: "US",
+    shippingCents, estimated, testRate, label, parcel, expiresAt: (dependencies.now ?? Date.now()) + config.quoteLifetimeMs };
+  const payload = Buffer.from(JSON.stringify(quote)).toString("base64url");
+  const signature = createHmac("sha256", signingKey).update(payload).digest("base64url");
+  const itemCents = Math.round(Number(listing.price)*100);
+  return { quoteToken: `${payload}.${signature}`, itemCents, shippingCents, grossCents: itemCents + shippingCents, estimated, testRate, label, expiresAt: new Date(quote.expiresAt).toISOString() };
+}
+export function verifyShippingQuote(token: string, listing: ShippingListing, buyerId: string): ShippingQuote {
+  try {
+    const [payload, signature, extra] = token.split(".");
+    if (extra || !payload || !signature || token.length > 5000) throw new Error();
+    const expected = createHmac("sha256", signingKey).update(payload).digest();
+    const received = Buffer.from(signature, "base64url");
+    if (expected.length !== received.length || !timingSafeEqual(expected, received)) throw new Error();
+    const quote = JSON.parse(Buffer.from(payload, "base64url").toString()) as ShippingQuote;
+    if (quote.listingId !== listing.id || quote.buyerId !== buyerId || quote.fingerprint !== fingerprint(listing) ||
+        quote.expiresAt < Date.now() || !Number.isSafeInteger(quote.shippingCents) || quote.shippingCents < 0) throw new Error();
+    return quote;
+  } catch { throw new MarketplaceError("Shipping quote expired or the listing changed. Calculate shipping again.", 409); }
+}
+export function validateDeliveryAddress(address: DeliveryAddress, quote: ShippingQuote) {
+  for (const value of [address.name, address.line1, address.city, address.state]) {
+    if (typeof value !== "string" || !value.trim() || value.length > 200) throw new MarketplaceError("Enter a complete delivery address.", 400);
+  }
+  if (!/^[A-Za-z]{2}$/.test(address.state) || address.country !== "US" || usZip(address.postalCode) !== quote.postalCode)
+    throw new MarketplaceError("Delivery ZIP must match the shipping quote. Calculate shipping again for a different destination.", 400);
+  return { name: address.name.trim(), address: { line1: address.line1.trim(), line2: address.line2?.trim() || undefined,
+    city: address.city.trim(), state: address.state.toUpperCase(), postal_code: address.postalCode.trim(), country: "US" } };
+}
+
+export function assertShippingPaymentMode(quote: Pick<ShippingQuote, "testRate">, stripeTestMode: boolean) {
+  if (quote.testRate && !stripeTestMode)
+    throw new MarketplaceError("EasyPost is in test mode. The owner must configure a production EasyPost key before live marketplace payments.", 503);
+}

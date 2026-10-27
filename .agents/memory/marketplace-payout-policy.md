@@ -3,17 +3,32 @@ name: Marketplace payout policy
 description: Owner-approved fee, delivery-release rules and safety constraints for Stripe Connect marketplace sales.
 ---
 
-All sale payments must go through the platform using Stripe Connect separate
-charges and transfers. Sellers receive item plus shipping minus **5% of the
-entire buyer total**, rounded to cents. Do not additionally deduct Stripe fees
-from that promised net.
+Member marketplace sale payments must go through the platform using Stripe Connect separate
+charges and transfers. Sellers receive item plus shipping minus **$5 per bucket
+sold**, minus **2.99% of the entire buyer total plus $0.30 per transaction**.
+Round the percentage processing component to cents, then add the fixed amount.
+Buyers pay only item price plus calculated shipping; do not add seller fees
+to their checkout.
 
-**Why:** The owner explicitly requested platform-mediated sales, no personal
-bank custody, and release only after shipment is confirmed delivered.
+**Why:** The owner replaced the original percentage seller fee with this flat
+per-bucket and seller-paid processing model. Platform-mediated sales, no personal
+bank custody, and delivery-confirmed release remain required.
 
 **How to apply:** No destination transfer at checkout and no time-based release.
 Only the buyer's receipt confirmation or owner's tracking-based delivery
 confirmation authorizes release. Keep order data if membership lapses.
+Preserve the agreed amounts on historical paid orders; apply the new policy
+to new orders rather than silently changing a completed payment's payout.
+
+Shipping is calculated from the seller's ZIP, delivery ZIP and boxed package
+profile. Use EasyPost when configured; missing credentials permit a clearly
+labeled weight/distance estimate, not a claim of a live carrier rate.
+
+**Why:** The owner wants checkout to remain usable without a shipping API key
+and shipping proceeds included in the seller payout.
+
+**How to apply:** Quotes and destination must agree before payment. A configured
+provider failure must be reported, not silently disguised as a carrier quote.
 
 Require manual platform payouts before live marketplace checkout; do not
 silently change account-wide payout settings. Ordinary separate charges are
@@ -26,3 +41,12 @@ membership revenue.
 **How to apply:** Report missing Connect enablement or payout setup honestly.
 Keep sandbox simulations distinct from real Stripe onboarding/transfers, and
 do not claim full payment verification while external setup blocks it.
+
+External marketplace discovery is out of scope: no eBay API feed or Facebook
+Marketplace, Vinted or Nextdoor outbound-search section.
+
+**Why:** On 2026-10-27 the owner canceled the previously requested “Around the Web”
+feature and explicitly required keeping all other marketplace changes.
+
+**How to apply:** Do not reintroduce the canceled feature without a new explicit
+owner request. Preserve member listings, checkout and the other approved features.

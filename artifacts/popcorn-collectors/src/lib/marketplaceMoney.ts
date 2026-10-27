@@ -1,4 +1,4 @@
-export const SELLER_FEE_RATE = 0.05;
+import { sellerFees } from '@workspace/api-zod/marketplace-policy';
 export const MAX_TOTAL_CENTS = 99_999_999;
 export const toCents = (dollars: number) => Math.round((Number.isFinite(dollars) ? dollars : 0) * 100);
 export const centsLabel = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
@@ -6,8 +6,7 @@ export function quote(price: number, shipping = 0) {
   const itemCents = toCents(price);
   const shippingCents = toCents(shipping);
   const grossCents = itemCents + shippingCents;
-  const feeCents = Math.round(grossCents * SELLER_FEE_RATE);
-  return { itemCents, shippingCents, grossCents, feeCents, netCents: grossCents - feeCents };
+  return { itemCents, shippingCents, grossCents, ...sellerFees(grossCents) };
 }
 export function validateListingMoney(type: string, price: number, shipping: number | undefined): string {
   if (type === 'trade') return '';
@@ -15,6 +14,7 @@ export function validateListingMoney(type: string, price: number, shipping: numb
   if (shipping === undefined || !Number.isFinite(shipping) || shipping < 0) return 'Enter a shipping price of $0.00 or more.';
   if (Math.abs(price * 100 - toCents(price)) > 0.00001 || Math.abs(shipping * 100 - toCents(shipping)) > 0.00001) return 'Use no more than two decimal places for item and shipping prices.';
   if (quote(price, shipping).grossCents > MAX_TOTAL_CENTS) return 'Item plus shipping must be $999,999.99 or less.';
+  if (quote(price, 0).netCents <= 0) return 'Item price must cover the $5 platform fee and 2.99% + $0.30 processing fee.';
   return '';
 }
 export type OrderRole = { isBuyer: boolean; isSeller: boolean; isOwner: boolean };

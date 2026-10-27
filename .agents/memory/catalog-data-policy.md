@@ -5,6 +5,12 @@ description: The source-of-truth rule for Disney popcorn bucket catalog records.
 
 Only import exact bucket records supplied by the user. Do not invent bucket names, alter names without explicit owner corrections, or fabricate catalog data.
 
+The catalog's scope is premium character-inspired popcorn buckets, not standard souvenir buckets or non-bucket merchandise such as thermoses.
+
+**Why:** The owner explicitly excluded standard commemorative/parade buckets and the Woody's Roundup thermos on that basis.
+
+**How to apply:** Do not restore excluded items from older imports or broaden the catalog to ordinary souvenir containers without owner approval.
+
 **Why:** The user explicitly repeated this requirement while supplying the real catalog in batches.
 
 **How to apply:** Import only real records supplied by the user; preserve supplied values exactly unless the owner explicitly corrects them.

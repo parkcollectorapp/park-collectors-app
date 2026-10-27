@@ -19,7 +19,7 @@ export function getStripeSync() {
 }
 export async function initializeStripe() {
   if (!stripeConfigured()) {
-    logger.info("Stripe secrets incomplete; subscriptions opening shortly. Founding access remains available.");
+    logger.info("Stripe secrets incomplete; subscriptions opening shortly. Unexpired free-year access remains available.");
     return;
   }
   try {
@@ -41,7 +41,7 @@ export async function initializeStripe() {
     initialized = true;
     logger.info("Stripe membership checkout and webhook synchronization ready");
   } catch (error) {
-    // Never take the founding community offline because payments are unavailable.
+    // Never take members in their free year offline because payments are unavailable.
     logger.error({ err: error }, "Stripe unavailable; subscriptions opening shortly");
   }
 }

@@ -1,0 +1,26 @@
+import type { ListingInput } from '@workspace/api-client-react';
+import { centsLabel, quote } from '@/lib/marketplaceMoney';
+import { FEE_COPY, FUNDS_COPY } from './Marketplace';
+
+export function ListingSaleFields({ form, setForm }: { form: ListingInput; setForm: (form: ListingInput) => void }) {
+  const exampleShipping = 15;
+  const amounts = quote(form.price || 0, exampleShipping);
+  return <>
+    <label>Item price in USD<input className="input-night" type="number" min="5.47" step="0.01" required value={form.price}
+      onChange={e => setForm({ ...form, price: Number(e.target.value) })} data-testid="input-price" /></label>
+    <label>Ship-from ZIP (private)<input className="input-night" required inputMode="numeric" pattern="[0-9]{5}(-[0-9]{4})?"
+      maxLength={10} value={form.sellerZip ?? ''} onChange={e => setForm({ ...form, sellerZip: e.target.value || null })} data-testid="input-seller-zip" /></label>
+    <label>Boxed package weight in ounces (optional)<input className="input-night" type="number" min="1" max="1120" step="0.01"
+      value={form.packageWeightOz ?? ''} placeholder="Use the default protective-box package"
+      onChange={e => setForm({ ...form, packageWeightOz: e.target.value ? Number(e.target.value) : null })} data-testid="input-package-weight" /></label>
+    <div className="listing-fee-preview" data-testid="text-fee-preview">
+      <strong>Before you list: {FEE_COPY}</strong>
+      <span>Shipping is calculated from the buyer’s delivery ZIP and package profile at checkout—not a seller-set fixed charge.</span>
+      <strong>Example only, using $15.00 shipping:</strong>
+      <span>Item {centsLabel(amounts.itemCents)} + shipping {centsLabel(amounts.shippingCents)} = buyer total {centsLabel(amounts.grossCents)}</span>
+      <span>Platform fee {centsLabel(amounts.platformFeeCents)} · processing {centsLabel(amounts.processingFeeCents)} · your net {centsLabel(amounts.netCents)}</span>
+      <span>Actual payout depends on the shipping collected. {FUNDS_COPY}</span>
+      <span className="market-warning">Buyers cannot check out until your Stripe payout account is ready.</span>
+    </div>
+  </>;
+}

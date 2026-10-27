@@ -2,6 +2,7 @@ import {
   boolean,
   date,
   integer,
+  index,
   jsonb,
   numeric,
   pgTable,
@@ -55,15 +56,18 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
   // Assigned once, in collector-profile creation order, under an enrollment lock.
   memberNumber: integer("member_number").unique(),
+  // Retired compatibility column; never used to grant access.
   foundingMember: boolean("founding_member").notNull().default(false),
+  freeAccessUntil: timestamp("free_access_until", { withTimezone: true }),
   stripeCustomerId: text("stripe_customer_id").unique(),
   shareCollection: boolean("share_collection").notNull().default(false),
+  wishlistPrivate: boolean("wishlist_private").notNull().default(false),
   showContact: boolean("show_contact").notNull().default(false),
   releaseEmails: boolean("release_emails").notNull().default(true),
   groupConfirmed: boolean("group_confirmed").notNull().default(false),
 });
 
-// A persistent high-water mark: deleting a profile never reopens a founding spot.
+// A persistent high-water mark: deleting a profile never reopens a free-year spot.
 export const membershipEnrollmentTable = pgTable("membership_enrollment", {
   id: text("id").primaryKey(),
   lastNumber: integer("last_number").notNull().default(0),
@@ -168,6 +172,8 @@ export const listingsTable = pgTable("listings", {
   type: text("type").notNull(),
   price: numeric("price", { precision: 10, scale: 2 }).notNull().default("0"),
   shippingPrice: numeric("shipping_price", { precision: 10, scale: 2 }).notNull().default("0"),
+  sellerZip: text("seller_zip"),
+  packageWeightOz: numeric("package_weight_oz", { precision: 8, scale: 2 }),
   status: text("status").notNull().default("listed"),
   condition: text("condition").notNull(),
   notes: text("notes").notNull().default(""),
@@ -193,6 +199,11 @@ export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   shippingCents: integer("shipping_cents").notNull(),
   grossCents: integer("gross_cents").notNull(),
   feeCents: integer("fee_cents").notNull(),
+  platformFeeCents: integer("platform_fee_cents"),
+  processingFeeCents: integer("processing_fee_cents"),
+  feeModel: text("fee_model"),
+  quantity: integer("quantity").notNull().default(1),
+  shippingQuote: jsonb("shipping_quote").$type<Record<string, unknown>>(),
   netCents: integer("net_cents").notNull(),
   checkoutSessionId: text("checkout_session_id").unique(),
   paymentIntentId: text("payment_intent_id").unique(),
@@ -209,6 +220,41 @@ export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   releasedAt: timestamp("released_at", { withTimezone: true }),
   refundedAt: timestamp("refunded_at", { withTimezone: true }),
+});
+
+export const memberConversationsTable = pgTable("member_conversations", {
+  id: text("id").primaryKey(),
+  memberOne: text("member_one").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  memberTwo: text("member_two").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  readOne: integer("read_one").notNull().default(0),
+  readTwo: integer("read_two").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [uniqueIndex("member_conversation_pair").on(t.memberOne, t.memberTwo)]);
+
+export const memberMessagesTable = pgTable("member_messages", {
+  id: serial("id").primaryKey(),
+  conversationId: text("conversation_id").notNull().references(() => memberConversationsTable.id, { onDelete: "cascade" }),
+  senderId: text("sender_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  clientNonce: text("client_nonce").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [
+  index("member_messages_thread").on(t.conversationId, t.id),
+  uniqueIndex("member_message_retry").on(t.conversationId, t.senderId, t.clientNonce),
+]);
+
+export const memberBlocksTable = pgTable("member_blocks", {
+  blockerId: text("blocker_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  blockedId: text("blocked_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [primaryKey({ columns: [t.blockerId, t.blockedId] })]);
+
+export const memberChatReportsTable = pgTable("member_chat_reports", {
+  id: serial("id").primaryKey(),
+  conversationId: text("conversation_id").notNull().references(() => memberConversationsTable.id, { onDelete: "cascade" }),
+  reporterId: text("reporter_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  reason: text("reason").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const releaseAlertDeliveriesTable = pgTable(

@@ -46,6 +46,7 @@ const listingInput = {
   bucketId,
   type: "sale",
   price: 29.5,
+  sellerZip: "30301",
   condition: "Very good fixture condition",
   notes: "Updated fixture notes",
 };
@@ -57,6 +58,7 @@ const profiles = [ownerId, otherId].map((id) => ({
   phone: "fixture-phone",
   joinedAt,
   shareCollection: false,
+  wishlistPrivate: false,
   showContact: id === ownerId,
   releaseEmails: false,
   groupConfirmed: true,

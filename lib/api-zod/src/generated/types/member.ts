@@ -6,12 +6,13 @@
  */
 
 export interface Member {
-  foundingMember?: boolean;
+  freeYearMember?: boolean;
   id: string;
   name: string;
   ownedCount: number;
   /** @nullable */
   wishlistCount: number | null;
+  wishlistPrivate: boolean;
   shareCollection: boolean;
   listingCount: number;
   /** @nullable */

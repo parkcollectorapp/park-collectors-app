@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { collectorRankings } from "./collectorRankings";
 
 const member = (id: string, ownedCount: number, shareCollection = true) => ({
-  id, name: id, ownedCount, shareCollection, foundingMember: false,
+  id, name: id, ownedCount, shareCollection, freeYearMember: false,
 });
 
 test("rankings only expose opted-in members and private self; ties share rank", () => {

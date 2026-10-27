@@ -41,41 +41,41 @@
       {
         "id": "2",
         "name": "Ghost Mickey",
-        "year": 2010,
-        "releaseDate": "2010-10-01",
-        "destination": "Disneyland Resort",
         "park": "Disneyland Park",
+        "year": 2010,
         "notes": "Halloween release",
+        "destination": "Disneyland Resort",
+        "releaseDate": "2010-10-01",
         "datePrecision": "Month only"
       },
       {
         "id": "3",
         "name": "Mickey Ghost",
-        "year": 2010,
-        "releaseDate": "2010-10-15",
-        "destination": "Walt Disney World",
         "park": "Magic Kingdom",
+        "year": 2010,
         "notes": "Halloween release",
+        "destination": "Walt Disney World",
+        "releaseDate": "2010-10-15",
         "datePrecision": "Documented"
       },
       {
         "id": "6",
         "name": "Mickey Ghost",
-        "year": 2011,
-        "releaseDate": "2011-10-07",
-        "destination": "Walt Disney World",
         "park": "Magic Kingdom",
+        "year": 2011,
         "notes": "Returning Halloween design",
+        "destination": "Walt Disney World",
+        "releaseDate": "2011-10-07",
         "datePrecision": "Documented"
       },
       {
         "id": "10",
         "name": "Mickey Ghost",
-        "year": 2012,
-        "releaseDate": "2012-10-15",
-        "destination": "Walt Disney World",
         "park": "Magic Kingdom",
+        "year": 2012,
         "notes": "Halloween availability",
+        "destination": "Walt Disney World",
+        "releaseDate": "2012-10-15",
         "datePrecision": "Documented"
       }
     ]
@@ -1454,26 +1454,6 @@
     "releaseHistory": []
   },
   {
-    "id": "77",
-    "name": "Woody's Roundup Thermos",
-    "year": 2018,
-    "releaseDate": "2018-06-30",
-    "datePrecision": "Exact",
-    "destination": "Walt Disney World",
-    "park": "Disney's Hollywood Studios",
-    "notes": "Toy Story Land opening",
-    "verification": "Strong",
-    "characters": [
-      "Woody",
-      "Up"
-    ],
-    "seasons": [],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/77.jpg",
-    "releaseHistory": []
-  },
-  {
     "id": "78",
     "name": "Oogie Boogie",
     "year": 2018,
@@ -1841,7 +1821,38 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/96.jpg",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "96",
+        "name": "Pumpkin Mickey Balloon",
+        "park": "Disneyland Resort",
+        "year": 2019,
+        "notes": "Halloween Time release",
+        "destination": "Disneyland Resort",
+        "releaseDate": "2019-08-01",
+        "datePrecision": "Season only"
+      },
+      {
+        "id": "98",
+        "name": "Mickey Pumpkin Balloon",
+        "park": "Magic Kingdom",
+        "year": 2019,
+        "notes": "Halloween party release",
+        "destination": "Walt Disney World",
+        "releaseDate": "2019-08-16",
+        "datePrecision": "Exact"
+      },
+      {
+        "id": "128",
+        "name": "Mickey Pumpkin Balloon",
+        "park": "Magic Kingdom",
+        "year": 2020,
+        "notes": "Halloween release",
+        "destination": "Walt Disney World",
+        "releaseDate": "2020-09-09",
+        "datePrecision": "Documented"
+      }
+    ]
   },
   {
     "id": "97",
@@ -1860,27 +1871,6 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/97.jpg",
-    "releaseHistory": []
-  },
-  {
-    "id": "98",
-    "name": "Mickey Pumpkin Balloon",
-    "year": 2019,
-    "releaseDate": "2019-08-16",
-    "datePrecision": "Exact",
-    "destination": "Walt Disney World",
-    "park": "Magic Kingdom",
-    "notes": "Halloween party release",
-    "verification": "Strong",
-    "characters": [
-      "Mickey"
-    ],
-    "seasons": [
-      "Halloween"
-    ],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/98.jpg",
     "releaseHistory": []
   },
   {
@@ -2448,27 +2438,6 @@
     "releaseHistory": []
   },
   {
-    "id": "128",
-    "name": "Mickey Pumpkin Balloon",
-    "year": 2020,
-    "releaseDate": "2020-09-09",
-    "datePrecision": "Documented",
-    "destination": "Walt Disney World",
-    "park": "Magic Kingdom",
-    "notes": "Halloween release",
-    "verification": "Moderate",
-    "characters": [
-      "Mickey"
-    ],
-    "seasons": [
-      "Halloween"
-    ],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/128.jpg",
-    "releaseHistory": []
-  },
-  {
     "id": "129",
     "name": "Oogie Boogie",
     "year": 2020,
@@ -2835,21 +2804,21 @@
       {
         "id": "146",
         "name": "Jack Skellington Glow-in-the-Dark",
-        "year": 2021,
-        "releaseDate": "2021-09-03",
-        "destination": "Disneyland Resort",
         "park": "Disneyland Resort",
+        "year": 2021,
         "notes": "Halloween Time release",
+        "destination": "Disneyland Resort",
+        "releaseDate": "2021-09-03",
         "datePrecision": "Season only"
       },
       {
         "id": "148",
         "name": "Jack Skellington Light-Up",
-        "year": 2021,
-        "releaseDate": "2021-09-04",
-        "destination": "Walt Disney World",
         "park": "Magic Kingdom",
+        "year": 2021,
         "notes": "Halloween release, Annual Passholder exclusive",
+        "destination": "Walt Disney World",
+        "releaseDate": "2021-09-04",
         "datePrecision": "Exact"
       }
     ]
@@ -2972,32 +2941,34 @@
       {
         "id": "154",
         "name": "Mickey Mummy",
-        "year": 2021,
-        "releaseDate": "2021-10-07",
-        "destination": "Walt Disney World",
         "park": "Magic Kingdom",
+        "year": 2021,
         "notes": "Halloween release; glow-in-the-dark, sold across all four parks and Disney Springs",
+        "destination": "Walt Disney World",
+        "releaseDate": "2021-10-07",
         "datePrecision": "Exact"
       },
       {
         "id": "167",
         "name": "Mickey Mummy Glow-in-the-Dark",
-        "year": 2022,
-        "releaseDate": "2022-08-12",
-        "destination": "Walt Disney World",
         "park": "Magic Kingdom",
+        "year": 2022,
         "notes": "returned for Mickey's Not-So-Scary Halloween Party 2022",
-        "datePrecision": "Exact",
-        "festivals": ["Halloween Party"]
+        "festivals": [
+          "Halloween Party"
+        ],
+        "destination": "Walt Disney World",
+        "releaseDate": "2022-08-12",
+        "datePrecision": "Exact"
       },
       {
         "id": "169",
         "name": "Mickey Mummy Glow-in-the-Dark",
-        "year": 2022,
-        "releaseDate": "2022-09-02",
-        "destination": "Disneyland Resort",
         "park": "Disneyland Park",
+        "year": 2022,
         "notes": "Halloween Time 2022",
+        "destination": "Disneyland Resort",
+        "releaseDate": "2022-09-02",
         "datePrecision": "Exact"
       }
     ]
@@ -3409,31 +3380,31 @@
       {
         "id": "177",
         "name": "Holiday Musical Rotating Tin",
-        "year": 2022,
-        "releaseDate": "2022-11-08",
-        "destination": "Walt Disney World",
         "park": "Magic Kingdom / resort-wide",
+        "year": 2022,
         "notes": "first sold at the first Christmas party",
+        "destination": "Walt Disney World",
+        "releaseDate": "2022-11-08",
         "datePrecision": "Exact"
       },
       {
         "id": "179",
         "name": "Holiday Musical Rotating Tin",
-        "year": 2022,
-        "releaseDate": "2022-11-11",
-        "destination": "Disneyland Resort",
         "park": "Disneyland Park / Disney California Adventure",
+        "year": 2022,
         "notes": "Disneyland debut",
+        "destination": "Disneyland Resort",
+        "releaseDate": "2022-11-11",
         "datePrecision": "Exact"
       },
       {
         "id": "180",
         "name": "Musical Rotating Christmas Popcorn Tin",
-        "year": 2022,
-        "releaseDate": "2022-11-18",
-        "destination": "Hong Kong Disneyland Resort",
         "park": "Hong Kong Disneyland",
+        "year": 2022,
         "notes": "released with A Disney Christmas",
+        "destination": "Hong Kong Disneyland Resort",
+        "releaseDate": "2022-11-18",
         "datePrecision": "Event start"
       }
     ]
@@ -3617,21 +3588,21 @@
       {
         "id": "188",
         "name": "Platinum Disney100 Mickey Balloon",
-        "year": 2023,
-        "releaseDate": "2023-01-27",
-        "destination": "Disneyland Resort",
         "park": "Disneyland Park / Disney California Adventure",
+        "year": 2023,
         "notes": "Disney100 celebration release",
+        "destination": "Disneyland Resort",
+        "releaseDate": "2023-01-27",
         "datePrecision": "Event start"
       },
       {
         "id": "189",
         "name": "Disney100 Purple & Platinum",
-        "year": 2023,
-        "releaseDate": "2023-02-28",
-        "destination": "Walt Disney World",
         "park": "EPCOT / resort-wide",
+        "year": 2023,
         "notes": "east-coast release of the same bucket",
+        "destination": "Walt Disney World",
+        "releaseDate": "2023-02-28",
         "datePrecision": "Exact"
       }
     ]
@@ -5545,23 +5516,6 @@
     "releaseHistory": []
   },
   {
-    "id": "292",
-    "name": "Disney Starlight Parade",
-    "year": 2025,
-    "releaseDate": "2025-07-19",
-    "datePrecision": "Documented",
-    "destination": "Walt Disney World",
-    "park": "Magic Kingdom",
-    "notes": "Surprise release immediately before the parade's July 20 debut",
-    "verification": "Strong",
-    "characters": [],
-    "seasons": [],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/292.jpg",
-    "releaseHistory": []
-  },
-  {
     "id": "293",
     "name": "Jack Skellington Gravestone",
     "year": 2025,
@@ -5582,7 +5536,38 @@
     ],
     "owned": true,
     "imageUrl": "/api/storage/public-objects/bucket-photos/293.jpg",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "293",
+        "name": "Jack Skellington Gravestone",
+        "park": "Magic Kingdom",
+        "year": 2025,
+        "notes": "Mickey's Not-So-Scary Halloween Party debut",
+        "destination": "Walt Disney World",
+        "releaseDate": "2025-08-15",
+        "datePrecision": "Event start"
+      },
+      {
+        "id": "301",
+        "name": "Gravestone",
+        "park": "Hong Kong Disneyland",
+        "year": 2025,
+        "notes": "Halloween release",
+        "destination": "Hong Kong Disneyland Resort",
+        "releaseDate": "2025-09-19",
+        "datePrecision": "Exact"
+      },
+      {
+        "id": "302",
+        "name": "Jack Skellington Gravestone",
+        "park": "Disneyland Park / Disney California Adventure",
+        "year": 2025,
+        "notes": "Halloween Time release",
+        "destination": "Disneyland Resort",
+        "releaseDate": "2025-10-02",
+        "datePrecision": "Exact"
+      }
+    ]
   },
   {
     "id": "294",
@@ -5718,46 +5703,6 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/300.jpg",
-    "releaseHistory": []
-  },
-  {
-    "id": "301",
-    "name": "Gravestone",
-    "year": 2025,
-    "releaseDate": "2025-09-19",
-    "datePrecision": "Exact",
-    "destination": "Hong Kong Disneyland Resort",
-    "park": "Hong Kong Disneyland",
-    "notes": "Halloween release",
-    "verification": "Strong",
-    "characters": [],
-    "seasons": [
-      "Halloween"
-    ],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/301.jpg",
-    "releaseHistory": []
-  },
-  {
-    "id": "302",
-    "name": "Jack Skellington Gravestone",
-    "year": 2025,
-    "releaseDate": "2025-10-02",
-    "datePrecision": "Exact",
-    "destination": "Disneyland Resort",
-    "park": "Disneyland Park / Disney California Adventure",
-    "notes": "Halloween Time release",
-    "verification": "Strong",
-    "characters": [
-      "Jack Skellington"
-    ],
-    "seasons": [
-      "Halloween"
-    ],
-    "festivals": [],
-    "owned": false,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/302.jpg",
     "releaseHistory": []
   },
   {
@@ -5944,31 +5889,31 @@
       {
         "id": "256",
         "name": "Mickey Elf",
-        "year": 2024,
-        "releaseDate": "2024-11-08",
-        "destination": "Walt Disney World",
         "park": "Magic Kingdom",
+        "year": 2024,
         "notes": "Mickey's Very Merry Christmas Party debut",
+        "destination": "Walt Disney World",
+        "releaseDate": "2024-11-08",
         "datePrecision": "Exact"
       },
       {
         "id": "259",
         "name": "Mickey Elf",
-        "year": 2024,
-        "releaseDate": "2024-11-21",
-        "destination": "Disneyland Resort",
         "park": "Disneyland Park",
+        "year": 2024,
         "notes": "Holiday season release",
+        "destination": "Disneyland Resort",
+        "releaseDate": "2024-11-21",
         "datePrecision": "Exact"
       },
       {
         "id": "311",
         "name": "Mickey Mouse Elf",
-        "year": 2025,
-        "releaseDate": "2025-11-07",
-        "destination": "Walt Disney World",
         "park": "EPCOT",
+        "year": 2025,
         "notes": "Returning holiday specialty design",
+        "destination": "Walt Disney World",
+        "releaseDate": "2025-11-07",
         "datePrecision": "Exact"
       }
     ]
@@ -6167,23 +6112,6 @@
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/321.jpg",
-    "releaseHistory": []
-  },
-  {
-    "id": "322",
-    "name": "Jerrod Maruyama Artist",
-    "year": 2026,
-    "releaseDate": "2026-01-26",
-    "datePrecision": "Documented",
-    "destination": "Walt Disney World",
-    "park": "Resort-wide",
-    "notes": "Artist-designed dimensional-lid bucket",
-    "verification": "Strong",
-    "characters": [],
-    "seasons": [],
-    "festivals": [],
-    "owned": true,
-    "imageUrl": "/api/storage/public-objects/bucket-photos/322.jpg",
     "releaseHistory": []
   },
   {

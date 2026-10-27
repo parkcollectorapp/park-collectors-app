@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MembershipCheck, FoundingBadge } from './Membership';
+import { AccountMembership, MembershipCheck, FoundingBadge } from './Membership';
 
 const fixture=vi.hoisted(()=>({
   location:'/',
   membership:{
-    foundingMember:false,memberNumber:51,state:'pending_subscription',hasAccess:false,
+    freeAccessUntil:null as string | null,memberNumber:51,state:'pending_subscription',hasAccess:false,
     checkoutAvailable:false,hasSubscription:false,
   },
   verify:vi.fn(),
@@ -31,7 +31,7 @@ describe('membership rendering never exposes catalog content before access is ve
   beforeEach(()=>{
     window.history.replaceState(null,'','/');
     fixture.location='/';
-    fixture.membership={foundingMember:false,memberNumber:51,state:'pending_subscription',hasAccess:false,
+    fixture.membership={freeAccessUntil:null,memberNumber:51,state:'pending_subscription',hasAccess:false,
       checkoutAvailable:false,hasSubscription:false};
     fixture.verify.mockReset();
   });
@@ -42,16 +42,29 @@ describe('membership rendering never exposes catalog content before access is ve
     expect(screen.getByText('$4.99/month — cancel anytime')).toBeTruthy();
     expect(screen.getByTestId('button-start-subscription')).toHaveProperty('disabled',true);
   });
-  it('active members and founders get catalog; founders get a badge',()=>{
+  it('active members and members in their free year get catalog',()=>{
     fixture.membership.hasAccess=true;fixture.membership.state='active';
     const view=show();
     expect(screen.getByText('Protected catalog content')).toBeTruthy();
     view.unmount();
-    fixture.membership.foundingMember=true;fixture.membership.memberNumber=50;fixture.membership.state='founding';
+    fixture.membership.freeAccessUntil='2027-03-01T12:00:00Z';fixture.membership.memberNumber=50;fixture.membership.state='free_year';
     show();
     expect(screen.getByText('Protected catalog content')).toBeTruthy();
     render(<FoundingBadge show />);
-    expect(screen.getByText('Founding Member')).toBeTruthy();
+    expect(screen.getByText('Free year')).toBeTruthy();
+  });
+  it('account shows the free-year expiry and subsequent monthly price',()=>{
+    fixture.membership.freeAccessUntil='2027-03-01T12:00:00Z';
+    fixture.membership.state='free_year';fixture.membership.hasAccess=true;
+    render(<AccountMembership />);
+    expect(screen.getByText(/Free year ends Mar 1, 2027 — then \$4.99\/month/)).toBeTruthy();
+    expect(screen.queryByTestId('button-start-subscription')).toBeNull();
+  });
+  it('expired free year shows subscription requirement, retaining data',()=>{
+    fixture.membership.freeAccessUntil='2020-03-01T12:00:00Z';
+    show();
+    expect(screen.getByText(/Your free year has ended/)).toBeTruthy();
+    expect(screen.queryByText('Protected catalog content')).toBeNull();
   });
   it('paused access hides catalog, retains profile settings, and offers resubscribe',()=>{
     fixture.membership.state='paused';

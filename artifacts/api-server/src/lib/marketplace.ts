@@ -3,6 +3,9 @@ import type Stripe from "stripe";
 import { pool, type PoolClient } from "@workspace/db";
 import { getStripeClient, stripeReady } from "../stripeClient";
 import { MarketplaceError, mayAct, saleAmounts } from "./marketplacePolicy";
+import { MARKETPLACE_FEES } from "@workspace/api-zod/marketplace-policy";
+import { MARKETPLACE_CHECKOUT_OPTIONS } from "./checkoutPaymentMethods";
+import { verifyShippingQuote, validateDeliveryAddress, assertShippingPaymentMode, type DeliveryAddress, type ShippingQuote } from "./marketplaceShipping";
 
 // A small injectable database surface also allows transaction-local temporary
 // tables in tests. Production always uses the application's PostgreSQL pool.
@@ -11,6 +14,8 @@ type Order = {
   id: string; listing_id: number | null; buyer_id: string; seller_id: string;
   seller_account_id: string; bucket_id: string; bucket_name: string; state: string;
   item_cents: number; shipping_cents: number; gross_cents: number; fee_cents: number; net_cents: number;
+  platform_fee_cents: number | null; processing_fee_cents: number | null; fee_model: string | null;
+  shipping_quote: ShippingQuote | null; shipping_details: ReturnType<typeof validateDeliveryAddress> | null;
   checkout_session_id: string | null; payment_intent_id: string | null; charge_id: string | null;
   transfer_id: string | null; refund_id: string | null;
 };
@@ -53,7 +58,7 @@ export class Marketplace {
     }
   }
 
-  async checkout(listingId: number, buyerId: string, origin: string) {
+  async checkout(listingId: number, buyerId: string, origin: string, shipping: { quoteToken: string; address: DeliveryAddress }) {
     // Never allow live platform funds to be automatically paid into the owner's
     // bank while an order is waiting for delivery. Do not change global settings.
     const platform = await this.stripe.accounts.retrieve(null);
@@ -68,21 +73,36 @@ export class Marketplace {
         `SELECT l.*,b.name AS bucket_name FROM listings l JOIN buckets b ON b.id=l.bucket_id WHERE l.id=$1 FOR UPDATE OF l`, [listingId]);
       if (!listing || listing.type === "trade") throw new MarketplaceError("This listing is not available for purchase.", 404);
       if (listing.member_id === buyerId) throw new MarketplaceError("You cannot buy your own listing.", 400);
+      const shippingQuote = verifyShippingQuote(shipping.quoteToken, listing, buyerId);
+      assertShippingPaymentMode(shippingQuote, testMode);
+      const shippingDetails = validateDeliveryAddress(shipping.address, shippingQuote);
       if (listing.status !== "listed") {
         const { rows: [existing] } = await this.sql.query("SELECT id FROM marketplace_orders WHERE listing_id=$1 AND buyer_id=$2 AND state='listed'", [listingId, buyerId]);
-        if (listing.status === "reserved" && existing) orderId = existing.id;
+        if (listing.status === "reserved" && existing) {
+          const oldOrder = await this.order(existing.id);
+          // jsonb key order is not stable; compare address fields explicitly.
+          const prior = oldOrder.shipping_details;
+          const sameAddress = prior?.name === shippingDetails.name && Object.entries(shippingDetails.address)
+            .every(([key, value]) => ((prior.address as unknown as Record<string, unknown>)?.[key] ?? "") === (value ?? ""));
+          if (oldOrder.fee_model !== MARKETPLACE_FEES.model || oldOrder.shipping_quote?.postalCode !== shippingQuote.postalCode ||
+              oldOrder.shipping_cents !== shippingQuote.shippingCents || !sameAddress)
+            throw new MarketplaceError("An existing checkout uses a different quote or address. Cancel that unpaid reservation in My orders before starting a new one.");
+          orderId = existing.id;
+        }
         else throw new MarketplaceError("This listing is already reserved or sold.");
       } else {
         const payout = await this.payoutStatus(listing.member_id);
         if (!payout.ready) throw new MarketplaceError("The seller must finish Stripe payout onboarding before this listing can be purchased.");
         const { rows: [seller] } = await this.sql.query("SELECT stripe_account_id FROM seller_payout_accounts WHERE member_id=$1", [listing.member_id]);
-        const amounts = saleAmounts(listing.price, listing.shipping_price);
+        const amounts = saleAmounts(listing.price, shippingQuote.shippingCents / 100);
         orderId = randomUUID();
         await this.sql.query(`INSERT INTO marketplace_orders
-          (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,item_cents,shipping_cents,gross_cents,fee_cents,net_cents)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+          (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,item_cents,shipping_cents,gross_cents,fee_cents,net_cents,
+           platform_fee_cents,processing_fee_cents,fee_model,shipping_quote,shipping_details)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb)`,
         [orderId,listingId,buyerId,listing.member_id,listing.bucket_id,listing.bucket_name,seller.stripe_account_id,
-          amounts.itemCents,amounts.shippingCents,amounts.grossCents,amounts.feeCents,amounts.netCents]);
+          amounts.itemCents,amounts.shippingCents,amounts.grossCents,amounts.feeCents,amounts.netCents,
+          amounts.platformFeeCents,amounts.processingFeeCents,MARKETPLACE_FEES.model,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails)]);
         await this.sql.query("UPDATE listings SET status='reserved' WHERE id=$1", [listingId]);
       }
       await this.sql.query("COMMIT");
@@ -95,13 +115,15 @@ export class Marketplace {
       const session = order.checkout_session_id
         ? await this.stripe.checkout.sessions.retrieve(order.checkout_session_id)
         : await this.stripe.checkout.sessions.create({
-          mode: "payment", allowed_payment_method_types: ["card"], client_reference_id: buyerId,
+          ...MARKETPLACE_CHECKOUT_OPTIONS,
+          mode: "payment", client_reference_id: buyerId,
           metadata: { marketplaceOrderId: order.id },
-          payment_intent_data: { transfer_group: order.id, metadata: { marketplaceOrderId: order.id } },
-          shipping_address_collection: { allowed_countries: [(platform.country ?? "US") as "US"] },
+          payment_intent_data: { transfer_group: order.id, metadata: { marketplaceOrderId: order.id }, shipping: order.shipping_details! },
+          // Address is collected before rating and bound to the signed quote.
+          // Do not let Checkout change the destination without re-rating.
           line_items: [
             { price_data: { currency: "usd", unit_amount: order.item_cents, product_data: { name: order.bucket_name } }, quantity: 1 },
-            ...(order.shipping_cents ? [{ price_data: { currency: "usd", unit_amount: order.shipping_cents, product_data: { name: "Shipping" } }, quantity: 1 }] : []),
+            { price_data: { currency: "usd", unit_amount: order.shipping_cents, product_data: { name: order.shipping_quote?.estimated ? "Shipping (estimated)" : `Shipping · ${order.shipping_quote?.label ?? "delivery"}` } }, quantity: 1 },
           ],
           success_url: `${origin}/orders?checkout=success`, cancel_url: `${origin}/orders?checkout=canceled`,
         }, { idempotencyKey: `market-checkout:${order.id}` });
@@ -135,6 +157,9 @@ export class Marketplace {
       if (!charge) throw new MarketplaceError("Payment charge is not available.");
       // Shipping address was explicitly collected for this order in Checkout.
       const shipping = session.collected_information?.shipping_details ?? intent.shipping ?? null;
+      if (order.shipping_quote && (!shipping?.address?.postal_code ||
+          shipping.address.postal_code.slice(0,5) !== order.shipping_quote.postalCode || shipping.address.country !== "US"))
+        throw new MarketplaceError("Paid delivery address does not match the shipping quote. Owner review is required; funds will not be released.");
       await this.sql.query("BEGIN");
       try {
         await this.sql.query(`UPDATE marketplace_orders SET state='paid',payment_intent_id=$2,charge_id=$3,shipping_details=$4,paid_at=now() WHERE id=$1 AND state='listed'`,

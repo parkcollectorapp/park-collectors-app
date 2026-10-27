@@ -11,7 +11,8 @@ export async function getMembership(id: string) {
   let status: string | null = null;
   let hasSubscription = false;
   const owner = isAdminEmail(profile.email);
-  if (!profile.foundingMember && !owner && stripeReady() && profile.stripeCustomerId) {
+  const inFreeYear = membershipState(profile.freeAccessUntil) === "free_year";
+  if (!inFreeYear && !owner && stripeReady() && profile.stripeCustomerId) {
     // Stripe data belongs in the sync-managed stripe schema, not duplicate tables.
     const { rows: [subscription] } = await pool.query(`SELECT status FROM stripe.subscriptions s
       WHERE customer=$1 AND EXISTS (
@@ -22,10 +23,10 @@ export async function getMembership(id: string) {
     status = subscription?.status ?? null;
     hasSubscription = !!subscription && !["canceled","incomplete_expired"].includes(subscription.status);
   }
-  const state = membershipState(profile.foundingMember, status);
+  const state = membershipState(profile.freeAccessUntil, status);
   return {
-    foundingMember: profile.foundingMember, memberNumber: profile.memberNumber,
-    state, hasAccess: owner || state === "founding" || state === "active",
+    freeAccessUntil: profile.freeAccessUntil?.toISOString() ?? null, memberNumber: profile.memberNumber,
+    state, hasAccess: owner || state === "free_year" || state === "active",
     hasSubscription, checkoutAvailable: stripeReady(),
   };
 }

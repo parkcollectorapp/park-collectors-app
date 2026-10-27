@@ -26,18 +26,19 @@ after(async () => {
 });
 
 const profiles = [false, true].flatMap((shareCollection) =>
-  [false, true].map((showContact) => ({
-    id: `privacy-fixture-${shareCollection}-${showContact}`,
-    name: `Fixture collector ${shareCollection} ${showContact}`,
-    email: `fixture-${shareCollection}-${showContact}@example.invalid`,
-    phone: `fixture-phone-${shareCollection}-${showContact}`,
+  [false, true].flatMap((showContact) => [false, true].map((wishlistPrivate) => ({
+    id: `privacy-fixture-${shareCollection}-${showContact}-${wishlistPrivate}`,
+    name: `Fixture collector ${shareCollection} ${showContact} ${wishlistPrivate}`,
+    email: `fixture-${shareCollection}-${showContact}-${wishlistPrivate}@example.invalid`,
+    phone: `fixture-phone-${shareCollection}-${showContact}-${wishlistPrivate}`,
     shareCollection,
+    wishlistPrivate,
     showContact,
     releaseEmails: true,
     foundingMember: false,
     groupConfirmed: true,
     joinedAt: new Date("2026-01-01T12:00:00.000Z"),
-  })),
+  }))),
 );
 const viewerId = profiles[0].id;
 
@@ -59,10 +60,11 @@ function publicMember(profile: typeof profiles[number], showContact = profile.sh
   return {
     id: profile.id,
     name: profile.name,
-    foundingMember: profile.foundingMember,
+    freeYearMember: false,
     ownedCount: 1,
-    wishlistCount: profile.shareCollection ? 1 : null,
+    wishlistCount: profile.wishlistPrivate ? null : 1,
     shareCollection: profile.shareCollection,
+    wishlistPrivate: profile.wishlistPrivate,
     listingCount: 1,
     email: showContact ? profile.email : null,
     phone: showContact ? profile.phone : null,
@@ -158,15 +160,15 @@ test("member directory shows all collectors while respecting collection and cont
           .sort((a, b) => a.name.localeCompare(b.name))
           .map(profile => publicMember(profile)));
         assert.ok(rows.every(row => row.ownedCount === 1));
-        assert.ok(rows.filter(row => !row.shareCollection).every(row => row.wishlistCount === null));
+        assert.ok(rows.filter(row => row.wishlistPrivate).every(row => row.wishlistCount === null));
       });
 
-      await t.test("private profiles show totals but withhold owned and wishlist bucket lists", async () => {
+      await t.test("private collections stay hidden; wishlist visibility is independent", async () => {
         for (const profile of profiles.filter(profile => !profile.shareCollection && profile.id !== viewerId)) {
           const result = await detail(profile.id);
           assert.deepEqual(result.member, publicMember(profile));
           assert.deepEqual(result.shelf.owned, []);
-          assert.deepEqual(result.shelf.wishlist, []);
+          assert.deepEqual(result.shelf.wishlist.map(bucket => bucket.id), profile.wishlistPrivate ? [] : [bucketId]);
           assert.deepEqual(result.shelf.listings.map(listing => listing.memberId), [profile.id]);
           if (!profile.showContact) {
             const body = JSON.stringify(result);
@@ -192,7 +194,7 @@ test("member directory shows all collectors while respecting collection and cont
         assert.equal(result.yourRank.id, viewerId);
         assert.equal(result.yourRank.ownedCount, 1);
         assert.equal(result.yourRank.percentage, 100);
-        const allowed = ["id", "name", "rank", "ownedCount", "percentage", "foundingMember", "shareCollection"].sort();
+        const allowed = ["id", "name", "rank", "ownedCount", "percentage", "freeYearMember", "shareCollection"].sort();
         for (const entry of [...result.entries, result.yourRank]) {
           assert.deepEqual(Object.keys(entry).sort(), allowed);
           assert.equal(entry.rank, 1);
@@ -209,7 +211,7 @@ test("member directory shows all collectors while respecting collection and cont
           assert.deepEqual(result.member, publicMember(profile));
           assert.deepEqual(Object.keys(result.shelf).sort(), ["listings", "owned", "wishlist"]);
           assert.deepEqual(result.shelf.owned.map(bucket => bucket.id), [bucketId]);
-          assert.deepEqual(result.shelf.wishlist.map(bucket => bucket.id), [bucketId]);
+          assert.deepEqual(result.shelf.wishlist.map(bucket => bucket.id), profile.wishlistPrivate ? [] : [bucketId]);
           assert.deepEqual(result.shelf.listings.map(listing => listing.memberId), [profile.id]);
           if (!profile.showContact) {
             const body = JSON.stringify(result);
@@ -240,9 +242,21 @@ test("member directory shows all collectors while respecting collection and cont
         const result = await detail(profile.id);
         assert.deepEqual(result.member, publicMember(updatedProfile));
         assert.deepEqual(result.shelf.owned, []);
-        assert.deepEqual(result.shelf.wishlist, []);
+        assert.deepEqual(result.shelf.wishlist.map(bucket => bucket.id), profile.wishlistPrivate ? [] : [bucketId]);
         const rankings = GetCollectorRankingsResponse.parse(await fetch(rankingsUrl, { headers: { "x-test-user": viewerId } }).then(res => res.json()));
         assert.equal(rankings.entries.some((entry: { id: string }) => entry.id === profile.id), false);
+      });
+      await t.test("wishlist privacy and revocation hide items/counts without changing collection/contact sharing", async () => {
+        const profile = profiles.find(p => p.shareCollection && p.id !== viewerId && !p.wishlistPrivate)!;
+        for (const wishlistPrivate of [true, false]) {
+          await tx.update(collectorProfilesTable).set({ wishlistPrivate }).where(eq(collectorProfilesTable.id, profile.id));
+          const updated = { ...profile, wishlistPrivate };
+          assert.deepEqual((await detail(profile.id)).member, publicMember(updated));
+          const result = await detail(profile.id);
+          assert.deepEqual(result.shelf.wishlist.map(b => b.id), wishlistPrivate ? [] : [bucketId]);
+          assert.deepEqual(result.shelf.owned.map(b => b.id), [bucketId]);
+          assert.deepEqual((await directory() as ReturnType<typeof publicMember>[]).find(m => m.id === profile.id), publicMember(updated));
+        }
       });
     } finally {
       if (server) {

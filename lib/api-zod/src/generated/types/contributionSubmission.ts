@@ -17,5 +17,5 @@ export type ContributionSubmission = PublicContribution & ({
   park: string;
   memberName: string;
   memberEmail: string;
-  memberFoundingMember?: boolean;
+  memberFreeYearMember?: boolean;
 });

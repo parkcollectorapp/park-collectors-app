@@ -3,19 +3,28 @@ import { once } from "node:events";
 import { after, mock, test } from "node:test";
 import express, { type Request } from "express";
 import * as actualDb from "@workspace/db";
+import type Stripe from "stripe";
 
 let profile = {id:"fixture",email:"fixture@example.invalid",name:"Fixture",phone:"test-phone",
-  foundingMember:false,memberNumber:51,groupConfirmed:true,stripeCustomerId:"cus_fixture"};
+  freeAccessUntil:null as Date | null,memberNumber:51,groupConfirmed:true,stripeCustomerId:"cus_fixture"};
 let stripeStatus: string | null = null;
 let configured = false;
 let session = {id:"cs_test_fixture",customer:"cus_fixture",client_reference_id:"fixture",
   metadata:{collectorProfileId:"fixture"},mode:"subscription",status:"complete",payment_status:"paid",subscription:"sub_fixture"};
 let syncCount=0;
+let createdCheckout: Stripe.Checkout.SessionCreateParams | undefined;
+let openCheckouts: {id:string;url:string;metadata:Record<string,string>}[] = [];
+const expiredCheckouts: string[] = [];
 mock.module("@workspace/db",{namedExports:{
   ...actualDb,
   db:{select:()=>({from:()=>({where:async()=>[profile]})})},
   pool:{query:async(sql:string)=>({rows:sql.includes("count(*)")?[{count:50,last:50}]:
-    stripeStatus?[{status:stripeStatus}]:[]})},
+    stripeStatus?[{status:stripeStatus}]:[]}),
+    connect:async()=>({
+      query:async(sql:string)=>({rows:sql.includes("SELECT stripe_customer_id")?[{stripe_customer_id:"cus_fixture"}]:[]}),
+      release:()=>{},
+    }),
+  },
 }});
 mock.module(new URL("../lib/collectorAccess.ts",import.meta.url).href,{namedExports:{
   currentUserId:(req:Request)=>req.get("x-test-user")??null,
@@ -24,7 +33,17 @@ mock.module(new URL("../lib/collectorAccess.ts",import.meta.url).href,{namedExpo
 mock.module(new URL("../stripeClient.ts",import.meta.url).href,{namedExports:{
   stripeReady:()=>configured,
   getStripeClient:()=>({
-    checkout:{sessions:{retrieve:async()=>session}},
+    prices:{retrieve:async()=>({id:"price_fixture",active:true,unit_amount:499,currency:"usd",recurring:{interval:"month",interval_count:1}})},
+    subscriptions:{list:async()=>({data:[]})},
+    checkout:{sessions:{
+      retrieve:async()=>session,
+      list:async()=>({data:openCheckouts}),
+      expire:async(id:string)=>{expiredCheckouts.push(id);return {id,status:"expired"};},
+      create:async(params:Stripe.Checkout.SessionCreateParams)=>{
+        createdCheckout=params;
+        return {url:"https://checkout.stripe.com/c/pay/cs_test_fixture"};
+      },
+    }},
   }),
   getStripeSync:()=>({syncSingleEntity:async(id:string)=>{assert.equal(id,"sub_fixture");syncCount++;stripeStatus="active";}}),
 }});
@@ -43,15 +62,17 @@ const request=(path:string,body?:unknown,auth=true)=>fetch(`${base}/api${path}`,
   ...(body===undefined?{}:{body:JSON.stringify(body)}),
 });
 after(async()=>{await new Promise<void>(resolve=>server.close(()=>resolve()));await actualDb.pool.end();});
-test("server gate enforces founding/pending/active/paused, preserving existing collection content",async()=>{
+test("server gate enforces free-year expiry/pending/active/paused and preserves collection content",async()=>{
   assert.equal((await request("/collectors/buckets",undefined,false)).status,401);
   let response=await request("/collectors/buckets");
   assert.equal(response.status,402);
   assert.equal(((await response.json()) as {membership:{state:string}}).membership.state,"pending_subscription");
-  profile.foundingMember=true;profile.memberNumber=50;
+  profile.freeAccessUntil=new Date(Date.now()+86400000);profile.memberNumber=50;
   response=await request("/collectors/buckets");
   assert.equal(response.status,200);assert.deepEqual(await response.json(),[{id:"preserved"}]);
-  profile.foundingMember=false;profile.memberNumber=51;configured=true;stripeStatus="active";
+  profile.freeAccessUntil=new Date(Date.now()-1);
+  assert.equal((await request("/collectors/buckets")).status,402,"expired free-year access is blocked server-side");
+  profile.freeAccessUntil=null;profile.memberNumber=51;configured=true;stripeStatus="active";
   assert.equal((await request("/collectors/buckets")).status,200);
   for(const status of ["past_due","unpaid","canceled","paused"]) {
     stripeStatus=status;
@@ -62,7 +83,7 @@ test("server gate enforces founding/pending/active/paused, preserving existing c
   assert.deepEqual(await response.json(),[{id:"preserved"}],"resubscription restores access to retained content");
   configured=false;stripeStatus=null;
 });
-test("owner bypass is independent of founding/payment status",async()=>{
+test("owner bypass is independent of free-year/payment status",async()=>{
   profile.email="owner@example.invalid";
   assert.equal((await request("/collectors/buckets")).status,200);
   profile.email="fixture@example.invalid";
@@ -85,4 +106,52 @@ test("success return is verified server-side; wrong-member and unpaid sessions n
   assert.equal(response.status,200);
   assert.equal(((await response.json()) as {state:string}).state,"active");
   assert.equal(syncCount,1);
+});
+
+test("membership creates hosted USD subscription Checkout with dynamic Dashboard methods, including eligible Cash App Pay",async()=>{
+  configured=true; stripeStatus=null;
+  const domain=process.env.REPLIT_DEV_DOMAIN ?? process.env.REPLIT_DOMAINS?.split(",")[0];
+  assert.ok(domain,"test requires an existing configured development origin");
+  const response=await fetch(`${base}/api/membership/checkout`,{
+    method:"POST",headers:{"Content-Type":"application/json","x-test-user":"fixture",origin:`https://${domain}`},
+    body:"{}",
+  });
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{url:"https://checkout.stripe.com/c/pay/cs_test_fixture"});
+  assert.ok(createdCheckout);
+  assert.equal(createdCheckout.ui_mode,"hosted_page");
+  assert.equal(createdCheckout.mode,"subscription");
+  assert.deepEqual(createdCheckout.line_items,[{price:"price_fixture",quantity:1}]);
+  assert.equal("allowed_payment_method_types" in createdCheckout,false);
+  assert.equal("payment_method_types" in createdCheckout,false);
+  assert.deepEqual(createdCheckout.excluded_payment_method_types,[
+    "affirm","afterpay_clearpay","alma","billie","klarna","scalapay","sequra","sunbit","zip",
+  ]);
+  assert.equal(createdCheckout.metadata?.paymentMethodPolicy,"membership-wallets-only");
+  configured=false;
+});
+
+test("membership retires legacy BNPL-capable sessions and reuses only wallet-policy sessions",async()=>{
+  configured=true;stripeStatus=null;createdCheckout=undefined;
+  const origin=`https://${process.env.REPLIT_DEV_DOMAIN ?? process.env.REPLIT_DOMAINS?.split(",")[0]}`;
+  const checkout=()=>fetch(`${base}/api/membership/checkout`,{
+    method:"POST",headers:{"Content-Type":"application/json","x-test-user":"fixture",origin},body:"{}",
+  });
+  openCheckouts=[
+    {id:"cs_legacy",url:"https://checkout.stripe.com/legacy",metadata:{collectorProfileId:"fixture"}},
+    {id:"cs_other",url:"https://checkout.stripe.com/other",metadata:{collectorProfileId:"other"}},
+  ];
+  assert.equal((await checkout()).status,200);
+  assert.deepEqual(expiredCheckouts,["cs_legacy"]);
+  assert.ok(createdCheckout,"a fresh session uses the BNPL exclusions");
+  createdCheckout=undefined;
+  openCheckouts=[{id:"cs_wallets",url:"https://checkout.stripe.com/wallets",metadata:{
+    collectorProfileId:"fixture",paymentMethodPolicy:"membership-wallets-only",
+  }}];
+  const reused=await checkout();
+  assert.equal(reused.status,200);
+  assert.deepEqual(await reused.json(),{url:"https://checkout.stripe.com/wallets"});
+  assert.equal(createdCheckout,undefined,"no duplicate session is created");
+  assert.deepEqual(expiredCheckouts,["cs_legacy"],"no other member or current-policy session was expired");
+  openCheckouts=[];configured=false;
 });

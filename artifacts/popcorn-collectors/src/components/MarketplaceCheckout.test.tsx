@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { Listing } from '@workspace/api-client-react';
+import { MarketplaceCheckout } from './MarketplaceCheckout';
+
+const calls = vi.hoisted(() => ({ pay: vi.fn(), rate: vi.fn() }));
+vi.mock('@workspace/api-client-react', () => ({
+  useCheckoutListing: () => ({ isPending: false, mutate: calls.pay }),
+  useQuoteListingShipping: () => ({ isPending: false, mutate: calls.rate }),
+}));
+vi.mock('./CollectorProfileGate', () => ({ apiFailure: () => ({ data: {} }) }));
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+const listing = { id:'1', bucketName:'Fixture bucket', price:60 } as Listing;
+describe('marketplace checkout shipping review', () => {
+  it('shows only buyer item, estimated shipping and total, binds address to checkout, and invalidates changed ZIP', () => {
+    calls.rate.mockImplementation((_variables, options) => options.onSuccess({
+      quoteToken:'signed-fixture', itemCents:6000, shippingCents:3295, grossCents:9295,
+      estimated:true, label:'Estimated shipping · weight/distance band 4', expiresAt:new Date(Date.now()+60_000).toISOString(),
+    }));
+    render(<MarketplaceCheckout listing={listing} close={() => {}} />);
+    for (const [label, value] of [
+      ['Recipient name','Fixture'],['Street address','1 Test St'],['City','Beverly Hills'],
+      ['State (two-letter code)','CA'],['Delivery ZIP / postal code','90210'],
+    ]) fireEvent.change(screen.getByLabelText(label), { target:{ value } });
+    fireEvent.submit(screen.getByRole('button', { name:'Calculate shipping' }).closest('form')!);
+    expect(calls.rate.mock.calls[0][0]).toEqual({ id:'1', data:{ postalCode:'90210', country:'US' } });
+    expect(screen.getByText('Shipping (estimated)')).toBeTruthy();
+    expect(screen.getByText('$60.00')).toBeTruthy();
+    expect(screen.getByText('$32.95')).toBeTruthy();
+    expect(screen.getByText('$92.95')).toBeTruthy();
+    expect(screen.queryByText(/platform fee|processing fee|seller net/i)).toBeNull();
+    fireEvent.click(screen.getByTestId('button-confirm-checkout'));
+    expect(calls.pay.mock.calls[0][0]).toMatchObject({ id:'1', data:{ quoteToken:'signed-fixture', address:{ postalCode:'90210', line1:'1 Test St', country:'US' } } });
+    fireEvent.change(screen.getByLabelText('Delivery ZIP / postal code'), { target:{ value:'10001' } });
+    expect(screen.queryByTestId('shipping-review')).toBeNull();
+    expect(screen.queryByTestId('button-confirm-checkout')).toBeNull();
+  });
+  it('clearly labels EasyPost sandbox rates instead of presenting them as live postage', () => {
+    calls.rate.mockImplementation((_variables, options) => options.onSuccess({
+      quoteToken:'signed-test-fixture', itemCents:6000, shippingCents:2192, grossCents:8192,
+      estimated:false, testRate:true, label:'EasyPost test rate · Fixture Ground',
+      expiresAt:new Date(Date.now()+60_000).toISOString(),
+    }));
+    render(<MarketplaceCheckout listing={listing} close={() => {}} />);
+    fireEvent.submit(screen.getByRole('button', { name:'Calculate shipping' }).closest('form')!);
+    expect(screen.getByText(/sandbox rate for testing only, not a live postage quote/)).toBeTruthy();
+    expect(screen.getByText('$21.92')).toBeTruthy();
+    expect(screen.queryByText('Shipping (estimated)')).toBeNull();
+  });
+});

@@ -2,7 +2,7 @@ type RankingMember = {
   id: string;
   name: string;
   ownedCount: number;
-  foundingMember: boolean;
+  freeYearMember: boolean;
   shareCollection: boolean;
 };
 

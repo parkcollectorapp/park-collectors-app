@@ -3,18 +3,19 @@ import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Landmark, LoaderCircle, PackageCheck, RefreshCw, ShieldCheck, Truck } from 'lucide-react';
 import {
-  useGetSellerPayouts, useOnboardSeller, useCheckoutListing, useGetMarketplaceOrders, useActOnMarketplaceOrder,
+  useGetSellerPayouts, useOnboardSeller, useGetMarketplaceOrders, useActOnMarketplaceOrder,
   getGetSellerPayoutsQueryKey, getGetMarketplaceOrdersQueryKey, getGetListingsQueryKey,
 } from '@workspace/api-client-react';
 import type { Listing, MarketplaceOrder } from '@workspace/api-client-react';
 import { apiFailure } from '@/components/CollectorProfileGate';
 import { availableActions, centsLabel, quote, stateLabels, type OrderActionName } from '@/lib/marketplaceMoney';
 import './marketplace.css';
+import { MarketplaceCheckout } from './MarketplaceCheckout';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
 
-export const FEE_COPY = 'A 5% seller fee is deducted from your payout.';
-export const FUNDS_COPY = 'Payments are held in the platform Stripe balance until delivery is confirmed, then released to the seller. This is not a legal escrow service. Stripe processing fees are paid by the platform. All sale payments happen only through platform Stripe checkout; never pay or accept payment directly.';
+export const FEE_COPY = 'Sellers pay $5.00 per bucket plus processing of 2.99% + $0.30 per sale, deducted from item price plus shipping collected.';
+export const FUNDS_COPY = 'Payments are held in the platform Stripe balance until delivery is confirmed, then released to the seller after the platform and processing fees. This is not a legal escrow service. All sale payments happen only through platform Stripe checkout; never pay or accept payment directly.';
 
 export function PayoutCard() {
   const { data, isLoading, isError, refetch } = useGetSellerPayouts({ query: { queryKey: getGetSellerPayoutsQueryKey(), refetchOnMount: 'always' } });
@@ -35,20 +36,21 @@ export function PayoutCard() {
 }
 
 export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; isOwn: boolean; signedIn?: boolean }) {
-  const checkout = useCheckoutListing();
-  const [error, setError] = useState('');
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   if (item.type === 'trade') return <div className="listing-money"><strong>Trade only</strong></div>;
-  const q = quote(item.price, item.shippingPrice ?? 0);
+  const q = quote(item.price, 15);
   const status = item.status ?? 'listed';
-  const buy = () => { setError(''); checkout.mutate({ id: item.id }, { onSuccess: r => { window.location.assign(r.url); }, onError: e => setError(errText(e, 'Checkout could not start. The seller may not be ready for payouts yet.')) }); };
   return <div className="listing-money" data-testid={`money-listing-${item.id}`}>
     <div className="money-row"><span>Item</span><span>{centsLabel(q.itemCents)}</span></div>
-    <div className="money-row"><span>Shipping</span><span>{item.shippingPrice === undefined ? 'Not set' : centsLabel(q.shippingCents)}</span></div>
-    <div className="money-row money-total"><span>Total</span><strong data-testid={`text-total-${item.id}`}>{centsLabel(q.grossCents)}</strong></div>
-    {isOwn && <div className="money-row money-net"><span>Your expected payout</span><span data-testid={`text-net-${item.id}`}>{centsLabel(q.netCents)} after {centsLabel(q.feeCents)} fee</span></div>}
+    <div className="money-row"><span>Shipping</span><span>Calculated at checkout</span></div>
+    {isOwn && <div className="listing-fee-preview" data-testid={`text-net-${item.id}`}>
+      <span>{FEE_COPY}</span>
+      <span>Example with $15 shipping: buyer total {centsLabel(q.grossCents)}, platform {centsLabel(q.platformFeeCents)}, processing {centsLabel(q.processingFeeCents)}, your net {centsLabel(q.netCents)}.</span>
+      {!item.sellerZip && <span className="market-warning">Edit this listing to add your private ship-from ZIP before buyers can check out.</span>}
+    </div>}
     {status !== 'listed' && <span className="order-pill">{status === 'reserved' ? 'Checkout in progress' : 'Sold'}</span>}
-    {!isOwn && signedIn && status === 'listed' && <button className="button-gold buy-button" onClick={buy} disabled={checkout.isPending} data-testid={`button-buy-${item.id}`}>{checkout.isPending ? <><LoaderCircle size={15} className="spin" /> Opening checkout…</> : `Buy for ${centsLabel(q.grossCents)}`}</button>}
-    {error && <p className="form-error" role="alert">{error}</p>}
+    {!isOwn && signedIn && status === 'listed' && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
+    {checkoutOpen && <MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} />}
   </div>;
 }
 
@@ -96,8 +98,8 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     <h3 className="story">{order.bucketName}</h3>
     <p className="order-parties">Buyer <strong>{order.buyerName}</strong>{role.isBuyer && ' (you)'} · Seller <strong>{order.sellerName}</strong>{role.isSeller && ' (you)'}</p>
     <div className="money-grid">
-      <span>Item {centsLabel(order.itemCents)}</span><span>Shipping {centsLabel(order.shippingCents)}</span><strong>Total {centsLabel(order.grossCents)}</strong>
-      {showMoney && <><span>5% fee {centsLabel(order.feeCents)}</span><strong>Seller net {centsLabel(order.netCents)}</strong></>}
+      <span>Item {centsLabel(order.itemCents)}</span><span>Shipping{order.shippingEstimated ? ' (estimated)' : ''} {centsLabel(order.shippingCents)}</span><strong>Total {centsLabel(order.grossCents)}</strong>
+      {showMoney && <>{order.feeModel ? <><span>Platform fee {centsLabel(order.platformFeeCents ?? 0)}</span><span>Processing fee {centsLabel(order.processingFeeCents ?? 0)}</span></> : <span>Previously agreed seller fees {centsLabel(order.feeCents ?? 0)}</span>}<strong>Seller net {centsLabel(order.netCents ?? 0)}</strong></>}
     </div>
     {(order.carrier || order.trackingNumber) && <p className="order-meta"><Truck size={14} /> {order.carrier} · {order.trackingNumber}</p>}
     {(role.isSeller || isOwner || role.isBuyer) && order.state !== 'listed' && <p className="order-meta">Ship to: <Address details={order.shippingDetails} /></p>}

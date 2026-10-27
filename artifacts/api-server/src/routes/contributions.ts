@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { Router, type IRouter, type Request, type Response } from "express";
-import { and, count, desc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { bucketContributionsTable, bucketsTable, collectorProfilesTable, contributionUploadsTable, db } from "@workspace/db";
 import {
   GetBucketContributionsParams, GetBucketContributionsResponse,
@@ -47,7 +47,7 @@ async function submissionRows(memberId?: string) {
     contribution: bucketContributionsTable,
     bucketName: bucketsTable.name, destination: bucketsTable.destination, park: bucketsTable.park,
     memberName: collectorProfilesTable.name, memberEmail: collectorProfilesTable.email,
-    memberFoundingMember: collectorProfilesTable.foundingMember,
+    memberFreeYearMember: sql<boolean>`coalesce(${collectorProfilesTable.freeAccessUntil} > now(), false)`,
   }).from(bucketContributionsTable)
     .innerJoin(bucketsTable, eq(bucketContributionsTable.bucketId, bucketsTable.id))
     .innerJoin(collectorProfilesTable, eq(bucketContributionsTable.memberId, collectorProfilesTable.id))

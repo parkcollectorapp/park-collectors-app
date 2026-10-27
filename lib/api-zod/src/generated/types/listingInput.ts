@@ -12,6 +12,18 @@ export interface ListingInput {
      * @maximum 999999.99
      */
   shippingPrice?: number;
+  /**
+     * @maxLength 10
+     * @nullable
+     * @pattern ^[0-9]{5}(-[0-9]{4})?$
+     */
+  sellerZip?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 1120
+     * @nullable
+     */
+  packageWeightOz?: number | null;
   bucketId: string;
   type: ListingInputType;
   /**
