@@ -24,7 +24,7 @@ import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, use
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { ContactPage, ContactSection } from '@/components/ContactSection';
+import { ContactSection } from '@/components/ContactSection';
 import { CollectorProfileGate, apiFailure } from '@/components/CollectorProfileGate';
 import { toast } from '@/hooks/use-toast';
 import { catalogPhotoCredit } from '@/lib/catalogPhotoCredits';
@@ -109,8 +109,7 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 function Footer() {
-  const [location] = useLocation();
-  return <footer className="site-footer"><div className="gold-line" />{location !== '/contact' && <ContactSection compact />}<div className="footer-row"><BrandMark compact /><div className="footer-links"><Link href="/contact">Contact Jeremy</Link><Link href="/privacy">Privacy</Link><Link href="/account">Account</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></div></div><p>A community for the pieces that hold a little park-day wonder.</p></footer>;
+  return <footer className="site-footer"><div className="gold-line" /><div className="footer-row"><BrandMark compact /><div className="footer-links"><Link href="/privacy">Privacy</Link><Link href="/account">Account</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></div></div><p>A community for the pieces that hold a little park-day wonder.</p></footer>;
 }
 
 function TitleBlock({ eyebrow, title, desc, action }: { eyebrow?: string; title: string; desc?: string; action?: ReactNode }) {
@@ -506,7 +505,7 @@ function Account() {
   const saveProfile = (e: FormEvent) => { e.preventDefault(); setMessage(''); const data: ProfileInput = { ...form, groupConfirmed: true }; save.mutate({ data }, { onSuccess: () => { setMessage('Your settings have been saved.'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMembersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMemberQueryKey(profile.id) }); }, onError: () => setMessage('We could not save those changes. Please try again.') }); };
   return <>
     <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin ? <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link> : undefined} />
-    <AccountMembership /><PayoutCard />
+    <AccountMembership /><ContactSection /><PayoutCard />
     <form className="account-form surface" onSubmit={saveProfile}>
       <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div>
       <label>Display name<input className="input-night" required minLength={1} maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
@@ -598,7 +597,7 @@ function Router() {
     <Route path="/members/:id"><Page><MemberDetailPage /></Page></Route>
     <Route path="/members"><Page><Members /></Page></Route>
     <Route path="/privacy"><Page><Privacy /></Page></Route>
-    <Route path="/contact"><Page><ContactPage /></Page></Route>
+    <Route path="/contact"><Redirect to="/account" /></Route>
     <Route path="/orders"><Page><ProtectedAccount><OrdersRoute /></ProtectedAccount></Page></Route>
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>
     <Route path="/admin"><Page><ProtectedAccount><Admin /></ProtectedAccount></Page></Route>

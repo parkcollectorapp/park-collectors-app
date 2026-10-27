@@ -18,17 +18,3 @@ export function ContactSection({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function ContactPage() {
-  return (
-    <>
-      <div className="title-block reveal">
-        <div>
-          <div className="eyebrow">HERE TO HELP</div>
-          <h1 className="story">Get in touch</h1>
-          <p className="intro-copy">Have a question about the collector community or planning your next vacation? Contact Jeremy directly.</p>
-        </div>
-      </div>
-      <ContactSection />
-    </>
-  );
-}

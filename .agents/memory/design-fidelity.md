@@ -20,3 +20,11 @@ The public landing page must retain the wooden-sign Here We Go Vacations brandin
 **Why:** The owner explicitly requested this co-branding rather than a generic landing-page restyle.
 
 **How to apply:** Preserve both brand identities when updating public marketing content; do not replace the collectors logo with the travel-business wordmark.
+
+Show the owner-contact section only beneath membership on the Account page,
+not in the shared footer or on other pages.
+
+**Why:** The owner asked to stop repeating the contact section throughout the app.
+
+**How to apply:** Keep contact details accessible within Account without restoring
+a global contact panel.
