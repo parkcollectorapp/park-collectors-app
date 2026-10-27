@@ -1,0 +1,70 @@
+.detail-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.detail-collection-panel {
+  padding: 20px;
+  border-radius: 18px;
+}
+
+.detail-sidebar .detail-actions {
+  flex-direction: column;
+}
+
+.detail-sidebar .detail-actions .button-gold,
+.detail-sidebar .detail-actions .button-quiet,
+.detail-sidebar .market-value-panel .button-gold {
+  width: 100%;
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+}
+
+.detail-sidebar .market-value-panel {
+  margin-top: 0;
+}
+
+.detail-sidebar .market-value-panel > p {
+  color: #cfc6dc;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.detail-sidebar .collection-details-help {
+  margin-bottom: 0;
+}
+
+.rare-fact-panel {
+  margin: 22px 0;
+  padding: clamp(18px, 3vw, 24px);
+  border: 1px solid #d6b760;
+  border-left: 5px solid #eacb74;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top right, rgba(205, 168, 72, .17), transparent 70%),
+    linear-gradient(135deg, #39234f, #211831);
+  box-shadow: 0 0 24px rgba(221, 180, 70, .09);
+}
+
+.rare-fact-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f3d480;
+}
+
+.rare-fact-heading h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.rare-fact-panel > p {
+  margin: 12px 0 0;
+  color: #fff1ce;
+  font-size: 14px;
+  line-height: 1.8;
+}

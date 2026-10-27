@@ -11,5 +11,8 @@ test("unknown rare fact renders no row, including bucket 1's null value", () => 
 
 test("rare fact uses its label and escapes text rather than rendering HTML", () => {
   const html = renderToStaticMarkup(createElement(RareFact, { fact: "Text & <script>" }));
-  assert.equal(html, '<p class="detail-notes"><strong>Rare fact</strong>: Text &amp; &lt;script&gt;</p>');
+  assert.match(html, /<section class="rare-fact-panel" aria-label="Rare fact">/);
+  assert.match(html, /<h2 class="story">Rare fact<\/h2>/);
+  assert.match(html, /<p>Text &amp; &lt;script&gt;<\/p>/);
+  assert.equal(html.includes("<script>"), false);
 });

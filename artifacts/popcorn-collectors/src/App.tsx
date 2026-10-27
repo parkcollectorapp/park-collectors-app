@@ -37,6 +37,7 @@ import { ContributionModeration } from '@/components/ContributionModeration';
 import { CombineDesigns } from '@/components/CombineDesigns';
 import { PurchaseDetailsForm } from '@/components/PurchaseDetailsForm';
 import './collection-details.css';
+import './bucket-detail.css';
 import { AccountMembership, FoundingBadge, FoundingSpotsPromo } from '@/components/Membership';
 import { isFoundingFlag, myMembershipKey } from '@/hooks/use-membership';
 
@@ -195,21 +196,12 @@ function BucketDetail() {
   return <>
     <Link href="/" className="back-link"><ArrowLeft size={16} /> Back to catalog</Link>
     <div className="detail-layout">
+      <div className="detail-sidebar">
        <div className="detail-art surface">
          <BucketCard bucket={bucket} />
          {catalogPhotoCredit(bucket) && <p className="catalog-photo-credit">{catalogPhotoCredit(bucket)}</p>}
        </div>
-      <section className="detail-copy surface">
-        <div className="eyebrow">{bucket.releases.length > 1 ? `${bucket.releases.length} recorded park releases` : `${bucket.destination} · ${bucket.park}`}</div>
-        <h1 className="story">{bucket.name}</h1>
-        <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
-        <OriginalPrice price={bucket.originalPrice} />
-        <RareFact fact={bucket.rareFact} />
-        <div className="gold-line" />
-        <p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p>
-        <TagGroup label="Characters" values={bucket.characters} />
-        <TagGroup label="Season" values={bucket.seasons} />
-        <TagGroup label="Festival" values={bucket.festivals} />
+       <section className="detail-collection-panel surface" aria-label="Your collection and wishlist">
         <div className="detail-actions">
           <button className="button-gold" onClick={() => setState('owned', !owned)} disabled={mutation.isPending}><Check size={17} />{owned ? 'In your collection' : 'Add to my collection'}</button>
           <button className="button-quiet" onClick={() => setState('wishlisted', !wished)} disabled={mutation.isPending}><Heart size={16} fill={wished ? 'currentColor' : 'none'} />{wished ? 'On my wishlist' : 'Add to wishlist'}</button>
@@ -221,7 +213,20 @@ function BucketDetail() {
             : ownedBucket
               ? <PurchaseDetailsForm key={ownedBucket.id} bucket={ownedBucket} />
               : <p className="collection-details-help">Add this bucket to My Collection to record what you paid, where you acquired it, and a memory.</p>)}
-        <BucketMarketplaceEntry bucketId={bucket.id} signedIn={Boolean(isSignedIn)} />
+       </section>
+       <BucketMarketplaceEntry bucketId={bucket.id} signedIn={Boolean(isSignedIn)} />
+      </div>
+      <section className="detail-copy surface">
+        <div className="eyebrow">{bucket.releases.length > 1 ? `${bucket.releases.length} recorded park releases` : `${bucket.destination} · ${bucket.park}`}</div>
+        <h1 className="story">{bucket.name}</h1>
+        <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
+        <OriginalPrice price={bucket.originalPrice} />
+        <RareFact fact={bucket.rareFact} />
+        <div className="gold-line" />
+        <p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p>
+        <TagGroup label="Characters" values={bucket.characters} />
+        <TagGroup label="Season" values={bucket.seasons} />
+        <TagGroup label="Festival" values={bucket.festivals} />
         <ReleaseHistory bucket={bucket} />
         <BucketRating bucket={bucket} />
         <section className="market-value-panel surface">
