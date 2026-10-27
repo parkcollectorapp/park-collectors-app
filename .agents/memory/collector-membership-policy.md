@@ -35,11 +35,11 @@ The owner may explicitly grant lifetime free membership to individual accounts. 
 
 **How to apply:** Preserve narrowly scoped approved exemptions across publishing and billing changes. Never infer lifetime entitlement from a display name or extend it to all early members; leave enrollment order, original dates, collection data, and ordinary subscription rules unchanged.
 
-Do not show free-year membership badges beside sellers' names on marketplace listings.
+Do not show free-year membership badges beside sellers' names on marketplace listings or beside the signed-in member's name in the shared header.
 
-**Why:** The owner explicitly said other marketplace users do not need to see a seller's free-year status.
+**Why:** The owner explicitly said other marketplace users do not need to see a seller's free-year status and separately requested removing it next to their header username.
 
-**How to apply:** Keep listing seller identities free of that badge without changing membership entitlements or the member's own account status display.
+**How to apply:** Keep listing seller identities and shared header identities free of that badge without changing membership entitlements or the member's own account status display.
 
 Verify payment activation from authoritative subscription state, not merely a signed checkout-completed event.
 

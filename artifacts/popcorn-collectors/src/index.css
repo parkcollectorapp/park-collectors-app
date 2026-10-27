@@ -211,6 +211,17 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-i
 }
 
 /* Storybook signage: ornate gold plaques, ribbon eyebrows, star flourishes */
+/* Give all seven member destinations the full top row, not a wrapped sidebar. */
+@media (min-width:641px) {
+  .topbar-member { width:min(1600px,calc(100% - 36px)); flex-wrap:wrap; gap:8px; }
+  .topbar-member .main-nav { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); width:100%; gap:6px; }
+  .topbar-member .nav-link { justify-content:center; padding:12px 8px; font-size:clamp(11px,1.05vw,16px); gap:7px; }
+  .topbar-member .user-nav { margin-left:auto; }
+}
+@media (min-width:641px) and (max-width:900px) {
+  .topbar-member .nav-link { flex-wrap:wrap; gap:4px; padding:10px 4px; }
+  .topbar-member .nav-link>span:not(.nav-count) { width:100%; text-align:center; }
+}
 .title-block { position:relative; isolation:isolate; padding:22px 26px 24px; border-radius:20px 20px 20px 20px; border:1px solid rgba(226,193,108,.55); background:radial-gradient(ellipse at 50% -40%,rgba(240,208,125,.13),transparent 65%),linear-gradient(160deg,rgba(38,33,78,.92),rgba(22,21,50,.95)); box-shadow:0 14px 30px rgba(4,3,26,.3),inset 0 0 0 4px rgba(17,16,40,.9),inset 0 0 0 5px rgba(226,193,108,.28),inset 0 1px rgba(255,240,200,.08); }
 .title-block::before,.title-block::after { content:'\2726'; position:absolute; z-index:1; top:7px; color:#f1d683; font-size:11px; line-height:1; text-shadow:0 0 6px rgba(240,205,120,.35); pointer-events:none; }
 .title-block::before { left:11px; } .title-block::after { right:11px; }
