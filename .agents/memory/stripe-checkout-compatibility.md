@@ -36,3 +36,15 @@ actual Stripe API rejected it and required `hosted_page`.
 **How to apply:** When changing Checkout request options, confirm them with
 isolated test-mode API sessions, then expire unused sessions. Never charge real
 members or change their profiles merely to verify payment-method configuration.
+
+Verify Connect account creation against the actual configured app client, not
+just the attached Replit Stripe connector.
+
+**Why:** The connector's production account differed from the account mirrored
+in the app's production database. A test-mode Express creation request through
+the app client rejected Accounts v1 and instructed using Accounts v2; an older
+failure had instead said Connect was not enabled.
+
+**How to apply:** Recheck the current API response before diagnosing onboarding.
+Do not infer working Connect from successful platform retrieval, or infer
+production runtime credentials solely from the workspace client or connector.
