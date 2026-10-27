@@ -10,6 +10,15 @@ Round the percentage processing component to cents, then add the fixed amount.
 Buyers pay only item price plus calculated shipping; do not add seller fees
 to their checkout.
 
+Keep seller fee details in listing setup and sale/payout views, not the bucket
+detail page's “Sell this bucket” entry section.
+
+**Why:** The owner explicitly asked to remove seller pricing details from bucket
+pages and show them when setting up the listing.
+
+**How to apply:** Preserve the listing form's fee disclosure and itemized preview
+while keeping the bucket-detail sale entry brief.
+
 **Why:** The owner replaced the original percentage seller fee with this flat
 per-bucket and seller-paid processing model. Platform-mediated sales, no personal
 bank custody, and delivery-confirmed release remain required.
