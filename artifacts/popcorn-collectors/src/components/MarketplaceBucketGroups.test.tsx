@@ -1,0 +1,47 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import type { Listing } from '@workspace/api-client-react';
+import { groupMarketplaceListings, MarketplaceBucketGroups } from './MarketplaceBucketGroups';
+
+vi.mock('./BucketContributions', () => ({ photoSrc: (url: string) => url }));
+afterEach(cleanup);
+
+const offer = (id: number, bucketId: string, price: number, memberId = `seller-${id}`): Listing => ({
+  id: String(id), bucketId, bucketName: 'Mickey Elf', price, memberId,
+  memberName: memberId, condition: 'Excellent', type: 'sale', photoUrls: [],
+  notes: '', createdAt: '2026-10-27T12:00:00Z',
+});
+
+describe('marketplace bucket grouping', () => {
+  it('shows one bucket group for different sellers and preserves every individual offer', () => {
+    const listings = [offer(1, '311', 35), offer(2, '311', 42)];
+    const groups = groupMarketplaceListings(listings);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].offers).toEqual(listings);
+    render(<MarketplaceBucketGroups listings={listings} renderListing={listing =>
+      <article key={listing.id}>{listing.memberName}: ${listing.price}</article>} />);
+    expect(screen.getAllByTestId('marketplace-bucket-311')).toHaveLength(1);
+    expect(screen.getByText('2 listings available')).toBeTruthy();
+    expect(screen.getByText('seller-1: $35')).toBeTruthy();
+    expect(screen.getByText('seller-2: $42')).toBeTruthy();
+    const details = screen.getByTestId('marketplace-bucket-311');
+    expect(details.tagName).toBe('DETAILS');
+    expect(details.querySelector('summary')).toBeTruthy();
+  });
+
+  it('keeps distinct designs with identical names separate and groups multiple posts by the same seller', () => {
+    const groups = groupMarketplaceListings([
+      offer(1, '311', 35, 'same-seller'), offer(2, '30', 50),
+      offer(3, '311', 40, 'same-seller'),
+    ]);
+    expect(groups.map(group => [group.bucketId, group.offers.length])).toEqual([['311', 2], ['30', 1]]);
+  });
+
+  it('updates counts when an offer is removed and handles empty results', () => {
+    expect(groupMarketplaceListings([])).toEqual([]);
+    render(<MarketplaceBucketGroups listings={[offer(2, '311', 42)]} renderListing={listing =>
+      <article key={listing.id}>{listing.memberName}</article>} />);
+    expect(screen.getByText('1 listing available')).toBeTruthy();
+    expect(screen.queryByText('seller-1')).toBeNull();
+  });
+});

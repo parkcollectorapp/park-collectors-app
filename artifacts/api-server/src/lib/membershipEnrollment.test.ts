@@ -16,7 +16,10 @@ test("49th/50th get 12 months, 51st pending; conversion and edits preserve origi
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone,joined_at)
       SELECT 'fixture-'||n,'Fixture','fixture-'||n||'@example.invalid','test-phone',
         timestamptz '2020-01-01'+ n*interval '1 second' FROM generate_series(1,48) n ORDER BY n DESC`);
+    await client.query("UPDATE collector_profiles SET share_collection=false");
     await assignExistingMembers(client);
+    assert.equal((await client.query("SELECT count(*)::int AS n FROM collector_profiles WHERE share_collection=true")).rows[0].n,48,
+      "existing members switch to shared once");
     assert.equal((await client.query("SELECT member_number FROM collector_profiles WHERE id='fixture-1'")).rows[0].member_number,1);
     const {rows:[original]} = await client.query(`SELECT free_access_until,
       free_access_until = joined_at + interval '12 months' AS correct
@@ -51,6 +54,8 @@ test("49th/50th get 12 months, 51st pending; conversion and edits preserve origi
     assert.equal((await client.query("SELECT wishlist_private FROM collector_profiles WHERE id='fixture-50'")).rows[0].wishlist_private,true,
       "saving other preferences without a wishlist setting must preserve its privacy");
     await assignExistingMembers(client);
+    const { rows: [privateMember] } = await client.query("SELECT share_collection FROM collector_profiles WHERE id='fixture-50'");
+    assert.equal(privateMember.share_collection, false, "a saved privacy choice survives another initialization");
     assert.equal((await client.query("SELECT last_number FROM membership_enrollment")).rows[0].last_number,51);
     assert.equal((await client.query("SELECT free_access_until = joined_at + interval '12 months' AS correct FROM collector_profiles WHERE id='fixture-50'")).rows[0].correct,true);
     assert.deepEqual((await client.query("SELECT free_access_until FROM collector_profiles WHERE id='fixture-1'")).rows[0].free_access_until,original.free_access_until);

@@ -109,7 +109,7 @@ test("member directory shows all collectors while respecting collection and cont
     await tx.insert(listingsTable).values(profiles.map((profile, index) => ({
       id: index + 1, memberId: profile.id, bucketId, type: "sale",
       price: "12.00", condition: "Fixture condition", notes: "Fixture listing",
-      shippingPrice: "0", status: "listed",
+      shippingPrice: "0", status: "listed", photoSource: "catalog", photoIds: [],
       createdAt: new Date("2026-01-01T12:00:00.000Z"),
     })));
 

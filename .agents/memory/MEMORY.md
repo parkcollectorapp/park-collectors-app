@@ -10,8 +10,9 @@
 - [Member contributions](member-contribution-policy.md) — bucket information and photos from members stay private until the owner approves them.
 - [Legacy design confirmations](design-history-policy.md) — do not invent historical events from latest membership or seed timestamps.
 - [Collection values and ratings](collection-value-and-ratings.md) — community ratings are 1–5 stars; estimates must be sourced, dated, and cover the grouped catalog.
-- [Member directory visibility](member-directory-visibility.md) — wishlists shared with members by default, with privacy opt-out; collections and contact details remain opt-in.
+- [Member directory visibility](member-directory-visibility.md) — collections and wishlists shared with members by default, with independent privacy opt-outs; contact details remain opt-in.
 - [Member messaging privacy](member-messaging-policy.md) — members-only private chats; independent of wishlist privacy; blocking stops both directions and reports go to the owner.
 - [Dependency validation](dependency-validation.md) — rebuild shared declarations after validation-library upgrades before diagnosing downstream type errors.
 - [Marketplace payout policy](marketplace-payout-policy.md) — seller pays $5/bucket plus 2.99% + $0.30; calculated shipping; Stripe release only after delivery.
+- [Marketplace display](marketplace-display-policy.md) — one entry per bucket design, with separate seller listings underneath; never merge listing records.
 - [Stripe Checkout compatibility](stripe-checkout-compatibility.md) — Dashboard-controlled wallets in both flows; SDK types may accept options the actual API rejects.

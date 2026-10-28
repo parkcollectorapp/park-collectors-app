@@ -128,7 +128,7 @@ function CompleteCollectorProfile() {
     save.mutate({
       data: {
         name: name.trim(), phone: phone.trim(), groupConfirmed: true,
-        shareCollection: false, showContact: false, releaseEmails: true,
+        shareCollection: true, showContact: false, releaseEmails: true,
       },
     }, {
       onSuccess: profile => {

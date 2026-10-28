@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, 
 import { OriginalPrice } from './components/OriginalPrice';
 import { RareFact } from './components/RareFact';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
+import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -417,14 +418,14 @@ function Listings() {
     <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions"><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><button className="button-gold" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />
     <div className="community-note"><LockKeyhole size={16} /><span>Connect with care. Sale payments happen only through platform Stripe checkout. No direct payments, and never share payment details in public notes.</span></div>
     <PayoutCard />
-    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : listings?.length ? <div className="listing-grid">{listings.map(item => <article key={item.id} className="listing-card surface">
+    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : listings?.length ? <MarketplaceBucketGroups listings={listings} buckets={buckets} renderListing={item => <article key={item.id} className="listing-card surface">
       <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
       <ListingPhotos listing={item} />
       <h2 className="story">{item.bucketName}</h2><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>
       <div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
       {item.notes && <p className="listing-notes">{item.notes}</p>}
       {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" onClick={() => reset(item)}>Edit</button><button className="small-action danger-action" onClick={() => deleteOne(item)}>Remove</button></div>}
-    </article>)}</div> : <EmptyState title="No listings just yet" detail="The exchange will grow as collectors post pieces for sale or trade." icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create the first listing</button>} />}
+    </article>} /> : <EmptyState title="No listings just yet" detail="The exchange will grow as collectors post pieces for sale or trade." icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create the first listing</button>} />}
     {open && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !photosBusy && !create.isPending && !edit.isPending) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title">
       <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : 'New listing'}</h2></div><button className="icon-only" disabled={photosBusy || create.isPending || edit.isPending} onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
       <form onSubmit={submit} className="form-stack">
@@ -488,7 +489,7 @@ function Account() {
   const save = useSaveMyProfile();
   const saveProfileMutation = save.mutate;
   const qc = useQueryClient();
-  const [form, setForm] = useState({ name: '', phone: '', shareCollection: false, wishlistPrivate: false, showContact: false, releaseEmails: true });
+  const [form, setForm] = useState({ name: '', phone: '', shareCollection: true, wishlistPrivate: false, showContact: false, releaseEmails: true });
   const [message, setMessage] = useState('');
   const importedSignup = useRef(false);
   useEffect(() => { if (profile) setForm({ name: profile.name, phone: profile.phone, shareCollection: profile.shareCollection, wishlistPrivate: profile.wishlistPrivate, showContact: profile.showContact, releaseEmails: profile.releaseEmails }); }, [profile]);
@@ -500,7 +501,7 @@ function Account() {
     try {
       const submitted = JSON.parse(pending) as { name?: string; phone?: string; groupConfirmed?: boolean };
       if (!submitted.name || !submitted.phone || !submitted.groupConfirmed) return;
-      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, groupConfirmed: true, shareCollection: false, showContact: false, releaseEmails: true } }, {
+      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true } }, {
         onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
       });
     } catch { sessionStorage.removeItem('collector-signup-profile'); }
@@ -519,9 +520,9 @@ function Account() {
       <div className="gold-line" />
       <ToggleRow title="Email me about new releases" text="Get an email when a newly added bucket appears in New Releases. On by default; sent to your sign-up email." checked={form.releaseEmails} onChange={v => setForm({ ...form, releaseEmails: v })} />
       <ToggleRow title="Make my wishlist private" text="When on, other members cannot see your wishlist or its count. Off by default: shared with signed-in members only." checked={form.wishlistPrivate} onChange={v => setForm({ ...form, wishlistPrivate: v })} />
-      <ToggleRow title="Share my collection" text="Allow members to browse your owned buckets. This does not affect wishlist privacy. Your name and owned total appear either way." checked={form.shareCollection} onChange={v => setForm({ ...form, shareCollection: v })} />
+      <ToggleRow title="Make my collection private" text="Off by default: your collection is shared with signed-in members. Turn on to hide your owned buckets and remove yourself from shared rankings. Wishlist and contact privacy are separate." checked={!form.shareCollection} onChange={v => setForm({ ...form, shareCollection: !v })} />
       <ToggleRow title="Show my contact details" text="Allow members to see your email and phone number." checked={form.showContact} onChange={v => setForm({ ...form, showContact: v })} />
-      <p className="privacy-reminder"><LockKeyhole size={15} /> Wishlists are shared with signed-in members unless made private. Individual collections and contact information remain off by default. Your name and owned total are visible to signed-in members. <Link href="/privacy">Read the Privacy Policy</Link></p>
+      <p className="privacy-reminder"><LockKeyhole size={15} /> Collections and wishlists are shared with signed-in members unless made private. Contact information stays hidden unless you opt in. Your name and owned total are visible to signed-in members. <Link href="/privacy">Read the Privacy Policy</Link></p>
       {message && <p className={message.startsWith('Your') ? 'success-message' : 'form-error'} role="status">{message}</p>}
       <button className="button-gold form-submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save preferences'}</button>
     </form>
@@ -551,7 +552,7 @@ function Admin() {
 }
 
 function Privacy() {
-  return <><TitleBlock eyebrow="A PROMISE TO OUR COMMUNITY" title="Privacy Policy" desc="Your collector story belongs to you. These are the controls we put in your hands." /><div className="privacy-grid"><article className="privacy-card surface"><LockKeyhole /><h2 className="story">Your information stays yours</h2><p>We never sell or rent your personal information. If you opt in to new-release alerts, your sign-up email is processed by Resend, our transactional email provider, only to deliver those alerts. If you choose a paid membership, Stripe, our payment processor, receives your billing details and email address to process membership payments; this app never stores your card number. We do not share your information with other third parties. Inside the signed-in member directory, all members can see your display name and total owned-bucket count. Wishlists are shared with signed-in members by default, never with logged-out visitors. Turn on Make my wishlist private in Account &amp; privacy to hide your wishlist and its count from other members. Share my collection separately controls your individual owned buckets and remains off by default; contact details remain hidden unless you opt in separately.</p></article><article className="privacy-card surface"><Heart /><h2 className="story">Membership is your call</h2><p>Joining the Facebook group is a community expectation for new accounts. We ask for your confirmation, but cannot verify group membership.</p><a className="text-link" href={groupUrl} target="_blank" rel="noreferrer">Visit the group <ArrowRight size={15} /></a></article><article className="privacy-card surface"><ShieldCheck /><h2 className="story">Thoughtful trading</h2><p>Keep payment information private. Use care and your own judgment when arranging a sale or trade with another collector.</p></article></div><div className="privacy-cta"><p>Want to review your sharing choices?</p><Link href="/account" className="button-gold">Visit account settings</Link></div></>;
+  return <><TitleBlock eyebrow="A PROMISE TO OUR COMMUNITY" title="Privacy Policy" desc="Your collector story belongs to you. These are the controls we put in your hands." /><div className="privacy-grid"><article className="privacy-card surface"><LockKeyhole /><h2 className="story">Your information stays yours</h2><p>We never sell or rent your personal information. If you opt in to new-release alerts, your sign-up email is processed by Resend, our transactional email provider, only to deliver those alerts. If you choose a paid membership, Stripe, our payment processor, receives your billing details and email address to process membership payments; this app never stores your card number. We do not share your information with other third parties. Inside the signed-in member directory, all members can see your display name and total owned-bucket count. Collections and wishlists are shared with signed-in members by default, never with logged-out visitors. Turn on Make my wishlist private in Account &amp; privacy to hide your wishlist and its count from other members. Turn on Make my collection private to hide your individual owned buckets and remove yourself from shared rankings. Purchase details and memories remain private. Contact details remain hidden unless you opt in separately.</p></article><article className="privacy-card surface"><Heart /><h2 className="story">Membership is your call</h2><p>Joining the Facebook group is a community expectation for new accounts. We ask for your confirmation, but cannot verify group membership.</p><a className="text-link" href={groupUrl} target="_blank" rel="noreferrer">Visit the group <ArrowRight size={15} /></a></article><article className="privacy-card surface"><ShieldCheck /><h2 className="story">Thoughtful trading</h2><p>Keep payment information private. Use care and your own judgment when arranging a sale or trade with another collector.</p></article></div><div className="privacy-cta"><p>Want to review your sharing choices?</p><Link href="/account" className="button-gold">Visit account settings</Link></div></>;
 }
 
 function SignupGate() {

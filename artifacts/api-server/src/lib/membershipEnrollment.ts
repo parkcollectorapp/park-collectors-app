@@ -10,6 +10,10 @@ export async function enrollmentLock(client: PoolClient) {
 
 export async function assignExistingMembers(client: PoolClient) {
   await enrollmentLock(client);
+  // One-time owner-approved sharing default. Never reset a later privacy choice.
+  await client.query(`UPDATE collector_profiles SET share_collection=true,
+    collection_visibility_initialized_at=statement_timestamp()
+    WHERE collection_visibility_initialized_at IS NULL`);
   await client.query(`UPDATE membership_enrollment SET last_number=GREATEST(last_number,
     COALESCE((SELECT max(member_number) FROM collector_profiles),0)) WHERE id='collectors'`);
   const missing = await client.query("SELECT id FROM collector_profiles WHERE member_number IS NULL ORDER BY joined_at,id");
@@ -59,12 +63,12 @@ export async function upsertProfileWithinEnrollment(client: PoolClient, input: P
     memberNumber = counter.last_number;
   }
   await client.query(`INSERT INTO collector_profiles
-    (id,name,phone,email,share_collection,show_contact,release_emails,group_confirmed,member_number,free_access_until,joined_at,wishlist_private)
+    (id,name,phone,email,share_collection,show_contact,release_emails,group_confirmed,member_number,free_access_until,joined_at,wishlist_private,collection_visibility_initialized_at)
     VALUES($1,$2,$3,$4,$5,$6,$7,true,$8,
       CASE WHEN $9 THEN ((statement_timestamp() AT TIME ZONE 'UTC') + interval '12 months') AT TIME ZONE 'UTC' ELSE NULL END,
-      statement_timestamp(),COALESCE($10,false))
+      statement_timestamp(),COALESCE($10,false),statement_timestamp())
     ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,phone=EXCLUDED.phone,email=EXCLUDED.email,
-      share_collection=EXCLUDED.share_collection,show_contact=EXCLUDED.show_contact,
+      share_collection=EXCLUDED.share_collection,collection_visibility_initialized_at=statement_timestamp(),show_contact=EXCLUDED.show_contact,
       release_emails=EXCLUDED.release_emails,group_confirmed=true,
       wishlist_private=COALESCE($10,collector_profiles.wishlist_private)`,
   [input.id,input.name,input.phone,input.email,input.shareCollection,input.showContact,input.releaseEmails,

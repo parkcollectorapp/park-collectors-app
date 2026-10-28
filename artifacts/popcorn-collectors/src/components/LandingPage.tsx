@@ -63,7 +63,7 @@ const features = [
   { icon: ListChecks, title: 'Checklist and wishlist', text: 'Mark what you own, note what you paid, and keep a running list of the ones still out there.' },
   { icon: Repeat, title: 'Buy, sell and trade', text: 'A marketplace for collectors who already know each other from the group.' },
   { icon: BellRing, title: 'New-design emails', text: 'Email alerts for genuinely new announced designs. Re-releases never trigger an alert.' },
-  { icon: EyeOff, title: 'Your privacy choices', text: 'Collections and contact details stay private unless shared. Wishlists are shared with members by default; you can make yours private.' },
+  { icon: EyeOff, title: 'Your privacy choices', text: 'Collections and wishlists are shared with members by default; you can make either private. Contact details stay hidden unless you share them.' },
 ];
 
 export function LandingPage() {
@@ -149,7 +149,7 @@ export function LandingPage() {
       <div className="lp-head"><p className="lp-eyebrow">Fair questions</p><h2 id="lp-faq" className="story">FAQ</h2></div>
       <div className="lp-faq">
         <details><summary>Why do I need to be in the Facebook group?</summary><p>Trading only works when people trust each other. Tying the app to the {groupName} means the collectors you buy from, sell to and trade with are part of a community with its own history and reputation. The app cannot verify group membership for you, so we ask you to join first.</p></details>
-        <details><summary>What happens to my email and data?</summary><p>We never sell, rent or share your information with anyone for their marketing. Collection sharing is off by default. To run the app we use a few service providers that process data only to do their job: Clerk for sign-in, Stripe for payments and Resend for email. Details are in the <Link href="/privacy">Privacy Policy</Link>.</p></details>
+        <details><summary>What happens to my email and data?</summary><p>We never sell, rent or share your information with anyone for their marketing. Collections and wishlists are shared with signed-in members by default; either can be made private in your account settings. Contact details stay hidden unless you opt in. To run the app we use a few service providers that process data only to do their job: Clerk for sign-in, Stripe for payments and Resend for email. Details are in the <Link href="/privacy">Privacy Policy</Link>.</p></details>
         <details><summary>What if I miss a free-year spot?</summary><p>You can still join for {price}/month with the same full access.</p></details>
         <details><summary>What happens after my free year?</summary><p>Your free year runs for 12 months from your original enrollment date. After it ends, subscribe for {price}/month to keep using the app. Your profile and collection are kept if you do not subscribe.</p></details>
         <details><summary>Can I cancel anytime?</summary><p>Yes. Cancel whenever you like from your account. Your collection data stays in your account.</p></details>

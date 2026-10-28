@@ -29,6 +29,9 @@ vi.mock('@clerk/react', () => ({
 vi.mock('@/components/Membership', () => ({
   MembershipCheck: ({children}: {children: import('react').ReactNode}) => children,
 }));
+vi.mock('@/components/MemberWelcome', () => ({
+  MemberWelcome: () => null,
+}));
 
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => mocks.queryClient,
@@ -163,7 +166,7 @@ describe('CollectorProfileGate profile recovery', () => {
           name: 'Casey Collector',
           phone: '555-0100',
           groupConfirmed: true,
-          shareCollection: false,
+          shareCollection: true,
           showContact: false,
           releaseEmails: true,
         },
