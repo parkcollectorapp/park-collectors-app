@@ -3,6 +3,7 @@ import { OriginalPrice } from './components/OriginalPrice';
 import { RareFact } from './components/RareFact';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
 import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
+import { CollectorGuideListing } from './components/CollectorGuideListing';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './components/MemberTypeField';
 import { MarketplaceCountBadge } from './components/MarketplaceCountBadge';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
@@ -428,6 +429,7 @@ function Listings() {
       {item.notes && <p className="listing-notes">{item.notes}</p>}
       {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" onClick={() => reset(item)}>Edit</button><button className="small-action danger-action" onClick={() => deleteOne(item)}>Remove</button></div>}
     </article>} /> : <EmptyState title="No listings just yet" detail="The exchange will grow as collectors post pieces for sale or trade." icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create the first listing</button>} />}
+    <CollectorGuideListing />
     {open && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !photosBusy && !create.isPending && !edit.isPending) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title">
       <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : 'New listing'}</h2></div><button className="icon-only" disabled={photosBusy || create.isPending || edit.isPending} onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
       <form onSubmit={submit} className="form-stack">
