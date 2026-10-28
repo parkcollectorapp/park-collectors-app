@@ -13,6 +13,7 @@ test("49th/50th get 12 months, 51st pending; conversion and edits preserve origi
     await client.query("CREATE TEMP TABLE collector_profiles (LIKE public.collector_profiles INCLUDING ALL) ON COMMIT DROP");
     await client.query("CREATE TEMP TABLE membership_enrollment (LIKE public.membership_enrollment INCLUDING ALL) ON COMMIT DROP");
     await client.query("CREATE TEMP TABLE member_welcomes (LIKE public.member_welcomes INCLUDING ALL) ON COMMIT DROP");
+    await client.query("CREATE TEMP TABLE member_signup_notifications (LIKE public.member_signup_notifications INCLUDING ALL) ON COMMIT DROP");
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone,joined_at)
       SELECT 'fixture-'||n,'Fixture','fixture-'||n||'@example.invalid','test-phone',
         timestamptz '2020-01-01'+ n*interval '1 second' FROM generate_series(1,48) n ORDER BY n DESC`);

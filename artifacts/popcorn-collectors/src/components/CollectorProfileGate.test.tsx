@@ -121,12 +121,14 @@ describe('CollectorProfileGate profile recovery', () => {
     fireEvent.change(screen.getByLabelText('Phone number'), {
       target: { value: '555-0199' },
     });
+    fireEvent.change(screen.getByLabelText('Member type'), { target: { value: 'Disney Shopper' } });
 
     firstView.unmount();
     render(<CollectorProfileGate {...props} />);
 
     expect(screen.getByLabelText('Your name')).toHaveProperty('value', 'Casey Updated');
     expect(screen.getByLabelText('Phone number')).toHaveProperty('value', '555-0199');
+    expect(screen.getByLabelText('Member type')).toHaveProperty('value', 'Disney Shopper');
     expect(screen.getByRole('checkbox')).toHaveProperty('checked', false);
   });
 
@@ -153,6 +155,7 @@ describe('CollectorProfileGate profile recovery', () => {
     fireEvent.change(screen.getByLabelText('Phone number'), {
       target: { value: '555-0100' },
     });
+    fireEvent.change(screen.getByLabelText('Member type'), { target: { value: 'Collector' } });
     fireEvent.click(
       screen.getByRole('checkbox', {
         name: /I confirm that I am a member of the Facebook group/,
@@ -165,6 +168,7 @@ describe('CollectorProfileGate profile recovery', () => {
         data: {
           name: 'Casey Collector',
           phone: '555-0100',
+          memberType: 'Collector',
           groupConfirmed: true,
           shareCollection: true,
           showContact: false,
@@ -204,6 +208,7 @@ describe('CollectorProfileGate profile recovery', () => {
     fireEvent.change(screen.getByLabelText('Phone number'), {
       target: { value: '555-0100' },
     });
+    fireEvent.change(screen.getByLabelText('Member type'), { target: { value: 'Admirer' } });
     fireEvent.click(
       screen.getByRole('checkbox', {
         name: /I confirm that I am a member of the Facebook group/,

@@ -734,6 +734,7 @@ export const DismissMemberWelcomeResponse = zod.object({
 
 
 export const GetMyProfileResponse = zod.object({
+  "memberType": zod.union([zod.literal('Collector'),zod.literal('Admirer'),zod.literal('Disney Shopper'),zod.literal(null)]).nullish(),
   "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
@@ -756,6 +757,7 @@ export const saveMyProfileBodyPhoneMax = 40;
 
 
 export const SaveMyProfileBody = zod.object({
+  "memberType": zod.enum(['Collector', 'Admirer', 'Disney Shopper']).optional(),
   "name": zod.string().min(1).max(saveMyProfileBodyNameMax),
   "phone": zod.string().min(saveMyProfileBodyPhoneMin).max(saveMyProfileBodyPhoneMax),
   "groupConfirmed": zod.literal(true),
@@ -766,6 +768,7 @@ export const SaveMyProfileBody = zod.object({
 })
 
 export const SaveMyProfileResponse = zod.object({
+  "memberType": zod.union([zod.literal('Collector'),zod.literal('Admirer'),zod.literal('Disney Shopper'),zod.literal(null)]).nullish(),
   "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
@@ -1692,6 +1695,7 @@ export const GetAdminStatsResponse = zod.object({
   "wishlistCount": zod.int(),
   "listingCount": zod.int(),
   "members": zod.array(zod.object({
+  "memberType": zod.union([zod.literal('Collector'),zod.literal('Admirer'),zod.literal('Disney Shopper'),zod.literal(null)]).nullish(),
   "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),

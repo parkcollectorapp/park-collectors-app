@@ -49,6 +49,7 @@ export async function initializeMembership() {
 
 type ProfileInput = {
   id: string; name: string; phone: string; email: string;
+  memberType?: "Collector" | "Admirer" | "Disney Shopper";
   shareCollection: boolean; showContact: boolean; releaseEmails: boolean;
   wishlistPrivate?: boolean;
 };
@@ -63,21 +64,24 @@ export async function upsertProfileWithinEnrollment(client: PoolClient, input: P
     memberNumber = counter.last_number;
   }
   await client.query(`INSERT INTO collector_profiles
-    (id,name,phone,email,share_collection,show_contact,release_emails,group_confirmed,member_number,free_access_until,joined_at,wishlist_private,collection_visibility_initialized_at)
+    (id,name,phone,email,share_collection,show_contact,release_emails,group_confirmed,member_number,free_access_until,joined_at,wishlist_private,collection_visibility_initialized_at,member_type)
     VALUES($1,$2,$3,$4,$5,$6,$7,true,$8,
       CASE WHEN $9 THEN ((statement_timestamp() AT TIME ZONE 'UTC') + interval '12 months') AT TIME ZONE 'UTC' ELSE NULL END,
-      statement_timestamp(),COALESCE($10,false),statement_timestamp())
+      statement_timestamp(),COALESCE($10,false),statement_timestamp(),$11)
     ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,phone=EXCLUDED.phone,email=EXCLUDED.email,
       share_collection=EXCLUDED.share_collection,collection_visibility_initialized_at=statement_timestamp(),show_contact=EXCLUDED.show_contact,
       release_emails=EXCLUDED.release_emails,group_confirmed=true,
-      wishlist_private=COALESCE($10,collector_profiles.wishlist_private)`,
+      wishlist_private=COALESCE($10,collector_profiles.wishlist_private),
+      member_type=COALESCE($11,collector_profiles.member_type)`,
   [input.id,input.name,input.phone,input.email,input.shareCollection,input.showContact,input.releaseEmails,
-    memberNumber,memberNumber !== null && isFreeYearNumber(memberNumber),input.wishlistPrivate ?? null]);
+    memberNumber,memberNumber !== null && isFreeYearNumber(memberNumber),input.wishlistPrivate ?? null,input.memberType ?? null]);
   // Same transaction as successful profile creation/group confirmation.
   // Edits, sign-ins and existing-member backfills never enqueue a welcome.
   if (memberNumber !== null) {
     await client.query(`INSERT INTO member_welcomes(member_id,message) VALUES($1,$2)
       ON CONFLICT(member_id) DO NOTHING`, [input.id, welcomeMessage(input.name)]);
+    await client.query(`INSERT INTO member_signup_notifications(member_id) VALUES($1)
+      ON CONFLICT(member_id) DO NOTHING`, [input.id]);
   }
 }
 

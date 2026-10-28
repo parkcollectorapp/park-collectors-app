@@ -65,6 +65,8 @@ export * from './memberWelcome';
 export * from './personalRatings';
 export * from './profile';
 export * from './profileInput';
+export * from './profileInputMemberType';
+export * from './profileMemberType';
 export * from './publicContribution';
 export * from './ratingBreakdown';
 export * from './ratingCategorySummary';

@@ -52,6 +52,7 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  memberType: text("member_type").$type<"Collector" | "Admirer" | "Disney Shopper">(),
   phone: text("phone").notNull(),
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
   // Assigned once, in collector-profile creation order, under an enrollment lock.
@@ -75,6 +76,19 @@ export const memberWelcomesTable = pgTable("member_welcomes", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   dismissedAt: timestamp("dismissed_at", { withTimezone: true }),
   emailSentAt: timestamp("email_sent_at", { withTimezone: true }),
+  status: text("status").notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  firstAttemptAt: timestamp("first_attempt_at", { withTimezone: true }),
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+  lastError: text("last_error"),
+});
+
+// Enqueued only in the transaction that creates a new completed profile.
+export const memberSignupNotificationsTable = pgTable("member_signup_notifications", {
+  memberId: text("member_id").primaryKey().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
   status: text("status").notNull().default("pending"),
   attempts: integer("attempts").notNull().default(0),
   firstAttemptAt: timestamp("first_attempt_at", { withTimezone: true }),

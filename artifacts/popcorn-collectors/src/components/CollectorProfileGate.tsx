@@ -9,11 +9,12 @@ import {
 } from '@workspace/api-client-react';
 import { MembershipCheck } from '@/components/Membership';
 import { MemberWelcome } from '@/components/MemberWelcome';
+import { MemberTypeField, memberTypeChoice, type MemberType } from './MemberTypeField';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const completionDraftStorageKey = (userId: string) => `collector-profile-completion-draft:${userId}`;
 
-type ProfileCompletionDraft = { name?: string; phone?: string };
+type ProfileCompletionDraft = { name?: string; phone?: string; memberType?: MemberType | '' };
 
 function readCompletionDraft(userId?: string): ProfileCompletionDraft {
   if (!userId) return {};
@@ -23,6 +24,7 @@ function readCompletionDraft(userId?: string): ProfileCompletionDraft {
     return {
       name: typeof stored.name === 'string' ? stored.name : undefined,
       phone: typeof stored.phone === 'string' ? stored.phone : undefined,
+      memberType: memberTypeChoice(stored.memberType),
     };
   } catch {
     return {};
@@ -102,7 +104,7 @@ function SignInRequired() {
   </section>;
 }
 
-function pendingProfile(): { name?: string; phone?: string; groupConfirmed?: boolean } {
+function pendingProfile(): { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: MemberType } {
   try {
     return JSON.parse(sessionStorage.getItem('collector-signup-profile') ?? '{}');
   } catch {
@@ -116,6 +118,7 @@ function CompleteCollectorProfile() {
   const [draft] = useState(() => readCompletionDraft(user?.id));
   const [name, setName] = useState(draft.name ?? pending.name ?? user?.fullName ?? '');
   const [phone, setPhone] = useState(draft.phone ?? pending.phone ?? '');
+  const [memberType, setMemberType] = useState<MemberType | ''>(draft.memberType || memberTypeChoice(pending.memberType));
   const [confirmed, setConfirmed] = useState(pending.groupConfirmed === true);
   const [message, setMessage] = useState('');
   const save = useSaveMyProfile();
@@ -123,11 +126,12 @@ function CompleteCollectorProfile() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!confirmed || save.isPending) return;
+    if (!confirmed || !memberType || save.isPending) return;
     setMessage('');
     save.mutate({
       data: {
         name: name.trim(), phone: phone.trim(), groupConfirmed: true,
+        memberType,
         shareCollection: true, showContact: false, releaseEmails: true,
       },
     }, {
@@ -150,11 +154,12 @@ function CompleteCollectorProfile() {
         <p>We ask for your confirmation, but the app cannot verify Facebook membership.</p>
         <a className="button-quiet group-open" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group</a>
       </div></div>
-      <label>Your name<input className="input-night" autoComplete="name" required minLength={1} maxLength={120} value={name} onChange={e => { const nextName = e.target.value; setName(nextName); saveCompletionDraft(user?.id, { name: nextName, phone }); }} /></label>
+      <label>Your name<input className="input-night" autoComplete="name" required minLength={1} maxLength={120} value={name} onChange={e => { const nextName = e.target.value; setName(nextName); saveCompletionDraft(user?.id, { name: nextName, phone, memberType }); }} /></label>
       <label>Email address<input className="input-night" type="email" readOnly value={user?.primaryEmailAddress?.emailAddress ?? ''} /></label>
-      <label>Phone number<input className="input-night" type="tel" autoComplete="tel" required minLength={5} maxLength={40} value={phone} onChange={e => { const nextPhone = e.target.value; setPhone(nextPhone); saveCompletionDraft(user?.id, { name, phone: nextPhone }); }} /></label>
+      <label>Phone number<input className="input-night" type="tel" autoComplete="tel" required minLength={5} maxLength={40} value={phone} onChange={e => { const nextPhone = e.target.value; setPhone(nextPhone); saveCompletionDraft(user?.id, { name, phone: nextPhone, memberType }); }} /></label>
+      <MemberTypeField value={memberType} required onChange={value => { setMemberType(value); saveCompletionDraft(user?.id, { name, phone, memberType: value }); }} />
       <label className="confirm-check"><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand this app cannot verify membership.</span></label>
-      <p className="auth-footnote">Your collection and contact information are private by default. Your wishlist is shared with signed-in members unless you make it private in Account settings. New-release email alerts start enabled; you can turn them off in Account settings. <Link href="/privacy">Privacy Policy</Link></p>
+      <p className="auth-footnote">Your collection and wishlist are shared with signed-in members unless you make them private in Account settings. Contact information stays hidden unless you opt in. New-release email alerts start enabled; you can turn them off in Account settings. <Link href="/privacy">Privacy Policy</Link></p>
       {message && <p className="form-error" role="alert">{message}</p>}
       <button className="button-gold form-submit" type="submit" disabled={!confirmed || !name.trim() || phone.trim().length < 5 || save.isPending}>{save.isPending ? 'Saving profile…' : 'Save profile & continue'}</button>
     </form>

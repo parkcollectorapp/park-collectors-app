@@ -1060,6 +1060,7 @@
       "Profile": {
         "type": "object",
         "properties": {
+          "memberType": { "type": ["string", "null"], "enum": ["Collector", "Admirer", "Disney Shopper", null] },
           "freeYearMember": { "type": "boolean" },
           "id": {
             "type": "string"
@@ -1106,6 +1107,7 @@
       "ProfileInput": {
         "type": "object",
         "properties": {
+          "memberType": { "type": "string", "enum": ["Collector", "Admirer", "Disney Shopper"] },
           "name": {
             "type": "string",
             "minLength": 1,

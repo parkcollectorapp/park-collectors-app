@@ -448,6 +448,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       name: parsed.data.name,
       phone: parsed.data.phone,
       email,
+      memberType: parsed.data.memberType,
       shareCollection: parsed.data.shareCollection,
       wishlistPrivate: parsed.data.wishlistPrivate,
       showContact: parsed.data.showContact,

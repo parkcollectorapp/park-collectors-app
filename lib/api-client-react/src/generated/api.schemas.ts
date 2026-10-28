@@ -405,7 +405,21 @@ export interface HealthStatus {
   status: string;
 }
 
+/**
+ * @nullable
+ */
+export type ProfileMemberType = typeof ProfileMemberType[keyof typeof ProfileMemberType] | null;
+
+
+export const ProfileMemberType = {
+  Collector: 'Collector',
+  Admirer: 'Admirer',
+  Disney_Shopper: 'Disney Shopper',
+} as const;
+
 export interface Profile {
+  /** @nullable */
+  memberType?: ProfileMemberType;
   freeYearMember?: boolean;
   id: string;
   name: string;
@@ -419,7 +433,17 @@ export interface Profile {
   isAdmin: boolean;
 }
 
+export type ProfileInputMemberType = typeof ProfileInputMemberType[keyof typeof ProfileInputMemberType];
+
+
+export const ProfileInputMemberType = {
+  Collector: 'Collector',
+  Admirer: 'Admirer',
+  Disney_Shopper: 'Disney Shopper',
+} as const;
+
 export interface ProfileInput {
+  memberType?: ProfileInputMemberType;
   /**
      * @minLength 1
      * @maxLength 120

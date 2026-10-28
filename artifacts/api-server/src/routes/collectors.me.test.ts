@@ -60,6 +60,8 @@ const existingProfiles = [
     freeAccessUntil: null,
     stripeCustomerId: null,
     email: `${existingUserId}@example.invalid`,
+    memberType: "Collector" as const,
+    collectionVisibilityInitializedAt: null,
     phone: "existing-phone",
     joinedAt,
     shareCollection: false,
@@ -76,6 +78,8 @@ const existingProfiles = [
     freeAccessUntil: null,
     stripeCustomerId: null,
     email: `${unrelatedUserId}@example.invalid`,
+    memberType: null,
+    collectionVisibilityInitializedAt: null,
     phone: "unrelated-phone",
     joinedAt,
     shareCollection: true,
@@ -88,6 +92,7 @@ const existingProfiles = [
 
 const saveBody = {
   name: "Updated collector",
+  memberType: "Disney Shopper",
   phone: "updated-phone",
   groupConfirmed: true,
   shareCollection: true,
@@ -175,6 +180,7 @@ test("GET and PUT /api/collectors/me enforce identity and save privacy preferenc
         assert.equal(response.status, 200);
         assert.deepEqual(await response.json(), {
           id: existingUserId,
+          memberType: "Collector",
           name: "Existing authenticated collector",
           email: `${existingUserId}@example.invalid`,
           phone: "existing-phone",

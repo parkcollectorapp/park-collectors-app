@@ -2,6 +2,7 @@ import { ReplitConnectors } from "@replit/connectors-sdk";
 import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
 import { welcomeEmail, welcomeSubject } from "./welcomeContent";
+import { processSignupNotifications } from "./memberSignupNotifications";
 
 const connectors = new ReplitConnectors();
 let busy = false;
@@ -72,7 +73,10 @@ export function startWelcomeWorker() {
     busy = true;
     const client = await pool.connect().catch(() => null);
     try {
-      if (client) await processWelcomeQueue(client);
+      if (client) {
+        await processWelcomeQueue(client).catch(err => logger.error({ err }, "Welcome queue processing failed"));
+        await processSignupNotifications(client);
+      }
     } catch (err) { logger.error({ err }, "Welcome queue processing failed"); }
     finally { client?.release(); busy = false; }
   }

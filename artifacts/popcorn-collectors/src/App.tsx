@@ -3,6 +3,7 @@ import { OriginalPrice } from './components/OriginalPrice';
 import { RareFact } from './components/RareFact';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
 import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
+import { MemberTypeField, memberTypeChoice, type MemberType } from './components/MemberTypeField';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -489,26 +490,26 @@ function Account() {
   const save = useSaveMyProfile();
   const saveProfileMutation = save.mutate;
   const qc = useQueryClient();
-  const [form, setForm] = useState({ name: '', phone: '', shareCollection: true, wishlistPrivate: false, showContact: false, releaseEmails: true });
+  const [form, setForm] = useState({ name: '', phone: '', memberType: '' as MemberType | '', shareCollection: true, wishlistPrivate: false, showContact: false, releaseEmails: true });
   const [message, setMessage] = useState('');
   const importedSignup = useRef(false);
-  useEffect(() => { if (profile) setForm({ name: profile.name, phone: profile.phone, shareCollection: profile.shareCollection, wishlistPrivate: profile.wishlistPrivate, showContact: profile.showContact, releaseEmails: profile.releaseEmails }); }, [profile]);
+  useEffect(() => { if (profile) setForm({ name: profile.name, phone: profile.phone, memberType: memberTypeChoice(profile.memberType), shareCollection: profile.shareCollection, wishlistPrivate: profile.wishlistPrivate, showContact: profile.showContact, releaseEmails: profile.releaseEmails }); }, [profile]);
   useEffect(() => {
     if (importedSignup.current) return;
     const pending = sessionStorage.getItem('collector-signup-profile');
     if (!pending) return;
     importedSignup.current = true;
     try {
-      const submitted = JSON.parse(pending) as { name?: string; phone?: string; groupConfirmed?: boolean };
+      const submitted = JSON.parse(pending) as { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: string };
       if (!submitted.name || !submitted.phone || !submitted.groupConfirmed) return;
-      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true } }, {
+      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true } }, {
         onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
       });
     } catch { sessionStorage.removeItem('collector-signup-profile'); }
   }, [saveProfileMutation, qc]);
   if (isLoading) return <LoadingState />;
   if (isError || !profile) return <div><TitleBlock title="Your account" /><ErrorState retry={() => void refetch()} /><div className="auth-inline"><Link href="/sign-in">Sign in to manage your account</Link></div></div>;
-  const saveProfile = (e: FormEvent) => { e.preventDefault(); setMessage(''); const data: ProfileInput = { ...form, groupConfirmed: true }; save.mutate({ data }, { onSuccess: () => { setMessage('Your settings have been saved.'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMembersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMemberQueryKey(profile.id) }); }, onError: () => setMessage('We could not save those changes. Please try again.') }); };
+  const saveProfile = (e: FormEvent) => { e.preventDefault(); setMessage(''); const data: ProfileInput = { ...form, memberType: form.memberType || undefined, groupConfirmed: true }; save.mutate({ data }, { onSuccess: () => { setMessage('Your settings have been saved.'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMembersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMemberQueryKey(profile.id) }); }, onError: () => setMessage('We could not save those changes. Please try again.') }); };
   return <>
     <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin ? <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link> : undefined} />
     <AccountMembership /><PayoutCard />
@@ -516,6 +517,7 @@ function Account() {
       <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div>
       <label>Display name<input className="input-night" required minLength={1} maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
       <label>Email address<input className="input-night" value={profile.email} readOnly /></label>
+      <MemberTypeField value={form.memberType} onChange={memberType => setForm({ ...form, memberType })} />
       <label>Phone number<input className="input-night" required minLength={5} maxLength={40} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
       <div className="gold-line" />
       <ToggleRow title="Email me about new releases" text="Get an email when a newly added bucket appears in New Releases. On by default; sent to your sign-up email." checked={form.releaseEmails} onChange={v => setForm({ ...form, releaseEmails: v })} />
@@ -562,15 +564,25 @@ function SignupGate() {
     try {
       const value = sessionStorage.getItem('collector-signup-profile');
       if (value) {
-        const parsed = JSON.parse(value) as { name?: string; phone?: string; email?: string };
-        return { name: parsed.name || '', phone: parsed.phone || '', email: parsed.email || '' };
+        const parsed = JSON.parse(value) as { name?: string; phone?: string; email?: string; memberType?: string };
+        return { name: parsed.name || '', phone: parsed.phone || '', email: parsed.email || '', memberType: memberTypeChoice(parsed.memberType) };
       }
     } catch { sessionStorage.removeItem('collector-signup-profile'); }
-    return { name: '', phone: '', email: '' };
+    return { name: '', phone: '', email: '', memberType: '' as MemberType | '' };
   });
   const [error, setError] = useState('');
-  const validate = (e: FormEvent) => { e.preventDefault(); setError(''); if (!confirmed) { setError('Please confirm before continuing.'); return; } if (values.name.trim().length < 1 || values.phone.trim().length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) { setError('Enter your name, a valid email, and a phone number.'); return; } sessionStorage.setItem('collector-signup-profile', JSON.stringify({ ...values, groupConfirmed: true })); setContinueToClerk(true); };
-  return <><TitleBlock eyebrow="COME ON IN" title="Join the cabinet" desc="A welcoming corner for people who treasure the little keepsakes and the memories behind them." /><FoundingSpotsPromo variant="signup" />{!continueToClerk ? <form className="auth-gate surface" onSubmit={validate}><div className="group-gate"><div className="group-icon"><Star size={22} /></div><div><strong>First, join our collector group</strong><p>New accounts are for people in the Facebook community. Open the group to request membership; we cannot verify membership.</p><a className="button-quiet group-open" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group <ArrowRight size={15} /></a></div></div><label>Your name<input className="input-night" required minLength={1} maxLength={120} value={values.name} onChange={e => setValues({ ...values, name: e.target.value })} autoComplete="name" /></label><label>Email address<input className="input-night" type="email" required value={values.email} onChange={e => setValues({ ...values, email: e.target.value })} autoComplete="email" /></label><label>Phone number<input className="input-night" type="tel" required minLength={5} maxLength={40} value={values.phone} onChange={e => setValues({ ...values, phone: e.target.value })} autoComplete="tel" /></label><label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand Popcorn Collectors cannot verify this.</span></label>{error && <p role="alert" className="form-error">{error}</p>}<button className="button-gold form-submit" type="submit" disabled={!confirmed}>Create Account <ArrowRight size={16} /></button><p className="auth-footnote"><Link href="/privacy">Privacy Policy</Link> · Already have a place here? <Link href="/sign-in">Sign in</Link></p></form> : <div className="clerk-auth-panel surface"><div className="gate-passed"><Check size={16} /> Confirmation recorded on this device; membership is not verified.</div><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} initialValues={{ emailAddress: values.email }} /></div>}</>;
+  const validate = (e: FormEvent) => { e.preventDefault(); setError(''); if (!confirmed) { setError('Please confirm before continuing.'); return; } if (values.name.trim().length < 1 || values.phone.trim().length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || !values.memberType) { setError('Enter your name, a valid email, a phone number, and your member type.'); return; } sessionStorage.setItem('collector-signup-profile', JSON.stringify({ ...values, groupConfirmed: true })); setContinueToClerk(true); };
+  return <><TitleBlock eyebrow="COME ON IN" title="Join the cabinet" desc="A welcoming corner for people who treasure the little keepsakes and the memories behind them." /><FoundingSpotsPromo variant="signup" />{!continueToClerk ? <form className="auth-gate surface" onSubmit={validate}>
+    <div className="group-gate"><div className="group-icon"><Star size={22} /></div><div><strong>First, join our collector group</strong><p>New accounts are for people in the Facebook community. Open the group to request membership; we cannot verify membership.</p><a className="button-quiet group-open" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group <ArrowRight size={15} /></a></div></div>
+    <label>Your name<input className="input-night" required minLength={1} maxLength={120} value={values.name} onChange={e => setValues({ ...values, name: e.target.value })} autoComplete="name" /></label>
+    <label>Email address<input className="input-night" type="email" required value={values.email} onChange={e => setValues({ ...values, email: e.target.value })} autoComplete="email" /></label>
+    <label>Phone number<input className="input-night" type="tel" required minLength={5} maxLength={40} value={values.phone} onChange={e => setValues({ ...values, phone: e.target.value })} autoComplete="tel" /></label>
+    <MemberTypeField value={values.memberType} required onChange={memberType => setValues({ ...values, memberType })} />
+    <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand Popcorn Collectors cannot verify this.</span></label>
+    {error && <p role="alert" className="form-error">{error}</p>}
+    <button className="button-gold form-submit" type="submit" disabled={!confirmed}>Create Account <ArrowRight size={16} /></button>
+    <p className="auth-footnote"><Link href="/privacy">Privacy Policy</Link> · Already have a place here? <Link href="/sign-in">Sign in</Link></p>
+    </form> : <div className="clerk-auth-panel surface"><div className="gate-passed"><Check size={16} /> Confirmation recorded on this device; membership is not verified.</div><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} initialValues={{ emailAddress: values.email }} /></div>}</>;
 }
 
 function SignInPage() {

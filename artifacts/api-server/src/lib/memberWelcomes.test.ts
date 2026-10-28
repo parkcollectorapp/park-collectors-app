@@ -10,7 +10,7 @@ test("only new completed profiles get one welcome; exact text, delivery, retries
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    for (const table of ["collector_profiles", "membership_enrollment", "member_welcomes"]) {
+    for (const table of ["collector_profiles", "membership_enrollment", "member_welcomes", "member_signup_notifications"]) {
       await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING ALL) ON COMMIT DROP`);
     }
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone,joined_at)

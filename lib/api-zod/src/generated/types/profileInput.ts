@@ -4,8 +4,10 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { ProfileInputMemberType } from './profileInputMemberType';
 
 export interface ProfileInput {
+  memberType?: ProfileInputMemberType;
   /**
      * @minLength 1
      * @maxLength 120
