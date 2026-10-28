@@ -1,6 +1,10 @@
 import { pool, type PoolClient } from "@workspace/db";
 import { isFreeYearNumber } from "./membershipPolicy";
 import { welcomeMessage } from "./welcomeContent";
+import { createHash } from "node:crypto";
+import { TRADING_POLICY_TEXT, TRADING_POLICY_VERSION, validTradingAgreement, type TradingAgreementInput } from "@workspace/api-zod/trading-policy";
+
+export class TradingAgreementRequired extends Error {}
 
 // Both startup backfill and profile creation use this transaction-level lock.
 export async function enrollmentLock(client: PoolClient) {
@@ -47,7 +51,7 @@ export async function initializeMembership() {
   } finally { client.release(); }
 }
 
-type ProfileInput = {
+type ProfileInput = TradingAgreementInput & {
   id: string; name: string; phone: string; email: string;
   memberType?: "Collector" | "Admirer" | "Disney Shopper";
   shareCollection: boolean; showContact: boolean; releaseEmails: boolean;
@@ -57,6 +61,9 @@ type ProfileInput = {
 export async function upsertProfileWithinEnrollment(client: PoolClient, input: ProfileInput) {
   await assignExistingMembers(client);
   const existing = await client.query("SELECT id FROM collector_profiles WHERE id=$1", [input.id]);
+  if (!existing.rowCount && !validTradingAgreement(input)) {
+    throw new TradingAgreementRequired("Please read and accept the Trust, Honesty & Fair Trading Policy and sign with your full name.");
+  }
   let memberNumber: number | null = null;
   if (!existing.rowCount) {
     const { rows: [counter] } = await client.query(
@@ -78,6 +85,10 @@ export async function upsertProfileWithinEnrollment(client: PoolClient, input: P
   // Same transaction as successful profile creation/group confirmation.
   // Edits, sign-ins and existing-member backfills never enqueue a welcome.
   if (memberNumber !== null) {
+    await client.query(`INSERT INTO member_policy_acceptances
+      (member_id,policy_version,policy_text,policy_sha256,signature)
+      VALUES($1,$2,$3,$4,$5)`, [input.id, TRADING_POLICY_VERSION, TRADING_POLICY_TEXT,
+      createHash("sha256").update(TRADING_POLICY_TEXT).digest("hex"), input.tradingPolicySignature!.trim()]);
     await client.query(`INSERT INTO member_welcomes(member_id,message) VALUES($1,$2)
       ON CONFLICT(member_id) DO NOTHING`, [input.id, welcomeMessage(input.name)]);
     await client.query(`INSERT INTO member_signup_notifications(member_id) VALUES($1)

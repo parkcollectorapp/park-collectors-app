@@ -36,7 +36,7 @@ import { previewDesignSeparation, restoreCombinationFromHistory, separateDesign 
 import { PreviewDesignSeparationBody, PreviewDesignSeparationResponse, SeparateCatalogDesignBody, SeparateCatalogDesignResponse } from "@workspace/api-zod";
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import { getAiRatingsForDesign } from "../lib/aiRatings";
-import { saveCollectorProfile } from "../lib/membershipEnrollment";
+import { saveCollectorProfile, TradingAgreementRequired } from "../lib/membershipEnrollment";
 import { collectorRankings } from "../lib/collectorRankings";
 import { saleAmounts } from "../lib/marketplacePolicy";
 import { listingPhotoUrls, prepareListingPhotos } from "../lib/listingPhotos";
@@ -448,7 +448,8 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
     res.status(400).json({ error: "A verified email address is required." });
     return;
   }
-  await saveCollectorProfile({
+  try {
+    await saveCollectorProfile({
       id,
       name: parsed.data.name,
       phone: parsed.data.phone,
@@ -458,7 +459,17 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       wishlistPrivate: parsed.data.wishlistPrivate,
       showContact: parsed.data.showContact,
       releaseEmails: parsed.data.releaseEmails,
-  });
+      tradingPolicyAccepted: parsed.data.tradingPolicyAccepted,
+      tradingPolicyVersion: parsed.data.tradingPolicyVersion,
+      tradingPolicySignature: parsed.data.tradingPolicySignature,
+    });
+  } catch (error) {
+    if (error instanceof TradingAgreementRequired) {
+      res.status(400).json({ error: error.message });
+      return;
+    }
+    throw error;
+  }
   const profile = (await getProfile(id))!;
   res.json(
     SaveMyProfileResponse.parse({

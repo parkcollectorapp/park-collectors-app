@@ -9,6 +9,7 @@ import { MemberTypeField, memberTypeChoice, type MemberType } from './components
 import { MarketplaceCountBadge } from './components/MarketplaceCountBadge';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
+import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './components/TradingAgreement';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import {
@@ -546,9 +547,9 @@ function Account() {
     if (!pending) return;
     importedSignup.current = true;
     try {
-      const submitted = JSON.parse(pending) as { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: string };
-      if (!submitted.name || !submitted.phone || !submitted.groupConfirmed) return;
-      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true } }, {
+      const submitted = JSON.parse(pending) as TradingAgreementInput & { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: string };
+      if (!submitted.name || !submitted.phone || !submitted.groupConfirmed || !validTradingAgreement(submitted)) return;
+      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true, tradingPolicyAccepted: submitted.tradingPolicyAccepted, tradingPolicySignature: submitted.tradingPolicySignature, tradingPolicyVersion: submitted.tradingPolicyVersion } }, {
         onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
       });
     } catch { sessionStorage.removeItem('collector-signup-profile'); }
@@ -604,8 +605,12 @@ function Privacy() {
 }
 
 function SignupGate() {
-  const [confirmed, setConfirmed] = useState(() => Boolean(sessionStorage.getItem('collector-signup-profile')));
-  const [continueToClerk, setContinueToClerk] = useState(() => Boolean(sessionStorage.getItem('collector-signup-profile')));
+  const [agreement, setAgreement] = useState<TradingAgreementInput>(() => {
+    try { return JSON.parse(sessionStorage.getItem('collector-signup-profile') ?? '{}'); }
+    catch { return {}; }
+  });
+  const [confirmed, setConfirmed] = useState(() => validTradingAgreement(agreement) && Boolean(sessionStorage.getItem('collector-signup-profile')));
+  const [continueToClerk, setContinueToClerk] = useState(() => validTradingAgreement(agreement) && Boolean(sessionStorage.getItem('collector-signup-profile')));
   const [values, setValues] = useState(() => {
     try {
       const value = sessionStorage.getItem('collector-signup-profile');
@@ -617,7 +622,7 @@ function SignupGate() {
     return { name: '', phone: '', email: '', memberType: '' as MemberType | '' };
   });
   const [error, setError] = useState('');
-  const validate = (e: FormEvent) => { e.preventDefault(); setError(''); if (!confirmed) { setError('Please confirm before continuing.'); return; } if (values.name.trim().length < 1 || values.phone.trim().length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || !values.memberType) { setError('Enter your name, a valid email, a phone number, and your member type.'); return; } sessionStorage.setItem('collector-signup-profile', JSON.stringify({ ...values, groupConfirmed: true })); setContinueToClerk(true); };
+  const validate = (e: FormEvent) => { e.preventDefault(); setError(''); if (!confirmed) { setError('Please confirm before continuing.'); return; } if (!validTradingAgreement(agreement)) { setError('Please accept the trading policy and sign with your full name.'); return; } if (values.name.trim().length < 1 || values.phone.trim().length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || !values.memberType) { setError('Enter your name, a valid email, a phone number, and your member type.'); return; } sessionStorage.setItem('collector-signup-profile', JSON.stringify({ ...values, tradingPolicyAccepted: agreement.tradingPolicyAccepted, tradingPolicySignature: agreement.tradingPolicySignature, tradingPolicyVersion: agreement.tradingPolicyVersion, groupConfirmed: true })); setContinueToClerk(true); };
   return <><TitleBlock eyebrow="COME ON IN" title="Join the cabinet" desc="A welcoming corner for people who treasure the little keepsakes and the memories behind them." /><FoundingSpotsPromo variant="signup" />{!continueToClerk ? <form className="auth-gate surface" onSubmit={validate}>
     <div className="group-gate"><div className="group-icon"><Star size={22} /></div><div><strong>First, join our collector group</strong><p>New accounts are for people in the Facebook community. Open the group to request membership; we cannot verify membership.</p><a className="button-quiet group-open" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group <ArrowRight size={15} /></a></div></div>
     <label>Your name<input className="input-night" required minLength={1} maxLength={120} value={values.name} onChange={e => setValues({ ...values, name: e.target.value })} autoComplete="name" /></label>
@@ -626,7 +631,8 @@ function SignupGate() {
     <MemberTypeField value={values.memberType} required onChange={memberType => setValues({ ...values, memberType })} />
     <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand Popcorn Collectors cannot verify this.</span></label>
     {error && <p role="alert" className="form-error">{error}</p>}
-    <button className="button-gold form-submit" type="submit" disabled={!confirmed}>Create Account <ArrowRight size={16} /></button>
+    <TradingAgreement value={agreement} onChange={setAgreement} />
+    <button className="button-gold form-submit" type="submit" disabled={!confirmed || !validTradingAgreement(agreement)}>Create Account <ArrowRight size={16} /></button>
     <p className="auth-footnote"><Link href="/privacy">Privacy Policy</Link> · Already have a place here? <Link href="/sign-in">Sign in</Link></p>
     </form> : <div className="clerk-auth-panel surface"><div className="gate-passed"><Check size={16} /> Confirmation recorded on this device; membership is not verified.</div><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} initialValues={{ emailAddress: values.email }} /></div>}</>;
 }

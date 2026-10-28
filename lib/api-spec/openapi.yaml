@@ -1107,6 +1107,9 @@
       "ProfileInput": {
         "type": "object",
         "properties": {
+          "tradingPolicyAccepted": { "type": "boolean" },
+          "tradingPolicyVersion": { "type": "string", "maxLength": 40 },
+          "tradingPolicySignature": { "type": "string", "maxLength": 120 },
           "memberType": { "type": "string", "enum": ["Collector", "Admirer", "Disney Shopper"] },
           "name": {
             "type": "string",

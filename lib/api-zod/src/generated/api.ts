@@ -749,6 +749,10 @@ export const GetMyProfileResponse = zod.object({
 })
 
 
+export const saveMyProfileBodyTradingPolicyVersionMax = 40;
+
+export const saveMyProfileBodyTradingPolicySignatureMax = 120;
+
 export const saveMyProfileBodyNameMax = 120;
 
 export const saveMyProfileBodyPhoneMin = 5;
@@ -757,6 +761,9 @@ export const saveMyProfileBodyPhoneMax = 40;
 
 
 export const SaveMyProfileBody = zod.object({
+  "tradingPolicyAccepted": zod.boolean().optional(),
+  "tradingPolicyVersion": zod.string().max(saveMyProfileBodyTradingPolicyVersionMax).optional(),
+  "tradingPolicySignature": zod.string().max(saveMyProfileBodyTradingPolicySignatureMax).optional(),
   "memberType": zod.enum(['Collector', 'Admirer', 'Disney Shopper']).optional(),
   "name": zod.string().min(1).max(saveMyProfileBodyNameMax),
   "phone": zod.string().min(saveMyProfileBodyPhoneMin).max(saveMyProfileBodyPhoneMax),

@@ -69,6 +69,16 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   groupConfirmed: boolean("group_confirmed").notNull().default(false),
 });
 
+// Private acceptance evidence; never included in member directory responses.
+export const memberPolicyAcceptancesTable = pgTable("member_policy_acceptances", {
+  memberId: text("member_id").primaryKey().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  policyVersion: text("policy_version").notNull(),
+  policyText: text("policy_text").notNull(),
+  policySha256: text("policy_sha256").notNull(),
+  signature: text("signature").notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // Only newly completed profiles get a row; existing members are never backfilled.
 export const memberWelcomesTable = pgTable("member_welcomes", {
   memberId: text("member_id").primaryKey().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),

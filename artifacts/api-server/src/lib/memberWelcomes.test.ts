@@ -4,13 +4,14 @@ import { pool } from "@workspace/db";
 import { upsertProfileWithinEnrollment, assignExistingMembers } from "./membershipEnrollment";
 import { processWelcomeQueue, readWelcome, dismissWelcome } from "./memberWelcomes";
 import { welcomeMessage, welcomeSubject, welcomeEmail } from "./welcomeContent";
+import { TRADING_POLICY_VERSION } from "@workspace/api-zod/trading-policy";
 
 after(async () => pool.end());
 test("only new completed profiles get one welcome; exact text, delivery, retries and dismissal are independent", async () => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    for (const table of ["collector_profiles", "membership_enrollment", "member_welcomes", "member_signup_notifications"]) {
+    for (const table of ["collector_profiles", "membership_enrollment", "member_welcomes", "member_signup_notifications", "member_policy_acceptances"]) {
       await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING ALL) ON COMMIT DROP`);
     }
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone,joined_at)
@@ -20,6 +21,7 @@ test("only new completed profiles get one welcome; exact text, delivery, retries
     const input = {
       id: "new", name: "  Alex   Collector ", phone: "test-phone", email: "new@example.invalid",
       shareCollection: false, showContact: false, releaseEmails: false,
+      tradingPolicyAccepted:true,tradingPolicyVersion:TRADING_POLICY_VERSION,tradingPolicySignature:"Alex Collector",
     };
     await upsertProfileWithinEnrollment(client, input);
     const exact = "Hi Alex, welcome to Disney Popcorn Bucket Collectors! Thanks for joining us — we are collectors too, and this app was built by people who share your love for these buckets. Track your collection, build your wishlist, and buy, sell, and trade with fellow members. We are working hard to build the most accurate and secure collectors buy, sale, and trade app out there — so if you have a suggestion, spot a bucket we are missing, or need anything at all, just let us know. Happy collecting!\n\n— Jeremy, Here We Go Vacations";

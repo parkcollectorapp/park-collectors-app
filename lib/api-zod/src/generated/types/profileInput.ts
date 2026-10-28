@@ -7,6 +7,11 @@
 import type { ProfileInputMemberType } from './profileInputMemberType';
 
 export interface ProfileInput {
+  tradingPolicyAccepted?: boolean;
+  /** @maxLength 40 */
+  tradingPolicyVersion?: string;
+  /** @maxLength 120 */
+  tradingPolicySignature?: string;
   memberType?: ProfileInputMemberType;
   /**
      * @minLength 1

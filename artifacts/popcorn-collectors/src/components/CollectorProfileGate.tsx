@@ -10,6 +10,7 @@ import {
 import { MembershipCheck } from '@/components/Membership';
 import { MemberWelcome } from '@/components/MemberWelcome';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './MemberTypeField';
+import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './TradingAgreement';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const completionDraftStorageKey = (userId: string) => `collector-profile-completion-draft:${userId}`;
@@ -104,7 +105,7 @@ function SignInRequired() {
   </section>;
 }
 
-function pendingProfile(): { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: MemberType } {
+function pendingProfile(): TradingAgreementInput & { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: MemberType } {
   try {
     return JSON.parse(sessionStorage.getItem('collector-signup-profile') ?? '{}');
   } catch {
@@ -120,19 +121,23 @@ function CompleteCollectorProfile() {
   const [phone, setPhone] = useState(draft.phone ?? pending.phone ?? '');
   const [memberType, setMemberType] = useState<MemberType | ''>(draft.memberType || memberTypeChoice(pending.memberType));
   const [confirmed, setConfirmed] = useState(pending.groupConfirmed === true);
+  const [agreement, setAgreement] = useState<TradingAgreementInput>(() => validTradingAgreement(pending) ? pending : {});
   const [message, setMessage] = useState('');
   const save = useSaveMyProfile();
   const qc = useQueryClient();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!confirmed || !memberType || save.isPending) return;
+    if (!confirmed || !memberType || !validTradingAgreement(agreement) || save.isPending) return;
     setMessage('');
     save.mutate({
       data: {
         name: name.trim(), phone: phone.trim(), groupConfirmed: true,
         memberType,
         shareCollection: true, showContact: false, releaseEmails: true,
+        tradingPolicyAccepted: agreement.tradingPolicyAccepted,
+        tradingPolicySignature: agreement.tradingPolicySignature,
+        tradingPolicyVersion: agreement.tradingPolicyVersion,
       },
     }, {
       onSuccess: profile => {
@@ -159,9 +164,10 @@ function CompleteCollectorProfile() {
       <label>Phone number<input className="input-night" type="tel" autoComplete="tel" required minLength={5} maxLength={40} value={phone} onChange={e => { const nextPhone = e.target.value; setPhone(nextPhone); saveCompletionDraft(user?.id, { name, phone: nextPhone, memberType }); }} /></label>
       <MemberTypeField value={memberType} required onChange={value => { setMemberType(value); saveCompletionDraft(user?.id, { name, phone, memberType: value }); }} />
       <label className="confirm-check"><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand this app cannot verify membership.</span></label>
+      <TradingAgreement value={agreement} onChange={setAgreement} />
       <p className="auth-footnote">Your collection and wishlist are shared with signed-in members unless you make them private in Account settings. Contact information stays hidden unless you opt in. New-release email alerts start enabled; you can turn them off in Account settings. <Link href="/privacy">Privacy Policy</Link></p>
       {message && <p className="form-error" role="alert">{message}</p>}
-      <button className="button-gold form-submit" type="submit" disabled={!confirmed || !name.trim() || phone.trim().length < 5 || save.isPending}>{save.isPending ? 'Saving profile…' : 'Save profile & continue'}</button>
+      <button className="button-gold form-submit" type="submit" disabled={!confirmed || !name.trim() || phone.trim().length < 5 || !validTradingAgreement(agreement) || save.isPending}>{save.isPending ? 'Saving profile…' : 'Save profile & continue'}</button>
     </form>
   </section>;
 }

@@ -129,7 +129,7 @@ describe('CollectorProfileGate profile recovery', () => {
     expect(screen.getByLabelText('Your name')).toHaveProperty('value', 'Casey Updated');
     expect(screen.getByLabelText('Phone number')).toHaveProperty('value', '555-0199');
     expect(screen.getByLabelText('Member type')).toHaveProperty('value', 'Disney Shopper');
-    expect(screen.getByRole('checkbox')).toHaveProperty('checked', false);
+    expect(screen.getByRole('checkbox', { name: /I confirm that I am a member/ })).toHaveProperty('checked', false);
   });
 
   it('unlocks the app after a successful profile save', () => {
@@ -162,6 +162,10 @@ describe('CollectorProfileGate profile recovery', () => {
       }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Save profile & continue' }));
+    expect(mocks.mutate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /I have read and agree/ }));
+    fireEvent.change(screen.getByLabelText('Full name — electronic signature'), { target: { value: 'Casey Collector' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save profile & continue' }));
 
     expect(mocks.mutate).toHaveBeenCalledWith(
       {
@@ -173,6 +177,9 @@ describe('CollectorProfileGate profile recovery', () => {
           shareCollection: true,
           showContact: false,
           releaseEmails: true,
+          tradingPolicyAccepted: true,
+          tradingPolicyVersion: '2026-10-28',
+          tradingPolicySignature: 'Casey Collector',
         },
       },
       expect.objectContaining({ onSuccess: expect.any(Function) }),
@@ -209,6 +216,8 @@ describe('CollectorProfileGate profile recovery', () => {
       target: { value: '555-0100' },
     });
     fireEvent.change(screen.getByLabelText('Member type'), { target: { value: 'Admirer' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /I have read and agree/ }));
+    fireEvent.change(screen.getByLabelText('Full name — electronic signature'), { target: { value: 'Casey Collector' } });
     fireEvent.click(
       screen.getByRole('checkbox', {
         name: /I confirm that I am a member of the Facebook group/,
@@ -241,7 +250,7 @@ describe('CollectorProfileGate profile recovery', () => {
     );
     expect(screen.getByLabelText('Your name')).toHaveProperty('value', 'Casey Collector');
     expect(screen.getByLabelText('Phone number')).toHaveProperty('value', '555-0100');
-    expect(screen.getByRole('checkbox')).toHaveProperty('checked', false);
+    expect(screen.getByRole('checkbox', { name: /I confirm that I am a member/ })).toHaveProperty('checked', false);
   });
 
   it('keeps group confirmation required before profile submission', () => {
@@ -251,7 +260,7 @@ describe('CollectorProfileGate profile recovery', () => {
       </CollectorProfileGate>,
     );
 
-    expect(screen.getByRole('checkbox')).toHaveProperty('checked', false);
+    expect(screen.getByRole('checkbox', { name: /I confirm that I am a member/ })).toHaveProperty('checked', false);
     expect(screen.getByRole('button', { name: 'Save profile & continue' })).toHaveProperty(
       'disabled',
       true,
