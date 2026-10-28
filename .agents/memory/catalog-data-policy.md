@@ -17,6 +17,12 @@ The catalog's scope is premium character-inspired popcorn buckets, not standard 
 
 ## Shared designs across park releases
 
+The owner confirms Food & Wine Perfect Picnic Basket belongs under the same Perfect Picnic Basket design, not a separate listing.
+
+**Why:** The owner explicitly treats the Food & Wine appearance as a release despite the historical note calling it a festival variant.
+
+**How to apply:** Keep the Disneyland, Hollywood Studios, and EPCOT releases together without changing their original notes or losing member selections.
+
 The owner confirms Disneyland Paris Pride Mickey, Rainbow Disney Pride Mickey Balloon, and the 2023 Pride Mickey Balloon are the same design.
 
 **Why:** The Paris event title does not designate a separate physical design in this owner-confirmed case.

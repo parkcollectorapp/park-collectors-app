@@ -9,6 +9,43 @@ import { CombineCatalogDesignsBody } from "@workspace/api-zod";
 
 after(async () => { await pool.end(); });
 
+test("Food and Wine Perfect Picnic Basket is a release of the same picnic basket", async () => {
+  const rollback = new Error("Picnic basket test rollback");
+  const ids = ["192", "201", "207"];
+  try {
+    await db.transaction(async tx => {
+      const before = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      assert.equal(before.length, 3);
+      await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
+      await tx.delete(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "192"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      const resolver = await loadCatalogDesigns(tx);
+      const designs = resolver.groupCatalogRecords(before);
+      assert.equal(designs.length, 1);
+      assert.equal(designs[0].id, "192");
+      assert.equal(designs[0].name, "Perfect Picnic Basket");
+      assert.deepEqual(designs[0].releases.map(release => release.releaseDate), ["2023-03-19", "2023-05-15", "2023-06-30"]);
+      assert.ok(designs[0].festivals.includes("EPCOT Food & Wine"));
+      assert.deepEqual(new Set(designs[0].releases.map(release => release.id)), new Set(ids));
+      const selections = ids.map(bucketId => ({ bucketId, owned: true, wishlisted: true }));
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "owned")], ["192"]);
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "wishlisted")], ["192"]);
+      assert.deepEqual(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), before);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      assert.equal((await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "192"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ))).length, 1);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+});
+
 test("Paris and 2023 Pride Mickey join Rainbow Pride balloon with three releases preserved", async () => {
   const rollback = new Error("Pride balloon test rollback");
   const ids = ["172", "202", "204"];

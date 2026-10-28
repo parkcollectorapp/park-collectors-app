@@ -13,6 +13,14 @@ type ConfirmedCrossNameDesignGroup = {
 
 const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
   {
+    canonicalId: "192",
+    releases: [
+      { id: "192", name: "Perfect Picnic Basket" },
+      { id: "201", name: "Perfect Picnic Basket" },
+      { id: "207", name: "Food & Wine Perfect Picnic Basket" },
+    ],
+  },
+  {
     canonicalId: "172",
     releases: [
       { id: "172", name: "Rainbow Disney Pride Mickey Balloon" },
