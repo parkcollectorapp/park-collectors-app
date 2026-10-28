@@ -9,13 +9,13 @@ import { CombineCatalogDesignsBody } from "@workspace/api-zod";
 
 after(async () => { await pool.end(); });
 
-test("Paris Pride Mickey joins Rainbow Pride balloon with both releases preserved", async () => {
+test("Paris and 2023 Pride Mickey join Rainbow Pride balloon with three releases preserved", async () => {
   const rollback = new Error("Pride balloon test rollback");
-  const ids = ["172", "204"];
+  const ids = ["172", "202", "204"];
   try {
     await db.transaction(async tx => {
       const before = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
-      assert.equal(before.length, 2);
+      assert.equal(before.length, 3);
       const handsBefore = await tx.select().from(catalogDesignMembersTable).where(eq(catalogDesignMembersTable.releaseId, "287"));
       await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
       await tx.delete(catalogDesignHistoryTable).where(and(
@@ -28,7 +28,7 @@ test("Paris Pride Mickey joins Rainbow Pride balloon with both releases preserve
       assert.equal(designs.length, 1);
       assert.equal(designs[0].id, "172");
       assert.equal(designs[0].name, "Rainbow Disney Pride Mickey Balloon");
-      assert.deepEqual(designs[0].releases.map(release => release.releaseDate), ["2022-09-19", "2023-06-17"]);
+      assert.deepEqual(designs[0].releases.map(release => release.releaseDate), ["2022-09-19", "2023-06-01", "2023-06-17"]);
       assert.deepEqual(new Set(designs[0].releases.map(release => release.id)), new Set(ids));
       const selections = ids.map(bucketId => ({ bucketId, owned: true, wishlisted: true }));
       assert.deepEqual([...resolver.selectedDesignIds(selections, "owned")], ["172"]);
