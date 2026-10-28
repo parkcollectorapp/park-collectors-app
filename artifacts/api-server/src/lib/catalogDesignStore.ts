@@ -13,6 +13,14 @@ type ConfirmedCrossNameDesignGroup = {
 
 const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
   {
+    canonicalId: "13",
+    releases: [
+      { id: "13", name: "Flying Dumbo" },
+      { id: "14", name: "Dumbo" },
+      { id: "69", name: "Dumbo" },
+    ],
+  },
+  {
     canonicalId: "192",
     releases: [
       { id: "192", name: "Perfect Picnic Basket" },

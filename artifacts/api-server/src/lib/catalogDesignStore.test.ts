@@ -9,6 +9,47 @@ import { CombineCatalogDesignsBody } from "@workspace/api-zod";
 
 after(async () => { await pool.end(); });
 
+test("Dumbo and Flying Dumbo share one design with all releases and selections preserved", async () => {
+  const rollback = new Error("Dumbo test rollback");
+  const ids = ["13", "14", "69"];
+  try {
+    await db.transaction(async tx => {
+      const before = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      assert.equal(before.length, 3);
+      const timothyBefore = await tx.select().from(catalogDesignMembersTable)
+        .where(eq(catalogDesignMembersTable.releaseId, "44"));
+      await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
+      await tx.delete(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "13"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      const resolver = await loadCatalogDesigns(tx);
+      const designs = resolver.groupCatalogRecords(before);
+      assert.equal(designs.length, 1);
+      assert.equal(designs[0].id, "13");
+      assert.equal(designs[0].name, "Flying Dumbo");
+      assert.deepEqual(new Set(designs[0].releases.map(release => release.id)), new Set(ids));
+      assert.deepEqual(designs[0].releases.map(release => release.releaseDate),
+        ["2013-03-01", "2013-03-26", "2018-04-01"]);
+      const selections = ids.map(bucketId => ({ bucketId, owned: true, wishlisted: true }));
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "owned")], ["13"]);
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "wishlisted")], ["13"]);
+      assert.deepEqual(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), before);
+      assert.deepEqual(await tx.select().from(catalogDesignMembersTable)
+        .where(eq(catalogDesignMembersTable.releaseId, "44")), timothyBefore);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      assert.equal((await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "13"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ))).length, 1);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+});
+
 test("Food and Wine Perfect Picnic Basket is a release of the same picnic basket", async () => {
   const rollback = new Error("Picnic basket test rollback");
   const ids = ["192", "201", "207"];
