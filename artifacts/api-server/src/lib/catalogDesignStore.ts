@@ -13,6 +13,29 @@ type ConfirmedCrossNameDesignGroup = {
 
 const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
   {
+    canonicalId: "95",
+    releases: [
+      { id: "95", name: "Professor Phineas Plump" },
+      { id: "100", name: "Phineas Hitchhiking Ghost" },
+    ],
+  },
+  {
+    canonicalId: "73",
+    releases: [
+      { id: "73", name: "Sulley — Pixar Fest" },
+      { id: "84", name: "Sulley" },
+      { id: "86", name: "Sulley" },
+    ],
+  },
+  {
+    canonicalId: "60",
+    releases: [
+      { id: "60", name: "Holiday Pluto" },
+      { id: "81", name: "Pluto Green Christmas Sweater" },
+      { id: "82", name: "Holiday Pluto" },
+    ],
+  },
+  {
     canonicalId: "88",
     releases: [
       { id: "88", name: "Sweethearts Nite Minnie Balloon" },

@@ -9,6 +9,121 @@ import { CombineCatalogDesignsBody } from "@workspace/api-zod";
 
 after(async () => { await pool.end(); });
 
+test("Professor Phineas and Phineas Hitchhiking Ghost share one design and both releases", async () => {
+  const rollback = new Error("Phineas test rollback");
+  const ids = ["95", "100"];
+  try {
+    await db.transaction(async tx => {
+      const before = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      assert.equal(before.length, 2);
+      await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
+      await tx.delete(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "95"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      const resolver = await loadCatalogDesigns(tx);
+      const designs = resolver.groupCatalogRecords(before);
+      assert.equal(designs.length, 1);
+      assert.equal(designs[0].id, "95");
+      assert.equal(designs[0].name, "Professor Phineas Plump");
+      assert.deepEqual(designs[0].releases.map(release => release.releaseDate), ["2019-08-01", "2019-08-16"]);
+      assert.deepEqual(new Set(designs[0].releases.map(release => release.id)), new Set(ids));
+      const selections = ids.map(bucketId => ({ bucketId, owned: true, wishlisted: true }));
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "owned")], ["95"]);
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "wishlisted")], ["95"]);
+      assert.deepEqual(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), before);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      assert.equal((await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "95"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ))).length, 1);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+});
+
+test("Sulley Pixar Fest joins Sulley releases without changing Santa Sulley", async () => {
+  const rollback = new Error("Sulley test rollback");
+  const ids = ["73", "84", "86"];
+  const santaIds = ["257", "260", "312", "318"];
+  try {
+    await db.transaction(async tx => {
+      const before = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      const santaBefore = await tx.select().from(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, santaIds));
+      assert.equal(before.length, 3);
+      await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
+      await tx.delete(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "73"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      const resolver = await loadCatalogDesigns(tx);
+      const designs = resolver.groupCatalogRecords(before);
+      assert.equal(designs.length, 1);
+      assert.equal(designs[0].id, "73");
+      assert.deepEqual(designs[0].releases.map(release => release.year), [2018, 2018, 2019]);
+      assert.deepEqual(new Set(designs[0].releases.map(release => release.id)), new Set(ids));
+      const selections = [
+        { bucketId: "84", owned: true, wishlisted: false },
+        { bucketId: "86", owned: true, wishlisted: true },
+      ];
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "owned")], ["73"]);
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "wishlisted")], ["73"]);
+      assert.deepEqual(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), before);
+      assert.deepEqual(await tx.select().from(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, santaIds)), santaBefore);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      assert.equal((await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "73"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ))).length, 1);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+});
+
+test("Holiday Pluto and green Christmas sweater share one design with three releases", async () => {
+  const rollback = new Error("Pluto test rollback");
+  const ids = ["60", "81", "82"];
+  try {
+    await db.transaction(async tx => {
+      const before = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      assert.equal(before.length, 3);
+      await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
+      await tx.delete(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "60"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      const resolver = await loadCatalogDesigns(tx);
+      const designs = resolver.groupCatalogRecords(before);
+      assert.equal(designs.length, 1);
+      assert.equal(designs[0].id, "60");
+      assert.equal(designs[0].name, "Holiday Pluto");
+      assert.deepEqual(designs[0].releases.map(release => release.year), [2017, 2018, 2018]);
+      assert.deepEqual(new Set(designs[0].releases.map(release => release.id)), new Set(ids));
+      assert.equal(resolver.selectedDesignIds([
+        { bucketId: "81", owned: true, wishlisted: true },
+        { bucketId: "82", owned: true, wishlisted: false },
+      ], "owned").size, 1);
+      assert.equal(resolver.canonicalDesignId("81"), "60");
+      assert.deepEqual(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), before);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      assert.equal((await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "60"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ))).length, 1);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+});
+
 test("owner-confirmed pink love balloon has one listing and three preserved releases", async () => {
   const rollback = new Error("pink balloon test rollback");
   const ids = ["88", "187", "227"];

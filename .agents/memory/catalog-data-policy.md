@@ -17,6 +17,24 @@ The catalog's scope is premium character-inspired popcorn buckets, not standard 
 
 ## Shared designs across park releases
 
+The owner confirms Professor Phineas Plump and Phineas Hitchhiking Ghost are the same bucket design.
+
+**Why:** The professor and hitchhiking-ghost titles refer to the same owner-confirmed design, not two variants.
+
+**How to apply:** Show one catalog design with both 2019 coast releases and member selections preserved.
+
+The owner confirms Sulley and Sulley — Pixar Fest are the same design across the 2018 Disneyland and 2018/2019 Walt Disney World releases.
+
+**Why:** Pixar Fest identifies a release event rather than a distinct bucket design.
+
+**How to apply:** Keep these releases together with their history preserved; do not include the separate Santa Sulley design.
+
+The owner confirms Holiday Pluto and Pluto Green Christmas Sweater are the same design, including the 2017 Walt Disney World and 2018 Disneyland/Walt Disney World releases.
+
+**Why:** The green-sweater name is a release alias, not a distinct bucket.
+
+**How to apply:** Keep these together as one design with each release's history and member selections preserved.
+
 The owner confirms the 2019 Sweethearts Nite Minnie Balloon, 2023 Sweethearts' Nite Mickey Balloon, and 2024 Polka-Dot Valentine Mickey Balloon are the same pink love balloon design with three releases.
 
 **Why:** Differing Minnie/Mickey names do not imply separate physical designs in this owner-confirmed case.
