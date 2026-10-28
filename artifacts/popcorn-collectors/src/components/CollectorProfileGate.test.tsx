@@ -31,7 +31,7 @@ vi.mock('@/components/Membership', () => ({
   MembershipCheck: ({children}: {children: import('react').ReactNode}) => children,
 }));
 vi.mock('@/components/MemberWelcome', () => ({
-  MemberWelcome: () => null,
+  MemberWelcome: ({children}: {children: import('react').ReactNode}) => children,
 }));
 
 vi.mock('@tanstack/react-query', () => ({

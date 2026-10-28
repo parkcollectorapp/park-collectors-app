@@ -1,29 +1,36 @@
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import { getGetMemberWelcomeQueryKey, useDismissMemberWelcome, useGetMemberWelcome } from '@workspace/api-client-react';
+import { WelcomeGuide } from './WelcomeGuide';
 
-export function MemberWelcome({ memberId }: { memberId: string }) {
+export function MemberWelcome({ memberId, children }: { memberId: string; children?: ReactNode }) {
   const client = useQueryClient();
+  const [location, setLocation] = useLocation();
   const [error, setError] = useState('');
   const queryKey = [...getGetMemberWelcomeQueryKey(), memberId];
   const welcome = useGetMemberWelcome({ query: { queryKey, staleTime: 0 } });
   const dismiss = useDismissMemberWelcome({
     mutation: {
-      onSuccess: data => { client.setQueryData(queryKey, data); setError(''); },
-      onError: () => setError('Your welcome could not be dismissed. Please try again.'),
+      onSuccess: data => { client.setQueryData(queryKey, data); setError(''); setLocation('/', {replace: true}); },
+      onError: () => setError('Your introduction could not be saved. Please try again.'),
     },
   });
-  if (!welcome.data?.message) return null;
-  return <section className="surface" aria-labelledby="member-welcome-heading"
-    style={{ padding: 'clamp(20px, 4vw, 32px)', marginBottom: 24, border: '1px solid #cda953' }}>
-    <h2 id="member-welcome-heading" className="story" style={{ color: '#eed58e', marginTop: 0 }}>
-      {welcome.data.subject}
-    </h2>
-    <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.8 }}>{welcome.data.message}</p>
-    {error && <p role="alert" className="form-error">{error}</p>}
-    <button className="button-gold" type="button" disabled={dismiss.isPending}
-      onClick={() => dismiss.mutate()}>
-      {dismiss.isPending ? 'Saving…' : 'Thanks, let’s collect!'}
-    </button>
+  useEffect(() => {
+    if (welcome.data?.message && location !== '/welcome') setLocation('/welcome', {replace: true});
+  }, [welcome.data?.message, location, setLocation]);
+  if (welcome.isLoading) return <section className="empty-panel" role="status">Opening your app introduction…</section>;
+  if (welcome.isError && !welcome.data) return <section className="empty-panel surface" role="alert">
+    <h2 className="story">Your introduction could not be opened</h2>
+    <p>Your account and collection have not been changed.</p>
+    <button className="button-gold" onClick={() => void welcome.refetch()}>Try again</button>
   </section>;
+  if (!welcome.data?.message) return <>{children}</>;
+  return <WelcomeGuide welcomeMessage={welcome.data.message} onContinue={() => dismiss.mutate()}
+    isSaving={dismiss.isPending} error={error} />;
+}
+
+export function WelcomeGuidePage() {
+  const [, setLocation] = useLocation();
+  return <WelcomeGuide revisit onContinue={() => setLocation('/')} />;
 }

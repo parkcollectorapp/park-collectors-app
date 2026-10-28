@@ -11,6 +11,7 @@ import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@t
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './components/TradingAgreement';
 import { MembershipTermsPage } from './components/MembershipTerms';
+import { WelcomeGuidePage } from './components/MemberWelcome';
 import { getGetMyTermsAgreementQueryKey } from '@workspace/api-client-react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
@@ -562,6 +563,7 @@ function Account() {
   return <>
     <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin || isReseller(profile) ? <div className="collection-header-actions">{isReseller(profile) && <Link href="/reseller" className="button-quiet" data-testid="link-account-reseller"><Bookmark size={16} /> Reseller dashboard</Link>}{profile.isAdmin && <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link>}</div> : undefined} />
     <AccountMembership /><PayoutCard />
+    <p><Link href="/welcome" className="text-link">App guide &amp; installation instructions <ArrowRight size={15} /></Link></p>
     <form className="account-form surface" onSubmit={saveProfile}>
       <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div>
       <label>Display name<input className="input-night" required minLength={1} maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
@@ -685,6 +687,7 @@ function Router() {
     <Route path="/members"><Page><Members /></Page></Route>
     <Route path="/privacy"><Page><Privacy /></Page></Route>
     <Route path="/terms"><Page><MembershipTermsPage /></Page></Route>
+    <Route path="/welcome"><Page><WelcomeGuidePage /></Page></Route>
     <Route path="/contact"><Redirect to="/account" /></Route>
     <Route path="/orders"><Page><ProtectedAccount><OrdersRoute /></ProtectedAccount></Page></Route>
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>
