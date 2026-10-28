@@ -4,14 +4,14 @@ import { pool } from "@workspace/db";
 import { assignExistingMembers, upsertProfileWithinEnrollment } from "./membershipEnrollment";
 import { processSignupNotifications } from "./memberSignupNotifications";
 import { SaveMyProfileBody } from "@workspace/api-zod";
-import { TRADING_POLICY_VERSION } from "@workspace/api-zod/trading-policy";
+import { TERMS_VERSION as TRADING_POLICY_VERSION, TERMS_DOCUMENTS } from "@workspace/api-zod/membership-terms";
 
 after(async () => pool.end());
 test("member types persist and only new completed profiles notify the owner, once, with retries", async () => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    for (const table of ["collector_profiles", "membership_enrollment", "member_welcomes", "member_signup_notifications", "member_policy_acceptances"]) {
+    for (const table of ["collector_profiles", "membership_enrollment", "member_welcomes", "member_signup_notifications", "member_policy_acceptances", "member_terms_acceptances"]) {
       await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING ALL) ON COMMIT DROP`);
     }
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone)
@@ -19,7 +19,8 @@ test("member types persist and only new completed profiles notify the owner, onc
     await assignExistingMembers(client);
     assert.equal((await client.query("SELECT count(*)::int n FROM member_signup_notifications")).rows[0].n, 0);
     const base = { name: "New Member", phone: "test-phone", shareCollection: true, showContact: false, releaseEmails: false,
-      tradingPolicyAccepted:true,tradingPolicyVersion:TRADING_POLICY_VERSION,tradingPolicySignature:"New Member" };
+      tradingPolicyAccepted:true,tradingPolicyVersion:TRADING_POLICY_VERSION,tradingPolicySignature:"New Member",
+      acceptedPolicyIds: TERMS_DOCUMENTS.map(doc => doc.id) };
     for (const memberType of ["Collector", "Admirer", "Disney Shopper"] as const) {
       const input = { ...base, id: memberType, email: `${memberType.replaceAll(" ", "")}@example.invalid`, memberType };
       await upsertProfileWithinEnrollment(client, input);

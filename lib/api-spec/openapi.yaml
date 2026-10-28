@@ -10,6 +10,13 @@
     }
   ],
   "paths": {
+    "/collectors/terms": {
+      "get": {"operationId":"getMyTermsAgreement","responses":{"200":{"description":"Own terms acceptance and arbitration opt-out status","content":{"application/json":{"schema":{"$ref":"#/components/schemas/TermsAgreementStatus"}}}}}},
+      "post": {"operationId":"acceptMembershipTerms","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/TermsAgreementInput"}}}},"responses":{"200":{"description":"Signed terms recorded once","content":{"application/json":{"schema":{"$ref":"#/components/schemas/TermsAgreementStatus"}}}}}}
+    },
+    "/collectors/terms/arbitration-opt-out": {
+      "post": {"operationId":"optOutOfArbitration","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ArbitrationOptOutInput"}}}},"responses":{"200":{"description":"Written arbitration opt-out saved without changing membership access","content":{"application/json":{"schema":{"$ref":"#/components/schemas/TermsAgreementStatus"}}}}}}
+    },
     "/collectors/listing-photos/{id}": {
       "get": {
         "operationId": "getListingPhoto",
@@ -1107,6 +1114,7 @@
       "ProfileInput": {
         "type": "object",
         "properties": {
+          "acceptedPolicyIds": { "type":"array", "maxItems":4, "items":{"type":"string","enum":["trading","liability","intellectual-property","arbitration"]} },
           "tradingPolicyAccepted": { "type": "boolean" },
           "tradingPolicyVersion": { "type": "string", "maxLength": 40 },
           "tradingPolicySignature": { "type": "string", "maxLength": 120 },
@@ -1146,6 +1154,32 @@
           "showContact",
           "releaseEmails"
         ]
+      },
+      "TermsAgreementInput": {
+        "type":"object",
+        "required":["tradingPolicyAccepted","tradingPolicyVersion","tradingPolicySignature","acceptedPolicyIds"],
+        "properties":{
+          "tradingPolicyAccepted":{"type":"boolean","enum":[true]},
+          "tradingPolicyVersion":{"type":"string","maxLength":40},
+          "tradingPolicySignature":{"type":"string","minLength":2,"maxLength":120},
+          "acceptedPolicyIds":{"type":"array","minItems":4,"maxItems":4,"uniqueItems":true,"items":{"type":"string","enum":["trading","liability","intellectual-property","arbitration"]}}
+        }
+      },
+      "TermsAgreementStatus": {
+        "type":"object",
+        "required":["accepted","version","arbitrationVersion","acceptedAt","signature","arbitrationOptedOutAt","arbitrationOptOutDeadline"],
+        "properties":{
+          "accepted":{"type":"boolean"},
+          "version":{"type":"string"},
+          "arbitrationVersion":{"type":["string","null"]},
+          "acceptedAt":{"type":["string","null"]},
+          "signature":{"type":["string","null"]},
+          "arbitrationOptedOutAt":{"type":["string","null"]},
+          "arbitrationOptOutDeadline":{"type":["string","null"]}
+        }
+      },
+      "ArbitrationOptOutInput": {
+        "type":"object","required":["confirm"],"properties":{"confirm":{"type":"boolean","enum":[true]}}
       },
       "Shelf": {
         "type": "object",

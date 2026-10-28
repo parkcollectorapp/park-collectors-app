@@ -8,10 +8,12 @@ import marketplaceRouter from "./marketplace";
 import messagesRouter from "./messages";
 import welcomeRouter from "./welcome";
 import listingPhotosRouter from "./listingPhotos";
+import memberTermsRouter from "./memberTerms";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(memberTermsRouter);
 router.use(welcomeRouter);
 router.use(listingPhotosRouter);
 router.use(membershipRouter);

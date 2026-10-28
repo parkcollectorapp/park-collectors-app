@@ -462,6 +462,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       tradingPolicyAccepted: parsed.data.tradingPolicyAccepted,
       tradingPolicyVersion: parsed.data.tradingPolicyVersion,
       tradingPolicySignature: parsed.data.tradingPolicySignature,
+      acceptedPolicyIds: parsed.data.acceptedPolicyIds,
     });
   } catch (error) {
     if (error instanceof TradingAgreementRequired) {

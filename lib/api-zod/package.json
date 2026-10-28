@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./marketplace-policy": "./src/marketplace-policy.ts",
-    "./trading-policy": "./src/trading-policy.ts"
+    "./trading-policy": "./src/trading-policy.ts",
+    "./membership-terms": "./src/membership-terms.ts"
   },
   "dependencies": {
     "zod": "catalog:"

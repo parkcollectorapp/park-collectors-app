@@ -7,6 +7,7 @@
 
 export * from './adminStats';
 export * from './aiRatingScores';
+export * from './arbitrationOptOutInput';
 export * from './bucket';
 export * from './bucketRelease';
 export * from './bucketStateInput';
@@ -69,6 +70,7 @@ export * from './memberWelcome';
 export * from './personalRatings';
 export * from './profile';
 export * from './profileInput';
+export * from './profileInputAcceptedPolicyIdsItem';
 export * from './profileInputMemberType';
 export * from './profileMemberType';
 export * from './publicContribution';
@@ -81,3 +83,6 @@ export * from './shippingQuoteInput';
 export * from './shippingQuoteInputCountry';
 export * from './success';
 export * from './summary';
+export * from './termsAgreementInput';
+export * from './termsAgreementInputAcceptedPolicyIdsItem';
+export * from './termsAgreementStatus';

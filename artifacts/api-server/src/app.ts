@@ -8,6 +8,7 @@ import { logger } from "./lib/logger";
 import { WebhookHandlers } from "./webhookHandlers";
 import { stripeReady } from "./stripeClient";
 import { membershipAccess } from "./lib/membershipAccess";
+import { termsAccess } from "./middlewares/termsAccess";
 import {
   CLERK_PROXY_PATH,
   clerkProxyMiddleware,
@@ -61,6 +62,6 @@ app.use(
   })),
 );
 
-app.use("/api", membershipAccess, router);
+app.use("/api", termsAccess, membershipAccess, router);
 
 export default app;

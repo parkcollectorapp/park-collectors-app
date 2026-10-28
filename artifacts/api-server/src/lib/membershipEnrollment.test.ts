@@ -3,7 +3,7 @@ import { test, after } from "node:test";
 import { pool } from "@workspace/db";
 import { assignExistingMembers, upsertProfileWithinEnrollment } from "./membershipEnrollment";
 import { freeYearSpotsLeft, membershipState } from "./membershipPolicy";
-import { TRADING_POLICY_VERSION } from "@workspace/api-zod/trading-policy";
+import { TERMS_VERSION as TRADING_POLICY_VERSION, TERMS_DOCUMENTS } from "@workspace/api-zod/membership-terms";
 
 after(async () => pool.end());
 test("49th/50th get 12 months, 51st pending; conversion and edits preserve original dates",async () => {
@@ -16,6 +16,7 @@ test("49th/50th get 12 months, 51st pending; conversion and edits preserve origi
     await client.query("CREATE TEMP TABLE member_welcomes (LIKE public.member_welcomes INCLUDING ALL) ON COMMIT DROP");
     await client.query("CREATE TEMP TABLE member_signup_notifications (LIKE public.member_signup_notifications INCLUDING ALL) ON COMMIT DROP");
     await client.query("CREATE TEMP TABLE member_policy_acceptances (LIKE public.member_policy_acceptances INCLUDING ALL) ON COMMIT DROP");
+    await client.query("CREATE TEMP TABLE member_terms_acceptances (LIKE public.member_terms_acceptances INCLUDING ALL) ON COMMIT DROP");
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone,joined_at)
       SELECT 'fixture-'||n,'Fixture','fixture-'||n||'@example.invalid','test-phone',
         timestamptz '2020-01-01'+ n*interval '1 second' FROM generate_series(1,48) n ORDER BY n DESC`);
@@ -34,6 +35,7 @@ test("49th/50th get 12 months, 51st pending; conversion and edits preserve origi
         id:`fixture-${n}`,name:"Fixture",email:`fixture-${n}@example.invalid`,phone:"test-phone",
         shareCollection:false,showContact:false,releaseEmails:true,
         tradingPolicyAccepted:true,tradingPolicyVersion:TRADING_POLICY_VERSION,tradingPolicySignature:"Fixture Member",
+        acceptedPolicyIds: TERMS_DOCUMENTS.map(doc => doc.id),
       });
       const {rows:[profile]} = await client.query(`SELECT member_number,free_access_until,wishlist_private,
         free_access_until = joined_at + interval '12 months' AS correct

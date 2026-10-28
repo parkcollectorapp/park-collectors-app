@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import { TRADING_POLICY_TEXT, TRADING_POLICY_VERSION, validTradingAgreement } from "@workspace/api-zod/trading-policy";
 import { TradingAgreementRequired, upsertProfileWithinEnrollment } from "./membershipEnrollment";
+import { TERMS_VERSION, TERMS_DOCUMENTS } from "@workspace/api-zod/membership-terms";
 
 after(async () => pool.end());
 
@@ -27,7 +28,7 @@ test("new membership requires signed evidence atomically; edits cannot overwrite
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    for (const table of ["collector_profiles", "membership_enrollment", "member_welcomes", "member_signup_notifications", "member_policy_acceptances"]) {
+    for (const table of ["collector_profiles", "membership_enrollment", "member_welcomes", "member_signup_notifications", "member_policy_acceptances", "member_terms_acceptances"]) {
       await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING ALL) ON COMMIT DROP`);
     }
     const base = { id: "policy-fixture", name: "Alex Collector", email: "policy-fixture@example.invalid", phone: "test-phone",
@@ -38,7 +39,8 @@ test("new membership requires signed evidence atomically; edits cannot overwrite
     await assert.rejects(upsertProfileWithinEnrollment(client, { ...base, tradingPolicyAccepted: false,
       tradingPolicyVersion: TRADING_POLICY_VERSION, tradingPolicySignature: "Alex Collector" }), TradingAgreementRequired);
     await upsertProfileWithinEnrollment(client, { ...base, tradingPolicyAccepted: true,
-      tradingPolicyVersion: TRADING_POLICY_VERSION, tradingPolicySignature: "  Alex Collector  " });
+      tradingPolicyVersion: TERMS_VERSION, tradingPolicySignature: "  Alex Collector  ",
+      acceptedPolicyIds: TERMS_DOCUMENTS.map(doc => doc.id) });
     const evidence = (await client.query("SELECT * FROM member_policy_acceptances")).rows;
     assert.equal(evidence.length, 1);
     assert.equal(evidence[0].member_id, base.id);

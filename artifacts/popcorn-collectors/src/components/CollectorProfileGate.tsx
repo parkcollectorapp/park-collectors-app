@@ -11,6 +11,7 @@ import { MembershipCheck } from '@/components/Membership';
 import { MemberWelcome } from '@/components/MemberWelcome';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './MemberTypeField';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './TradingAgreement';
+import { MembershipTermsGate } from './MembershipTerms';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const completionDraftStorageKey = (userId: string) => `collector-profile-completion-draft:${userId}`;
@@ -50,9 +51,9 @@ function saveCompletionDraft(userId: string | undefined, draft: ProfileCompletio
   }
 }
 
-export function apiFailure(error: unknown): { status?: number; data?: { error?: string } } {
+export function apiFailure(error: unknown): { status?: number; data?: { error?: string; code?: string } } {
   return error && typeof error === 'object'
-    ? error as { status?: number; data?: { error?: string } }
+    ? error as { status?: number; data?: { error?: string; code?: string } }
     : {};
 }
 
@@ -60,7 +61,7 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn, user } = useUser();
   const { signOut } = useClerk();
   const [location] = useLocation();
-  const bypass = location === '/privacy' || location === '/contact' || location.startsWith('/sign-');
+  const bypass = location === '/privacy' || location === '/terms' || location === '/contact' || location.startsWith('/sign-');
   const isLanding = location === '/';
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
   const enabled = Boolean(isLoaded && isSignedIn && !bypass);
@@ -79,7 +80,7 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
   if (!isSignedIn && isLanding) return <>{children}</>;
   if (!isSignedIn) return <SignInRequired />;
   if (profile.isLoading) return <div className="empty-panel" role="status"><LoaderCircle className="animate-spin" /><p>Opening your collector profile…</p></div>;
-  if (profile.data) return <>{user && <MemberWelcome key={user.id} memberId={user.id} />}<MembershipCheck>{children}</MembershipCheck></>;
+  if (profile.data) return <MembershipTermsGate>{user && <MemberWelcome key={user.id} memberId={user.id} />}<MembershipCheck>{children}</MembershipCheck></MembershipTermsGate>;
   const failure = apiFailure(profile.error);
   if (failure.status === 404 && failure.data?.error === 'Collector profile not found.') {
     return <CompleteCollectorProfile />;
@@ -138,6 +139,7 @@ function CompleteCollectorProfile() {
         tradingPolicyAccepted: agreement.tradingPolicyAccepted,
         tradingPolicySignature: agreement.tradingPolicySignature,
         tradingPolicyVersion: agreement.tradingPolicyVersion,
+        acceptedPolicyIds: agreement.acceptedPolicyIds,
       },
     }, {
       onSuccess: profile => {

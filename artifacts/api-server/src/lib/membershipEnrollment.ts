@@ -2,7 +2,9 @@ import { pool, type PoolClient } from "@workspace/db";
 import { isFreeYearNumber } from "./membershipPolicy";
 import { welcomeMessage } from "./welcomeContent";
 import { createHash } from "node:crypto";
-import { TRADING_POLICY_TEXT, TRADING_POLICY_VERSION, validTradingAgreement, type TradingAgreementInput } from "@workspace/api-zod/trading-policy";
+import { TRADING_POLICY_TEXT, TRADING_POLICY_VERSION } from "@workspace/api-zod/trading-policy";
+import { validMembershipTerms, type MembershipTermsInput } from "@workspace/api-zod/membership-terms";
+import { recordTermsAcceptance } from "./memberTerms";
 
 export class TradingAgreementRequired extends Error {}
 
@@ -51,7 +53,7 @@ export async function initializeMembership() {
   } finally { client.release(); }
 }
 
-type ProfileInput = TradingAgreementInput & {
+type ProfileInput = MembershipTermsInput & {
   id: string; name: string; phone: string; email: string;
   memberType?: "Collector" | "Admirer" | "Disney Shopper";
   shareCollection: boolean; showContact: boolean; releaseEmails: boolean;
@@ -61,8 +63,8 @@ type ProfileInput = TradingAgreementInput & {
 export async function upsertProfileWithinEnrollment(client: PoolClient, input: ProfileInput) {
   await assignExistingMembers(client);
   const existing = await client.query("SELECT id FROM collector_profiles WHERE id=$1", [input.id]);
-  if (!existing.rowCount && !validTradingAgreement(input)) {
-    throw new TradingAgreementRequired("Please read and accept the Trust, Honesty & Fair Trading Policy and sign with your full name.");
+  if (!existing.rowCount && !validMembershipTerms(input)) {
+    throw new TradingAgreementRequired("Please read and check all four membership agreements and sign with your full name.");
   }
   let memberNumber: number | null = null;
   if (!existing.rowCount) {
@@ -85,6 +87,7 @@ export async function upsertProfileWithinEnrollment(client: PoolClient, input: P
   // Same transaction as successful profile creation/group confirmation.
   // Edits, sign-ins and existing-member backfills never enqueue a welcome.
   if (memberNumber !== null) {
+    await recordTermsAcceptance(client, input.id, input);
     await client.query(`INSERT INTO member_policy_acceptances
       (member_id,policy_version,policy_text,policy_sha256,signature)
       VALUES($1,$2,$3,$4,$5)`, [input.id, TRADING_POLICY_VERSION, TRADING_POLICY_TEXT,

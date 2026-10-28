@@ -433,6 +433,16 @@ export interface Profile {
   isAdmin: boolean;
 }
 
+export type ProfileInputAcceptedPolicyIdsItem = typeof ProfileInputAcceptedPolicyIdsItem[keyof typeof ProfileInputAcceptedPolicyIdsItem];
+
+
+export const ProfileInputAcceptedPolicyIdsItem = {
+  trading: 'trading',
+  liability: 'liability',
+  'intellectual-property': 'intellectual-property',
+  arbitration: 'arbitration',
+} as const;
+
 export type ProfileInputMemberType = typeof ProfileInputMemberType[keyof typeof ProfileInputMemberType];
 
 
@@ -443,6 +453,8 @@ export const ProfileInputMemberType = {
 } as const;
 
 export interface ProfileInput {
+  /** @maxItems 4 */
+  acceptedPolicyIds?: ProfileInputAcceptedPolicyIdsItem[];
   tradingPolicyAccepted?: boolean;
   /** @maxLength 40 */
   tradingPolicyVersion?: string;
@@ -464,6 +476,51 @@ export interface ProfileInput {
   shareCollection: boolean;
   showContact: boolean;
   releaseEmails: boolean;
+}
+
+export type TermsAgreementInputAcceptedPolicyIdsItem = typeof TermsAgreementInputAcceptedPolicyIdsItem[keyof typeof TermsAgreementInputAcceptedPolicyIdsItem];
+
+
+export const TermsAgreementInputAcceptedPolicyIdsItem = {
+  trading: 'trading',
+  liability: 'liability',
+  'intellectual-property': 'intellectual-property',
+  arbitration: 'arbitration',
+} as const;
+
+export interface TermsAgreementInput {
+  tradingPolicyAccepted: true;
+  /** @maxLength 40 */
+  tradingPolicyVersion: string;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  tradingPolicySignature: string;
+  /**
+     * @minItems 4
+     * @maxItems 4
+     */
+  acceptedPolicyIds: TermsAgreementInputAcceptedPolicyIdsItem[];
+}
+
+export interface TermsAgreementStatus {
+  accepted: boolean;
+  version: string;
+  /** @nullable */
+  arbitrationVersion: string | null;
+  /** @nullable */
+  acceptedAt: string | null;
+  /** @nullable */
+  signature: string | null;
+  /** @nullable */
+  arbitrationOptedOutAt: string | null;
+  /** @nullable */
+  arbitrationOptOutDeadline: string | null;
+}
+
+export interface ArbitrationOptOutInput {
+  confirm: true;
 }
 
 export type ListingSaleUnit = typeof ListingSaleUnit[keyof typeof ListingSaleUnit];

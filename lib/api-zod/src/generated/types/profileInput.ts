@@ -4,9 +4,12 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { ProfileInputAcceptedPolicyIdsItem } from './profileInputAcceptedPolicyIdsItem';
 import type { ProfileInputMemberType } from './profileInputMemberType';
 
 export interface ProfileInput {
+  /** @maxItems 4 */
+  acceptedPolicyIds?: ProfileInputAcceptedPolicyIdsItem[];
   tradingPolicyAccepted?: boolean;
   /** @maxLength 40 */
   tradingPolicyVersion?: string;

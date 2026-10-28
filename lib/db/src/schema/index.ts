@@ -79,6 +79,19 @@ export const memberPolicyAcceptancesTable = pgTable("member_policy_acceptances",
   acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const memberTermsAcceptancesTable = pgTable("member_terms_acceptances", {
+  memberId: text("member_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  termsVersion: text("terms_version").notNull(),
+  // Historical records remain intact; only a new affirmative acceptance sets this.
+  arbitrationVersion: text("arbitration_version"),
+  termsSnapshot: text("terms_snapshot").notNull(),
+  termsSha256: text("terms_sha256").notNull(),
+  signature: text("signature").notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+  arbitrationOptedOutAt: timestamp("arbitration_opted_out_at", { withTimezone: true }),
+  arbitrationOptoutNotice: text("arbitration_optout_notice"),
+}, table => [primaryKey({ columns: [table.memberId, table.termsVersion] })]);
+
 // Only newly completed profiles get a row; existing members are never backfilled.
 export const memberWelcomesTable = pgTable("member_welcomes", {
   memberId: text("member_id").primaryKey().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),

@@ -11,8 +11,8 @@ Notify the configured owner by email for each newly completed member signup, inc
 
 **How to apply:** Treat completion of the collector profile, including the existing Facebook confirmation, as the signup event. Preserve the existing privacy and membership rules.
 
-New members must explicitly check agreement to the owner's “Trust, Honesty & Fair Trading Policy” and sign with their typed full name before membership completion, including direct/social sign-ins.
+All members, including existing members and the owner, must explicitly accept and sign the owner's four agreements: Trust/Honesty/Fair Trading, Liability/Release/Assumption of Risk, Intellectual Property/Disney Disclaimer, and Arbitration/Class Action Waiver. New members must do this before profile completion, including direct/social sign-ins; existing members must do it before returning to member features.
 
-**Why:** The owner supplied this policy and required everyone to check and sign it when signing up. A Facebook-group checkbox alone is not policy consent.
+**Why:** The owner initially required the trading policy at signup, then expressly extended the supplied legal agreements to every current member. Facebook-group confirmation or an older trading-policy signature alone is not consent to the additional documents.
 
-**How to apply:** Keep the supplied wording unchanged. Save private, server-dated evidence identifying the signed policy version. Do not fabricate acceptance for existing members or overwrite their original signature during account edits.
+**How to apply:** Preserve the supplied wording and private, server-dated, versioned signature evidence. Record the account identity and both the overall Terms version and separate arbitration-agreement version. Arbitration must have a conspicuous, explicit unchecked consent box, not merely a footer or continued-use notice. Never fabricate acceptance or replace earlier signatures. Preserve the arbitration agreement's 30-day opt-out without membership penalties; do not reset its deadline on repeat acceptance. Publish the owner's authorized legal contacts with the terms, not in project memory.

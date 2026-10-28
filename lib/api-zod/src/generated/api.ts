@@ -7,6 +7,60 @@
 import * as zod from 'zod';
 
 
+export const GetMyTermsAgreementResponse = zod.object({
+  "accepted": zod.boolean(),
+  "version": zod.string(),
+  "arbitrationVersion": zod.string().nullable(),
+  "acceptedAt": zod.string().nullable(),
+  "signature": zod.string().nullable(),
+  "arbitrationOptedOutAt": zod.string().nullable(),
+  "arbitrationOptOutDeadline": zod.string().nullable()
+})
+
+
+export const acceptMembershipTermsBodyTradingPolicyVersionMax = 40;
+
+export const acceptMembershipTermsBodyTradingPolicySignatureMin = 2;
+export const acceptMembershipTermsBodyTradingPolicySignatureMax = 120;
+
+export const acceptMembershipTermsBodyAcceptedPolicyIdsMin = 4;
+export const acceptMembershipTermsBodyAcceptedPolicyIdsMax = 4;
+
+
+
+export const AcceptMembershipTermsBody = zod.object({
+  "tradingPolicyAccepted": zod.literal(true),
+  "tradingPolicyVersion": zod.string().max(acceptMembershipTermsBodyTradingPolicyVersionMax),
+  "tradingPolicySignature": zod.string().min(acceptMembershipTermsBodyTradingPolicySignatureMin).max(acceptMembershipTermsBodyTradingPolicySignatureMax),
+  "acceptedPolicyIds": zod.array(zod.enum(['trading', 'liability', 'intellectual-property', 'arbitration'])).min(acceptMembershipTermsBodyAcceptedPolicyIdsMin).max(acceptMembershipTermsBodyAcceptedPolicyIdsMax)
+})
+
+export const AcceptMembershipTermsResponse = zod.object({
+  "accepted": zod.boolean(),
+  "version": zod.string(),
+  "arbitrationVersion": zod.string().nullable(),
+  "acceptedAt": zod.string().nullable(),
+  "signature": zod.string().nullable(),
+  "arbitrationOptedOutAt": zod.string().nullable(),
+  "arbitrationOptOutDeadline": zod.string().nullable()
+})
+
+
+export const OptOutOfArbitrationBody = zod.object({
+  "confirm": zod.literal(true)
+})
+
+export const OptOutOfArbitrationResponse = zod.object({
+  "accepted": zod.boolean(),
+  "version": zod.string(),
+  "arbitrationVersion": zod.string().nullable(),
+  "acceptedAt": zod.string().nullable(),
+  "signature": zod.string().nullable(),
+  "arbitrationOptedOutAt": zod.string().nullable(),
+  "arbitrationOptOutDeadline": zod.string().nullable()
+})
+
+
 export const GetListingPhotoParams = zod.object({
   "id": zod.uuid()
 })
@@ -749,6 +803,8 @@ export const GetMyProfileResponse = zod.object({
 })
 
 
+export const saveMyProfileBodyAcceptedPolicyIdsMax = 4;
+
 export const saveMyProfileBodyTradingPolicyVersionMax = 40;
 
 export const saveMyProfileBodyTradingPolicySignatureMax = 120;
@@ -761,6 +817,7 @@ export const saveMyProfileBodyPhoneMax = 40;
 
 
 export const SaveMyProfileBody = zod.object({
+  "acceptedPolicyIds": zod.array(zod.enum(['trading', 'liability', 'intellectual-property', 'arbitration'])).max(saveMyProfileBodyAcceptedPolicyIdsMax).optional(),
   "tradingPolicyAccepted": zod.boolean().optional(),
   "tradingPolicyVersion": zod.string().max(saveMyProfileBodyTradingPolicyVersionMax).optional(),
   "tradingPolicySignature": zod.string().max(saveMyProfileBodyTradingPolicySignatureMax).optional(),

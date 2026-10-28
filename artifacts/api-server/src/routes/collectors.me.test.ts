@@ -37,6 +37,7 @@ mock.module(new URL("../lib/releaseAlerts.ts", import.meta.url).href, {
 // Actual enrollment ordering and the first-50 boundary are tested separately.
 mock.module(new URL("../lib/membershipEnrollment.ts", import.meta.url).href, {
   namedExports: {
+    TradingAgreementRequired: class TradingAgreementRequired extends Error {},
     saveCollectorProfile: async (input: Parameters<typeof import("../lib/membershipEnrollment").saveCollectorProfile>[0]) => {
       const {id,...details} = input;
       await db.insert(collectorProfilesTable).values({...input,groupConfirmed:true})

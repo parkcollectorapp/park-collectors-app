@@ -20,6 +20,7 @@ import type {
 
 import type {
   AdminStats,
+  ArbitrationOptOutInput,
   Bucket,
   BucketStateInput,
   CatalogImport,
@@ -65,7 +66,9 @@ import type {
   Shelf,
   ShippingQuoteInput,
   Success,
-  Summary
+  Summary,
+  TermsAgreementInput,
+  TermsAgreementStatus
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -94,6 +97,241 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetMyTermsAgreementUrl = () => {
+
+
+
+
+  return `/api/collectors/terms`
+}
+
+export const getMyTermsAgreement = async ( options?: Parameters<typeof customFetch>[1]): Promise<TermsAgreementStatus> => {
+
+  return customFetch<TermsAgreementStatus>(getGetMyTermsAgreementUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyTermsAgreementQueryKey = () => {
+    return [
+    `/api/collectors/terms`
+    ] as const;
+    }
+
+
+export const getGetMyTermsAgreementQueryOptions = <TData = Awaited<ReturnType<typeof getMyTermsAgreement>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyTermsAgreement>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyTermsAgreementQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyTermsAgreement>>> = ({ signal }) => getMyTermsAgreement({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyTermsAgreement>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyTermsAgreementQueryResult = NonNullable<Awaited<ReturnType<typeof getMyTermsAgreement>>>
+export type GetMyTermsAgreementQueryError = ErrorType<unknown>
+
+
+
+export function useGetMyTermsAgreement<TData = Awaited<ReturnType<typeof getMyTermsAgreement>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyTermsAgreement>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyTermsAgreementQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAcceptMembershipTermsUrl = () => {
+
+
+
+
+  return `/api/collectors/terms`
+}
+
+export const acceptMembershipTerms = async (termsAgreementInput: TermsAgreementInput, options?: Parameters<typeof customFetch>[1]): Promise<TermsAgreementStatus> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TermsAgreementStatus>(getAcceptMembershipTermsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(termsAgreementInput)
+  }
+);}
+
+
+
+
+
+export const getAcceptMembershipTermsMutationKey = () => ['acceptMembershipTerms'] as const;
+
+export const getAcceptMembershipTermsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptMembershipTerms>>, TError,AcceptMembershipTermsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acceptMembershipTerms>>, TError,AcceptMembershipTermsMutationVariables, TContext> => {
+
+const mutationKey = getAcceptMembershipTermsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptMembershipTerms>>, AcceptMembershipTermsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  acceptMembershipTerms(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptMembershipTermsMutationResult = NonNullable<Awaited<ReturnType<typeof acceptMembershipTerms>>>
+    export type AcceptMembershipTermsMutationBody = BodyType<TermsAgreementInput>
+    export type AcceptMembershipTermsMutationError = ErrorType<unknown>
+    export type AcceptMembershipTermsMutationVariables = {data: BodyType<TermsAgreementInput>}
+
+    export const useAcceptMembershipTerms = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptMembershipTerms>>, TError,AcceptMembershipTermsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof acceptMembershipTerms>>,
+        TError,
+        AcceptMembershipTermsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAcceptMembershipTermsMutationOptions(options));
+    }
+
+export const getOptOutOfArbitrationUrl = () => {
+
+
+
+
+  return `/api/collectors/terms/arbitration-opt-out`
+}
+
+export const optOutOfArbitration = async (arbitrationOptOutInput: ArbitrationOptOutInput, options?: Parameters<typeof customFetch>[1]): Promise<TermsAgreementStatus> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TermsAgreementStatus>(getOptOutOfArbitrationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arbitrationOptOutInput)
+  }
+);}
+
+
+
+
+
+export const getOptOutOfArbitrationMutationKey = () => ['optOutOfArbitration'] as const;
+
+export const getOptOutOfArbitrationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof optOutOfArbitration>>, TError,OptOutOfArbitrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof optOutOfArbitration>>, TError,OptOutOfArbitrationMutationVariables, TContext> => {
+
+const mutationKey = getOptOutOfArbitrationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof optOutOfArbitration>>, OptOutOfArbitrationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  optOutOfArbitration(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OptOutOfArbitrationMutationResult = NonNullable<Awaited<ReturnType<typeof optOutOfArbitration>>>
+    export type OptOutOfArbitrationMutationBody = BodyType<ArbitrationOptOutInput>
+    export type OptOutOfArbitrationMutationError = ErrorType<unknown>
+    export type OptOutOfArbitrationMutationVariables = {data: BodyType<ArbitrationOptOutInput>}
+
+    export const useOptOutOfArbitration = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof optOutOfArbitration>>, TError,OptOutOfArbitrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof optOutOfArbitration>>,
+        TError,
+        OptOutOfArbitrationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOptOutOfArbitrationMutationOptions(options));
+    }
 
 export const getGetListingPhotoUrl = (id: string,) => {
 

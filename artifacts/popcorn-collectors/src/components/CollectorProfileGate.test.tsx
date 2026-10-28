@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollectorProfileGate } from './CollectorProfileGate';
+vi.mock('./MembershipTerms', () => ({ MembershipTermsGate: ({children}: {children: import('react').ReactNode}) => children }));
 
 const mocks = vi.hoisted(() => ({
   useGetMyProfile: vi.fn(),
@@ -163,7 +164,7 @@ describe('CollectorProfileGate profile recovery', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Save profile & continue' }));
     expect(mocks.mutate).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('checkbox', { name: /I have read and agree/ }));
+    screen.getAllByRole('checkbox', { name: /I have read and agree/ }).forEach(box => fireEvent.click(box));
     fireEvent.change(screen.getByLabelText('Full name — electronic signature'), { target: { value: 'Casey Collector' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save profile & continue' }));
 
@@ -178,8 +179,9 @@ describe('CollectorProfileGate profile recovery', () => {
           showContact: false,
           releaseEmails: true,
           tradingPolicyAccepted: true,
-          tradingPolicyVersion: '2026-10-28',
+          tradingPolicyVersion: '2026-10-28-all-terms-v2',
           tradingPolicySignature: 'Casey Collector',
+          acceptedPolicyIds: ['trading', 'liability', 'intellectual-property', 'arbitration'],
         },
       },
       expect.objectContaining({ onSuccess: expect.any(Function) }),
@@ -216,7 +218,7 @@ describe('CollectorProfileGate profile recovery', () => {
       target: { value: '555-0100' },
     });
     fireEvent.change(screen.getByLabelText('Member type'), { target: { value: 'Admirer' } });
-    fireEvent.click(screen.getByRole('checkbox', { name: /I have read and agree/ }));
+    screen.getAllByRole('checkbox', { name: /I have read and agree/ }).forEach(box => fireEvent.click(box));
     fireEvent.change(screen.getByLabelText('Full name — electronic signature'), { target: { value: 'Casey Collector' } });
     fireEvent.click(
       screen.getByRole('checkbox', {

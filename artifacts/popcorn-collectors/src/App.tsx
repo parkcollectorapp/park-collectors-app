@@ -10,6 +10,8 @@ import { MarketplaceCountBadge } from './components/MarketplaceCountBadge';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './components/TradingAgreement';
+import { MembershipTermsPage } from './components/MembershipTerms';
+import { getGetMyTermsAgreementQueryKey } from '@workspace/api-client-react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import {
@@ -117,7 +119,7 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="gold-line" /><div className="footer-row"><BrandMark compact /><div className="footer-links"><Link href="/privacy">Privacy</Link><Link href="/account">Account</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></div></div><p>A community for the pieces that hold a little park-day wonder.</p></footer>;
+  return <footer className="site-footer"><div className="gold-line" /><div className="footer-row"><BrandMark compact /><div className="footer-links"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms &amp; agreements</Link><Link href="/account">Account</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></div></div><p>A community for the pieces that hold a little park-day wonder.</p></footer>;
 }
 
 function TitleBlock({ eyebrow, title, desc, action }: { eyebrow?: string; title: string; desc?: string; action?: ReactNode }) {
@@ -549,7 +551,7 @@ function Account() {
     try {
       const submitted = JSON.parse(pending) as TradingAgreementInput & { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: string };
       if (!submitted.name || !submitted.phone || !submitted.groupConfirmed || !validTradingAgreement(submitted)) return;
-      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true, tradingPolicyAccepted: submitted.tradingPolicyAccepted, tradingPolicySignature: submitted.tradingPolicySignature, tradingPolicyVersion: submitted.tradingPolicyVersion } }, {
+      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true, tradingPolicyAccepted: submitted.tradingPolicyAccepted, tradingPolicySignature: submitted.tradingPolicySignature, tradingPolicyVersion: submitted.tradingPolicyVersion, acceptedPolicyIds: submitted.acceptedPolicyIds } }, {
         onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
       });
     } catch { sessionStorage.removeItem('collector-signup-profile'); }
@@ -622,7 +624,7 @@ function SignupGate() {
     return { name: '', phone: '', email: '', memberType: '' as MemberType | '' };
   });
   const [error, setError] = useState('');
-  const validate = (e: FormEvent) => { e.preventDefault(); setError(''); if (!confirmed) { setError('Please confirm before continuing.'); return; } if (!validTradingAgreement(agreement)) { setError('Please accept the trading policy and sign with your full name.'); return; } if (values.name.trim().length < 1 || values.phone.trim().length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || !values.memberType) { setError('Enter your name, a valid email, a phone number, and your member type.'); return; } sessionStorage.setItem('collector-signup-profile', JSON.stringify({ ...values, tradingPolicyAccepted: agreement.tradingPolicyAccepted, tradingPolicySignature: agreement.tradingPolicySignature, tradingPolicyVersion: agreement.tradingPolicyVersion, groupConfirmed: true })); setContinueToClerk(true); };
+  const validate = (e: FormEvent) => { e.preventDefault(); setError(''); if (!confirmed) { setError('Please confirm before continuing.'); return; } if (!validTradingAgreement(agreement)) { setError('Please check all four agreements and sign with your full name.'); return; } if (values.name.trim().length < 1 || values.phone.trim().length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || !values.memberType) { setError('Enter your name, a valid email, a phone number, and your member type.'); return; } sessionStorage.setItem('collector-signup-profile', JSON.stringify({ ...values, tradingPolicyAccepted: agreement.tradingPolicyAccepted, tradingPolicySignature: agreement.tradingPolicySignature, tradingPolicyVersion: agreement.tradingPolicyVersion, acceptedPolicyIds: agreement.acceptedPolicyIds, groupConfirmed: true })); setContinueToClerk(true); };
   return <><TitleBlock eyebrow="COME ON IN" title="Join the cabinet" desc="A welcoming corner for people who treasure the little keepsakes and the memories behind them." /><FoundingSpotsPromo variant="signup" />{!continueToClerk ? <form className="auth-gate surface" onSubmit={validate}>
     <div className="group-gate"><div className="group-icon"><Star size={22} /></div><div><strong>First, join our collector group</strong><p>New accounts are for people in the Facebook community. Open the group to request membership; we cannot verify membership.</p><a className="button-quiet group-open" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group <ArrowRight size={15} /></a></div></div>
     <label>Your name<input className="input-night" required minLength={1} maxLength={120} value={values.name} onChange={e => setValues({ ...values, name: e.target.value })} autoComplete="name" /></label>
@@ -682,6 +684,7 @@ function Router() {
     <Route path="/members/:id"><Page><MemberDetailPage /></Page></Route>
     <Route path="/members"><Page><Members /></Page></Route>
     <Route path="/privacy"><Page><Privacy /></Page></Route>
+    <Route path="/terms"><Page><MembershipTermsPage /></Page></Route>
     <Route path="/contact"><Redirect to="/account" /></Route>
     <Route path="/orders"><Page><ProtectedAccount><OrdersRoute /></ProtectedAccount></Page></Route>
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>
@@ -699,6 +702,7 @@ function SessionQueries() {
     let created: QueryClient | null = null;
     const onMembershipRequired = (error: unknown) => {
       if (apiFailure(error).status === 402) void created?.invalidateQueries({ queryKey: myMembershipKey });
+      if (apiFailure(error).data?.code === 'TERMS_ACCEPTANCE_REQUIRED') void created?.invalidateQueries({ queryKey: getGetMyTermsAgreementQueryKey() });
     };
     created = new QueryClient({
     queryCache: new QueryCache({ onError: onMembershipRequired }),

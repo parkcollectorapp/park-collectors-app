@@ -40,6 +40,7 @@ export async function membershipAccess(req: Request, res: Response, next: NextFu
   if (res.headersSent) return;
   if ((!req.path.startsWith("/collectors") && !req.path.startsWith("/storage/")) ||
       req.path === "/collectors/me" || req.path === "/collectors/welcome" ||
+      req.path === "/collectors/terms" || req.path === "/collectors/terms/arbitration-opt-out" ||
       req.path === "/collectors/welcome/dismiss") return next();
   res.setHeader("Cache-Control","private, no-store");
   const id = currentUserId(req);
