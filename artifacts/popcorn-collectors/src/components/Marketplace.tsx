@@ -5,6 +5,8 @@ import { AlertTriangle, Landmark, LoaderCircle, PackageCheck, RefreshCw, ShieldC
 import {
   useGetSellerPayouts, useOnboardSeller, useGetMarketplaceOrders, useActOnMarketplaceOrder,
   getGetSellerPayoutsQueryKey, getGetMarketplaceOrdersQueryKey, getGetListingsQueryKey,
+  getGetBucketsQueryKey, getGetCollectorSummaryQueryKey, getGetMembersQueryKey,
+  getGetMemberQueryKey, getGetCollectorRankingsQueryKey, getGetAdminStatsQueryKey,
 } from '@workspace/api-client-react';
 import type { Listing, MarketplaceOrder } from '@workspace/api-client-react';
 import { apiFailure } from '@/components/CollectorProfileGate';
@@ -103,7 +105,20 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     setError('');
     act.mutate({ id: order.id, data: { action, ...extra } }, {
       onSuccess: () => { setShipOpen(false); void qc.invalidateQueries({ queryKey: getGetMarketplaceOrdersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); },
-      onError: e => setError(errText(e, 'The server did not confirm this change. Nothing was updated.')),
+      onError: e => setError(errText(e, 'The action could not be completed. Refresh to check delivery and payout status.')),
+      onSettled: () => {
+        // Delivery is saved before a payout attempt; refresh even if Stripe then
+        // fails, so confirmed ownership never stays hidden behind stale data.
+        void qc.invalidateQueries({ queryKey: getGetMarketplaceOrdersQueryKey() });
+        if (action === 'receive' || action === 'confirm_delivery') {
+          for (const queryKey of [getGetBucketsQueryKey(), getGetCollectorSummaryQueryKey(),
+            getGetMembersQueryKey(), getGetMemberQueryKey(order.buyerId),
+            getGetCollectorRankingsQueryKey(), getGetAdminStatsQueryKey()]) {
+            void qc.invalidateQueries({ queryKey });
+          }
+          void qc.invalidateQueries({ predicate: query => String(query.queryKey[0]).startsWith('/api/collectors/buckets/') });
+        }
+      },
     });
   };
   const submitShip = (e: FormEvent) => { e.preventDefault(); if (!carrier.trim() || !tracking.trim()) { setError('Carrier and tracking number are both required.'); return; } run('ship', { carrier: carrier.trim(), trackingNumber: tracking.trim() }); };
@@ -117,6 +132,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
       {showMoney && <>{order.feeModel ? <><span>Platform fee {centsLabel(order.platformFeeCents ?? 0)}</span><span>Processing fee {centsLabel(order.processingFeeCents ?? 0)}</span></> : <span>Previously agreed seller fees {centsLabel(order.feeCents ?? 0)}</span>}<strong>Seller net {centsLabel(order.netCents ?? 0)}</strong></>}
     </div>
     {(order.carrier || order.trackingNumber) && <p className="order-meta"><Truck size={14} /> {order.carrier} · {order.trackingNumber}</p>}
+    {role.isBuyer && <p className="order-meta">Purchased catalog popcorn buckets are automatically added to your collection when delivery is confirmed.</p>}
     {(role.isSeller || isOwner || role.isBuyer) && order.state !== 'listed' && <p className="order-meta">Ship to: <Address details={order.shippingDetails} /></p>}
     <p className="order-meta">{[['Paid', order.paidAt], ['Shipped', order.shippedAt], ['Delivered', order.deliveredAt], ['Released', order.releasedAt], ['Refunded', order.refundedAt]].filter(([, v]) => v).map(([k, v]) => `${k} ${new Date(v as string).toLocaleDateString()}`).join(' · ')}</p>
     {isOwner && (order.transferId || order.refundId) && <p className="order-meta">{order.transferId && `Transfer ${order.transferId}`} {order.refundId && `Refund ${order.refundId}`}</p>}

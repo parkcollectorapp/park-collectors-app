@@ -7,6 +7,37 @@
 import * as zod from 'zod';
 
 
+export const getOwnerSalesReportQueryYearMin = 2020;
+export const getOwnerSalesReportQueryYearMax = 2100;
+
+
+
+export const GetOwnerSalesReportQueryParams = zod.object({
+  "year": zod.coerce.number().int().min(getOwnerSalesReportQueryYearMin).max(getOwnerSalesReportQueryYearMax)
+})
+
+export const GetOwnerSalesReportResponse = zod.object({
+  "year": zod.int(),
+  "currency": zod.string(),
+  "timezone": zod.string(),
+  "generatedAt": zod.coerce.date(),
+  "membershipAvailable": zod.boolean(),
+  "membershipError": zod.string().nullable(),
+  "stripeMode": zod.enum(['live', 'test', 'unavailable']),
+  "months": zod.array(zod.object({
+  "month": zod.string(),
+  "membershipPayments": zod.int(),
+  "membershipCollectedCents": zod.int(),
+  "marketplaceOrders": zod.int(),
+  "marketplaceGrossCents": zod.int(),
+  "marketplaceRefundedCents": zod.int(),
+  "marketplacePlatformEarnedCents": zod.int(),
+  "marketplaceProcessingAllowanceCents": zod.int(),
+  "marketplaceSellerPaidCents": zod.int()
+}))
+})
+
+
 export const GetMyTermsAgreementResponse = zod.object({
   "accepted": zod.boolean(),
   "version": zod.string(),

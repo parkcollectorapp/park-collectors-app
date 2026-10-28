@@ -10,6 +10,17 @@
     }
   ],
   "paths": {
+    "/collectors/admin/sales-report": {
+      "get": {
+        "operationId": "getOwnerSalesReport",
+        "parameters": [{"name":"year","in":"query","required":true,"schema":{"type":"integer","minimum":2020,"maximum":2100}}],
+        "responses": {
+          "200":{"description":"Owner-only monthly USD receipts and released marketplace earnings","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OwnerSalesReport"}}}},
+          "401":{"description":"Sign in required"},
+          "403":{"description":"Owner access required"}
+        }
+      }
+    },
     "/collectors/terms": {
       "get": {"operationId":"getMyTermsAgreement","responses":{"200":{"description":"Own terms acceptance and arbitration opt-out status","content":{"application/json":{"schema":{"$ref":"#/components/schemas/TermsAgreementStatus"}}}}}},
       "post": {"operationId":"acceptMembershipTerms","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/TermsAgreementInput"}}}},"responses":{"200":{"description":"Signed terms recorded once","content":{"application/json":{"schema":{"$ref":"#/components/schemas/TermsAgreementStatus"}}}}}}
@@ -1555,6 +1566,35 @@
           "member",
           "shelf"
         ]
+      },
+      "OwnerSalesMonth": {
+        "type":"object",
+        "required":["month","membershipPayments","membershipCollectedCents","marketplaceOrders","marketplaceGrossCents","marketplaceRefundedCents","marketplacePlatformEarnedCents","marketplaceProcessingAllowanceCents","marketplaceSellerPaidCents"],
+        "properties":{
+          "month":{"type":"string"},
+          "membershipPayments":{"type":"integer"},
+          "membershipCollectedCents":{"type":"integer"},
+          "marketplaceOrders":{"type":"integer"},
+          "marketplaceGrossCents":{"type":"integer"},
+          "marketplaceRefundedCents":{"type":"integer"},
+          "marketplacePlatformEarnedCents":{"type":"integer"},
+          "marketplaceProcessingAllowanceCents":{"type":"integer"},
+          "marketplaceSellerPaidCents":{"type":"integer"}
+        }
+      },
+      "OwnerSalesReport": {
+        "type":"object",
+        "required":["year","currency","timezone","generatedAt","membershipAvailable","membershipError","stripeMode","months"],
+        "properties":{
+          "year":{"type":"integer"},
+          "currency":{"type":"string"},
+          "timezone":{"type":"string"},
+          "generatedAt":{"type":"string","format":"date-time"},
+          "membershipAvailable":{"type":"boolean"},
+          "membershipError":{"type":["string","null"]},
+          "stripeMode":{"type":"string","enum":["live","test","unavailable"]},
+          "months":{"type":"array","items":{"$ref":"#/components/schemas/OwnerSalesMonth"}}
+        }
       },
       "AdminStats": {
         "type": "object",

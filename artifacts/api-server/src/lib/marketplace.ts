@@ -214,7 +214,23 @@ export class Marketplace {
         return;
       }
       if (action === "receive" || action === "confirm_delivery") {
-        await this.sql.query("UPDATE marketplace_orders SET state='delivered',delivery_confirmed_by=$2,delivered_at=now() WHERE id=$1", [id,actor]);
+        // One atomic statement: a catalog purchase cannot become delivered
+        // without updating its buyer's collection. Non-catalog reseller items
+        // have no buckets row and deliberately do not enter the bucket catalog.
+        // Only ownership changes on conflict; preserve wishlist, price and memories.
+        await this.sql.query(`
+          WITH delivered AS (
+            UPDATE marketplace_orders
+            SET state='delivered',delivery_confirmed_by=$2,delivered_at=now()
+            WHERE id=$1
+            RETURNING buyer_id,bucket_id
+          )
+          INSERT INTO bucket_states (member_id,bucket_id,owned)
+          SELECT d.buyer_id,COALESCE(m.canonical_id,b.id),true
+          FROM delivered d JOIN buckets b ON b.id=d.bucket_id
+          LEFT JOIN catalog_design_members m ON m.release_id=b.id
+          ON CONFLICT (member_id,bucket_id)
+          DO UPDATE SET owned=true,updated_at=now()`, [id,actor]);
         if (action === "confirm_delivery") return;
         order = await this.order(id);
       }

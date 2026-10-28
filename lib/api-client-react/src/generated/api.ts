@@ -47,6 +47,7 @@ import type {
   DesignSeparationConfirmation,
   DesignSeparationPreview,
   GetDesignHistoryParams,
+  GetOwnerSalesReportParams,
   HealthStatus,
   Listing,
   ListingInput,
@@ -58,6 +59,7 @@ import type {
   Member,
   MemberDetail,
   MemberWelcome,
+  OwnerSalesReport,
   Profile,
   ProfileInput,
   PublicContribution,
@@ -97,6 +99,84 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetOwnerSalesReportUrl = (params: GetOwnerSalesReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/collectors/admin/sales-report?${stringifiedParams}` : `/api/collectors/admin/sales-report`
+}
+
+export const getOwnerSalesReport = async (params: GetOwnerSalesReportParams, options?: Parameters<typeof customFetch>[1]): Promise<OwnerSalesReport> => {
+
+  return customFetch<OwnerSalesReport>(getGetOwnerSalesReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOwnerSalesReportQueryKey = (params?: GetOwnerSalesReportParams,) => {
+    return [
+    `/api/collectors/admin/sales-report`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOwnerSalesReportQueryOptions = <TData = Awaited<ReturnType<typeof getOwnerSalesReport>>, TError = ErrorType<void>>(params: GetOwnerSalesReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerSalesReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOwnerSalesReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnerSalesReport>>> = ({ signal }) => getOwnerSalesReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnerSalesReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOwnerSalesReportQueryResult = NonNullable<Awaited<ReturnType<typeof getOwnerSalesReport>>>
+export type GetOwnerSalesReportQueryError = ErrorType<void>
+
+
+
+export function useGetOwnerSalesReport<TData = Awaited<ReturnType<typeof getOwnerSalesReport>>, TError = ErrorType<void>>(
+ params: GetOwnerSalesReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerSalesReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOwnerSalesReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetMyTermsAgreementUrl = () => {
 

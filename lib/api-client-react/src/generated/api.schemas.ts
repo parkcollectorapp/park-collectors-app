@@ -944,6 +944,39 @@ export interface MemberDetail {
   shelf: Shelf;
 }
 
+export interface OwnerSalesMonth {
+  month: string;
+  membershipPayments: number;
+  membershipCollectedCents: number;
+  marketplaceOrders: number;
+  marketplaceGrossCents: number;
+  marketplaceRefundedCents: number;
+  marketplacePlatformEarnedCents: number;
+  marketplaceProcessingAllowanceCents: number;
+  marketplaceSellerPaidCents: number;
+}
+
+export type OwnerSalesReportStripeMode = typeof OwnerSalesReportStripeMode[keyof typeof OwnerSalesReportStripeMode];
+
+
+export const OwnerSalesReportStripeMode = {
+  live: 'live',
+  test: 'test',
+  unavailable: 'unavailable',
+} as const;
+
+export interface OwnerSalesReport {
+  year: number;
+  currency: string;
+  timezone: string;
+  generatedAt: string;
+  membershipAvailable: boolean;
+  /** @nullable */
+  membershipError: string | null;
+  stripeMode: OwnerSalesReportStripeMode;
+  months: OwnerSalesMonth[];
+}
+
 export interface AdminStats {
   signups: number;
   ownedCount: number;
@@ -992,6 +1025,14 @@ export interface CatalogImport {
   confirmedNewDesignReleaseIds?: string[];
   buckets: CatalogBucketInput[];
 }
+
+export type GetOwnerSalesReportParams = {
+/**
+ * @minimum 2020
+ * @maximum 2100
+ */
+year: number;
+};
 
 export type SearchChatMembersParams = {
 /**

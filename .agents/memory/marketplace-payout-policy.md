@@ -14,6 +14,17 @@ Round the percentage processing component to cents, then add the fixed amount.
 Buyers pay only item price plus calculated shipping; do not add seller fees
 to their checkout.
 
+Confirmed delivery of a catalog popcorn bucket must automatically mark it owned
+in the buyer's collection. Payment or shipment alone must not do so.
+
+**Why:** The owner explicitly requested purchased marketplace buckets enter the
+buyer's collection once shipping is confirmed delivered.
+
+**How to apply:** Apply through both buyer receipt and owner delivery confirmation.
+Preserve existing collection details and wishlists, group by canonical design,
+and do not add non-catalog reseller merchandise. Ownership must not depend on
+whether the subsequent Stripe seller payout succeeds.
+
 Keep seller fee details in listing setup and sale/payout views, not the bucket
 detail page's “Sell this bucket” entry section.
 

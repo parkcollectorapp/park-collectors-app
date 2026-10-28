@@ -45,7 +45,7 @@ test("order actions reject outsiders, early release, seller delivery confirmatio
 
 test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipment, delivery, one transfer, refunds and cancellation", async () => {
   const client = await pool.connect();
-  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders"];
+  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders", "bucket_states", "catalog_design_members"];
   const { rows: [before] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
   const sessions = new Map<string, Record<string, unknown>>();
   const transfers: { id: string; amount: number; destination: string; reversed: boolean; metadata: { marketplaceOrderId: string } }[] = [];
@@ -95,14 +95,16 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     refunds: { list: async () => ({ data: [] }), create: async () => { refundCount++; return { id: "re_test", status: "succeeded" }; } },
   } as unknown as Stripe;
   try {
-    for (const table of tables) await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING DEFAULTS INCLUDING CONSTRAINTS)`);
+    for (const table of tables) await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`);
     await client.query("SET search_path TO pg_temp,public");
     await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed) VALUES
       ('buyer','Fixture Buyer','fixture-buyer@example.invalid','fixture',true),
       ('seller','Fixture Seller','fixture-seller@example.invalid','fixture',true)`);
     await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture','Not real catalog data',2026,'Fixture','Fixture')");
+    await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture-canonical','Not real canonical data',2025,'Fixture','Fixture')");
+    await client.query("INSERT INTO catalog_design_members (release_id,canonical_id,confirmed_by) VALUES ('fixture','fixture-canonical','fixture-owner')");
     await client.query("INSERT INTO seller_payout_accounts (member_id,stripe_account_id) VALUES ('seller','acct_fixture')");
-    for (const id of [1,2,3,4]) await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,seller_zip,condition) VALUES ($1,'fixture','seller','sale',100,0,'30301','Fixture')", [id]);
+    for (const id of [1,2,3,4,5,6]) await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,seller_zip,condition) VALUES ($1,'fixture','seller','sale',100,0,'30301','Fixture')", [id]);
     // A non-catalog reseller item follows exactly the same protected order lifecycle.
     await client.query("UPDATE listings SET bucket_id=NULL,product_category='pin',item_title='Fixture collectible pin' WHERE id=1");
     await client.query("UPDATE listings SET bucket_id=NULL,product_category='medallion',item_title='Fixture Medallion set',sale_unit='set',item_count=4 WHERE id=4");
@@ -152,6 +154,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal((await market.order(order.id)).state, "shipped");
     await market.act(order.id, "buyer", false, "receive");
     assert.equal((await market.order(order.id)).state, "released");
+    assert.equal((await client.query("SELECT * FROM bucket_states")).rowCount, 0, "delivered non-catalog pins must not enter collections");
     assert.equal(transfers.length, 1); assert.equal(transfers[0].amount, 10541);
     await assert.rejects(market.act(order.id, "buyer", false, "receive"), /not allowed/);
     assert.equal(transfers.length, 1);
@@ -183,6 +186,53 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(transfers.length, 1);
     await market.act(manual.id, "owner", true, "release");
     assert.equal(transfers.length, 2);
+
+    // A catalog bucket adds exactly its canonical design only on confirmed delivery.
+    await checkoutFor(5, "buyer");
+    const { rows: [catalogOrder] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=5");
+    const paid5 = sessions.get(catalogOrder.checkout_session_id)!; paid5.status = "complete"; paid5.payment_status = "paid";
+    await market.act(catalogOrder.id, "buyer", false, "verify");
+    assert.equal((await client.query("SELECT * FROM bucket_states")).rowCount, 0, "payment alone is not ownership");
+    await market.act(catalogOrder.id, "seller", false, "ship", "USPS", "TEST-CATALOG");
+    assert.equal((await client.query("SELECT * FROM bucket_states")).rowCount, 0, "shipment alone is not ownership");
+    await market.act(catalogOrder.id, "owner", true, "confirm_delivery");
+    const added = (await client.query("SELECT * FROM bucket_states")).rows;
+    assert.equal(added.length, 1);
+    assert.equal(added[0].member_id, "buyer");
+    assert.equal(added[0].bucket_id, "fixture-canonical");
+    assert.equal(added[0].owned, true);
+    await market.act(catalogOrder.id, "owner", true, "release");
+
+    // Another purchase updates ownership without duplicating or destroying details.
+    await client.query(`UPDATE bucket_states SET owned=false,wishlisted=true,purchase_price=12.34,
+      purchase_location='Saved location',memory='Saved memory' WHERE member_id='buyer'`);
+    await checkoutFor(6, "buyer");
+    const { rows: [repeat] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=6");
+    const paid6 = sessions.get(repeat.checkout_session_id)!; paid6.status = "complete"; paid6.payment_status = "paid";
+    await market.act(repeat.id, "buyer", false, "verify");
+    await market.act(repeat.id, "seller", false, "ship", "USPS", "TEST-REPEAT");
+
+    // Failure writing the collection must roll back delivery as well.
+    await client.query("ALTER TABLE bucket_states ADD CONSTRAINT fixture_ownership_failure CHECK (owned=false) NOT VALID");
+    await assert.rejects(market.act(repeat.id, "buyer", false, "receive"), /fixture_ownership_failure/);
+    assert.equal((await market.order(repeat.id)).state, "shipped");
+    assert.equal((await client.query("SELECT owned FROM bucket_states")).rows[0].owned, false);
+    await client.query("ALTER TABLE bucket_states DROP CONSTRAINT fixture_ownership_failure");
+
+    // Ownership is tied to delivery, even if Stripe cannot release the payout.
+    payoutReady = false;
+    await assert.rejects(market.act(repeat.id, "buyer", false, "receive"), /payout account is not ready/);
+    assert.equal((await market.order(repeat.id)).state, "delivered");
+    const preserved = (await client.query("SELECT * FROM bucket_states")).rows;
+    assert.equal(preserved.length, 1);
+    assert.equal(preserved[0].owned, true);
+    assert.equal(preserved[0].wishlisted, true);
+    assert.equal(preserved[0].purchase_price, "12.34");
+    assert.equal(preserved[0].purchase_location, "Saved location");
+    assert.equal(preserved[0].memory, "Saved memory");
+    payoutReady = true;
+    await market.act(repeat.id, "owner", true, "release");
+    assert.equal((await client.query("SELECT * FROM bucket_states")).rowCount, 1);
     const { rows: [after] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
     assert.equal(after.profiles, before.profiles, "no real profiles/founding spots changed");
   } finally {
