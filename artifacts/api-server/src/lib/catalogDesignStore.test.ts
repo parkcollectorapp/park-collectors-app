@@ -9,6 +9,44 @@ import { CombineCatalogDesignsBody } from "@workspace/api-zod";
 
 after(async () => { await pool.end(); });
 
+test("owner-confirmed pink love balloon has one listing and three preserved releases", async () => {
+  const rollback = new Error("pink balloon test rollback");
+  const ids = ["88", "187", "227"];
+  try {
+    await db.transaction(async tx => {
+      const before = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      assert.equal(before.length, 3);
+      await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
+      await tx.delete(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "88"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      const resolver = await loadCatalogDesigns(tx);
+      const designs = resolver.groupCatalogRecords(before);
+      assert.equal(designs.length, 1);
+      assert.equal(designs[0].id, "88");
+      assert.deepEqual(designs[0].releases.map(release => release.year), [2019, 2023, 2024]);
+      assert.equal(resolver.selectedDesignIds([
+        { bucketId: "187", owned: true, wishlisted: false },
+        { bucketId: "227", owned: true, wishlisted: true },
+      ], "owned").size, 1);
+      assert.equal(resolver.selectedDesignIds([
+        { bucketId: "227", owned: false, wishlisted: true },
+      ], "wishlisted").has("88"), true);
+      assert.deepEqual(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), before);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      assert.equal((await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "88"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ))).length, 1);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+});
+
 // These records exist only inside a rolled-back transaction. They never appear
 // in the owner's catalog, trigger emails, or alter a real collector's selections.
 test("database membership persists, unions selections, preserves releases/listings and clears all aliases", async () => {

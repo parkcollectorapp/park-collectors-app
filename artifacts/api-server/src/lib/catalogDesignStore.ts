@@ -13,6 +13,14 @@ type ConfirmedCrossNameDesignGroup = {
 
 const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
   {
+    canonicalId: "88",
+    releases: [
+      { id: "88", name: "Sweethearts Nite Minnie Balloon" },
+      { id: "187", name: "Sweethearts' Nite Mickey Balloon" },
+      { id: "227", name: "Polka-Dot Valentine Mickey Balloon" },
+    ],
+  },
+  {
     canonicalId: "286",
     releases: [
       { id: "286", name: "70th Celebration Talking Mickey Mouse" },

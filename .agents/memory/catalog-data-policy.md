@@ -17,6 +17,12 @@ The catalog's scope is premium character-inspired popcorn buckets, not standard 
 
 ## Shared designs across park releases
 
+The owner confirms the 2019 Sweethearts Nite Minnie Balloon, 2023 Sweethearts' Nite Mickey Balloon, and 2024 Polka-Dot Valentine Mickey Balloon are the same pink love balloon design with three releases.
+
+**Why:** Differing Minnie/Mickey names do not imply separate physical designs in this owner-confirmed case.
+
+**How to apply:** Keep one catalog design with all three release histories; do not split these solely because the recorded names differ.
+
 The user states: “the 2014 Mickey as the Hatbox Ghost and the Haunted Mansion Hatbox Ghost Mickey are the same bucket released at both parks.”
 
 The owner subsequently specified that both park entries must be named “Haunted Mansion Hatbox Ghost Mickey.”
