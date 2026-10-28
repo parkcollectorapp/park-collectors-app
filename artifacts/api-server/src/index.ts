@@ -5,6 +5,7 @@ import { initializeStripe } from "./stripeClient";
 import { applyApprovedCollectionTransfers } from "./lib/ownerCollectionTransfer";
 import { applyApprovedAccountCleanups } from "./lib/approvedAccountCleanup";
 import { startWelcomeWorker } from "./lib/memberWelcomes";
+import { initializeResellerListings } from "./lib/resellerListings";
 
 const rawPort = process.env["PORT"];
 
@@ -21,6 +22,7 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 async function start() {
+  await initializeResellerListings();
   const catalog = await syncAuthoritativeCatalog();
   logger.info({ catalog }, "Authoritative catalog synchronized");
   await initializeMembership();

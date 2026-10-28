@@ -14,7 +14,7 @@ import { MarketplaceCheckout } from './MarketplaceCheckout';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
 
-export const FEE_COPY = 'Sellers pay $5.00 per bucket plus processing of 2.99% + $0.30 per sale, deducted from item price plus shipping collected.';
+export const FEE_COPY = 'Sellers pay $1.00 per single Pin or Medallion; $5.00 per Pin set, set of 4 Medallions, Popcorn Bucket, Loungefly, Sipper, or Ears. Processing of 2.99% + $0.30 per sale is also deducted from item price plus shipping collected.';
 export const FUNDS_COPY = 'Payments are held in the platform Stripe balance until delivery is confirmed, then released to the seller after the platform and processing fees. This is not a legal escrow service. All sale payments happen only through platform Stripe checkout; never pay or accept payment directly.';
 
 export function PayoutCard() {
@@ -52,10 +52,11 @@ export function PayoutCard() {
 export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; isOwn: boolean; signedIn?: boolean }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   if (item.type === 'trade') return <div className="listing-money"><strong>Trade only</strong></div>;
-  const q = quote(item.price, 15);
+  const q = quote(item.price, 15, item);
   const status = item.status ?? 'listed';
   return <div className="listing-money" data-testid={`money-listing-${item.id}`}>
     <div className="money-row"><span>Item</span><span>{centsLabel(q.itemCents)}</span></div>
+    {item.saleUnit === 'set' && <span>Set of {item.itemCount} {item.productCategory === 'pin' ? 'Pins' : 'Medallions'}</span>}
     <div className="money-row"><span>Shipping</span><span>Calculated at checkout</span></div>
     {isOwn && <div className="listing-fee-preview" data-testid={`text-net-${item.id}`}>
       <span>{FEE_COPY}</span>

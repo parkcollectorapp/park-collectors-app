@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { SHIPPING_CONFIG as config } from "./shippingConfig";
 import { MarketplaceError } from "./marketplacePolicy";
 
-type ShippingListing = { id: number; bucket_id: string; price: string | number; seller_zip: string | null; package_weight_oz: string | number | null };
+type ShippingListing = { id: number; bucket_id: string | null; price: string | number; seller_zip: string | null; package_weight_oz: string | number | null; product_category?: string; sale_unit?: string; item_count?: number };
 export type DeliveryAddress = { name: string; line1: string; line2?: string; city: string; state: string; postalCode: string; country: string };
 export type ShippingQuote = {
   listingId: number; buyerId: string; fingerprint: string; postalCode: string; country: "US";
@@ -16,7 +16,7 @@ export function usZip(value: string) {
   return zip.slice(0, 5);
 }
 function fingerprint(listing: ShippingListing) {
-  return createHash("sha256").update(JSON.stringify([listing.id, listing.bucket_id, listing.price, listing.seller_zip, listing.package_weight_oz, config])).digest("hex");
+  return createHash("sha256").update(JSON.stringify([listing.id, listing.bucket_id, listing.price, listing.seller_zip, listing.package_weight_oz, listing.product_category, listing.sale_unit, listing.item_count, config])).digest("hex");
 }
 export function estimateShipping(from: string, to: string, parcel: ShippingQuote["parcel"]) {
   const origin = usZip(from), destination = usZip(to);
@@ -35,7 +35,7 @@ export async function calculateShipping(listing: ShippingListing, buyerId: strin
   if (country !== "US") throw new MarketplaceError("Marketplace shipping currently supports US addresses only.", 400);
   if (!listing.seller_zip) throw new MarketplaceError("The seller must add a ship-from ZIP to this listing before checkout.", 409);
   const from = usZip(listing.seller_zip), to = usZip(postalCode);
-  const parcel = { ...(config.bucketParcels[listing.bucket_id] ?? config.defaultParcel) };
+  const parcel = { ...((listing.bucket_id ? config.bucketParcels[listing.bucket_id] : undefined) ?? config.defaultParcel) };
   if (listing.package_weight_oz !== null && listing.package_weight_oz !== undefined) parcel.weightOz = Number(listing.package_weight_oz);
   if (!Number.isFinite(parcel.weightOz) || parcel.weightOz <= 0 || parcel.weightOz > 1120) throw new MarketplaceError("Package weight must be between 0 and 70 pounds.", 400);
   const apiKey = dependencies.apiKey ?? process.env.EASYPOST_API_KEY;

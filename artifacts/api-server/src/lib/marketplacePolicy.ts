@@ -1,10 +1,10 @@
-import { sellerFees } from "@workspace/api-zod/marketplace-policy";
+import { sellerFees, type SaleItem } from "@workspace/api-zod/marketplace-policy";
 
 export class MarketplaceError extends Error {
   constructor(message: string, public status = 409) { super(message); }
 }
 
-export function saleAmounts(item: number | string, shipping: number | string) {
+export function saleAmounts(item: number | string, shipping: number | string, saleItem: SaleItem = {}) {
   const itemNumber = Number(item), shippingNumber = Number(shipping);
   const itemCents = Math.round(itemNumber * 100), shippingCents = Math.round(shippingNumber * 100);
   if (!Number.isFinite(itemNumber) || !Number.isFinite(shippingNumber) ||
@@ -14,8 +14,8 @@ export function saleAmounts(item: number | string, shipping: number | string) {
     throw new MarketplaceError("Sale price must be at least $0.50, with nonnegative shipping and at most two decimals. Total must not exceed $999,999.99.", 400);
   }
   const grossCents = itemCents + shippingCents;
-  const fees = sellerFees(grossCents);
-  if (fees.netCents <= 0) throw new MarketplaceError("The sale total must cover the $5 platform fee and 2.99% + $0.30 processing fee.", 400);
+  const fees = sellerFees(grossCents, 1, saleItem);
+  if (fees.netCents <= 0) throw new MarketplaceError("The sale total must cover the item’s platform fee and 2.99% + $0.30 processing fee.", 400);
   return { itemCents, shippingCents, grossCents, ...fees };
 }
 

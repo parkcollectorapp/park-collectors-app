@@ -1,6 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { clerkClient } from "@clerk/express";
 import { usZip } from "../lib/marketplaceShipping";
+import { validateResellerItem } from "../lib/resellerListings";
 import {
   and,
   asc,
@@ -274,7 +275,11 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
       .select({
         id: listingsTable.id,
         bucketId: listingsTable.bucketId,
-        bucketName: bucketsTable.name,
+        bucketName: sql<string>`coalesce(${listingsTable.itemTitle}, ${bucketsTable.name})`,
+        productCategory: listingsTable.productCategory,
+        saleUnit: listingsTable.saleUnit,
+        itemCount: listingsTable.itemCount,
+        itemTitle: listingsTable.itemTitle,
         catalogImageUrl: bucketsTable.imageUrl,
         photoSource: listingsTable.photoSource,
         photoIds: listingsTable.photoIds,
@@ -290,7 +295,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         createdAt: listingsTable.createdAt,
       })
       .from(listingsTable)
-      .innerJoin(bucketsTable, eq(listingsTable.bucketId, bucketsTable.id))
+      .leftJoin(bucketsTable, eq(listingsTable.bucketId, bucketsTable.id))
       .innerJoin(
         collectorProfilesTable,
         eq(listingsTable.memberId, collectorProfilesTable.id),
@@ -318,7 +323,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
     listings: listingRows.map((listing) => ({
       ...listing,
       photoUrls: listingPhotoUrls(listing, listing.catalogImageUrl),
-      bucketId: canonicalDesignId(listing.bucketId),
+      bucketId: listing.bucketId ? canonicalDesignId(listing.bucketId) : `item-${listing.id}`,
       id: String(listing.id),
       price: Number(listing.price),
       shippingPrice: Number(listing.shippingPrice ?? 0),
@@ -500,7 +505,11 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
     .select({
       id: listingsTable.id,
       bucketId: listingsTable.bucketId,
-      bucketName: bucketsTable.name,
+      bucketName: sql<string>`coalesce(${listingsTable.itemTitle}, ${bucketsTable.name})`,
+      productCategory: listingsTable.productCategory,
+      saleUnit: listingsTable.saleUnit,
+      itemCount: listingsTable.itemCount,
+      itemTitle: listingsTable.itemTitle,
       catalogImageUrl: bucketsTable.imageUrl,
       photoSource: listingsTable.photoSource,
       photoIds: listingsTable.photoIds,
@@ -518,7 +527,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       createdAt: listingsTable.createdAt,
     })
     .from(listingsTable)
-    .innerJoin(bucketsTable, eq(listingsTable.bucketId, bucketsTable.id))
+    .leftJoin(bucketsTable, eq(listingsTable.bucketId, bucketsTable.id))
     .innerJoin(collectorProfilesTable, eq(listingsTable.memberId, collectorProfilesTable.id))
     .orderBy(desc(listingsTable.createdAt));
   res.json(
@@ -526,7 +535,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       rows.map((row) => ({
         ...row,
         photoUrls: listingPhotoUrls(row, row.catalogImageUrl),
-        bucketId: canonicalDesignId(row.bucketId),
+        bucketId: row.bucketId ? canonicalDesignId(row.bucketId) : `item-${row.id}`,
         id: String(row.id),
         price: Number(row.price),
         shippingPrice: Number(row.shippingPrice ?? 0),
@@ -549,22 +558,25 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   }
   if (parsed.data.type !== "trade") {
     try {
-      saleAmounts(parsed.data.price, 0);
+      saleAmounts(parsed.data.price, 0, parsed.data);
       if (!parsed.data.sellerZip) throw new Error("Enter your ship-from ZIP. Shipping is calculated for the buyer at checkout.");
       usZip(parsed.data.sellerZip);
     }
     catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
   }
-  const [bucket] = await db
+  const profile = await getProfile(memberId);
+  let item: ReturnType<typeof validateResellerItem>;
+  try { item = validateResellerItem(parsed.data, profile?.memberType); }
+  catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
+  const [bucket] = item.productCategory === "bucket" ? await db
     .select()
     .from(bucketsTable)
     .where(inArray(bucketsTable.id, [...designReleaseIds(parsed.data.bucketId)]))
-    .limit(1);
-  if (!bucket) {
+    .limit(1) : [];
+  if (item.productCategory === "bucket" && !bucket) {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }
-  const profile = await getProfile(memberId);
   if (!profile) {
     res.status(403).json({ error: "Complete your collector profile first." });
     return;
@@ -577,17 +589,17 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   }
   const [listing] = await db
     .insert(listingsTable)
-    .values({ ...parsed.data, photoIds, bucketId: bucket.id, price: String(parsed.data.price), shippingPrice: "0",
+    .values({ ...parsed.data, ...item, photoIds, bucketId: bucket?.id ?? null, price: String(parsed.data.price), shippingPrice: "0",
       sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
       packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz), memberId })
     .returning();
   res.status(201).json(
     CreateListingResponse.parse({
       ...listing,
-      photoUrls: listingPhotoUrls(listing, bucket.imageUrl),
-      bucketId: canonicalDesignId(listing.bucketId),
+      photoUrls: listingPhotoUrls(listing, bucket?.imageUrl),
+      bucketId: listing.bucketId ? canonicalDesignId(listing.bucketId) : `item-${listing.id}`,
       id: String(listing.id),
-      bucketName: bucket.name,
+      bucketName: item.itemTitle ?? bucket?.name ?? "",
       memberName: profile.name,
       sellerFreeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
       price: Number(listing.price),
@@ -619,18 +631,22 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   }
   if (parsed.data.type !== "trade") {
     try {
-      saleAmounts(parsed.data.price, 0);
+      saleAmounts(parsed.data.price, 0, parsed.data);
       if (!parsed.data.sellerZip) throw new Error("Enter your ship-from ZIP. Shipping is calculated for the buyer at checkout.");
       usZip(parsed.data.sellerZip);
     }
     catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
   }
-  const [bucket] = await db
+  const profile = await getProfile(memberId);
+  let item: ReturnType<typeof validateResellerItem>;
+  try { item = validateResellerItem(parsed.data, profile?.memberType); }
+  catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
+  const [bucket] = item.productCategory === "bucket" ? await db
     .select()
     .from(bucketsTable)
     .where(eq(bucketsTable.id, parsed.data.bucketId))
-    .limit(1);
-  if (!bucket) {
+    .limit(1) : [];
+  if (item.productCategory === "bucket" && !bucket) {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }
@@ -645,7 +661,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   }
   const [row] = await db
     .update(listingsTable)
-    .set({ ...parsed.data, photoIds, price: String(parsed.data.price), shippingPrice: "0",
+    .set({ ...parsed.data, ...item, bucketId: bucket?.id ?? null, photoIds, price: String(parsed.data.price), shippingPrice: "0",
       sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
       packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz) })
     .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
@@ -654,14 +670,13 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Listing not found." });
     return;
   }
-  const profile = await getProfile(memberId);
   res.json(
     EditListingResponse.parse({
       ...row,
-      photoUrls: listingPhotoUrls(row, bucket.imageUrl),
-      bucketId: canonicalDesignId(row.bucketId),
+      photoUrls: listingPhotoUrls(row, bucket?.imageUrl),
+      bucketId: row.bucketId ? canonicalDesignId(row.bucketId) : `item-${row.id}`,
       id: String(row.id),
-      bucketName: bucket.name,
+      bucketName: item.itemTitle ?? bucket?.name ?? "",
       memberName: profile?.name ?? "",
       sellerFreeYearMember: !!profile?.freeAccessUntil && profile.freeAccessUntil > new Date(),
       price: Number(row.price),

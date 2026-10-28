@@ -4,9 +4,19 @@ import { FEE_COPY, FUNDS_COPY } from './Marketplace';
 
 export function ListingSaleFields({ form, setForm }: { form: ListingInput; setForm: (form: ListingInput) => void }) {
   const exampleShipping = 15;
-  const amounts = quote(form.price || 0, exampleShipping);
+  const amounts = quote(form.price || 0, exampleShipping, form);
+  const supportsSets = form.productCategory === 'pin' || form.productCategory === 'medallion';
   return <>
-    <label>Item price in USD<input className="input-night" type="number" min="5.47" step="0.01" required value={form.price}
+    {supportsSets && <label>Sold as<select className="input-night" value={form.saleUnit ?? 'single'} onChange={e => {
+      const saleUnit = e.target.value as 'single' | 'set';
+      setForm({ ...form, saleUnit, itemCount: saleUnit === 'single' ? 1 : form.productCategory === 'medallion' ? 4 : 2 });
+    }}><option value="single">Single {form.productCategory === 'pin' ? 'Pin' : 'Medallion'} — $1 platform fee</option>
+      <option value="set">{form.productCategory === 'pin' ? 'Pin set' : 'Set of 4 Medallions'} — $5 platform fee</option>
+    </select></label>}
+    {form.saleUnit === 'set' && form.productCategory === 'pin' && <label>Pins in this set<input className="input-night" type="number" min="2" max="1000" step="1" required value={form.itemCount ?? 2}
+      onChange={e => setForm({ ...form, itemCount: Math.max(2, Math.min(1000, Math.trunc(Number(e.target.value) || 2))) })} /></label>}
+    {form.saleUnit === 'set' && form.productCategory === 'medallion' && <p>This listing contains 4 Medallions.</p>}
+    <label>Item price in USD<input className="input-night" type="number" min="0.50" step="0.01" required value={form.price}
       onChange={e => setForm({ ...form, price: Number(e.target.value) })} data-testid="input-price" /></label>
     <label>Ship-from ZIP (private)<input className="input-night" required inputMode="numeric" pattern="[0-9]{5}(-[0-9]{4})?"
       maxLength={10} value={form.sellerZip ?? ''} onChange={e => setForm({ ...form, sellerZip: e.target.value || null })} data-testid="input-seller-zip" /></label>

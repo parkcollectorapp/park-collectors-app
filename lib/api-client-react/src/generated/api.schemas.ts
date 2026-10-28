@@ -461,6 +461,26 @@ export interface ProfileInput {
   releaseEmails: boolean;
 }
 
+export type ListingSaleUnit = typeof ListingSaleUnit[keyof typeof ListingSaleUnit];
+
+
+export const ListingSaleUnit = {
+  single: 'single',
+  set: 'set',
+} as const;
+
+export type ListingProductCategory = typeof ListingProductCategory[keyof typeof ListingProductCategory];
+
+
+export const ListingProductCategory = {
+  bucket: 'bucket',
+  sipper: 'sipper',
+  pin: 'pin',
+  loungefly: 'loungefly',
+  medallion: 'medallion',
+  ears: 'ears',
+} as const;
+
 export type ListingPhotoSource = typeof ListingPhotoSource[keyof typeof ListingPhotoSource];
 
 
@@ -479,6 +499,15 @@ export const ListingType = {
 } as const;
 
 export interface Listing {
+  saleUnit?: ListingSaleUnit;
+  /**
+     * @minimum 1
+     * @maximum 1000
+     */
+  itemCount?: number;
+  productCategory?: ListingProductCategory;
+  /** @nullable */
+  itemTitle?: string | null;
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
   photoUrls?: string[];
@@ -507,6 +536,26 @@ export interface Shelf {
   listings: Listing[];
 }
 
+export type ListingInputSaleUnit = typeof ListingInputSaleUnit[keyof typeof ListingInputSaleUnit];
+
+
+export const ListingInputSaleUnit = {
+  single: 'single',
+  set: 'set',
+} as const;
+
+export type ListingInputProductCategory = typeof ListingInputProductCategory[keyof typeof ListingInputProductCategory];
+
+
+export const ListingInputProductCategory = {
+  bucket: 'bucket',
+  sipper: 'sipper',
+  pin: 'pin',
+  loungefly: 'loungefly',
+  medallion: 'medallion',
+  ears: 'ears',
+} as const;
+
 export type ListingInputPhotoSource = typeof ListingInputPhotoSource[keyof typeof ListingInputPhotoSource];
 
 
@@ -525,6 +574,18 @@ export const ListingInputType = {
 } as const;
 
 export interface ListingInput {
+  saleUnit?: ListingInputSaleUnit;
+  /**
+     * @minimum 1
+     * @maximum 1000
+     */
+  itemCount?: number;
+  productCategory?: ListingInputProductCategory;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  itemTitle?: string | null;
   photoSource?: ListingInputPhotoSource;
   /** @maxItems 5 */
   photoIds?: string[];

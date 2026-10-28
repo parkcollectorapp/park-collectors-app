@@ -267,3 +267,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-i
   .title-block .eyebrow { font-size:9px; letter-spacing:.1em; }
   .ribbon-tag { padding:4px 8px; }
 }
+.listing-category { border:1px solid rgba(225,193,108,.42); color:#f0d581; background:rgba(87,69,124,.45); border-radius:99px; padding:3px 9px; font-size:9px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; }
+.reseller-filters { margin:0 0 18px; align-items:center; }
+.reseller-filters .results-meta { margin:0 0 0 auto; }
+.listing-modal-backdrop { z-index:60; }

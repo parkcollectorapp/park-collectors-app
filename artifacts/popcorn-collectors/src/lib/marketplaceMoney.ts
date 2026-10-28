@@ -1,20 +1,22 @@
-import { sellerFees } from '@workspace/api-zod/marketplace-policy';
+import { sellerFees, type SaleItem } from '@workspace/api-zod/marketplace-policy';
 export const MAX_TOTAL_CENTS = 99_999_999;
 export const toCents = (dollars: number) => Math.round((Number.isFinite(dollars) ? dollars : 0) * 100);
 export const centsLabel = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
-export function quote(price: number, shipping = 0) {
+export function quote(price: number, shipping = 0, item: SaleItem = {}) {
   const itemCents = toCents(price);
   const shippingCents = toCents(shipping);
   const grossCents = itemCents + shippingCents;
-  return { itemCents, shippingCents, grossCents, ...sellerFees(grossCents) };
+  return { itemCents, shippingCents, grossCents, ...sellerFees(grossCents, 1, item) };
 }
-export function validateListingMoney(type: string, price: number, shipping: number | undefined): string {
+export function validateListingMoney(type: string, price: number, shipping: number | undefined, item: SaleItem = {}): string {
   if (type === 'trade') return '';
   if (!Number.isFinite(price) || price < 0.5) return 'Enter an item price of at least $0.50.';
   if (shipping === undefined || !Number.isFinite(shipping) || shipping < 0) return 'Enter a shipping price of $0.00 or more.';
   if (Math.abs(price * 100 - toCents(price)) > 0.00001 || Math.abs(shipping * 100 - toCents(shipping)) > 0.00001) return 'Use no more than two decimal places for item and shipping prices.';
   if (quote(price, shipping).grossCents > MAX_TOTAL_CENTS) return 'Item plus shipping must be $999,999.99 or less.';
-  if (quote(price, 0).netCents <= 0) return 'Item price must cover the $5 platform fee and 2.99% + $0.30 processing fee.';
+  try {
+    if (quote(price, 0, item).netCents <= 0) return 'Item price must cover the item’s platform fee and 2.99% + $0.30 processing fee.';
+  } catch (error) { return error instanceof Error ? error.message : 'Choose a valid item or set size.'; }
   return '';
 }
 export type OrderRole = { isBuyer: boolean; isSeller: boolean; isOwner: boolean };

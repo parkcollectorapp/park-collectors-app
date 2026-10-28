@@ -21,8 +21,8 @@ export function ListingPhotos({ listing }: { listing: Listing }) {
   </div>;
 }
 
-export function ListingPhotoPicker({ source = 'catalog', photoIds = [], catalogUrl, onChange, onBusy }: {
-  source?: ListingInput['photoSource']; photoIds?: string[]; catalogUrl?: string | null;
+export function ListingPhotoPicker({ source = 'catalog', photoIds = [], catalogUrl, onChange, onBusy, uploadOnly = false }: {
+  source?: ListingInput['photoSource']; photoIds?: string[]; catalogUrl?: string | null; uploadOnly?: boolean;
   onChange: (patch: Pick<ListingInput, 'photoSource' | 'photoIds'>) => void;
   onBusy: (busy: boolean) => void;
 }) {
@@ -58,18 +58,18 @@ export function ListingPhotoPicker({ source = 'catalog', photoIds = [], catalogU
   return <fieldset className="listing-photo-picker" disabled={busy}>
     <legend>Listing photos</legend>
     <div className="listing-photo-choices">
-      <label><input type="radio" name="listing-photo-source" checked={source === 'catalog'} onChange={() => onChange({ photoSource: 'catalog', photoIds })} /> Use catalog photo</label>
+      {!uploadOnly && <label><input type="radio" name="listing-photo-source" checked={source === 'catalog'} onChange={() => onChange({ photoSource: 'catalog', photoIds })} /> Use catalog photo</label>}
       <label><input type="radio" name="listing-photo-source" checked={source === 'upload'} onChange={() => onChange({ photoSource: 'upload', photoIds })} /> Upload my own photos</label>
     </div>
-    {source === 'catalog' ? <>
+    {source === 'catalog' && !uploadOnly ? <>
       {catalogUrl ? <img className="listing-photo-preview" src={photoSrc(catalogUrl)} alt="Selected bucket catalog photo" /> : <p>No catalog photo is available for this bucket. You can upload your own photos instead.</p>}
       <p>Catalog photos are labeled as reference images. Describe your actual bucket’s condition below.</p>
     </> : <>
-      <p>Add up to 5 photos of your actual bucket. JPEG, PNG, or WebP; up to 8 MB each.</p>
+      <p>Add up to 5 photos of your actual item. JPEG, PNG, or WebP; up to 8 MB each.</p>
       <input type="file" aria-label="Upload listing photos" accept="image/jpeg,image/png,image/webp" multiple disabled={busy || photoIds.length >= 5}
         onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void upload(files); }} />
       <div className="listing-photo-thumbnails">{photoIds.map((id, i) => <div key={id}>
-        <img src={previews[id] ?? photoSrc(`/api/collectors/listing-photos/${id}`)} alt={`Your bucket photo ${i + 1}`} />
+        <img src={previews[id] ?? photoSrc(`/api/collectors/listing-photos/${id}`)} alt={`Your item photo ${i + 1}`} />
         <button type="button" className="small-action" onClick={() => onChange({ photoSource: 'upload', photoIds: photoIds.filter(value => value !== id) })} aria-label={`Remove photo ${i + 1}`}>Remove</button>
       </div>)}</div>
       {busy && <p role="status">Uploading photos…</p>}

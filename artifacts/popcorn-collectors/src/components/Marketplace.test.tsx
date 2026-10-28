@@ -15,7 +15,14 @@ describe('marketplace money', () => {
     expect(validateListingMoney('sale', 5, 0)).toMatch(/cover/);
     expect(validateListingMoney('sale', 6, 0)).toBe('');
   });
-  it('uses the new fee copy', () => { expect(FEE_COPY).toContain('$5.00 per bucket'); expect(FEE_COPY).toContain('2.99% + $0.30'); expect(FEE_COPY).not.toContain('5%'); });
+  it('uses the category fee copy', () => { expect(FEE_COPY).toContain('$1.00 per single Pin or Medallion'); expect(FEE_COPY).toContain('set of 4 Medallions'); expect(FEE_COPY).toContain('2.99% + $0.30'); expect(FEE_COPY).not.toContain('5%'); });
+  it('previews lower single-item fees and flat set fees', () => {
+    expect(quote(20, 5, { productCategory: 'pin' })).toMatchObject({ platformFeeCents: 100, processingFeeCents: 105, netCents: 2295 });
+    expect(quote(20, 5, { productCategory: 'pin', saleUnit: 'set', itemCount: 3 })).toMatchObject({ platformFeeCents: 500, netCents: 1895 });
+    expect(quote(20, 5, { productCategory: 'medallion', saleUnit: 'set', itemCount: 4 })).toMatchObject({ platformFeeCents: 500, netCents: 1895 });
+    expect(validateListingMoney('sale', 2, 0, { productCategory: 'pin' })).toBe('');
+    expect(validateListingMoney('sale', 2, 0, { productCategory: 'bucket' })).toMatch(/cover/);
+  });
   it('gates actions by role and state', () => {
     const buyer = { isBuyer: true, isSeller: false, isOwner: false };
     const seller = { isBuyer: false, isSeller: true, isOwner: false };

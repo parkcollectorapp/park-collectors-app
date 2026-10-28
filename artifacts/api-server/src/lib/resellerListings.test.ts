@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test, after } from "node:test";
+import { pool } from "@workspace/db";
+import { validateResellerItem } from "./resellerListings";
+import { CreateListingBody, EditListingBody } from "@workspace/api-zod";
+
+after(() => pool.end());
+
+test("bucket listings remain available to ordinary collectors and permit repeated listings", () => {
+  const input = { bucketId: "2", photoSource: "catalog" };
+  assert.deepEqual(validateResellerItem(input, "Collector"), { productCategory: "bucket", itemTitle: null });
+  assert.deepEqual(validateResellerItem(input, "Disney Shopper"), validateResellerItem(input, "Collector"));
+});
+
+test("all five non-bucket categories require reseller role, a title and uploaded photos", () => {
+  for (const productCategory of ["sipper", "pin", "loungefly", "medallion", "ears"]) {
+    const input = { bucketId: "", productCategory, itemTitle: " Example item ", photoSource: "upload" };
+    assert.equal(validateResellerItem(input, "Disney Shopper").itemTitle, "Example item");
+    assert.throws(() => validateResellerItem(input, "Collector"), /Only Reseller/);
+    assert.throws(() => validateResellerItem({ ...input, itemTitle: "" }, "Disney Shopper"), /title/);
+    assert.throws(() => validateResellerItem({ ...input, photoSource: "catalog" }, "Disney Shopper"), /photos/);
+    const payload = { ...input, type: "sale", price: 25, condition: "New", notes: "", photoIds: ["77ea313b-86f2-4ca7-867b-fcd2d906c007"] };
+    assert.equal(CreateListingBody.safeParse(payload).success, true);
+    assert.equal(EditListingBody.safeParse(payload).success, true);
+  }
+});
+
+test("unknown categories and missing bucket links are rejected", () => {
+  assert.throws(() => validateResellerItem({ bucketId: "", productCategory: "other" }, "Disney Shopper"), /category/);
+  assert.throws(() => validateResellerItem({ bucketId: "" }, "Disney Shopper"), /catalog/);
+});

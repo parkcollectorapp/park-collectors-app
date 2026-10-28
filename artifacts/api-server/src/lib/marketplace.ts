@@ -82,7 +82,7 @@ export class Marketplace {
     let orderId: string;
     try {
       const { rows: [listing] } = await this.sql.query(
-        `SELECT l.*,b.name AS bucket_name FROM listings l JOIN buckets b ON b.id=l.bucket_id WHERE l.id=$1 FOR UPDATE OF l`, [listingId]);
+        `SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name FROM listings l LEFT JOIN buckets b ON b.id=l.bucket_id WHERE l.id=$1 FOR UPDATE OF l`, [listingId]);
       if (!listing || listing.type === "trade") throw new MarketplaceError("This listing is not available for purchase.", 404);
       if (listing.member_id === buyerId) throw new MarketplaceError("You cannot buy your own listing.", 400);
       const shippingQuote = verifyShippingQuote(shipping.quoteToken, listing, buyerId);
@@ -106,13 +106,15 @@ export class Marketplace {
         const payout = await this.payoutStatus(listing.member_id);
         if (!payout.ready) throw new MarketplaceError("The seller must finish Stripe payout onboarding before this listing can be purchased.");
         const { rows: [seller] } = await this.sql.query("SELECT stripe_account_id FROM seller_payout_accounts WHERE member_id=$1", [listing.member_id]);
-        const amounts = saleAmounts(listing.price, shippingQuote.shippingCents / 100);
+        const amounts = saleAmounts(listing.price, shippingQuote.shippingCents / 100, {
+          productCategory: listing.product_category, saleUnit: listing.sale_unit, itemCount: listing.item_count,
+        });
         orderId = randomUUID();
         await this.sql.query(`INSERT INTO marketplace_orders
           (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,item_cents,shipping_cents,gross_cents,fee_cents,net_cents,
            platform_fee_cents,processing_fee_cents,fee_model,shipping_quote,shipping_details)
           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb)`,
-        [orderId,listingId,buyerId,listing.member_id,listing.bucket_id,listing.bucket_name,seller.stripe_account_id,
+        [orderId,listingId,buyerId,listing.member_id,listing.bucket_id ?? `item-${listingId}`,listing.bucket_name,seller.stripe_account_id,
           amounts.itemCents,amounts.shippingCents,amounts.grossCents,amounts.feeCents,amounts.netCents,
           amounts.platformFeeCents,amounts.processingFeeCents,MARKETPLACE_FEES.model,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails)]);
         await this.sql.query("UPDATE listings SET status='reserved' WHERE id=$1", [listingId]);

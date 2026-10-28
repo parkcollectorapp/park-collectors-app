@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
+import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
 import { RareFact } from './components/RareFact';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
 import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
@@ -53,6 +54,7 @@ import { AdminOrders, ListingMoney, OrdersPage, PayoutCard } from '@/components/
 import { ListingSaleFields } from '@/components/ListingSaleFields';
 import { ListingPhotoPicker, ListingPhotos } from '@/components/ListingPhotos';
 import { validateListingMoney } from '@/lib/marketplaceMoney';
+import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isBucketCategory, isReseller, listingToInput, normaliseListingInput, productCategories, validateCategory, type CategorizedInput, type ProductCategory } from '@/lib/listingCategories';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -177,7 +179,30 @@ function Catalog() {
     updateState.mutate({ id, data: { [field]: !current } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetCollectorSummaryQueryKey() }); } });
   };
   const filterLabels: Array<[keyof typeof filters, string]> = [['year', 'Year'], ['destination', 'Destination'], ['park', 'Park'], ['character', 'Character'], ['season', 'Season'], ['festival', 'Festival']];
-  return <><div className="home-logo-banner surface"><img src={`${basePath}/collectors-logo.png`} alt="Disney Popcorn Bucket Collectors App logo, with fireworks, a castle, and popcorn buckets" fetchPriority="high" /></div><section className="hero-cabinet surface"><div className="hero-copy"><div className="eyebrow"><Sparkles size={14} /> YOUR PARK-DAY STORY, PIECE BY PIECE</div><h1 className="story">Every bucket holds<br /><em>a little bit of magic.</em></h1><p>Find the keepsakes you love, keep your cabinet close, and share the joy with fellow collectors.</p><div className="hero-buttons"><Link href="/collection" className="button-gold">Open my collection <ArrowRight size={17} /></Link><Link href="/releases" className="button-quiet">See what's new</Link></div><div className="hero-stats"><span><strong>{summary?.catalogCount ?? 0}</strong> cataloged treasures</span><i /><span><strong>{summary?.memberCount ?? 0}</strong> kindred collectors</span></div></div><div className="hero-scene" aria-hidden="true"><div className="firework firework-one" /><div className="firework firework-two" /><div className="hero-castle"><i /><b /><span /></div><div className="hero-glow" /></div></section><div className="sparkle-divider"><span>✦</span><span>✧</span><span>✦</span></div><section className="catalog-section"><TitleBlock eyebrow="THE CATALOG" title="Find your next favorite" desc="Browse the catalog and mark the pieces that belong in your story." /><div className="catalog-tools surface"><label className="search-field"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search buckets, characters, parks…" aria-label="Search catalog" data-testid="input-catalog-search" /></label><div className="filters-row"><span className="filter-label"><Filter size={15} /> Refine</span>{filterLabels.map(([key, label]) => <label className="select-wrap" key={key}><span className="sr-only">{label}</span><select value={filters[key]} onChange={e => setFilters({ ...filters, [key]: e.target.value })} aria-label={`Filter by ${label}`}><option value="">{label}</option>{option(key).map(o => <option key={o} value={o}>{o}</option>)}</select><ChevronDown size={14} /></label>)}{Object.values(filters).some(Boolean) && <button className="clear-button" onClick={() => setFilters({ year: '', destination: '', park: '', character: '', season: '', festival: '' })}>Clear all</button>}</div></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : filtered.length ? <><div className="results-meta"><span>{filtered.length} {filtered.length === 1 ? 'treasure' : 'treasures'}</span><span>Shared with care</span></div><div className="bucket-grid">{filtered.map(b => <BucketCard key={b.id} bucket={b} owned={owned.has(b.id)} wishlisted={wished.has(b.id)} onOwn={() => toggle(b.id, 'owned', owned.has(b.id))} onWish={() => toggle(b.id, 'wishlisted', wished.has(b.id))} />)}</div></> : <EmptyState title={list.length ? 'No matching memories yet' : 'The catalog is being gathered'} detail={list.length ? 'Try another search or clear a few filters.' : 'This cabinet stays intentionally empty until real collector records are imported. No sample buckets are shown.'} icon={list.length ? Search : Sparkles} action={list.length ? <button className="button-quiet" onClick={() => { setSearch(''); setFilters({ year: '', destination: '', park: '', character: '', season: '', festival: '' }); }}>Reset filters</button> : undefined} />}</section></>;
+  return <>
+    <div className="home-logo-banner surface"><img src={`${basePath}/collectors-logo.png`} alt="Disney Popcorn Bucket Collectors App logo, with fireworks, a castle, and popcorn buckets" fetchPriority="high" /></div>
+    <section className="hero-cabinet surface">
+      <div className="hero-copy"><div className="eyebrow"><Sparkles size={14} /> YOUR PARK-DAY STORY, PIECE BY PIECE</div><h1 className="story">Every bucket holds<br /><em>a little bit of magic.</em></h1><p>Find the keepsakes you love, keep your cabinet close, and share the joy with fellow collectors.</p><div className="hero-buttons"><Link href="/collection" className="button-gold">Open my collection <ArrowRight size={17} /></Link><Link href="/releases" className="button-quiet">See what's new</Link></div><div className="hero-stats"><span><strong>{summary?.catalogCount ?? 0}</strong> cataloged treasures</span><i /><span><strong>{summary?.memberCount ?? 0}</strong> kindred collectors</span></div></div>
+      <div className="hero-scene" aria-hidden="true"><div className="firework firework-one" /><div className="firework firework-two" /><div className="hero-castle"><i /><b /><span /></div><div className="hero-glow" /></div>
+    </section>
+    <div className="sparkle-divider"><span>✦</span><span>✧</span><span>✦</span></div>
+    <section className="catalog-section">
+      <TitleBlock eyebrow="THE CATALOG" title="Find your next favorite" desc="Browse by character, or refine by year, destination, park, season, and festival." />
+      <div className="catalog-tools surface">
+        <label className="search-field"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search buckets, characters, parks…" aria-label="Search catalog" data-testid="input-catalog-search" /></label>
+        <div className="filters-row"><span className="filter-label"><Filter size={15} /> Refine</span>
+          {filterLabels.map(([key, label]) => <label className="select-wrap" key={key}><span className="sr-only">{label}</span><select value={filters[key]} onChange={e => setFilters({ ...filters, [key]: e.target.value })} aria-label={`Filter by ${label}`}><option value="">{label}</option>{option(key).map(o => <option key={o} value={o}>{o}</option>)}</select><ChevronDown size={14} /></label>)}
+          {Object.values(filters).some(Boolean) && <button className="clear-button" onClick={() => setFilters({ year: '', destination: '', park: '', character: '', season: '', festival: '' })}>Clear all</button>}
+        </div>
+      </div>
+      {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : filtered.length ? <>
+        <div className="results-meta"><span>{filtered.length} {filtered.length === 1 ? 'treasure' : 'treasures'}</span><span>Grouped by character</span></div>
+        <CatalogCharacterGroups buckets={filtered} selectedCharacter={filters.character}>
+          {b => <BucketCard key={b.id} bucket={b} owned={owned.has(b.id)} wishlisted={wished.has(b.id)} onOwn={() => toggle(b.id, 'owned', owned.has(b.id))} onWish={() => toggle(b.id, 'wishlisted', wished.has(b.id))} />}
+        </CatalogCharacterGroups>
+      </> : <EmptyState title={list.length ? 'No matching memories yet' : 'The catalog is being gathered'} detail={list.length ? 'Try another search or clear a few filters.' : 'This cabinet stays intentionally empty until real collector records are imported. No sample buckets are shown.'} icon={list.length ? Search : Sparkles} action={list.length ? <button className="button-quiet" onClick={() => { setSearch(''); setFilters({ year: '', destination: '', park: '', character: '', season: '', festival: '' }); }}>Reset filters</button> : undefined} />}
+    </section>
+  </>;
 }
 
 function BucketDetail() {
@@ -386,62 +411,80 @@ function Releases() {
   return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced popcorn buckets that have not been released yet, with the nearest release dates first." /><div className="releases-note surface"><Sparkles size={18} /><span>Only buckets with a future release date appear here. They leave this feed on release day (Eastern time), but remain in the catalog. Dates may be approximate where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : data?.length ? <div className="bucket-grid">{data.map(b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />)}</div> : <EmptyState title="No upcoming releases announced" detail="There are no catalog announcements with a future release date right now. Already-released buckets are available in the catalog." />}</>;
 }
 
-function Listings() {
+function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }) {
   const search = useSearch();
   const [, setLocation] = useLocation();
   const requestedBucket = new URLSearchParams(search).get('bucketId');
   const { data: listings, isLoading, isError, refetch } = useGetListings();
   const { data: buckets } = useGetBuckets();
-  const { data: profile } = useGetMyProfile();
+  const { data: profile, isLoading: profileLoading } = useGetMyProfile();
   const create = useCreateListing();
   const edit = useEditListing();
   const remove = useDeleteListing();
   const qc = useQueryClient();
+  const reseller = isReseller(profile);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Listing | null>(null);
+  const [duplicating, setDuplicating] = useState(false);
   const [photosBusy, setPhotosBusy] = useState(false);
-  const [form, setForm] = useState<ListingInput>({ bucketId: '', type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '' });
+  const [form, setForm] = useState<CategorizedInput>(blankListingInput());
   const [error, setError] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<ProductCategory | ''>('');
+  const here = resellerDashboard ? '/reseller' : '/listings';
   useEffect(() => {
     if (!requestedBucket || !buckets) return;
     if (buckets.some(bucket => bucket.id === requestedBucket)) {
       setEditing(null);
-      setForm({ bucketId: requestedBucket, type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '' });
+      setDuplicating(false);
+      setForm(blankListingInput(requestedBucket));
       setError('');
       setOpen(true);
     }
     // Consume the entry request once, so refetches cannot reopen/reset the form.
-    setLocation('/listings', { replace: true });
-  }, [requestedBucket, buckets, setLocation]);
+    setLocation(here, { replace: true });
+  }, [requestedBucket, buckets, setLocation, here]);
+  if (resellerDashboard && profileLoading) return <LoadingState />;
+  if (resellerDashboard && !reseller) return <EmptyState title="Reseller dashboard is for Resellers" detail="This workspace opens for members whose account type is Reseller. You can update your member type in account settings." icon={LockKeyhole} action={<Link href="/account" className="button-quiet" data-testid="link-reseller-account">Account settings</Link>} />;
   const ownListings = listings?.filter(l => l.memberId === profile?.id) || [];
-  const reset = (listing?: Listing) => { setEditing(listing || null); setForm(listing ? { bucketId: listing.bucketId, type: listing.type, price: listing.price, shippingPrice: 0, sellerZip: listing.sellerZip, packageWeightOz: listing.packageWeightOz, condition: listing.condition, notes: listing.notes, photoSource: listing.photoSource ?? 'catalog', photoIds: listing.photoIds ?? [] } : { bucketId: '', type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '', photoSource: 'catalog', photoIds: [] }); setError(''); setOpen(true); };
-  const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (!form.bucketId || !form.condition.trim()) { setError('Choose a bucket and describe its condition.'); return; } if (form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice); if (moneyError) { setError(moneyError); return; } const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); setOpen(false); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data: form }, { onSuccess: onDone, onError }); else create.mutate({ data: form }, { onSuccess: onDone, onError }); };
+  const shown = resellerDashboard ? filterByCategory(ownListings, categoryFilter) : listings || [];
+  const reset = (listing?: Listing, duplicate = false) => { setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing) : blankListingInput()); setError(''); setOpen(true); };
+  const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } if (isBucketCategory(form.productCategory) && form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); setOpen(false); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => { if (window.confirm(`Remove your listing for ${listing.bucketName}?`)) remove.mutate({ id: listing.id }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }) }); };
+  const nonBucket = !isBucketCategory(form.productCategory);
+  const card = (item: Listing) => <article key={item.id} className="listing-card surface" data-testid={`card-listing-${item.id}`}>
+    <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-category" data-testid={`text-category-${item.id}`}>{categoryLabel(item)}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
+    <ListingPhotos listing={item} />
+    <h2 className="story">{item.bucketName}</h2>{!resellerDashboard && <><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></>}
+    <div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
+    {item.notes && <p className="listing-notes">{item.notes}</p>}
+    {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>Edit</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}<button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Remove</button></div>}
+  </article>;
   return <>
-    <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions"><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><button className="button-gold" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />
+    {resellerDashboard
+      ? <TitleBlock eyebrow="RESELLER DASHBOARD" title="Your reseller shelf" desc="Every piece you have listed, in one place. Popcorn Bucket, Sippers, Pins, Loungefly, Medallions, and Ears listings each stay separate." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet" data-testid="link-public-marketplace">Public marketplace</Link><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> New listing</button></div>} />
+      : <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions">{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />}
     <div className="community-note"><LockKeyhole size={16} /><span>Connect with care. Sale payments happen only through platform Stripe checkout. No direct payments, and never share payment details in public notes.</span></div>
     <PayoutCard />
-    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : listings?.length ? <MarketplaceBucketGroups listings={listings} buckets={buckets} renderListing={item => <article key={item.id} className="listing-card surface">
-      <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
-      <ListingPhotos listing={item} />
-      <h2 className="story">{item.bucketName}</h2><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>
-      <div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
-      {item.notes && <p className="listing-notes">{item.notes}</p>}
-      {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" onClick={() => reset(item)}>Edit</button><button className="small-action danger-action" onClick={() => deleteOne(item)}>Remove</button></div>}
-    </article>} /> : <EmptyState title="No listings just yet" detail="The exchange will grow as collectors post pieces for sale or trade." icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create the first listing</button>} />}
-    <CollectorGuideListing />
-    {open && <div className="modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !photosBusy && !create.isPending && !edit.isPending) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title">
-      <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : 'New listing'}</h2></div><button className="icon-only" disabled={photosBusy || create.isPending || edit.isPending} onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
+    {resellerDashboard && <div className="filters-row reseller-filters" role="group" aria-label="Filter by category"><span className="filter-label"><Filter size={15} /> Category</span><label className="select-wrap"><span className="sr-only">Category</span><select value={categoryFilter} data-testid="select-category-filter" onChange={e => setCategoryFilter(e.target.value as ProductCategory | '')}><option value="">All categories</option>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select><ChevronDown size={14} /></label><span className="results-meta">{shown.length} of {ownListings.length} listings</span></div>}
+    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : shown.length
+      ? resellerDashboard ? <div className="listing-grid">{shown.map(card)}</div> : <MarketplaceBucketGroups listings={shown} buckets={buckets} renderListing={card} />
+      : <EmptyState title={resellerDashboard && ownListings.length ? 'Nothing in this category' : 'No listings just yet'} detail={resellerDashboard ? (ownListings.length ? 'Try another category or create a new listing.' : 'Your listings will appear here once you post a piece.') : 'The exchange will grow as collectors post pieces for sale or trade.'} icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create a listing</button>} />}
+    {!resellerDashboard && <CollectorGuideListing />}
+    {open && <div className="modal-backdrop listing-modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !photosBusy && !create.isPending && !edit.isPending) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title">
+      <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : duplicating ? 'A FRESH COPY' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : duplicating ? 'Duplicate as new listing' : 'New listing'}</h2></div><button className="icon-only" disabled={photosBusy || create.isPending || edit.isPending} onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
       <form onSubmit={submit} className="form-stack">
-        <label>Bucket<select className="input-night" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value })}><option value="">Choose from catalog</option>{buckets?.map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label>
+        {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, saleUnit: 'single', itemCount: 1, photoSource: f.photoIds?.length ? 'upload' : 'catalog' } : { ...f, productCategory, saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
+        {nonBucket
+          ? <><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder="e.g. Haunted Mansion 50th anniversary pin" /></label><p className="listing-fee-preview" data-testid="text-upload-required">{categoryLabels[form.productCategory as ProductCategory]} listings are not in the bucket catalog, so at least one uploaded photo of the actual item is required.</p></>
+          : <label>Bucket<select className="input-night" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value })}><option value="">Choose from catalog</option>{buckets?.map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label>}
         <label>Offer type<select className="input-night" value={form.type} onChange={e => setForm({ ...form, type: e.target.value as ListingInput['type'] })}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
-        <ListingPhotoPicker source={form.photoSource} photoIds={form.photoIds} catalogUrl={buckets?.find(bucket => bucket.id === form.bucketId)?.imageUrl}
+        <ListingPhotoPicker uploadOnly={nonBucket} source={nonBucket ? 'upload' : form.photoSource} photoIds={form.photoIds} catalogUrl={nonBucket ? undefined : buckets?.find(bucket => bucket.id === form.bucketId)?.imageUrl}
           onChange={patch => { setForm(current => ({ ...current, ...patch })); setError(''); }} onBusy={setPhotosBusy} />
-        {form.type !== 'trade' ? <ListingSaleFields form={form} setForm={setForm} /> : <p className="listing-fee-preview">Trade-only listings have no checkout. Arrange trades respectfully with the other collector.</p>}
+        {form.type !== 'trade' ? <ListingSaleFields form={form} setForm={setForm as (f: ListingInput) => void} /> : <p className="listing-fee-preview">Trade-only listings have no checkout. Arrange trades respectfully with the other collector.</p>}
         <label>Condition<input className="input-night" maxLength={100} value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })} placeholder="Describe the item's condition" /></label>
         <label>Notes<textarea className="input-night" maxLength={2000} rows={4} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="What should another collector know?" /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button-gold form-submit" disabled={photosBusy || create.isPending || edit.isPending}>{photosBusy ? 'Uploading photos…' : create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save changes' : 'Publish listing'}</button>
+        <button className="button-gold form-submit" data-testid="button-submit-listing" disabled={photosBusy || create.isPending || edit.isPending}>{photosBusy ? 'Uploading photos…' : create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save changes' : 'Publish listing'}</button>
       </form>
     </section></div>}
   </>;
@@ -514,7 +557,7 @@ function Account() {
   if (isError || !profile) return <div><TitleBlock title="Your account" /><ErrorState retry={() => void refetch()} /><div className="auth-inline"><Link href="/sign-in">Sign in to manage your account</Link></div></div>;
   const saveProfile = (e: FormEvent) => { e.preventDefault(); setMessage(''); const data: ProfileInput = { ...form, memberType: form.memberType || undefined, groupConfirmed: true }; save.mutate({ data }, { onSuccess: () => { setMessage('Your settings have been saved.'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMembersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMemberQueryKey(profile.id) }); }, onError: () => setMessage('We could not save those changes. Please try again.') }); };
   return <>
-    <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin ? <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link> : undefined} />
+    <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin || isReseller(profile) ? <div className="collection-header-actions">{isReseller(profile) && <Link href="/reseller" className="button-quiet" data-testid="link-account-reseller"><Bookmark size={16} /> Reseller dashboard</Link>}{profile.isAdmin && <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link>}</div> : undefined} />
     <AccountMembership /><PayoutCard />
     <form className="account-form surface" onSubmit={saveProfile}>
       <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div>
@@ -626,6 +669,7 @@ function Router() {
     <Route path="/collection"><Page><ProtectedAccount><Collection /></ProtectedAccount></Page></Route>
     <Route path="/wishlist"><Page><ProtectedAccount><Collection wishlist /></ProtectedAccount></Page></Route>
     <Route path="/listings"><Page><ProtectedAccount><Listings /></ProtectedAccount></Page></Route>
+    <Route path="/reseller"><Page><ProtectedAccount><Listings resellerDashboard /></ProtectedAccount></Page></Route>
     <Route path="/releases"><Page><Releases /></Page></Route>
     <Route path="/messages/:id">{params => <Page><ProtectedAccount><MessagesPage conversationId={params.id} /></ProtectedAccount></Page>}</Route>
     <Route path="/messages"><Page><ProtectedAccount><MessagesPage /></ProtectedAccount></Page></Route>

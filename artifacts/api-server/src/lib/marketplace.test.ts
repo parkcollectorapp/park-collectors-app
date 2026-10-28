@@ -17,6 +17,23 @@ test("seller pays $5 per bucket and 2.99% plus 30 cents per transaction, rounded
   for (const args of [[0, 10], [10, -1], [1.001, 0], [999999.99, 1], [NaN, 0]]) assert.throws(() => saleAmounts(args[0], args[1]));
 });
 
+test("platform fees follow category and set rules without changing processing", () => {
+  for (const productCategory of ["pin", "medallion", "bucket", "sipper", "loungefly", "ears"]) {
+    const amounts = saleAmounts(20, 5, { productCategory });
+    assert.equal(amounts.platformFeeCents, ["pin", "medallion"].includes(productCategory) ? 100 : 500);
+    assert.equal(amounts.processingFeeCents, 105);
+    assert.equal(amounts.netCents, 2500 - amounts.platformFeeCents - 105);
+  }
+  for (const itemCount of [2, 3, 4, 10]) {
+    assert.equal(saleAmounts(20, 5, { productCategory: "pin", saleUnit: "set", itemCount }).platformFeeCents, 500);
+  }
+  assert.equal(saleAmounts(20, 5, { productCategory: "medallion", saleUnit: "set", itemCount: 4 }).platformFeeCents, 500);
+  for (const itemCount of [1, 2, 3, 5]) assert.throws(() => saleAmounts(20, 5, { productCategory: "medallion", saleUnit: "set", itemCount }));
+  assert.throws(() => saleAmounts(20, 5, { productCategory: "pin", itemCount: 4 }));
+  assert.throws(() => saleAmounts(20, 5, { productCategory: "bucket", saleUnit: "set", itemCount: 4 }));
+  assert.ok(saleAmounts(2, 0, { productCategory: "pin" }).netCents > 0, "single pins must not inherit the old $5 minimum");
+});
+
 test("order actions reject outsiders, early release, seller delivery confirmation, and buyer refunds", () => {
   const order = { buyer_id: "buyer", seller_id: "seller", state: "paid" };
   assert.throws(() => mayAct(order, "intruder", false, "verify"));
@@ -86,6 +103,9 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture','Not real catalog data',2026,'Fixture','Fixture')");
     await client.query("INSERT INTO seller_payout_accounts (member_id,stripe_account_id) VALUES ('seller','acct_fixture')");
     for (const id of [1,2,3,4]) await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,seller_zip,condition) VALUES ($1,'fixture','seller','sale',100,0,'30301','Fixture')", [id]);
+    // A non-catalog reseller item follows exactly the same protected order lifecycle.
+    await client.query("UPDATE listings SET bucket_id=NULL,product_category='pin',item_title='Fixture collectible pin' WHERE id=1");
+    await client.query("UPDATE listings SET bucket_id=NULL,product_category='medallion',item_title='Fixture Medallion set',sale_unit='set',item_count=4 WHERE id=4");
     const market = new Marketplace(client, stripe);
     const address = { name: "Fixture Buyer", line1: "Test address", city: "Beverly Hills", state: "CA", postalCode: "90210", country: "US" };
     const checkoutFor = async (id: number, buyer: string) => {
@@ -104,8 +124,10 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.match(checkout.url, /^https:\/\/checkout.stripe.com\//);
     let { rows: [order] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=1");
     assert.equal(order.state, "listed");
-    assert.equal(order.gross_cents, 11000); assert.equal(order.platform_fee_cents, 500); assert.equal(order.processing_fee_cents, 359);
-    assert.equal(order.fee_cents, 859); assert.equal(order.net_cents, 10141);
+    assert.equal(order.bucket_id, "item-1");
+    assert.equal(order.bucket_name, "Fixture collectible pin");
+    assert.equal(order.gross_cents, 11000); assert.equal(order.platform_fee_cents, 100); assert.equal(order.processing_fee_cents, 359);
+    assert.equal(order.fee_cents, 459); assert.equal(order.net_cents, 10541);
     assert.equal(order.shipping_quote.estimated, false);
     await checkoutFor(1, "buyer"); // same shipping/address safely resumes the same Checkout session
     assert.equal(sessions.size, 1);
@@ -130,7 +152,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal((await market.order(order.id)).state, "shipped");
     await market.act(order.id, "buyer", false, "receive");
     assert.equal((await market.order(order.id)).state, "released");
-    assert.equal(transfers.length, 1); assert.equal(transfers[0].amount, 10141);
+    assert.equal(transfers.length, 1); assert.equal(transfers[0].amount, 10541);
     await assert.rejects(market.act(order.id, "buyer", false, "receive"), /not allowed/);
     assert.equal(transfers.length, 1);
 
@@ -152,6 +174,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     // Owner confirmation and transfer are deliberately distinct steps.
     await checkoutFor(4, "buyer");
     const { rows: [manual] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=4");
+    assert.equal(manual.platform_fee_cents, 500);
     const paid4 = sessions.get(manual.checkout_session_id)!; paid4.status = "complete"; paid4.payment_status = "paid";
     await market.act(manual.id, "buyer", false, "verify");
     await market.act(manual.id, "seller", false, "ship", "UPS", "TEST-OWNER");

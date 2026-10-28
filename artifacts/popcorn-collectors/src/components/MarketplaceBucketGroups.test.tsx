@@ -44,4 +44,16 @@ describe('marketplace bucket grouping', () => {
     expect(screen.getByText('1 listing available')).toBeTruthy();
     expect(screen.queryByText('seller-1')).toBeNull();
   });
+
+  it('groups non-bucket items by category and title without catalog links, never by title for buckets', () => {
+    const item = (id: number, productCategory: Listing['productCategory'], itemTitle: string): Listing =>
+      ({ ...offer(id, `item-${id}`, 20), bucketName: itemTitle, itemTitle, productCategory });
+    const listings = [item(5, 'pin', 'Figment Pin'), item(6, 'pin', ' figment  pin'), item(7, 'ears', 'Figment Pin'),
+      { ...offer(8, '311', 30), bucketName: 'Figment Pin' }, { ...offer(9, '30', 30), bucketName: 'Figment Pin' }];
+    const groups = groupMarketplaceListings(listings);
+    expect(groups.map(g => [g.key, g.offers.length])).toEqual([['pin:figment pin', 2], ['ears:figment pin', 1], ['311', 1], ['30', 1]]);
+    render(<MarketplaceBucketGroups listings={listings.slice(0, 3)} renderListing={l => <article key={l.id}>{l.id}</article>} />);
+    expect(screen.queryByText('View catalog bucket')).toBeNull();
+    expect(screen.getByTestId('text-group-category-pin:figment pin').textContent).toBe('Pin');
+  });
 });

@@ -4,8 +4,12 @@ description: Owner-approved fee, delivery-release rules and safety constraints f
 ---
 
 Member marketplace sale payments must go through the platform using Stripe Connect separate
-charges and transfers. Sellers receive item plus shipping minus **$5 per bucket
-sold**, minus **2.99% of the entire buyer total plus $0.30 per transaction**.
+charges and transfers. Sellers receive item plus shipping minus the applicable
+platform fee, minus **2.99% of the entire buyer total plus $0.30 per transaction**.
+Platform fees are **$1 per single Pin or Medallion**, **$5 per Pin set of any size
+or Medallion set of exactly four**, and **$5 per Popcorn Bucket, Loungefly, Sipper,
+or Ears item**. A Pin set contains at least two pins; do not treat multiple loose
+items as one individual listing to evade per-item fees.
 Round the percentage processing component to cents, then add the fixed amount.
 Buyers pay only item price plus calculated shipping; do not add seller fees
 to their checkout.
@@ -19,9 +23,11 @@ pages and show them when setting up the listing.
 **How to apply:** Preserve the listing form's fee disclosure and itemized preview
 while keeping the bucket-detail sale entry brief.
 
-**Why:** The owner replaced the original percentage seller fee with this flat
-per-bucket and seller-paid processing model. Platform-mediated sales, no personal
-bank custody, and delivery-confirmed release remain required.
+**Why:** The owner replaced the original percentage seller fee with flat item
+fees plus seller-paid processing, then specified reduced single-Pin/Medallion
+fees and confirmed that any Pin set qualifies but a Medallion set must contain
+four. Platform-mediated sales, no personal bank custody, and delivery-confirmed
+release remain required.
 
 **How to apply:** No destination transfer at checkout and no time-based release.
 Only the buyer's receipt confirmation or owner's tracking-based delivery

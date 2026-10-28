@@ -5,9 +5,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ListingPhotoSource } from './listingPhotoSource';
+import type { ListingProductCategory } from './listingProductCategory';
+import type { ListingSaleUnit } from './listingSaleUnit';
 import type { ListingType } from './listingType';
 
 export interface Listing {
+  saleUnit?: ListingSaleUnit;
+  /**
+     * @minimum 1
+     * @maximum 1000
+     */
+  itemCount?: number;
+  productCategory?: ListingProductCategory;
+  /** @nullable */
+  itemTitle?: string | null;
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
   photoUrls?: string[];

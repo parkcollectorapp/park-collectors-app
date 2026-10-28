@@ -1,4 +1,5 @@
 - [Catalog data policy](catalog-data-policy.md) — use only owner-supplied records and explicit owner corrections; never invent bucket data.
+- [Catalog browsing](catalog-browsing-policy.md) — signed-in home is character-grouped catalog; preserve search and all six release filters without duplicating design cards.
 - [Catalog publishing policy](catalog-publishing-policy.md) — bundled catalog authority must reach production without replacing member data; explicit merges require safe remaps.
 - [Design fidelity](design-fidelity.md) — preserve the specified fireworks-night Disney look across every screen; do not simplify or reinterpret it.
 - [Email integration constraints](email-integration-constraints.md) — Resend is send-only; read failures do not mean sending is disconnected.
@@ -16,4 +17,5 @@
 - [Dependency validation](dependency-validation.md) — rebuild shared declarations after validation-library upgrades before diagnosing downstream type errors.
 - [Marketplace payout policy](marketplace-payout-policy.md) — seller pays $5/bucket plus 2.99% + $0.30; calculated shipping; Stripe release only after delivery.
 - [Marketplace display](marketplace-display-policy.md) — one entry per bucket design, with separate seller listings underneath; never merge listing records.
+- [Reseller inventory](reseller-marketplace-policy.md) — separate dashboard; buckets, sippers, pins, Loungefly, medallions and ears; non-bucket items stay outside the catalog.
 - [Stripe Checkout compatibility](stripe-checkout-compatibility.md) — Dashboard-controlled wallets in both flows; SDK types may accept options the actual API rejects.

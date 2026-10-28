@@ -807,6 +807,8 @@ export const getMyShelfResponseWishlistItemAiRatingsOneCollectorValuePotentialMa
 
 export const getMyShelfResponseWishlistItemAiRatingsOneOverallRatingMax = 5;
 
+export const getMyShelfResponseListingsItemItemCountMax = 1000;
+
 
 
 export const GetMyShelfResponse = zod.object({
@@ -1009,6 +1011,10 @@ export const GetMyShelfResponse = zod.object({
   "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
+  "saleUnit": zod.enum(['single', 'set']).optional(),
+  "itemCount": zod.int().min(1).max(getMyShelfResponseListingsItemItemCountMax).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "itemTitle": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
@@ -1075,7 +1081,15 @@ export const UpdateBucketStateResponse = zod.object({
 })
 
 
+export const getListingsResponseItemCountMax = 1000;
+
+
+
 export const GetListingsResponseItem = zod.object({
+  "saleUnit": zod.enum(['single', 'set']).optional(),
+  "itemCount": zod.int().min(1).max(getListingsResponseItemCountMax).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "itemTitle": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
@@ -1097,6 +1111,13 @@ export const GetListingsResponseItem = zod.object({
 })
 export const GetListingsResponse = zod.array(GetListingsResponseItem)
 
+
+export const createListingBodySaleUnitDefault = `single`;
+export const createListingBodyItemCountDefault = 1;
+export const createListingBodyItemCountMax = 1000;
+
+export const createListingBodyProductCategoryDefault = `bucket`;
+export const createListingBodyItemTitleMax = 200;
 
 export const createListingBodyPhotoSourceDefault = `catalog`;
 export const createListingBodyPhotoIdsDefault = [];
@@ -1123,6 +1144,10 @@ export const createListingBodyNotesMax = 2000;
 
 
 export const CreateListingBody = zod.object({
+  "saleUnit": zod.enum(['single', 'set']).default(createListingBodySaleUnitDefault),
+  "itemCount": zod.int().min(1).max(createListingBodyItemCountMax).default(createListingBodyItemCountDefault),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).default(createListingBodyProductCategoryDefault),
+  "itemTitle": zod.string().max(createListingBodyItemTitleMax).nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).default(createListingBodyPhotoSourceDefault),
   "photoIds": zod.array(zod.uuid()).max(createListingBodyPhotoIdsMax).default(createListingBodyPhotoIdsDefault),
   "shippingPrice": zod.number().min(createListingBodyShippingPriceMin).max(createListingBodyShippingPriceMax).default(createListingBodyShippingPriceDefault),
@@ -1135,7 +1160,15 @@ export const CreateListingBody = zod.object({
   "notes": zod.string().max(createListingBodyNotesMax)
 })
 
+export const createListingResponseItemCountMax = 1000;
+
+
+
 export const CreateListingResponse = zod.object({
+  "saleUnit": zod.enum(['single', 'set']).optional(),
+  "itemCount": zod.int().min(1).max(createListingResponseItemCountMax).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "itemTitle": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
@@ -1160,6 +1193,13 @@ export const CreateListingResponse = zod.object({
 export const EditListingParams = zod.object({
   "id": zod.coerce.string()
 })
+
+export const editListingBodySaleUnitDefault = `single`;
+export const editListingBodyItemCountDefault = 1;
+export const editListingBodyItemCountMax = 1000;
+
+export const editListingBodyProductCategoryDefault = `bucket`;
+export const editListingBodyItemTitleMax = 200;
 
 export const editListingBodyPhotoSourceDefault = `catalog`;
 export const editListingBodyPhotoIdsDefault = [];
@@ -1186,6 +1226,10 @@ export const editListingBodyNotesMax = 2000;
 
 
 export const EditListingBody = zod.object({
+  "saleUnit": zod.enum(['single', 'set']).default(editListingBodySaleUnitDefault),
+  "itemCount": zod.int().min(1).max(editListingBodyItemCountMax).default(editListingBodyItemCountDefault),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).default(editListingBodyProductCategoryDefault),
+  "itemTitle": zod.string().max(editListingBodyItemTitleMax).nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).default(editListingBodyPhotoSourceDefault),
   "photoIds": zod.array(zod.uuid()).max(editListingBodyPhotoIdsMax).default(editListingBodyPhotoIdsDefault),
   "shippingPrice": zod.number().min(editListingBodyShippingPriceMin).max(editListingBodyShippingPriceMax).default(editListingBodyShippingPriceDefault),
@@ -1198,7 +1242,15 @@ export const EditListingBody = zod.object({
   "notes": zod.string().max(editListingBodyNotesMax)
 })
 
+export const editListingResponseItemCountMax = 1000;
+
+
+
 export const EditListingResponse = zod.object({
+  "saleUnit": zod.enum(['single', 'set']).optional(),
+  "itemCount": zod.int().min(1).max(editListingResponseItemCountMax).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "itemTitle": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
@@ -1451,6 +1503,8 @@ export const getMemberResponseShelfWishlistItemAiRatingsOneCollectorValuePotenti
 
 export const getMemberResponseShelfWishlistItemAiRatingsOneOverallRatingMax = 5;
 
+export const getMemberResponseShelfListingsItemItemCountMax = 1000;
+
 
 
 export const GetMemberResponse = zod.object({
@@ -1666,6 +1720,10 @@ export const GetMemberResponse = zod.object({
   "memory": zod.string().nullish()
 })),
   "listings": zod.array(zod.object({
+  "saleUnit": zod.enum(['single', 'set']).optional(),
+  "itemCount": zod.int().min(1).max(getMemberResponseShelfListingsItemItemCountMax).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "itemTitle": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
