@@ -9,6 +9,44 @@ import { CombineCatalogDesignsBody } from "@workspace/api-zod";
 
 after(async () => { await pool.end(); });
 
+test("Paris Pride Mickey joins Rainbow Pride balloon with both releases preserved", async () => {
+  const rollback = new Error("Pride balloon test rollback");
+  const ids = ["172", "204"];
+  try {
+    await db.transaction(async tx => {
+      const before = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      assert.equal(before.length, 2);
+      const handsBefore = await tx.select().from(catalogDesignMembersTable).where(eq(catalogDesignMembersTable.releaseId, "287"));
+      await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
+      await tx.delete(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "172"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      const resolver = await loadCatalogDesigns(tx);
+      const designs = resolver.groupCatalogRecords(before);
+      assert.equal(designs.length, 1);
+      assert.equal(designs[0].id, "172");
+      assert.equal(designs[0].name, "Rainbow Disney Pride Mickey Balloon");
+      assert.deepEqual(designs[0].releases.map(release => release.releaseDate), ["2022-09-19", "2023-06-17"]);
+      assert.deepEqual(new Set(designs[0].releases.map(release => release.id)), new Set(ids));
+      const selections = ids.map(bucketId => ({ bucketId, owned: true, wishlisted: true }));
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "owned")], ["172"]);
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "wishlisted")], ["172"]);
+      assert.deepEqual(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), before);
+      assert.deepEqual(await tx.select().from(catalogDesignMembersTable).where(eq(catalogDesignMembersTable.releaseId, "287")), handsBefore);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      assert.equal((await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "172"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ))).length, 1);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+});
+
 test("Professor Phineas and Phineas Hitchhiking Ghost share one design and both releases", async () => {
   const rollback = new Error("Phineas test rollback");
   const ids = ["95", "100"];

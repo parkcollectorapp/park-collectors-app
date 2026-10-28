@@ -17,6 +17,12 @@ The catalog's scope is premium character-inspired popcorn buckets, not standard 
 
 ## Shared designs across park releases
 
+The owner confirms Disneyland Paris Pride Mickey and Rainbow Disney Pride Mickey Balloon are the same design.
+
+**Why:** The Paris event title does not designate a separate physical design in this owner-confirmed case.
+
+**How to apply:** Keep their 2022 Disneyland and 2023 Paris releases together; do not infer that Pride Mickey Mouse Hands is the same design.
+
 The owner confirms Professor Phineas Plump and Phineas Hitchhiking Ghost are the same bucket design.
 
 **Why:** The professor and hitchhiking-ghost titles refer to the same owner-confirmed design, not two variants.

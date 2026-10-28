@@ -13,6 +13,13 @@ type ConfirmedCrossNameDesignGroup = {
 
 const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
   {
+    canonicalId: "172",
+    releases: [
+      { id: "172", name: "Rainbow Disney Pride Mickey Balloon" },
+      { id: "204", name: "Disneyland Paris Pride Mickey" },
+    ],
+  },
+  {
     canonicalId: "95",
     releases: [
       { id: "95", name: "Professor Phineas Plump" },
