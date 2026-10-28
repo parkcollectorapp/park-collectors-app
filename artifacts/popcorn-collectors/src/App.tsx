@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
 import { RareFact } from './components/RareFact';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
@@ -588,8 +588,21 @@ function BrandedNotFound() { return <Page><div className="signed-out-panel surfa
 
 function OrdersRoute() { const { data: me } = useGetMyProfile(); return <OrdersPage meId={me?.id} isOwner={Boolean(me?.isAdmin)} />; }
 
+function ScrollToTop() {
+  const [location] = useLocation();
+  useEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => { window.history.scrollRestoration = previous; };
+  }, []);
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location]);
+  return null;
+}
+
 function Router() {
-  return <Switch>
+  return <><ScrollToTop /><Switch>
     <Route path="/sign-in/*?"><Page><SignInPage /></Page></Route>
     <Route path="/sign-up/*?"><Page><SignupGate /></Page></Route>
     <Route path="/"><Page><HomeRedirect /></Page></Route>
@@ -608,7 +621,7 @@ function Router() {
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>
     <Route path="/admin"><Page><ProtectedAccount><Admin /></ProtectedAccount></Page></Route>
     <Route component={BrandedNotFound} />
-  </Switch>;
+  </Switch></>;
 }
 
 function SessionQueries() {
