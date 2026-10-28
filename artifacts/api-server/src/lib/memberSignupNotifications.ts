@@ -13,7 +13,7 @@ export function signupNotification(profile: SignupProfile): Notification {
     text: [
       "A new member has completed sign-up.",
       `Name: ${profile.name}`,
-      `Member type: ${profile.member_type ?? "Not specified"}`,
+      `Member type: ${profile.member_type === "Disney Shopper" ? "Reseller" : profile.member_type ?? "Not specified"}`,
       `Member number: ${profile.member_number}`,
       `Joined: ${new Date(profile.joined_at).toISOString()}`,
       "", "You can find this member in the app's Collectors area.",

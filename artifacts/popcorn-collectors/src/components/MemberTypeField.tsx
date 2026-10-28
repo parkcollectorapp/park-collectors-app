@@ -13,7 +13,7 @@ export function MemberTypeField({ value, onChange, required = false }: {
       <option value="" disabled>Choose your member type</option>
       <option value="Collector">Collector</option>
       <option value="Admirer">Admirer</option>
-      <option value="Disney Shopper">Disney Shopper</option>
+      <option value="Disney Shopper">Reseller</option>
     </select>
   </label>;
 }

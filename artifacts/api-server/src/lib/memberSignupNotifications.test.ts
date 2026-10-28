@@ -31,7 +31,7 @@ test("member types persist and only new completed profiles notify the owner, onc
     const keys: string[] = [];
     await processSignupNotifications(client, async (message, key) => {
       assert.match(message.subject, /New member/);
-      assert.match(message.text, /Member type: (Collector|Admirer|Disney Shopper)/);
+      assert.match(message.text, /Member type: (Collector|Admirer|Reseller)/);
       keys.push(key);
     });
     await processSignupNotifications(client, async () => { assert.fail("already-sent alerts must not send again"); });
