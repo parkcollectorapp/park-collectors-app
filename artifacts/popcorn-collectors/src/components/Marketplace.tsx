@@ -57,6 +57,7 @@ export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; 
   if (item.type === 'trade') return <div className="listing-money"><strong>Trade only</strong></div>;
   const q = quote(item.price, 15, item);
   const status = item.status ?? 'listed';
+  const approved = item.reviewStatus === 'approved';
   return <div className="listing-money" data-testid={`money-listing-${item.id}`}>
     <div className="money-row"><span>Item</span><span>{centsLabel(q.itemCents)}</span></div>
     {item.saleUnit === 'set' && <span>Set of {item.itemCount} {item.productCategory === 'pin' ? 'Pins' : 'Medallions'}</span>}
@@ -67,7 +68,8 @@ export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; 
       {!item.sellerZip && <span className="market-warning">Edit this listing to add your private ship-from ZIP before buyers can check out.</span>}
     </div>}
     {status !== 'listed' && <span className="order-pill">{status === 'reserved' ? 'Checkout in progress' : 'Sold'}</span>}
-    {!isOwn && signedIn && status === 'listed' && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
+    {status === 'listed' && !approved && <span className={`order-pill review-pill review-${item.reviewStatus ?? 'pending'}`} data-testid={`status-listing-approval-${item.id}`}>{item.reviewStatus === 'rejected' ? 'Changes needed' : 'Awaiting owner approval'}</span>}
+    {!isOwn && signedIn && status === 'listed' && approved && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
     {checkoutOpen && <MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} />}
   </div>;
 }

@@ -1,12 +1,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Ban, Flag, LoaderCircle, LockKeyhole, MessageCircle, Search, Send, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, Ban, Flag, LoaderCircle, LockKeyhole, MessageCircle, Send, ShieldCheck, X } from 'lucide-react';
 import {
-  useSearchChatMembers, useGetChatConversations, useStartChatConversation, useGetChatThread,
+  useGetChatConversations, useStartChatConversation, useGetChatThread,
   useLoadChatHistory, useSendChatMessage, useMarkChatRead, useSetChatBlock, useReportChatConversation,
   useGetChatReports, useGetMyProfile,
-  getSearchChatMembersQueryKey, getGetChatConversationsQueryKey, getGetChatThreadQueryKey,
+  getGetChatConversationsQueryKey, getGetChatThreadQueryKey,
   getGetChatReportsQueryKey, getGetMyProfileQueryKey,
 } from '@workspace/api-client-react';
 import type { ChatConversation, ChatMessage, ChatThread } from '@workspace/api-client-react';
@@ -60,31 +60,14 @@ export function MessagesPage({ conversationId }: { conversationId?: string }) {
     <div className="title-block reveal"><div><div className="eyebrow">COLLECTOR LETTERS</div><h1 className="story">Messages</h1><p className="intro-copy">Private notes between collectors. Only names are shown here; contact details are never shared in Messages.</p></div></div>
     <div className={`chat-layout ${conversationId ? 'chat-has-thread' : ''}`}>
       <aside className="chat-side">
-        <MemberDirectory />
         <ConversationList activeId={conversationId} />
         {me?.isAdmin && <ReportsPanel />}
       </aside>
       <section className="chat-main surface">
-        {conversationId && me ? <ThreadView key={conversationId} id={conversationId} meId={me.id} /> : <div className="chat-placeholder"><div className="empty-icon"><MessageCircle size={25} /></div><h3 className="story">Choose a conversation</h3><p>Pick a collector from your conversations, or find someone by name to start a new one.</p></div>}
+        {conversationId && me ? <ThreadView key={conversationId} id={conversationId} meId={me.id} /> : <div className="chat-placeholder"><div className="empty-icon"><MessageCircle size={25} /></div><h3 className="story">Choose a conversation</h3><p>Choose an existing conversation, or start a new one from a member profile or marketplace listing.</p></div>}
       </section>
     </div>
   </>;
-}
-
-function MemberDirectory() {
-  const [q, setQ] = useState('');
-  const [term, setTerm] = useState('');
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => { clearTimeout(timer.current); timer.current = setTimeout(() => setTerm(q.trim()), 300); return () => clearTimeout(timer.current); }, [q]);
-  const params = { q: term || undefined };
-  const { data, isLoading, isError, refetch } = useSearchChatMembers(params, { query: { queryKey: getSearchChatMembersQueryKey(params) } });
-  return <div className="chat-panel surface">
-    <div className="eyebrow">FIND A COLLECTOR</div>
-    <label className="search-field chat-search"><Search size={16} /><input value={q} maxLength={100} onChange={e => setQ(e.target.value)} placeholder="Search by name" aria-label="Search collectors by name" data-testid="input-chat-member-search" /></label>
-    {isLoading ? <div className="chat-skel" /> : isError ? <p className="form-error">Could not search collectors. <button type="button" className="clear-button" onClick={() => void refetch()}>Try again</button></p>
-      : data?.length ? <ul className="chat-directory">{data.slice(0, 8).map(m => <li key={m.id}><Avatar name={m.name} small /><span className="chat-dir-name">{m.name} <FoundingBadge show={m.freeYearMember} compact /></span><MessageButton memberId={m.id} memberName={m.name} /></li>)}</ul>
-      : <p className="chat-muted">{term ? 'No collectors match that name.' : 'No other collectors yet.'}</p>}
-  </div>;
 }
 
 function ConversationList({ activeId }: { activeId?: string }) {
@@ -97,7 +80,7 @@ function ConversationList({ activeId }: { activeId?: string }) {
         <span className="chat-convo-main"><strong>{c.member.name}</strong><small>{c.blockedByMe ? 'Blocked by you' : c.blockedByThem ? 'Not accepting messages' : c.lastMessage ?? 'No messages yet'}</small></span>
         <span className="chat-convo-meta"><small>{formatChatTime(c.updatedAt)}</small>{c.unreadCount > 0 && <span className="nav-count" aria-label={`${c.unreadCount} unread`}>{c.unreadCount}</span>}</span>
       </Link></li>)}</ul>
-      : <p className="chat-muted">No conversations yet. Start one from a profile, a listing, or the search above.</p>}
+      : <p className="chat-muted">No conversations yet. Start one from a member profile or marketplace listing.</p>}
   </div>;
 }
 

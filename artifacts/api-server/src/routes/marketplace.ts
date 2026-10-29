@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from "express";
+import { resellerRankings } from "../lib/resellerRankings";
 import { pool } from "@workspace/db";
 import { currentUserId, isAdminEmail } from "../lib/collectorAccess";
 import { getMembership } from "../lib/membershipAccess";
@@ -67,6 +68,12 @@ function run(handler: (req: Request, res: Response) => Promise<void>) {
   };
 }
 
+router.get("/collectors/marketplace/reseller-rankings", run(async (req, res) => {
+  const viewer = await member(req);
+  res.setHeader("Cache-Control", "private, no-store");
+  res.json(await resellerRankings(pool, viewer.id));
+}));
+
 router.get("/collectors/marketplace/payouts", run(async (req, res) => {
   const viewer = await member(req);
   if (!stripeReady()) {
@@ -118,6 +125,7 @@ router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (re
   if (!Number.isSafeInteger(id) || id < 1 || !body.success) throw new MarketplaceError("Enter a valid listing and delivery ZIP.", 400);
   const { rows: [listing] } = await pool.query("SELECT * FROM listings WHERE id=$1", [id]);
   if (!listing || listing.type === "trade" || !["listed", "reserved"].includes(listing.status)) throw new MarketplaceError("Listing unavailable.", 404);
+  if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval.", 409);
   if (listing.member_id === viewer.id) throw new MarketplaceError("You cannot buy your own listing.", 400);
   if (!(await getMembership(listing.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
   res.json(await calculateShipping(listing, viewer.id, body.data.postalCode, body.data.country));

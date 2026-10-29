@@ -17,13 +17,12 @@ const m = (fn: unknown) => ({ mutateAsync: fn, isPending: false });
 vi.mock('wouter', async orig => ({ ...(await orig<typeof import('wouter')>()), useLocation: () => ['/messages', navigate] }));
 vi.mock('@workspace/api-client-react', () => ({
   useGetMyProfile: () => q(me),
-  useSearchChatMembers: () => q([{ id: 'b', name: 'Belle Rivera', foundingMember: false }]),
   useGetChatConversations: () => q([{ id: 'c1', member: { id: 'b', name: 'Belle Rivera', foundingMember: false }, lastMessage: 'hi', unreadCount: 2, blockedByMe: false, blockedByThem: false, updatedAt: '2024-01-01T00:00:00Z' }]),
   useGetChatThread: () => q(thread),
   useGetChatReports: () => q([{ id: 1, conversationId: 'c1', reporterName: 'Me', memberOneName: 'Me', memberTwoName: 'Belle Rivera', reason: 'rude', createdAt: '2024-01-01T00:00:00Z', messages: [] }]),
   useStartChatConversation: () => m(startConv), useLoadChatHistory: () => m(loadHistory), useSendChatMessage: () => m(send),
   useMarkChatRead: () => m(markRead), useSetChatBlock: () => m(vi.fn()), useReportChatConversation: () => m(vi.fn()),
-  getSearchChatMembersQueryKey: () => ['s'], getGetChatConversationsQueryKey: () => ['c'], getGetChatThreadQueryKey: (id: string) => ['t', id],
+  getGetChatConversationsQueryKey: () => ['c'], getGetChatThreadQueryKey: (id: string) => ['t', id],
   getGetChatReportsQueryKey: () => ['r'], getGetMyProfileQueryKey: () => ['me'],
 }));
 vi.mock('@/components/Membership', () => ({ FoundingBadge: () => null }));
@@ -42,6 +41,14 @@ describe('chat helpers', () => {
 });
 
 describe('messages page', () => {
+  it('shows conversations without a collector search section', () => {
+    wrap(<MessagesPage />);
+    expect(screen.queryByText(/find a collector/i)).toBeNull();
+    expect(screen.queryByTestId('input-chat-member-search')).toBeNull();
+    expect(screen.getByText('Belle Rivera')).toBeTruthy();
+    expect(screen.getByLabelText('2 unread')).toBeTruthy();
+    expect(screen.getByText(/start a new one from a member profile or marketplace listing/i)).toBeTruthy();
+  });
   it('lists conversations with unread, sends with stable nonce and keeps draft on failure', async () => {
     thread = { conversation: conv(), messages: [{ id: 7, senderId: 'b', body: 'Hello there', createdAt: '2024-01-01T00:00:00Z' }], hasMore: false };
     send.mockRejectedValue(new Error('x'));

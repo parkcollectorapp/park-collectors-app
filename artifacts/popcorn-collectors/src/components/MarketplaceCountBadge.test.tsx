@@ -11,11 +11,17 @@ vi.mock('@workspace/api-client-react', () => ({
 afterEach(() => { cleanup(); mocks.result = { data: undefined, isError: false }; });
 const listing = (type: Listing['type'], status?: string): Listing => ({
   id: '1', bucketId: '311', bucketName: 'Mickey Elf', memberId: 'seller',
-  memberName: 'Seller', type, status, price: 30, condition: 'Excellent',
+  memberName: 'Seller', type, status, reviewStatus: 'approved', price: 30, condition: 'Excellent',
   notes: '', createdAt: '2026-10-27T12:00:00Z',
 });
 
 describe('Marketplace menu count', () => {
+  it('counts only owner-approved sale listings', () => {
+    expect(availableSaleCount([
+      listing('sale'), { ...listing('sale'), reviewStatus: 'pending' }, { ...listing('both'), reviewStatus: 'rejected' },
+      { ...listing('sale'), reviewStatus: undefined },
+    ])).toBe(1);
+  });
   it('counts sale and sale-or-trade offers, including multiple sellers of the same design', () => {
     expect(availableSaleCount([
       listing('sale', 'listed'), listing('both', 'listed'), listing('sale'),

@@ -20,6 +20,14 @@ import * as designStore from "../lib/catalogDesignStore";
 const ownerId = "listing-fixture-owner";
 const otherId = "listing-fixture-other";
 const noProfileId = "listing-fixture-no-profile";
+const adminId = "listing-fixture-admin";
+mock.module(new URL("../lib/collectorAccess.ts", import.meta.url).href, {
+  namedExports: {
+    currentUserId: (req: Request) => req.get("x-test-user") ?? null,
+    isAdminEmail: (email: string) => email === `${adminId}@example.invalid`,
+    getAdminEmail: async (req: Request) => req.get("x-test-user") === adminId ? `${adminId}@example.invalid` : null,
+  },
+});
 mock.module("@clerk/express", {
   namedExports: {
     getAuth: (req: Request) => ({ userId: req.get("x-test-user") ?? null }),
@@ -52,7 +60,7 @@ const listingInput = {
   notes: "Updated fixture notes",
 };
 
-const profiles = [ownerId, otherId].map((id) => ({
+const profiles = [ownerId, otherId, adminId].map((id) => ({
   id,
   name: `Fixture ${id}`,
   email: `${id}@example.invalid`,
@@ -93,6 +101,12 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
     `);
     await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN shipping_price SET DEFAULT '0'`);
     await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN status SET DEFAULT 'listed'`);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN product_category SET DEFAULT 'bucket'`);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN sale_unit SET DEFAULT 'single'`);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN item_count SET DEFAULT 1`);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN review_status SET DEFAULT 'pending'`);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN review_note SET DEFAULT ''`);
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN review_version SET DEFAULT 1`);
     await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN photo_source SET DEFAULT 'catalog'`);
     await tx.execute(sql`ALTER TABLE pg_temp.listings ALTER COLUMN photo_ids SET DEFAULT '[]'::jsonb`);
     await tx.execute(sql`SET LOCAL search_path TO pg_temp`);
@@ -166,6 +180,45 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
       const snapshot = async () => (await tx.select().from(listingsTable).orderBy(asc(listingsTable.id)))
         .map((listing) => ({ ...listing, createdAt: listing.createdAt.toISOString() }));
 
+      await t.test("owner approval gates visibility; edits require fresh review and stale approvals fail", async () => {
+        const created = await (await request("POST", undefined, ownerId, listingInput)).json() as {
+          id: string; reviewStatus: string; reviewVersion: number;
+        };
+        assert.equal(created.reviewStatus, "pending");
+        const review = (user: string | null, decision: string, version: number, note = "") =>
+          fetch(`${endpoint.replace("/listings", "/admin/listings")}/${created.id}/review`, {
+            method: "POST", headers: { "content-type": "application/json", ...(user ? { "x-test-user": user } : {}) },
+            body: JSON.stringify({ decision, version, note }),
+          });
+        const visibleTo = async (user: string) => (await (await request("GET", undefined, user)).json() as
+          Array<{ id: string; reviewStatus: string; reviewNote: string }>).find(row => row.id === created.id);
+        assert.equal(await visibleTo(otherId), undefined);
+        assert.ok(await visibleTo(ownerId));
+        assert.ok(await visibleTo(adminId), "owners can review pending listings");
+        assert.equal((await review(null, "approve", created.reviewVersion)).status, 401);
+        assert.equal((await review(ownerId, "approve", created.reviewVersion)).status, 403);
+        assert.equal((await review(adminId, "approve", created.reviewVersion)).status, 200);
+        assert.equal((await visibleTo(otherId))?.reviewStatus, "approved");
+        const updated = await (await request("PUT", created.id, ownerId, { ...listingInput, notes: "Changed after approval" })).json() as {
+          reviewStatus: string; reviewVersion: number;
+        };
+        assert.equal(updated.reviewStatus, "pending");
+        assert.equal(updated.reviewVersion, created.reviewVersion + 1);
+        assert.equal(await visibleTo(otherId), undefined);
+        assert.equal((await review(adminId, "approve", created.reviewVersion)).status, 409);
+        assert.equal((await review(adminId, "reject", updated.reviewVersion, "Please add clearer details.")).status, 200);
+        assert.equal((await visibleTo(ownerId))?.reviewNote, "Please add clearer details.");
+        assert.equal(await visibleTo(otherId), undefined);
+        const resubmitted = await (await request("PUT", created.id, ownerId, listingInput)).json() as {
+          reviewStatus: string; reviewNote: string; reviewVersion: number;
+        };
+        assert.equal(resubmitted.reviewStatus, "pending");
+        assert.equal(resubmitted.reviewNote, "");
+        assert.equal((await review(adminId, "approve", resubmitted.reviewVersion)).status, 200);
+        assert.ok(await visibleTo(otherId));
+        await request("DELETE", created.id);
+      });
+
       await t.test("GET listings omits contact details even when a collector shares them", async () => {
         const response = await request("GET");
         assert.equal(response.status, 200);
@@ -204,7 +257,9 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", async (t) 
         });
         assert.equal(edited.status, 200);
         const visible = await (await request("GET", undefined, otherId)).json() as Array<{ id: string; photoUrls: string[] }>;
-        assert.deepEqual(visible.find(row => row.id === listing.id)?.photoUrls, listing.photoUrls);
+        assert.equal(visible.find(row => row.id === listing.id), undefined, "unreviewed uploads stay private");
+        const ownVisible = await (await request("GET", undefined, ownerId)).json() as Array<{ id: string; photoUrls: string[] }>;
+        assert.deepEqual(ownVisible.find(row => row.id === listing.id)?.photoUrls, listing.photoUrls);
         const changed = await request("PUT", listing.id, ownerId, { ...listingInput, photoSource: "catalog" });
         assert.equal(changed.status, 200);
         assert.deepEqual((await changed.json() as { photoIds: string[] }).photoIds, []);

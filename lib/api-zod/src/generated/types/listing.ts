@@ -6,6 +6,7 @@
  */
 import type { ListingPhotoSource } from './listingPhotoSource';
 import type { ListingProductCategory } from './listingProductCategory';
+import type { ListingReviewStatus } from './listingReviewStatus';
 import type { ListingSaleUnit } from './listingSaleUnit';
 import type { ListingType } from './listingType';
 
@@ -29,6 +30,9 @@ export interface Listing {
   /** @nullable */
   packageWeightOz?: number | null;
   status?: string;
+  reviewStatus?: ListingReviewStatus;
+  reviewNote?: string;
+  reviewVersion?: number;
   id: string;
   bucketId: string;
   bucketName: string;

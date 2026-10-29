@@ -1118,6 +1118,9 @@ export const GetMyShelfResponse = zod.object({
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
+  "reviewStatus": zod.enum(['pending', 'approved', 'rejected']).optional(),
+  "reviewNote": zod.string().optional(),
+  "reviewVersion": zod.int().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -1193,6 +1196,9 @@ export const GetListingsResponseItem = zod.object({
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
+  "reviewStatus": zod.enum(['pending', 'approved', 'rejected']).optional(),
+  "reviewNote": zod.string().optional(),
+  "reviewVersion": zod.int().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -1272,6 +1278,9 @@ export const CreateListingResponse = zod.object({
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
+  "reviewStatus": zod.enum(['pending', 'approved', 'rejected']).optional(),
+  "reviewNote": zod.string().optional(),
+  "reviewVersion": zod.int().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -1282,6 +1291,26 @@ export const CreateListingResponse = zod.object({
   "condition": zod.string(),
   "notes": zod.string(),
   "createdAt": zod.string()
+})
+
+
+export const ReviewListingParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const reviewListingBodyNoteMax = 2000;
+
+
+
+
+export const ReviewListingBody = zod.object({
+  "decision": zod.enum(['approve', 'reject']),
+  "note": zod.string().max(reviewListingBodyNoteMax).optional(),
+  "version": zod.int().min(1)
+})
+
+export const ReviewListingResponse = zod.object({
+  "success": zod.boolean()
 })
 
 
@@ -1354,6 +1383,9 @@ export const EditListingResponse = zod.object({
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
+  "reviewStatus": zod.enum(['pending', 'approved', 'rejected']).optional(),
+  "reviewNote": zod.string().optional(),
+  "reviewVersion": zod.int().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
@@ -1737,6 +1769,24 @@ export const BuyOrderLabelResponse = zod.object({
 })
 
 
+export const GetResellerRankingsResponse = zod.object({
+  "rankings": zod.array(zod.object({
+  "memberId": zod.string(),
+  "name": zod.string(),
+  "rank": zod.int().nullable(),
+  "itemsSold": zod.int(),
+  "completedSales": zod.int()
+})),
+  "yourRank": zod.union([zod.object({
+  "memberId": zod.string(),
+  "name": zod.string(),
+  "rank": zod.int().nullable(),
+  "itemsSold": zod.int(),
+  "completedSales": zod.int()
+}),zod.null()])
+})
+
+
 export const GetCollectorRankingsResponse = zod.object({
   "catalogTotal": zod.int(),
   "entries": zod.array(zod.object({
@@ -2017,6 +2067,9 @@ export const GetMemberResponse = zod.object({
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
   "status": zod.string().optional(),
+  "reviewStatus": zod.enum(['pending', 'approved', 'rejected']).optional(),
+  "reviewNote": zod.string().optional(),
+  "reviewVersion": zod.int().optional(),
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),

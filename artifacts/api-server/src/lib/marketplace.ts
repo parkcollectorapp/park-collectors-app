@@ -104,6 +104,7 @@ export class Marketplace {
       const { rows: [listing] } = await this.sql.query(
         `SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name FROM listings l LEFT JOIN buckets b ON b.id=l.bucket_id WHERE l.id=$1 FOR UPDATE OF l`, [listingId]);
       if (!listing || listing.type === "trade") throw new MarketplaceError("This listing is not available for purchase.", 404);
+      if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval and cannot be purchased.", 409);
       if (listing.member_id === buyerId) throw new MarketplaceError("You cannot buy your own listing.", 400);
       const shippingQuote = verifyShippingQuote(shipping.quoteToken, listing, buyerId);
       assertShippingPaymentMode(shippingQuote, testMode);
@@ -132,11 +133,11 @@ export class Marketplace {
         orderId = randomUUID();
         await this.sql.query(`INSERT INTO marketplace_orders
           (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,item_cents,shipping_cents,gross_cents,fee_cents,net_cents,
-           platform_fee_cents,processing_fee_cents,fee_model,shipping_quote,shipping_details)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb)`,
+           platform_fee_cents,processing_fee_cents,fee_model,shipping_quote,shipping_details,quantity)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18)`,
         [orderId,listingId,buyerId,listing.member_id,listing.bucket_id ?? `item-${listingId}`,listing.bucket_name,seller.stripe_account_id,
           amounts.itemCents,amounts.shippingCents,amounts.grossCents,amounts.feeCents,amounts.netCents,
-          amounts.platformFeeCents,amounts.processingFeeCents,MARKETPLACE_FEES.model,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails)]);
+          amounts.platformFeeCents,amounts.processingFeeCents,MARKETPLACE_FEES.model,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails),listing.item_count ?? 1]);
         await this.sql.query("UPDATE listings SET status='reserved' WHERE id=$1", [listingId]);
       }
       await this.sql.query("COMMIT");

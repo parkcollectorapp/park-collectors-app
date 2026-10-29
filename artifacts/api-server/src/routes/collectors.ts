@@ -48,6 +48,7 @@ import {
   EditListingBody,
   EditListingParams,
   EditListingResponse,
+  ReviewListingBody,
   GetAdminStatsResponse,
   GetBucketParams,
   GetBucketResponse,
@@ -290,6 +291,9 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         price: listingsTable.price,
         shippingPrice: listingsTable.shippingPrice,
         status: listingsTable.status,
+        reviewStatus: listingsTable.reviewStatus,
+        reviewNote: listingsTable.reviewNote,
+        reviewVersion: listingsTable.reviewVersion,
         condition: listingsTable.condition,
         notes: listingsTable.notes,
         createdAt: listingsTable.createdAt,
@@ -300,7 +304,8 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         collectorProfilesTable,
         eq(listingsTable.memberId, collectorProfilesTable.id),
       )
-      .where(eq(listingsTable.memberId, memberId))
+      .where(and(eq(listingsTable.memberId, memberId), viewerId === memberId ? undefined :
+        and(eq(listingsTable.reviewStatus, "approved"), eq(listingsTable.status, "listed"))))
       .orderBy(desc(listingsTable.createdAt)),
   ]);
   const designs = await addDesignInsights(groupCatalogRecords(catalogRows), viewerId);
@@ -322,6 +327,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
     wishlist: designs.filter((design) => wishlistIds.has(design.id)),
     listings: listingRows.map((listing) => ({
       ...listing,
+      reviewNote: includePrivateDetails ? listing.reviewNote : "",
       photoUrls: listingPhotoUrls(listing, listing.catalogImageUrl),
       bucketId: listing.bucketId ? canonicalDesignId(listing.bucketId) : `item-${listing.id}`,
       id: String(listing.id),
@@ -339,7 +345,8 @@ async function publicMemberRows() {
     .from(collectorProfilesTable)
     .orderBy(asc(collectorProfilesTable.name));
   const states = await db.select().from(bucketStatesTable);
-  const listings = await db.select({ memberId: listingsTable.memberId }).from(listingsTable);
+  const listings = await db.select({ memberId: listingsTable.memberId }).from(listingsTable)
+    .where(and(eq(listingsTable.reviewStatus, "approved"), eq(listingsTable.status, "listed")));
   return profiles.map((profile) => {
     const memberStates = states.filter((state) => state.memberId === profile.id);
     return {
@@ -512,6 +519,7 @@ router.patch("/collectors/buckets/:id/state", async (req, res): Promise<void> =>
 router.get("/collectors/listings", async (req, res): Promise<void> => {
   const viewerId = await requireProfile(req, res);
   if (!viewerId) return;
+  const owner = isAdminEmail((await getProfile(viewerId))?.email ?? "") && Boolean(await getAdminEmail(req));
   const { canonicalDesignId } = await loadCatalogDesigns();
   const rows = await db
     .select({
@@ -534,6 +542,9 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       sellerZip: listingsTable.sellerZip,
       packageWeightOz: listingsTable.packageWeightOz,
       status: listingsTable.status,
+      reviewStatus: listingsTable.reviewStatus,
+      reviewNote: listingsTable.reviewNote,
+      reviewVersion: listingsTable.reviewVersion,
       condition: listingsTable.condition,
       notes: listingsTable.notes,
       createdAt: listingsTable.createdAt,
@@ -541,6 +552,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
     .from(listingsTable)
     .leftJoin(bucketsTable, eq(listingsTable.bucketId, bucketsTable.id))
     .innerJoin(collectorProfilesTable, eq(listingsTable.memberId, collectorProfilesTable.id))
+    .where(owner ? undefined : or(eq(listingsTable.reviewStatus, "approved"), eq(listingsTable.memberId, viewerId)))
     .orderBy(desc(listingsTable.createdAt));
   res.json(
     GetListingsResponse.parse(
@@ -551,6 +563,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
         id: String(row.id),
         price: Number(row.price),
         shippingPrice: Number(row.shippingPrice ?? 0),
+        reviewNote: row.memberId === viewerId || owner ? row.reviewNote : "",
         sellerZip: row.memberId === viewerId ? row.sellerZip : undefined,
         packageWeightOz: row.memberId === viewerId && row.packageWeightOz != null ? Number(row.packageWeightOz) : undefined,
         createdAt: row.createdAt.toISOString(),
@@ -601,7 +614,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   }
   const [listing] = await db
     .insert(listingsTable)
-    .values({ ...parsed.data, ...item, photoIds, bucketId: bucket?.id ?? null, price: String(parsed.data.price), shippingPrice: "0",
+    .values({ ...parsed.data, ...item, reviewStatus: "pending", photoIds, bucketId: bucket?.id ?? null, price: String(parsed.data.price), shippingPrice: "0",
       sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
       packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz), memberId })
     .returning();
@@ -673,7 +686,9 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   }
   const [row] = await db
     .update(listingsTable)
-    .set({ ...parsed.data, ...item, bucketId: bucket?.id ?? null, photoIds, price: String(parsed.data.price), shippingPrice: "0",
+    .set({ ...parsed.data, ...item, reviewStatus: "pending", reviewNote: "", reviewedAt: null, reviewedBy: null,
+      reviewVersion: sql`${listingsTable.reviewVersion} + 1`,
+      bucketId: bucket?.id ?? null, photoIds, price: String(parsed.data.price), shippingPrice: "0",
       sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
       packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz) })
     .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
@@ -697,6 +712,28 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
       createdAt: row.createdAt.toISOString(),
     }),
   );
+});
+
+router.post("/collectors/admin/listings/:id/review", async (req, res): Promise<void> => {
+  if (!(await getAdminEmail(req))) {
+    res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." }); return;
+  }
+  const parsed = ReviewListingBody.safeParse(req.body);
+  const id = Number(req.params.id);
+  if (!parsed.success || !Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) {
+    res.status(400).json({ error: "Choose approve or reject and provide the current listing version." }); return;
+  }
+  const [updated] = await db.update(listingsTable).set({
+    reviewStatus: parsed.data.decision === "approve" ? "approved" : "rejected",
+    reviewNote: parsed.data.note?.trim() ?? "",
+    reviewedAt: new Date(), reviewedBy: currentUserId(req),
+  }).where(and(eq(listingsTable.id, id), eq(listingsTable.status, "listed"),
+    eq(listingsTable.reviewStatus, "pending"), eq(listingsTable.reviewVersion, parsed.data.version)))
+    .returning({ id: listingsTable.id });
+  if (!updated) {
+    res.status(409).json({ error: "This listing changed, was reviewed, or is no longer available. Refresh before reviewing it." }); return;
+  }
+  res.json({ success: true });
 });
 
 router.delete("/collectors/listings/:id", async (req, res): Promise<void> => {

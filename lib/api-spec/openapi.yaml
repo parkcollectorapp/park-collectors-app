@@ -393,6 +393,14 @@
         }
       }
     },
+    "/collectors/admin/listings/{id}/review": {
+      "post": {
+        "operationId": "reviewListing",
+        "parameters": [{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingReviewInput"}}}},
+        "responses": {"200":{"description":"Listing review saved","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingReviewResult"}}}}}
+      }
+    },
     "/collectors/listings/{id}": {
       "put": {
         "operationId": "editListing",
@@ -499,6 +507,12 @@
     },
     "/collectors/marketplace/orders/{id}/label/buy": {
       "post":{"operationId":"buyOrderLabel","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLabelPurchase"}}}},"responses":{"200":{"description":"Order with purchased printable label; retry reconciles existing purchase","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
+    },
+    "/collectors/marketplace/reseller-rankings": {
+      "get": {
+        "operationId": "getResellerRankings",
+        "responses": {"200":{"description":"Top resellers by completed item sales; members only","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ResellerRankings"}}}}}
+      }
     },
     "/collectors/rankings": {
       "get": {
@@ -1241,6 +1255,9 @@
           "sellerZip": {"type":["string","null"]},
           "packageWeightOz": {"type":["number","null"]},
           "status": {"type":"string"},
+          "reviewStatus": {"type":"string","enum":["pending","approved","rejected"]},
+          "reviewNote": {"type":"string"},
+          "reviewVersion": {"type":"integer"},
           "id": {
             "type": "string"
           },
@@ -1290,6 +1307,10 @@
           "createdAt"
         ]
       },
+      "ResellerRank": {"type":"object","properties":{"memberId":{"type":"string"},"name":{"type":"string"},"rank":{"type":["integer","null"]},"itemsSold":{"type":"integer"},"completedSales":{"type":"integer"}},"required":["memberId","name","rank","itemsSold","completedSales"]},
+      "ResellerRankings": {"type":"object","properties":{"rankings":{"type":"array","items":{"$ref":"#/components/schemas/ResellerRank"}},"yourRank":{"anyOf":[{"$ref":"#/components/schemas/ResellerRank"},{"type":"null"}]}},"required":["rankings","yourRank"]},
+      "ListingReviewInput": {"type":"object","properties":{"decision":{"type":"string","enum":["approve","reject"]},"note":{"type":"string","maxLength":2000},"version":{"type":"integer","minimum":1}},"required":["decision","version"]},
+      "ListingReviewResult": {"type":"object","properties":{"success":{"type":"boolean"}},"required":["success"]},
       "ListingInput": {
         "type": "object",
         "properties": {

@@ -1,0 +1,6 @@
+.reseller-row { grid-template-columns: 3rem 2.4rem minmax(0, 1fr) auto; }
+.reseller-sold { display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; }
+.reseller-sold strong { color: #f2d47f; font-size: 1.1rem; }
+.reseller-sold small { color: #c2bdd4; font-size: .75rem; margin-top: .15rem; }
+.reseller-unranked { font-size: 1.3rem; }
+@media (max-width: 640px) { .reseller-row { grid-template-columns: 2.4rem minmax(0, 1fr) auto; } .reseller-row .rank-avatar { display: none; } }

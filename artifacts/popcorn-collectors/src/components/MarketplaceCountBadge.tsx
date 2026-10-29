@@ -4,7 +4,8 @@ import type { Listing } from '@workspace/api-client-react';
 export function availableSaleCount(listings: Listing[]) {
   return listings.filter(listing =>
     (listing.type === 'sale' || listing.type === 'both') &&
-    (listing.status ?? 'listed') === 'listed',
+    (listing.status ?? 'listed') === 'listed' &&
+    listing.reviewStatus === 'approved',
   ).length;
 }
 

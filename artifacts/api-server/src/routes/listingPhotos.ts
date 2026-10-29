@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { and, eq, sql } from "drizzle-orm";
 import { collectorProfilesTable, contributionUploadsTable, db, listingsTable } from "@workspace/db";
-import { currentUserId } from "../lib/collectorAccess";
+import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import { ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
@@ -10,7 +10,7 @@ const storage = new ObjectStorageService();
 router.get("/collectors/listing-photos/:id", async (req, res): Promise<void> => {
   const memberId = currentUserId(req);
   if (!memberId) { res.status(401).json({ error: "Sign in to view listing photos." }); return; }
-  const [profile] = await db.select({ id: collectorProfilesTable.id }).from(collectorProfilesTable)
+  const [profile] = await db.select({ id: collectorProfilesTable.id, email: collectorProfilesTable.email }).from(collectorProfilesTable)
     .where(eq(collectorProfilesTable.id, memberId));
   if (!profile) { res.status(403).json({ error: "Complete your collector profile first." }); return; }
   const id = String(req.params.id);
@@ -20,8 +20,10 @@ router.get("/collectors/listing-photos/:id", async (req, res): Promise<void> => 
     res.status(404).end(); return;
   }
   if (upload.memberId !== memberId) {
+    const owner = isAdminEmail(profile.email) && Boolean(await getAdminEmail(req));
     const [listing] = await db.select({ id: listingsTable.id }).from(listingsTable).where(and(
       eq(listingsTable.photoSource, "upload"), sql`${listingsTable.photoIds} @> ${JSON.stringify([id])}::jsonb`,
+      owner ? undefined : eq(listingsTable.reviewStatus, "approved"),
     )).limit(1);
     if (!listing) { res.status(404).end(); return; }
   }

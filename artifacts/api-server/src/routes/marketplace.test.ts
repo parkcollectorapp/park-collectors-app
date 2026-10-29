@@ -45,9 +45,10 @@ test("orders and shipping details are private to buyer/seller/owner; lapsed memb
   });
   try {
     assert.equal((await request()).status, 401);
+    assert.equal((await request(undefined, "/reseller-rankings")).status, 401);
     assert.equal((await request("missing")).status, 403);
-    for (const path of ["/orders", "/payouts", "/onboard", "/listings/1/checkout", `/orders/${orderId}/action`]) {
-      assert.equal((await request("lapsed", path, !["/orders", "/payouts"].includes(path))).status, 402);
+    for (const path of ["/orders", "/payouts", "/reseller-rankings", "/onboard", "/listings/1/checkout", `/orders/${orderId}/action`]) {
+      assert.equal((await request("lapsed", path, !["/orders", "/payouts", "/reseller-rankings"].includes(path))).status, 402);
     }
     for (const user of ["buyer", "seller", "owner"]) {
       const response = await request(user);

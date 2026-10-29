@@ -8,3 +8,16 @@ Show one marketplace entry for each bucket design, with its individual listings 
 **Why:** The owner explicitly requested that multiple listings of the same bucket not appear as duplicate bucket entries.
 
 **How to apply:** Group using canonical catalog identity, never name alone; identically named historical designs can be distinct buckets. Do not merge actual listing or order records.
+
+Every new or edited marketplace listing requires owner approval before other
+members can see or buy it, across all product categories and sale/trade types.
+Existing unsold listings also require review; purchases already in progress
+must retain their fulfillment and payout flow.
+
+**Why:** The owner requested approval before marketplace listings go live.
+Editing an approved listing must not bypass that review.
+
+**How to apply:** Keep pending and rejected listings private to their seller and
+the approved owners. Show sellers review feedback and a resubmission path.
+Only approved, available listings contribute to marketplace counts. Approval
+must apply to the exact version reviewed, not newer seller edits.

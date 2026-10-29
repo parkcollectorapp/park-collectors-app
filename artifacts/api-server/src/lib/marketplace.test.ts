@@ -105,7 +105,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture-canonical','Not real canonical data',2025,'Fixture','Fixture')");
     await client.query("INSERT INTO catalog_design_members (release_id,canonical_id,confirmed_by) VALUES ('fixture','fixture-canonical','fixture-owner')");
     await client.query("INSERT INTO seller_payout_accounts (member_id,stripe_account_id) VALUES ('seller','acct_fixture')");
-    for (const id of [1,2,3,4,5,6]) await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,seller_zip,condition) VALUES ($1,'fixture','seller','sale',100,0,'30301','Fixture')", [id]);
+    for (const id of [1,2,3,4,5,6]) await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,seller_zip,condition,review_status) VALUES ($1,'fixture','seller','sale',100,0,'30301','Fixture','approved')", [id]);
     // A non-catalog reseller item follows exactly the same protected order lifecycle.
     await client.query("UPDATE listings SET bucket_id=NULL,product_category='pin',item_title='Fixture collectible pin' WHERE id=1");
     await client.query("UPDATE listings SET bucket_id=NULL,product_category='medallion',item_title='Fixture Medallion set',sale_unit='set',item_count=4 WHERE id=4");
@@ -116,9 +116,19 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
       const { quoteToken } = await calculateShipping(listing, buyer, address.postalCode, "US", {
         apiKey: "fixture_not_a_real_key", fetch: (async () => new Response(JSON.stringify({ rates: [{ rate: "10.00", currency: "USD", carrier: "Fixture", service: "Ground" }] }))) as typeof fetch,
       });
-      return market.checkout(id, buyer, "https://example.invalid", { quoteToken, address });
+      const link = await market.checkout(id, buyer, "https://example.invalid", { quoteToken, address });
+      const saved = (await client.query("SELECT quantity FROM marketplace_orders WHERE listing_id=$1 AND buyer_id=$2 ORDER BY created_at DESC LIMIT 1", [id, buyer])).rows[0];
+      assert.equal(saved.quantity, listing.item_count ?? 1, "snapshot actual items, including sets, for sales rankings");
+      return link;
     };
     assert.equal((await market.payoutStatus("seller")).ready, true);
+    for (const reviewStatus of ["pending", "rejected"]) {
+      await client.query("UPDATE listings SET review_status=$1 WHERE id=1", [reviewStatus]);
+      await assert.rejects(checkoutFor(1, "buyer"), /owner approval/);
+      assert.equal(sessions.size, 0, "no Stripe Checkout session for unapproved listings");
+      assert.equal((await client.query("SELECT count(*)::int AS n FROM marketplace_orders")).rows[0].n, 0);
+    }
+    await client.query("UPDATE listings SET review_status='approved' WHERE id=1");
     payoutReady = false;
     await assert.rejects(checkoutFor(1, "buyer"), /onboarding/);
     payoutReady = true;
@@ -127,6 +137,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.match(checkout.url, /^https:\/\/checkout.stripe.com\//);
     let { rows: [order] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=1");
     assert.equal(order.state, "listed");
+    assert.equal(order.quantity, 1);
     assert.equal(order.bucket_id, "item-1");
     assert.equal(order.bucket_name, "Fixture collectible pin");
     assert.equal(order.gross_cents, 11000); assert.equal(order.platform_fee_cents, 100); assert.equal(order.processing_fee_cents, 359);

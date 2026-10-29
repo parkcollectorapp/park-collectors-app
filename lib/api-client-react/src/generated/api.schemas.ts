@@ -551,6 +551,15 @@ export const ListingPhotoSource = {
   upload: 'upload',
 } as const;
 
+export type ListingReviewStatus = typeof ListingReviewStatus[keyof typeof ListingReviewStatus];
+
+
+export const ListingReviewStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
 export type ListingType = typeof ListingType[keyof typeof ListingType];
 
 
@@ -580,6 +589,9 @@ export interface Listing {
   /** @nullable */
   packageWeightOz?: number | null;
   status?: string;
+  reviewStatus?: ListingReviewStatus;
+  reviewNote?: string;
+  reviewVersion?: number;
   id: string;
   bucketId: string;
   bucketName: string;
@@ -596,6 +608,40 @@ export interface Shelf {
   owned: Bucket[];
   wishlist: Bucket[];
   listings: Listing[];
+}
+
+export interface ResellerRank {
+  memberId: string;
+  name: string;
+  /** @nullable */
+  rank: number | null;
+  itemsSold: number;
+  completedSales: number;
+}
+
+export interface ResellerRankings {
+  rankings: ResellerRank[];
+  yourRank: ResellerRank | null;
+}
+
+export type ListingReviewInputDecision = typeof ListingReviewInputDecision[keyof typeof ListingReviewInputDecision];
+
+
+export const ListingReviewInputDecision = {
+  approve: 'approve',
+  reject: 'reject',
+} as const;
+
+export interface ListingReviewInput {
+  decision: ListingReviewInputDecision;
+  /** @maxLength 2000 */
+  note?: string;
+  /** @minimum 1 */
+  version: number;
+}
+
+export interface ListingReviewResult {
+  success: boolean;
 }
 
 export type ListingInputSaleUnit = typeof ListingInputSaleUnit[keyof typeof ListingInputSaleUnit];

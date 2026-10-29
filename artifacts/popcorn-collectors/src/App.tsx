@@ -7,6 +7,7 @@ import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
 import { CollectorGuideListing } from './components/CollectorGuideListing';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './components/MemberTypeField';
 import { MarketplaceCountBadge } from './components/MarketplaceCountBadge';
+import './components/listing-moderation.css';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './components/TradingAgreement';
@@ -23,7 +24,7 @@ import {
 import {
   useGetCollectorSummary, useGetBuckets, useGetBucket, useGetReleases, useGetMyProfile,
   useSaveMyProfile, useGetMyShelf, useUpdateBucketState, useGetListings, useCreateListing,
-  useEditListing, useDeleteListing, useGetMembers, useGetMember, useGetAdminStats, useGetCollectorRankings, getGetCollectorRankingsQueryKey,
+  useEditListing, useDeleteListing, useGetMembers, useGetMember, useGetAdminStats, useGetCollectorRankings, getGetAdminStatsQueryKey, getGetCollectorRankingsQueryKey,
   getGetBucketsQueryKey, getGetMyShelfQueryKey, getGetListingsQueryKey,
   getGetMembersQueryKey, getGetCollectorSummaryQueryKey, getGetBucketQueryKey,
   getGetReleasesQueryKey, getGetMyProfileQueryKey, getGetMemberQueryKey,
@@ -52,6 +53,7 @@ import { isFoundingFlag, myMembershipKey } from '@/hooks/use-membership';
 
 import { ProfileShelfTabs } from '@/components/ProfileShelfTabs';
 import { CollectorRankingsView } from '@/components/CollectorRankings';
+import { ResellerRankingsPage } from '@/components/ResellerRankings';
 import { canViewCollection, canViewWishlist } from '@/components/shelfAccess';
 import { LandingPage } from '@/components/LandingPage';
 import { AdminOrders, ListingMoney, OrdersPage, PayoutCard } from '@/components/Marketplace';
@@ -59,6 +61,9 @@ import { ListingSaleFields } from '@/components/ListingSaleFields';
 import { ListingPhotoPicker, ListingPhotos } from '@/components/ListingPhotos';
 import { validateListingMoney } from '@/lib/marketplaceMoney';
 import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isBucketCategory, isReseller, listingToInput, normaliseListingInput, productCategories, validateCategory, type CategorizedInput, type ProductCategory } from '@/lib/listingCategories';
+import { ListingModeration } from '@/components/ListingModeration';
+import { ListingReviewStatus } from '@/components/ListingReviewStatus';
+import { isApproved, splitForShopper } from '@/lib/listingReview';
 import { OwnerSalesReports } from '@/components/OwnerSalesReports';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
@@ -451,33 +456,40 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   if (resellerDashboard && profileLoading) return <LoadingState />;
   if (resellerDashboard && !reseller) return <EmptyState title="Reseller dashboard is for Resellers" detail="This workspace opens for members whose account type is Reseller. You can update your member type in account settings." icon={LockKeyhole} action={<Link href="/account" className="button-quiet" data-testid="link-reseller-account">Account settings</Link>} />;
   const ownListings = listings?.filter(l => l.memberId === profile?.id) || [];
-  const shown = resellerDashboard ? filterByCategory(ownListings, categoryFilter) : listings || [];
+  const split = splitForShopper(listings || [], profile?.id);
+  const shown = resellerDashboard ? filterByCategory(ownListings, categoryFilter) : split.publicListings;
   const reset = (listing?: Listing, duplicate = false) => { setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing) : blankListingInput()); setError(''); setOpen(true); };
-  const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } if (isBucketCategory(form.productCategory) && form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); setOpen(false); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
+  const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } if (isBucketCategory(form.productCategory) && form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => { if (window.confirm(`Remove your listing for ${listing.bucketName}?`)) remove.mutate({ id: listing.id }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }) }); };
   const nonBucket = !isBucketCategory(form.productCategory);
   const card = (item: Listing) => <article key={item.id} className="listing-card surface" data-testid={`card-listing-${item.id}`}>
     <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-category" data-testid={`text-category-${item.id}`}>{categoryLabel(item)}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
     <ListingPhotos listing={item} />
     <h2 className="story">{item.bucketName}</h2>{!resellerDashboard && <><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></>}
-    <div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
+    {profile?.id === item.memberId && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
     {item.notes && <p className="listing-notes">{item.notes}</p>}
-    {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>Edit</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}<button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Remove</button></div>}
+    {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>{isApproved(item) ? 'Edit' : 'Edit & resubmit'}</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}<button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Remove</button></div>}
   </article>;
   return <>
     {resellerDashboard
-      ? <TitleBlock eyebrow="RESELLER DASHBOARD" title="Your reseller shelf" desc="Every piece you have listed, in one place. Popcorn Bucket, Sippers, Pins, Loungefly, Medallions, and Ears listings each stay separate." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet" data-testid="link-public-marketplace">Public marketplace</Link><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> New listing</button></div>} />
-      : <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions">{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />}
+      ? <TitleBlock eyebrow="RESELLER DASHBOARD" title="Your reseller shelf" desc="Every piece you have listed, in one place. Popcorn Bucket, Sippers, Pins, Loungefly, Medallions, and Ears listings each stay separate." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet" data-testid="link-public-marketplace">Public marketplace</Link><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> New listing</button></div>} />
+      : <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions">{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />}
     <div className="community-note"><LockKeyhole size={16} /><span>Connect with care. Sale payments happen only through platform Stripe checkout. No direct payments, and never share payment details in public notes.</span></div>
     <PayoutCard />
     {resellerDashboard && <div className="filters-row reseller-filters" role="group" aria-label="Filter by category"><span className="filter-label"><Filter size={15} /> Category</span><label className="select-wrap"><span className="sr-only">Category</span><select value={categoryFilter} data-testid="select-category-filter" onChange={e => setCategoryFilter(e.target.value as ProductCategory | '')}><option value="">All categories</option>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select><ChevronDown size={14} /></label><span className="results-meta">{shown.length} of {ownListings.length} listings</span></div>}
     {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : shown.length
       ? resellerDashboard ? <div className="listing-grid">{shown.map(card)}</div> : <MarketplaceBucketGroups listings={shown} buckets={buckets} renderListing={card} />
       : <EmptyState title={resellerDashboard && ownListings.length ? 'Nothing in this category' : 'No listings just yet'} detail={resellerDashboard ? (ownListings.length ? 'Try another category or create a new listing.' : 'Your listings will appear here once you post a piece.') : 'The exchange will grow as collectors post pieces for sale or trade.'} icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create a listing</button>} />}
+    {!resellerDashboard && !isLoading && !isError && (split.awaiting.length > 0 || split.changesNeeded.length > 0) && <section className="own-review-group" data-testid="section-my-unapproved-listings">
+      {split.changesNeeded.length > 0 && <div className="own-review-group" data-testid="group-changes-needed"><TitleBlock eyebrow="ONLY YOU CAN SEE THESE" title="Changes needed" desc="The owner asked for a few changes. Edit a listing to send it back for review." /><div className="listing-grid">{split.changesNeeded.map(card)}</div></div>}
+      {split.awaiting.length > 0 && <div className="own-review-group" data-testid="group-awaiting-approval"><TitleBlock eyebrow="ONLY YOU CAN SEE THESE" title="My listings awaiting approval" desc="Shoppers will see these once the owner approves them." /><div className="listing-grid">{split.awaiting.map(card)}</div></div>}
+    </section>}
     {!resellerDashboard && <CollectorGuideListing />}
     {open && <div className="modal-backdrop listing-modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !photosBusy && !create.isPending && !edit.isPending) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title">
       <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : duplicating ? 'A FRESH COPY' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : duplicating ? 'Duplicate as new listing' : 'New listing'}</h2></div><button className="icon-only" disabled={photosBusy || create.isPending || edit.isPending} onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
       <form onSubmit={submit} className="form-stack">
+        <p className="listing-form-review-note" data-testid="text-listing-approval-notice">{editing ? 'Saving changes sends this listing back to the owner for review. It is hidden from shoppers until approved again.' : 'Every new listing is reviewed by the owner before shoppers can see it.'}</p>
+        {editing && editing.reviewStatus === 'rejected' && editing.reviewNote && <p className="form-error" data-testid="text-edit-review-note">Owner note: {editing.reviewNote}</p>}
         {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, saleUnit: 'single', itemCount: 1, photoSource: f.photoIds?.length ? 'upload' : 'catalog' } : { ...f, productCategory, saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
         {nonBucket
           ? <><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder="e.g. Haunted Mansion 50th anniversary pin" /></label><p className="listing-fee-preview" data-testid="text-upload-required">{categoryLabels[form.productCategory as ProductCategory]} listings are not in the bucket catalog, so at least one uploaded photo of the actual item is required.</p></>
@@ -489,7 +501,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
         <label>Condition<input className="input-night" maxLength={100} value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })} placeholder="Describe the item's condition" /></label>
         <label>Notes<textarea className="input-night" maxLength={2000} rows={4} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="What should another collector know?" /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button-gold form-submit" data-testid="button-submit-listing" disabled={photosBusy || create.isPending || edit.isPending}>{photosBusy ? 'Uploading photos…' : create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save changes' : 'Publish listing'}</button>
+        <button className="button-gold form-submit" data-testid="button-submit-listing" disabled={photosBusy || create.isPending || edit.isPending}>{photosBusy ? 'Uploading photos…' : create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save & resubmit for review' : 'Submit for approval'}</button>
       </form>
     </section></div>}
   </>;
@@ -532,7 +544,7 @@ function MemberDetailPage() {
       canViewCollection={canViewCollection(data.member, me?.id)} canViewWishlist={canViewWishlist(data.member, me?.id)}
       owned={data.shelf.owned} wishlist={data.shelf.wishlist} renderBucket={b => <BucketCard bucket={b} />} />
     <TitleBlock eyebrow="FOR SALE OR TRADE" title="Their listings" />
-    {data.shelf.listings.length ? <div className="listing-grid">{data.shelf.listings.map(item => <article key={item.id} className="listing-card surface"><div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div><h2 className="story">{item.bucketName}</h2><div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={me?.id === item.memberId} />{item.notes && <p className="listing-notes">{item.notes}</p>}<div className="listing-controls"><MessageButton memberId={item.memberId} memberName={data.member.name} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></article>)}</div> : <EmptyState title="No active listings" detail="This collector has no pieces currently listed." icon={Bookmark} />}
+    {data.shelf.listings.length ? <div className="listing-grid">{data.shelf.listings.map(item => <article key={item.id} className="listing-card surface"><div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div><h2 className="story">{item.bucketName}</h2>{me?.id === item.memberId && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={me?.id === item.memberId} />{item.notes && <p className="listing-notes">{item.notes}</p>}<div className="listing-controls"><MessageButton memberId={item.memberId} memberName={data.member.name} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></article>)}</div> : <EmptyState title="No active listings" detail="This collector has no pieces currently listed." icon={Bookmark} />}
   </>;
 }
 
@@ -597,6 +609,7 @@ function Admin() {
     <OwnerSalesReports ownerId={me?.id} />
     <section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name} <FoundingBadge show={isFoundingFlag(m)} compact /></strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section>
     <AdminOrders meId={me?.id} />
+    <ListingModeration />
     <ContributionModeration />
     <section>
       <TitleBlock eyebrow="CATALOG MANAGEMENT" title="Catalog steward" />
@@ -681,6 +694,7 @@ function Router() {
     <Route path="/collection"><Page><ProtectedAccount><Collection /></ProtectedAccount></Page></Route>
     <Route path="/wishlist"><Page><ProtectedAccount><Collection wishlist /></ProtectedAccount></Page></Route>
     <Route path="/listings"><Page><ProtectedAccount><Listings /></ProtectedAccount></Page></Route>
+    <Route path="/reseller-rankings"><Page><ProtectedAccount><ResellerRankingsPage /></ProtectedAccount></Page></Route>
     <Route path="/reseller"><Page><ProtectedAccount><Listings resellerDashboard /></ProtectedAccount></Page></Route>
     <Route path="/releases"><Page><Releases /></Page></Route>
     <Route path="/messages/:id">{params => <Page><ProtectedAccount><MessagesPage conversationId={params.id} /></ProtectedAccount></Page>}</Route>
