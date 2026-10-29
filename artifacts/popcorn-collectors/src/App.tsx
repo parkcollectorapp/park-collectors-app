@@ -8,6 +8,8 @@ import { CollectorGuideListing } from './components/CollectorGuideListing';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './components/MemberTypeField';
 import { MarketplaceCountBadge } from './components/MarketplaceCountBadge';
 import './components/listing-moderation.css';
+import { ListingWithdrawalDialog } from './components/ListingWithdrawalDialog';
+import { ListingWithdrawalReport } from './components/ListingWithdrawalReport';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './components/TradingAgreement';
@@ -439,7 +441,6 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   const { data: profile, isLoading: profileLoading } = useGetMyProfile();
   const create = useCreateListing();
   const edit = useEditListing();
-  const remove = useDeleteListing();
   const qc = useQueryClient();
   const reseller = isReseller(profile);
   const [open, setOpen] = useState(false);
@@ -449,6 +450,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   const [shippingAccepted, setShippingAccepted] = useState(false);
   const [form, setForm] = useState<CategorizedInput>(blankListingInput());
   const [error, setError] = useState('');
+  const [withdrawing, setWithdrawing] = useState<Listing | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory | ''>('');
   const here = resellerDashboard ? '/reseller' : '/listings';
   useEffect(() => {
@@ -471,7 +473,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   const shown = resellerDashboard ? filterByCategory(ownListings, categoryFilter) : split.publicListings;
   const reset = (listing?: Listing, duplicate = false) => { setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing) : blankListingInput()); setShippingAccepted(false); setError(''); setOpen(true); };
   const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (needsShippingAcknowledgment(form.type, shippingAccepted)) { setError('Please acknowledge the 5-day shipping requirement before submitting your listing.'); return; } const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } if (isBucketCategory(form.productCategory) && form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
-  const deleteOne = (listing: Listing) => { if (window.confirm(`Remove your listing for ${listing.bucketName}?`)) remove.mutate({ id: listing.id }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }) }); };
+  const deleteOne = (listing: Listing) => setWithdrawing(listing);
   const nonBucket = !isBucketCategory(form.productCategory);
   const card = (item: Listing) => <article key={item.id} className="listing-card surface" data-testid={`card-listing-${item.id}`}>
     <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-category" data-testid={`text-category-${item.id}`}>{categoryLabel(item)}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
@@ -479,7 +481,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
     <h2 className="story">{item.bucketName}</h2>{!resellerDashboard && <><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link><SellerRatingSummary sellerId={item.memberId} /></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></>}
     {profile?.id === item.memberId && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
     {item.notes && <p className="listing-notes">{item.notes}</p>}
-    {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>{isApproved(item) ? 'Edit' : 'Edit & resubmit'}</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}<button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Remove</button></div>}
+    {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>{isApproved(item) ? 'Edit' : 'Edit & resubmit'}</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}{item.status === 'listed' && <button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Cancel / delete</button>}</div>}
   </article>;
   return <>
     {resellerDashboard
@@ -491,6 +493,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
     {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : shown.length
       ? resellerDashboard ? <div className="listing-grid">{shown.map(card)}</div> : <MarketplaceBucketGroups listings={shown} buckets={buckets} renderListing={card} />
       : <EmptyState title={resellerDashboard && ownListings.length ? 'Nothing in this category' : 'No listings just yet'} detail={resellerDashboard ? (ownListings.length ? 'Try another category or create a new listing.' : 'Your listings will appear here once you post a piece.') : 'The exchange will grow as collectors post pieces for sale or trade.'} icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create a listing</button>} />}
+    {withdrawing && <ListingWithdrawalDialog listing={withdrawing} onClose={() => setWithdrawing(null)} />}
     {!resellerDashboard && !isLoading && !isError && (split.awaiting.length > 0 || split.changesNeeded.length > 0) && <section className="own-review-group" data-testid="section-my-unapproved-listings">
       {split.changesNeeded.length > 0 && <div className="own-review-group" data-testid="group-changes-needed"><TitleBlock eyebrow="ONLY YOU CAN SEE THESE" title="Changes needed" desc="The owner asked for a few changes. Edit a listing to send it back for review." /><div className="listing-grid">{split.changesNeeded.map(card)}</div></div>}
       {split.awaiting.length > 0 && <div className="own-review-group" data-testid="group-awaiting-approval"><TitleBlock eyebrow="ONLY YOU CAN SEE THESE" title="My listings awaiting approval" desc="Shoppers will see these once the owner approves them." /><div className="listing-grid">{split.awaiting.map(card)}</div></div>}
@@ -620,6 +623,7 @@ function Admin() {
     <TitleBlock eyebrow="OWNER'S DESK" title="Owner dashboard" desc="The community at a glance. Admin access is confirmed by the server, never the browser." />
     <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
     <OwnerSalesReports ownerId={me?.id} />
+    <ListingWithdrawalReport ownerId={me?.id} />
     <section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name} <FoundingBadge show={isFoundingFlag(m)} compact /></strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section>
     <AdminOrders meId={me?.id} />
     <ListingModeration />
