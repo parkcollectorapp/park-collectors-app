@@ -64,6 +64,7 @@ import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isB
 import { ListingModeration } from '@/components/ListingModeration';
 import { ListingReviewStatus } from '@/components/ListingReviewStatus';
 import { isApproved, splitForShopper } from '@/lib/listingReview';
+import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews';
 import { OwnerSalesReports } from '@/components/OwnerSalesReports';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
@@ -465,7 +466,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   const card = (item: Listing) => <article key={item.id} className="listing-card surface" data-testid={`card-listing-${item.id}`}>
     <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-category" data-testid={`text-category-${item.id}`}>{categoryLabel(item)}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
     <ListingPhotos listing={item} />
-    <h2 className="story">{item.bucketName}</h2>{!resellerDashboard && <><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></>}
+    <h2 className="story">{item.bucketName}</h2>{!resellerDashboard && <><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link><SellerRatingSummary sellerId={item.memberId} /></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></>}
     {profile?.id === item.memberId && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
     {item.notes && <p className="listing-notes">{item.notes}</p>}
     {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>{isApproved(item) ? 'Edit' : 'Edit & resubmit'}</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}<button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Remove</button></div>}
@@ -539,6 +540,7 @@ function MemberDetailPage() {
         {(data.member.email || data.member.phone) && <div className="member-contact">{data.member.email && <a href={`mailto:${data.member.email}`}>{data.member.email}</a>}{data.member.phone && <a href={`tel:${data.member.phone}`}>{data.member.phone}</a>}</div>}
       </div>
     </section>
+    <SellerFeedback key={data.member.id} sellerId={data.member.id} />
     <TitleBlock title={me?.id === data.member.id ? 'Your shelf' : 'Shared shelf'} desc="Wish lists are shared with members unless made private. Collection sharing is a separate choice." />
     <ProfileShelfTabs profileId={data.member.id} isOwn={me?.id === data.member.id}
       canViewCollection={canViewCollection(data.member, me?.id)} canViewWishlist={canViewWishlist(data.member, me?.id)}

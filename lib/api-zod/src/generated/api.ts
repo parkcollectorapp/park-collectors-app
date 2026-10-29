@@ -1525,6 +1525,14 @@ export const GetMarketplaceOrdersResponseItem = zod.object({
   "quantity": zod.int().optional(),
   "shippingEstimated": zod.boolean().optional(),
   "shippingLabel": zod.string().optional(),
+  "canReview": zod.boolean().optional(),
+  "review": zod.union([zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
   "labelState": zod.string().nullish(),
   "postageCents": zod.int().optional(),
   "labelUrl": zod.string().nullish(),
@@ -1598,6 +1606,14 @@ export const ActOnMarketplaceOrderResponse = zod.object({
   "quantity": zod.int().optional(),
   "shippingEstimated": zod.boolean().optional(),
   "shippingLabel": zod.string().optional(),
+  "canReview": zod.boolean().optional(),
+  "review": zod.union([zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
   "labelState": zod.string().nullish(),
   "postageCents": zod.int().optional(),
   "labelUrl": zod.string().nullish(),
@@ -1742,6 +1758,14 @@ export const BuyOrderLabelResponse = zod.object({
   "quantity": zod.int().optional(),
   "shippingEstimated": zod.boolean().optional(),
   "shippingLabel": zod.string().optional(),
+  "canReview": zod.boolean().optional(),
+  "review": zod.union([zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
   "labelState": zod.string().nullish(),
   "postageCents": zod.int().optional(),
   "labelUrl": zod.string().nullish(),
@@ -1766,6 +1790,59 @@ export const BuyOrderLabelResponse = zod.object({
   "transferId": zod.string().nullable(),
   "refundId": zod.string().nullable(),
   "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
+export const SubmitSellerReviewParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const submitSellerReviewBodyRatingMax = 5;
+
+export const submitSellerReviewBodyCommentDefault = ``;
+export const submitSellerReviewBodyCommentMax = 2000;
+
+
+
+export const SubmitSellerReviewBody = zod.object({
+  "rating": zod.int().min(1).max(submitSellerReviewBodyRatingMax),
+  "comment": zod.string().max(submitSellerReviewBodyCommentMax).default(submitSellerReviewBodyCommentDefault)
+})
+
+export const SubmitSellerReviewResponse = zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+export const GetSellerReviewsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getSellerReviewsQueryPageDefault = 1;
+export const getSellerReviewsQueryPageMax = 100000;
+
+
+
+export const GetSellerReviewsQueryParams = zod.object({
+  "page": zod.coerce.number().int().min(1).max(getSellerReviewsQueryPageMax).default(getSellerReviewsQueryPageDefault)
+})
+
+export const GetSellerReviewsResponse = zod.object({
+  "averageRating": zod.number().nullable(),
+  "reviewCount": zod.int(),
+  "reviews": zod.array(zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+})),
+  "page": zod.int(),
+  "hasMore": zod.boolean()
 })
 
 

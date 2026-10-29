@@ -1,5 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { resellerRankings } from "../lib/resellerRankings";
+import { sellerReviews, submitSellerReview, publicSellerReview } from "../lib/sellerReviews";
+import { SubmitSellerReviewBody } from "@workspace/api-zod";
 import { pool } from "@workspace/db";
 import { currentUserId, isAdminEmail } from "../lib/collectorAccess";
 import { getMembership } from "../lib/membershipAccess";
@@ -32,8 +34,11 @@ async function member(req: Request) {
 }
 
 async function orderRows(viewer: { id: string; admin: boolean }, orderId?: string) {
-  const { rows } = await pool.query(`SELECT o.*,b.name AS buyer_name,s.name AS seller_name FROM marketplace_orders o
+  const { rows } = await pool.query(`SELECT o.*,b.name AS buyer_name,s.name AS seller_name,
+    r.id AS review_id,r.rating AS review_rating,r.comment AS review_comment,r.created_at AS review_created_at
+    FROM marketplace_orders o
     JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
+    LEFT JOIN seller_reviews r ON r.order_id=o.id
     WHERE ($2::boolean OR o.buyer_id=$1 OR o.seller_id=$1) AND ($3::text IS NULL OR o.id=$3)
     ORDER BY o.created_at DESC`, [viewer.id,viewer.admin,orderId ?? null]);
   return rows.map(row => ({
@@ -53,20 +58,39 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,
     carrier: row.carrier, trackingNumber: row.tracking_number, transferId: row.transfer_id,
     refundId: row.refund_id, shippingDetails: row.shipping_details,
+    canReview: viewer.id === row.buyer_id && row.buyer_id !== row.seller_id && !row.review_id &&
+      ["delivered","released","refunding","refunded"].includes(row.state) && Boolean(row.paid_at && row.delivered_at),
+    review: row.review_id ? publicSellerReview({ id: row.review_id, rating: row.review_rating,
+      comment: row.review_comment, created_at: row.review_created_at, reviewer_name: row.buyer_name }) : null,
   }));
 }
 
-function run(handler: (req: Request, res: Response) => Promise<void>) {
+function run(handler: (req: Request, res: Response) => Promise<void>, failureMessage = "Stripe could not complete this request. No successful payout is assumed. Please refresh and retry or contact the owner.") {
   return async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "private, no-store");
     try { await handler(req, res); }
     catch (error) {
       if (error instanceof MarketplaceError) { res.status(error.status).json({ error: error.message }); return; }
       req.log?.error({ err: error }, "Marketplace request failed");
-      res.status(502).json({ error: "Stripe could not complete this request. No successful payout is assumed. Please refresh and retry or contact the owner." });
+      res.status(502).json({ error: failureMessage });
     }
   };
 }
+
+router.post("/collectors/marketplace/orders/:id/review", run(async (req, res) => {
+  const viewer = await member(req);
+  const body = SubmitSellerReviewBody.safeParse(req.body);
+  const id = String(req.params.id);
+  if (!body.success || !/^[0-9a-f-]{36}$/i.test(id))
+    throw new MarketplaceError("Choose 1–5 stars and keep the review within 2,000 characters.", 400);
+  res.status(201).json(await submitSellerReview(pool, id, viewer.id, body.data));
+}, "Your review could not be saved. Please try again."));
+
+router.get("/collectors/marketplace/sellers/:id/reviews", run(async (req, res) => {
+  await member(req);
+  const page = req.query.page === undefined ? 1 : typeof req.query.page === "string" ? Number(req.query.page) : NaN;
+  res.json(await sellerReviews(pool, String(req.params.id), page));
+}, "Seller feedback could not be loaded. Please try again."));
 
 router.get("/collectors/marketplace/reseller-rankings", run(async (req, res) => {
   const viewer = await member(req);

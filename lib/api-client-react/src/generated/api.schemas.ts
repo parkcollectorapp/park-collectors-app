@@ -610,6 +610,33 @@ export interface Shelf {
   listings: Listing[];
 }
 
+export interface SubmitSellerReviewInput {
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  /** @maxLength 2000 */
+  comment?: string;
+}
+
+export interface SellerReview {
+  id: string;
+  rating: number;
+  comment: string;
+  reviewerName: string;
+  createdAt: string;
+}
+
+export interface SellerReviews {
+  /** @nullable */
+  averageRating: number | null;
+  reviewCount: number;
+  reviews: SellerReview[];
+  page: number;
+  hasMore: boolean;
+}
+
 export interface ResellerRank {
   memberId: string;
   name: string;
@@ -1005,6 +1032,8 @@ export interface MarketplaceOrder {
   quantity?: number;
   shippingEstimated?: boolean;
   shippingLabel?: string;
+  canReview?: boolean;
+  review?: SellerReview | null;
   /** @nullable */
   labelState?: string | null;
   postageCents?: number;
@@ -1158,6 +1187,14 @@ export type SearchChatMembersParams = {
  * @maxLength 100
  */
 q?: string;
+};
+
+export type GetSellerReviewsParams = {
+/**
+ * @minimum 1
+ * @maximum 100000
+ */
+page?: number;
 };
 
 export type GetDesignHistoryParams = {

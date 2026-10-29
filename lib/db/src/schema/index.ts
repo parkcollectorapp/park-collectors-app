@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   date,
   integer,
   index,
@@ -12,6 +13,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export * from "./catalog-designs";
 export * from "./catalog-design-history";
@@ -292,6 +294,21 @@ export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   releasedAt: timestamp("released_at", { withTimezone: true }),
   refundedAt: timestamp("refunded_at", { withTimezone: true }),
 });
+
+export const sellerReviewsTable = pgTable("seller_reviews", {
+  id: text("id").primaryKey(),
+  orderId: text("order_id").notNull().unique().references(() => marketplaceOrdersTable.id, { onDelete: "cascade" }),
+  buyerId: text("buyer_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  sellerId: text("seller_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  rating: integer("rating").notNull(),
+  comment: text("comment").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  index("seller_reviews_seller_created_idx").on(table.sellerId, table.createdAt),
+  check("seller_reviews_rating_check", sql`${table.rating} between 1 and 5`),
+  check("seller_reviews_comment_check", sql`length(${table.comment}) <= 2000`),
+  check("seller_reviews_not_self_check", sql`${table.buyerId} <> ${table.sellerId}`),
+]);
 
 export const marketplaceEmailDeliveriesTable = pgTable("marketplace_email_deliveries", {
   id: text("id").primaryKey(),

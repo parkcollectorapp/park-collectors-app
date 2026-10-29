@@ -48,6 +48,7 @@ import type {
   DesignSeparationPreview,
   GetDesignHistoryParams,
   GetOwnerSalesReportParams,
+  GetSellerReviewsParams,
   HealthStatus,
   Listing,
   ListingInput,
@@ -71,8 +72,11 @@ import type {
   ResellerRankings,
   SearchChatMembersParams,
   SellerPayoutStatus,
+  SellerReview,
+  SellerReviews,
   Shelf,
   ShippingQuoteInput,
+  SubmitSellerReviewInput,
   Success,
   Summary,
   TermsAgreementInput,
@@ -3692,6 +3696,172 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getBuyOrderLabelMutationOptions(options));
     }
+
+export const getSubmitSellerReviewUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/marketplace/orders/${id}/review`
+}
+
+export const submitSellerReview = async (id: string,
+    submitSellerReviewInput: SubmitSellerReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<SellerReview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SellerReview>(getSubmitSellerReviewUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(submitSellerReviewInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitSellerReviewMutationKey = () => ['submitSellerReview'] as const;
+
+export const getSubmitSellerReviewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitSellerReview>>, TError,SubmitSellerReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitSellerReview>>, TError,SubmitSellerReviewMutationVariables, TContext> => {
+
+const mutationKey = getSubmitSellerReviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitSellerReview>>, SubmitSellerReviewMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  submitSellerReview(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitSellerReviewMutationResult = NonNullable<Awaited<ReturnType<typeof submitSellerReview>>>
+    export type SubmitSellerReviewMutationBody = BodyType<SubmitSellerReviewInput>
+    export type SubmitSellerReviewMutationError = ErrorType<unknown>
+    export type SubmitSellerReviewMutationVariables = {id: string;data: BodyType<SubmitSellerReviewInput>}
+
+    export const useSubmitSellerReview = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitSellerReview>>, TError,SubmitSellerReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitSellerReview>>,
+        TError,
+        SubmitSellerReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitSellerReviewMutationOptions(options));
+    }
+
+export const getGetSellerReviewsUrl = (id: string,
+    params?: GetSellerReviewsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/collectors/marketplace/sellers/${id}/reviews?${stringifiedParams}` : `/api/collectors/marketplace/sellers/${id}/reviews`
+}
+
+export const getSellerReviews = async (id: string,
+    params?: GetSellerReviewsParams, options?: Parameters<typeof customFetch>[1]): Promise<SellerReviews> => {
+
+  return customFetch<SellerReviews>(getGetSellerReviewsUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSellerReviewsQueryKey = (id: string,
+    params?: GetSellerReviewsParams,) => {
+    return [
+    `/api/collectors/marketplace/sellers/${id}/reviews`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetSellerReviewsQueryOptions = <TData = Awaited<ReturnType<typeof getSellerReviews>>, TError = ErrorType<unknown>>(id: string,
+    params?: GetSellerReviewsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSellerReviews>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSellerReviewsQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSellerReviews>>> = ({ signal }) => getSellerReviews(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSellerReviews>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSellerReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof getSellerReviews>>>
+export type GetSellerReviewsQueryError = ErrorType<unknown>
+
+
+
+export function useGetSellerReviews<TData = Awaited<ReturnType<typeof getSellerReviews>>, TError = ErrorType<unknown>>(
+ id: string,
+    params?: GetSellerReviewsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSellerReviews>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSellerReviewsQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetResellerRankingsUrl = () => {
 

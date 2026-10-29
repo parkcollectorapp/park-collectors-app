@@ -71,6 +71,16 @@ do not claim full payment verification while external setup blocks it.
 External marketplace discovery is out of scope: no eBay API feed or Facebook
 Marketplace, Vinted or Nextdoor outbound-search section.
 
+Sellers have five days to ship. An unshipped sale must be canceled and the buyer
+refunded after that deadline. The seller remains liable for a cancellation fee
+of $5 plus 2.99% plus $0.30.
+
+**Why:** The owner explicitly requested this shipping deadline and seller-paid
+cancellation charge. It is separate from category-specific completed-sale fees.
+
+**How to apply:** Preserve the buyer's full refund; do not reduce it to collect
+the seller's charge. Shipping-label creation alone is not shipment.
+
 **Why:** On 2026-10-27 the owner canceled the previously requested “Around the Web”
 feature and explicitly required keeping all other marketplace changes.
 

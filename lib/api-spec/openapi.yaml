@@ -508,6 +508,21 @@
     "/collectors/marketplace/orders/{id}/label/buy": {
       "post":{"operationId":"buyOrderLabel","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLabelPurchase"}}}},"responses":{"200":{"description":"Order with purchased printable label; retry reconciles existing purchase","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
     },
+    "/collectors/marketplace/orders/{id}/review": {
+      "post": {
+        "operationId":"submitSellerReview",
+        "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SubmitSellerReviewInput"}}}},
+        "responses":{"201":{"description":"Buyer feedback saved once for this delivered purchase","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerReview"}}}}}
+      }
+    },
+    "/collectors/marketplace/sellers/{id}/reviews": {
+      "get": {
+        "operationId":"getSellerReviews",
+        "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}},{"name":"page","in":"query","schema":{"type":"integer","minimum":1,"maximum":100000,"default":1}}],
+        "responses":{"200":{"description":"Members-only feedback from verified delivered purchases","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerReviews"}}}}}
+      }
+    },
     "/collectors/marketplace/reseller-rankings": {
       "get": {
         "operationId": "getResellerRankings",
@@ -1307,6 +1322,9 @@
           "createdAt"
         ]
       },
+      "SubmitSellerReviewInput": {"type":"object","required":["rating"],"properties":{"rating":{"type":"integer","minimum":1,"maximum":5},"comment":{"type":"string","maxLength":2000,"default":""}}},
+      "SellerReview": {"type":"object","required":["id","rating","comment","reviewerName","createdAt"],"properties":{"id":{"type":"string"},"rating":{"type":"integer"},"comment":{"type":"string"},"reviewerName":{"type":"string"},"createdAt":{"type":"string"}}},
+      "SellerReviews": {"type":"object","required":["averageRating","reviewCount","reviews","page","hasMore"],"properties":{"averageRating":{"type":["number","null"]},"reviewCount":{"type":"integer"},"reviews":{"type":"array","items":{"$ref":"#/components/schemas/SellerReview"}},"page":{"type":"integer"},"hasMore":{"type":"boolean"}}},
       "ResellerRank": {"type":"object","properties":{"memberId":{"type":"string"},"name":{"type":"string"},"rank":{"type":["integer","null"]},"itemsSold":{"type":"integer"},"completedSales":{"type":"integer"}},"required":["memberId","name","rank","itemsSold","completedSales"]},
       "ResellerRankings": {"type":"object","properties":{"rankings":{"type":"array","items":{"$ref":"#/components/schemas/ResellerRank"}},"yourRank":{"anyOf":[{"$ref":"#/components/schemas/ResellerRank"},{"type":"null"}]}},"required":["rankings","yourRank"]},
       "ListingReviewInput": {"type":"object","properties":{"decision":{"type":"string","enum":["approve","reject"]},"note":{"type":"string","maxLength":2000},"version":{"type":"integer","minimum":1}},"required":["decision","version"]},
@@ -1572,6 +1590,7 @@
           "state":{"type":"string"},"itemCents":{"type":"integer"},"shippingCents":{"type":"integer"},"grossCents":{"type":"integer"},"feeCents":{"type":"integer"},"netCents":{"type":"integer"},
           "platformFeeCents":{"type":["integer","null"]},"processingFeeCents":{"type":["integer","null"]},"feeModel":{"type":["string","null"]},
           "quantity":{"type":"integer"},"shippingEstimated":{"type":"boolean"},"shippingLabel":{"type":"string"},
+          "canReview":{"type":"boolean"},"review":{"anyOf":[{"$ref":"#/components/schemas/SellerReview"},{"type":"null"}]},
           "labelState":{"type":["string","null"]},"postageCents":{"type":"integer"},"labelUrl":{"type":["string","null"]},"labelPurchasedAt":{"type":["string","null"]},"labelShipmentId":{"type":["string","null"]},"labelRateId":{"type":["string","null"]},"labelParcel":{"$ref":"#/components/schemas/MarketplaceParcel"},"labelMessage":{"type":["string","null"]},
           "createdAt":{"type":"string"},"paidAt":{"type":["string","null"]},"shippedAt":{"type":["string","null"]},"deliveredAt":{"type":["string","null"]},"releasedAt":{"type":["string","null"]},"refundedAt":{"type":["string","null"]},
           "carrier":{"type":["string","null"]},"trackingNumber":{"type":["string","null"]},"transferId":{"type":["string","null"]},"refundId":{"type":["string","null"]},

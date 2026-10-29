@@ -14,6 +14,7 @@ import { availableActions, centsLabel, quote, stateLabels, type OrderActionName 
 import './marketplace.css';
 import { MarketplaceCheckout } from './MarketplaceCheckout';
 import { ShippingLabelPanel } from './ShippingLabelPanel';
+import { BuyerSellerReview } from './SellerReviews';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
 
@@ -147,6 +148,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     {shipOpen && <form className="ship-form" onSubmit={submitShip}><label>Carrier<input className="input-night" maxLength={100} value={carrier} onChange={e => setCarrier(e.target.value)} data-testid={`input-carrier-${order.id}`} /></label><label>Tracking number<input className="input-night" maxLength={200} value={tracking} onChange={e => setTracking(e.target.value)} data-testid={`input-tracking-${order.id}`} /></label><button className="button-gold" disabled={act.isPending} data-testid={`button-submit-ship-${order.id}`}>{act.isPending ? 'Saving…' : 'Save shipment'}</button></form>}
     {actions.length > 0 && <div className="order-actions">{actions.map(a => <button key={a} className={a === 'refund' || a === 'cancel' ? 'small-action danger-action' : a === 'verify' ? 'button-quiet' : 'button-gold'} disabled={act.isPending} onClick={() => a === 'ship' ? setShipOpen(!shipOpen) : run(a)} data-testid={`button-${a}-${order.id}`}>{a === 'verify' && <RefreshCw size={14} />}{a === 'receive' && <PackageCheck size={14} />}{act.isPending && act.variables?.data.action === a ? 'Working…' : actionLabel[a]}</button>)}</div>}
     {error && <p className="form-error" role="alert">{error}</p>}
+    <BuyerSellerReview key={`${order.id}-${meId ?? ''}`} order={order} meId={meId} />
   </article>;
 }
 

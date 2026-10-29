@@ -6,6 +6,7 @@
  */
 import type { MarketplaceOrderShippingDetails } from './marketplaceOrderShippingDetails';
 import type { MarketplaceParcel } from './marketplaceParcel';
+import type { SellerReview } from './sellerReview';
 
 export interface MarketplaceOrder {
   id: string;
@@ -29,6 +30,8 @@ export interface MarketplaceOrder {
   quantity?: number;
   shippingEstimated?: boolean;
   shippingLabel?: string;
+  canReview?: boolean;
+  review?: SellerReview | null;
   /** @nullable */
   labelState?: string | null;
   postageCents?: number;
