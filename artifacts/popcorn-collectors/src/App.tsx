@@ -26,7 +26,7 @@ import {
 import {
   useGetCollectorSummary, useGetBuckets, useGetBucket, useGetReleases, useGetMyProfile,
   useSaveMyProfile, useGetMyShelf, useUpdateBucketState, useGetListings, useCreateListing,
-  useEditListing, useDeleteListing, useGetMembers, useGetMember, useGetAdminStats, useGetCollectorRankings, getGetAdminStatsQueryKey, getGetCollectorRankingsQueryKey,
+  useEditListing, useGetMembers, useGetMember, useGetAdminStats, useGetCollectorRankings, getGetAdminStatsQueryKey, getGetCollectorRankingsQueryKey,
   getGetBucketsQueryKey, getGetMyShelfQueryKey, getGetListingsQueryKey,
   getGetMembersQueryKey, getGetCollectorSummaryQueryKey, getGetBucketQueryKey,
   getGetReleasesQueryKey, getGetMyProfileQueryKey, getGetMemberQueryKey,

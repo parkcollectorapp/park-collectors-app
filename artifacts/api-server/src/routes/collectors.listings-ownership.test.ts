@@ -502,23 +502,26 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
 
       await t.test("withdrawals require a reason and Other requires an explanation", async () => {
         const before = await snapshot();
+        const withdrawalCount = (await tx.select().from(listingWithdrawalsTable)).length;
         for (const body of [{}, { action: "deleted", reason: "invalid" },
           { action: "canceled", reason: "other", note: "  " },
           { action: "deleted", reason: "damaged", note: "x".repeat(1001) }]) {
           assert.equal((await request("DELETE", 1, ownerId, body)).status, 400);
         }
         assert.deepEqual(await snapshot(), before);
-        assert.equal((await tx.select().from(listingWithdrawalsTable)).length, 0);
+        assert.equal((await tx.select().from(listingWithdrawalsTable)).length, withdrawalCount);
       });
 
       await t.test("reserved listings cannot be withdrawn or archived", async () => {
+        const withdrawalCount = (await tx.select().from(listingWithdrawalsTable)).length;
         await tx.update(listingsTable).set({ status: "reserved" }).where(sql`${listingsTable.id}=1`);
         assert.equal((await request("DELETE", 1)).status, 404);
-        assert.equal((await tx.select().from(listingWithdrawalsTable)).length, 0);
+        assert.equal((await tx.select().from(listingWithdrawalsTable)).length, withdrawalCount);
         await tx.update(listingsTable).set({ status: "listed" }).where(sql`${listingsTable.id}=1`);
       });
 
       await t.test("a collector can delete their own listing", async () => {
+        const withdrawalsBefore = await tx.select().from(listingWithdrawalsTable);
         const response = await request("DELETE", 1, ownerId);
         assert.equal(response.status, 200);
         assert.deepEqual(await response.json(), { success: true });
@@ -526,19 +529,21 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
         assert.equal(rows.some((listing) => listing.id === 1), false);
         assert.equal(rows.find((listing) => listing.id === 2)?.memberId, otherId);
         const history = await tx.select().from(listingWithdrawalsTable);
-        assert.equal(history.length, 1);
-        assert.equal(history[0].listingId, 1);
-        assert.equal(history[0].memberId, ownerId);
-        assert.equal(history[0].action, "deleted");
-        assert.equal(history[0].reason, "decided_not_to_sell");
-        assert.equal(history[0].itemName, "Fixture bucket, not catalog data");
+        assert.equal(history.length, withdrawalsBefore.length + 1);
+        const archived = history.find(row => row.listingId === 1);
+        assert.ok(archived);
+        assert.equal(archived.memberId, ownerId);
+        assert.equal(archived.action, "deleted");
+        assert.equal(archived.reason, "decided_not_to_sell");
+        assert.equal(archived.itemName, "Fixture bucket, not catalog data");
         assert.equal((await request("DELETE", 1)).status, 404);
-        assert.equal((await tx.select().from(listingWithdrawalsTable)).length, 1, "no duplicate archive on retry");
+        assert.equal((await tx.select().from(listingWithdrawalsTable)).length, history.length, "no duplicate archive on retry");
       });
 
       await t.test("canceling keeps a separate reason and owner-only period report", async () => {
         const response = await request("DELETE", 2, otherId, { action: "canceled", reason: "sold_elsewhere", note: "Sold locally" });
         assert.equal(response.status, 200);
+        const withdrawalCount = (await tx.select().from(listingWithdrawalsTable)).length;
         const year = new Date().getUTCFullYear();
         const quarter = Math.floor(new Date().getUTCMonth() / 3) + 1;
         const report = (user: string | null, query = `year=${year}`) =>
@@ -551,10 +556,10 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
         const annual = await report(adminId);
         assert.equal(annual.headers.get("cache-control"), "private, no-store");
         const data = await annual.json() as { records: Array<{ action: string; reason: string; note: string }> };
-        assert.equal(data.records.length, 2);
+        assert.equal(data.records.length, withdrawalCount);
         assert.ok(data.records.some(row => row.action === "canceled" && row.reason === "sold_elsewhere" && row.note === "Sold locally"));
         const quarterly = await (await report(adminId, `year=${year}&quarter=${quarter}`)).json() as { records: unknown[] };
-        assert.equal(quarterly.records.length, 2);
+        assert.equal(quarterly.records.length, withdrawalCount);
         const empty = await (await report(adminId, `year=${year - 1}`)).json() as { records: unknown[] };
         assert.equal(empty.records.length, 0);
       });

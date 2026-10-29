@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Listing, ListingWithdrawal } from '@workspace/api-client-react';
 import { ListingWithdrawalDialog, canWithdraw, validateWithdrawal } from './ListingWithdrawalDialog';
@@ -17,7 +18,7 @@ vi.mock('@workspace/api-client-react', () => ({
 vi.mock('@/components/CollectorProfileGate', () => ({ apiFailure: (e: { data?: unknown }) => e }));
 
 const listing = { id: 'l1', bucketName: 'Mickey Elf', status: 'listed' } as Listing;
-const wrap = (ui: JSX.Element) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+const wrap = (ui: ReactElement) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 afterEach(() => { cleanup(); mocks.mutate.mockReset(); mocks.report = undefined; mocks.isError = false; });
 
 const rec = (over: Partial<ListingWithdrawal>): ListingWithdrawal => ({ id: 'w1', listingId: 'l1', memberId: 'a', memberName: 'Rosalind Pike', itemName: 'Mickey Elf', action: 'canceled', reason: 'damaged', note: '', removedAt: '2026-02-03T10:00:00Z', ...over } as ListingWithdrawal);
@@ -35,7 +36,7 @@ describe('withdrawal rules', () => {
     expect(canWithdraw({ status: 'paid' })).toBe(false);
   });
   it('tallies listing records per seller', () => {
-    const t = tallyBySeller([rec({}), rec({ id: 'w2', action: 'deleted' }), rec({ id: 'w3', memberId: 'b', memberName: 'Ada' })]);
+    const t = tallyBySeller([rec({}), rec({ id: 2, action: 'deleted' }), rec({ id: 3, memberId: 'b', memberName: 'Ada' })]);
     expect(t[0]).toMatchObject({ memberId: 'a', canceled: 1, deleted: 1, total: 2 });
     expect(t[1]).toMatchObject({ memberId: 'b', total: 1 });
   });
@@ -65,7 +66,7 @@ describe('ListingWithdrawalDialog', () => {
     wrap(<ListingWithdrawalDialog listing={listing} onClose={onClose} />);
     fireEvent.click(screen.getByTestId('radio-reason-damaged'));
     fireEvent.click(screen.getByTestId('button-confirm-withdraw'));
-    mocks.mutate.mock.calls[0][1].onError({ data: { error: 'Listing is reserved' } });
+    act(() => mocks.mutate.mock.calls[0][1].onError({ data: { error: 'Listing is reserved' } }));
     expect(screen.getByTestId('text-withdraw-error').textContent).toContain('reserved');
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -83,7 +84,7 @@ describe('ListingWithdrawalReport', () => {
     expect(screen.getByTestId('empty-withdrawals').textContent).toContain('Full year 2026');
   });
   it('shows per seller counts and details', () => {
-    mocks.report = { year: 2026, quarter: 1, timezone: 'UTC', records: [rec({ note: 'Cracked lid' }), rec({ id: 'w2', action: 'deleted', reason: 'sold_elsewhere' })] };
+    mocks.report = { year: 2026, quarter: 1, timezone: 'UTC', records: [rec({ note: 'Cracked lid' }), rec({ id: 2, action: 'deleted', reason: 'sold_elsewhere' })] };
     wrap(<ListingWithdrawalReport ownerId="o" />);
     expect(screen.getByTestId('total-withdraw-canceled').textContent).toBe('1');
     expect(screen.getByTestId('total-withdraw-deleted').textContent).toBe('1');

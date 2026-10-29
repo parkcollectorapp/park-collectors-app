@@ -27,3 +27,4 @@
 - [Member referrals](member-referral-policy.md) — Collector referrals earn one free month after the referred member’s first successful membership payment, not signup.
 - [Temporary browser cleanup](browser-fixture-cleanup.md) — close test fixture tabs before deleting their files to avoid stale browser renderers consuming resources.
 - [Background hosting](background-hosting-policy.md) — owner chose Reserved VM so deadline refunds and queued notifications can run without visitor traffic.
+- [Listing withdrawal history](listing-withdrawal-audit.md) — require seller reasons and retain per-seller quarterly/yearly counts after a listing is removed.
