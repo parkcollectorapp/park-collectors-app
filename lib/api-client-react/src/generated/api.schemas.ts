@@ -4,6 +4,64 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface MemberActivityAcknowledgement {
+  ok: boolean;
+}
+
+export type MemberFeatureVisitInputFeature = typeof MemberFeatureVisitInputFeature[keyof typeof MemberFeatureVisitInputFeature];
+
+
+export const MemberFeatureVisitInputFeature = {
+  catalog: 'catalog',
+  bucket_details: 'bucket_details',
+  collection: 'collection',
+  wishlist: 'wishlist',
+  marketplace: 'marketplace',
+  messages: 'messages',
+  members: 'members',
+  new_releases: 'new_releases',
+  reseller_dashboard: 'reseller_dashboard',
+  orders: 'orders',
+  account: 'account',
+  owner_dashboard: 'owner_dashboard',
+  other: 'other',
+} as const;
+
+export interface MemberFeatureVisitInput {
+  eventId: string;
+  feature: MemberFeatureVisitInputFeature;
+}
+
+export interface MemberActivityHeartbeatInput {
+  isActive: boolean;
+}
+
+export interface MemberUsageFeature {
+  feature: string;
+  visits: number;
+}
+
+export interface MemberUsageWeek {
+  weekStart: string;
+  signIns: number;
+  activeSeconds: number;
+  features: MemberUsageFeature[];
+}
+
+export interface MemberUsageEntry {
+  memberId: string;
+  name: string;
+  weeks: MemberUsageWeek[];
+}
+
+export interface MemberUsageReport {
+  weeks: number;
+  startWeek: string;
+  endWeek: string;
+  members: MemberUsageEntry[];
+  featureTotals: MemberUsageFeature[];
+}
+
 export type ListingWithdrawalInputAction = typeof ListingWithdrawalInputAction[keyof typeof ListingWithdrawalInputAction];
 
 
@@ -1310,6 +1368,20 @@ year: number;
  */
 quarter?: number;
 };
+
+export type GetMemberUsageReportParams = {
+weeks?: GetMemberUsageReportWeeks;
+};
+
+export type GetMemberUsageReportWeeks = typeof GetMemberUsageReportWeeks[keyof typeof GetMemberUsageReportWeeks];
+
+
+export const GetMemberUsageReportWeeks = {
+  NUMBER_4: 4,
+  NUMBER_12: 12,
+  NUMBER_26: 26,
+  NUMBER_52: 52,
+} as const;
 
 export type GetMyReferrals200 = {
   eligible: boolean;

@@ -37,6 +37,60 @@ export const GetListingWithdrawalReportResponse = zod.object({
 })
 
 
+export const StartMemberActivitySessionResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+export const RecordMemberActivityHeartbeatBody = zod.object({
+  "isActive": zod.boolean()
+})
+
+export const RecordMemberActivityHeartbeatResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+export const RecordMemberFeatureVisitBody = zod.object({
+  "eventId": zod.uuid(),
+  "feature": zod.enum(['catalog', 'bucket_details', 'collection', 'wishlist', 'marketplace', 'messages', 'members', 'new_releases', 'reseller_dashboard', 'orders', 'account', 'owner_dashboard', 'other'])
+})
+
+export const RecordMemberFeatureVisitResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+export const getMemberUsageReportQueryWeeksDefault = 12;
+
+export const GetMemberUsageReportQueryParams = zod.object({
+  "weeks": zod.union([zod.literal(4),zod.literal(12),zod.literal(26),zod.literal(52)]).default(getMemberUsageReportQueryWeeksDefault)
+})
+
+export const GetMemberUsageReportResponse = zod.object({
+  "weeks": zod.int(),
+  "startWeek": zod.coerce.date(),
+  "endWeek": zod.coerce.date(),
+  "members": zod.array(zod.object({
+  "memberId": zod.string(),
+  "name": zod.string(),
+  "weeks": zod.array(zod.object({
+  "weekStart": zod.coerce.date(),
+  "signIns": zod.int(),
+  "activeSeconds": zod.int(),
+  "features": zod.array(zod.object({
+  "feature": zod.string(),
+  "visits": zod.int()
+}))
+}))
+})),
+  "featureTotals": zod.array(zod.object({
+  "feature": zod.string(),
+  "visits": zod.int()
+}))
+})
+
+
 export const GetMemberNotificationSettingsResponse = zod.object({
   "emailMessages": zod.boolean(),
   "pushPublicKey": zod.string()

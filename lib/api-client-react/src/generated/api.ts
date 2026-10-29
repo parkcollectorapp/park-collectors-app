@@ -49,6 +49,7 @@ import type {
   DesignSeparationPreview,
   GetDesignHistoryParams,
   GetListingWithdrawalReportParams,
+  GetMemberUsageReportParams,
   GetMyReferrals200,
   GetOwnerSalesReportParams,
   GetSellerReviewsParams,
@@ -68,12 +69,16 @@ import type {
   MarketplaceOrderAction,
   MarketplaceShippingQuote,
   Member,
+  MemberActivityAcknowledgement,
+  MemberActivityHeartbeatInput,
   MemberDetail,
+  MemberFeatureVisitInput,
   MemberNotificationPreferences,
   MemberNotificationResult,
   MemberNotificationSettings,
   MemberPushRemoval,
   MemberPushSubscription,
+  MemberUsageReport,
   MemberWelcome,
   OwnerSalesReport,
   Profile,
@@ -186,6 +191,316 @@ export function useGetListingWithdrawalReport<TData = Awaited<ReturnType<typeof 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetListingWithdrawalReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getStartMemberActivitySessionUrl = () => {
+
+
+
+
+  return `/api/collectors/activity/session`
+}
+
+export const startMemberActivitySession = async ( options?: Parameters<typeof customFetch>[1]): Promise<MemberActivityAcknowledgement> => {
+
+  return customFetch<MemberActivityAcknowledgement>(getStartMemberActivitySessionUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartMemberActivitySessionMutationKey = () => ['startMemberActivitySession'] as const;
+
+export const getStartMemberActivitySessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMemberActivitySession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startMemberActivitySession>>, TError,void, TContext> => {
+
+const mutationKey = getStartMemberActivitySessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startMemberActivitySession>>, void> = () => {
+
+
+          return  startMemberActivitySession(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartMemberActivitySessionMutationResult = NonNullable<Awaited<ReturnType<typeof startMemberActivitySession>>>
+
+    export type StartMemberActivitySessionMutationError = ErrorType<unknown>
+
+
+    export const useStartMemberActivitySession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMemberActivitySession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startMemberActivitySession>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStartMemberActivitySessionMutationOptions(options));
+    }
+
+export const getRecordMemberActivityHeartbeatUrl = () => {
+
+
+
+
+  return `/api/collectors/activity/heartbeat`
+}
+
+export const recordMemberActivityHeartbeat = async (memberActivityHeartbeatInput: MemberActivityHeartbeatInput, options?: Parameters<typeof customFetch>[1]): Promise<MemberActivityAcknowledgement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MemberActivityAcknowledgement>(getRecordMemberActivityHeartbeatUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(memberActivityHeartbeatInput)
+  }
+);}
+
+
+
+
+
+export const getRecordMemberActivityHeartbeatMutationKey = () => ['recordMemberActivityHeartbeat'] as const;
+
+export const getRecordMemberActivityHeartbeatMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMemberActivityHeartbeat>>, TError,RecordMemberActivityHeartbeatMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordMemberActivityHeartbeat>>, TError,RecordMemberActivityHeartbeatMutationVariables, TContext> => {
+
+const mutationKey = getRecordMemberActivityHeartbeatMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordMemberActivityHeartbeat>>, RecordMemberActivityHeartbeatMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordMemberActivityHeartbeat(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordMemberActivityHeartbeatMutationResult = NonNullable<Awaited<ReturnType<typeof recordMemberActivityHeartbeat>>>
+    export type RecordMemberActivityHeartbeatMutationBody = BodyType<MemberActivityHeartbeatInput>
+    export type RecordMemberActivityHeartbeatMutationError = ErrorType<unknown>
+    export type RecordMemberActivityHeartbeatMutationVariables = {data: BodyType<MemberActivityHeartbeatInput>}
+
+    export const useRecordMemberActivityHeartbeat = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMemberActivityHeartbeat>>, TError,RecordMemberActivityHeartbeatMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordMemberActivityHeartbeat>>,
+        TError,
+        RecordMemberActivityHeartbeatMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordMemberActivityHeartbeatMutationOptions(options));
+    }
+
+export const getRecordMemberFeatureVisitUrl = () => {
+
+
+
+
+  return `/api/collectors/activity/feature`
+}
+
+export const recordMemberFeatureVisit = async (memberFeatureVisitInput: MemberFeatureVisitInput, options?: Parameters<typeof customFetch>[1]): Promise<MemberActivityAcknowledgement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MemberActivityAcknowledgement>(getRecordMemberFeatureVisitUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(memberFeatureVisitInput)
+  }
+);}
+
+
+
+
+
+export const getRecordMemberFeatureVisitMutationKey = () => ['recordMemberFeatureVisit'] as const;
+
+export const getRecordMemberFeatureVisitMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMemberFeatureVisit>>, TError,RecordMemberFeatureVisitMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordMemberFeatureVisit>>, TError,RecordMemberFeatureVisitMutationVariables, TContext> => {
+
+const mutationKey = getRecordMemberFeatureVisitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordMemberFeatureVisit>>, RecordMemberFeatureVisitMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordMemberFeatureVisit(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordMemberFeatureVisitMutationResult = NonNullable<Awaited<ReturnType<typeof recordMemberFeatureVisit>>>
+    export type RecordMemberFeatureVisitMutationBody = BodyType<MemberFeatureVisitInput>
+    export type RecordMemberFeatureVisitMutationError = ErrorType<unknown>
+    export type RecordMemberFeatureVisitMutationVariables = {data: BodyType<MemberFeatureVisitInput>}
+
+    export const useRecordMemberFeatureVisit = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMemberFeatureVisit>>, TError,RecordMemberFeatureVisitMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordMemberFeatureVisit>>,
+        TError,
+        RecordMemberFeatureVisitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordMemberFeatureVisitMutationOptions(options));
+    }
+
+export const getGetMemberUsageReportUrl = (params?: GetMemberUsageReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/collectors/admin/usage-report?${stringifiedParams}` : `/api/collectors/admin/usage-report`
+}
+
+export const getMemberUsageReport = async (params?: GetMemberUsageReportParams, options?: Parameters<typeof customFetch>[1]): Promise<MemberUsageReport> => {
+
+  return customFetch<MemberUsageReport>(getGetMemberUsageReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMemberUsageReportQueryKey = (params?: GetMemberUsageReportParams,) => {
+    return [
+    `/api/collectors/admin/usage-report`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMemberUsageReportQueryOptions = <TData = Awaited<ReturnType<typeof getMemberUsageReport>>, TError = ErrorType<unknown>>(params?: GetMemberUsageReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberUsageReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMemberUsageReportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMemberUsageReport>>> = ({ signal }) => getMemberUsageReport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberUsageReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMemberUsageReportQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberUsageReport>>>
+export type GetMemberUsageReportQueryError = ErrorType<unknown>
+
+
+
+export function useGetMemberUsageReport<TData = Awaited<ReturnType<typeof getMemberUsageReport>>, TError = ErrorType<unknown>>(
+ params?: GetMemberUsageReportParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberUsageReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMemberUsageReportQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

@@ -25,6 +25,61 @@
         }
       }
     },
+    "/collectors/activity/session": {
+      "post": {
+        "operationId": "startMemberActivitySession",
+        "responses": {
+          "200": {
+            "description": "Records this Clerk login session once.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberActivityAcknowledgement" } } }
+          }
+        }
+      }
+    },
+    "/collectors/activity/heartbeat": {
+      "post": {
+        "operationId": "recordMemberActivityHeartbeat",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberActivityHeartbeatInput" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Adds a capped visible-app active-time interval.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberActivityAcknowledgement" } } }
+          }
+        }
+      }
+    },
+    "/collectors/activity/feature": {
+      "post": {
+        "operationId": "recordMemberFeatureVisit",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberFeatureVisitInput" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Records an allowlisted feature-page visit without route or content details.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberActivityAcknowledgement" } } }
+          }
+        }
+      }
+    },
+    "/collectors/admin/usage-report": {
+      "get": {
+        "operationId": "getMemberUsageReport",
+        "parameters": [
+          { "name": "weeks", "in": "query", "schema": { "type": "integer", "enum": [4, 12, 26, 52], "default": 12 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Owner-only weekly member sessions, active time, and feature-page visit report.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberUsageReport" } } }
+          }
+        }
+      }
+    },
     "/collectors/notifications": {
       "get": {"operationId":"getMemberNotificationSettings","tags":["collectors"],"responses":{"200":{"description":"Private notification preferences","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}},
       "put": {"operationId":"updateMemberNotificationSettings","tags":["collectors"],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationPreferences"}}}},"responses":{"200":{"description":"Saved","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}}
@@ -756,6 +811,65 @@
   },
   "components": {
     "schemas": {
+      "MemberActivityAcknowledgement": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": { "ok": { "type": "boolean" } }
+      },
+      "MemberFeatureVisitInput": {
+        "type": "object",
+        "required": ["eventId", "feature"],
+        "properties": {
+          "eventId": { "type": "string", "format": "uuid" },
+          "feature": {
+            "type": "string",
+            "enum": ["catalog", "bucket_details", "collection", "wishlist", "marketplace", "messages", "members", "new_releases", "reseller_dashboard", "orders", "account", "owner_dashboard", "other"]
+          }
+        }
+      },
+      "MemberActivityHeartbeatInput": {
+        "type": "object",
+        "required": ["isActive"],
+        "properties": { "isActive": { "type": "boolean" } }
+      },
+      "MemberUsageFeature": {
+        "type": "object",
+        "required": ["feature", "visits"],
+        "properties": {
+          "feature": { "type": "string" },
+          "visits": { "type": "integer" }
+        }
+      },
+      "MemberUsageWeek": {
+        "type": "object",
+        "required": ["weekStart", "signIns", "activeSeconds", "features"],
+        "properties": {
+          "weekStart": { "type": "string", "format": "date" },
+          "signIns": { "type": "integer" },
+          "activeSeconds": { "type": "integer" },
+          "features": { "type": "array", "items": { "$ref": "#/components/schemas/MemberUsageFeature" } }
+        }
+      },
+      "MemberUsageEntry": {
+        "type": "object",
+        "required": ["memberId", "name", "weeks"],
+        "properties": {
+          "memberId": { "type": "string" },
+          "name": { "type": "string" },
+          "weeks": { "type": "array", "items": { "$ref": "#/components/schemas/MemberUsageWeek" } }
+        }
+      },
+      "MemberUsageReport": {
+        "type": "object",
+        "required": ["weeks", "startWeek", "endWeek", "members", "featureTotals"],
+        "properties": {
+          "weeks": { "type": "integer" },
+          "startWeek": { "type": "string", "format": "date" },
+          "endWeek": { "type": "string", "format": "date" },
+          "members": { "type": "array", "items": { "$ref": "#/components/schemas/MemberUsageEntry" } },
+          "featureTotals": { "type": "array", "items": { "$ref": "#/components/schemas/MemberUsageFeature" } }
+        }
+      },
       "ListingWithdrawalInput": {
         "type": "object",
         "required": ["action", "reason"],
