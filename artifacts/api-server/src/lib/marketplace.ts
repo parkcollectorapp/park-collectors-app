@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
+import { enqueueMarketplaceEmails } from "./marketplaceEmails";
 import { pool, type PoolClient } from "@workspace/db";
 import { getStripeClient, stripeReady } from "../stripeClient";
 import { MarketplaceError, mayAct, saleAmounts } from "./marketplacePolicy";
@@ -179,6 +180,7 @@ export class Marketplace {
         await this.sql.query(`UPDATE marketplace_orders SET state='paid',payment_intent_id=$2,charge_id=$3,shipping_details=$4,paid_at=now() WHERE id=$1 AND state='listed'`,
           [id, piId, charge, JSON.stringify(shipping)]);
         await this.sql.query("UPDATE listings SET status='sold' WHERE id=$1", [order.listing_id]);
+        await enqueueMarketplaceEmails(this.sql, id, "paid");
         await this.sql.query("COMMIT");
       } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
     } else if (session.status === "expired") await this.cancelReservation(order);
@@ -210,7 +212,12 @@ export class Marketplace {
       }
       if (action === "ship") {
         if (!carrier?.trim() || !tracking?.trim()) throw new MarketplaceError("Carrier and tracking number are required.", 400);
-        await this.sql.query("UPDATE marketplace_orders SET state='shipped',carrier=$2,tracking_number=$3,shipped_at=now() WHERE id=$1", [id,carrier.trim(),tracking.trim()]);
+        await this.sql.query("BEGIN");
+        try {
+          await this.sql.query("UPDATE marketplace_orders SET state='shipped',carrier=$2,tracking_number=$3,shipped_at=now() WHERE id=$1", [id,carrier.trim(),tracking.trim()]);
+          await enqueueMarketplaceEmails(this.sql, id, "shipped");
+          await this.sql.query("COMMIT");
+        } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
         return;
       }
       if (action === "receive" || action === "confirm_delivery") {
@@ -218,7 +225,9 @@ export class Marketplace {
         // without updating its buyer's collection. Non-catalog reseller items
         // have no buckets row and deliberately do not enter the bucket catalog.
         // Only ownership changes on conflict; preserve wishlist, price and memories.
-        await this.sql.query(`
+        await this.sql.query("BEGIN");
+        try {
+          await this.sql.query(`
           WITH delivered AS (
             UPDATE marketplace_orders
             SET state='delivered',delivery_confirmed_by=$2,delivered_at=now()
@@ -231,6 +240,9 @@ export class Marketplace {
           LEFT JOIN catalog_design_members m ON m.release_id=b.id
           ON CONFLICT (member_id,bucket_id)
           DO UPDATE SET owned=true,updated_at=now()`, [id,actor]);
+          await enqueueMarketplaceEmails(this.sql, id, "delivered");
+          await this.sql.query("COMMIT");
+        } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
         if (action === "confirm_delivery") return;
         order = await this.order(id);
       }

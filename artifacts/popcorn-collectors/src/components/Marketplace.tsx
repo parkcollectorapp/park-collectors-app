@@ -161,6 +161,7 @@ export function OrdersPage({ meId, isOwner }: { meId?: string; isOwner: boolean 
     {checkout === 'success' && <p className="community-note" data-testid="status-checkout">Checkout returned. Payment is confirmed only after the server verifies it with Stripe. Use Recheck payment if the order still shows awaiting checkout.</p>}
     {checkout === 'canceled' && <p className="community-note" data-testid="status-checkout">You left Checkout. Use Recheck payment below to confirm the payment status before canceling a reservation.</p>}
     <p className="community-note">{FUNDS_COPY}</p>
+    <p className="community-note">Purchase confirmations, shipping details, and confirmed-delivery updates are emailed to the buyer and seller at their account email addresses.</p>
     <OrdersList meId={meId} isOwner={isOwner} empty="No orders yet. Purchases and sales will appear here." />
   </>;
 }

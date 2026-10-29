@@ -280,6 +280,25 @@ export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   refundedAt: timestamp("refunded_at", { withTimezone: true }),
 });
 
+export const marketplaceEmailDeliveriesTable = pgTable("marketplace_email_deliveries", {
+  id: text("id").primaryKey(),
+  orderId: text("order_id").notNull().references(() => marketplaceOrdersTable.id, { onDelete: "cascade" }),
+  memberId: text("member_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  event: text("event").notNull(),
+  recipientRole: text("recipient_role").notNull(),
+  email: text("email").notNull(),
+  message: jsonb("message").$type<{ subject: string; text: string; html: string }>().notNull(),
+  status: text("status").notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  firstAttemptAt: timestamp("first_attempt_at", { withTimezone: true }),
+  nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  providerId: text("provider_id"),
+  lastError: text("last_error"),
+}, table => [index("marketplace_email_queue_idx").on(table.status, table.nextAttemptAt)]);
+
 export const memberConversationsTable = pgTable("member_conversations", {
   id: text("id").primaryKey(),
   memberOne: text("member_one").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),

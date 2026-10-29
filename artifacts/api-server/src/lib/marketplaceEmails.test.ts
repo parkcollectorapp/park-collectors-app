@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+import { pool } from "@workspace/db";
+import { buildMarketplaceEmail, type MarketplaceEmailOrder } from "./marketplaceEmailContent";
+import { processMarketplaceEmailQueue } from "./marketplaceEmails";
+
+after(async () => { await pool.end(); });
+const order: MarketplaceEmailOrder = {
+  id: "fixture-order", bucket_name: 'Fixture <Bucket> & "Ears"',
+  item_cents: 6000, shipping_cents: 1500, gross_cents: 7500, net_cents: 6746,
+  carrier: "USPS", tracking_number: "FIXTURE-TRACKING", is_catalog_bucket: true,
+};
+
+test("transactional buyer and seller emails contain accurate totals, tracking and safe content", () => {
+  const buyer = buildMarketplaceEmail(order, "paid", "buyer", "Test Buyer");
+  assert.match(buyer.subject, /Purchase confirmed/);
+  assert.match(buyer.text, /Hi Test,/);
+  assert.match(buyer.text, /Item price: \$60\.00\nShipping: \$15\.00\nBuyer total: \$75\.00/);
+  assert.doesNotMatch(buyer.text, /seller payout|67\.46/);
+  assert.match(buyer.text, /https:\/\/buckets\.herewegovacations\.com\/orders\?order=fixture-order/);
+  assert.doesNotMatch(buyer.html, /<Bucket>/);
+  assert.match(buyer.html, /&lt;Bucket&gt;/);
+  const seller = buildMarketplaceEmail(order, "paid", "seller", "Test Seller");
+  assert.match(seller.subject, /You made a sale!/);
+  assert.match(seller.text, /Expected seller payout after fees: \$67\.46/);
+  assert.match(seller.text, /view the delivery address/);
+  const shipped = buildMarketplaceEmail(order, "shipped", "buyer", "Buyer");
+  assert.match(shipped.text, /USPS[\s\S]*FIXTURE-TRACKING/);
+  assert.match(shipped.text, /Item received/);
+  assert.match(buildMarketplaceEmail(order, "delivered", "buyer", "Buyer").text, /added to your collection/);
+  assert.doesNotMatch(buildMarketplaceEmail({ ...order, is_catalog_bucket: false }, "delivered", "buyer", "Buyer").text, /added to your collection/);
+  assert.match(buildMarketplaceEmail(order, "delivered", "seller", "Seller").text, /not that a payout has succeeded/);
+});
+
+test("durable queue retries with identical content and keys, skips locks and stops uncertain late retries", async () => {
+  const client = await pool.connect();
+  const message = buildMarketplaceEmail(order, "paid", "buyer", "Fixture Buyer");
+  try {
+    await client.query("CREATE TEMP TABLE marketplace_email_deliveries (LIKE public.marketplace_email_deliveries INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)");
+    await client.query("SET search_path TO pg_temp,public");
+    const insert = (id: string) => client.query(`INSERT INTO marketplace_email_deliveries
+      (id,order_id,member_id,event,recipient_role,email,message) VALUES ($1,'fixture','fixture','paid','buyer','fixture@example.invalid',$2)`,
+    [id, JSON.stringify(message)]);
+    await insert("retry-fixture");
+    const calls: { key: string; message: unknown }[] = [];
+    const fail = async (_email: string, msg: unknown, key: string): Promise<string> => {
+      calls.push({ key, message: msg });
+      throw new Error("Simulated timeout; sensitive provider response omitted");
+    };
+    await processMarketplaceEmailQueue(client, fail);
+    const retry = (await client.query("SELECT * FROM marketplace_email_deliveries WHERE id='retry-fixture'")).rows[0];
+    assert.equal(retry.status, "retry");
+    assert.equal(retry.attempts, 1);
+    assert.equal(retry.last_error, "Marketplace email delivery could not be confirmed.");
+    assert.ok(retry.next_attempt_at > retry.first_attempt_at);
+    const sent: string[] = [];
+    const send = async (_email: string, msg: unknown, key: string) => {
+      calls.push({ key, message: msg });
+      sent.push(key);
+      return `provider-${key}`;
+    };
+    await processMarketplaceEmailQueue(client, send);
+    assert.equal(sent.length, 0, "retry backoff is enforced");
+    await client.query("UPDATE marketplace_email_deliveries SET next_attempt_at=now() WHERE id='retry-fixture'");
+    await processMarketplaceEmailQueue(client, send);
+    assert.deepEqual(calls[0], calls[1], "provider idempotency key and payload are stable");
+    await processMarketplaceEmailQueue(client, send);
+    assert.deepEqual(sent, ["retry-fixture"], "sent messages are not resent");
+    const success = (await client.query("SELECT * FROM marketplace_email_deliveries WHERE id='retry-fixture'")).rows[0];
+    assert.equal(success.status, "sent");
+    assert.equal(success.provider_id, "provider-retry-fixture");
+
+    await insert("stale-fixture");
+    await client.query("UPDATE marketplace_email_deliveries SET status='sending',locked_at=now(),first_attempt_at=now() WHERE id='stale-fixture'");
+    await processMarketplaceEmailQueue(client, send);
+    assert.equal(sent.length, 1, "an actively sending delivery is not claimed again");
+    await client.query("UPDATE marketplace_email_deliveries SET locked_at=now()-interval '10 minutes' WHERE id='stale-fixture'");
+    await processMarketplaceEmailQueue(client, send);
+    assert.deepEqual(sent, ["retry-fixture", "stale-fixture"]);
+
+    await insert("expired-fixture");
+    await client.query("UPDATE marketplace_email_deliveries SET first_attempt_at=now()-interval '25 hours' WHERE id='expired-fixture'");
+    await processMarketplaceEmailQueue(client, send);
+    assert.equal((await client.query("SELECT status FROM marketplace_email_deliveries WHERE id='expired-fixture'")).rows[0].status, "failed");
+    assert.equal(sent.length, 2, "uncertain deliveries cannot resend beyond provider deduplication window");
+  } finally {
+    await client.query("DROP TABLE IF EXISTS pg_temp.marketplace_email_deliveries");
+    await client.query("RESET search_path");
+    client.release();
+  }
+});

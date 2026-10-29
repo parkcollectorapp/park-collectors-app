@@ -6,6 +6,7 @@ import { Marketplace } from "./marketplace";
 import { mayAct, saleAmounts } from "./marketplacePolicy";
 import { calculateShipping } from "./marketplaceShipping";
 import { sellerFees } from "@workspace/api-zod/marketplace-policy";
+import { enqueueMarketplaceEmails, processMarketplaceEmailQueue } from "./marketplaceEmails";
 
 after(async () => { await pool.end(); });
 
@@ -45,7 +46,7 @@ test("order actions reject outsiders, early release, seller delivery confirmatio
 
 test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipment, delivery, one transfer, refunds and cancellation", async () => {
   const client = await pool.connect();
-  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders", "bucket_states", "catalog_design_members"];
+  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders", "bucket_states", "catalog_design_members", "marketplace_email_deliveries"];
   const { rows: [before] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
   const sessions = new Map<string, Record<string, unknown>>();
   const transfers: { id: string; amount: number; destination: string; reversed: boolean; metadata: { marketplaceOrderId: string } }[] = [];
@@ -160,6 +161,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(transfers.length, 1);
 
     await checkoutFor(2, "buyer");
+    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE event='paid' AND order_id<>$1", [order.id])).rowCount, 0, "starting checkout must not send a purchase confirmation");
     let { rows: [refundOrder] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=2");
     const paid2 = sessions.get(refundOrder.checkout_session_id)!; paid2.status = "complete"; paid2.payment_status = "paid";
     await market.act(refundOrder.id, "buyer", false, "verify");
@@ -171,6 +173,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await checkoutFor(3, "buyer");
     const { rows: [cancel] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=3");
     await market.act(cancel.id, "buyer", false, "cancel");
+    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1", [cancel.id])).rowCount, 0, "unpaid canceled checkout must not send sale emails");
     assert.equal((await market.order(cancel.id)).state, "canceled");
     assert.equal((await client.query("SELECT status FROM listings WHERE id=3")).rows[0].status, "listed");
 
@@ -211,11 +214,13 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     const paid6 = sessions.get(repeat.checkout_session_id)!; paid6.status = "complete"; paid6.payment_status = "paid";
     await market.act(repeat.id, "buyer", false, "verify");
     await market.act(repeat.id, "seller", false, "ship", "USPS", "TEST-REPEAT");
+    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1", [repeat.id])).rowCount, 4);
 
     // Failure writing the collection must roll back delivery as well.
     await client.query("ALTER TABLE bucket_states ADD CONSTRAINT fixture_ownership_failure CHECK (owned=false) NOT VALID");
     await assert.rejects(market.act(repeat.id, "buyer", false, "receive"), /fixture_ownership_failure/);
     assert.equal((await market.order(repeat.id)).state, "shipped");
+    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1 AND event='delivered'", [repeat.id])).rowCount, 0);
     assert.equal((await client.query("SELECT owned FROM bucket_states")).rows[0].owned, false);
     await client.query("ALTER TABLE bucket_states DROP CONSTRAINT fixture_ownership_failure");
 
@@ -223,6 +228,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     payoutReady = false;
     await assert.rejects(market.act(repeat.id, "buyer", false, "receive"), /payout account is not ready/);
     assert.equal((await market.order(repeat.id)).state, "delivered");
+    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1 AND event='delivered'", [repeat.id])).rowCount, 2, "delivery emails survive a failed payout");
     const preserved = (await client.query("SELECT * FROM bucket_states")).rows;
     assert.equal(preserved.length, 1);
     assert.equal(preserved[0].owned, true);
@@ -233,6 +239,25 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     payoutReady = true;
     await market.act(repeat.id, "owner", true, "release");
     assert.equal((await client.query("SELECT * FROM bucket_states")).rowCount, 1);
+
+    // Repeated provider callbacks and queue attempts cannot duplicate messages.
+    await market.act(order.id, "buyer", false, "verify");
+    for (const event of ["paid", "shipped", "delivered"] as const) await enqueueMarketplaceEmails(client, order.id, event);
+    const firstOrderMail = (await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1", [order.id])).rows;
+    assert.equal(firstOrderMail.length, 6);
+    assert.match(firstOrderMail.find(row => row.event === "paid" && row.recipient_role === "seller").message.subject, /You made a sale!/);
+    assert.match(firstOrderMail.find(row => row.event === "shipped" && row.recipient_role === "buyer").message.text, /USPS[\s\S]*TEST-TRACKING/);
+    assert.doesNotMatch(firstOrderMail.find(row => row.event === "delivered" && row.recipient_role === "buyer").message.text, /added to your collection/, "non-catalog merchandise must not claim collection ownership");
+    const sent: string[] = [];
+    const send = async (email: string, _message: unknown, key: string) => {
+      assert.match(email, /^fixture-(buyer|seller)@example\.invalid$/);
+      assert.ok(!sent.includes(key));
+      sent.push(key);
+      return `email-fixture-${sent.length}`;
+    };
+    for (let batch = 0; batch < 4; batch++) await processMarketplaceEmailQueue(client, send);
+    assert.equal(sent.length, (await client.query("SELECT * FROM marketplace_email_deliveries")).rowCount);
+    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE status<>'sent'")).rowCount, 0);
     const { rows: [after] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
     assert.equal(after.profiles, before.profiles, "no real profiles/founding spots changed");
   } finally {

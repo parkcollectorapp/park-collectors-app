@@ -21,3 +21,4 @@
 - [Stripe Checkout compatibility](stripe-checkout-compatibility.md) — Dashboard-controlled wallets in both flows; SDK types may accept options the actual API rejects.
 - [Owner financial reports](owner-financial-reports.md) — monthly membership receipts and released marketplace fees are separate; buyer totals include seller money, not platform income.
 - [Owner access](owner-access-policy.md) — dashboard access is restricted to two explicitly approved accounts; lifetime membership does not grant admin rights.
+- [Marketplace notifications](marketplace-notification-policy.md) — buyer/seller order emails follow verified payment, shipment tracking, and delivery, not marketing preferences.
