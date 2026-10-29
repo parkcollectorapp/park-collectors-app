@@ -20,3 +20,4 @@
 - [Reseller inventory](reseller-marketplace-policy.md) — separate dashboard; buckets, sippers, pins, Loungefly, medallions and ears; non-bucket items stay outside the catalog.
 - [Stripe Checkout compatibility](stripe-checkout-compatibility.md) — Dashboard-controlled wallets in both flows; SDK types may accept options the actual API rejects.
 - [Owner financial reports](owner-financial-reports.md) — monthly membership receipts and released marketplace fees are separate; buyer totals include seller money, not platform income.
+- [Owner access](owner-access-policy.md) — dashboard access is restricted to two explicitly approved accounts; lifetime membership does not grant admin rights.

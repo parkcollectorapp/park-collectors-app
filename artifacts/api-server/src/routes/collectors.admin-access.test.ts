@@ -22,7 +22,8 @@ const collectorId = "admin-access-collector";
 let failDesignSeedForBucket: string | null = null;
 const getUser = mock.fn(async (id: string) => ({
   primaryEmailAddress: id === "admin-access-no-email" ? null : {
-    emailAddress: id === ownerId ? `  ${ownerEmail.toUpperCase()}  ` : "collector@example.invalid",
+    emailAddress: id === ownerId ? `  ${ownerEmail.toUpperCase()}  `
+      : id === "approved-second-owner" ? "sammywhite83@gmail.com" : "collector@example.invalid",
   },
 }));
 const wakeAlertWorker = mock.fn(() => {});
@@ -250,7 +251,7 @@ test("owner catalog API access control regression checks", async (t) => {
             for (const value of [undefined, "   "]) {
               if (value === undefined) delete process.env.POPCORN_ADMIN_EMAIL;
               else process.env.POPCORN_ADMIN_EMAIL = value;
-              await assertDenied(endpoint, ownerId, 403, combineBody, value !== undefined);
+              await assertDenied(endpoint, ownerId, 403, combineBody, true);
             }
           } finally {
             process.env.POPCORN_ADMIN_EMAIL = configured!;
@@ -277,11 +278,19 @@ test("owner catalog API access control regression checks", async (t) => {
         });
         assert.deepEqual(result.members.sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)),
           profiles.map(profile => ({
-            id: profile.id, name: profile.name, email: profile.email, phone: profile.phone,
+            id: profile.id, name: profile.name, email: profile.email, phone: profile.phone, memberType: null,
             joinedAt: joinedAt.toISOString(), wishlistPrivate: false, shareCollection: false, showContact: false,
             releaseEmails: false, freeYearMember: false, isAdmin: profile.id === ownerId,
           })).sort((a, b) => a.id.localeCompare(b.id)));
         assert.equal(getUser.mock.calls.at(-1)?.arguments[0], ownerId);
+        assert.deepEqual(await snapshot(), before);
+      });
+      await t.test("the approved second owner can read the owner dashboard and catalog steward", async () => {
+        const before = await snapshot();
+        for (const endpoint of endpoints.slice(0, 2)) {
+          const response = await request(endpoint, "approved-second-owner");
+          assert.equal(response.status, 200);
+        }
         assert.deepEqual(await snapshot(), before);
       });
       await t.test("owner can list grouped designs without changing membership or history", async () => {
