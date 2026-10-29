@@ -9,6 +9,52 @@ import { CombineCatalogDesignsBody } from "@workspace/api-zod";
 
 after(async () => { await pool.end(); });
 
+test("Cinderella Coach and Disney100 Coach share one listing with all six releases and owner guide data preserved", async () => {
+  const rollback = new Error("Cinderella grouping test rollback");
+  const ids = ["32", "33", "49", "54", "190", "200"];
+  try {
+    await db.transaction(async tx => {
+      const before = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      assert.equal(before.length, 6);
+      const statesBefore = await tx.select().from(bucketStatesTable).where(inArray(bucketStatesTable.bucketId, ids));
+      const listingsBefore = await tx.select().from(listingsTable).where(inArray(listingsTable.bucketId, ids));
+      const otherBefore = await tx.select().from(catalogDesignMembersTable)
+        .where(inArray(catalogDesignMembersTable.releaseId, ["53", "338"]));
+      await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
+      await tx.delete(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "200"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      const resolver = await loadCatalogDesigns(tx);
+      const designs = resolver.groupCatalogRecords(before);
+      assert.equal(designs.length, 1);
+      assert.equal(designs[0].id, "200");
+      assert.equal(designs[0].name, "Disney100 Cinderella Coach Premium");
+      assert.deepEqual(new Set(designs[0].releases.map(release => release.id)), new Set(ids));
+      assert.deepEqual(designs[0].releases.map(release => release.year), [2015, 2015, 2016, 2017, 2023, 2023]);
+      assert.equal(designs[0].originalPrice, before.find(record => record.id === "200")!.originalPrice);
+      assert.equal(designs[0].imageUrl, before.find(record => record.id === "200")!.imageUrl);
+      const selections = ids.map(bucketId => ({ bucketId, owned: true, wishlisted: true }));
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "owned")], ["200"]);
+      assert.deepEqual([...resolver.selectedDesignIds(selections, "wishlisted")], ["200"]);
+      assert.deepEqual(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), before);
+      assert.deepEqual(await tx.select().from(bucketStatesTable).where(inArray(bucketStatesTable.bucketId, ids)), statesBefore);
+      assert.deepEqual(await tx.select().from(listingsTable).where(inArray(listingsTable.bucketId, ids)), listingsBefore);
+      assert.deepEqual(await tx.select().from(catalogDesignMembersTable)
+        .where(inArray(catalogDesignMembersTable.releaseId, ["53", "338"])), otherBefore);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      assert.equal((await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, "200"),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ))).length, 1);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+});
+
 test("Dumbo and Flying Dumbo share one design with all releases and selections preserved", async () => {
   const rollback = new Error("Dumbo test rollback");
   const ids = ["13", "14", "69"];

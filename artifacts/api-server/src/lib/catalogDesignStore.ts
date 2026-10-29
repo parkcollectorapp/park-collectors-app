@@ -13,6 +13,17 @@ type ConfirmedCrossNameDesignGroup = {
 
 const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
   {
+    canonicalId: "200",
+    releases: [
+      { id: "32", name: "Cinderella Coach" },
+      { id: "33", name: "Cinderella Coach" },
+      { id: "49", name: "Cinderella Coach" },
+      { id: "54", name: "Cinderella Coach" },
+      { id: "190", name: "Disney100 Cinderella Coach Premium" },
+      { id: "200", name: "Disney100 Cinderella Coach Premium" },
+    ],
+  },
+  {
     canonicalId: "13",
     releases: [
       { id: "13", name: "Flying Dumbo" },
