@@ -48,13 +48,6 @@ function SpotsCounter({ offer, retry, fetching, id }: { offer: Offer; retry: () 
   return <p className="lp-counter lp-counter-muted" role="status" aria-live="polite" data-testid={`text-spots-${id}`}><span className="lp-pulse" aria-hidden="true" /> Checking free-year spots…</p>;
 }
 
-function WoodenSign() {
-  return <a className="lp-sign" href="https://herewegovacations.com" target="_blank" rel="noopener noreferrer" aria-label="Here We Go Vacations">
-    <span className="lp-sign-post" aria-hidden="true" />
-    <span className="lp-sign-board"><small>Here We Go</small><b>Vacations</b></span>
-  </a>;
-}
-
 const features = [
   { icon: BookOpen, title: 'The complete catalog', text: 'Premium buckets released worldwide, in one place — with photos for the designs we have them for.' },
   { icon: Tag, title: 'Original release prices', text: 'Original prices on bucket pages when known, including original currency and tax notes.' },
@@ -88,7 +81,6 @@ export function LandingPage() {
     {/* 1 HERO */}
     <section className="lp-hero" aria-labelledby="lp-title">
       <div className="lp-hero-sky" aria-hidden="true"><i className="lp-fw lp-fw-a" /><i className="lp-fw lp-fw-b" /><i className="lp-fw lp-fw-c" /></div>
-      <WoodenSign />
       <img className="lp-logo" src={`${basePath}/collectors-logo.png`} alt="Disney Popcorn Bucket Collectors logo with fireworks, a castle and popcorn buckets" fetchPriority="high" />
       <h1 id="lp-title" className="story lp-title">Disney Popcorn Bucket Collectors</h1>
       <p className="lp-pitch">The complete collector’s companion for Disney premium popcorn buckets</p>
@@ -163,7 +155,6 @@ export function LandingPage() {
       <div className="lp-hero-actions"><JoinCta offer={offer} id="final" /><a href={groupUrl} target="_blank" rel="noreferrer" className="lp-btn lp-btn-quiet" data-testid="link-group-final">Join the Facebook group</a></div>
     </section>
     <footer id="lp-footer" className="lp-footer">
-      <WoodenSign />
       <nav aria-label="Landing page footer"><Link href="/privacy" data-testid="link-privacy-footer">Privacy Policy</Link><Link href="/sign-in">Sign in</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></nav>
       <p><Users size={13} aria-hidden="true" /> An independent fan community, not affiliated with Disney.</p>
     </footer>

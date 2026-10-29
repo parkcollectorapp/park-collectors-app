@@ -15,11 +15,11 @@ Bucket photos must be centered and show the entire supplied image without croppi
 
 **How to apply:** Preserve this requirement across catalog cards, bucket details, shared collections, and member contribution and review photos. Keep the existing Disney theme around any unused space.
 
-The public landing page must retain the wooden-sign Here We Go Vacations branding alongside the supplied collectors logo, in the same midnight-purple/gold theme.
+The public, signed-out landing page must show the supplied collectors logo without the wooden Here We Go Vacations sign.
 
-**Why:** The owner explicitly requested this co-branding rather than a generic landing-page restyle.
+**Why:** The owner explicitly asked to remove the wooden sign from the main page before signing in, superseding the earlier co-branding direction.
 
-**How to apply:** Preserve both brand identities when updating public marketing content; do not replace the collectors logo with the travel-business wordmark.
+**How to apply:** Do not restore wooden-sign branding in the landing hero or footer. Preserve the collectors logo and midnight-purple/gold theme.
 
 Show “Contact Builder” only at the bottom of the Account page, after settings,
 not in the shared footer or on other pages. Include the owner's invitation for

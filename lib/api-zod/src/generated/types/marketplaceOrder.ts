@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { MarketplaceOrderShippingDetails } from './marketplaceOrderShippingDetails';
+import type { MarketplaceParcel } from './marketplaceParcel';
 
 export interface MarketplaceOrder {
   id: string;
@@ -28,6 +29,20 @@ export interface MarketplaceOrder {
   quantity?: number;
   shippingEstimated?: boolean;
   shippingLabel?: string;
+  /** @nullable */
+  labelState?: string | null;
+  postageCents?: number;
+  /** @nullable */
+  labelUrl?: string | null;
+  /** @nullable */
+  labelPurchasedAt?: string | null;
+  /** @nullable */
+  labelShipmentId?: string | null;
+  /** @nullable */
+  labelRateId?: string | null;
+  labelParcel?: MarketplaceParcel;
+  /** @nullable */
+  labelMessage?: string | null;
   createdAt: string;
   /** @nullable */
   paidAt?: string | null;

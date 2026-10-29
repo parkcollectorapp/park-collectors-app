@@ -16,6 +16,9 @@ describe('public landing membership offer',()=>{
   it('shows six ordered sections and live free offers linking into existing signup',()=>{
     const {container}=render(<LandingPage />);
     expect(container.querySelectorAll('section')).toHaveLength(6);
+    expect(container.querySelector('.lp-sign')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Here We Go Vacations' })).toBeNull();
+    expect(container.querySelector('.lp-logo')).toBeTruthy();
     expect(screen.getByRole('heading',{level:1}).textContent).toBe('Disney Popcorn Bucket Collectors');
     expect(screen.getByRole('heading',{name:'Everything your collection needs'})).toBeTruthy();
     for(const position of ['hero','pricing','final']){

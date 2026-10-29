@@ -52,6 +52,9 @@ import type {
   Listing,
   ListingInput,
   MarketplaceCheckoutInput,
+  MarketplaceLabelPurchase,
+  MarketplaceLabelQuote,
+  MarketplaceLabelQuoteInput,
   MarketplaceLink,
   MarketplaceOrder,
   MarketplaceOrderAction,
@@ -3436,6 +3439,172 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getActOnMarketplaceOrderMutationOptions(options));
+    }
+
+export const getQuoteOrderLabelUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/marketplace/orders/${id}/label/quote`
+}
+
+export const quoteOrderLabel = async (id: string,
+    marketplaceLabelQuoteInput: MarketplaceLabelQuoteInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceLabelQuote> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceLabelQuote>(getQuoteOrderLabelUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(marketplaceLabelQuoteInput)
+  }
+);}
+
+
+
+
+
+export const getQuoteOrderLabelMutationKey = () => ['quoteOrderLabel'] as const;
+
+export const getQuoteOrderLabelMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteOrderLabel>>, TError,QuoteOrderLabelMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof quoteOrderLabel>>, TError,QuoteOrderLabelMutationVariables, TContext> => {
+
+const mutationKey = getQuoteOrderLabelMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof quoteOrderLabel>>, QuoteOrderLabelMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  quoteOrderLabel(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QuoteOrderLabelMutationResult = NonNullable<Awaited<ReturnType<typeof quoteOrderLabel>>>
+    export type QuoteOrderLabelMutationBody = BodyType<MarketplaceLabelQuoteInput>
+    export type QuoteOrderLabelMutationError = ErrorType<unknown>
+    export type QuoteOrderLabelMutationVariables = {id: string;data: BodyType<MarketplaceLabelQuoteInput>}
+
+    export const useQuoteOrderLabel = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteOrderLabel>>, TError,QuoteOrderLabelMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof quoteOrderLabel>>,
+        TError,
+        QuoteOrderLabelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQuoteOrderLabelMutationOptions(options));
+    }
+
+export const getBuyOrderLabelUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/marketplace/orders/${id}/label/buy`
+}
+
+export const buyOrderLabel = async (id: string,
+    marketplaceLabelPurchase: MarketplaceLabelPurchase, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getBuyOrderLabelUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(marketplaceLabelPurchase)
+  }
+);}
+
+
+
+
+
+export const getBuyOrderLabelMutationKey = () => ['buyOrderLabel'] as const;
+
+export const getBuyOrderLabelMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof buyOrderLabel>>, TError,BuyOrderLabelMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof buyOrderLabel>>, TError,BuyOrderLabelMutationVariables, TContext> => {
+
+const mutationKey = getBuyOrderLabelMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof buyOrderLabel>>, BuyOrderLabelMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  buyOrderLabel(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BuyOrderLabelMutationResult = NonNullable<Awaited<ReturnType<typeof buyOrderLabel>>>
+    export type BuyOrderLabelMutationBody = BodyType<MarketplaceLabelPurchase>
+    export type BuyOrderLabelMutationError = ErrorType<unknown>
+    export type BuyOrderLabelMutationVariables = {id: string;data: BodyType<MarketplaceLabelPurchase>}
+
+    export const useBuyOrderLabel = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof buyOrderLabel>>, TError,BuyOrderLabelMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof buyOrderLabel>>,
+        TError,
+        BuyOrderLabelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBuyOrderLabelMutationOptions(options));
     }
 
 export const getGetCollectorRankingsUrl = () => {

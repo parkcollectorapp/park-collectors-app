@@ -17,3 +17,13 @@
 .listing-fee-preview{font-size:.88rem;color:#c2bdd4;display:grid;gap:.25rem}
 .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:640px){.order-grid{grid-template-columns:1fr}}
+.label-panel{display:grid;gap:.6rem;border-top:1px dashed rgba(231,197,111,.35);padding-top:.7rem}
+.label-flow{display:grid;gap:.7rem}
+.label-form fieldset,.label-rates{border:1px solid rgba(231,197,111,.3);border-radius:.7rem;padding:.6rem .75rem;display:grid;gap:.5rem;min-width:0}
+.label-form legend,.label-rates legend{font-size:.8rem;letter-spacing:.06em;color:#f2d47f;padding:0 .3rem}
+.label-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5rem,1fr));gap:.5rem}
+.label-rate{display:flex;gap:.55rem;align-items:center;padding:.45rem .55rem;border-radius:.55rem;cursor:pointer;font-size:.9rem}
+.label-rate span{flex:1}
+.label-rate.is-selected{background:rgba(231,197,111,.14);outline:1px solid #e7c56f}
+.label-confirm{border:1px solid #e7c56f;border-radius:.7rem;padding:.7rem;display:grid;gap:.5rem;background:rgba(231,197,111,.08)}
+.label-panel a.button-gold{display:inline-flex;gap:.35rem;align-items:center;text-decoration:none}

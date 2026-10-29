@@ -1464,6 +1464,16 @@ export const QuoteListingShippingResponse = zod.object({
 })
 
 
+export const getMarketplaceOrdersResponseLabelParcelWeightOzMax = 1120;
+
+export const getMarketplaceOrdersResponseLabelParcelLengthMax = 48;
+
+export const getMarketplaceOrdersResponseLabelParcelWidthMax = 48;
+
+export const getMarketplaceOrdersResponseLabelParcelHeightMax = 48;
+
+
+
 export const GetMarketplaceOrdersResponseItem = zod.object({
   "id": zod.string(),
   "buyerId": zod.string(),
@@ -1483,6 +1493,19 @@ export const GetMarketplaceOrdersResponseItem = zod.object({
   "quantity": zod.int().optional(),
   "shippingEstimated": zod.boolean().optional(),
   "shippingLabel": zod.string().optional(),
+  "labelState": zod.string().nullish(),
+  "postageCents": zod.int().optional(),
+  "labelUrl": zod.string().nullish(),
+  "labelPurchasedAt": zod.string().nullish(),
+  "labelShipmentId": zod.string().nullish(),
+  "labelRateId": zod.string().nullish(),
+  "labelParcel": zod.object({
+  "weightOz": zod.number().min(1).max(getMarketplaceOrdersResponseLabelParcelWeightOzMax),
+  "length": zod.number().min(1).max(getMarketplaceOrdersResponseLabelParcelLengthMax),
+  "width": zod.number().min(1).max(getMarketplaceOrdersResponseLabelParcelWidthMax),
+  "height": zod.number().min(1).max(getMarketplaceOrdersResponseLabelParcelHeightMax)
+}).optional(),
+  "labelMessage": zod.string().nullish(),
   "createdAt": zod.string(),
   "paidAt": zod.string().nullish(),
   "shippedAt": zod.string().nullish(),
@@ -1514,6 +1537,16 @@ export const ActOnMarketplaceOrderBody = zod.object({
   "trackingNumber": zod.string().min(1).max(actOnMarketplaceOrderBodyTrackingNumberMax).optional()
 })
 
+export const actOnMarketplaceOrderResponseLabelParcelWeightOzMax = 1120;
+
+export const actOnMarketplaceOrderResponseLabelParcelLengthMax = 48;
+
+export const actOnMarketplaceOrderResponseLabelParcelWidthMax = 48;
+
+export const actOnMarketplaceOrderResponseLabelParcelHeightMax = 48;
+
+
+
 export const ActOnMarketplaceOrderResponse = zod.object({
   "id": zod.string(),
   "buyerId": zod.string(),
@@ -1533,6 +1566,163 @@ export const ActOnMarketplaceOrderResponse = zod.object({
   "quantity": zod.int().optional(),
   "shippingEstimated": zod.boolean().optional(),
   "shippingLabel": zod.string().optional(),
+  "labelState": zod.string().nullish(),
+  "postageCents": zod.int().optional(),
+  "labelUrl": zod.string().nullish(),
+  "labelPurchasedAt": zod.string().nullish(),
+  "labelShipmentId": zod.string().nullish(),
+  "labelRateId": zod.string().nullish(),
+  "labelParcel": zod.object({
+  "weightOz": zod.number().min(1).max(actOnMarketplaceOrderResponseLabelParcelWeightOzMax),
+  "length": zod.number().min(1).max(actOnMarketplaceOrderResponseLabelParcelLengthMax),
+  "width": zod.number().min(1).max(actOnMarketplaceOrderResponseLabelParcelWidthMax),
+  "height": zod.number().min(1).max(actOnMarketplaceOrderResponseLabelParcelHeightMax)
+}).optional(),
+  "labelMessage": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "shippedAt": zod.string().nullish(),
+  "deliveredAt": zod.string().nullish(),
+  "releasedAt": zod.string().nullish(),
+  "refundedAt": zod.string().nullish(),
+  "carrier": zod.string().nullable(),
+  "trackingNumber": zod.string().nullable(),
+  "transferId": zod.string().nullable(),
+  "refundId": zod.string().nullable(),
+  "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
+export const QuoteOrderLabelParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const quoteOrderLabelBodyFromAddressNameMax = 200;
+
+export const quoteOrderLabelBodyFromAddressLine1Max = 200;
+
+export const quoteOrderLabelBodyFromAddressLine2Max = 200;
+
+export const quoteOrderLabelBodyFromAddressCityMax = 200;
+
+export const quoteOrderLabelBodyFromAddressStateRegExp = new RegExp('^[A-Za-z]{2}$');
+export const quoteOrderLabelBodyFromAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const quoteOrderLabelBodyParcelWeightOzMax = 1120;
+
+export const quoteOrderLabelBodyParcelLengthMax = 48;
+
+export const quoteOrderLabelBodyParcelWidthMax = 48;
+
+export const quoteOrderLabelBodyParcelHeightMax = 48;
+
+
+
+export const QuoteOrderLabelBody = zod.object({
+  "fromAddress": zod.object({
+  "name": zod.string().min(1).max(quoteOrderLabelBodyFromAddressNameMax),
+  "line1": zod.string().min(1).max(quoteOrderLabelBodyFromAddressLine1Max),
+  "line2": zod.string().max(quoteOrderLabelBodyFromAddressLine2Max).optional(),
+  "city": zod.string().min(1).max(quoteOrderLabelBodyFromAddressCityMax),
+  "state": zod.string().regex(quoteOrderLabelBodyFromAddressStateRegExp),
+  "postalCode": zod.string().regex(quoteOrderLabelBodyFromAddressPostalCodeRegExp),
+  "country": zod.enum(['US'])
+}),
+  "parcel": zod.object({
+  "weightOz": zod.number().min(1).max(quoteOrderLabelBodyParcelWeightOzMax),
+  "length": zod.number().min(1).max(quoteOrderLabelBodyParcelLengthMax),
+  "width": zod.number().min(1).max(quoteOrderLabelBodyParcelWidthMax),
+  "height": zod.number().min(1).max(quoteOrderLabelBodyParcelHeightMax)
+}).optional()
+})
+
+export const quoteOrderLabelResponseParcelWeightOzMax = 1120;
+
+export const quoteOrderLabelResponseParcelLengthMax = 48;
+
+export const quoteOrderLabelResponseParcelWidthMax = 48;
+
+export const quoteOrderLabelResponseParcelHeightMax = 48;
+
+
+
+export const QuoteOrderLabelResponse = zod.object({
+  "shipmentId": zod.string(),
+  "rates": zod.array(zod.object({
+  "id": zod.string(),
+  "carrier": zod.string(),
+  "service": zod.string(),
+  "cents": zod.int(),
+  "deliveryDays": zod.int().nullable()
+})),
+  "testMode": zod.boolean(),
+  "shippingCollectedCents": zod.int(),
+  "netBeforePostageCents": zod.int(),
+  "parcel": zod.object({
+  "weightOz": zod.number().min(1).max(quoteOrderLabelResponseParcelWeightOzMax),
+  "length": zod.number().min(1).max(quoteOrderLabelResponseParcelLengthMax),
+  "width": zod.number().min(1).max(quoteOrderLabelResponseParcelWidthMax),
+  "height": zod.number().min(1).max(quoteOrderLabelResponseParcelHeightMax)
+})
+})
+
+
+export const BuyOrderLabelParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const buyOrderLabelBodyShipmentIdMax = 100;
+
+export const buyOrderLabelBodyRateIdMax = 100;
+
+
+
+export const BuyOrderLabelBody = zod.object({
+  "shipmentId": zod.string().min(1).max(buyOrderLabelBodyShipmentIdMax),
+  "rateId": zod.string().min(1).max(buyOrderLabelBodyRateIdMax)
+})
+
+export const buyOrderLabelResponseLabelParcelWeightOzMax = 1120;
+
+export const buyOrderLabelResponseLabelParcelLengthMax = 48;
+
+export const buyOrderLabelResponseLabelParcelWidthMax = 48;
+
+export const buyOrderLabelResponseLabelParcelHeightMax = 48;
+
+
+
+export const BuyOrderLabelResponse = zod.object({
+  "id": zod.string(),
+  "buyerId": zod.string(),
+  "buyerName": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "bucketName": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "feeCents": zod.int().optional(),
+  "netCents": zod.int().optional(),
+  "platformFeeCents": zod.int().nullish(),
+  "processingFeeCents": zod.int().nullish(),
+  "feeModel": zod.string().nullish(),
+  "quantity": zod.int().optional(),
+  "shippingEstimated": zod.boolean().optional(),
+  "shippingLabel": zod.string().optional(),
+  "labelState": zod.string().nullish(),
+  "postageCents": zod.int().optional(),
+  "labelUrl": zod.string().nullish(),
+  "labelPurchasedAt": zod.string().nullish(),
+  "labelShipmentId": zod.string().nullish(),
+  "labelRateId": zod.string().nullish(),
+  "labelParcel": zod.object({
+  "weightOz": zod.number().min(1).max(buyOrderLabelResponseLabelParcelWeightOzMax),
+  "length": zod.number().min(1).max(buyOrderLabelResponseLabelParcelLengthMax),
+  "width": zod.number().min(1).max(buyOrderLabelResponseLabelParcelWidthMax),
+  "height": zod.number().min(1).max(buyOrderLabelResponseLabelParcelHeightMax)
+}).optional(),
+  "labelMessage": zod.string().nullish(),
   "createdAt": zod.string(),
   "paidAt": zod.string().nullish(),
   "shippedAt": zod.string().nullish(),

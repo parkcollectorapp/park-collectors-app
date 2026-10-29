@@ -494,6 +494,12 @@
     "/collectors/marketplace/orders/{id}/action": {
       "post": {"operationId":"actOnMarketplaceOrder","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrderAction"}}}},"responses":{"200":{"description":"Updated order","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
     },
+    "/collectors/marketplace/orders/{id}/label/quote": {
+      "post":{"operationId":"quoteOrderLabel","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLabelQuoteInput"}}}},"responses":{"200":{"description":"Actual postage options; no label bought","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLabelQuote"}}}}}}
+    },
+    "/collectors/marketplace/orders/{id}/label/buy": {
+      "post":{"operationId":"buyOrderLabel","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLabelPurchase"}}}},"responses":{"200":{"description":"Order with purchased printable label; retry reconciles existing purchase","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
+    },
     "/collectors/rankings": {
       "get": {
         "operationId": "getCollectorRankings",
@@ -1517,6 +1523,26 @@
           "trackingNumber":{"type":"string","minLength":1,"maxLength":200}
         }
       },
+      "MarketplaceParcel": {
+        "type":"object","required":["weightOz","length","width","height"],
+        "properties":{"weightOz":{"type":"number","minimum":1,"maximum":1120},"length":{"type":"number","minimum":1,"maximum":48},"width":{"type":"number","minimum":1,"maximum":48},"height":{"type":"number","minimum":1,"maximum":48}}
+      },
+      "MarketplaceLabelQuoteInput": {
+        "type":"object","required":["fromAddress"],
+        "properties":{"fromAddress":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"},"parcel":{"$ref":"#/components/schemas/MarketplaceParcel"}}
+      },
+      "MarketplaceLabelPurchase": {
+        "type":"object","required":["shipmentId","rateId"],
+        "properties":{"shipmentId":{"type":"string","minLength":1,"maxLength":100},"rateId":{"type":"string","minLength":1,"maxLength":100}}
+      },
+      "MarketplaceLabelRate": {
+        "type":"object","required":["id","carrier","service","cents","deliveryDays"],
+        "properties":{"id":{"type":"string"},"carrier":{"type":"string"},"service":{"type":"string"},"cents":{"type":"integer"},"deliveryDays":{"type":["integer","null"]}}
+      },
+      "MarketplaceLabelQuote": {
+        "type":"object","required":["shipmentId","rates","testMode","shippingCollectedCents","netBeforePostageCents","parcel"],
+        "properties":{"shipmentId":{"type":"string"},"rates":{"type":"array","items":{"$ref":"#/components/schemas/MarketplaceLabelRate"}},"testMode":{"type":"boolean"},"shippingCollectedCents":{"type":"integer"},"netBeforePostageCents":{"type":"integer"},"parcel":{"$ref":"#/components/schemas/MarketplaceParcel"}}
+      },
       "MarketplaceOrder": {
         "type":"object",
         "required":["id","buyerId","buyerName","sellerId","sellerName","bucketName","state","itemCents","shippingCents","grossCents","createdAt","carrier","trackingNumber","transferId","refundId","shippingDetails"],
@@ -1525,6 +1551,7 @@
           "state":{"type":"string"},"itemCents":{"type":"integer"},"shippingCents":{"type":"integer"},"grossCents":{"type":"integer"},"feeCents":{"type":"integer"},"netCents":{"type":"integer"},
           "platformFeeCents":{"type":["integer","null"]},"processingFeeCents":{"type":["integer","null"]},"feeModel":{"type":["string","null"]},
           "quantity":{"type":"integer"},"shippingEstimated":{"type":"boolean"},"shippingLabel":{"type":"string"},
+          "labelState":{"type":["string","null"]},"postageCents":{"type":"integer"},"labelUrl":{"type":["string","null"]},"labelPurchasedAt":{"type":["string","null"]},"labelShipmentId":{"type":["string","null"]},"labelRateId":{"type":["string","null"]},"labelParcel":{"$ref":"#/components/schemas/MarketplaceParcel"},"labelMessage":{"type":["string","null"]},
           "createdAt":{"type":"string"},"paidAt":{"type":["string","null"]},"shippedAt":{"type":["string","null"]},"deliveredAt":{"type":["string","null"]},"releasedAt":{"type":["string","null"]},"refundedAt":{"type":["string","null"]},
           "carrier":{"type":["string","null"]},"trackingNumber":{"type":["string","null"]},"transferId":{"type":["string","null"]},"refundId":{"type":["string","null"]},
           "shippingDetails":{"type":["object","null"],"additionalProperties":true}

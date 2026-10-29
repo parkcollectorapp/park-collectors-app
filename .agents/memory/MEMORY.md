@@ -22,3 +22,4 @@
 - [Owner financial reports](owner-financial-reports.md) — monthly membership receipts and released marketplace fees are separate; buyer totals include seller money, not platform income.
 - [Owner access](owner-access-policy.md) — dashboard access is restricted to two explicitly approved accounts; lifetime membership does not grant admin rights.
 - [Marketplace notifications](marketplace-notification-policy.md) — buyer/seller order emails follow verified payment, shipment tracking, and delivery, not marketing preferences.
+- [Marketplace postage](marketplace-postage-policy.md) — platform-paid EasyPost labels reduce seller proceeds once; label creation is not shipment or delivery.

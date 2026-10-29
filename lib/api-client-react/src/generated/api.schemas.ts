@@ -873,6 +873,65 @@ export interface MarketplaceOrderAction {
   trackingNumber?: string;
 }
 
+export interface MarketplaceParcel {
+  /**
+     * @minimum 1
+     * @maximum 1120
+     */
+  weightOz: number;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  length: number;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  width: number;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  height: number;
+}
+
+export interface MarketplaceLabelQuoteInput {
+  fromAddress: MarketplaceDeliveryAddress;
+  parcel?: MarketplaceParcel;
+}
+
+export interface MarketplaceLabelPurchase {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  shipmentId: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  rateId: string;
+}
+
+export interface MarketplaceLabelRate {
+  id: string;
+  carrier: string;
+  service: string;
+  cents: number;
+  /** @nullable */
+  deliveryDays: number | null;
+}
+
+export interface MarketplaceLabelQuote {
+  shipmentId: string;
+  rates: MarketplaceLabelRate[];
+  testMode: boolean;
+  shippingCollectedCents: number;
+  netBeforePostageCents: number;
+  parcel: MarketplaceParcel;
+}
+
 /**
  * @nullable
  */
@@ -900,6 +959,20 @@ export interface MarketplaceOrder {
   quantity?: number;
   shippingEstimated?: boolean;
   shippingLabel?: string;
+  /** @nullable */
+  labelState?: string | null;
+  postageCents?: number;
+  /** @nullable */
+  labelUrl?: string | null;
+  /** @nullable */
+  labelPurchasedAt?: string | null;
+  /** @nullable */
+  labelShipmentId?: string | null;
+  /** @nullable */
+  labelRateId?: string | null;
+  labelParcel?: MarketplaceParcel;
+  /** @nullable */
+  labelMessage?: string | null;
   createdAt: string;
   /** @nullable */
   paidAt?: string | null;

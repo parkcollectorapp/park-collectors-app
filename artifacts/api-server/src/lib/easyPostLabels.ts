@@ -1,0 +1,61 @@
+import { MarketplaceError } from "./marketplacePolicy";
+
+export type LabelParcel = { weightOz: number; length: number; width: number; height: number };
+export type LabelAddress = { name: string; line1: string; line2?: string; city: string; state: string; postalCode: string; country: string };
+export type LabelRate = { id: string; carrier: string; service: string; cents: number; deliveryDays: number | null };
+export interface EasyPostShipment {
+  id: string;
+  reference: string;
+  mode: string;
+  rates?: { id: string; carrier: string; service: string; rate: string; currency: string; delivery_days?: number | null }[];
+  selected_rate?: NonNullable<EasyPostShipment["rates"]>[number] | null;
+  tracking_code?: string | null;
+  postage_label?: { label_url?: string | null; label_pdf_url?: string | null } | null;
+  refund_status?: string | null;
+}
+export interface LabelProvider {
+  create(orderId: string, from: LabelAddress, to: LabelAddress, parcel: LabelParcel): Promise<EasyPostShipment>;
+  retrieve(id: string): Promise<EasyPostShipment>;
+  buy(id: string, rateId: string): Promise<EasyPostShipment>;
+}
+
+export class EasyPostLabelError extends MarketplaceError {
+  constructor(message: string, public readonly rejectedBeforePurchase = false) { super(message, 503); }
+}
+
+export class EasyPostLabels implements LabelProvider {
+  private async request(path: string, body?: unknown): Promise<EasyPostShipment> {
+    const key = process.env.EASYPOST_API_KEY?.trim();
+    if (!key) throw new EasyPostLabelError("Shipping labels need the owner's EasyPost API key. You can still arrange postage separately.", true);
+    let response: Response;
+    try {
+      response = await fetch(`https://api.easypost.com/v2${path}`, {
+        method: body ? "POST" : "GET", signal: AbortSignal.timeout(25_000),
+        headers: { Authorization: `Basic ${Buffer.from(`${key}:`).toString("base64")}`, "Content-Type": "application/json" },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+    } catch { throw new EasyPostLabelError("EasyPost did not confirm the request. Check label status before trying anything else."); }
+    if (!response.ok) {
+      const detail = response.status === 402 ? "Check your EasyPost billing balance."
+        : response.status === 401 || response.status === 403 ? "The owner needs to check EasyPost authorization."
+          : "Check the addresses, package, and EasyPost account.";
+      throw new EasyPostLabelError(`EasyPost rejected the label request (HTTP ${response.status}). ${detail}`,
+        [400, 401, 402, 403, 404, 422].includes(response.status));
+    }
+    try { return await response.json() as EasyPostShipment; }
+    catch { throw new EasyPostLabelError("EasyPost returned an unreadable response. Check label status before trying anything else."); }
+  }
+  create(orderId: string, from: LabelAddress, to: LabelAddress, parcel: LabelParcel) {
+    const address = (value: LabelAddress) => ({
+      name: value.name, street1: value.line1, street2: value.line2 || undefined,
+      city: value.city, state: value.state, zip: value.postalCode, country: value.country,
+    });
+    return this.request("/shipments", { shipment: {
+      reference: orderId, from_address: address(from), to_address: address(to),
+      parcel: { weight: parcel.weightOz, length: parcel.length, width: parcel.width, height: parcel.height },
+      options: { label_format: "PDF" },
+    } });
+  }
+  retrieve(id: string) { return this.request(`/shipments/${encodeURIComponent(id)}`); }
+  buy(id: string, rateId: string) { return this.request(`/shipments/${encodeURIComponent(id)}/buy`, { rate: { id: rateId } }); }
+}

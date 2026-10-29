@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
 import { enqueueMarketplaceEmails } from "./marketplaceEmails";
+import { quoteOrderLabel, buyOrderLabel } from "./marketplaceLabels";
+import type { LabelAddress, LabelParcel, LabelProvider } from "./easyPostLabels";
 import { pool, type PoolClient } from "@workspace/db";
 import { getStripeClient, stripeReady } from "../stripeClient";
 import { MarketplaceError, mayAct, saleAmounts } from "./marketplacePolicy";
@@ -19,10 +21,27 @@ type Order = {
   shipping_quote: ShippingQuote | null; shipping_details: ReturnType<typeof validateDeliveryAddress> | null;
   checkout_session_id: string | null; payment_intent_id: string | null; charge_id: string | null;
   transfer_id: string | null; refund_id: string | null;
+  label_state: string | null;
 };
 
 export class Marketplace {
-  constructor(private sql: SqlClient, private stripe: Stripe) {}
+  constructor(private sql: SqlClient, private stripe: Stripe, private labelProvider?: LabelProvider) {}
+
+  private async labelPayment(order: { charge_id: string | null; gross_cents: number }) {
+    if (!order.charge_id) throw new MarketplaceError("Verified payment is required for a label.", 409);
+    const charge = await this.stripe.charges.retrieve(order.charge_id);
+    if (!charge.paid || charge.refunded || charge.disputed || charge.amount_refunded > 0 || charge.amount !== order.gross_cents || typeof charge.livemode !== "boolean")
+      throw new MarketplaceError("This payment cannot fund a shipping label.", 409);
+    return charge.livemode;
+  }
+
+  async quoteLabel(id: string, actor: string, admin: boolean, input: { fromAddress: LabelAddress; parcel?: LabelParcel }) {
+    return this.withOrderLock(id, () => quoteOrderLabel(this.sql, id, actor, admin, input, order => this.labelPayment(order), this.labelProvider));
+  }
+
+  async buyLabel(id: string, actor: string, admin: boolean, input: { shipmentId: string; rateId: string }) {
+    return this.withOrderLock(id, () => buyOrderLabel(this.sql, id, actor, admin, input, order => this.labelPayment(order), this.labelProvider));
+  }
 
   async order(id: string) {
     const { rows: [order] } = await this.sql.query<Order>("SELECT * FROM marketplace_orders WHERE id=$1", [id]);
@@ -199,6 +218,8 @@ export class Marketplace {
     await this.withOrderLock(id, async () => {
       let order = await this.order(id);
       mayAct(order, actor, admin, action);
+      if (["buying", "review"].includes(order.label_state ?? "") && action !== "verify")
+        throw new MarketplaceError("Check the uncertain shipping-label purchase before changing this order or releasing funds.", 409);
       if (action === "verify") { await this.reconcile(id); return; }
       if (action === "cancel") {
         if (!order.checkout_session_id) throw new MarketplaceError("Checkout setup is not finished. Retry checkout before canceling.");
@@ -256,6 +277,10 @@ export class Marketplace {
     const charge = await this.stripe.charges.retrieve(order.charge_id);
     if (!charge.paid || charge.refunded || charge.amount_refunded > 0 || charge.disputed || charge.amount !== order.gross_cents) {
       throw new MarketplaceError("A refunded, disputed or unverified payment cannot be released.");
+    }
+    if (order.net_cents === 0) {
+      await this.sql.query("UPDATE marketplace_orders SET state='released',released_at=now() WHERE id=$1", [order.id]);
+      return;
     }
     const account = await this.stripe.accounts.retrieve(order.seller_account_id);
     if (account.deleted || !account.payouts_enabled || account.capabilities?.transfers !== "active") throw new MarketplaceError("Seller payout account is not ready.");

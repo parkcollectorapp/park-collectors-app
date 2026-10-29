@@ -13,6 +13,7 @@ import { apiFailure } from '@/components/CollectorProfileGate';
 import { availableActions, centsLabel, quote, stateLabels, type OrderActionName } from '@/lib/marketplaceMoney';
 import './marketplace.css';
 import { MarketplaceCheckout } from './MarketplaceCheckout';
+import { ShippingLabelPanel } from './ShippingLabelPanel';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
 
@@ -98,7 +99,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
   const [carrier, setCarrier] = useState('');
   const [tracking, setTracking] = useState('');
   const role = { isBuyer: order.buyerId === meId, isSeller: order.sellerId === meId, isOwner };
-  const actions = availableActions(order.state, role);
+  const actions = availableActions(order.state, role).filter(action => !['buying', 'review'].includes(order.labelState ?? '') || action === 'verify');
   const run = (action: OrderActionName, extra?: { carrier: string; trackingNumber: string }) => {
     const c = confirmCopy[action];
     if (c && !window.confirm(c)) return;
@@ -123,13 +124,14 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
   };
   const submitShip = (e: FormEvent) => { e.preventDefault(); if (!carrier.trim() || !tracking.trim()) { setError('Carrier and tracking number are both required.'); return; } run('ship', { carrier: carrier.trim(), trackingNumber: tracking.trim() }); };
   const showMoney = role.isSeller || isOwner;
+  const prefillLabelTracking = () => { setCarrier(order.carrier ?? 'USPS'); setTracking(order.trackingNumber ?? ''); setShipOpen(true); };
   return <article className="order-card surface" data-testid={`card-order-${order.id}`}>
     <div className="listing-heading"><span className={`order-pill state-${order.state}`} data-testid={`status-order-${order.id}`}>{stateLabels[order.state] ?? order.state}</span><span className="listing-date">{new Date(order.createdAt).toLocaleDateString()}</span></div>
     <h3 className="story">{order.bucketName}</h3>
     <p className="order-parties">Buyer <strong>{order.buyerName}</strong>{role.isBuyer && ' (you)'} · Seller <strong>{order.sellerName}</strong>{role.isSeller && ' (you)'}</p>
     <div className="money-grid">
       <span>Item {centsLabel(order.itemCents)}</span><span>Shipping{order.shippingEstimated ? ' (estimated)' : ''} {centsLabel(order.shippingCents)}</span><strong>Total {centsLabel(order.grossCents)}</strong>
-      {showMoney && <>{order.feeModel ? <><span>Platform fee {centsLabel(order.platformFeeCents ?? 0)}</span><span>Processing fee {centsLabel(order.processingFeeCents ?? 0)}</span></> : <span>Previously agreed seller fees {centsLabel(order.feeCents ?? 0)}</span>}<strong>Seller net {centsLabel(order.netCents ?? 0)}</strong></>}
+      {showMoney && <>{order.feeModel ? <><span>Platform fee {centsLabel(order.platformFeeCents ?? 0)}</span><span>Processing fee {centsLabel(order.processingFeeCents ?? 0)}</span></> : <span>Previously agreed seller fees {centsLabel(order.feeCents ?? 0)}</span>}{(order.postageCents ?? 0) > 0 && <span data-testid={`text-postage-${order.id}`}>Label postage {centsLabel(order.postageCents ?? 0)}</span>}<strong>Seller net {centsLabel(order.netCents ?? 0)}</strong></>}
     </div>
     {(order.carrier || order.trackingNumber) && <p className="order-meta"><Truck size={14} /> {order.carrier} · {order.trackingNumber}</p>}
     {role.isBuyer && <p className="order-meta">Purchased catalog popcorn buckets are automatically added to your collection when delivery is confirmed.</p>}
@@ -139,6 +141,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     {order.state === 'refund_pending' && <p className="market-warning">Refund requested with Stripe. It may take several days to complete.</p>}
     {['refund_failed', 'partial_refund_review', 'disputed'].includes(order.state) && <p className="market-warning">Funds release is blocked. The owner must review this payment in Stripe and resolve the refund or dispute.</p>}
     {order.state === 'shipped' && role.isBuyer && <p className="order-meta">When the bucket arrives, confirm below. Confirming receipt releases the funds to the seller.</p>}
+    {showMoney && <ShippingLabelPanel order={order} isOwner={isOwner} onUseTracking={role.isSeller || isOwner ? prefillLabelTracking : undefined} />}
     {shipOpen && <form className="ship-form" onSubmit={submitShip}><label>Carrier<input className="input-night" maxLength={100} value={carrier} onChange={e => setCarrier(e.target.value)} data-testid={`input-carrier-${order.id}`} /></label><label>Tracking number<input className="input-night" maxLength={200} value={tracking} onChange={e => setTracking(e.target.value)} data-testid={`input-tracking-${order.id}`} /></label><button className="button-gold" disabled={act.isPending} data-testid={`button-submit-ship-${order.id}`}>{act.isPending ? 'Saving…' : 'Save shipment'}</button></form>}
     {actions.length > 0 && <div className="order-actions">{actions.map(a => <button key={a} className={a === 'refund' || a === 'cancel' ? 'small-action danger-action' : a === 'verify' ? 'button-quiet' : 'button-gold'} disabled={act.isPending} onClick={() => a === 'ship' ? setShipOpen(!shipOpen) : run(a)} data-testid={`button-${a}-${order.id}`}>{a === 'verify' && <RefreshCw size={14} />}{a === 'receive' && <PackageCheck size={14} />}{act.isPending && act.variables?.data.action === a ? 'Working…' : actionLabel[a]}</button>)}</div>}
     {error && <p className="form-error" role="alert">{error}</p>}

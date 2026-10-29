@@ -3,6 +3,8 @@ import { pool } from "@workspace/db";
 import { currentUserId, isAdminEmail } from "../lib/collectorAccess";
 import { getMembership } from "../lib/membershipAccess";
 import { MarketplaceError } from "../lib/marketplacePolicy";
+import { QuoteOrderLabelBody, BuyOrderLabelBody } from "@workspace/api-zod";
+import { SHIPPING_CONFIG } from "../lib/shippingConfig";
 import { withMarketplace } from "../lib/marketplace";
 import { stripeReady } from "../stripeClient";
 import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse, CheckoutListingBody, QuoteListingShippingBody } from "@workspace/api-zod";
@@ -38,7 +40,11 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     bucketName: row.bucket_name, state: row.state, itemCents: row.item_cents, shippingCents: row.shipping_cents,
     grossCents: row.gross_cents,
     ...((viewer.admin || row.seller_id === viewer.id) ? { feeCents: row.fee_cents, netCents: row.net_cents,
-      platformFeeCents: row.platform_fee_cents, processingFeeCents: row.processing_fee_cents, feeModel: row.fee_model } : {}),
+      platformFeeCents: row.platform_fee_cents, processingFeeCents: row.processing_fee_cents, feeModel: row.fee_model,
+      labelState: row.label_state, labelShipmentId: row.label_shipment_id, labelRateId: row.label_rate_id,
+      labelUrl: row.label_url, labelPurchasedAt: row.label_purchased_at?.toISOString() ?? null,
+      postageCents: row.postage_cents, labelMessage: row.label_message,
+      labelParcel: row.label_quote?.parcel ?? row.shipping_quote?.parcel ?? SHIPPING_CONFIG.defaultParcel } : {}),
     shippingEstimated: row.shipping_quote?.estimated ?? false, shippingLabel: row.shipping_quote?.label ?? "Shipping",
     quantity: row.quantity,
     createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
@@ -73,6 +79,24 @@ router.post("/collectors/marketplace/onboard", run(async (req, res) => {
   const viewer = await member(req);
   const link = await withMarketplace(service => service.onboard(viewer, originFor(req)));
   res.json({ url: link.url });
+}));
+
+router.post("/collectors/marketplace/orders/:id/label/quote", run(async (req, res) => {
+  const viewer = await member(req);
+  originFor(req);
+  const body = QuoteOrderLabelBody.safeParse(req.body);
+  if (!body.success) throw new MarketplaceError("Enter a complete return address and valid package measurements.", 400);
+  res.json(await withMarketplace(service => service.quoteLabel(String(req.params.id), viewer.id, viewer.admin, body.data)));
+}));
+
+router.post("/collectors/marketplace/orders/:id/label/buy", run(async (req, res) => {
+  const viewer = await member(req);
+  originFor(req);
+  const body = BuyOrderLabelBody.safeParse(req.body);
+  if (!body.success) throw new MarketplaceError("Choose a quoted postage service for this order.", 400);
+  const id = String(req.params.id);
+  await withMarketplace(service => service.buyLabel(id, viewer.id, viewer.admin, body.data));
+  res.json((await orderRows(viewer, id))[0]);
 }));
 
 router.post("/collectors/marketplace/listings/:id/checkout", run(async (req, res) => {

@@ -34,7 +34,7 @@ export function addMarketplaceSales(months: OwnerSalesMonth[], orders: ReportOrd
     // App refunds are full-order refunds; pending refunds have no refunded_at.
     const refunded = order.refund_id && salesMonth(months, order.refunded_at);
     if (refunded) refunded.marketplaceRefundedCents += order.gross_cents;
-    const released = order.transfer_id && salesMonth(months, order.released_at);
+    const released = (order.transfer_id || order.net_cents === 0) && salesMonth(months, order.released_at);
     if (released) {
       // Historical percentage-fee orders predate the separate processing allowance.
       released.marketplacePlatformEarnedCents += order.platform_fee_cents ?? order.fee_cents;
