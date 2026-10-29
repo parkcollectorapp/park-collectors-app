@@ -16,3 +16,12 @@ was manually confirmed, or describe a delivery notice as proof of payout success
 Keep email delivery independent of payment-provider availability and retain
 durable, deduplicated retries; never blindly resend uncertain emails beyond the
 provider's idempotency window.
+
+Also send opt-in browser push to the seller when payment is verified. A listing
+creation, checkout start, or unverified payment must never announce a sale.
+Keep the existing transactional sale email rather than sending a second copy.
+
+**Why:** The owner requested email and push when a member sells a listing.
+
+**How to apply:** Persist the sale alert with the verified order transition;
+only notify registered devices belonging to that seller's current account.

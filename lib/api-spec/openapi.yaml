@@ -10,6 +10,48 @@
     }
   ],
   "paths": {
+    "/collectors/admin/listing-withdrawals": {
+      "get": {
+        "operationId": "getListingWithdrawalReport",
+        "parameters": [
+          { "name": "year", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 2020, "maximum": 2100 } },
+          { "name": "quarter", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 4 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Owner-only listing cancellation and deletion history, in UTC.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ListingWithdrawalReport" } } }
+          }
+        }
+      }
+    },
+    "/collectors/notifications": {
+      "get": {"operationId":"getMemberNotificationSettings","tags":["collectors"],"responses":{"200":{"description":"Private notification preferences","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}},
+      "put": {"operationId":"updateMemberNotificationSettings","tags":["collectors"],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationPreferences"}}}},"responses":{"200":{"description":"Saved","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}}
+    },
+    "/collectors/notifications/subscribe": {
+      "post":{"operationId":"subscribeMemberPush","tags":["collectors"],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberPushSubscription"}}}},"responses":{"200":{"description":"Device subscribed","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationResult"}}}}}}
+    },
+    "/collectors/notifications/unsubscribe": {
+      "post":{"operationId":"unsubscribeMemberPush","tags":["collectors"],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberPushRemoval"}}}},"responses":{"200":{"description":"Device unsubscribed","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationResult"}}}}}}
+    },
+    "/collectors/referrals": {
+      "get": {
+        "operationId": "getMyReferrals", "tags": ["collectors"],
+        "responses": { "200": { "description": "Private referral reward totals",
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["eligible","code","totalReferrals","earnedMonths","creditedMonths","pendingCreditMonths","billingCreditCents","syncError"],
+            "properties": {
+              "eligible": {"type":"boolean"}, "code":{"type":["string","null"]},
+              "totalReferrals":{"type":"integer"}, "earnedMonths":{"type":"integer"},
+              "creditedMonths":{"type":"integer"}, "pendingCreditMonths":{"type":"integer"},
+              "billingCreditCents":{"type":["integer","null"]}, "syncError":{"type":"boolean"}
+            }
+          } } }
+        } }
+      }
+    },
     "/collectors/admin/sales-report": {
       "get": {
         "operationId": "getOwnerSalesReport",
@@ -439,6 +481,14 @@
       },
       "delete": {
         "operationId": "deleteListing",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ListingWithdrawalInput" }
+            }
+          }
+        },
         "parameters": [
           {
             "name": "id",
@@ -507,6 +557,12 @@
     },
     "/collectors/marketplace/orders/{id}/label/buy": {
       "post":{"operationId":"buyOrderLabel","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLabelPurchase"}}}},"responses":{"200":{"description":"Order with purchased printable label; retry reconciles existing purchase","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
+    },
+    "/collectors/marketplace/cancellation-balance": {
+      "get": {
+        "operationId":"getCancellationBalance",
+        "responses":{"200":{"description":"Seller cancellation fees owed and deducted from payouts","content":{"application/json":{"schema":{"$ref":"#/components/schemas/CancellationBalance"}}}}}
+      }
     },
     "/collectors/marketplace/orders/{id}/review": {
       "post": {
@@ -700,6 +756,45 @@
   },
   "components": {
     "schemas": {
+      "ListingWithdrawalInput": {
+        "type": "object",
+        "required": ["action", "reason"],
+        "properties": {
+          "action": { "type": "string", "enum": ["canceled", "deleted"] },
+          "reason": { "type": "string", "enum": ["decided_not_to_sell", "sold_elsewhere", "lost_or_stolen", "damaged", "other"] },
+          "note": { "type": "string", "maxLength": 1000 }
+        }
+      },
+      "ListingWithdrawal": {
+        "type": "object",
+        "required": ["id", "listingId", "memberId", "memberName", "itemName", "action", "reason", "note", "removedAt"],
+        "properties": {
+          "id": { "type": "integer" },
+          "listingId": { "type": "integer" },
+          "memberId": { "type": "string" },
+          "memberName": { "type": "string" },
+          "itemName": { "type": "string" },
+          "action": { "type": "string", "enum": ["canceled", "deleted"] },
+          "reason": { "type": "string", "enum": ["decided_not_to_sell", "sold_elsewhere", "lost_or_stolen", "damaged", "other"] },
+          "note": { "type": "string" },
+          "removedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ListingWithdrawalReport": {
+        "type": "object",
+        "required": ["year", "quarter", "timezone", "records"],
+        "properties": {
+          "year": { "type": "integer" },
+          "quarter": { "type": ["integer", "null"] },
+          "timezone": { "type": "string" },
+          "records": { "type": "array", "items": { "$ref": "#/components/schemas/ListingWithdrawal" } }
+        }
+      },
+      "MemberNotificationSettings":{"type":"object","required":["emailMessages","pushPublicKey"],"properties":{"emailMessages":{"type":"boolean"},"pushPublicKey":{"type":"string"}}},
+      "MemberNotificationPreferences":{"type":"object","required":["emailMessages"],"properties":{"emailMessages":{"type":"boolean"}}},
+      "MemberPushSubscription":{"type":"object","required":["endpoint","keys"],"properties":{"endpoint":{"type":"string","maxLength":2048},"keys":{"type":"object","required":["p256dh","auth"],"properties":{"p256dh":{"type":"string","maxLength":100},"auth":{"type":"string","maxLength":30}}}}},
+      "MemberPushRemoval":{"type":"object","required":["endpoint"],"properties":{"endpoint":{"type":"string","maxLength":2048}}},
+      "MemberNotificationResult":{"type":"object","required":["success"],"properties":{"success":{"type":"boolean"}}},
       "MemberWelcome": {
         "type": "object",
         "required": ["subject", "message"],
@@ -1165,6 +1260,7 @@
           "tradingPolicyVersion": { "type": "string", "maxLength": 40 },
           "tradingPolicySignature": { "type": "string", "maxLength": 120 },
           "memberType": { "type": "string", "enum": ["Collector", "Admirer", "Disney Shopper"] },
+          "referralCode": { "type": "string", "maxLength": 40 },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -1322,6 +1418,8 @@
           "createdAt"
         ]
       },
+      "CancellationBalance": {"type":"object","required":["outstandingCents","reservedCents","fees"],"properties":{"outstandingCents":{"type":"integer"},"reservedCents":{"type":"integer"},"fees":{"type":"array","items":{"$ref":"#/components/schemas/CancellationFee"}}}},
+      "CancellationFee": {"type":"object","required":["orderId","itemName","feeCents","recoveredCents","reservedCents","createdAt"],"properties":{"orderId":{"type":"string"},"itemName":{"type":"string"},"feeCents":{"type":"integer"},"recoveredCents":{"type":"integer"},"reservedCents":{"type":"integer"},"createdAt":{"type":"string"}}},
       "SubmitSellerReviewInput": {"type":"object","required":["rating"],"properties":{"rating":{"type":"integer","minimum":1,"maximum":5},"comment":{"type":"string","maxLength":2000,"default":""}}},
       "SellerReview": {"type":"object","required":["id","rating","comment","reviewerName","createdAt"],"properties":{"id":{"type":"string"},"rating":{"type":"integer"},"comment":{"type":"string"},"reviewerName":{"type":"string"},"createdAt":{"type":"string"}}},
       "SellerReviews": {"type":"object","required":["averageRating","reviewCount","reviews","page","hasMore"],"properties":{"averageRating":{"type":["number","null"]},"reviewCount":{"type":"integer"},"reviews":{"type":"array","items":{"$ref":"#/components/schemas/SellerReview"}},"page":{"type":"integer"},"hasMore":{"type":"boolean"}}},
@@ -1591,6 +1689,9 @@
           "platformFeeCents":{"type":["integer","null"]},"processingFeeCents":{"type":["integer","null"]},"feeModel":{"type":["string","null"]},
           "quantity":{"type":"integer"},"shippingEstimated":{"type":"boolean"},"shippingLabel":{"type":"string"},
           "canReview":{"type":"boolean"},"review":{"anyOf":[{"$ref":"#/components/schemas/SellerReview"},{"type":"null"}]},
+          "shipBy":{"type":["string","null"]},"cancellationReason":{"type":["string","null"]},
+          "cancellationFeeCents":{"type":"integer"},"cancellationFeeRecoveredCents":{"type":"integer"},"payoutDeductionCents":{"type":"integer"},"actualPayoutCents":{"type":["integer","null"]},
+          "cancellationError":{"type":["string","null"]},
           "labelState":{"type":["string","null"]},"postageCents":{"type":"integer"},"labelUrl":{"type":["string","null"]},"labelPurchasedAt":{"type":["string","null"]},"labelShipmentId":{"type":["string","null"]},"labelRateId":{"type":["string","null"]},"labelParcel":{"$ref":"#/components/schemas/MarketplaceParcel"},"labelMessage":{"type":["string","null"]},
           "createdAt":{"type":"string"},"paidAt":{"type":["string","null"]},"shippedAt":{"type":["string","null"]},"deliveredAt":{"type":["string","null"]},"releasedAt":{"type":["string","null"]},"refundedAt":{"type":["string","null"]},
           "carrier":{"type":["string","null"]},"trackingNumber":{"type":["string","null"]},"transferId":{"type":["string","null"]},"refundId":{"type":["string","null"]},

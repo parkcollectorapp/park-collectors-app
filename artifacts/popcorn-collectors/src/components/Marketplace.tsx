@@ -14,6 +14,9 @@ import { availableActions, centsLabel, quote, stateLabels, type OrderActionName 
 import './marketplace.css';
 import { MarketplaceCheckout } from './MarketplaceCheckout';
 import { ShippingLabelPanel } from './ShippingLabelPanel';
+import { OrderTracking } from './OrderTracking';
+import { CancellationBalance } from './CancellationBalance';
+import { cancellationStatus, cancellationStatusCopy, deadlineInfo, formatTimeLeft, payoutNote, sellerMoneyLines, shipmentBlocked } from '@/lib/shippingPolicy';
 import { BuyerSellerReview } from './SellerReviews';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
@@ -51,6 +54,10 @@ export function PayoutCard() {
       {error && <p className="form-error" role="alert">{error}</p>}
     </>}
   </section>;
+}
+
+export function PayoutArea() {
+  return <><PayoutCard /><CancellationBalance /></>;
 }
 
 export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; isOwn: boolean; signedIn?: boolean }) {
@@ -94,6 +101,9 @@ const confirmCopy: Partial<Record<OrderActionName, string>> = {
   cancel: 'Cancel this checkout? Any open Stripe checkout session will be expired first.',
 };
 
+/** Seller/admin-only worker refund error; tolerant of clients generated before the field existed. */
+export const refundErrorOf = (order: MarketplaceOrder) => (order as MarketplaceOrder & { cancellationError?: string | null }).cancellationError?.trim() || null;
+
 export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; meId?: string; isOwner: boolean }) {
   const qc = useQueryClient();
   const act = useActOnMarketplaceOrder();
@@ -101,8 +111,11 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
   const [shipOpen, setShipOpen] = useState(false);
   const [carrier, setCarrier] = useState('');
   const [tracking, setTracking] = useState('');
+  const blocked = shipmentBlocked(order);
+  const deadline = deadlineInfo(order);
+  const cancelStatus = cancellationStatus(order);
   const role = { isBuyer: order.buyerId === meId, isSeller: order.sellerId === meId, isOwner };
-  const actions = availableActions(order.state, role).filter(action => !['buying', 'review'].includes(order.labelState ?? '') || action === 'verify');
+  const actions = availableActions(order.state, role).filter(action => !['buying', 'review'].includes(order.labelState ?? '') || action === 'verify').filter(action => action !== 'ship' || !blocked);
   const run = (action: OrderActionName, extra?: { carrier: string; trackingNumber: string }) => {
     const c = confirmCopy[action];
     if (c && !window.confirm(c)) return;
@@ -134,18 +147,22 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     <p className="order-parties">Buyer <strong>{order.buyerName}</strong>{role.isBuyer && ' (you)'} · Seller <strong>{order.sellerName}</strong>{role.isSeller && ' (you)'}</p>
     <div className="money-grid">
       <span>Item {centsLabel(order.itemCents)}</span><span>Shipping{order.shippingEstimated ? ' (estimated)' : ''} {centsLabel(order.shippingCents)}</span><strong>Total {centsLabel(order.grossCents)}</strong>
-      {showMoney && <>{order.feeModel ? <><span>Platform fee {centsLabel(order.platformFeeCents ?? 0)}</span><span>Processing fee {centsLabel(order.processingFeeCents ?? 0)}</span></> : <span>Previously agreed seller fees {centsLabel(order.feeCents ?? 0)}</span>}{(order.postageCents ?? 0) > 0 && <span data-testid={`text-postage-${order.id}`}>Label postage {centsLabel(order.postageCents ?? 0)}</span>}<strong>Seller net {centsLabel(order.netCents ?? 0)}</strong></>}
+      {showMoney && <>{order.feeModel ? <><span>Platform fee {centsLabel(order.platformFeeCents ?? 0)}</span><span>Processing fee {centsLabel(order.processingFeeCents ?? 0)}</span></> : <span>Previously agreed seller fees {centsLabel(order.feeCents ?? 0)}</span>}{(order.postageCents ?? 0) > 0 && <span data-testid={`text-postage-${order.id}`}>Label postage {centsLabel(order.postageCents ?? 0)}</span>}<strong>{order.actualPayoutCents != null ? 'Net before cancellation arrears' : 'Seller net'} {centsLabel(order.netCents ?? 0)}</strong>{sellerMoneyLines(order, showMoney).map(l => l.strong ? <strong key={l.testId} data-testid={`text-${l.testId}-${order.id}`}>{l.label} {centsLabel(l.cents)}</strong> : <span key={l.testId} data-testid={`text-${l.testId}-${order.id}`}>{l.label} {centsLabel(l.cents)}</span>)}</>}
     </div>
-    {(order.carrier || order.trackingNumber) && <p className="order-meta"><Truck size={14} /> {order.carrier} · {order.trackingNumber}</p>}
+    {showMoney && payoutNote(order) && <p className="order-meta" data-testid={`text-payout-note-${order.id}`}>{payoutNote(order)}</p>}
+    {deadline.kind !== 'legacy' && (role.isBuyer || role.isSeller || isOwner) && <p className="order-meta" data-testid={`text-ship-by-${order.id}`}>Ship by {deadline.shipBy.toLocaleString()}{deadline.kind === 'open' ? ` · ${formatTimeLeft(deadline.msLeft)}` : deadline.kind === 'met' ? ' · shipped' : ' · deadline passed'}</p>}
+    {showMoney && refundErrorOf(order) && <p className="form-error" role="alert" data-testid={`status-cancellation-error-${order.id}`}><AlertTriangle size={15} /> Automatic refund could not be confirmed: {refundErrorOf(order)} The buyer has not been confirmed as refunded and no cancellation fee is assessed until it is. Owner review in Stripe is required.</p>}
+    {cancelStatus !== 'none' && (role.isBuyer || role.isSeller || isOwner) && <p className="market-warning" data-testid={`status-cancellation-${order.id}`}><AlertTriangle size={15} /> {cancelStatus === 'refunded' && role.isBuyer ? 'Canceled because the seller missed the shipping deadline. You were fully refunded.' : cancellationStatusCopy[cancelStatus]}</p>}
+    <OrderTracking order={order} />
     {role.isBuyer && <p className="order-meta">Purchased catalog popcorn buckets are automatically added to your collection when delivery is confirmed.</p>}
     {(role.isSeller || isOwner || role.isBuyer) && order.state !== 'listed' && <p className="order-meta">Ship to: <Address details={order.shippingDetails} /></p>}
     <p className="order-meta">{[['Paid', order.paidAt], ['Shipped', order.shippedAt], ['Delivered', order.deliveredAt], ['Released', order.releasedAt], ['Refunded', order.refundedAt]].filter(([, v]) => v).map(([k, v]) => `${k} ${new Date(v as string).toLocaleDateString()}`).join(' · ')}</p>
     {isOwner && (order.transferId || order.refundId) && <p className="order-meta">{order.transferId && `Transfer ${order.transferId}`} {order.refundId && `Refund ${order.refundId}`}</p>}
-    {order.state === 'refund_pending' && <p className="market-warning">Refund requested with Stripe. It may take several days to complete.</p>}
+    {order.state === 'refund_pending' && cancelStatus === 'none' && <p className="market-warning">Refund requested with Stripe. It may take several days to complete.</p>}
     {['refund_failed', 'partial_refund_review', 'disputed'].includes(order.state) && <p className="market-warning">Funds release is blocked. The owner must review this payment in Stripe and resolve the refund or dispute.</p>}
     {order.state === 'shipped' && role.isBuyer && <p className="order-meta">When the bucket arrives, confirm below. Confirming receipt releases the funds to the seller.</p>}
-    {showMoney && <ShippingLabelPanel order={order} isOwner={isOwner} onUseTracking={role.isSeller || isOwner ? prefillLabelTracking : undefined} />}
-    {shipOpen && <form className="ship-form" onSubmit={submitShip}><label>Carrier<input className="input-night" maxLength={100} value={carrier} onChange={e => setCarrier(e.target.value)} data-testid={`input-carrier-${order.id}`} /></label><label>Tracking number<input className="input-night" maxLength={200} value={tracking} onChange={e => setTracking(e.target.value)} data-testid={`input-tracking-${order.id}`} /></label><button className="button-gold" disabled={act.isPending} data-testid={`button-submit-ship-${order.id}`}>{act.isPending ? 'Saving…' : 'Save shipment'}</button></form>}
+    {showMoney && !blocked && <ShippingLabelPanel order={order} isOwner={isOwner} onUseTracking={role.isSeller || isOwner ? prefillLabelTracking : undefined} />}
+    {shipOpen && !blocked && <form className="ship-form" onSubmit={submitShip}><label>Carrier<input className="input-night" maxLength={100} value={carrier} onChange={e => setCarrier(e.target.value)} data-testid={`input-carrier-${order.id}`} /></label><label>Tracking number<input className="input-night" maxLength={200} value={tracking} onChange={e => setTracking(e.target.value)} data-testid={`input-tracking-${order.id}`} /></label><button className="button-gold" disabled={act.isPending} data-testid={`button-submit-ship-${order.id}`}>{act.isPending ? 'Saving…' : 'Save shipment'}</button></form>}
     {actions.length > 0 && <div className="order-actions">{actions.map(a => <button key={a} className={a === 'refund' || a === 'cancel' ? 'small-action danger-action' : a === 'verify' ? 'button-quiet' : 'button-gold'} disabled={act.isPending} onClick={() => a === 'ship' ? setShipOpen(!shipOpen) : run(a)} data-testid={`button-${a}-${order.id}`}>{a === 'verify' && <RefreshCw size={14} />}{a === 'receive' && <PackageCheck size={14} />}{act.isPending && act.variables?.data.action === a ? 'Working…' : actionLabel[a]}</button>)}</div>}
     {error && <p className="form-error" role="alert">{error}</p>}
     <BuyerSellerReview key={`${order.id}-${meId ?? ''}`} order={order} meId={meId} />
@@ -168,6 +185,7 @@ export function OrdersPage({ meId, isOwner }: { meId?: string; isOwner: boolean 
     {checkout === 'success' && <p className="community-note" data-testid="status-checkout">Checkout returned. Payment is confirmed only after the server verifies it with Stripe. Use Recheck payment if the order still shows awaiting checkout.</p>}
     {checkout === 'canceled' && <p className="community-note" data-testid="status-checkout">You left Checkout. Use Recheck payment below to confirm the payment status before canceling a reservation.</p>}
     <p className="community-note">{FUNDS_COPY}</p>
+    <CancellationBalance />
     <p className="community-note">Purchase confirmations, shipping details, and confirmed-delivery updates are emailed to the buyer and seller at their account email addresses.</p>
     <OrdersList meId={meId} isOwner={isOwner} empty="No orders yet. Purchases and sales will appear here." />
   </>;

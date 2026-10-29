@@ -22,6 +22,7 @@ import {
   collectorProfilesTable,
   db,
   listingsTable,
+  listingWithdrawalsTable,
   releaseAlertDeliveriesTable,
   catalogDesignHistoryTable,
 } from "@workspace/db";
@@ -37,9 +38,12 @@ import { PreviewDesignSeparationBody, PreviewDesignSeparationResponse, SeparateC
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import { getAiRatingsForDesign } from "../lib/aiRatings";
 import { saveCollectorProfile, TradingAgreementRequired } from "../lib/membershipEnrollment";
+import { InvalidReferral } from "../lib/referrals";
 import { collectorRankings } from "../lib/collectorRankings";
 import { saleAmounts } from "../lib/marketplacePolicy";
 import { listingPhotoUrls, prepareListingPhotos } from "../lib/listingPhotos";
+import { withdrawalPeriod } from "../lib/listingWithdrawals";
+import { DeleteListingBody, GetListingWithdrawalReportResponse } from "@workspace/api-zod";
 import {
   CreateListingBody,
   CreateListingResponse,
@@ -462,6 +466,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       phone: parsed.data.phone,
       email,
       memberType: parsed.data.memberType,
+      referralCode: parsed.data.referralCode,
       shareCollection: parsed.data.shareCollection,
       wishlistPrivate: parsed.data.wishlistPrivate,
       showContact: parsed.data.showContact,
@@ -472,7 +477,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       acceptedPolicyIds: parsed.data.acceptedPolicyIds,
     });
   } catch (error) {
-    if (error instanceof TradingAgreementRequired) {
+    if (error instanceof TradingAgreementRequired || error instanceof InvalidReferral) {
       res.status(400).json({ error: error.message });
       return;
     }
@@ -744,15 +749,63 @@ router.delete("/collectors/listings/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const deleted = await db
-    .delete(listingsTable)
-    .where(and(eq(listingsTable.id, Number(params.data.id)), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
-    .returning({ id: listingsTable.id });
-  if (!deleted.length) {
+  const id = Number(params.data.id);
+  const input = DeleteListingBody.safeParse(req.body);
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647 || !input.success) {
+    res.status(400).json({ error: "Choose whether to cancel or delete the listing and provide a valid reason." }); return;
+  }
+  const note = input.data.note?.trim() ?? "";
+  if (input.data.reason === "other" && !note) {
+    res.status(400).json({ error: "Please explain your reason when selecting Other." }); return;
+  }
+  const deleted = await db.transaction(async tx => {
+    // Serialize with checkout, which locks this same row before reserving it.
+    // An already reserved/paid listing must use its order workflow, never this path.
+    const [row] = await tx.select({
+      id: listingsTable.id,
+      memberName: collectorProfilesTable.name,
+      itemName: sql<string>`coalesce(${listingsTable.itemTitle}, ${bucketsTable.name}, 'Catalog item')`,
+    }).from(listingsTable)
+      .innerJoin(collectorProfilesTable, eq(collectorProfilesTable.id, listingsTable.memberId))
+      .leftJoin(bucketsTable, eq(bucketsTable.id, listingsTable.bucketId))
+      .where(and(eq(listingsTable.id, id), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
+      .for("update", { of: listingsTable });
+    if (!row) return false;
+    await tx.insert(listingWithdrawalsTable).values({
+      listingId: row.id, memberId, memberName: row.memberName, itemName: row.itemName,
+      action: input.data.action, reason: input.data.reason, note,
+    });
+    await tx.delete(listingsTable).where(eq(listingsTable.id, row.id));
+    return true;
+  });
+  if (!deleted) {
     res.status(404).json({ error: "Listing not found." });
     return;
   }
   res.json(DeleteListingResponse.parse({ success: true }));
+});
+
+router.get("/collectors/admin/listing-withdrawals", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (!await getAdminEmail(req)) {
+    res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." }); return;
+  }
+  if (typeof req.query.year !== "string" || !/^\d{4}$/.test(req.query.year) ||
+      (req.query.quarter !== undefined && (typeof req.query.quarter !== "string" || !/^[1-4]$/.test(req.query.quarter)))) {
+    res.status(400).json({ error: "Choose a valid year and quarter, or the full year." }); return;
+  }
+  const year = Number(req.query.year);
+  const quarter = req.query.quarter === undefined ? undefined : Number(req.query.quarter);
+  let period: ReturnType<typeof withdrawalPeriod>;
+  try { period = withdrawalPeriod(year, quarter); }
+  catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
+  const records = await db.select().from(listingWithdrawalsTable)
+    .where(and(sql`${listingWithdrawalsTable.removedAt} >= ${period.start}`, lt(listingWithdrawalsTable.removedAt, period.end)))
+    .orderBy(desc(listingWithdrawalsTable.removedAt), desc(listingWithdrawalsTable.id));
+  res.json(GetListingWithdrawalReportResponse.parse({
+    year, quarter: quarter ?? null, timezone: "UTC",
+    records: records.map(record => ({ ...record, removedAt: record.removedAt.toISOString() })),
+  }));
 });
 
 router.get("/collectors/members", async (req, res): Promise<void> => {

@@ -71,18 +71,32 @@ do not claim full payment verification while external setup blocks it.
 External marketplace discovery is out of scope: no eBay API feed or Facebook
 Marketplace, Vinted or Nextdoor outbound-search section.
 
-Sellers have five days to ship. An unshipped sale must be canceled and the buyer
-refunded after that deadline. The seller remains liable for a cancellation fee
-of $5 plus 2.99% plus $0.30.
-
-**Why:** The owner explicitly requested this shipping deadline and seller-paid
-cancellation charge. It is separate from category-specific completed-sale fees.
-
-**How to apply:** Preserve the buyer's full refund; do not reduce it to collect
-the seller's charge. Shipping-label creation alone is not shipment.
-
 **Why:** On 2026-10-27 the owner canceled the previously requested “Around the Web”
 feature and explicitly required keeping all other marketplace changes.
 
 **How to apply:** Do not reintroduce the canceled feature without a new explicit
 owner request. Preserve member listings, checkout and the other approved features.
+
+New sales have five days (120 hours from confirmed payment) to ship. Unshipped
+paid cancellations require a full buyer refund, with a seller cancellation fee
+of $5 plus 2.99% of the original buyer total plus $0.30.
+
+**Why:** The owner requested the deadline and cancellation charge, then explicitly
+chose collecting fees from future payouts rather than charging a saved card.
+This is separate from category-specific completed-sale fees.
+
+**How to apply:** Deduct outstanding fees from future seller proceeds, carrying
+forward any remainder without a negative payout. Never reduce the buyer's
+refund or directly charge a bank/card for this policy. Do not retroactively
+apply the new deadline or penalty to older orders. Label creation alone is not
+shipment. Unpaid checkout expiration is not a paid cancellation, and a
+post-shipment refund is not a failure to ship.
+
+Sellers must see and explicitly acknowledge the five-day shipping rule and
+cancellation-fee consequences before submitting a sale-capable listing.
+
+**Why:** The owner requires sellers to know the deadline before creating listings.
+
+**How to apply:** Cover member and Reseller listing entry points, including
+duplicates and bucket-page prefills. Pure trade listings have no paid checkout
+and should not be forced to acknowledge a paid-order cancellation policy.

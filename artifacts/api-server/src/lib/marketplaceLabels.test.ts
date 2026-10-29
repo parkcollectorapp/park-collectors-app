@@ -12,7 +12,7 @@ const parcel = { weightOz: 64, length: 14, width: 12, height: 12 };
 
 test("isolated paid order: quote, label purchase, print link, automatic tracking, shipment, delivery and postage-adjusted payout", async () => {
   const client = await pool.connect();
-  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders", "bucket_states", "catalog_design_members", "marketplace_email_deliveries"];
+  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events"];
   const shipments = new Map<string, EasyPostShipment>();
   let creates = 0, buys = 0, transfers = 0;
   let mode = "test", buyFailure = "", live = false, chargePaid = true;

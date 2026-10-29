@@ -24,6 +24,17 @@ test("marketplace money uses each event month and never counts held seller funds
   assert.equal(months[2].marketplaceRefundedCents, 7628);
 });
 
+test("seller payout totals use the actual transfer after arrears, including fully offset payouts", () => {
+  const months = emptySalesMonths(2026);
+  const order = { paid_at: null, released_at: "2026-01-03T00:00:00Z", refunded_at: null,
+    gross_cents: 10000, platform_fee_cents: 500, processing_fee_cents: 329, fee_cents: 829,
+    net_cents: 9171, transfer_id: "tr_fixture", refund_id: null };
+  addMarketplaceSales(months, [{ ...order, payout_net_cents: 8342 },
+    { ...order, payout_net_cents: 0, transfer_id: null }]);
+  assert.equal(months[0].marketplaceSellerPaidCents, 8342);
+  assert.equal(months[0].marketplacePlatformEarnedCents, 1000);
+});
+
 function invoice(overrides = {}) {
   return { id: "in_fixture", status: "paid", currency: "usd", amount_paid: 499,
     status_transitions: { paid_at: Date.parse("2026-02-01T00:00:00Z") / 1000 },

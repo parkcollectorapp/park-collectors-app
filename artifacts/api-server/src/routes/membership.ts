@@ -7,6 +7,7 @@ import { FREE_YEAR_LIMIT, freeYearSpotsLeft } from "../lib/membershipPolicy";
 import { getStripeClient, getStripeSync, stripeReady } from "../stripeClient";
 import { MEMBERSHIP_CHECKOUT_OPTIONS, MEMBERSHIP_PAYMENT_METHOD_POLICY } from "../lib/checkoutPaymentMethods";
 import { loadCatalogDesigns } from "../lib/catalogDesignStore";
+import { deliverReferralCredits } from "../lib/referrals";
 
 const router = Router();
 router.use("/membership", (_req, res, next) => {
@@ -73,6 +74,9 @@ router.post("/membership/checkout", async (req,res) => {
     }
     // Commit the reference before Checkout can complete and deliver a webhook.
     await client.query("COMMIT");
+    // Banked referral months reduce future membership invoices, including
+    // the first subscription invoice when Stripe applies its customer credit.
+    await deliverReferralCredits(client,stripe,profile.id);
     const price = await stripe.prices.retrieve(process.env.STRIPE_PRICE_ID!);
     if (!price.active || price.unit_amount !== 499 || price.currency !== "usd" ||
         price.recurring?.interval !== "month" || price.recurring.interval_count !== 1) {
@@ -130,7 +134,7 @@ router.post("/membership/verify", async (req,res) => {
       session.metadata?.collectorProfileId !== profile.id || session.mode !== "subscription") {
     res.status(403).json({error:"This checkout does not belong to your account."}); return;
   }
-  if (session.status !== "complete" || session.payment_status !== "paid" || !session.subscription) {
+  if (session.status !== "complete" || !["paid","no_payment_required"].includes(session.payment_status) || !session.subscription) {
     res.status(409).json({error:"Payment is not complete. Your collection is safe; try checking again shortly."}); return;
   }
   const subId = typeof session.subscription === "string" ? session.subscription : session.subscription.id;

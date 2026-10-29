@@ -7,6 +7,8 @@ import { pool, type PoolClient } from "@workspace/db";
 import { getStripeClient, stripeReady } from "../stripeClient";
 import { MarketplaceError, mayAct, saleAmounts } from "./marketplacePolicy";
 import { MARKETPLACE_FEES } from "@workspace/api-zod/marketplace-policy";
+import { SHIPPING_DEADLINE_POLICY } from "@workspace/api-zod/marketplace-policy";
+import { assessCancellationFee, reserveCancellationDeductions, settlePayoutDeductions } from "./cancellationFees";
 import { MARKETPLACE_CHECKOUT_OPTIONS } from "./checkoutPaymentMethods";
 import { verifyShippingQuote, validateDeliveryAddress, assertShippingPaymentMode, type DeliveryAddress, type ShippingQuote } from "./marketplaceShipping";
 
@@ -22,6 +24,8 @@ type Order = {
   checkout_session_id: string | null; payment_intent_id: string | null; charge_id: string | null;
   transfer_id: string | null; refund_id: string | null;
   label_state: string | null;
+  fulfillment_policy: string | null; ship_by: Date | null; paid_at: Date | null; shipped_at: Date | null;
+  cancellation_reason: string | null; payout_net_cents: number | null;
 };
 
 export class Marketplace {
@@ -36,11 +40,21 @@ export class Marketplace {
   }
 
   async quoteLabel(id: string, actor: string, admin: boolean, input: { fromAddress: LabelAddress; parcel?: LabelParcel }) {
-    return this.withOrderLock(id, () => quoteOrderLabel(this.sql, id, actor, admin, input, order => this.labelPayment(order), this.labelProvider));
+    return this.withOrderLock(id, async () => {
+      const order = await this.order(id);
+      if (!admin && actor !== order.seller_id) throw new MarketplaceError("Only the seller or owner can manage shipping labels.", 403);
+      await this.checkShippingDeadline(id);
+      return quoteOrderLabel(this.sql, id, actor, admin, input, order => this.labelPayment(order), this.labelProvider);
+    });
   }
 
   async buyLabel(id: string, actor: string, admin: boolean, input: { shipmentId: string; rateId: string }) {
-    return this.withOrderLock(id, () => buyOrderLabel(this.sql, id, actor, admin, input, order => this.labelPayment(order), this.labelProvider));
+    return this.withOrderLock(id, async () => {
+      const order = await this.order(id);
+      if (!admin && actor !== order.seller_id) throw new MarketplaceError("Only the seller or owner can manage shipping labels.", 403);
+      await this.checkShippingDeadline(id);
+      return buyOrderLabel(this.sql, id, actor, admin, input, order => this.labelPayment(order), this.labelProvider);
+    });
   }
 
   async order(id: string) {
@@ -133,11 +147,11 @@ export class Marketplace {
         orderId = randomUUID();
         await this.sql.query(`INSERT INTO marketplace_orders
           (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,item_cents,shipping_cents,gross_cents,fee_cents,net_cents,
-           platform_fee_cents,processing_fee_cents,fee_model,shipping_quote,shipping_details,quantity)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18)`,
+           platform_fee_cents,processing_fee_cents,fee_model,shipping_quote,shipping_details,quantity,fulfillment_policy)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18,$19)`,
         [orderId,listingId,buyerId,listing.member_id,listing.bucket_id ?? `item-${listingId}`,listing.bucket_name,seller.stripe_account_id,
           amounts.itemCents,amounts.shippingCents,amounts.grossCents,amounts.feeCents,amounts.netCents,
-          amounts.platformFeeCents,amounts.processingFeeCents,MARKETPLACE_FEES.model,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails),listing.item_count ?? 1]);
+          amounts.platformFeeCents,amounts.processingFeeCents,MARKETPLACE_FEES.model,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails),listing.item_count ?? 1,SHIPPING_DEADLINE_POLICY.version]);
         await this.sql.query("UPDATE listings SET status='reserved' WHERE id=$1", [listingId]);
       }
       await this.sql.query("COMMIT");
@@ -197,8 +211,9 @@ export class Marketplace {
         throw new MarketplaceError("Paid delivery address does not match the shipping quote. Owner review is required; funds will not be released.");
       await this.sql.query("BEGIN");
       try {
-        await this.sql.query(`UPDATE marketplace_orders SET state='paid',payment_intent_id=$2,charge_id=$3,shipping_details=$4,paid_at=now() WHERE id=$1 AND state='listed'`,
-          [id, piId, charge, JSON.stringify(shipping)]);
+        await this.sql.query(`UPDATE marketplace_orders SET state='paid',payment_intent_id=$2,charge_id=$3,shipping_details=$4,paid_at=now(),
+          ship_by=CASE WHEN fulfillment_policy=$5 THEN now()+make_interval(hours => $6) ELSE NULL END WHERE id=$1 AND state='listed'`,
+          [id, piId, charge, JSON.stringify(shipping),SHIPPING_DEADLINE_POLICY.version,SHIPPING_DEADLINE_POLICY.hours]);
         await this.sql.query("UPDATE listings SET status='sold' WHERE id=$1", [order.listing_id]);
         await enqueueMarketplaceEmails(this.sql, id, "paid");
         await this.sql.query("COMMIT");
@@ -233,6 +248,7 @@ export class Marketplace {
         await this.cancelReservation(order); return;
       }
       if (action === "ship") {
+        await this.checkShippingDeadline(id);
         if (!carrier?.trim() || !tracking?.trim()) throw new MarketplaceError("Carrier and tracking number are required.", 400);
         await this.sql.query("BEGIN");
         try {
@@ -273,14 +289,43 @@ export class Marketplace {
     });
   }
 
+  async checkShippingDeadline(id: string) {
+    const { rows: [late] } = await this.sql.query(`SELECT id FROM marketplace_orders
+      WHERE id=$1 AND fulfillment_policy=$2 AND
+      (cancellation_reason IS NOT NULL OR ship_by<=now() OR (state='paid' AND ship_by IS NULL))`,
+    [id, SHIPPING_DEADLINE_POLICY.version]);
+    if (late) throw new MarketplaceError("The five-day shipping deadline has passed or cancellation is in progress. Do not ship; the buyer's refund must be resolved.", 409);
+  }
+
+  async cancelExpiredOrder(id: string) {
+    return this.withOrderLock(id, async () => {
+      const { rows: [due] } = await this.sql.query(`SELECT id FROM marketplace_orders WHERE id=$1
+        AND fulfillment_policy=$2 AND paid_at IS NOT NULL AND shipped_at IS NULL AND transfer_id IS NULL
+        AND state IN ('paid','refund_pending','refund_failed') AND (ship_by<=now() OR cancellation_reason IS NOT NULL)`,
+      [id, SHIPPING_DEADLINE_POLICY.version]);
+      if (!due) return false;
+      await this.sql.query("UPDATE marketplace_orders SET cancellation_reason=coalesce(cancellation_reason,'shipping_deadline') WHERE id=$1", [id]);
+      await this.refund(await this.order(id));
+      return true;
+    });
+  }
+
   private async release(order: Order) {
+    const key = `market-debt:${order.seller_id}`;
+    await this.sql.query("SELECT pg_advisory_lock(hashtextextended($1,0))", [key]);
+    try { await this.releaseWithSellerLock(order); }
+    finally { await this.sql.query("SELECT pg_advisory_unlock(hashtextextended($1,0))", [key]); }
+  }
+
+  private async releaseWithSellerLock(order: Order) {
     if (order.state !== "delivered" || !order.charge_id || order.transfer_id) throw new MarketplaceError("Delivery confirmation is required before releasing funds.");
     const charge = await this.stripe.charges.retrieve(order.charge_id);
     if (!charge.paid || charge.refunded || charge.amount_refunded > 0 || charge.disputed || charge.amount !== order.gross_cents) {
       throw new MarketplaceError("A refunded, disputed or unverified payment cannot be released.");
     }
     if (order.net_cents === 0) {
-      await this.sql.query("UPDATE marketplace_orders SET state='released',released_at=now() WHERE id=$1", [order.id]);
+      await reserveCancellationDeductions(this.sql, order.id);
+      await settlePayoutDeductions(this.sql, order.id, null);
       return;
     }
     const account = await this.stripe.accounts.retrieve(order.seller_account_id);
@@ -289,30 +334,78 @@ export class Marketplace {
     // retries after Stripe's idempotency retention window.
     const existing = await this.stripe.transfers.list({ transfer_group: order.id, limit: 100 });
     const previous = existing.data.find(t => t.metadata.marketplaceOrderId === order.id);
+    if (previous && (previous.reversed || previous.currency !== "usd" ||
+        previous.destination !== order.seller_account_id || previous.source_transaction !== order.charge_id))
+      throw new MarketplaceError("Existing transfer needs owner review.");
+    const payoutCents = await reserveCancellationDeductions(this.sql, order.id, previous?.amount);
+    if (previous && previous.amount !== payoutCents) throw new MarketplaceError("Existing transfer needs owner review.");
+    if (payoutCents === 0) {
+      await settlePayoutDeductions(this.sql, order.id, null);
+      return;
+    }
     const transfer = previous ?? await this.stripe.transfers.create({
-      amount: order.net_cents, currency: "usd", destination: order.seller_account_id,
+      amount: payoutCents, currency: "usd", destination: order.seller_account_id,
       source_transaction: order.charge_id, transfer_group: order.id,
       metadata: { marketplaceOrderId: order.id, sellerFeeCents: String(order.fee_cents) },
     }, { idempotencyKey: `market-release:${order.id}` });
-    if (transfer.amount !== order.net_cents || transfer.destination !== order.seller_account_id || transfer.reversed ||
+    if (transfer.amount !== payoutCents || transfer.destination !== order.seller_account_id || transfer.reversed ||
         transfer.currency !== "usd" || transfer.source_transaction !== order.charge_id) {
       throw new MarketplaceError("Existing transfer needs owner review.");
     }
-    await this.sql.query("UPDATE marketplace_orders SET state='released',transfer_id=$2,released_at=now() WHERE id=$1", [order.id,transfer.id]);
+    await settlePayoutDeductions(this.sql, order.id, transfer.id);
   }
 
   private async refund(order: Order) {
-    if (!order.charge_id || order.transfer_id) throw new MarketplaceError("Only payments not yet released can be refunded here.");
+    if (!order.charge_id || order.transfer_id || order.payout_net_cents != null)
+      throw new MarketplaceError("Only payments without a started seller payout can be refunded here. Reconcile any uncertain payout before refunding.");
     const charge = await this.stripe.charges.retrieve(order.charge_id);
     if (charge.disputed) throw new MarketplaceError("Resolve this disputed payment in Stripe before refunding.");
+    if (!charge.paid || charge.amount !== order.gross_cents)
+      throw new MarketplaceError("The original payment could not be verified for a full refund.");
+    if (order.fulfillment_policy === SHIPPING_DEADLINE_POLICY.version && order.paid_at && !order.shipped_at) {
+      await this.sql.query("UPDATE marketplace_orders SET cancellation_reason=coalesce(cancellation_reason,'unshipped_sale_canceled') WHERE id=$1", [order.id]);
+    }
     const refunds = await this.stripe.refunds.list({ charge: order.charge_id, limit: 100 });
-    const previous = refunds.data.find(refund => refund.metadata?.marketplaceOrderId === order.id);
+    const previous = refunds.data.find(refund => refund.metadata?.marketplaceOrderId === order.id &&
+      !["failed","canceled"].includes(refund.status ?? ""));
+    // Recover a full refund made in Stripe itself, rather than creating another.
+    if (!previous && charge.amount_refunded > 0) {
+      const succeeded = refunds.data.filter(r => r.status === "succeeded");
+      if (charge.refunded && succeeded.reduce((n,r) => n + r.amount,0) === order.gross_cents) {
+        await this.recordRefund(order, succeeded[0]!.id, true);
+        return;
+      }
+      throw new MarketplaceError("This payment has an existing partial or pending refund. The owner must resolve the full refund in Stripe.");
+    }
+    if (!previous && refunds.data.some(r => r.metadata?.marketplaceOrderId === order.id))
+      throw new MarketplaceError("Stripe refund failed or was canceled. The owner must resolve it in Stripe before retrying.");
     const refund = previous ?? await this.stripe.refunds.create({
       charge: order.charge_id, amount: order.gross_cents, metadata: { marketplaceOrderId: order.id },
     }, { idempotencyKey: `market-refund:${order.id}` });
     if (refund.status === "failed" || refund.status === "canceled") throw new MarketplaceError("Stripe refund failed. Review it in Stripe before retrying.");
-    await this.sql.query(`UPDATE marketplace_orders SET state=$2,refund_id=$3,refunded_at=CASE WHEN $2='refunded' THEN now() ELSE NULL END WHERE id=$1`,
-      [order.id, refund.status === "succeeded" ? "refunded" : "refund_pending", refund.id]);
+    if (refund.amount !== order.gross_cents)
+      throw new MarketplaceError("The refund amount does not match the full buyer total. Owner review is required.");
+    await this.recordRefund(order, refund.id, refund.status === "succeeded");
+  }
+
+  private async recordRefund(order: Order, refundId: string, succeeded: boolean) {
+    await this.sql.query("BEGIN");
+    try {
+      await this.sql.query(`UPDATE marketplace_orders SET state=$2,refund_id=$3,refunded_at=CASE WHEN $2='refunded' THEN coalesce(refunded_at,now()) ELSE NULL END,
+        deadline_error=NULL,deadline_retry_at=NULL,
+        cancellation_reason=CASE WHEN fulfillment_policy=$4 AND paid_at IS NOT NULL AND shipped_at IS NULL
+          THEN coalesce(cancellation_reason,'unshipped_sale_canceled') ELSE cancellation_reason END WHERE id=$1`,
+        [order.id, succeeded ? "refunded" : "refund_pending", refundId,SHIPPING_DEADLINE_POLICY.version]);
+      if (succeeded) {
+        // A fully refunded payout no longer funds any old cancellation debt.
+        // Out-of-band refund callers must reconcile/reverse its Stripe transfer first.
+        await this.sql.query("UPDATE cancellation_fee_allocations SET voided_at=coalesce(voided_at,now()) WHERE payout_order_id=$1", [order.id]);
+        await assessCancellationFee(this.sql, order.id);
+        if (order.fulfillment_policy === SHIPPING_DEADLINE_POLICY.version && order.paid_at && !order.shipped_at)
+          await enqueueMarketplaceEmails(this.sql, order.id, "canceled");
+      }
+      await this.sql.query("COMMIT");
+    } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
   }
 
   async processEvent(event: Stripe.Event) {
@@ -334,14 +427,36 @@ export class Marketplace {
         if (charge.disputed) {
           await this.sql.query("UPDATE marketplace_orders SET state='disputed' WHERE id=$1", [id]);
         } else if (charge.refunded) {
-          // Dashboard refunds after a release must also recover the transfer.
-          if (order.transfer_id) {
-            const transfer = await this.stripe.transfers.retrieve(order.transfer_id);
+          const refunds = await this.stripe.refunds.list({ charge: chargeId, limit: 100 });
+          const succeeded = refunds.data.filter(r => r.status === "succeeded");
+          if (charge.amount !== order.gross_cents || succeeded.reduce((n,r) => n+r.amount,0) !== order.gross_cents) {
+            const pending = refunds.data.find(r => r.amount === order.gross_cents && ["pending","requires_action"].includes(r.status ?? ""));
+            if (charge.amount === order.gross_cents && pending) {
+              await this.recordRefund(order, pending.id, false);
+              return;
+            }
+            throw new MarketplaceError("The buyer's full refund is not yet confirmed. Retry after Stripe confirms it.");
+          }
+          // Preserve existing Dashboard-refund transfer recovery, and restore
+          // cancellation debt only AFTER the seller transfer is reversed.
+          let transferId = order.transfer_id;
+          if (!transferId && order.payout_net_cents != null && order.payout_net_cents > 0) {
+            const previous = (await this.stripe.transfers.list({ transfer_group: id, limit: 100 })).data.find(t => t.metadata.marketplaceOrderId === id);
+            if (!previous || previous.amount !== order.payout_net_cents || previous.source_transaction !== chargeId ||
+                previous.destination !== order.seller_account_id || previous.currency !== "usd")
+              throw new MarketplaceError("An uncertain seller transfer requires owner review before refund accounting.");
+            transferId = previous.id;
+          }
+          if (transferId) {
+            const transfer = await this.stripe.transfers.retrieve(transferId);
             if (!transfer.reversed) await this.stripe.transfers.createReversal(transfer.id, {}, { idempotencyKey: `market-refund-reversal:${id}` });
           }
-          await this.sql.query("UPDATE marketplace_orders SET state='refunded',refunded_at=now() WHERE id=$1", [id]);
+          await this.recordRefund(order, succeeded[0]!.id, true);
         } else if (charge.amount_refunded > 0) {
-          await this.sql.query("UPDATE marketplace_orders SET state='partial_refund_review' WHERE id=$1", [id]);
+          const refunds = await this.stripe.refunds.list({ charge: chargeId, limit: 100 });
+          const pending = refunds.data.find(r => r.amount === order.gross_cents && ["pending","requires_action"].includes(r.status ?? ""));
+          if (pending) await this.recordRefund(order, pending.id, false);
+          else await this.sql.query("UPDATE marketplace_orders SET state='partial_refund_review' WHERE id=$1", [id]);
         } else if (event.type === "refund.failed" || (event.type === "refund.updated" &&
             ["failed", "canceled"].includes((event.data.object as Stripe.Refund).status ?? ""))) {
           await this.sql.query("UPDATE marketplace_orders SET state='refund_failed' WHERE id=$1 AND state='refund_pending'", [id]);

@@ -1,10 +1,12 @@
 import type { ListingInput } from '@workspace/api-client-react';
 import { centsLabel, quote } from '@/lib/marketplaceMoney';
 import { FEE_COPY, FUNDS_COPY } from './Marketplace';
+import { CANCELLATION_FORMULA, SELLER_SHIPPING_POLICY, cancellationPreview } from '@/lib/shippingPolicy';
 
 export function ListingSaleFields({ form, setForm }: { form: ListingInput; setForm: (form: ListingInput) => void }) {
   const exampleShipping = 15;
   const amounts = quote(form.price || 0, exampleShipping, form);
+  const cancelPreview = cancellationPreview(amounts.itemCents, amounts.shippingCents);
   const supportsSets = form.productCategory === 'pin' || form.productCategory === 'medallion';
   return <>
     {supportsSets && <label>Sold as<select className="input-night" value={form.saleUnit ?? 'single'} onChange={e => {
@@ -30,6 +32,8 @@ export function ListingSaleFields({ form, setForm }: { form: ListingInput; setFo
       <span>Item {centsLabel(amounts.itemCents)} + shipping {centsLabel(amounts.shippingCents)} = buyer total {centsLabel(amounts.grossCents)}</span>
       <span>Platform fee {centsLabel(amounts.platformFeeCents)} · processing {centsLabel(amounts.processingFeeCents)} · your net {centsLabel(amounts.netCents)}</span>
       <span>Actual payout depends on the shipping collected. {FUNDS_COPY}</span>
+      <strong data-testid="text-shipping-policy">Shipping deadline: {SELLER_SHIPPING_POLICY}</strong>
+      {cancelPreview && <span data-testid="text-cancel-preview">Estimated cancellation fee on the example $15.00-shipping total of {centsLabel(amounts.grossCents)}: {centsLabel(cancelPreview.feeCents)} ({CANCELLATION_FORMULA}). The actual fee uses the real buyer total, including the shipping collected.</span>}
       <span className="market-warning">Buyers cannot check out until your Stripe payout account is ready.</span>
     </div>
   </>;

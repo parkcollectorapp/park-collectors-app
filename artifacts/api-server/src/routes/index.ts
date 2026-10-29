@@ -10,12 +10,16 @@ import welcomeRouter from "./welcome";
 import listingPhotosRouter from "./listingPhotos";
 import memberTermsRouter from "./memberTerms";
 import ownerSalesRouter from "./ownerSales";
+import referralsRouter from "./referrals";
+import notificationsRouter from "./notifications";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(memberTermsRouter);
 router.use(ownerSalesRouter);
+router.use(referralsRouter);
+router.use(notificationsRouter);
 router.use(welcomeRouter);
 router.use(listingPhotosRouter);
 router.use(membershipRouter);

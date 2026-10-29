@@ -23,6 +23,7 @@ vi.mock('@/hooks/use-membership',async importOriginal=>({
   useStartCheckout:()=>({mutate:vi.fn(),isPending:false}),
   useOpenPortal:()=>({mutate:vi.fn(),isPending:false}),
 }));
+vi.mock('@/components/AccountReferrals',()=>({AccountReferrals:()=><div data-testid="panel-referrals" />}));
 function show() {
   return render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}>
     <MembershipCheck><p>Protected catalog content</p></MembershipCheck>
@@ -42,6 +43,12 @@ describe('membership rendering never exposes catalog content before access is ve
     expect(screen.queryByText('Protected catalog content')).toBeNull();
     expect(screen.getByText('$4.99/month — cancel anytime')).toBeTruthy();
     expect(screen.getByTestId('button-start-subscription')).toHaveProperty('disabled',true);
+  });
+  it('subscription-required screen offers referrals without unlocking the catalog',()=>{
+    show();
+    expect(screen.getByTestId('panel-referrals')).toBeTruthy();
+    expect(screen.getByTestId('button-start-subscription')).toBeTruthy();
+    expect(screen.queryByText('Protected catalog content')).toBeNull();
   });
   it('active members and members in their free year get catalog',()=>{
     fixture.membership.hasAccess=true;fixture.membership.state='active';

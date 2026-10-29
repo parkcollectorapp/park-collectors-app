@@ -3,6 +3,7 @@ import { resellerRankings } from "../lib/resellerRankings";
 import { sellerReviews, submitSellerReview, publicSellerReview } from "../lib/sellerReviews";
 import { SubmitSellerReviewBody } from "@workspace/api-zod";
 import { pool } from "@workspace/db";
+import { cancellationBalance } from "../lib/cancellationFees";
 import { currentUserId, isAdminEmail } from "../lib/collectorAccess";
 import { getMembership } from "../lib/membershipAccess";
 import { MarketplaceError } from "../lib/marketplacePolicy";
@@ -35,7 +36,8 @@ async function member(req: Request) {
 
 async function orderRows(viewer: { id: string; admin: boolean }, orderId?: string) {
   const { rows } = await pool.query(`SELECT o.*,b.name AS buyer_name,s.name AS seller_name,
-    r.id AS review_id,r.rating AS review_rating,r.comment AS review_comment,r.created_at AS review_created_at
+    r.id AS review_id,r.rating AS review_rating,r.comment AS review_comment,r.created_at AS review_created_at,
+    coalesce((SELECT sum(a.amount_cents) FROM cancellation_fee_allocations a WHERE a.fee_order_id=o.id AND a.settled_at IS NOT NULL AND a.voided_at IS NULL),0)::int AS cancellation_recovered
     FROM marketplace_orders o
     JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
     LEFT JOIN seller_reviews r ON r.order_id=o.id
@@ -50,9 +52,13 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
       labelState: row.label_state, labelShipmentId: row.label_shipment_id, labelRateId: row.label_rate_id,
       labelUrl: row.label_url, labelPurchasedAt: row.label_purchased_at?.toISOString() ?? null,
       postageCents: row.postage_cents, labelMessage: row.label_message,
+      cancellationFeeCents: row.cancellation_fee_cents, cancellationFeeRecoveredCents: row.cancellation_recovered,
+      cancellationError: row.deadline_error,
+      payoutDeductionCents: row.payout_deduction_cents, actualPayoutCents: row.payout_net_cents,
       labelParcel: row.label_quote?.parcel ?? row.shipping_quote?.parcel ?? SHIPPING_CONFIG.defaultParcel } : {}),
     shippingEstimated: row.shipping_quote?.estimated ?? false, shippingLabel: row.shipping_quote?.label ?? "Shipping",
     quantity: row.quantity,
+    shipBy: row.ship_by?.toISOString() ?? null, cancellationReason: row.cancellation_reason,
     createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
     shippedAt: row.shipped_at?.toISOString() ?? null, deliveredAt: row.delivered_at?.toISOString() ?? null,
     releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,
@@ -154,6 +160,11 @@ router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (re
   if (!(await getMembership(listing.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
   res.json(await calculateShipping(listing, viewer.id, body.data.postalCode, body.data.country));
 }));
+
+router.get("/collectors/marketplace/cancellation-balance", run(async (req, res) => {
+  const viewer = await member(req);
+  res.json(await cancellationBalance(pool, viewer.id));
+}, "Cancellation fee balances could not be loaded. Please try again."));
 
 router.get("/collectors/marketplace/orders", run(async (req, res) => {
   res.json(GetMarketplaceOrdersResponse.parse(await orderRows(await member(req))));

@@ -1,4 +1,9 @@
 .payout-card,.order-card{padding:1.25rem;border-radius:1rem;margin:1rem 0;display:grid;gap:.7rem}
+.order-tracking{min-width:0;padding:1rem;border:1px solid #b99b5066;border-radius:.8rem;background:#d7b85f0a;display:grid;gap:.6rem}
+.order-tracking h4{margin:0;color:#f2dfa3;display:flex;gap:.5rem;align-items:center;font-size:1rem}
+.order-tracking p{margin:0;overflow-wrap:anywhere}
+.order-tracking-number{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+.order-tracking-link{justify-self:start;display:inline-flex;gap:.45rem;align-items:center}
 .payout-head{display:flex;gap:.7rem;align-items:center;color:#e7c56f}
 .market-warning{display:flex;gap:.45rem;align-items:flex-start;color:#f2d47f;background:rgba(231,197,111,.1);border:1px solid #8e6a57;padding:.6rem .8rem;border-radius:.7rem;font-size:.9rem}
 .listing-money{display:grid;gap:.3rem;margin-top:.6rem;font-size:.9rem}

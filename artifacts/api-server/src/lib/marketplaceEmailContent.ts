@@ -1,4 +1,4 @@
-export type MarketplaceEmailEvent = "paid" | "shipped" | "delivered";
+export type MarketplaceEmailEvent = "paid" | "shipped" | "delivered" | "canceled";
 export type MarketplaceEmailRole = "buyer" | "seller";
 export type MarketplaceEmailMessage = { subject: string; text: string; html: string };
 export interface MarketplaceEmailOrder {
@@ -11,6 +11,8 @@ export interface MarketplaceEmailOrder {
   carrier: string | null;
   tracking_number: string | null;
   is_catalog_bucket: boolean;
+  ship_by?: Date | string | null;
+  cancellation_fee_cents?: number;
 }
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
@@ -21,10 +23,13 @@ export function buildMarketplaceEmail(
   order: MarketplaceEmailOrder, event: MarketplaceEmailEvent, role: MarketplaceEmailRole, name: string,
 ): MarketplaceEmailMessage {
   const buyer = role === "buyer";
-  const subject = event === "paid"
+  const subject = event === "canceled" ? `Sale canceled and refunded: ${order.bucket_name}` : event === "paid"
     ? buyer ? `Purchase confirmed: ${order.bucket_name}` : `You made a sale! ${order.bucket_name}`
     : event === "shipped" ? `Shipping update: ${order.bucket_name}` : `Delivery confirmed: ${order.bucket_name}`;
-  const intro = event === "paid"
+  const intro = event === "canceled"
+    ? buyer ? "This unshipped sale has been canceled. Stripe has confirmed your full refund. Your bank determines when it appears in your account."
+      : "This unshipped sale has been canceled and the buyer fully refunded. Do not ship this order. Your cancellation fee is owed and will be deducted from future seller payouts; any unpaid remainder carries forward."
+    : event === "paid"
     ? buyer ? "Your payment has been confirmed. Your seller can now prepare your order for shipment."
       : "You made a sale! The buyer's payment has been confirmed. Open My orders to view the delivery address, arrange shipping, and enter the carrier and tracking number."
     : event === "shipped"
@@ -40,11 +45,16 @@ export function buildMarketplaceEmail(
     "", intro, "", `Item: ${order.bucket_name}`, `Order: ${order.id}`,
     `Item price: ${money(order.item_cents)}`, `Shipping: ${money(order.shipping_cents)}`,
     `Buyer total: ${money(order.gross_cents)}`,
-    ...(!buyer ? [`Expected seller payout after fees: ${money(order.net_cents)}`,
-      ...(event === "paid" ? ["Any shipping label bought inside the app is deducted from this payout separately."] : [])] : []),
+    ...(event === "canceled" ? [`Buyer refund: ${money(order.gross_cents)}`,
+      ...(!buyer ? [`Seller cancellation fee: ${money(order.cancellation_fee_cents ?? 0)} ($5 + 2.99% of the original buyer total + $0.30).`] : [])]
+      : !buyer ? [`Expected seller payout after fees: ${money(order.net_cents)}`,
+      ...(event === "paid" ? ["Any shipping label bought inside the app and outstanding cancellation fees are deducted from this payout separately."] : [])] : []),
+    ...(event === "paid" && order.ship_by ? [`Ship by: ${new Date(order.ship_by).toISOString()} (five days after confirmed payment).`,
+      "If not shipped by this deadline, the sale will be canceled and the buyer fully refunded.",
+      ...(!buyer ? ["Seller cancellation charge: $5 + 2.99% of the original order total + $0.30, deducted from future payouts. Creating a label alone is not shipment."] : [])] : []),
     ...(event !== "paid" && order.carrier ? [`Carrier: ${order.carrier}`] : []),
     ...(event !== "paid" && order.tracking_number ? [`Tracking number: ${order.tracking_number}`] : []),
-    "", "Seller funds are released only after confirmed delivery, subject to payment and payout-account checks.",
+    "", ...(event !== "canceled" ? ["Seller funds are released only after confirmed delivery, subject to payment and payout-account checks."] : []),
     "", `View your order: ${link}`, "", "Disney Popcorn Bucket Collectors",
   ];
   const text = lines.join("\n");

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccountReferrals } from '@/components/AccountReferrals';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { CreditCard, LoaderCircle, LockKeyhole, RefreshCw, Sparkles, Star } from 'lucide-react';
@@ -95,7 +96,8 @@ export function MembershipCheck({ children }: { children: ReactNode }) {
   </section>;
 
   if (hasAccess || allowWithoutAccess) return <>{allowWithoutAccess && !hasAccess && <MembershipNotice membership={me.data} />}{children}</>;
-  return <MembershipRequired membership={me.data} canceled={canceled} onDismissCanceled={() => setCanceled(false)} />;
+  // Referrals stay reachable for not-yet-paying Collectors; the catalog (children) stays gated.
+  return <><MembershipRequired membership={me.data} canceled={canceled} onDismissCanceled={() => setCanceled(false)} /><AccountReferrals /></>;
 }
 
 function stateCopy(membership: MyMembership) {

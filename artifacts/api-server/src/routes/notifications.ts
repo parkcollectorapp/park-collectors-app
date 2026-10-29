@@ -1,0 +1,74 @@
+import { Router } from "express";
+import { pool } from "@workspace/db";
+import { currentUserId } from "../lib/collectorAccess";
+import { notificationKeys, pushEndpointId, validPushSubscription } from "../lib/memberNotificationTransport";
+import {
+  UpdateMemberNotificationSettingsBody, SubscribeMemberPushBody, UnsubscribeMemberPushBody,
+} from "@workspace/api-zod";
+import { logger } from "../lib/logger";
+
+const router=Router();
+router.use("/collectors/notifications",async(req,res,next)=>{
+  res.setHeader("Cache-Control","private, no-store");
+  if(res.headersSent) return;
+  const member=currentUserId(req);
+  if(!member) {res.status(401).json({error:"Sign in to manage notifications."});return;}
+  if(req.get("Sec-Fetch-Site")==="cross-site") {res.status(403).json({error:"Open notification settings in the app."});return;}
+  try {
+    const {rows:[profile]}=await pool.query("SELECT id FROM collector_profiles WHERE id=$1 AND group_confirmed=true",[member]);
+    if(!profile) {res.status(403).json({error:"Complete your collector profile first."});return;}
+    next();
+  } catch {res.status(503).json({error:"Notification settings are temporarily unavailable."});}
+});
+async function settings(member:string) {
+  const {rows:[profile]}=await pool.query("SELECT email_messages FROM collector_profiles WHERE id=$1",[member]);
+  const keys=await notificationKeys(pool);
+  return {emailMessages:profile.email_messages,pushPublicKey:keys.public_key};
+}
+router.get("/collectors/notifications",async(req,res)=>{
+  try {res.json(await settings(currentUserId(req)!));}
+  catch {res.status(503).json({error:"Could not load notification settings. Please try again."});}
+});
+router.put("/collectors/notifications",async(req,res)=>{
+  const parsed=UpdateMemberNotificationSettingsBody.safeParse(req.body);
+  if(!parsed.success) {res.status(400).json({error:"Choose a valid email preference."});return;}
+  try {
+    await pool.query("UPDATE collector_profiles SET email_messages=$2 WHERE id=$1",[currentUserId(req)!,parsed.data.emailMessages]);
+    res.json(await settings(currentUserId(req)!));
+  } catch {res.status(503).json({error:"Could not confirm your notification preference. Please retry."});}
+});
+router.post("/collectors/notifications/subscribe",async(req,res)=>{
+  const parsed=SubscribeMemberPushBody.safeParse(req.body);
+  if(!parsed.success || !validPushSubscription(parsed.data)) {res.status(400).json({error:"This device did not provide a valid push subscription."});return;}
+  const member=currentUserId(req)!,data=parsed.data,id=pushEndpointId(data.endpoint);
+  const client=await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[`push-devices:${member}`]);
+    const {rows:[limit]}=await client.query("SELECT count(*)::int n FROM member_push_subscriptions WHERE member_id=$1 AND id<>$2",[member,id]);
+    if(limit.n>=10) {await client.query("ROLLBACK");res.status(409).json({error:"You already have 10 notification devices. Disable another device first."});return;}
+    await client.query(`DELETE FROM member_push_deliveries WHERE subscription_id=$1 AND
+      EXISTS(SELECT 1 FROM member_push_subscriptions WHERE id=$1 AND member_id<>$2)`,[id,member]);
+    await client.query(`INSERT INTO member_push_subscriptions(id,member_id,endpoint,p256dh,auth)
+      VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO UPDATE SET member_id=excluded.member_id,
+      p256dh=excluded.p256dh,auth=excluded.auth,
+      created_at=CASE WHEN member_push_subscriptions.member_id=excluded.member_id
+        THEN member_push_subscriptions.created_at ELSE now() END`,[id,member,data.endpoint,data.keys.p256dh,data.keys.auth]);
+    await client.query("COMMIT");
+    res.json({success:true});
+  } catch {
+    await client.query("ROLLBACK");
+    logger.warn("Device notification registration failed");
+    res.status(503).json({error:"Could not enable notifications for this device. Please retry."});
+  } finally {client.release();}
+});
+router.post("/collectors/notifications/unsubscribe",async(req,res)=>{
+  const parsed=UnsubscribeMemberPushBody.safeParse(req.body);
+  if(!parsed.success) {res.status(400).json({error:"Choose a valid device subscription."});return;}
+  try {
+    await pool.query("DELETE FROM member_push_subscriptions WHERE id=$1 AND member_id=$2",
+      [pushEndpointId(parsed.data.endpoint),currentUserId(req)!]);
+    res.json({success:true});
+  } catch {res.status(503).json({error:"Could not confirm notifications were disabled. Please retry."});}
+});
+export default router;

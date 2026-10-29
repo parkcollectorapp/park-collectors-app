@@ -27,3 +27,12 @@ delivery.
 delivery-confirmation requirement for collection additions and seller payout.
 Buyer order refunds do not automatically refund unused EasyPost postage; make
 that separate owner action clear.
+
+Keep order tracking visible to buyers, sellers, and the owner, including after
+delivery. Show the carrier and full tracking number, with an official carrier
+tracking link when supported.
+
+**Why:** The owner explicitly requested tracking information on orders.
+
+**How to apply:** Preserve the distinction between tracking/label creation,
+confirmed shipment, and confirmed delivery in the order display.

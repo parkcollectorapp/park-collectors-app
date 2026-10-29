@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useCheckoutListing, useQuoteListingShipping, type Listing, type MarketplaceDeliveryAddress, type MarketplaceShippingQuote } from '@workspace/api-client-react';
 import { apiFailure } from './CollectorProfileGate';
 import { centsLabel } from '@/lib/marketplaceMoney';
+import { BUYER_SHIPPING_POLICY } from '@/lib/shippingPolicy';
 
 export function MarketplaceCheckout({ listing, close }: { listing: Listing; close: () => void }) {
   const [address, setAddress] = useState<MarketplaceDeliveryAddress>({ name: '', line1: '', line2: '', city: '', state: '', postalCode: '', country: 'US' });
@@ -34,6 +35,7 @@ export function MarketplaceCheckout({ listing, close }: { listing: Listing; clos
       <div className="modal-head"><div><div className="eyebrow">REVIEW YOUR PURCHASE</div><h2 className="story" id="shipping-title">Delivery &amp; shipping</h2></div>
         <button type="button" className="button-quiet" onClick={close} disabled={busy}>Close</button></div>
       <p>{listing.bucketName} · US delivery only. Shipping is calculated before you pay.</p>
+      <p className="order-meta" data-testid="text-buyer-ship-policy">{BUYER_SHIPPING_POLICY}</p>
       <form className="form-stack" onSubmit={calculate}>
         <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }} className="form-stack">
           <label>Recipient name<input className="input-night" required maxLength={200} autoComplete="shipping name" value={address.name} onChange={e => update('name', e.target.value)} /></label>

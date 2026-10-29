@@ -1,0 +1,155 @@
+import { pool, type PoolClient } from "@workspace/db";
+import { logger } from "./logger";
+import { sendMemberPush, sendMessageEmail, type NotificationSql } from "./memberNotificationTransport";
+
+type Event = { id: string; member_id: string; kind: string; source_id: string; thread_id: string | null };
+export async function enqueueMessageNotification(sql: NotificationSql, memberId: string, messageId: number, threadId: string) {
+  await sql.query(`INSERT INTO member_notification_events(id,member_id,kind,source_id,thread_id)
+    VALUES($1,$2,'message',$3,$4) ON CONFLICT(id) DO NOTHING`,
+  [`message:${messageId}`,memberId,String(messageId),threadId]);
+}
+export async function enqueueSaleNotification(sql: NotificationSql, memberId: string, orderId: string) {
+  // The established marketplace email queue remains the sole sale-email sender.
+  await sql.query(`INSERT INTO member_notification_events(id,member_id,kind,source_id,email_status)
+    VALUES($1,$2,'sale',$3,'skipped') ON CONFLICT(id) DO NOTHING`,[`sale:${orderId}`,memberId,orderId]);
+}
+
+export function notificationPayload(event: Event) {
+  return event.kind === "message"
+    ? { memberId:event.member_id,title:"New private message",body:"You have a new message. Sign in to read and reply.",
+      url:`/messages/${encodeURIComponent(event.thread_id!)}`,tag:`chat:${event.thread_id}` }
+    : { memberId:event.member_id,title:"You made a sale!",body:"Payment was confirmed for your listing. Open My orders and ship within 5 days.",
+      url:"/orders",tag:`sale:${event.source_id}` };
+}
+
+export async function notificationStillRelevant(sql: NotificationSql, event: Event) {
+  if (event.kind === "sale") {
+    const {rows:[order]}=await sql.query(`SELECT seller_id,state,paid_at FROM marketplace_orders WHERE id=$1`,[event.source_id]);
+    return !!order && order.seller_id===event.member_id && !!order.paid_at &&
+      ["paid","shipped","delivered","released"].includes(order.state);
+  }
+  const {rows:[message]}=await sql.query(`SELECT m.id FROM member_messages m
+    JOIN member_conversations c ON c.id=m.conversation_id
+    WHERE m.id=$1 AND c.id=$2 AND $3 IN(c.member_one,c.member_two) AND m.sender_id<>$3
+      AND m.id>CASE WHEN c.member_one=$3 THEN c.read_one ELSE c.read_two END
+      AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE
+        (b.blocker_id=$3 AND b.blocked_id=m.sender_id) OR (b.blocker_id=m.sender_id AND b.blocked_id=$3))`,
+  [event.source_id,event.thread_id,event.member_id]);
+  return !!message;
+}
+
+export async function fanOutMemberPush(sql: NotificationSql) {
+  await sql.query("BEGIN");
+  try {
+    const {rows}=await sql.query(`SELECT id,member_id,created_at FROM member_notification_events
+      WHERE push_queued=false ORDER BY created_at LIMIT 100 FOR UPDATE SKIP LOCKED`);
+    for (const event of rows) {
+      await sql.query(`INSERT INTO member_push_deliveries(id,event_id,subscription_id)
+        SELECT $1||':'||s.id,$1,s.id FROM member_push_subscriptions s
+        JOIN member_notification_events e ON e.id=$1
+        WHERE s.member_id=$2 AND s.created_at<=e.created_at ON CONFLICT(id) DO NOTHING`,
+      [event.id,event.member_id]);
+      await sql.query("UPDATE member_notification_events SET push_queued=true WHERE id=$1",[event.id]);
+    }
+    await sql.query("COMMIT");
+  } catch (error) { await sql.query("ROLLBACK"); throw error; }
+}
+
+export async function processMemberEmails(sql: NotificationSql, send=sendMessageEmail) {
+  const {rows}=await sql.query(`SELECT e.*,p.email,p.email_messages FROM member_notification_events e
+    JOIN collector_profiles p ON p.id=e.member_id WHERE e.kind='message'
+      AND e.email_status IN('pending','retry') AND e.email_next_attempt<=now()
+      ORDER BY (e.email_first_attempt IS NULL),e.created_at,e.id LIMIT 30`);
+  for(const event of rows) {
+    if(!event.email_messages || !event.email?.trim() || !await notificationStillRelevant(sql,event)) {
+      await sql.query("UPDATE member_notification_events SET email_status='skipped' WHERE id=$1",[event.id]); continue;
+    }
+    if(event.email_first_attempt && Date.now()-new Date(event.email_first_attempt).getTime()>23*3600_000) {
+      await sql.query(`UPDATE member_notification_events SET email_status='failed',
+        email_error='Uncertain email exceeded safe retry window; owner review required.' WHERE id=$1`,[event.id]); continue;
+    }
+    const {rows:[recent]}=await sql.query(`SELECT max(email_sent_at) sent FROM member_notification_events
+      WHERE member_id=$1 AND thread_id=$2 AND email_status='sent' AND email_sent_at>now()-interval '5 minutes'`,
+    [event.member_id,event.thread_id]);
+    if(recent?.sent) {
+      await sql.query("UPDATE member_notification_events SET email_next_attempt=$2 WHERE id=$1",
+        [event.id,new Date(new Date(recent.sent).getTime()+300_000)]); continue;
+    }
+    // Another event from this same batch may already have covered this message.
+    const {rows:[current]}=await sql.query("SELECT email_status,email_next_attempt FROM member_notification_events WHERE id=$1",[event.id]);
+    if(!["pending","retry"].includes(current?.email_status) || new Date(current.email_next_attempt).getTime()>Date.now()) continue;
+    const cutoff=new Date();
+    await sql.query("UPDATE member_notification_events SET email_first_attempt=COALESCE(email_first_attempt,now()) WHERE id=$1",[event.id]);
+    try {
+      const providerId=await send(event.email,event.thread_id,`collector-${event.id}`);
+      await sql.query(`UPDATE member_notification_events SET email_status='sent',email_sent_at=now(),
+        email_provider_id=$2,email_error=NULL WHERE id=$1`,[event.id,providerId]);
+      await sql.query(`UPDATE member_notification_events SET email_status='coalesced',email_provider_id=$4
+        WHERE member_id=$1 AND thread_id=$2 AND id<>$3 AND created_at<=$5 AND email_status IN('pending','retry')`,
+      [event.member_id,event.thread_id,event.id,providerId,cutoff]);
+    } catch {
+      await sql.query(`UPDATE member_notification_events SET email_status='retry',
+        email_error='Message email could not be confirmed; queued for retry.',email_next_attempt=now()+interval '1 minute' WHERE id=$1`,[event.id]);
+      await sql.query(`UPDATE member_notification_events SET email_next_attempt=GREATEST(email_next_attempt,now()+interval '1 minute')
+        WHERE member_id=$1 AND thread_id=$2 AND email_status IN('pending','retry')`,[event.member_id,event.thread_id]);
+      logger.warn("Message email could not be confirmed; durable retry scheduled");
+    }
+  }
+}
+
+export async function processMemberPush(sql: NotificationSql, send=(device:any,payload:object)=>sendMemberPush(sql,device,payload)) {
+  const {rows}=await sql.query(`SELECT d.id delivery_id,d.attempts,e.*,s.endpoint,s.p256dh,s.auth,s.id subscription_id
+    FROM member_push_deliveries d JOIN member_notification_events e ON e.id=d.event_id
+    JOIN member_push_subscriptions s ON s.id=d.subscription_id AND s.member_id=e.member_id
+    WHERE d.status IN('pending','retry') AND d.next_attempt<=now() ORDER BY e.created_at LIMIT 50`);
+  for(const event of rows) {
+    if(Date.now()-new Date(event.created_at).getTime()>86400_000 || !await notificationStillRelevant(sql,event)) {
+      await sql.query("UPDATE member_push_deliveries SET status='skipped' WHERE id=$1",[event.delivery_id]); continue;
+    }
+    await sql.query("UPDATE member_push_deliveries SET attempts=attempts+1 WHERE id=$1",[event.delivery_id]);
+    try {
+      await send(event,notificationPayload(event));
+      await sql.query("UPDATE member_push_deliveries SET status='sent',last_error=NULL WHERE id=$1",[event.delivery_id]);
+    } catch(error) {
+      const status=(error as {statusCode?:number}).statusCode;
+      if(status===404 || status===410) {
+        await sql.query("DELETE FROM member_push_subscriptions WHERE id=$1",[event.subscription_id]);
+      } else {
+        const failed=event.attempts>=7 || (status && status>=400 && status<500 && status!==429);
+        await sql.query(`UPDATE member_push_deliveries SET status=$2,last_error=$3,
+          next_attempt=now()+make_interval(secs=>$4) WHERE id=$1`,
+        [event.delivery_id,failed?"failed":"retry","Push delivery could not be confirmed.",Math.min(3600,15*2**event.attempts)]);
+      }
+    }
+  }
+}
+
+const busy={email:false,push:false};
+let started=false;
+async function runChannel(channel:"email"|"push") {
+  if(busy[channel]) return; busy[channel]=true;
+  let sql:PoolClient|undefined,locked=false;
+  const lock=channel==="email"?766231941:766231942;
+  try {
+    sql=await pool.connect();
+    locked=(await sql.query("SELECT pg_try_advisory_lock($1) locked",[lock])).rows[0].locked;
+    if(!locked) return;
+    if(channel==="email") await processMemberEmails(sql);
+    else {await fanOutMemberPush(sql); await processMemberPush(sql);}
+  } finally {
+    let discard=false;
+    try {if(locked) await sql?.query("SELECT pg_advisory_unlock($1)",[lock]);}
+    catch {discard=true;logger.warn("Notification lock cleanup failed; connection discarded");}
+    sql?.release(discard); busy[channel]=false;
+  }
+}
+export async function runMemberNotifications() {
+  await Promise.all([runChannel("email"),runChannel("push")]);
+}
+export function kickMemberNotifications() {
+  void runMemberNotifications().catch(()=>logger.warn("Member notification worker could not finish; automatic retry scheduled"));
+}
+export function startMemberNotificationWorker() {
+  if(started) return; started=true;
+  kickMemberNotifications(); setInterval(kickMemberNotifications,15000).unref();
+}

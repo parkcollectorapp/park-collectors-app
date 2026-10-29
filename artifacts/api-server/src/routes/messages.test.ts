@@ -7,7 +7,7 @@ import * as actualDb from "@workspace/db";
 
 const client=await actualDb.pool.connect();
 await client.query("BEGIN");
-for(const table of ["collector_profiles","member_conversations","member_messages","member_blocks","member_chat_reports"]) {
+for(const table of ["collector_profiles","member_conversations","member_messages","member_blocks","member_chat_reports","member_notification_events"]) {
   await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING DEFAULTS INCLUDING INDEXES) ON COMMIT DROP`);
 }
 await client.query("SET LOCAL search_path=pg_temp,public");

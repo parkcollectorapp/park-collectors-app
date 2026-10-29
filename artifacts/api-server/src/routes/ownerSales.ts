@@ -20,7 +20,7 @@ router.get("/collectors/admin/sales-report", async (req, res): Promise<void> => 
   const start = `${year}-01-01T00:00:00Z`, end = `${year + 1}-01-01T00:00:00Z`;
   const { rows } = await pool.query<ReportOrder>(`
     SELECT paid_at,released_at,refunded_at,gross_cents,platform_fee_cents,processing_fee_cents,
-      fee_cents,net_cents,transfer_id,refund_id FROM marketplace_orders
+      fee_cents,net_cents,payout_net_cents,transfer_id,refund_id FROM marketplace_orders
     WHERE (paid_at >= $1 AND paid_at < $2) OR (released_at >= $1 AND released_at < $2)
        OR (refunded_at >= $1 AND refunded_at < $2)`, [start, end]);
   addMarketplaceSales(months, rows);

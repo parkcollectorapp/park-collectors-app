@@ -2,6 +2,7 @@ import { ReplitConnectors } from "@replit/connectors-sdk";
 import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
 import { buildMarketplaceEmail, type MarketplaceEmailEvent, type MarketplaceEmailMessage } from "./marketplaceEmailContent";
+import { enqueueSaleNotification } from "./memberNotifications";
 
 type SqlClient = Pick<PoolClient, "query">;
 type Sender = (email: string, message: MarketplaceEmailMessage, key: string) => Promise<string>;
@@ -18,6 +19,7 @@ export async function enqueueMarketplaceEmails(client: SqlClient, orderId: strin
     FROM marketplace_orders o JOIN collector_profiles b ON b.id=o.buyer_id
       JOIN collector_profiles s ON s.id=o.seller_id WHERE o.id=$1`, [orderId]);
   if (!order) throw new Error("Cannot queue marketplace email for a missing order.");
+  if (event === "paid") await enqueueSaleNotification(client,order.seller_id,orderId);
   for (const role of ["buyer", "seller"] as const) {
     const email = order[`${role}_email`]?.trim();
     if (!email) continue;

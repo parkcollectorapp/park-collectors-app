@@ -7,6 +7,98 @@
 import * as zod from 'zod';
 
 
+export const getListingWithdrawalReportQueryYearMin = 2020;
+export const getListingWithdrawalReportQueryYearMax = 2100;
+
+export const getListingWithdrawalReportQueryQuarterMax = 4;
+
+
+
+export const GetListingWithdrawalReportQueryParams = zod.object({
+  "year": zod.coerce.number().int().min(getListingWithdrawalReportQueryYearMin).max(getListingWithdrawalReportQueryYearMax),
+  "quarter": zod.coerce.number().int().min(1).max(getListingWithdrawalReportQueryQuarterMax).optional()
+})
+
+export const GetListingWithdrawalReportResponse = zod.object({
+  "year": zod.int(),
+  "quarter": zod.int().nullable(),
+  "timezone": zod.string(),
+  "records": zod.array(zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "memberId": zod.string(),
+  "memberName": zod.string(),
+  "itemName": zod.string(),
+  "action": zod.enum(['canceled', 'deleted']),
+  "reason": zod.enum(['decided_not_to_sell', 'sold_elsewhere', 'lost_or_stolen', 'damaged', 'other']),
+  "note": zod.string(),
+  "removedAt": zod.coerce.date()
+}))
+})
+
+
+export const GetMemberNotificationSettingsResponse = zod.object({
+  "emailMessages": zod.boolean(),
+  "pushPublicKey": zod.string()
+})
+
+
+export const UpdateMemberNotificationSettingsBody = zod.object({
+  "emailMessages": zod.boolean()
+})
+
+export const UpdateMemberNotificationSettingsResponse = zod.object({
+  "emailMessages": zod.boolean(),
+  "pushPublicKey": zod.string()
+})
+
+
+export const subscribeMemberPushBodyEndpointMax = 2048;
+
+export const subscribeMemberPushBodyKeysP256dhMax = 100;
+
+export const subscribeMemberPushBodyKeysAuthMax = 30;
+
+
+
+export const SubscribeMemberPushBody = zod.object({
+  "endpoint": zod.string().max(subscribeMemberPushBodyEndpointMax),
+  "keys": zod.object({
+  "p256dh": zod.string().max(subscribeMemberPushBodyKeysP256dhMax),
+  "auth": zod.string().max(subscribeMemberPushBodyKeysAuthMax)
+})
+})
+
+export const SubscribeMemberPushResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const unsubscribeMemberPushBodyEndpointMax = 2048;
+
+
+
+export const UnsubscribeMemberPushBody = zod.object({
+  "endpoint": zod.string().max(unsubscribeMemberPushBodyEndpointMax)
+})
+
+export const UnsubscribeMemberPushResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const GetMyReferralsResponse = zod.object({
+  "eligible": zod.boolean(),
+  "code": zod.string().nullable(),
+  "totalReferrals": zod.int(),
+  "earnedMonths": zod.int(),
+  "creditedMonths": zod.int(),
+  "pendingCreditMonths": zod.int(),
+  "billingCreditCents": zod.int().nullable(),
+  "syncError": zod.boolean()
+})
+
+
 export const getOwnerSalesReportQueryYearMin = 2020;
 export const getOwnerSalesReportQueryYearMax = 2100;
 
@@ -840,6 +932,8 @@ export const saveMyProfileBodyTradingPolicyVersionMax = 40;
 
 export const saveMyProfileBodyTradingPolicySignatureMax = 120;
 
+export const saveMyProfileBodyReferralCodeMax = 40;
+
 export const saveMyProfileBodyNameMax = 120;
 
 export const saveMyProfileBodyPhoneMin = 5;
@@ -853,6 +947,7 @@ export const SaveMyProfileBody = zod.object({
   "tradingPolicyVersion": zod.string().max(saveMyProfileBodyTradingPolicyVersionMax).optional(),
   "tradingPolicySignature": zod.string().max(saveMyProfileBodyTradingPolicySignatureMax).optional(),
   "memberType": zod.enum(['Collector', 'Admirer', 'Disney Shopper']).optional(),
+  "referralCode": zod.string().max(saveMyProfileBodyReferralCodeMax).optional(),
   "name": zod.string().min(1).max(saveMyProfileBodyNameMax),
   "phone": zod.string().min(saveMyProfileBodyPhoneMin).max(saveMyProfileBodyPhoneMax),
   "groupConfirmed": zod.literal(true),
@@ -1403,6 +1498,16 @@ export const DeleteListingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const deleteListingBodyNoteMax = 1000;
+
+
+
+export const DeleteListingBody = zod.object({
+  "action": zod.enum(['canceled', 'deleted']),
+  "reason": zod.enum(['decided_not_to_sell', 'sold_elsewhere', 'lost_or_stolen', 'damaged', 'other']),
+  "note": zod.string().max(deleteListingBodyNoteMax).optional()
+})
+
 export const DeleteListingResponse = zod.object({
   "success": zod.boolean()
 })
@@ -1533,6 +1638,13 @@ export const GetMarketplaceOrdersResponseItem = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "shipBy": zod.string().nullish(),
+  "cancellationReason": zod.string().nullish(),
+  "cancellationFeeCents": zod.int().optional(),
+  "cancellationFeeRecoveredCents": zod.int().optional(),
+  "payoutDeductionCents": zod.int().optional(),
+  "actualPayoutCents": zod.int().nullish(),
+  "cancellationError": zod.string().nullish(),
   "labelState": zod.string().nullish(),
   "postageCents": zod.int().optional(),
   "labelUrl": zod.string().nullish(),
@@ -1614,6 +1726,13 @@ export const ActOnMarketplaceOrderResponse = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "shipBy": zod.string().nullish(),
+  "cancellationReason": zod.string().nullish(),
+  "cancellationFeeCents": zod.int().optional(),
+  "cancellationFeeRecoveredCents": zod.int().optional(),
+  "payoutDeductionCents": zod.int().optional(),
+  "actualPayoutCents": zod.int().nullish(),
+  "cancellationError": zod.string().nullish(),
   "labelState": zod.string().nullish(),
   "postageCents": zod.int().optional(),
   "labelUrl": zod.string().nullish(),
@@ -1766,6 +1885,13 @@ export const BuyOrderLabelResponse = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "shipBy": zod.string().nullish(),
+  "cancellationReason": zod.string().nullish(),
+  "cancellationFeeCents": zod.int().optional(),
+  "cancellationFeeRecoveredCents": zod.int().optional(),
+  "payoutDeductionCents": zod.int().optional(),
+  "actualPayoutCents": zod.int().nullish(),
+  "cancellationError": zod.string().nullish(),
   "labelState": zod.string().nullish(),
   "postageCents": zod.int().optional(),
   "labelUrl": zod.string().nullish(),
@@ -1790,6 +1916,20 @@ export const BuyOrderLabelResponse = zod.object({
   "transferId": zod.string().nullable(),
   "refundId": zod.string().nullable(),
   "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
+export const GetCancellationBalanceResponse = zod.object({
+  "outstandingCents": zod.int(),
+  "reservedCents": zod.int(),
+  "fees": zod.array(zod.object({
+  "orderId": zod.string(),
+  "itemName": zod.string(),
+  "feeCents": zod.int(),
+  "recoveredCents": zod.int(),
+  "reservedCents": zod.int(),
+  "createdAt": zod.string()
+}))
 })
 
 

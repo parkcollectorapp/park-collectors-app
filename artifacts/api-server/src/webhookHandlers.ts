@@ -1,5 +1,6 @@
 import { getStripeClient, getStripeSync, stripeReady } from "./stripeClient";
 import { withMarketplace } from "./lib/marketplace";
+import { processReferralEvent } from "./lib/referrals";
 
 export class WebhookHandlers {
   static async processWebhook(payload: Buffer, signature: string) {
@@ -12,5 +13,6 @@ export class WebhookHandlers {
     // Stripe rather than trusting a browser redirect or an event's amounts.
     const event = getStripeClient().webhooks.constructEvent(payload, signature, process.env.STRIPE_WEBHOOK_SECRET!);
     await withMarketplace(service => service.processEvent(event));
+    await processReferralEvent(event);
   }
 }

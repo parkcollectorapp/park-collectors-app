@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { enqueueMessageNotification } from "./memberNotifications";
 import type { PoolClient } from "@workspace/db";
 
 export class ChatError extends Error {
@@ -85,6 +86,7 @@ export class MemberMessaging {
       const {rows:[message]} = await this.client.query(`INSERT INTO member_messages(conversation_id,sender_id,body,client_nonce)
         VALUES($1,$2,$3,$4) RETURNING ${messageColumns}`, [id,viewer,body,nonce]);
       await this.client.query("UPDATE member_conversations SET updated_at=now() WHERE id=$1",[id]);
+      await enqueueMessageNotification(this.client,conversation.member.id,message.id,id);
       return message;
     });
   }

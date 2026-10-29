@@ -4,6 +4,102 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export type ListingWithdrawalInputAction = typeof ListingWithdrawalInputAction[keyof typeof ListingWithdrawalInputAction];
+
+
+export const ListingWithdrawalInputAction = {
+  canceled: 'canceled',
+  deleted: 'deleted',
+} as const;
+
+export type ListingWithdrawalInputReason = typeof ListingWithdrawalInputReason[keyof typeof ListingWithdrawalInputReason];
+
+
+export const ListingWithdrawalInputReason = {
+  decided_not_to_sell: 'decided_not_to_sell',
+  sold_elsewhere: 'sold_elsewhere',
+  lost_or_stolen: 'lost_or_stolen',
+  damaged: 'damaged',
+  other: 'other',
+} as const;
+
+export interface ListingWithdrawalInput {
+  action: ListingWithdrawalInputAction;
+  reason: ListingWithdrawalInputReason;
+  /** @maxLength 1000 */
+  note?: string;
+}
+
+export type ListingWithdrawalAction = typeof ListingWithdrawalAction[keyof typeof ListingWithdrawalAction];
+
+
+export const ListingWithdrawalAction = {
+  canceled: 'canceled',
+  deleted: 'deleted',
+} as const;
+
+export type ListingWithdrawalReason = typeof ListingWithdrawalReason[keyof typeof ListingWithdrawalReason];
+
+
+export const ListingWithdrawalReason = {
+  decided_not_to_sell: 'decided_not_to_sell',
+  sold_elsewhere: 'sold_elsewhere',
+  lost_or_stolen: 'lost_or_stolen',
+  damaged: 'damaged',
+  other: 'other',
+} as const;
+
+export interface ListingWithdrawal {
+  id: number;
+  listingId: number;
+  memberId: string;
+  memberName: string;
+  itemName: string;
+  action: ListingWithdrawalAction;
+  reason: ListingWithdrawalReason;
+  note: string;
+  removedAt: string;
+}
+
+export interface ListingWithdrawalReport {
+  year: number;
+  /** @nullable */
+  quarter: number | null;
+  timezone: string;
+  records: ListingWithdrawal[];
+}
+
+export interface MemberNotificationSettings {
+  emailMessages: boolean;
+  pushPublicKey: string;
+}
+
+export interface MemberNotificationPreferences {
+  emailMessages: boolean;
+}
+
+export type MemberPushSubscriptionKeys = {
+  /** @maxLength 100 */
+  p256dh: string;
+  /** @maxLength 30 */
+  auth: string;
+};
+
+export interface MemberPushSubscription {
+  /** @maxLength 2048 */
+  endpoint: string;
+  keys: MemberPushSubscriptionKeys;
+}
+
+export interface MemberPushRemoval {
+  /** @maxLength 2048 */
+  endpoint: string;
+}
+
+export interface MemberNotificationResult {
+  success: boolean;
+}
+
 export interface MemberWelcome {
   subject: string;
   /** @nullable */
@@ -461,6 +557,8 @@ export interface ProfileInput {
   /** @maxLength 120 */
   tradingPolicySignature?: string;
   memberType?: ProfileInputMemberType;
+  /** @maxLength 40 */
+  referralCode?: string;
   /**
      * @minLength 1
      * @maxLength 120
@@ -608,6 +706,21 @@ export interface Shelf {
   owned: Bucket[];
   wishlist: Bucket[];
   listings: Listing[];
+}
+
+export interface CancellationFee {
+  orderId: string;
+  itemName: string;
+  feeCents: number;
+  recoveredCents: number;
+  reservedCents: number;
+  createdAt: string;
+}
+
+export interface CancellationBalance {
+  outstandingCents: number;
+  reservedCents: number;
+  fees: CancellationFee[];
 }
 
 export interface SubmitSellerReviewInput {
@@ -1035,6 +1148,17 @@ export interface MarketplaceOrder {
   canReview?: boolean;
   review?: SellerReview | null;
   /** @nullable */
+  shipBy?: string | null;
+  /** @nullable */
+  cancellationReason?: string | null;
+  cancellationFeeCents?: number;
+  cancellationFeeRecoveredCents?: number;
+  payoutDeductionCents?: number;
+  /** @nullable */
+  actualPayoutCents?: number | null;
+  /** @nullable */
+  cancellationError?: string | null;
+  /** @nullable */
   labelState?: string | null;
   postageCents?: number;
   /** @nullable */
@@ -1173,6 +1297,32 @@ export interface CatalogImport {
   confirmedNewDesignReleaseIds?: string[];
   buckets: CatalogBucketInput[];
 }
+
+export type GetListingWithdrawalReportParams = {
+/**
+ * @minimum 2020
+ * @maximum 2100
+ */
+year: number;
+/**
+ * @minimum 1
+ * @maximum 4
+ */
+quarter?: number;
+};
+
+export type GetMyReferrals200 = {
+  eligible: boolean;
+  /** @nullable */
+  code: string | null;
+  totalReferrals: number;
+  earnedMonths: number;
+  creditedMonths: number;
+  pendingCreditMonths: number;
+  /** @nullable */
+  billingCreditCents: number | null;
+  syncError: boolean;
+};
 
 export type GetOwnerSalesReportParams = {
 /**

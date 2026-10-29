@@ -24,3 +24,16 @@ grant access to every unreported private thread.
 conversation membership. Serialize block/send decisions so committed blocks
 cannot be bypassed by a simultaneous send. Keep owner report review distinct
 from participant-only thread routes.
+
+Notify members of new private messages by email and opt-in browser push. Keep
+message-email preferences separate from release marketing and order emails.
+Do not include private message contents or contact details in notification
+previews; suppress queued alerts once read or blocked, and prevent signed-out
+or different-account devices from displaying the previous member's alerts.
+
+**Why:** The owner requested both email and push for new messages; shared-device
+notifications must preserve the same privacy as the member-only chat.
+
+**How to apply:** Coalesce message bursts rather than emailing every message.
+Enable browser permission only after a member's explicit action, show honest
+device/server failures, and retain safe provider-idempotent retries.

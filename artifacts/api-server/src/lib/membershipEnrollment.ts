@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { TRADING_POLICY_TEXT, TRADING_POLICY_VERSION } from "@workspace/api-zod/trading-policy";
 import { validMembershipTerms, type MembershipTermsInput } from "@workspace/api-zod/membership-terms";
 import { recordTermsAcceptance } from "./memberTerms";
+import { recordReferral } from "./referrals";
 
 export class TradingAgreementRequired extends Error {}
 
@@ -56,6 +57,7 @@ export async function initializeMembership() {
 type ProfileInput = MembershipTermsInput & {
   id: string; name: string; phone: string; email: string;
   memberType?: "Collector" | "Admirer" | "Disney Shopper";
+  referralCode?: string;
   shareCollection: boolean; showContact: boolean; releaseEmails: boolean;
   wishlistPrivate?: boolean;
 };
@@ -87,6 +89,7 @@ export async function upsertProfileWithinEnrollment(client: PoolClient, input: P
   // Same transaction as successful profile creation/group confirmation.
   // Edits, sign-ins and existing-member backfills never enqueue a welcome.
   if (memberNumber !== null) {
+    await recordReferral(client,input.id,input.email,input.referralCode);
     await recordTermsAcceptance(client, input.id, input);
     await client.query(`INSERT INTO member_policy_acceptances
       (member_id,policy_version,policy_text,policy_sha256,signature)

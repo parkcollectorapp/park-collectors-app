@@ -1,4 +1,19 @@
 // Shared by the API and web app. Amounts are integer USD cents.
+export const SHIPPING_DEADLINE_POLICY = {
+  version: "ship-five-days-v1",
+  hours: 120,
+  cancellationFlatCents: 500,
+  processingBasisPoints: 299,
+  processingFixedCents: 30,
+} as const;
+
+export function cancellationFeeCents(grossCents: number) {
+  if (!Number.isSafeInteger(grossCents) || grossCents < 0) throw new Error("Invalid cancellation amount.");
+  return SHIPPING_DEADLINE_POLICY.cancellationFlatCents +
+    Math.round(grossCents * SHIPPING_DEADLINE_POLICY.processingBasisPoints / 10000) +
+    SHIPPING_DEADLINE_POLICY.processingFixedCents;
+}
+
 export const MARKETPLACE_FEES = {
   model: "category-item-v2",
   platformPerBucketCents: 500,

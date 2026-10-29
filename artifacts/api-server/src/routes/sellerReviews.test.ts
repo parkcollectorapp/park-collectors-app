@@ -33,6 +33,7 @@ test("verified-delivery feedback: buyer only, one per purchase, validated, persi
     await client.query(`CREATE TEMP TABLE collector_profiles(
       id text PRIMARY KEY,name text NOT NULL,email text,group_confirmed boolean DEFAULT true) ON COMMIT DROP`);
     await client.query("CREATE TEMP TABLE marketplace_orders(LIKE public.marketplace_orders INCLUDING ALL) ON COMMIT DROP");
+    await client.query("CREATE TEMP TABLE cancellation_fee_allocations(LIKE public.cancellation_fee_allocations INCLUDING ALL) ON COMMIT DROP");
     await client.query("CREATE TEMP TABLE seller_reviews(LIKE public.seller_reviews INCLUDING ALL) ON COMMIT DROP");
     await client.query("SET LOCAL search_path TO pg_temp");
     await client.query(`INSERT INTO collector_profiles(id,name,email)

@@ -22,6 +22,7 @@ export type ReportOrder = {
   paid_at: Date | string | null; released_at: Date | string | null; refunded_at: Date | string | null;
   gross_cents: number; platform_fee_cents: number | null; processing_fee_cents: number | null;
   fee_cents: number; net_cents: number; transfer_id: string | null; refund_id: string | null;
+  payout_net_cents?: number | null;
 };
 
 export function addMarketplaceSales(months: OwnerSalesMonth[], orders: ReportOrder[]) {
@@ -34,12 +35,13 @@ export function addMarketplaceSales(months: OwnerSalesMonth[], orders: ReportOrd
     // App refunds are full-order refunds; pending refunds have no refunded_at.
     const refunded = order.refund_id && salesMonth(months, order.refunded_at);
     if (refunded) refunded.marketplaceRefundedCents += order.gross_cents;
-    const released = (order.transfer_id || order.net_cents === 0) && salesMonth(months, order.released_at);
+    const sellerPaid = order.payout_net_cents ?? order.net_cents;
+    const released = (order.transfer_id || sellerPaid === 0) && salesMonth(months, order.released_at);
     if (released) {
       // Historical percentage-fee orders predate the separate processing allowance.
       released.marketplacePlatformEarnedCents += order.platform_fee_cents ?? order.fee_cents;
       released.marketplaceProcessingAllowanceCents += order.processing_fee_cents ?? 0;
-      released.marketplaceSellerPaidCents += order.net_cents;
+      released.marketplaceSellerPaidCents += sellerPaid;
     }
   }
 }

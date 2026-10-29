@@ -6,6 +6,9 @@ import { applyApprovedCollectionTransfers } from "./lib/ownerCollectionTransfer"
 import { applyApprovedAccountCleanups } from "./lib/approvedAccountCleanup";
 import { startWelcomeWorker } from "./lib/memberWelcomes";
 import { startMarketplaceEmailWorker } from "./lib/marketplaceEmails";
+import { startShippingDeadlineWorker } from "./lib/shippingDeadlineWorker";
+import { startReferralWorker } from "./lib/referrals";
+import { startMemberNotificationWorker } from "./lib/memberNotifications";
 import { initializeResellerListings } from "./lib/resellerListings";
 
 const rawPort = process.env["PORT"];
@@ -36,6 +39,9 @@ async function start() {
   const { default: app } = await import("./app");
   startWelcomeWorker();
   startMarketplaceEmailWorker();
+  startShippingDeadlineWorker();
+  startReferralWorker();
+  startMemberNotificationWorker();
   app.listen(port, (err) => {
   if (err) {
     logger.error({ err }, "Error listening on port");

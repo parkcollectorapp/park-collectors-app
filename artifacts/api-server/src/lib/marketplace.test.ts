@@ -46,7 +46,7 @@ test("order actions reject outsiders, early release, seller delivery confirmatio
 
 test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipment, delivery, one transfer, refunds and cancellation", async () => {
   const client = await pool.connect();
-  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders", "bucket_states", "catalog_design_members", "marketplace_email_deliveries"];
+  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events"];
   const { rows: [before] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
   const sessions = new Map<string, Record<string, unknown>>();
   const transfers: { id: string; amount: number; destination: string; reversed: boolean; metadata: { marketplaceOrderId: string } }[] = [];
@@ -93,7 +93,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
         const transfer = { ...params, currency: "usd", id: `tr_${transfers.length + 1}`, reversed: false }; transfers.push(transfer); return transfer;
       },
     },
-    refunds: { list: async () => ({ data: [] }), create: async () => { refundCount++; return { id: "re_test", status: "succeeded" }; } },
+    refunds: { list: async () => ({ data: [] }), create: async () => { refundCount++; return { id: "re_test", status: "succeeded", amount: 11000 }; } },
   } as unknown as Stripe;
   try {
     for (const table of tables) await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`);
@@ -159,6 +159,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await market.processEvent(event); // webhook retry is idempotent
     order = await market.order(order.id);
     assert.equal(order.state, "paid");
+    assert.equal(order.fulfillment_policy, "ship-five-days-v1");
+    assert.equal(order.ship_by!.getTime() - order.paid_at!.getTime(), 120 * 3600000);
     assert.equal(transfers.length, 0);
     await assert.rejects(market.act(order.id, "owner", true, "release"), /not allowed/);
     await assert.rejects(market.act(order.id, "seller", false, "ship", "", ""), /required/);

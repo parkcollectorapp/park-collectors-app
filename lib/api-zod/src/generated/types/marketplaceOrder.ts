@@ -33,6 +33,17 @@ export interface MarketplaceOrder {
   canReview?: boolean;
   review?: SellerReview | null;
   /** @nullable */
+  shipBy?: string | null;
+  /** @nullable */
+  cancellationReason?: string | null;
+  cancellationFeeCents?: number;
+  cancellationFeeRecoveredCents?: number;
+  payoutDeductionCents?: number;
+  /** @nullable */
+  actualPayoutCents?: number | null;
+  /** @nullable */
+  cancellationError?: string | null;
+  /** @nullable */
   labelState?: string | null;
   postageCents?: number;
   /** @nullable */

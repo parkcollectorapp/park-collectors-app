@@ -30,6 +30,11 @@ import {
   getGetReleasesQueryKey, getGetMyProfileQueryKey, getGetMemberQueryKey,
 } from '@workspace/api-client-react';
 import type { Bucket, Listing, ListingInput, ProfileInput } from '@workspace/api-client-react';
+import { AccountReferrals } from '@/components/AccountReferrals';
+import { AccountNotifications } from '@/components/AccountNotifications';
+import { PushOwnerSync } from '@/components/PushOwnerSync';
+import { ReferralCodeField } from '@/components/ReferralCodeField';
+import { captureReferralFromSearch, clearReferralCode, readReferralCode } from '@/lib/referralCapture';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useParams, useSearch } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -56,8 +61,9 @@ import { CollectorRankingsView } from '@/components/CollectorRankings';
 import { ResellerRankingsPage } from '@/components/ResellerRankings';
 import { canViewCollection, canViewWishlist } from '@/components/shelfAccess';
 import { LandingPage } from '@/components/LandingPage';
-import { AdminOrders, ListingMoney, OrdersPage, PayoutCard } from '@/components/Marketplace';
+import { AdminOrders, ListingMoney, OrdersPage, PayoutArea, PayoutCard } from '@/components/Marketplace';
 import { ListingSaleFields } from '@/components/ListingSaleFields';
+import { SellerShippingAgreement, needsShippingAcknowledgment } from '@/components/SellerShippingAgreement';
 import { ListingPhotoPicker, ListingPhotos } from '@/components/ListingPhotos';
 import { validateListingMoney } from '@/lib/marketplaceMoney';
 import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isBucketCategory, isReseller, listingToInput, normaliseListingInput, productCategories, validateCategory, type CategorizedInput, type ProductCategory } from '@/lib/listingCategories';
@@ -69,6 +75,8 @@ import { OwnerSalesReports } from '@/components/OwnerSalesReports';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Capture ?ref= before Clerk or any redirect can strip the launch URL.
+captureReferralFromSearch(window.location.search);
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 function stripBase(path: string) {
@@ -438,6 +446,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   const [editing, setEditing] = useState<Listing | null>(null);
   const [duplicating, setDuplicating] = useState(false);
   const [photosBusy, setPhotosBusy] = useState(false);
+  const [shippingAccepted, setShippingAccepted] = useState(false);
   const [form, setForm] = useState<CategorizedInput>(blankListingInput());
   const [error, setError] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory | ''>('');
@@ -448,6 +457,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
       setEditing(null);
       setDuplicating(false);
       setForm(blankListingInput(requestedBucket));
+      setShippingAccepted(false);
       setError('');
       setOpen(true);
     }
@@ -459,8 +469,8 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   const ownListings = listings?.filter(l => l.memberId === profile?.id) || [];
   const split = splitForShopper(listings || [], profile?.id);
   const shown = resellerDashboard ? filterByCategory(ownListings, categoryFilter) : split.publicListings;
-  const reset = (listing?: Listing, duplicate = false) => { setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing) : blankListingInput()); setError(''); setOpen(true); };
-  const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } if (isBucketCategory(form.productCategory) && form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
+  const reset = (listing?: Listing, duplicate = false) => { setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing) : blankListingInput()); setShippingAccepted(false); setError(''); setOpen(true); };
+  const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (needsShippingAcknowledgment(form.type, shippingAccepted)) { setError('Please acknowledge the 5-day shipping requirement before submitting your listing.'); return; } const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } if (isBucketCategory(form.productCategory) && form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => { if (window.confirm(`Remove your listing for ${listing.bucketName}?`)) remove.mutate({ id: listing.id }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }) }); };
   const nonBucket = !isBucketCategory(form.productCategory);
   const card = (item: Listing) => <article key={item.id} className="listing-card surface" data-testid={`card-listing-${item.id}`}>
@@ -490,19 +500,20 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
       <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : duplicating ? 'A FRESH COPY' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : duplicating ? 'Duplicate as new listing' : 'New listing'}</h2></div><button className="icon-only" disabled={photosBusy || create.isPending || edit.isPending} onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
       <form onSubmit={submit} className="form-stack">
         <p className="listing-form-review-note" data-testid="text-listing-approval-notice">{editing ? 'Saving changes sends this listing back to the owner for review. It is hidden from shoppers until approved again.' : 'Every new listing is reviewed by the owner before shoppers can see it.'}</p>
+        {form.type !== 'trade' && <SellerShippingAgreement accepted={shippingAccepted} onChange={setShippingAccepted} />}
         {editing && editing.reviewStatus === 'rejected' && editing.reviewNote && <p className="form-error" data-testid="text-edit-review-note">Owner note: {editing.reviewNote}</p>}
         {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, saleUnit: 'single', itemCount: 1, photoSource: f.photoIds?.length ? 'upload' : 'catalog' } : { ...f, productCategory, saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
         {nonBucket
           ? <><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder="e.g. Haunted Mansion 50th anniversary pin" /></label><p className="listing-fee-preview" data-testid="text-upload-required">{categoryLabels[form.productCategory as ProductCategory]} listings are not in the bucket catalog, so at least one uploaded photo of the actual item is required.</p></>
           : <label>Bucket<select className="input-night" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value })}><option value="">Choose from catalog</option>{buckets?.map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label>}
-        <label>Offer type<select className="input-night" value={form.type} onChange={e => setForm({ ...form, type: e.target.value as ListingInput['type'] })}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
+        <label>Offer type<select className="input-night" value={form.type} onChange={e => { setForm({ ...form, type: e.target.value as ListingInput['type'] }); setShippingAccepted(false); }}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
         <ListingPhotoPicker uploadOnly={nonBucket} source={nonBucket ? 'upload' : form.photoSource} photoIds={form.photoIds} catalogUrl={nonBucket ? undefined : buckets?.find(bucket => bucket.id === form.bucketId)?.imageUrl}
           onChange={patch => { setForm(current => ({ ...current, ...patch })); setError(''); }} onBusy={setPhotosBusy} />
         {form.type !== 'trade' ? <ListingSaleFields form={form} setForm={setForm as (f: ListingInput) => void} /> : <p className="listing-fee-preview">Trade-only listings have no checkout. Arrange trades respectfully with the other collector.</p>}
         <label>Condition<input className="input-night" maxLength={100} value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })} placeholder="Describe the item's condition" /></label>
         <label>Notes<textarea className="input-night" maxLength={2000} rows={4} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="What should another collector know?" /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button-gold form-submit" data-testid="button-submit-listing" disabled={photosBusy || create.isPending || edit.isPending}>{photosBusy ? 'Uploading photos…' : create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save & resubmit for review' : 'Submit for approval'}</button>
+        <button className="button-gold form-submit" data-testid="button-submit-listing" disabled={photosBusy || create.isPending || edit.isPending || needsShippingAcknowledgment(form.type, shippingAccepted)}>{photosBusy ? 'Uploading photos…' : create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save & resubmit for review' : 'Submit for approval'}</button>
       </form>
     </section></div>}
   </>;
@@ -567,8 +578,8 @@ function Account() {
     try {
       const submitted = JSON.parse(pending) as TradingAgreementInput & { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: string };
       if (!submitted.name || !submitted.phone || !submitted.groupConfirmed || !validTradingAgreement(submitted)) return;
-      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true, tradingPolicyAccepted: submitted.tradingPolicyAccepted, tradingPolicySignature: submitted.tradingPolicySignature, tradingPolicyVersion: submitted.tradingPolicyVersion, acceptedPolicyIds: submitted.acceptedPolicyIds } }, {
-        onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
+      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true, tradingPolicyAccepted: submitted.tradingPolicyAccepted, tradingPolicySignature: submitted.tradingPolicySignature, tradingPolicyVersion: submitted.tradingPolicyVersion, acceptedPolicyIds: submitted.acceptedPolicyIds, referralCode: readReferralCode() || undefined } }, {
+        onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); clearReferralCode(); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
       });
     } catch { sessionStorage.removeItem('collector-signup-profile'); }
   }, [saveProfileMutation, qc]);
@@ -577,7 +588,7 @@ function Account() {
   const saveProfile = (e: FormEvent) => { e.preventDefault(); setMessage(''); const data: ProfileInput = { ...form, memberType: form.memberType || undefined, groupConfirmed: true }; save.mutate({ data }, { onSuccess: () => { setMessage('Your settings have been saved.'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMembersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMemberQueryKey(profile.id) }); }, onError: () => setMessage('We could not save those changes. Please try again.') }); };
   return <>
     <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin || isReseller(profile) ? <div className="collection-header-actions">{isReseller(profile) && <Link href="/reseller" className="button-quiet" data-testid="link-account-reseller"><Bookmark size={16} /> Reseller dashboard</Link>}{profile.isAdmin && <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link>}</div> : undefined} />
-    <AccountMembership /><PayoutCard />
+    <AccountMembership /><AccountNotifications /><AccountReferrals /><PayoutArea />
     <p><Link href="/welcome" className="text-link">App guide &amp; installation instructions <ArrowRight size={15} /></Link></p>
     <form className="account-form surface" onSubmit={saveProfile}>
       <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div>
@@ -650,6 +661,7 @@ function SignupGate() {
     <label>Email address<input className="input-night" type="email" required value={values.email} onChange={e => setValues({ ...values, email: e.target.value })} autoComplete="email" /></label>
     <label>Phone number<input className="input-night" type="tel" required minLength={5} maxLength={40} value={values.phone} onChange={e => setValues({ ...values, phone: e.target.value })} autoComplete="tel" /></label>
     <MemberTypeField value={values.memberType} required onChange={memberType => setValues({ ...values, memberType })} />
+    <ReferralCodeField />
     <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand Popcorn Collectors cannot verify this.</span></label>
     {error && <p role="alert" className="form-error">{error}</p>}
     <TradingAgreement value={agreement} onChange={setAgreement} />
@@ -746,7 +758,7 @@ function SessionQueries() {
     return created;
   }, [identity, setLocation]);
   useEffect(() => () => client.clear(), [client]);
-  return <QueryClientProvider key={identity} client={client}><TooltipProvider><Router /><Toaster /></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider key={identity} client={client}><TooltipProvider><PushOwnerSync identity={identity} /><Router /><Toaster /></TooltipProvider></QueryClientProvider>;
 }
 
 function ClerkProviderWithRoutes() {
