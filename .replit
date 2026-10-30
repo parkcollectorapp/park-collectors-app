@@ -30,5 +30,13 @@ POPCORN_RELEASES_FROM = "Disney Popcorn Bucket Collectors <alerts@updates.herewe
 POPCORN_APP_URL = "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app"
 POPCORN_RELEASES_REPLY_TO = "herewegotravel23@gmail.com"
 
+[userenv.development]
+STRIPE_ANNUAL_PRICE_ID = "price_1UW6hJKOG5kkDRtrwgCSe604"
+STRIPE_THREE_YEAR_PRICE_ID = "price_1UW6hJKOG5kkDRtrNfhzBjxd"
+
+[userenv.production]
+STRIPE_ANNUAL_PRICE_ID = "price_1UW6hJKOG5kkDRtrwgCSe604"
+STRIPE_THREE_YEAR_PRICE_ID = "price_1UW6hJKOG5kkDRtrNfhzBjxd"
+
 [objectStorage]
 defaultBucketID = "replit-objstore-c011773c-3497-46f9-81c8-b266c607ada7"
