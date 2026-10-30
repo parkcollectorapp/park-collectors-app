@@ -27,4 +27,6 @@ export interface BucketRelease {
   originalPrice?: string | null;
   /** @nullable */
   rareFact?: string | null;
+  /** @nullable */
+  behindBucketStory?: string | null;
 }

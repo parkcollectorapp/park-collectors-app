@@ -34,6 +34,11 @@ export interface Bucket {
      * @nullable
      */
   rareFact?: string | null;
+  /**
+     * Optional owner-supplied story about the history of this bucket.
+     * @nullable
+     */
+  behindBucketStory?: string | null;
   isNew: boolean;
   datePrecision: string;
   /** @nullable */

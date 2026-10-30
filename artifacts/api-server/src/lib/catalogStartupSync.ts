@@ -3,6 +3,7 @@ import catalog from "../data/authoritativeCatalog.json";
 import ownerGuide from "../data/ownerCollectorGuide.json";
 import originalPrices from "../data/originalPrices.json";
 import rareFacts from "../data/rareFacts.json";
+import behindBucketStories from "../data/behindBucketStories.json";
 
 type Client = PoolClient;
 type Row = Record<string, any>;
@@ -24,6 +25,19 @@ export async function syncRareFacts(client: Client, facts: Record<string, string
     await client.query(
       "UPDATE buckets SET rare_fact=$2 WHERE id=$1 AND rare_fact IS DISTINCT FROM $2",
       [id, fact],
+    );
+  }
+}
+// Story content is an independent bundle: omitted bucket IDs are left untouched
+// so later batches can add stories without clearing previously supplied text.
+export async function syncBehindBucketStories(
+  client: Client,
+  stories: Record<string, string | null> = behindBucketStories,
+) {
+  for (const [id, story] of Object.entries(stories)) {
+    await client.query(
+      "UPDATE buckets SET behind_bucket_story=$2 WHERE id=$1 AND behind_bucket_story IS DISTINCT FROM $2",
+      [id, story],
     );
   }
 }
@@ -321,6 +335,7 @@ export async function syncCatalogInTransaction(client: Client) {
       throw new Error(`Catalog sync coverage mismatch; transaction rolled back.`);
     await syncOriginalPrices(client);
     await syncRareFacts(client);
+    await syncBehindBucketStories(client);
 
     // Do not delete future owner-added designs or prevent their next startup.
     return { ...result, placeholders: result.records - result.photos, merged: needsMerge || needsElfMerge || needsDisney100Merge || needsRedTinMerge || needsJackMerge || needsMickeyMummyMerge || needsRecentMerge };

@@ -150,6 +150,7 @@ type BucketDesignSummary = {
   id: string;
   originalPrice?: string | null;
   rareFact?: string | null;
+  behindBucketStory?: string | null;
   releases: Array<{ id: string; originalPrice?: string | null; rareFact?: string | null }>;
 };
 
@@ -1060,6 +1061,7 @@ router.post("/collectors/admin/import", async (req, res): Promise<void> => {
         imageUrl: record.imageUrl ?? null,
         ...(record.originalPrice !== undefined ? { originalPrice: record.originalPrice } : {}),
         ...(record.rareFact !== undefined ? { rareFact: record.rareFact } : {}),
+        ...(record.behindBucketStory !== undefined ? { behindBucketStory: record.behindBucketStory } : {}),
       };
       const [inserted] = await tx
         .insert(bucketsTable)

@@ -629,6 +629,7 @@ export const GetBucketsResponseItem = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -649,7 +650,8 @@ export const GetBucketsResponseItem = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -749,6 +751,7 @@ export const GetBucketResponse = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -769,7 +772,8 @@ export const GetBucketResponse = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -864,6 +868,7 @@ export const GetReleasesResponseItem = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -884,7 +889,8 @@ export const GetReleasesResponseItem = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -1070,6 +1076,7 @@ export const GetMyShelfResponse = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -1090,7 +1097,8 @@ export const GetMyShelfResponse = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -1169,6 +1177,7 @@ export const GetMyShelfResponse = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -1189,7 +1198,8 @@ export const GetMyShelfResponse = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -2141,6 +2151,7 @@ export const GetMemberResponse = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -2161,7 +2172,8 @@ export const GetMemberResponse = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -2240,6 +2252,7 @@ export const GetMemberResponse = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -2260,7 +2273,8 @@ export const GetMemberResponse = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -2447,6 +2461,7 @@ export const RestoreDesignCombinationResponseItem = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -2467,7 +2482,8 @@ export const RestoreDesignCombinationResponseItem = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -2563,6 +2579,7 @@ export const GetAdminDesignsResponseItem = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -2583,7 +2600,8 @@ export const GetAdminDesignsResponseItem = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -2692,6 +2710,7 @@ export const CombineCatalogDesignsResponse = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -2712,7 +2731,8 @@ export const CombineCatalogDesignsResponse = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -2825,6 +2845,7 @@ export const PreviewDesignSeparationResponse = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -2845,7 +2866,8 @@ export const PreviewDesignSeparationResponse = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -2960,6 +2982,7 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish().describe('Original retail price at release, preserved verbatim including currency and tax notation.'),
   "rareFact": zod.string().nullish().describe('Optional owner-supplied rare fact about this bucket.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional owner-supplied story about the history of this bucket.'),
   "isNew": zod.boolean(),
   "datePrecision": zod.string(),
   "verification": zod.string().nullable(),
@@ -2980,7 +3003,8 @@ export const SeparateCatalogDesignResponseItem = zod.object({
   "owned": zod.boolean(),
   "imageUrl": zod.string().nullable(),
   "originalPrice": zod.string().nullish(),
-  "rareFact": zod.string().nullish()
+  "rareFact": zod.string().nullish(),
+  "behindBucketStory": zod.string().nullish()
 })),
   "communityRatingAverage": zod.number().nullish(),
   "communityRatingCount": zod.int().optional(),
@@ -3063,6 +3087,7 @@ export const ImportCatalogBody = zod.object({
   "releaseDate": zod.coerce.date().nullish(),
   "originalPrice": zod.string().nullish().describe('Optional original retail price text. Omit to preserve an existing price.'),
   "rareFact": zod.string().nullish().describe('Optional rare fact text. Omit to preserve an existing fact; null clears it.'),
+  "behindBucketStory": zod.string().nullish().describe('Optional story text. Omit to preserve an existing story; null clears it.'),
   "imageUrl": zod.url().nullish(),
   "datePrecision": zod.string().optional(),
   "destination": zod.string(),

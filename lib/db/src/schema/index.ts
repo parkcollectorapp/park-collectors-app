@@ -68,6 +68,7 @@ export const bucketsTable = pgTable("buckets", {
   imageUrl: text("image_url"),
   originalPrice: text("original_price"),
   rareFact: text("rare_fact"),
+  behindBucketStory: text("behind_bucket_story"),
   releaseHistory: jsonb("release_history").$type<ArchivedCatalogRelease[]>().notNull().default([]),
 });
 

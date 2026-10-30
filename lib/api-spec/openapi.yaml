@@ -1119,6 +1119,10 @@
             "type": ["string", "null"],
             "description": "Optional owner-supplied rare fact about this bucket."
           },
+          "behindBucketStory": {
+            "type": ["string", "null"],
+            "description": "Optional owner-supplied story about the history of this bucket."
+          },
           "isNew": {
             "type": "boolean"
           },
@@ -1316,7 +1320,8 @@
           "owned": { "type": "boolean" },
           "imageUrl": { "type": ["string", "null"] },
           "originalPrice": { "type": ["string", "null"] },
-          "rareFact": { "type": ["string", "null"] }
+          "rareFact": { "type": ["string", "null"] },
+          "behindBucketStory": { "type": ["string", "null"] }
         }
       },
       "Profile": {
@@ -1965,6 +1970,10 @@
           "rareFact": {
             "type": ["string", "null"],
             "description": "Optional rare fact text. Omit to preserve an existing fact; null clears it."
+          },
+          "behindBucketStory": {
+            "type": ["string", "null"],
+            "description": "Optional story text. Omit to preserve an existing story; null clears it."
           },
           "imageUrl": {
             "type": [

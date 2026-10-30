@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, 
 import { OriginalPrice } from './components/OriginalPrice';
 import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
 import { RareFact } from './components/RareFact';
+import { BehindBucket } from './components/BehindBucket';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
 import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
 import { CollectorGuideListing } from './components/CollectorGuideListing';
@@ -273,6 +274,7 @@ function BucketDetail() {
         <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
         <OriginalPrice price={bucket.originalPrice} />
         <RareFact fact={bucket.rareFact} />
+        <BehindBucket story={bucket.behindBucketStory} />
         <div className="gold-line" />
         <p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p>
         <TagGroup label="Characters" values={bucket.characters} />

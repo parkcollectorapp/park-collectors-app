@@ -22,6 +22,11 @@ export interface CatalogBucketInput {
      * @nullable
      */
   rareFact?: string | null;
+  /**
+     * Optional story text. Omit to preserve an existing story; null clears it.
+     * @nullable
+     */
+  behindBucketStory?: string | null;
   /** @nullable */
   imageUrl?: string | null;
   datePrecision?: string;

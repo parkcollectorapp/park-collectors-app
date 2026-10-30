@@ -55,7 +55,7 @@ try {
     .sort((a, b) => Number(a.id) - Number(b.id))
     // These fields have independent authoritative bundles; avoid duplicating
     // their values in a catalog export.
-    .map(({ originalPrice: _price, rareFact: _fact, ...record }) => record);
+    .map(({ originalPrice: _price, rareFact: _fact, behindBucketStory: _story, ...record }) => record);
   if (records.length !== 347 || records.filter(row => row.imageUrl).length !== 334)
     throw new Error("Snapshot coverage does not match the approved catalog.");
   const directory = new URL("../data/", import.meta.url);

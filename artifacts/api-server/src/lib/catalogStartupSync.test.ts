@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
-import { syncCatalogInTransaction, mergeCollectorStates, syncOriginalPrices, syncRareFacts } from "./catalogStartupSync";
+import { syncCatalogInTransaction, mergeCollectorStates, syncOriginalPrices, syncRareFacts, syncBehindBucketStories } from "./catalogStartupSync";
 import originalPrices from "../data/originalPrices.json";
 import rareFacts from "../data/rareFacts.json";
+import behindBucketStories from "../data/behindBucketStories.json";
 import catalog from "../data/authoritativeCatalog.json";
 import { catalogDesigns } from "./catalogDesigns";
 
@@ -101,6 +102,31 @@ test("rare facts bundle syncs all supplied texts and fact-only updates preserve 
     assert.equal((await client.query("SELECT rare_fact FROM buckets WHERE id='1'")).rows[0].rare_fact, null);
     assert.deepEqual(await snapshot(), before);
     assert.equal((await client.query("SELECT count(original_price)::int AS n FROM buckets")).rows[0].n, Object.keys(originalPrices).length);
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+  }
+});
+
+test("Behind the Bucket story bundle syncs supplied stories and leaves omitted buckets unchanged (rolled back)", async () => {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("UPDATE buckets SET behind_bucket_story='Temporary test story' WHERE id='1'");
+    await syncBehindBucketStories(client);
+    assert.equal(
+      (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='2'")).rows[0].behind_bucket_story,
+      behindBucketStories["2"],
+    );
+    assert.equal(
+      (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='1'")).rows[0].behind_bucket_story,
+      "Temporary test story",
+    );
+    await syncBehindBucketStories(client, { "2": "Revised test story" });
+    assert.equal(
+      (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='2'")).rows[0].behind_bucket_story,
+      "Revised test story",
+    );
   } finally {
     await client.query("ROLLBACK");
     client.release();
