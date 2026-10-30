@@ -30,7 +30,9 @@ describe('public landing membership offer',()=>{
     expect(screen.getByTestId('link-signin-hero').getAttribute('href')).toBe('/sign-in');
     expect(container.querySelectorAll('details')).toHaveLength(5);
     expect(container.textContent).not.toMatch(/founding|founder|forever/i);
-    expect(container.textContent).toContain('First 50 Members get the app FREE for the 1st year — then $4.99/month');
+    expect(container.textContent).toContain('First 50 Members get the app FREE for the 1st year');
+    expect(container.textContent).toContain('$49.99');
+    expect(container.textContent).toContain('$126');
     expect(container.querySelector('a[href="/privacy"]')).toBeTruthy();
     expect(screen.getByText(/All 360 premium buckets/)).toBeTruthy();
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('360-bucket');
@@ -48,8 +50,9 @@ describe('public landing membership offer',()=>{
     status.data={...status.data!,freeYearSpotsLeft:0};
     view.rerender(<LandingPage />);
     for(const position of ['hero','pricing','final']){
-      expect(screen.getByTestId(`link-join-${position}`).textContent).toContain('Join now — $4.99/month');
+      expect(screen.getByTestId(`link-join-${position}`).textContent).toContain('Join now — choose a membership plan');
       expect(screen.getByTestId(`text-spots-${position}`).textContent).toContain('All 50 free-year spots are claimed');
+      expect(screen.getByTestId(`text-spots-${position}`).textContent).toContain('$49.99');
     }
     expect(screen.queryByText('Claim your free-year spot')).toBeNull();
   });

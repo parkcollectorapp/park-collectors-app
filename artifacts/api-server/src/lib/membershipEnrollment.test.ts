@@ -71,7 +71,7 @@ test("49th/50th get 12 months, 51st pending; conversion and edits preserve origi
   } finally { await client.query("ROLLBACK");client.release(); }
 });
 
-test("free year expires at its exact boundary; Stripe active resumes access, other states do not",() => {
+test("free year expires at its exact boundary; active or trialing Stripe membership resumes access",() => {
   const end = "2027-03-01T12:00:00.000Z";
   const before = new Date("2027-03-01T11:59:59.999Z");
   const at = new Date(end);
@@ -79,7 +79,8 @@ test("free year expires at its exact boundary; Stripe active resumes access, oth
   assert.equal(membershipState(end,null,at),"pending_subscription");
   assert.equal(membershipState(end,"active",at),"active");
   assert.equal(membershipState(null,"active"),"active");
-  for (const status of ["past_due","canceled","unpaid","paused","incomplete","incomplete_expired","trialing"]) {
+  assert.equal(membershipState(null,"trialing"),"active");
+  for (const status of ["past_due","canceled","unpaid","paused","incomplete","incomplete_expired"]) {
     assert.equal(membershipState(null,status),"paused");
     assert.equal(membershipState(end,status,before),"free_year");
     assert.equal(membershipState(end,status,at),"paused");

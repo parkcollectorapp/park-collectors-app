@@ -19,6 +19,11 @@
 .membership-price { color:#e8c86f!important; font-size:24px!important; margin:16px 0!important; }
 .membership-alert { border:1px solid rgba(203,140,100,.45); background:rgba(53,40,73,.8); border-radius:12px; padding:10px 12px; color:#f0dcc0; }
 .membership-actions { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.membership-plan-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:100%; text-align:left; }
+.membership-plan-option { display:flex; flex-direction:column; justify-content:space-between; gap:12px; padding:15px; border:1px solid rgba(217,188,104,.24); border-radius:14px; background:rgba(35,29,67,.68); }
+.membership-plan-option strong { color:#f1d67f; font-family:var(--app-font-story); font-size:18px; }
+.membership-plan-option p { color:#c4bdd0; font-size:11px!important; margin:7px 0 0; }
+.membership-plan-option button { width:100%; }
 .gate-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 .membership-actions button:disabled { opacity:.6; cursor:not-allowed; transform:none; }
 .membership-notice { display:flex; align-items:center; gap:10px; color:#cfc9da; font-size:12px; padding:13px 16px; border-radius:13px; margin:0 0 20px; }
@@ -32,5 +37,6 @@
   .founding-promo { padding:17px; border-radius:16px; }
   .gate-actions { flex-direction:column; width:100%; }
   .gate-actions>* { width:100%; }
+  .membership-plan-options { grid-template-columns:1fr; }
   .header-identity .header-name { display:none; }
 }

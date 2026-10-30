@@ -54,6 +54,6 @@ describe('marketplace bucket grouping', () => {
     expect(groups.map(g => [g.key, g.offers.length])).toEqual([['pin:figment pin', 2], ['ears:figment pin', 1], ['311', 1], ['30', 1]]);
     render(<MarketplaceBucketGroups listings={listings.slice(0, 3)} renderListing={l => <article key={l.id}>{l.id}</article>} />);
     expect(screen.queryByText('View catalog bucket')).toBeNull();
-    expect(screen.getByTestId('text-group-category-pin:figment pin').textContent).toBe('Pin');
+    expect(screen.getByTestId('text-group-category-pin:figment pin').textContent).toBe('Pins');
   });
 });

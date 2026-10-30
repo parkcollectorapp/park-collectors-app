@@ -93,6 +93,21 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   groupConfirmed: boolean("group_confirmed").notNull().default(false),
 });
 
+// One-time membership plans grant access for a fixed period after Stripe
+// confirms payment. Checkout session IDs make webhook/return processing
+// idempotent without duplicating Stripe's payment records.
+export const membershipAccessPurchasesTable = pgTable("membership_access_purchases", {
+  checkoutSessionId: text("checkout_session_id").primaryKey(),
+  memberId: text("member_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  plan: text("plan").notNull(),
+  stripePriceId: text("stripe_price_id").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  paidAt: timestamp("paid_at", { withTimezone: true }).notNull(),
+  accessStartsAt: timestamp("access_starts_at", { withTimezone: true }).notNull(),
+  accessUntil: timestamp("access_until", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => [index("membership_access_member_until_idx").on(t.memberId, t.accessUntil)]);
+
 // Private acceptance evidence; never included in member directory responses.
 export const memberPolicyAcceptancesTable = pgTable("member_policy_acceptances", {
   memberId: text("member_id").primaryKey().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),

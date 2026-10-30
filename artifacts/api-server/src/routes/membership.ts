@@ -4,10 +4,12 @@ import { eq } from "drizzle-orm";
 import { currentUserId } from "../lib/collectorAccess";
 import { getMembership } from "../lib/membershipAccess";
 import { FREE_YEAR_LIMIT, freeYearSpotsLeft } from "../lib/membershipPolicy";
-import { getStripeClient, getStripeSync, stripeReady } from "../stripeClient";
+import { getStripeClient, getStripeSync, membershipPlanReady, stripeReady } from "../stripeClient";
 import { MEMBERSHIP_CHECKOUT_OPTIONS, MEMBERSHIP_PAYMENT_METHOD_POLICY } from "../lib/checkoutPaymentMethods";
 import { loadCatalogDesigns } from "../lib/catalogDesignStore";
 import { deliverReferralCredits } from "../lib/referrals";
+import { MEMBERSHIP_CHECKOUT_POLICY, membershipPriceId, parseMembershipPlan, validMembershipPrice } from "../lib/membershipPlans";
+import { recordPaidMembershipCheckout } from "../lib/membershipPurchases";
 
 const router = Router();
 router.use("/membership", (_req, res, next) => {
@@ -42,7 +44,13 @@ router.get("/membership/status", async (_req, res) => {
     db.select().from(bucketsTable),
   ]);
   res.json({profileCount:row.count,freeYearLimit:FREE_YEAR_LIMIT,
-    freeYearSpotsLeft:freeYearSpotsLeft(row.last),monthlyPrice:"$4.99",checkoutAvailable:stripeReady(),catalogCount:groupCatalogRecords(catalogRows).length});
+    freeYearSpotsLeft:freeYearSpotsLeft(row.last),monthlyPrice:"$4.99",checkoutAvailable:stripeReady(),
+    catalogCount:groupCatalogRecords(catalogRows).length,
+    plans:{
+      monthly:{available:membershipPlanReady("monthly"),price:"$4.99/month",trialDays:10},
+      annual:{available:membershipPlanReady("annual"),price:"$49.99",term:"12 months"},
+      threeYear:{available:membershipPlanReady("three_year"),price:"$126.00",term:"36 months"},
+    }});
 });
 
 router.get("/membership/me", async (req,res) => {
@@ -54,7 +62,9 @@ router.get("/membership/me", async (req,res) => {
 router.post("/membership/checkout", async (req,res) => {
   const profile = await billingMember(req,res);
   if (!profile) return;
-  if (!stripeReady()) { res.status(503).json({error:"Subscriptions opening shortly."}); return; }
+  const plan = parseMembershipPlan(req.body?.plan ?? "monthly");
+  if (!plan) { res.status(400).json({error:"Choose a valid membership plan."}); return; }
+  if (!membershipPlanReady(plan)) { res.status(503).json({error:"This membership plan is opening shortly."}); return; }
   const origin = appOrigin(req);
   const membership = await getMembership(profile.id);
   if (membership?.hasAccess) { res.status(409).json({error:"Your membership already has access."}); return; }
@@ -74,40 +84,68 @@ router.post("/membership/checkout", async (req,res) => {
     }
     // Commit the reference before Checkout can complete and deliver a webhook.
     await client.query("COMMIT");
-    // Banked referral months reduce future membership invoices, including
-    // the first subscription invoice when Stripe applies its customer credit.
-    await deliverReferralCredits(client,stripe,profile.id);
-    const price = await stripe.prices.retrieve(process.env.STRIPE_PRICE_ID!);
-    if (!price.active || price.unit_amount !== 499 || price.currency !== "usd" ||
-        price.recurring?.interval !== "month" || price.recurring.interval_count !== 1) {
-      res.status(503).json({error:"Subscriptions opening shortly."}); return;
+    if (plan === "monthly") {
+      // Referral credits apply to subscription invoices, not upfront payments.
+      await deliverReferralCredits(client,stripe,profile.id);
     }
-    const subscriptions = await stripe.subscriptions.list({customer:customerId,status:"all",limit:100});
-    const existing = subscriptions.data.find(s => s.items.data.some(item => item.price.id === price.id) &&
-      !["canceled","incomplete_expired"].includes(s.status));
-    if (existing) {
-      // Repair a payment/update billing rather than creating a second subscription.
-      const portal = await stripe.billingPortal.sessions.create({customer:customerId,return_url:`${origin}/account`});
-      res.json({url:portal.url}); return;
+    const priceId = membershipPriceId(plan);
+    if (!priceId) { res.status(503).json({error:"This membership plan is opening shortly."}); return; }
+    const price = await stripe.prices.retrieve(priceId);
+    if (!validMembershipPrice(plan, price)) {
+      res.status(503).json({error:"This membership plan is not configured correctly yet."}); return;
+    }
+    let trialDays = 0;
+    if (plan === "monthly") {
+      const subscriptions = await stripe.subscriptions.list({customer:customerId,status:"all",limit:100});
+      const existing = subscriptions.data.find(s => s.items.data.some(item => item.price.id === price.id) &&
+        !["canceled","incomplete_expired"].includes(s.status));
+      if (existing) {
+        // Repair a payment/update billing rather than creating a second subscription.
+        const portal = await stripe.billingPortal.sessions.create({customer:customerId,return_url:`${origin}/account`});
+        res.json({url:portal.url}); return;
+      }
+      // A member gets the trial once. A canceled trial cannot be restarted,
+      // but the member can still start a paid subscription.
+      trialDays = subscriptions.data.some(s =>
+        s.items.data.some(item => item.price.id === price.id) && s.trial_start !== null
+      ) ? 0 : 10;
     }
     const open = await stripe.checkout.sessions.list({customer:customerId,status:"open",limit:100});
     const memberSessions = open.data.filter(s => s.metadata?.collectorProfileId === profile.id);
-    // Existing sessions may have offered BNPL before this policy. Retire only
-    // this member's open sessions; never touch a completed checkout.
+    // Retire only this member's open sessions for a different plan or policy.
     for (const candidate of memberSessions) {
-      if (candidate.metadata?.paymentMethodPolicy !== MEMBERSHIP_PAYMENT_METHOD_POLICY) {
+      if (candidate.metadata?.membershipPlan !== plan ||
+          candidate.metadata?.membershipCheckoutPolicy !== MEMBERSHIP_CHECKOUT_POLICY ||
+          candidate.metadata?.paymentMethodPolicy !== MEMBERSHIP_PAYMENT_METHOD_POLICY) {
         await stripe.checkout.sessions.expire(candidate.id);
       }
     }
-    const session = memberSessions.find(s => s.metadata?.paymentMethodPolicy === MEMBERSHIP_PAYMENT_METHOD_POLICY) ??
+    const session = memberSessions.find(s => s.metadata?.membershipPlan === plan &&
+      s.metadata?.membershipCheckoutPolicy === MEMBERSHIP_CHECKOUT_POLICY &&
+      s.metadata?.paymentMethodPolicy === MEMBERSHIP_PAYMENT_METHOD_POLICY) ??
       await stripe.checkout.sessions.create({
         ...MEMBERSHIP_CHECKOUT_OPTIONS,
-        customer:customerId, mode:"subscription",line_items:[{price:price.id,quantity:1}],
-        client_reference_id:profile.id,metadata:{collectorProfileId:profile.id,paymentMethodPolicy:MEMBERSHIP_PAYMENT_METHOD_POLICY},
-        subscription_data:{metadata:{collectorProfileId:profile.id}},
+        customer:customerId,
+        mode:plan === "monthly" ? "subscription" : "payment",
+        line_items:[{price:price.id,quantity:1}],
+        ...(plan === "monthly" ? {
+          payment_method_collection:"always" as const,
+          subscription_data:{
+            ...(trialDays ? {trial_period_days:trialDays} : {}),
+            metadata:{collectorProfileId:profile.id,membershipPlan:plan},
+          },
+        } : {
+          payment_intent_data:{metadata:{collectorProfileId:profile.id,membershipPlan:plan}},
+        }),
+        client_reference_id:profile.id,
+        metadata:{
+          collectorProfileId:profile.id,membershipPlan:plan,
+          membershipCheckoutPolicy:MEMBERSHIP_CHECKOUT_POLICY,
+          paymentMethodPolicy:MEMBERSHIP_PAYMENT_METHOD_POLICY,
+        },
         success_url:`${origin}/?membership=success&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url:`${origin}/?membership=canceled`,
-      },{idempotencyKey:`collector-checkout-wallets:${profile.id}:${Math.floor(Date.now()/60000)}`});
+      },{idempotencyKey:`collector-checkout:${profile.id}:${plan}:${Math.floor(Date.now()/60000)}`});
     res.json({url:session.url});
   } catch (error) {
     await client.query("ROLLBACK");
@@ -130,12 +168,21 @@ router.post("/membership/verify", async (req,res) => {
   const stripe = getStripeClient();
   const session = await stripe.checkout.sessions.retrieve(sessionId);
   const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
+  const plan = parseMembershipPlan(session.metadata?.membershipPlan);
   if (session.client_reference_id !== profile.id || customerId !== profile.stripeCustomerId ||
-      session.metadata?.collectorProfileId !== profile.id || session.mode !== "subscription") {
+      session.metadata?.collectorProfileId !== profile.id || !plan) {
     res.status(403).json({error:"This checkout does not belong to your account."}); return;
   }
-  if (session.status !== "complete" || !["paid","no_payment_required"].includes(session.payment_status) || !session.subscription) {
-    res.status(409).json({error:"Payment is not complete. Your collection is safe; try checking again shortly."}); return;
+  if (plan !== "monthly") {
+    if (session.mode !== "payment" || session.status !== "complete" || session.payment_status !== "paid") {
+      res.status(409).json({error:"Payment is not complete. Your collection is safe; try checking again shortly."}); return;
+    }
+    await recordPaidMembershipCheckout(sessionId, profile.id);
+    res.json(await getMembership(profile.id)); return;
+  }
+  if (session.mode !== "subscription" || session.status !== "complete" ||
+      !["paid","no_payment_required"].includes(session.payment_status) || !session.subscription) {
+    res.status(409).json({error:"Your trial or payment is not confirmed yet. Your collection is safe; check again shortly."}); return;
   }
   const subId = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
   // Fetch authoritative Stripe state, never trust the browser's success flag.

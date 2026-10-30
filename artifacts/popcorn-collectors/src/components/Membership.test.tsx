@@ -41,8 +41,12 @@ describe('membership rendering never exposes catalog content before access is ve
   it('member 51 sees price and disabled opening-shortly state, not catalog',()=>{
     show();
     expect(screen.queryByText('Protected catalog content')).toBeNull();
-    expect(screen.getByText('$4.99/month — cancel anytime')).toBeTruthy();
+    expect(screen.getByText('10-day free trial. A card is required now; your monthly charge starts after the trial.')).toBeTruthy();
+    expect(screen.getByText('One payment for 12 months of full access.')).toBeTruthy();
+    expect(screen.getByText('One payment for 36 months of full access.')).toBeTruthy();
     expect(screen.getByTestId('button-start-subscription')).toHaveProperty('disabled',true);
+    expect(screen.getByTestId('button-start-annual')).toHaveProperty('disabled',true);
+    expect(screen.getByTestId('button-start-three-year')).toHaveProperty('disabled',true);
   });
   it('subscription-required screen offers referrals without unlocking the catalog',()=>{
     show();

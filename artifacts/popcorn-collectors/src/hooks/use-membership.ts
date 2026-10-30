@@ -7,12 +7,20 @@ export type MembershipStatus = {
   monthlyPrice: string;
   checkoutAvailable: boolean;
   catalogCount?: number;
+  plans?: {
+    monthly: { available: boolean; price: string; trialDays: number };
+    annual: { available: boolean; price: string; term: string };
+    threeYear: { available: boolean; price: string; term: string };
+  };
 };
 
+export type MembershipPlan = 'monthly' | 'annual' | 'three_year';
 export type MembershipState = 'free_year' | 'active' | 'pending_subscription' | 'paused';
 
 export type MyMembership = {
   lifetimeFree?: boolean;
+  paidAccessUntil?: string | null;
+  paidPlan?: 'annual' | 'three_year' | null;
   freeAccessUntil: string | null;
   memberNumber: number;
   state: MembershipState;
@@ -68,7 +76,7 @@ export function useMyMembership({ enabled }: { enabled: boolean }) {
 }
 
 export function useStartCheckout() {
-  return useMutation({ mutationFn: () => request<{ url: string }>('/api/membership/checkout', { method: 'POST', body: '{}' }) });
+  return useMutation({ mutationFn: (plan: MembershipPlan) => request<{ url: string }>('/api/membership/checkout', { method: 'POST', body: JSON.stringify({ plan }) }) });
 }
 
 export function useVerifyCheckout() {

@@ -3,7 +3,7 @@ import { pool } from "@workspace/db";
 import { GetOwnerSalesReportResponse } from "@workspace/api-zod";
 import { currentUserId, getAdminEmail } from "../lib/collectorAccess";
 import { getStripeClient } from "../stripeClient";
-import { addMarketplaceSales, collectMembershipSales, emptySalesMonths, type ReportOrder } from "../lib/ownerSalesReport";
+import { addMarketplaceSales, addUpfrontMembershipPurchases, collectMembershipSales, emptySalesMonths, type ReportOrder } from "../lib/ownerSalesReport";
 
 const router = Router();
 router.get("/collectors/admin/sales-report", async (req, res): Promise<void> => {
@@ -46,6 +46,10 @@ router.get("/collectors/admin/sales-report", async (req, res): Promise<void> => 
       membershipError = "Membership receipts could not be loaded from Stripe. Retry or check Stripe permissions; marketplace figures remain available.";
     }
   }
+  const { rows: upfrontMemberships } = await pool.query<{ paid_at: Date | string; amount_cents: number }>(`
+    SELECT paid_at,amount_cents FROM membership_access_purchases
+    WHERE paid_at >= $1 AND paid_at < $2`, [start, end]);
+  addUpfrontMembershipPurchases(months, upfrontMemberships);
   res.json(GetOwnerSalesReportResponse.parse({
     year, currency: "USD", timezone: "UTC", generatedAt: new Date().toISOString(),
     membershipAvailable, membershipError, stripeMode, months,

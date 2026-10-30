@@ -46,6 +46,18 @@ export function addMarketplaceSales(months: OwnerSalesMonth[], orders: ReportOrd
   }
 }
 
+export function addUpfrontMembershipPurchases(
+  months: OwnerSalesMonth[],
+  purchases: { paid_at: Date | string; amount_cents: number }[],
+) {
+  for (const purchase of purchases) {
+    const month = salesMonth(months, purchase.paid_at);
+    if (!month) continue;
+    month.membershipPayments++;
+    month.membershipCollectedCents += purchase.amount_cents;
+  }
+}
+
 export function addMembershipInvoice(
   months: OwnerSalesMonth[], invoice: Stripe.Invoice, priceId: string, memberSubscriptionIds: Set<string>,
 ) {

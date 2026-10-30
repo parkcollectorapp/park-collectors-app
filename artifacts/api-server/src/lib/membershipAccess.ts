@@ -11,24 +11,36 @@ export async function getMembership(id: string) {
   if (!profile) return null;
   let status: string | null = null;
   let hasSubscription = false;
+  let paidAccessUntil: Date | null = null;
+  let paidPlan: string | null = null;
   const owner = isAdminEmail(profile.email);
   const lifetimeFree = hasLifetimeMembership(profile.email);
   const inFreeYear = membershipState(profile.freeAccessUntil) === "free_year";
+  const { rows: [purchase] } = await pool.query(
+    `SELECT plan, max(access_until) AS access_until FROM membership_access_purchases
+     WHERE member_id=$1 GROUP BY plan ORDER BY max(access_until) DESC LIMIT 1`,
+    [profile.id],
+  );
+  if (purchase?.access_until && new Date(purchase.access_until) > new Date()) {
+    paidAccessUntil = new Date(purchase.access_until);
+    paidPlan = purchase.plan as string;
+  }
   if (!inFreeYear && !owner && !lifetimeFree && stripeReady() && profile.stripeCustomerId) {
     // Stripe data belongs in the sync-managed stripe schema, not duplicate tables.
     const { rows: [subscription] } = await pool.query(`SELECT status FROM stripe.subscriptions s
       WHERE customer=$1 AND EXISTS (
         SELECT 1 FROM jsonb_array_elements(s.items->'data') item
         WHERE item->'price'->>'id'=$2)
-      ORDER BY CASE WHEN status='active' THEN 0 ELSE 1 END,created DESC LIMIT 1`,
+      ORDER BY CASE WHEN status IN ('active','trialing') THEN 0 ELSE 1 END,created DESC LIMIT 1`,
     [profile.stripeCustomerId,process.env.STRIPE_PRICE_ID!]);
     status = subscription?.status ?? null;
     hasSubscription = !!subscription && !["canceled","incomplete_expired"].includes(subscription.status);
   }
-  const state = membershipState(profile.freeAccessUntil, status, new Date(), lifetimeFree);
+  const state = paidAccessUntil ? "active" : membershipState(profile.freeAccessUntil, status, new Date(), lifetimeFree);
   return {
     freeAccessUntil: lifetimeFree ? null : profile.freeAccessUntil?.toISOString() ?? null, memberNumber: profile.memberNumber,
     lifetimeFree,
+    paidAccessUntil: paidAccessUntil?.toISOString() ?? null, paidPlan,
     state, hasAccess: owner || state === "free_year" || state === "active",
     hasSubscription, checkoutAvailable: stripeReady(),
   };

@@ -5,7 +5,7 @@ import { useLocation } from 'wouter';
 import { CreditCard, LoaderCircle, LockKeyhole, RefreshCw, Sparkles, Star } from 'lucide-react';
 import {
   clearMemberCaches, myMembershipKey, MembershipError, useMembershipStatus, useMyMembership,
-  useOpenPortal, useStartCheckout, useVerifyCheckout, type MyMembership,
+  useOpenPortal, useStartCheckout, useVerifyCheckout, type MembershipPlan, type MyMembership,
 } from '@/hooks/use-membership';
 import '../membership.css';
 
@@ -21,10 +21,10 @@ export function FoundingSpotsPromo({ variant = 'landing' }: { variant?: 'landing
     <div className="founding-promo-burst" aria-hidden="true" />
     <div className="eyebrow"><Sparkles size={13} aria-hidden="true" /> {spotsLeft ? 'FIRST 50 MEMBERS' : 'COLLECTOR MEMBERSHIP'}</div>
     {isLoading ? <div className="founding-promo-skeleton skeleton" aria-label="Loading free-year spots" />
-      : isError || !data ? <p className="founding-promo-line story">$4.99/month — cancel anytime</p>
-      : <p className="founding-promo-line story" data-testid="text-free-year-spots">{spotsLeft ? `${data.freeYearSpotsLeft} of ${data.freeYearLimit} free-year spots left` : `${data.monthlyPrice}/month — cancel anytime`}</p>}
+      : isError || !data ? <p className="founding-promo-line story">10-day trial, then $4.99/month; or pay upfront</p>
+      : <p className="founding-promo-line story" data-testid="text-free-year-spots">{spotsLeft ? `${data.freeYearSpotsLeft} of ${data.freeYearLimit} free-year spots left` : '10-day trial, then $4.99/month; or pay upfront'}</p>}
     {spotsLeft && <div className="founding-meter" aria-hidden="true"><span style={{ transform: `scaleX(${Math.max(0, Math.min(1, data.freeYearSpotsLeft / data.freeYearLimit))})` }} /></div>}
-    <p className="founding-promo-note">First 50 Members get the app FREE for the 1st year — then $4.99/month. Your free year starts when your collector profile is created. Spots are not reserved before your profile is complete.</p>
+    <p className="founding-promo-note">First 50 Members get the app FREE for the 1st year. After that, choose a 10-day trial then monthly billing, $49.99 for one year, or $126 for three years. The monthly trial requires a card. Your free year starts when your collector profile is created.</p>
   </aside>;
 }
 
@@ -102,11 +102,11 @@ export function MembershipCheck({ children }: { children: ReactNode }) {
 
 function stateCopy(membership: MyMembership) {
   if (membership.state === 'paused') return { eyebrow: 'MEMBERSHIP PAUSED', title: 'Your cabinet is resting', body: 'Your subscription is paused or a payment needs attention. Your collection, wishlist, and profile are saved exactly as you left them — resume to open the catalog again.' };
-  return { eyebrow: 'ONE LAST STEP', title: 'Start your collector membership', body: membership.freeAccessUntil ? 'Your free year has ended. Your profile, collection, and wishlist are saved — subscribe for $4.99/month to open the catalog again.' : 'The first 50 free-year spots have been claimed. Your profile and collection are kept — start a $4.99/month subscription to open the catalog.' };
+  return { eyebrow: 'ONE LAST STEP', title: 'Start your collector membership', body: membership.freeAccessUntil ? 'Your free year has ended. Your profile, collection, and wishlist are saved — choose a membership plan to open the catalog again.' : 'The first 50 free-year spots have been claimed. Your profile and collection are kept — choose a membership plan to open the catalog.' };
 }
 
 function MembershipNotice({ membership }: { membership: MyMembership }) {
-  return <div className="membership-notice surface" role="status"><LockKeyhole size={16} aria-hidden="true" /><span>{membership.state === 'paused' ? 'Your membership is paused.' : 'Your membership is not active yet.'} You can update account settings here; the catalog opens once your subscription is active.</span></div>;
+  return <div className="membership-notice surface" role="status"><LockKeyhole size={16} aria-hidden="true" /><span>{membership.state === 'paused' ? 'Your membership is paused.' : 'Your membership is not active yet.'} Choose a plan here; your profile and collection stay saved.</span></div>;
 }
 
 function MembershipRequired({ membership, canceled, onDismissCanceled }: { membership: MyMembership; canceled: boolean; onDismissCanceled: () => void }) {
@@ -119,29 +119,52 @@ function MembershipRequired({ membership, canceled, onDismissCanceled }: { membe
     <h1 id="membership-required-title" className="story">{copy.title}</h1>
     {canceled && <p className="membership-alert" role="alert">Checkout was canceled — no charge was made. Your profile is saved whenever you're ready. <button type="button" className="clear-button" onClick={onDismissCanceled}>Dismiss</button></p>}
     <p>{copy.body}</p>
-    <p className="membership-price story">{price}/month — cancel anytime</p>
+    <p className="membership-price story">{price}/month after a 10-day free trial, or $49.99 for 12 months / $126 for 36 months</p>
     <ManageMembershipActions membership={membership} />
     <p className="auth-footnote">Member number {membership.memberNumber}. Payments are handled securely by Stripe.</p>
   </section>;
 }
 
-export function ManageMembershipActions({ membership }: { membership: MyMembership }) {
+export function ManageMembershipActions({ membership, allowPlanCheckout = true }: { membership: MyMembership; allowPlanCheckout?: boolean }) {
   const checkout = useStartCheckout();
   const portal = useOpenPortal();
+  const status = useMembershipStatus();
   const [error, setError] = useState('');
-  const go = (mutation: typeof checkout) => {
+  const goCheckout = (plan: MembershipPlan) => {
     setError('');
-    mutation.mutate(undefined, {
+    checkout.mutate(plan, {
       onSuccess: ({ url }) => { window.location.assign(url); },
       onError: err => setError(err instanceof MembershipError && err.status === 503 ? 'Subscriptions are opening shortly. Please check back soon.' : (err instanceof MembershipError && err.data?.error) || 'That could not be opened. Please try again.'),
     });
   };
-  const needsCheckout = !membership.hasAccess && !membership.hasSubscription;
+  const goPortal = () => {
+    setError('');
+    portal.mutate(undefined, {
+      onSuccess: ({ url }) => { window.location.assign(url); },
+      onError: err => setError(err instanceof MembershipError && err.data?.error || 'Billing settings could not be opened. Please try again.'),
+    });
+  };
+  const plans = status.data?.plans;
+  const monthlyAvailable = plans?.monthly.available ?? membership.checkoutAvailable;
+  const annualAvailable = plans?.annual.available ?? false;
+  const threeYearAvailable = plans?.threeYear.available ?? false;
+  const busy = checkout.isPending || portal.isPending;
   return <div className="membership-actions">
-    <div className="gate-actions">
-      {needsCheckout && <button type="button" className="button-gold" disabled={!membership.checkoutAvailable || checkout.isPending} onClick={() => go(checkout)} data-testid="button-start-subscription">{checkout.isPending ? <><LoaderCircle size={16} className="animate-spin" /> Opening checkout…</> : <><CreditCard size={16} /> {membership.checkoutAvailable ? 'Subscribe & open the cabinet' : 'Subscriptions opening shortly'}</>}</button>}
-      {membership.hasSubscription && <button type="button" className={membership.hasAccess ? 'button-quiet' : 'button-gold'} disabled={portal.isPending} onClick={() => go(portal)} data-testid="button-manage-subscription">{portal.isPending ? <><LoaderCircle size={16} className="animate-spin" /> Opening…</> : <><CreditCard size={16} /> {membership.state === 'paused' ? 'Resume or update payment' : 'Manage subscription'}</>}</button>}
-    </div>
+    {membership.hasSubscription && <button type="button" className="button-quiet" disabled={busy} onClick={goPortal} data-testid="button-manage-subscription">{portal.isPending ? <><LoaderCircle size={16} className="animate-spin" /> Opening…</> : <><CreditCard size={16} /> {membership.state === 'paused' ? 'Resume or update payment' : 'Manage monthly plan'}</>}</button>}
+    {allowPlanCheckout && <div className="membership-plan-options">
+      <article className="membership-plan-option">
+        <div><strong>$4.99 / month</strong><p>10-day free trial. A card is required now; your monthly charge starts after the trial.</p></div>
+        <button type="button" className="button-gold" disabled={!monthlyAvailable || busy || membership.hasSubscription} onClick={() => goCheckout('monthly')} data-testid="button-start-subscription">{checkout.isPending && checkout.variables === 'monthly' ? <><LoaderCircle size={16} className="animate-spin" /> Opening checkout…</> : <><CreditCard size={16} /> {monthlyAvailable ? (membership.hasSubscription ? 'Manage monthly plan' : 'Start 10-day free trial') : 'Monthly plan opening shortly'}</>}</button>
+      </article>
+      <article className="membership-plan-option">
+        <div><strong>$49.99 upfront</strong><p>One payment for 12 months of full access.</p></div>
+        <button type="button" className="button-quiet" disabled={!annualAvailable || busy} onClick={() => goCheckout('annual')} data-testid="button-start-annual">{checkout.isPending && checkout.variables === 'annual' ? <><LoaderCircle size={16} className="animate-spin" /> Opening checkout…</> : <><CreditCard size={16} /> {annualAvailable ? 'Pay for 1 year' : 'Upfront plan opening shortly'}</>}</button>
+      </article>
+      <article className="membership-plan-option">
+        <div><strong>$126 upfront</strong><p>One payment for 36 months of full access.</p></div>
+        <button type="button" className="button-quiet" disabled={!threeYearAvailable || busy} onClick={() => goCheckout('three_year')} data-testid="button-start-three-year">{checkout.isPending && checkout.variables === 'three_year' ? <><LoaderCircle size={16} className="animate-spin" /> Opening checkout…</> : <><CreditCard size={16} /> {threeYearAvailable ? 'Pay for 3 years' : 'Upfront plan opening shortly'}</>}</button>
+      </article>
+    </div>}
     {error && <p className="form-error" role="alert">{error}</p>}
   </div>;
 }
@@ -156,10 +179,14 @@ export function AccountMembership() {
   const label = m.lifetimeFree ? 'Lifetime free membership — no subscription required'
     : inFreeYear && m.freeAccessUntil
     ? `Free year ends ${new Date(m.freeAccessUntil).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} — then $4.99/month`
+    : m.paidAccessUntil
+    ? `${m.paidPlan === 'three_year' ? 'Three-year' : 'Annual'} plan active until ${new Date(m.paidAccessUntil).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`
+    : m.hasSubscription ? (m.state === 'active' ? 'Monthly membership active' : 'Monthly membership paused')
     : m.state === 'active' ? 'Active monthly membership' : m.state === 'paused' ? 'Membership paused' : 'Subscription not started';
   return <section className="membership-card surface" aria-labelledby="account-membership-title" data-testid="section-account-membership">
     <div className="form-section-title"><Star size={20} /><div><h2 id="account-membership-title" className="story">Membership</h2><p>Member number {m.memberNumber}</p></div></div>
     <p className="membership-state" data-testid="text-membership-state"><FoundingBadge show={inFreeYear} /> {label}</p>
-    {!inFreeYear && <ManageMembershipActions membership={m} />}
+    {!inFreeYear && !m.lifetimeFree && (!m.hasAccess || m.hasSubscription) &&
+      <ManageMembershipActions membership={m} allowPlanCheckout={!m.hasAccess} />}
   </section>;
 }

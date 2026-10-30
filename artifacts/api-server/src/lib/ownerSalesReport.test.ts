@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type Stripe from "stripe";
-import { addMarketplaceSales, addMembershipInvoice, collectMembershipSales, emptySalesMonths, type ReportOrder } from "./ownerSalesReport";
+import { addMarketplaceSales, addMembershipInvoice, addUpfrontMembershipPurchases, collectMembershipSales, emptySalesMonths, type ReportOrder } from "./ownerSalesReport";
 
 test("marketplace money uses each event month and never counts held seller funds as earnings", () => {
   const months = emptySalesMonths(2026);
@@ -62,4 +62,16 @@ test("invoice iterator includes later pages and retrieves truncated invoice line
   } } as unknown as Stripe;
   await collectMembershipSales(stripe, months, "price_membership", new Set());
   assert.equal(months[1].membershipPayments, 2);
+});
+
+test("upfront membership payments count in their payment month", () => {
+  const months = emptySalesMonths(2026);
+  addUpfrontMembershipPurchases(months, [
+    { paid_at: "2026-02-14T15:00:00.000Z", amount_cents: 4999 },
+    { paid_at: "2026-02-20T15:00:00.000Z", amount_cents: 12600 },
+    { paid_at: "2025-12-31T23:59:00.000Z", amount_cents: 4999 },
+  ]);
+  assert.equal(months[1].membershipPayments, 2);
+  assert.equal(months[1].membershipCollectedCents, 17599);
+  assert.equal(months[0].membershipPayments, 0);
 });
