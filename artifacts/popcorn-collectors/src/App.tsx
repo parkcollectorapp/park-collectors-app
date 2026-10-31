@@ -76,6 +76,7 @@ import { ListingReviewStatus } from '@/components/ListingReviewStatus';
 import { isApproved, splitForShopper } from '@/lib/listingReview';
 import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews';
 import { OwnerSalesReports } from '@/components/OwnerSalesReports';
+import { CatalogCategoryPage, CatalogChooser } from '@/components/CatalogChooser';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -118,7 +119,7 @@ function Ribbon() {
 }
 
 const nav = [
-  ['Catalog', '/', Compass], ['My collection', '/collection', TicketCheck], ['Wishlist', '/wishlist', Heart],
+  ['Catalog', '/catalog', Compass], ['My collection', '/collection', TicketCheck], ['Wishlist', '/wishlist', Heart],
   ['Marketplace', '/listings', Bookmark], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound], ['Messages', '/messages', MessageCircle],
 ] as const;
 
@@ -133,7 +134,7 @@ function Shell({ children }: { children: ReactNode }) {
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn), retry: false } });
   return <div className="app-shell"><Ribbon /><header className={`topbar ${isSignedIn ? 'topbar-member' : ''}`}>
     {isSignedIn && <button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>}
-    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${loc === href || (href === '/messages' && loc.startsWith('/messages/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}</nav>}
+    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${loc === href || (href === '/catalog' && (loc === '/' || loc.startsWith('/catalog/'))) || (href === '/messages' && loc.startsWith('/messages/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}</nav>}
     <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="founding-badge founding-badge-compact" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
   </header><main className="page-content">{children}</main><Footer /></div>;
 }
@@ -712,6 +713,9 @@ function Router() {
   return <><ScrollToTop /><Switch>
     <Route path="/sign-in/*?"><Page><SignInPage /></Page></Route>
     <Route path="/sign-up/*?"><Page><SignupGate /></Page></Route>
+    <Route path="/catalog/buckets"><Page><ProtectedAccount><Catalog /></ProtectedAccount></Page></Route>
+    <Route path="/catalog/:category">{params => <Page><ProtectedAccount><CatalogCategoryPage category={params.category} /></ProtectedAccount></Page>}</Route>
+    <Route path="/catalog"><Page><ProtectedAccount><CatalogChooser /></ProtectedAccount></Page></Route>
     <Route path="/"><Page><HomeRedirect /></Page></Route>
     <Route path="/bucket/:id"><Page><BucketDetail /></Page></Route>
     <Route path="/collection"><Page><ProtectedAccount><Collection /></ProtectedAccount></Page></Route>
