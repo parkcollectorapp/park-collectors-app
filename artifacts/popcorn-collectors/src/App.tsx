@@ -78,6 +78,7 @@ import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews'
 import { OwnerSalesReports } from '@/components/OwnerSalesReports';
 import { CatalogCategoryPage, CatalogChooser } from '@/components/CatalogChooser';
 import { ReferenceItemDetail } from '@/components/ReferenceItemDetail';
+import { PinWishlist } from '@/components/ReferenceWishlist';
 import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
@@ -409,6 +410,7 @@ function Collection({ wishlist = false }: { wishlist?: boolean }) {
         </button>
       </>}
     </div>)}</div> : <EmptyState title={wishlist ? 'Your wish list is waiting' : 'Your cabinet is ready for its first memory'} detail={wishlist ? 'Browse the catalog and save the pieces you hope to find.' : 'Mark a bucket as yours from the catalog. Then use the purchase-details button beneath it to record what you paid and where you bought it.'} icon={wishlist ? Heart : TicketCheck} action={<Link href="/" className="button-gold">Explore the catalog <ArrowRight size={16} /></Link>} />}
+    {wishlist && <PinWishlist />}
     {editingBucket && <div className="modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setEditingBucket(null); }}>
       <section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="collection-details-title">
         <div className="modal-head"><div><div className="eyebrow">PRIVATE TO YOU</div><h2 className="story" id="collection-details-title">{editingBucket.name}</h2></div><button className="icon-only" type="button" onClick={() => setEditingBucket(null)} aria-label="Close purchase details"><X /></button></div>

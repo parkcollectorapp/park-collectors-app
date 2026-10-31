@@ -18,6 +18,9 @@ vi.mock('@workspace/api-client-react', () => ({
   useGetMyReferenceCollection: () => ({ data: m.data, isLoading: false, isError: false, refetch: vi.fn() }),
   useGetMemberReferenceCollection: () => ({ data: m.data, isLoading: false, isError: false, refetch: vi.fn() }),
   useSetReferenceCollectionItem: () => ({ mutate: m.mutate }),
+  useGetMyReferenceWishlist: () => ({ data: [], isLoading: false, isError: false }),
+  useSetReferenceWishlistItem: () => ({ mutate: vi.fn() }),
+  getGetMyReferenceWishlistQueryKey: () => ['wish'],
   getGetMyReferenceCollectionQueryKey: () => ['mine'], getGetMemberReferenceCollectionQueryKey: (id: string) => ['member', id],
 }));
 

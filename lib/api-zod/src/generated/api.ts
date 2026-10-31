@@ -7,6 +7,29 @@
 import * as zod from 'zod';
 
 
+export const GetMyReferenceWishlistResponseItem = zod.object({
+  "itemId": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "wishlisted": zod.boolean()
+})
+export const GetMyReferenceWishlistResponse = zod.array(GetMyReferenceWishlistResponseItem)
+
+
+export const SetReferenceWishlistItemParams = zod.object({
+  "itemId": zod.coerce.string()
+})
+
+export const SetReferenceWishlistItemBody = zod.object({
+  "wishlisted": zod.boolean()
+})
+
+export const SetReferenceWishlistItemResponse = zod.object({
+  "itemId": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "wishlisted": zod.boolean()
+})
+
+
 export const GetMyReferenceCollectionResponseItem = zod.object({
   "itemId": zod.string(),
   "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),

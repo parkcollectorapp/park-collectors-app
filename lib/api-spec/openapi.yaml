@@ -10,6 +10,24 @@
     }
   ],
   "paths": {
+    "/collectors/reference-wishlist": {
+      "get": {
+        "operationId": "getMyReferenceWishlist",
+        "responses": {
+          "200": {"description": "Signed-in member's wished-for reference catalog items.", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/ReferenceWishlistEntry"}}}}}
+        }
+      }
+    },
+    "/collectors/reference-wishlist/{itemId}": {
+      "put": {
+        "operationId": "setReferenceWishlistItem",
+        "parameters": [{"name": "itemId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReferenceWishlistInput"}}}},
+        "responses": {
+          "200": {"description": "Saved wish list state.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReferenceWishlistEntry"}}}}
+        }
+      }
+    },
     "/collectors/reference-collection": {
       "get": {
         "operationId": "getMyReferenceCollection",
@@ -839,6 +857,21 @@
   },
   "components": {
     "schemas": {
+      "ReferenceWishlistEntry": {
+        "type": "object",
+        "required": ["itemId", "category", "wishlisted"],
+        "properties": {
+          "itemId": {"type": "string"},
+          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions"]},
+          "wishlisted": {"type": "boolean"}
+        }
+      },
+      "ReferenceWishlistInput": {
+        "type": "object",
+        "required": ["wishlisted"],
+        "additionalProperties": false,
+        "properties": {"wishlisted": {"type": "boolean"}}
+      },
       "ReferenceCollectionEntry": {
         "type": "object",
         "required": ["itemId", "category", "owned"],

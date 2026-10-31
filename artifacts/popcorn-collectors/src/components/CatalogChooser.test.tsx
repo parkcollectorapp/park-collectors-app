@@ -106,6 +106,14 @@ describe('catalog chooser', () => {
     expect(screen.getByTestId('img-reference-b').getAttribute('src')).toBe('https://img.test/b.jpg');
   });
 
+  it('pin photo, name, and detail action all open the pin page', () => {
+    mocks.items = [base];
+    render(<CatalogCategoryPage category="pins" />);
+    for (const key of ['photo-', '', 'detail-']) {
+      expect(screen.getByTestId(`link-reference-${key}a`).getAttribute('href')).toBe('/catalog/pins/a');
+    }
+  });
+
   it('filters by text and resort', () => {
     mocks.items = [base, second];
     render(<CatalogCategoryPage category="pins" />);

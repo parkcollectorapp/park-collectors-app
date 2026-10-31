@@ -63,7 +63,7 @@ function itemsFrom(entries: { itemId: string; category: string; owned: boolean }
     .map(e => referenceItemById.get(e.itemId)).filter((i): i is ReferenceCatalogItem => Boolean(i));
 }
 
-function MiniCard({ item, children }: { item: ReferenceCatalogItem; children?: React.ReactNode }) {
+export function MiniCard({ item, children }: { item: ReferenceCatalogItem; children?: React.ReactNode }) {
   return <article className="rc-card surface" data-testid={`card-collection-${item.id}`}>
     <Link href={`/catalog/${item.category}/${item.id}`} className="ref-photo-link" aria-label={`View details for ${item.name}`}><ItemPhoto item={item} /></Link>
     <div className="rc-card-body">

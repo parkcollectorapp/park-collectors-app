@@ -4,6 +4,27 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export type ReferenceWishlistEntryCategory = typeof ReferenceWishlistEntryCategory[keyof typeof ReferenceWishlistEntryCategory];
+
+
+export const ReferenceWishlistEntryCategory = {
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+} as const;
+
+export interface ReferenceWishlistEntry {
+  itemId: string;
+  category: ReferenceWishlistEntryCategory;
+  wishlisted: boolean;
+}
+
+export interface ReferenceWishlistInput {
+  wishlisted: boolean;
+}
+
 export type ReferenceCollectionEntryCategory = typeof ReferenceCollectionEntryCategory[keyof typeof ReferenceCollectionEntryCategory];
 
 

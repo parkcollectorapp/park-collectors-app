@@ -13,3 +13,14 @@ export const referenceCollectionsTable = pgTable('reference_collections', {
 export const insertReferenceCollectionSchema = createInsertSchema(referenceCollectionsTable);
 export type InsertReferenceCollection = z.infer<typeof insertReferenceCollectionSchema>;
 export type ReferenceCollection = typeof referenceCollectionsTable.$inferSelect;
+
+// Wishlist membership is independent of owned collection membership.
+export const referenceWishlistsTable = pgTable('reference_wishlists', {
+  memberId: text('member_id').notNull().references(() => collectorProfilesTable.id, { onDelete: 'cascade' }),
+  itemId: text('item_id').notNull(),
+  category: text('category').notNull(),
+  addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+}, table => [primaryKey({ columns: [table.memberId, table.itemId] })]);
+export const insertReferenceWishlistSchema = createInsertSchema(referenceWishlistsTable);
+export type InsertReferenceWishlist = z.infer<typeof insertReferenceWishlistSchema>;
+export type ReferenceWishlist = typeof referenceWishlistsTable.$inferSelect;

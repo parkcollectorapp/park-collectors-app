@@ -48,6 +48,31 @@ after(async () => {
 test('denies logged-out and incomplete-profile callers', async () => {
   assert.equal((await request('/collectors/reference-collection', null)).status, 401);
   assert.equal((await request('/collectors/reference-collection', 'missing-profile')).status, 403);
+  assert.equal((await request('/collectors/reference-wishlist', null)).status, 401);
+  assert.equal((await request('/collectors/reference-wishlist', 'missing-profile')).status, 403);
+});
+test('pin wish list persists independently of ownership and isolates members', async () => {
+  const path = `/collectors/reference-wishlist/${item.id}`;
+  for (let i = 0; i < 2; i++) {
+    const response = await request(path, a, 'PUT', { wishlisted: true });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { itemId: item.id, category: 'pins', wishlisted: true });
+  }
+  assert.deepEqual(await (await request('/collectors/reference-wishlist')).json(), [
+    { itemId: item.id, category: 'pins', wishlisted: true },
+  ]);
+  assert.deepEqual(await (await request('/collectors/reference-wishlist', b)).json(), []);
+  await request(path, b, 'PUT', { wishlisted: false });
+  assert.equal((await (await request('/collectors/reference-wishlist')).json() as unknown[]).length, 1);
+  const collectionPath = `/collectors/reference-collection/${item.id}`;
+  await request(collectionPath, a, 'PUT', { owned: true });
+  assert.equal((await (await request('/collectors/reference-wishlist')).json() as unknown[]).length, 1);
+  await request(path, a, 'PUT', { wishlisted: false });
+  assert.deepEqual(await (await request('/collectors/reference-wishlist')).json(), []);
+  assert.equal((await (await request('/collectors/reference-collection')).json() as unknown[]).length, 1);
+  await request(collectionPath, a, 'PUT', { owned: false });
+  assert.equal((await request(path, a, 'PUT', { wishlisted: 'true' })).status, 400);
+  assert.equal((await request('/collectors/reference-wishlist/not-a-pin', a, 'PUT', { wishlisted: true })).status, 404);
 });
 test('saves a real item, persists readback, deduplicates and isolates members', async () => {
   const path = `/collectors/reference-collection/${item.id}`;

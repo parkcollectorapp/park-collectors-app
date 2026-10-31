@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { Link } from 'wouter';
-import { ArrowLeft, Check, ExternalLink, Plus } from 'lucide-react';
-import { useGetMyReferenceCollection } from '@workspace/api-client-react';
+import { ArrowLeft, Check, ExternalLink, Heart, Plus } from 'lucide-react';
+import { useGetMyReferenceCollection, useGetMyReferenceWishlist, getGetMyReferenceWishlistQueryKey } from '@workspace/api-client-react';
 import { referenceItemById } from '@/lib/referenceCatalog';
 import { ItemPhoto, formatCatalogDate, referenceCatalogs } from './CatalogChooser';
 import { sectionFor, useReferenceToggle } from './ReferenceCollections';
+import { useReferenceWishToggle } from './ReferenceWishlist';
 import './reference-collections.css';
 
 export function ReferenceItemDetail({ category, itemId }: { category: string; itemId: string }) {
@@ -12,6 +13,9 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
   const catalog = referenceCatalogs[category as keyof typeof referenceCatalogs];
   const { data, isLoading, isError, refetch } = useGetMyReferenceCollection();
   const toggle = useReferenceToggle();
+  const wishlist = useGetMyReferenceWishlist({ query: { queryKey: getGetMyReferenceWishlistQueryKey(), enabled: category === 'pins' } });
+  const wishToggle = useReferenceWishToggle();
+  const wished = Boolean(wishlist.data?.some(e => e.itemId === itemId && e.wishlisted));
   const owned = useMemo(() => Boolean(data?.some(e => e.itemId === itemId && e.owned)), [data, itemId]);
 
   if (!item || !catalog || item.category !== category) {
@@ -47,6 +51,14 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
               {owned ? <Check size={16} /> : <Plus size={16} />}{pending ? 'Saving…' : owned ? `In my ${section.label} · Remove` : `Add to my ${section.label}`}</button>}
           {toggle.errors[item.id] && <p className="form-error" role="alert" data-testid="text-toggle-error">{toggle.errors[item.id]}</p>}
         </div>
+        {category === 'pins' && <div className="rc-own">
+          {wishlist.isLoading ? <p role="status">Loading your wish list…</p> : wishlist.isError
+            ? <p className="form-error" role="alert">Your wish list could not be loaded. <button type="button" className="text-button" onClick={() => void wishlist.refetch()}>Try again</button></p>
+            : <button type="button" className="button-quiet" disabled={Boolean(wishToggle.pendingId)} onClick={() => wishToggle.set(item.id, !wished)} data-testid="button-toggle-reference-wishlist">
+              <Heart size={16} fill={wished ? 'currentColor' : 'none'} />{wishToggle.pendingId ? 'Saving…' : wished ? 'On my wish list · Remove' : 'Add to my wish list'}</button>}
+          {wishToggle.error && <p className="form-error" role="alert">{wishToggle.error}</p>}
+          <Link href="/wishlist" className="text-link">View my wish list</Link>
+        </div>}
         <div className="gold-line" />
         <div className="ref-source">
           <span className="eyebrow">SOURCES</span>
