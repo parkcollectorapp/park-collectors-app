@@ -24,7 +24,7 @@ vi.mock('./WelcomeGuide', () => ({
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ setQueryData: mocks.setQueryData }) }));
 vi.mock('@workspace/api-client-react', () => ({
   getGetMemberWelcomeQueryKey: () => ['/api/collectors/welcome'],
-  useGetMemberWelcome: () => ({ data: mocks.failed || mocks.loading ? undefined : { subject: 'Welcome to Disney Popcorn Bucket Collectors!', message: mocks.message },
+  useGetMemberWelcome: () => ({ data: mocks.failed || mocks.loading ? undefined : { subject: 'Welcome to The Park Collectors App!', message: mocks.message },
     isLoading: mocks.loading, isError: mocks.failed, refetch: mocks.refetch }),
   useDismissMemberWelcome: (options: { mutation: { onSuccess: (value: unknown) => void; onError:()=>void } }) => {
     mocks.onSuccess = options.mutation.onSuccess;
@@ -49,7 +49,7 @@ describe('Member welcome', () => {
     expect(screen.getByText(/Hi Alex/).textContent).toBe(mocks.message);
     fireEvent.click(screen.getByRole('button', { name: 'Finish tour & open the app' }));
     expect(mocks.mutate).toHaveBeenCalledOnce();
-    const dismissed = { subject: 'Welcome to Disney Popcorn Bucket Collectors!', message: null };
+    const dismissed = { subject: 'Welcome to The Park Collectors App!', message: null };
     mocks.onSuccess?.(dismissed);
     expect(mocks.setQueryData).toHaveBeenCalledWith(['/api/collectors/welcome', 'fixture'], dismissed);
     expect(mocks.setLocation).toHaveBeenLastCalledWith('/', {replace:true});

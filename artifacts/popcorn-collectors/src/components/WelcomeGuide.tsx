@@ -99,7 +99,7 @@ export function WelcomeGuide({ welcomeMessage, onContinue, isSaving = false, err
       <span className="firework firework-two" aria-hidden="true" />
       <span className="eyebrow"><Sparkles size={13} /> {revisit ? 'App tour' : 'Welcome, new member'}</span>
       <h1 id="wg-title" className="story">Your tour of the <em>collectors' kingdom</em></h1>
-      <p>Here is everything you can do in Disney Popcorn Bucket Collectors, and how to keep the app one tap away on your phone or computer.</p>
+      <p>Here is everything you can do in The Park Collectors App, and how to keep the app one tap away on your phone or computer.</p>
       {welcomeMessage && <p className="wg-message" data-testid="text-welcome-message">{welcomeMessage}</p>}
     </section>
 

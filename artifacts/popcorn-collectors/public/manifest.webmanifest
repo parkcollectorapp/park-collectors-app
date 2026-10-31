@@ -1,6 +1,6 @@
 {
-  "name": "Disney Popcorn Bucket Collectors App",
-  "short_name": "Popcorn Collectors",
+  "name": "The Park Collectors App",
+  "short_name": "Park Collectors",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -9,7 +9,7 @@ type Sender = (message: Notification, idempotencyKey: string) => Promise<void>;
 
 export function signupNotification(profile: SignupProfile): Notification {
   return {
-    subject: "New member joined Disney Popcorn Bucket Collectors!",
+    subject: "New member joined The Park Collectors App!",
     text: [
       "A new member has completed sign-up.",
       `Name: ${profile.name}`,

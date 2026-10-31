@@ -55,7 +55,7 @@ export function buildMarketplaceEmail(
     ...(event !== "paid" && order.carrier ? [`Carrier: ${order.carrier}`] : []),
     ...(event !== "paid" && order.tracking_number ? [`Tracking number: ${order.tracking_number}`] : []),
     "", ...(event !== "canceled" ? ["Seller funds are released only after confirmed delivery, subject to payment and payout-account checks."] : []),
-    "", `View your order: ${link}`, "", "Disney Popcorn Bucket Collectors",
+    "", `View your order: ${link}`, "", "The Park Collectors App",
   ];
   const text = lines.join("\n");
   return {

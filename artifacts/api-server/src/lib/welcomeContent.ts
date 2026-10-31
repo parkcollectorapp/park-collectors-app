@@ -1,8 +1,8 @@
-export const welcomeSubject = "Welcome to Disney Popcorn Bucket Collectors!";
+export const welcomeSubject = "Welcome to The Park Collectors App!";
 
 export function welcomeMessage(name: string): string {
   const firstName = name.trim().split(/\s+/u)[0];
-  return `Hi ${firstName}, welcome to Disney Popcorn Bucket Collectors! Thanks for joining us — we are collectors too, and this app was built by people who share your love for these buckets. Track your collection, build your wishlist, and buy, sell, and trade with fellow members. We are working hard to build the most accurate and secure collectors buy, sale, and trade app out there — so if you have a suggestion, spot a bucket we are missing, or need anything at all, just let us know. Happy collecting!
+  return `Hi ${firstName}, welcome to The Park Collectors App! Thanks for joining us — we are collectors too, and this app was built by people who share your love for these buckets. Track your collection, build your wishlist, and buy, sell, and trade with fellow members. We are working hard to build the most accurate and secure collectors buy, sale, and trade app out there — so if you have a suggestion, spot a bucket we are missing, or need anything at all, just let us know. Happy collecting!
 
 — Jeremy, Here We Go Vacations`;
 }

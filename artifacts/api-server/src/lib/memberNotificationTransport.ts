@@ -51,9 +51,9 @@ export async function sendMessageEmail(email: string, threadId: string, key: str
   const link = `https://buckets.herewegovacations.com/messages/${encodeURIComponent(threadId)}`;
   const response = await connectors.proxy("resend", "/emails", {
     method: "POST", headers: { "Idempotency-Key": key },
-    body: { from, to: email, subject: "You have a new message — Disney Popcorn Bucket Collectors",
-      text: `You have new private messages in Disney Popcorn Bucket Collectors. Sign in to read and reply: ${link}\n\nManage message emails in Account settings.`,
-      html: `<p>You have new private messages in Disney Popcorn Bucket Collectors.</p><p><a href="${link}">Sign in to read and reply</a></p><p>Manage message emails in Account settings.</p>` },
+    body: { from, to: email, subject: "You have a new message — The Park Collectors App",
+      text: `You have new private messages in The Park Collectors App. Sign in to read and reply: ${link}\n\nManage message emails in Account settings.`,
+      html: `<p>You have new private messages in The Park Collectors App.</p><p><a href="${link}">Sign in to read and reply</a></p><p>Manage message emails in Account settings.</p>` },
   });
   if (!response.ok) throw new Error(`Message email rejected (HTTP ${response.status}).`);
   const data = await response.json() as { id?: string };

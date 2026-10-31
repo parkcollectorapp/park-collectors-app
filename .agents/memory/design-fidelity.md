@@ -1,9 +1,9 @@
 ---
 name: Design fidelity
-description: The required visual direction for the Disney Popcorn Bucket Collectors app.
+description: The required visual direction and current branding for The Park Collectors App.
 ---
 
-Preserve the reference design exactly: midnight-purple and gold fireworks-night Disney theme, storybook typography, the supplied Disney Popcorn Bucket Collectors logo on every page, starfield and castle skyline motifs, gold ribbon buttons, and a clean collector-app layout. Do not simplify, modernize, or reinterpret the design.
+Preserve the reference design exactly: midnight-purple and gold fireworks-night theme, storybook typography, the supplied The Park Collectors App logo on every page, starfield and castle skyline motifs, gold ribbon buttons, and a clean collector-app layout. Do not simplify, modernize, or reinterpret the design.
 
 **Why:** The owner explicitly prioritizes fidelity to the reference design over other considerations.
 
@@ -15,7 +15,13 @@ Bucket photos must be centered and show the entire supplied image without croppi
 
 **How to apply:** Preserve this requirement across catalog cards, bucket details, shared collections, and member contribution and review photos. Keep the existing Disney theme around any unused space.
 
-The public, signed-out landing page must show the supplied collectors logo without the wooden Here We Go Vacations sign.
+The app name is “The Park Collectors App.” Use the owner-supplied Park Collectors logo throughout the app.
+
+**Why:** The owner renamed the app and replaced its former logo with new artwork.
+
+**How to apply:** Keep the new app name in interface and app-branding copy. Preserve the official Facebook group name where it is referenced.
+
+The public, signed-out landing page must show the supplied Park Collectors logo without the wooden Here We Go Vacations sign.
 
 **Why:** The owner explicitly asked to remove the wooden sign from the main page before signing in, superseding the earlier co-branding direction.
 

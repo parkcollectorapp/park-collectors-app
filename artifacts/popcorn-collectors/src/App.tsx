@@ -89,7 +89,7 @@ function stripBase(path: string) {
 const clerkAppearance = {
   theme: shadcn,
   cssLayerName: 'clerk',
-  options: { logoPlacement: 'inside' as const, logoLinkUrl: basePath || '/', logoImageUrl: `${window.location.origin}${basePath}/logo.svg` },
+  options: { logoPlacement: 'inside' as const, logoLinkUrl: basePath || '/', logoImageUrl: `${window.location.origin}${basePath}/collectors-logo.png` },
   variables: {
     colorPrimary: '#e7c56f', colorForeground: '#f8f2df', colorMutedForeground: '#c2bdd4', colorDanger: '#e16e6e',
     colorBackground: '#211f43', colorInput: '#17162f', colorInputForeground: '#fff9e9', colorNeutral: '#605a83',
@@ -110,11 +110,11 @@ const clerkAppearance = {
 };
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
-  return <img className={`brand-logo ${compact ? 'brand-logo-compact' : ''}`} src={`${basePath}/collectors-logo.png`} alt={compact ? 'Disney Popcorn Bucket Collectors App' : ''} />;
+  return <img className={`brand-logo ${compact ? 'brand-logo-compact' : ''}`} src={`${basePath}/collectors-logo.png`} alt="The Park Collectors App" />;
 }
 
 function Ribbon() {
-  return <div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="Popcorn Collectors home"><BrandMark /></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div>;
+  return <div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="The Park Collectors App home"><BrandMark /><span className="brand-name">The Park Collectors App</span></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div>;
 }
 
 const nav = [
@@ -203,7 +203,7 @@ function Catalog() {
   };
   const filterLabels: Array<[keyof typeof filters, string]> = [['year', 'Year'], ['destination', 'Destination'], ['park', 'Park'], ['character', 'Character'], ['season', 'Season'], ['festival', 'Festival']];
   return <>
-    <div className="home-logo-banner surface"><img src={`${basePath}/collectors-logo.png`} alt="Disney Popcorn Bucket Collectors App logo, with fireworks, a castle, and popcorn buckets" fetchPriority="high" /></div>
+    <div className="home-logo-banner surface"><img src={`${basePath}/collectors-logo.png`} alt="The Park Collectors App logo, with fireworks, a castle, and park collectibles" fetchPriority="high" /></div>
     <section className="hero-cabinet surface">
       <div className="hero-copy"><div className="eyebrow"><Sparkles size={14} /> YOUR PARK-DAY STORY, PIECE BY PIECE</div><h1 className="story">Every bucket holds<br /><em>a little bit of magic.</em></h1><p>Find the keepsakes you love, keep your cabinet close, and share the joy with fellow collectors.</p><div className="hero-buttons"><Link href="/collection" className="button-gold">Open my collection <ArrowRight size={17} /></Link><Link href="/releases" className="button-quiet">See what's new</Link></div><div className="hero-stats"><span><strong>{summary?.catalogCount ?? 0}</strong> cataloged treasures</span><i /><span><strong>{summary?.memberCount ?? 0}</strong> kindred collectors</span></div></div>
       <div className="hero-scene" aria-hidden="true"><div className="firework firework-one" /><div className="firework firework-two" /><div className="hero-castle"><i /><b /><span /></div><div className="hero-glow" /></div>
@@ -671,7 +671,7 @@ function SignupGate() {
     <label>Phone number<input className="input-night" type="tel" required minLength={5} maxLength={40} value={values.phone} onChange={e => setValues({ ...values, phone: e.target.value })} autoComplete="tel" /></label>
     <MemberTypeField value={values.memberType} required onChange={memberType => setValues({ ...values, memberType })} />
     <ReferralCodeField />
-    <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand Popcorn Collectors cannot verify this.</span></label>
+    <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand The Park Collectors App cannot verify this.</span></label>
     {error && <p role="alert" className="form-error">{error}</p>}
     <TradingAgreement value={agreement} onChange={setAgreement} />
     <button className="button-gold form-submit" type="submit" disabled={!confirmed || !validTradingAgreement(agreement)}>Create Account <ArrowRight size={16} /></button>

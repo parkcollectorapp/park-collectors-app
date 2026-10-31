@@ -70,8 +70,8 @@ export function LandingPage() {
     const created = !meta;
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
     const prevDesc = meta.content;
-    document.title = 'Disney Popcorn Bucket Collectors — Catalog, Checklist & Trading for Premium Buckets';
-    meta.content = `The complete collector’s companion for Disney premium popcorn buckets: ${catalogCount == null ? 'a worldwide catalog' : `a ${catalogCount}-bucket worldwide catalog`}, original prices, checklist, wishlist and trading. First 50 Members get the app FREE for the 1st year; after that choose monthly, annual, or three-year membership.`;
+    document.title = 'The Park Collectors App — Catalog, Checklist & Trading';
+    meta.content = `The Park Collectors App helps you catalog, value, and trade park-day collectibles, including popcorn buckets, pins, Loungefly, sippers, medallions, and ears. ${catalogCount == null ? 'Explore the worldwide catalog' : `Explore all ${catalogCount} cataloged designs`}. First 50 Members get the app FREE for the 1st year; after that choose monthly, annual, or three-year membership.`;
     return () => { document.title = prevTitle; if (created) meta?.remove(); else if (meta) meta.content = prevDesc; };
   }, [catalogCount]);
 
@@ -81,9 +81,9 @@ export function LandingPage() {
     {/* 1 HERO */}
     <section className="lp-hero" aria-labelledby="lp-title">
       <div className="lp-hero-sky" aria-hidden="true"><i className="lp-fw lp-fw-a" /><i className="lp-fw lp-fw-b" /><i className="lp-fw lp-fw-c" /></div>
-      <img className="lp-logo" src={`${basePath}/collectors-logo.png`} alt="Disney Popcorn Bucket Collectors logo with fireworks, a castle and popcorn buckets" fetchPriority="high" />
-      <h1 id="lp-title" className="story lp-title">Disney Popcorn Bucket Collectors</h1>
-      <p className="lp-pitch">The complete collector’s companion for Disney premium popcorn buckets</p>
+      <img className="lp-logo" src={`${basePath}/collectors-logo.png`} alt="The Park Collectors App logo with fireworks, a castle and park collectibles" fetchPriority="high" />
+      <h1 id="lp-title" className="story lp-title">The Park Collectors App</h1>
+      <p className="lp-pitch">The complete collector’s companion for park-day keepsakes</p>
       <div className="lp-hero-actions">
         <JoinCta offer={offer} id="hero" />
         <Link href="/sign-in" className="lp-btn lp-btn-quiet" data-testid="link-signin-hero">Sign in</Link>

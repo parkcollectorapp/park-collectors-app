@@ -25,9 +25,9 @@ test("only new completed profiles get one welcome; exact text, delivery, retries
       acceptedPolicyIds: TERMS_DOCUMENTS.map(doc => doc.id),
     };
     await upsertProfileWithinEnrollment(client, input);
-    const exact = "Hi Alex, welcome to Disney Popcorn Bucket Collectors! Thanks for joining us — we are collectors too, and this app was built by people who share your love for these buckets. Track your collection, build your wishlist, and buy, sell, and trade with fellow members. We are working hard to build the most accurate and secure collectors buy, sale, and trade app out there — so if you have a suggestion, spot a bucket we are missing, or need anything at all, just let us know. Happy collecting!\n\n— Jeremy, Here We Go Vacations";
+    const exact = "Hi Alex, welcome to The Park Collectors App! Thanks for joining us — we are collectors too, and this app was built by people who share your love for these buckets. Track your collection, build your wishlist, and buy, sell, and trade with fellow members. We are working hard to build the most accurate and secure collectors buy, sale, and trade app out there — so if you have a suggestion, spot a bucket we are missing, or need anything at all, just let us know. Happy collecting!\n\n— Jeremy, Here We Go Vacations";
     assert.equal(welcomeMessage(input.name), exact);
-    assert.equal(welcomeSubject, "Welcome to Disney Popcorn Bucket Collectors!");
+    assert.equal(welcomeSubject, "Welcome to The Park Collectors App!");
     assert.equal(welcomeEmail(exact).text, exact);
     assert.ok(welcomeEmail("<Alex>").html.includes("&lt;Alex&gt;"));
     await upsertProfileWithinEnrollment(client, { ...input, name: "Edited Name" });
