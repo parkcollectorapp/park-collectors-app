@@ -13,6 +13,7 @@ import ownerSalesRouter from "./ownerSales";
 import referralsRouter from "./referrals";
 import notificationsRouter from "./notifications";
 import memberUsageRouter from "./memberUsage";
+import referenceCollectionsRouter from "./referenceCollections";
 
 const router: IRouter = Router();
 
@@ -22,6 +23,7 @@ router.use(ownerSalesRouter);
 router.use(referralsRouter);
 router.use(notificationsRouter);
 router.use(memberUsageRouter);
+router.use(referenceCollectionsRouter);
 router.use(welcomeRouter);
 router.use(listingPhotosRouter);
 router.use(membershipRouter);

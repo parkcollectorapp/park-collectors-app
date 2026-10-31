@@ -13,6 +13,60 @@ type ConfirmedCrossNameDesignGroup = {
 
 const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
   {
+    canonicalId: "58",
+    releases: [
+      { id: "58", name: "Oogie Boogie Glow-in-the-Dark" },
+      { id: "59", name: "Oogie Boogie Glow-in-the-Dark" },
+      { id: "105", name: "Oogie Boogie Colorful Base" },
+    ],
+  },
+  {
+    canonicalId: "94",
+    releases: [
+      { id: "94", name: "Millennium Falcon Light-Up" },
+      { id: "117", name: "Millennium Falcon" },
+      { id: "136", name: "Millennium Falcon" },
+      { id: "234", name: "Millennium Falcon" },
+    ],
+  },
+  {
+    canonicalId: "85",
+    releases: [
+      { id: "85", name: "Classic Mickey Balloon" },
+      { id: "109", name: "Arendelle Mickey Balloon" },
+    ],
+  },
+  {
+    canonicalId: "12",
+    releases: [
+      { id: "12", name: "Santa Mickey" },
+      { id: "19", name: "Christmas Santa Mickey" },
+      { id: "21", name: "Santa Mickey" },
+      { id: "135", name: "Santa Mickey" },
+    ],
+  },
+  {
+    canonicalId: "53",
+    releases: [
+      { id: "53", name: "Cinderella Pumpkin Carriage" },
+      { id: "338", name: "Cinderella Carriage" },
+    ],
+  },
+  {
+    canonicalId: "131",
+    releases: [
+      { id: "131", name: "Beauty and the Beast Enchanted Rose" },
+      { id: "357", name: "Beauty and the Beast Stained-Glass Lantern" },
+    ],
+  },
+  {
+    canonicalId: "20",
+    releases: [
+      { id: "20", name: "Santa Little Green Alien" },
+      { id: "83", name: "Santa Alien" },
+    ],
+  },
+  {
     canonicalId: "200",
     releases: [
       { id: "32", name: "Cinderella Coach" },

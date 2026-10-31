@@ -8,3 +8,9 @@ Use unique addresses on `example.com`, not `example.invalid`, for isolated Clerk
 **Why:** Clerk rejected the reserved `.invalid` domain as an invalid address, while `example.com` worked with programmatic sign-in. No email delivery or UI verification should be needed.
 
 **How to apply:** Seed only temporary collector profiles without assigning enrollment numbers; remove test listings, uploads, and profiles afterward. Clerk identity deletion may require additional verification even after local data cleanup; report that limitation instead of claiming complete identity cleanup.
+
+Bind backend fixture profiles to the actual synthetic identity ID returned by the test sign-in helper; do not assume a requested custom user ID was honored.
+
+**Why:** The helper can return a different generated identity even when passed explicit user-ID overrides. Seeding against the requested ID then leaves the actual signed-in identity without a profile.
+
+**How to apply:** Verify the returned identity has no existing collector profile, seed only that synthetic identity, and clean its fixture rows afterward. This does not require changing the app's authentication.

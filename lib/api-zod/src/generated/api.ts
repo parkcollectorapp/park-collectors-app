@@ -7,6 +7,41 @@
 import * as zod from 'zod';
 
 
+export const GetMyReferenceCollectionResponseItem = zod.object({
+  "itemId": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "owned": zod.boolean()
+})
+export const GetMyReferenceCollectionResponse = zod.array(GetMyReferenceCollectionResponseItem)
+
+
+export const SetReferenceCollectionItemParams = zod.object({
+  "itemId": zod.coerce.string()
+})
+
+export const SetReferenceCollectionItemBody = zod.object({
+  "owned": zod.boolean()
+})
+
+export const SetReferenceCollectionItemResponse = zod.object({
+  "itemId": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "owned": zod.boolean()
+})
+
+
+export const GetMemberReferenceCollectionParams = zod.object({
+  "memberId": zod.coerce.string()
+})
+
+export const GetMemberReferenceCollectionResponseItem = zod.object({
+  "itemId": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "owned": zod.boolean()
+})
+export const GetMemberReferenceCollectionResponse = zod.array(GetMemberReferenceCollectionResponseItem)
+
+
 export const getListingWithdrawalReportQueryYearMin = 2020;
 export const getListingWithdrawalReportQueryYearMax = 2100;
 

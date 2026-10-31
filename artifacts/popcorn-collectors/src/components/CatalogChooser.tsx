@@ -66,7 +66,7 @@ export function CatalogChooser() {
   );
 }
 
-function ItemPhoto({ item }: { item: ReferenceCatalogItem }) {
+export function ItemPhoto({ item }: { item: ReferenceCatalogItem }) {
   const [failed, setFailed] = useState(false);
   if (!item.imageUrl || failed) {
     return (
@@ -86,10 +86,12 @@ function ItemPhoto({ item }: { item: ReferenceCatalogItem }) {
 function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; index: number }) {
   return (
     <article className="ref-card surface" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }} data-testid={`card-reference-${item.id}`}>
-      <ItemPhoto item={item} />
+      <Link href={`/catalog/${item.category}/${item.id}`} className="ref-photo-link" aria-label={`View details for ${item.name}`} data-testid={`link-reference-photo-${item.id}`}>
+        <ItemPhoto item={item} />
+      </Link>
       <div className="ref-body">
         <div className="ref-year">{item.year}{item.resorts.length ? ` · ${item.resorts.join(', ')}` : ''}</div>
-        <h2 className="story">{item.name}</h2>
+        <h2 className="story"><Link href={`/catalog/${item.category}/${item.id}`} className="ref-title-link" data-testid={`link-reference-${item.id}`}>{item.name}</Link></h2>
         {item.location && <p className="ref-location">{item.location}</p>}
         <dl className="ref-facts">
           <div>
@@ -104,6 +106,7 @@ function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; index: num
           </div>
         </dl>
         {item.notes && <p className="ref-notes">{item.notes}</p>}
+        <Link href={`/catalog/${item.category}/${item.id}`} className="ref-detail-link" data-testid={`link-reference-detail-${item.id}`}>View details <ArrowRight size={13} aria-hidden="true" /></Link>
         <div className="ref-source">
           {item.imageCredit && <span className="ref-credit">Photo: {item.imageCredit}</span>}
           <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid={`link-source-${item.id}`}>

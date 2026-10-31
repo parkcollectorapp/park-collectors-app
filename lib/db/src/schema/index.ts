@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 export * from "./listingWithdrawals";
 export * from "./memberUsage";
+export * from "./referenceCollections";
 
 export const referralCodesTable = pgTable("referral_codes", {
   memberId: text("member_id").primaryKey(),

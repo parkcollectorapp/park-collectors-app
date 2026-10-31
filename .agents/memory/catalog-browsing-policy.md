@@ -14,6 +14,12 @@ The Catalog navigation opens a category chooser for Buckets, Sippers, Pins, Loun
 
 **How to apply:** Do not fabricate non-bucket reference entries or use seller listings as catalog data. Keep those category pages explicit when verified records have not yet been loaded.
 
+Every catalog category has item detail pages and its own member collection: Buckets, Pin Board, Loungefly, Ears, Medallions, and Sippers. Existing bucket ownership stays separate from non-bucket items.
+
+**Why:** The owner wants members to track each kind of collectible independently, with pins presented as a Pin Board.
+
+**How to apply:** Use stable catalog item IDs for saved ownership, preserve existing bucket collections, and apply the existing collection-privacy preference to new collection types as well.
+
 The owner authorized researching real 2026 Disney Parks Sippers, Pins, Loungefly, Ears, and Medallions with matching photos for those separate reference catalogs. This does not broaden the bucket import policy.
 
 **Why:** The owner explicitly requested web research to populate the new non-bucket catalogs rather than supplying those records.

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./reference-catalog": "./src/reference-catalog.ts",
     "./marketplace-policy": "./src/marketplace-policy.ts",
     "./trading-policy": "./src/trading-policy.ts",
     "./membership-terms": "./src/membership-terms.ts"

@@ -77,6 +77,8 @@ import { isApproved, splitForShopper } from '@/lib/listingReview';
 import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews';
 import { OwnerSalesReports } from '@/components/OwnerSalesReports';
 import { CatalogCategoryPage, CatalogChooser } from '@/components/CatalogChooser';
+import { ReferenceItemDetail } from '@/components/ReferenceItemDetail';
+import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -134,7 +136,7 @@ function Shell({ children }: { children: ReactNode }) {
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn), retry: false } });
   return <div className="app-shell"><Ribbon /><header className={`topbar ${isSignedIn ? 'topbar-member' : ''}`}>
     {isSignedIn && <button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>}
-    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${loc === href || (href === '/catalog' && (loc === '/' || loc.startsWith('/catalog/'))) || (href === '/messages' && loc.startsWith('/messages/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}</nav>}
+    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${loc === href || (href === '/catalog' && (loc === '/' || loc.startsWith('/catalog/'))) || (href === '/messages' && loc.startsWith('/messages/')) || (href === '/collection' && loc.startsWith('/collection/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}</nav>}
     <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="founding-badge founding-badge-compact" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
   </header><main className="page-content">{children}</main><Footer /></div>;
 }
@@ -382,6 +384,7 @@ function Collection({ wishlist = false }: { wishlist?: boolean }) {
   };
   return <>
     <TitleBlock eyebrow={wishlist ? 'SOMEDAY, SOON' : 'YOUR PRIVATE CABINET'} title={wishlist ? 'The wish list' : 'My collection'} desc={wishlist ? 'A little list of the memories you hope to bring home.' : 'A personal cabinet of park-day memories, gathered one piece at a time.'} action={<div className="collection-header-actions">{!wishlist && <Link href="/listings" className="button-gold"><Plus size={17} /> List a piece</Link>}<Link href="/privacy" className="text-link">Privacy policy <ArrowRight size={14} /></Link></div>} />
+    {!wishlist && <CollectionNav active="buckets" />}
     {!wishlist && <div className="progress-panel surface"><div className="progress-top"><div><span className="eyebrow">COLLECTOR CHECKLIST</span><h2 className="story">{count} <span>of {targetCount}</span></h2></div><span className="progress-percent">{percent}%</span></div><div className="progress-track"><span style={{ width: `${percent}%` }} /></div><p>Your checklist is yours to keep. Every mark is a memory found.</p></div>}
     {!wishlist && <p className="collection-details-help">For any bucket below, add what you paid, where you bought it, and a personal memory.</p>}
     {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : buckets.length ? <div className="bucket-grid collection-grid">{buckets.map(bucket => <div className="collection-entry" key={bucket.id}>
@@ -563,6 +566,7 @@ function MemberDetailPage() {
     <ProfileShelfTabs profileId={data.member.id} isOwn={me?.id === data.member.id}
       canViewCollection={canViewCollection(data.member, me?.id)} canViewWishlist={canViewWishlist(data.member, me?.id)}
       owned={data.shelf.owned} wishlist={data.shelf.wishlist} renderBucket={b => <BucketCard bucket={b} />} />
+    {canViewCollection(data.member, me?.id) && !(me && isReseller(me) && me.id !== data.member.id) && <MemberReferenceCollection memberId={data.member.id} />}
     <TitleBlock eyebrow="FOR SALE OR TRADE" title="Their listings" />
     {data.shelf.listings.length ? <div className="listing-grid">{data.shelf.listings.map(item => <article key={item.id} className="listing-card surface"><div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div><h2 className="story">{item.bucketName}</h2>{me?.id === item.memberId && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={me?.id === item.memberId} />{item.notes && <p className="listing-notes">{item.notes}</p>}<div className="listing-controls"><MessageButton memberId={item.memberId} memberName={data.member.name} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></article>)}</div> : <EmptyState title="No active listings" detail="This collector has no pieces currently listed." icon={Bookmark} />}
   </>;
@@ -714,11 +718,13 @@ function Router() {
     <Route path="/sign-in/*?"><Page><SignInPage /></Page></Route>
     <Route path="/sign-up/*?"><Page><SignupGate /></Page></Route>
     <Route path="/catalog/buckets"><Page><ProtectedAccount><Catalog /></ProtectedAccount></Page></Route>
+    <Route path="/catalog/:category/:itemId">{params => <Page><ProtectedAccount><ReferenceItemDetail category={params.category} itemId={params.itemId} /></ProtectedAccount></Page>}</Route>
     <Route path="/catalog/:category">{params => <Page><ProtectedAccount><CatalogCategoryPage category={params.category} /></ProtectedAccount></Page>}</Route>
     <Route path="/catalog"><Page><ProtectedAccount><CatalogChooser /></ProtectedAccount></Page></Route>
     <Route path="/"><Page><HomeRedirect /></Page></Route>
     <Route path="/bucket/:id"><Page><BucketDetail /></Page></Route>
     <Route path="/collection"><Page><ProtectedAccount><Collection /></ProtectedAccount></Page></Route>
+    <Route path="/collection/:category">{params => <Page><ProtectedAccount><ReferenceCollectionPage category={params.category} /></ProtectedAccount></Page>}</Route>
     <Route path="/wishlist"><Page><ProtectedAccount><Collection wishlist /></ProtectedAccount></Page></Route>
     <Route path="/listings"><Page><ProtectedAccount><Listings /></ProtectedAccount></Page></Route>
     <Route path="/reseller-rankings"><Page><ProtectedAccount><ResellerRankingsPage /></ProtectedAccount></Page></Route>

@@ -84,6 +84,8 @@ import type {
   Profile,
   ProfileInput,
   PublicContribution,
+  ReferenceCollectionEntry,
+  ReferenceCollectionInput,
   ResellerRankings,
   SearchChatMembersParams,
   SellerPayoutStatus,
@@ -124,6 +126,231 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetMyReferenceCollectionUrl = () => {
+
+
+
+
+  return `/api/collectors/reference-collection`
+}
+
+export const getMyReferenceCollection = async ( options?: Parameters<typeof customFetch>[1]): Promise<ReferenceCollectionEntry[]> => {
+
+  return customFetch<ReferenceCollectionEntry[]>(getGetMyReferenceCollectionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyReferenceCollectionQueryKey = () => {
+    return [
+    `/api/collectors/reference-collection`
+    ] as const;
+    }
+
+
+export const getGetMyReferenceCollectionQueryOptions = <TData = Awaited<ReturnType<typeof getMyReferenceCollection>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyReferenceCollection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyReferenceCollectionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyReferenceCollection>>> = ({ signal }) => getMyReferenceCollection({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyReferenceCollection>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyReferenceCollectionQueryResult = NonNullable<Awaited<ReturnType<typeof getMyReferenceCollection>>>
+export type GetMyReferenceCollectionQueryError = ErrorType<unknown>
+
+
+
+export function useGetMyReferenceCollection<TData = Awaited<ReturnType<typeof getMyReferenceCollection>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyReferenceCollection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyReferenceCollectionQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetReferenceCollectionItemUrl = (itemId: string,) => {
+
+
+
+
+  return `/api/collectors/reference-collection/${itemId}`
+}
+
+export const setReferenceCollectionItem = async (itemId: string,
+    referenceCollectionInput: ReferenceCollectionInput, options?: Parameters<typeof customFetch>[1]): Promise<ReferenceCollectionEntry> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReferenceCollectionEntry>(getSetReferenceCollectionItemUrl(itemId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(referenceCollectionInput)
+  }
+);}
+
+
+
+
+
+export const getSetReferenceCollectionItemMutationKey = () => ['setReferenceCollectionItem'] as const;
+
+export const getSetReferenceCollectionItemMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setReferenceCollectionItem>>, TError,SetReferenceCollectionItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setReferenceCollectionItem>>, TError,SetReferenceCollectionItemMutationVariables, TContext> => {
+
+const mutationKey = getSetReferenceCollectionItemMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setReferenceCollectionItem>>, SetReferenceCollectionItemMutationVariables> = (props) => {
+          const {itemId,data} = props ?? {};
+
+          return  setReferenceCollectionItem(itemId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetReferenceCollectionItemMutationResult = NonNullable<Awaited<ReturnType<typeof setReferenceCollectionItem>>>
+    export type SetReferenceCollectionItemMutationBody = BodyType<ReferenceCollectionInput>
+    export type SetReferenceCollectionItemMutationError = ErrorType<unknown>
+    export type SetReferenceCollectionItemMutationVariables = {itemId: string;data: BodyType<ReferenceCollectionInput>}
+
+    export const useSetReferenceCollectionItem = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setReferenceCollectionItem>>, TError,SetReferenceCollectionItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setReferenceCollectionItem>>,
+        TError,
+        SetReferenceCollectionItemMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetReferenceCollectionItemMutationOptions(options));
+    }
+
+export const getGetMemberReferenceCollectionUrl = (memberId: string,) => {
+
+
+
+
+  return `/api/collectors/members/${memberId}/reference-collection`
+}
+
+export const getMemberReferenceCollection = async (memberId: string, options?: Parameters<typeof customFetch>[1]): Promise<ReferenceCollectionEntry[]> => {
+
+  return customFetch<ReferenceCollectionEntry[]>(getGetMemberReferenceCollectionUrl(memberId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMemberReferenceCollectionQueryKey = (memberId: string,) => {
+    return [
+    `/api/collectors/members/${memberId}/reference-collection`
+    ] as const;
+    }
+
+
+export const getGetMemberReferenceCollectionQueryOptions = <TData = Awaited<ReturnType<typeof getMemberReferenceCollection>>, TError = ErrorType<void>>(memberId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberReferenceCollection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMemberReferenceCollectionQueryKey(memberId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMemberReferenceCollection>>> = ({ signal }) => getMemberReferenceCollection(memberId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberReferenceCollection>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMemberReferenceCollectionQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberReferenceCollection>>>
+export type GetMemberReferenceCollectionQueryError = ErrorType<void>
+
+
+
+export function useGetMemberReferenceCollection<TData = Awaited<ReturnType<typeof getMemberReferenceCollection>>, TError = ErrorType<void>>(
+ memberId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberReferenceCollection>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMemberReferenceCollectionQueryOptions(memberId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetListingWithdrawalReportUrl = (params: GetListingWithdrawalReportParams,) => {
   const normalizedParams = new URLSearchParams();

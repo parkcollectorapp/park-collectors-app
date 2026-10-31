@@ -4,6 +4,27 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export type ReferenceCollectionEntryCategory = typeof ReferenceCollectionEntryCategory[keyof typeof ReferenceCollectionEntryCategory];
+
+
+export const ReferenceCollectionEntryCategory = {
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+} as const;
+
+export interface ReferenceCollectionEntry {
+  itemId: string;
+  category: ReferenceCollectionEntryCategory;
+  owned: boolean;
+}
+
+export interface ReferenceCollectionInput {
+  owned: boolean;
+}
+
 export interface MemberActivityAcknowledgement {
   ok: boolean;
 }

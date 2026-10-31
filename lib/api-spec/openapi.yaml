@@ -10,6 +10,34 @@
     }
   ],
   "paths": {
+    "/collectors/reference-collection": {
+      "get": {
+        "operationId": "getMyReferenceCollection",
+        "responses": {
+          "200": {"description": "Signed-in member's saved non-bucket catalog items.", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/ReferenceCollectionEntry"}}}}}
+        }
+      }
+    },
+    "/collectors/reference-collection/{itemId}": {
+      "put": {
+        "operationId": "setReferenceCollectionItem",
+        "parameters": [{"name": "itemId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReferenceCollectionInput"}}}},
+        "responses": {
+          "200": {"description": "Saved state for this member and catalog item.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReferenceCollectionEntry"}}}}
+        }
+      }
+    },
+    "/collectors/members/{memberId}/reference-collection": {
+      "get": {
+        "operationId": "getMemberReferenceCollection",
+        "parameters": [{"name": "memberId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"description": "Member collection, subject to collection sharing and reseller access rules.", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/ReferenceCollectionEntry"}}}}},
+          "403": {"description": "Collection is private or viewer may not view member collections."}
+        }
+      }
+    },
     "/collectors/admin/listing-withdrawals": {
       "get": {
         "operationId": "getListingWithdrawalReport",
@@ -811,6 +839,21 @@
   },
   "components": {
     "schemas": {
+      "ReferenceCollectionEntry": {
+        "type": "object",
+        "required": ["itemId", "category", "owned"],
+        "properties": {
+          "itemId": {"type": "string"},
+          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions"]},
+          "owned": {"type": "boolean"}
+        }
+      },
+      "ReferenceCollectionInput": {
+        "type": "object",
+        "required": ["owned"],
+        "additionalProperties": false,
+        "properties": {"owned": {"type": "boolean"}}
+      },
       "MemberActivityAcknowledgement": {
         "type": "object",
         "required": ["ok"],
