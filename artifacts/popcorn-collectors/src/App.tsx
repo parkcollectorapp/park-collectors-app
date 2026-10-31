@@ -114,7 +114,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
 }
 
 function Ribbon() {
-  return <div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="The Park Collectors App home"><BrandMark /><span className="brand-name">The Park Collectors App</span></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div>;
+  return <div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="The Park Collectors App home"><span className="header-wordmark">The Park Collectors App</span></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div>;
 }
 
 const nav = [
