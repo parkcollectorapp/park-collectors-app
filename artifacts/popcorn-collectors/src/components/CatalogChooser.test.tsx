@@ -1,28 +1,55 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CatalogChooser, CatalogCategoryPage } from './CatalogChooser';
+import type { ReferenceCatalogItem } from '@/lib/referenceCatalog';
+
+const mocks = vi.hoisted(() => ({ items: [] as ReferenceCatalogItem[] }));
+
+vi.mock('@/lib/referenceCatalog', () => ({
+  referenceCatalogAsOf: '2026-10-31',
+  get referenceCatalogItems() { return mocks.items; },
+  referenceItemsFor: (c: string) => mocks.items.filter(i => i.category === c),
+}));
 
 vi.mock('wouter', () => ({
   Link: ({ href, children, className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) =>
     <a href={href} className={className} {...props}>{children}</a>,
 }));
 
-afterEach(cleanup);
+import { CatalogChooser, CatalogCategoryPage } from './CatalogChooser';
+
+const base: ReferenceCatalogItem = {
+  id: 'a', category: 'pins', name: 'Test Lantern Pin', year: 2026, resorts: ['Resort One'], location: 'Shop A',
+  releaseDate: '2026-03-04', reportedOn: '2026-03-05', price: '$19.99', notes: 'Glow detail', imageUrl: 'https://img.test/a.jpg',
+  imageCredit: 'Test Photographer', sourceUrl: 'https://src.test/a', sourceTitle: 'Test Source A',
+};
+const second: ReferenceCatalogItem = {
+  ...base, id: 'b', name: 'Test Comet Pin', resorts: ['Resort Two'], releaseDate: null, reportedOn: '2026-06-10',
+  price: null, imageUrl: 'https://img.test/b.jpg', sourceUrl: 'https://src.test/b', sourceTitle: 'Test Source B', notes: '',
+};
+
+afterEach(() => { cleanup(); mocks.items = []; });
 
 describe('catalog chooser', () => {
   it('offers the five requested catalogs with the correct destinations', () => {
     render(<CatalogChooser />);
     expect(screen.getByRole('heading', { name: 'Choose a catalog' })).toBeTruthy();
     for (const [key, href, label] of [
-      ['buckets', '/catalog/buckets', 'Buckets'],
-      ['pins', '/catalog/pins', 'Pins'],
-      ['loungefly', '/catalog/loungefly', 'Loungefly'],
-      ['ears', '/catalog/ears', 'Ears'],
+      ['buckets', '/catalog/buckets', 'Buckets'], ['pins', '/catalog/pins', 'Pins'],
+      ['loungefly', '/catalog/loungefly', 'Loungefly'], ['ears', '/catalog/ears', 'Ears'],
       ['medallions', '/catalog/medallions', 'Medallions'],
     ]) {
       expect(screen.getByTestId(`link-catalog-${key}`).getAttribute('href')).toBe(href);
       expect(screen.getByTestId(`link-catalog-${key}`).textContent).toContain(label);
     }
+  });
+
+  it('shows live category counts and coverage honesty', () => {
+    mocks.items = [base, second];
+    render(<CatalogChooser />);
+    expect(screen.getByTestId('count-catalog-pins').textContent).toBe('2 items');
+    expect(screen.getByTestId('count-catalog-ears').textContent).toBe('0 items');
+    expect(screen.queryByTestId('count-catalog-buckets')).toBeNull();
+    expect(screen.getByText(/not an exhaustive worldwide inventory/)).toBeTruthy();
   });
 
   it('keeps separate reference catalogs honest when no verified entries exist', () => {
@@ -31,5 +58,47 @@ describe('catalog chooser', () => {
     expect(screen.getByText(/No verified pins catalog entries have been added yet/)).toBeTruthy();
     expect(screen.getByText('No sample products are being shown.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'All catalogs' }).getAttribute('href')).toBe('/catalog');
+  });
+
+  it('keeps the unknown category fallback', () => {
+    render(<CatalogCategoryPage category="mugs" />);
+    expect(screen.getByRole('heading', { name: 'Catalog not found' })).toBeTruthy();
+  });
+
+  it('renders sourced records with honest dates, prices, credit and links', () => {
+    mocks.items = [base, second, { ...base, id: 'c', category: 'ears', name: 'Other Ears' }];
+    render(<CatalogCategoryPage category="pins" />);
+    expect(screen.queryByText('Other Ears')).toBeNull();
+    expect(screen.getByTestId('text-availability-a').textContent).toBe('Released March 4, 2026');
+    expect(screen.getByTestId('text-availability-b').textContent).toBe('Reported available June 10, 2026');
+    expect(screen.getByTestId('text-price-a').textContent).toBe('$19.99');
+    expect(screen.getByTestId('text-price-b').textContent).toBe('Not supplied by source');
+    expect(screen.getByTestId('link-source-a').getAttribute('href')).toBe('https://src.test/a');
+    expect(screen.getAllByText('Photo: Test Photographer').length).toBe(2);
+    expect(screen.getByText(/Researched as of October 31, 2026/)).toBeTruthy();
+  });
+
+  it('shows an explicit placeholder when an image fails, without substituting another item', () => {
+    mocks.items = [base, second];
+    render(<CatalogCategoryPage category="pins" />);
+    fireEvent.error(screen.getByTestId('img-reference-a'));
+    expect(screen.getByTestId('img-missing-a').textContent).toContain('Source photo could not load');
+    expect(screen.getByTestId('img-reference-b').getAttribute('src')).toBe('https://img.test/b.jpg');
+  });
+
+  it('filters by text and resort', () => {
+    mocks.items = [base, second];
+    render(<CatalogCategoryPage category="pins" />);
+    fireEvent.change(screen.getByTestId('input-reference-search'), { target: { value: 'comet' } });
+    expect(screen.queryByTestId('card-reference-a')).toBeNull();
+    expect(screen.getByTestId('card-reference-b')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('input-reference-search'), { target: { value: '' } });
+    fireEvent.click(screen.getByTestId('button-resort-Resort One'));
+    expect(screen.getByTestId('card-reference-a')).toBeTruthy();
+    expect(screen.queryByTestId('card-reference-b')).toBeNull();
+    expect(screen.getByTestId('text-reference-count').textContent).toBe('1 of 2 records');
+    fireEvent.change(screen.getByTestId('input-reference-search'), { target: { value: 'comet' } });
+    fireEvent.click(screen.getByTestId('button-reset-reference'));
+    expect(screen.getAllByTestId(/card-reference-/).length).toBe(2);
   });
 });

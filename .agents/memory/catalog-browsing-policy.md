@@ -13,3 +13,15 @@ The Catalog navigation opens a category chooser for Buckets, Pins, Loungefly, Ea
 **Why:** The owner wants category selection while keeping marketplace offers distinct from reference catalog records.
 
 **How to apply:** Do not fabricate non-bucket reference entries or use seller listings as catalog data. Keep those category pages explicit when verified records have not yet been loaded.
+
+The owner authorized researching real 2026 Disney Parks Pins, Loungefly, Ears, and Medallions with matching photos for those separate reference catalogs. This does not broaden the bucket import policy.
+
+**Why:** The owner explicitly requested web research to populate the new non-bucket catalogs rather than supplying those records.
+
+**How to apply:** Retain release evidence and photo credits, distinguish exact release dates from first availability reports, and never claim exhaustive worldwide coverage without evidence.
+
+Preserve literal source and photo URLs from the fetched evidence; treat automated extraction as unverified candidates.
+
+**Why:** Extraction can reconstruct a plausible but nonexistent article slug or silently change an image filename, even when the surrounding product description is correct.
+
+**How to apply:** Match imported URLs against the actual source content and check that photo URLs return images before calling the records verified.

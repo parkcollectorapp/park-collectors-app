@@ -30,3 +30,49 @@
   .catalog-choice-copy strong { font-size:18px; }
   .catalog-choice-copy small { font-size:10px; }
 }
+.catalog-choice-card { animation:rise-in .45s both; }
+.catalog-choice-card:focus-visible,.ref-chip:focus-visible,.ref-source a:focus-visible { outline:2px solid #f2d47f; outline-offset:3px; }
+.catalog-choice-foot { display:flex; width:100%; align-items:center; justify-content:space-between; gap:8px; }
+.catalog-choice-arrow { margin-left:auto; transition:transform .2s; }
+.catalog-choice-card:hover .catalog-choice-arrow { transform:translateX(3px); }
+.catalog-choice-count { border:1px solid rgba(225,193,108,.45); background:rgba(225,193,108,.1); color:#f0d47e; border-radius:999px; padding:3px 9px; font-size:10px; font-weight:700; letter-spacing:.06em; }
+.catalog-choice-count.is-empty { color:#aaa5bd; border-color:rgba(170,165,189,.3); background:transparent; }
+.catalog-chooser-honesty { color:#aaa5bd; font-size:11px; margin:16px 2px 0; line-height:1.55; }
+.ref-page { padding-top:8px; }
+.ref-head { display:flex; align-items:center; gap:18px; margin-bottom:16px; }
+.ref-head .catalog-empty-mark { margin:0; }
+.ref-head h1 { color:#f5e7bf; font-size:clamp(34px,5vw,50px); font-weight:400; line-height:1.1; margin:6px 0 4px; }
+.ref-head p { color:#c2bdd3; font-size:13px; margin:0; }
+.ref-honesty { display:flex; gap:10px; align-items:flex-start; color:#cfc9da; font-size:12px; line-height:1.6; padding:12px 15px; border-radius:13px; margin:0 0 14px; }
+.ref-honesty svg { color:#e8cd79; flex:none; margin-top:2px; }
+.ref-tools { border-radius:17px; padding:14px; margin-bottom:16px; }
+.ref-resorts { display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; }
+.ref-chip { min-height:34px; border:1px solid rgba(201,177,113,.3); background:#232143; color:#d6d1e1; border-radius:999px; padding:0 13px; font-size:11px; cursor:pointer; transition:background .18s,color .18s,border-color .18s; }
+.ref-chip:hover { border-color:rgba(238,208,123,.75); color:#f3d77f; }
+.ref-chip.active { background:linear-gradient(135deg,#f0d68c,#c59b47); color:#1a1730; border-color:transparent; font-weight:700; }
+.results-meta .clear-button { display:inline-flex; align-items:center; gap:4px; padding:0; }
+.ref-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.ref-card { display:flex; flex-direction:column; overflow:hidden; border-radius:17px; animation:rise-in .4s both; transition:transform .22s,border-color .22s; }
+.ref-card:hover { transform:translateY(-3px); border-color:rgba(232,203,122,.84); }
+.ref-photo { aspect-ratio:4/3; display:grid; place-items:center; padding:12px; background:radial-gradient(ellipse at 50% 80%,rgba(111,92,158,.32),transparent 62%),linear-gradient(155deg,#202146,#15152f); }
+.ref-photo img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; border-radius:8px; }
+.ref-photo-missing { gap:8px; align-content:center; color:#aaa5bd; font-size:11px; text-align:center; border-bottom:1px dashed rgba(208,176,92,.3); }
+.ref-photo-missing svg { color:#d7b765; }
+.ref-body { padding:14px; display:flex; flex-direction:column; flex:1; }
+.ref-year { color:#d9bc71; font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; }
+.ref-body h2 { color:#f2e6c2; font-size:19px; font-weight:400; line-height:1.25; margin:7px 0 3px; }
+.ref-location { color:#aaa4be; font-size:11px; margin:0; }
+.ref-facts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; padding:10px 0; border-block:1px solid rgba(202,174,101,.17); }
+.ref-facts dt { color:#b1a9be; font-size:9px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:3px; }
+.ref-facts dd { color:#f2e4bf; font-size:12px; margin:0; }
+.ref-notes { color:#c5bed3; font-size:12px; line-height:1.6; margin:0 0 12px; }
+.ref-source { margin-top:auto; display:grid; gap:5px; }
+.ref-credit { color:#9f99b4; font-size:10px; }
+.ref-source a { overflow-wrap:anywhere; }
+@media (max-width:850px) { .ref-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:640px) {
+  .ref-grid { grid-template-columns:1fr; }
+  .ref-head { gap:12px; }
+  .ref-head .catalog-empty-mark { width:48px; height:48px; font-size:23px; }
+  .ref-chip { min-height:40px; }
+}

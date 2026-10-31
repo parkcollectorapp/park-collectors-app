@@ -1,5 +1,7 @@
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, ExternalLink, ImageOff, Search, Sparkles, X } from 'lucide-react';
 import { Link } from 'wouter';
+import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import './catalog-chooser.css';
 
 export const referenceCatalogs = {
@@ -9,23 +11,29 @@ export const referenceCatalogs = {
   medallions: { label: 'Medallions', mark: 'M' },
 } as const;
 
-const choices = [
-  {
-    key: 'buckets',
-    label: 'Buckets',
-    mark: 'B',
-    detail: 'Browse the popcorn bucket catalog, with release history and collector details.',
-    href: '/catalog/buckets',
-  },
-  ...Object.entries(referenceCatalogs).map(([key, item]) => ({
-    key,
-    ...item,
-    detail: `Browse the ${item.label.toLowerCase()} reference catalog.`,
-    href: `/catalog/${key}`,
-  })),
-];
+const countFor = (key: string) => referenceCatalogItems.filter(item => item.category === key).length;
+
+export function formatCatalogDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return value;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+const asOfLabel = formatCatalogDate(referenceCatalogAsOf);
 
 export function CatalogChooser() {
+  const choices = [
+    { key: 'buckets', label: 'Buckets', mark: 'B', detail: 'Browse the popcorn bucket catalog, with release history and collector details.', href: '/catalog/buckets', count: null as number | null },
+    ...Object.entries(referenceCatalogs).map(([key, item]) => {
+      const count = countFor(key);
+      return {
+        key, ...item, count,
+        detail: count ? `Researched 2026 ${item.label.toLowerCase()} with sources.` : `The ${item.label.toLowerCase()} reference catalog is being researched.`,
+        href: `/catalog/${key}`,
+      };
+    }),
+  ];
   return (
     <section className="catalog-chooser reveal" aria-labelledby="catalog-chooser-title">
       <div className="catalog-chooser-heading">
@@ -34,28 +42,103 @@ export function CatalogChooser() {
         <p>Select the kind of park-day collectible you want to explore.</p>
       </div>
       <div className="catalog-choice-grid">
-        {choices.map(choice => (
-          <Link
-            key={choice.key}
-            href={choice.href}
-            className="catalog-choice-card surface"
-            data-testid={`link-catalog-${choice.key}`}
-          >
+        {choices.map((choice, i) => (
+          <Link key={choice.key} href={choice.href} className="catalog-choice-card surface" style={{ animationDelay: `${i * 50}ms` }} data-testid={`link-catalog-${choice.key}`}>
             <span className="catalog-choice-mark" aria-hidden="true">{choice.mark}</span>
             <span className="catalog-choice-copy">
               <strong className="story">{choice.label}</strong>
               <small>{choice.detail}</small>
             </span>
-            <ArrowRight className="catalog-choice-arrow" size={18} aria-hidden="true" />
+            <span className="catalog-choice-foot">
+              {choice.count !== null && (
+                <span className={`catalog-choice-count ${choice.count ? '' : 'is-empty'}`} data-testid={`count-catalog-${choice.key}`}>
+                  {choice.count} {choice.count === 1 ? 'item' : 'items'}
+                </span>
+              )}
+              <ArrowRight className="catalog-choice-arrow" size={18} aria-hidden="true" />
+            </span>
           </Link>
         ))}
       </div>
+      <p className="catalog-chooser-honesty">Reference counts reflect sourced 2026 records researched as of {asOfLabel}. They are not an exhaustive worldwide inventory.</p>
     </section>
+  );
+}
+
+function ItemPhoto({ item }: { item: ReferenceCatalogItem }) {
+  const [failed, setFailed] = useState(false);
+  if (!item.imageUrl || failed) {
+    return (
+      <div className="ref-photo ref-photo-missing" role="img" aria-label={`Photo unavailable for ${item.name}`} data-testid={`img-missing-${item.id}`}>
+        <ImageOff size={24} aria-hidden="true" />
+        <span>{item.imageUrl ? 'Source photo could not load' : 'No source photo supplied'}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="ref-photo">
+      <img src={item.imageUrl} alt={item.name} loading="lazy" onError={() => setFailed(true)} data-testid={`img-reference-${item.id}`} />
+    </div>
+  );
+}
+
+function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; index: number }) {
+  return (
+    <article className="ref-card surface" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }} data-testid={`card-reference-${item.id}`}>
+      <ItemPhoto item={item} />
+      <div className="ref-body">
+        <div className="ref-year">{item.year}{item.resorts.length ? ` · ${item.resorts.join(', ')}` : ''}</div>
+        <h2 className="story">{item.name}</h2>
+        {item.location && <p className="ref-location">{item.location}</p>}
+        <dl className="ref-facts">
+          <div>
+            <dt>Availability</dt>
+            <dd data-testid={`text-availability-${item.id}`}>
+              {item.releaseDate ? `Released ${formatCatalogDate(item.releaseDate)}` : `Reported available ${formatCatalogDate(item.reportedOn)}`}
+            </dd>
+          </div>
+          <div>
+            <dt>Reported price</dt>
+            <dd data-testid={`text-price-${item.id}`}>{item.price ?? 'Not supplied by source'}</dd>
+          </div>
+        </dl>
+        {item.notes && <p className="ref-notes">{item.notes}</p>}
+        <div className="ref-source">
+          {item.imageCredit && <span className="ref-credit">Photo: {item.imageCredit}</span>}
+          <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid={`link-source-${item.id}`}>
+            {item.sourceTitle || 'View source'} <ExternalLink size={12} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          {!!item.additionalSources?.length && (
+            <details>
+              <summary>More availability reports</summary>
+              {item.additionalSources.map(source => (
+                <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="text-link">
+                  {source.title} <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              ))}
+            </details>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
 
 export function CatalogCategoryPage({ category }: { category: string }) {
   const catalog = referenceCatalogs[category as keyof typeof referenceCatalogs];
+  const items = useMemo(() => referenceItemsFor(category), [category]);
+  const [query, setQuery] = useState('');
+  const [resort, setResort] = useState('');
+  const [visibleCount, setVisibleCount] = useState(60);
+  useEffect(() => { setQuery(''); setResort(''); }, [category]);
+  useEffect(() => { setVisibleCount(60); }, [category, query, resort]);
+  const resorts = useMemo(() => [...new Set(items.flatMap(i => i.resorts))].sort(), [items]);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter(item => (!resort || item.resorts.includes(resort)) && (!q ||
+      [item.name, item.location, item.notes, item.sourceTitle, ...item.resorts].join(' ').toLowerCase().includes(q)));
+  }, [items, query, resort]);
+
   if (!catalog) {
     return (
       <section className="catalog-empty-page surface">
@@ -67,14 +150,71 @@ export function CatalogCategoryPage({ category }: { category: string }) {
     );
   }
 
+  const lower = catalog.label.toLowerCase();
+  if (!items.length) {
+    return (
+      <section className="catalog-empty-page surface reveal" data-testid={`page-catalog-${category}`}>
+        <Link href="/catalog" className="back-link"><ArrowLeft size={16} /> All catalogs</Link>
+        <div className="catalog-empty-mark" aria-hidden="true">{catalog.mark}</div>
+        <div className="eyebrow">REFERENCE CATALOG</div>
+        <h1 className="story">{catalog.label}</h1>
+        <p>No verified {lower} catalog entries have been added yet. Items will appear here when catalog records are available.</p>
+        <p className="catalog-empty-note">No sample products are being shown.</p>
+      </section>
+    );
+  }
+
+  const clear = () => { setQuery(''); setResort(''); };
   return (
-    <section className="catalog-empty-page surface" data-testid={`page-catalog-${category}`}>
+    <section className="ref-page" data-testid={`page-catalog-${category}`}>
       <Link href="/catalog" className="back-link"><ArrowLeft size={16} /> All catalogs</Link>
-      <div className="catalog-empty-mark" aria-hidden="true">{catalog.mark}</div>
-      <div className="eyebrow">REFERENCE CATALOG</div>
-      <h1 className="story">{catalog.label}</h1>
-      <p>No verified {catalog.label.toLowerCase()} catalog entries have been added yet. Items will appear here when catalog records are available.</p>
-      <p className="catalog-empty-note">No sample products are being shown.</p>
+      <header className="ref-head reveal">
+        <span className="catalog-empty-mark" aria-hidden="true">{catalog.mark}</span>
+        <div>
+          <div className="eyebrow">REFERENCE CATALOG · 2026</div>
+          <h1 className="story">{catalog.label}</h1>
+          <p>Sourced reference records, separate from member marketplace offers.</p>
+        </div>
+      </header>
+      <p className="ref-honesty surface" data-testid="text-coverage">
+        <Sparkles size={15} aria-hidden="true" />
+        <span>Researched as of {asOfLabel}. Each entry links to its source; this is not an exhaustive worldwide inventory. Where no exact release date was published, we show the date it was reported available.</span>
+      </p>
+      <div className="ref-tools surface">
+        <label className="search-field">
+          <Search size={18} aria-hidden="true" />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder={`Search ${lower}, locations, notes…`} aria-label={`Search ${lower}`} data-testid="input-reference-search" />
+        </label>
+        {resorts.length > 0 && (
+          <div className="ref-resorts" role="group" aria-label="Filter by resort">
+            <button type="button" aria-pressed={!resort} className={`ref-chip ${!resort ? 'active' : ''}`} onClick={() => setResort('')} data-testid="button-resort-all">All resorts</button>
+            {resorts.map(r => (
+              <button key={r} type="button" aria-pressed={resort === r} className={`ref-chip ${resort === r ? 'active' : ''}`} onClick={() => setResort(resort === r ? '' : r)} data-testid={`button-resort-${r}`}>{r}</button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="results-meta" aria-live="polite">
+        <span data-testid="text-reference-count">{filtered.length} of {items.length} {items.length === 1 ? 'record' : 'records'}</span>
+        {(query || resort) && <button type="button" className="clear-button" onClick={clear}><X size={12} aria-hidden="true" /> Clear</button>}
+      </div>
+      {filtered.length ? (
+        <>
+          <div className="ref-grid">{filtered.slice(0, visibleCount).map((item, i) => <ReferenceCard key={item.id} item={item} index={i} />)}</div>
+          {visibleCount < filtered.length && (
+            <button type="button" className="button-quiet" onClick={() => setVisibleCount(count => count + 60)} data-testid="button-more-reference">
+              Show more {lower} ({Math.min(visibleCount, filtered.length)} of {filtered.length} shown)
+            </button>
+          )}
+        </>
+      ) : (
+        <div className="empty-panel">
+          <div className="empty-icon"><Search size={22} aria-hidden="true" /></div>
+          <h3 className="story">No matching {lower}</h3>
+          <p>Try another search or resort.</p>
+          <button type="button" className="button-quiet" onClick={clear} data-testid="button-reset-reference">Reset filters</button>
+        </div>
+      )}
     </section>
   );
 }

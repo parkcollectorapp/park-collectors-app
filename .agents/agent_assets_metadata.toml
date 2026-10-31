@@ -28,3 +28,31 @@ mtime_ms = 1792863231403
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/5be2279a-27da-4059-ad3f-6b97997c1385/21837ae4-fe3f-4dd2-834f-274f530f5047"
 storage_version_token = "1792863357543861"
 content_type = "text/csv"
+
+[[outputs]]
+id = "d_oO6wxM79vppRT9aqNiF"
+uri = "file://generated-artifacts/app-icons/apple-app-store-1024.png"
+type = "image"
+title = "Apple App Store icon"
+description = "1024×1024 opaque PNG using your new artwork, ready for the future iOS AppIcon asset and App Store submission."
+logical_id = "feb05103-64c8-46d5-a5e4-956ab12b95ec"
+content_hash = "sha256:3a1f12104b2baf7d0d448259c14f25e25f297b815b12bcc79b691e5b1ba0edeb"
+size = 1480349
+mtime_ms = 1793469858031
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/feb05103-64c8-46d5-a5e4-956ab12b95ec/c6f83381-03c6-41c5-9c79-4a64b95a2ffe"
+storage_version_token = "1793469934526374"
+content_type = "image/png"
+
+[[outputs]]
+id = "FmTtwnrkJsUqtVM-xDXkm"
+uri = "file://generated-artifacts/app-icons/google-play-store-512.png"
+type = "image"
+title = "Google Play Store icon"
+description = "512×512 PNG using your new artwork, prepared for the Google Play store listing."
+logical_id = "458b1e98-ee35-423d-ab7a-bd247f178f30"
+content_hash = "sha256:8cbf3e100ff215269827d2748140571f9527af5d12cb8dea9a2a7b5b1f8f3ad8"
+size = 513886
+mtime_ms = 1793469858714
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/458b1e98-ee35-423d-ab7a-bd247f178f30/a151a893-0633-4061-a0d7-1af808a4b3a5"
+storage_version_token = "1793469935078127"
+content_type = "image/png"
