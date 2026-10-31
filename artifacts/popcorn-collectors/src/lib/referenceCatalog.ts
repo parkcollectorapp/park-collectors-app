@@ -1,4 +1,5 @@
 import records from '@/data/referenceCatalog2026.json';
+import sippers from '@/data/sippers2026.json';
 
 export type ReferenceCategory = 'sippers' | 'pins' | 'loungefly' | 'ears' | 'medallions';
 
@@ -20,7 +21,7 @@ export interface ReferenceCatalogItem {
   additionalSources?: { title: string; url: string; reportedOn: string }[];
 }
 
-export const referenceCatalogItems = records as ReferenceCatalogItem[];
+export const referenceCatalogItems = [...records, ...sippers] as ReferenceCatalogItem[];
 export const referenceCatalogAsOf = '2026-10-31';
 export const referenceItemsFor = (category: string) =>
   referenceCatalogItems.filter(item => item.category === category);

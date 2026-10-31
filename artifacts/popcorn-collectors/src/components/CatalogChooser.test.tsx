@@ -73,6 +73,18 @@ describe('catalog chooser', () => {
     expect(screen.queryByText('Catalog not found')).toBeNull();
   });
 
+  it('shows sourced sippers and their count without mixing in other categories', () => {
+    mocks.items = [base, { ...base, id: 'sipper-test', category: 'sippers', name: 'Verified Sipper' }];
+    const view = render(<CatalogChooser />);
+    expect(screen.getByTestId('count-catalog-sippers').textContent).toBe('1 item');
+    view.unmount();
+    render(<CatalogCategoryPage category="sippers" />);
+    expect(screen.getByRole('heading', { name: 'Sippers' })).toBeTruthy();
+    expect(screen.getByText('Verified Sipper')).toBeTruthy();
+    expect(screen.queryByText(base.name)).toBeNull();
+    expect(screen.getByTestId('img-reference-sipper-test').getAttribute('src')).toBe(base.imageUrl);
+  });
+
   it('renders sourced records with honest dates, prices, credit and links', () => {
     mocks.items = [base, second, { ...base, id: 'c', category: 'ears', name: 'Other Ears' }];
     render(<CatalogCategoryPage category="pins" />);
