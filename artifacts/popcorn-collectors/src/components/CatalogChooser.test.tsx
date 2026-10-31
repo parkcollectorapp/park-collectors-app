@@ -30,11 +30,12 @@ const second: ReferenceCatalogItem = {
 afterEach(() => { cleanup(); mocks.items = []; });
 
 describe('catalog chooser', () => {
-  it('offers the five requested catalogs with the correct destinations', () => {
+  it('offers all six catalogs with the correct destinations', () => {
     render(<CatalogChooser />);
     expect(screen.getByRole('heading', { name: 'Choose a catalog' })).toBeTruthy();
     for (const [key, href, label] of [
       ['buckets', '/catalog/buckets', 'Buckets'], ['pins', '/catalog/pins', 'Pins'],
+      ['sippers', '/catalog/sippers', 'Sippers'],
       ['loungefly', '/catalog/loungefly', 'Loungefly'], ['ears', '/catalog/ears', 'Ears'],
       ['medallions', '/catalog/medallions', 'Medallions'],
     ]) {
@@ -63,6 +64,13 @@ describe('catalog chooser', () => {
   it('keeps the unknown category fallback', () => {
     render(<CatalogCategoryPage category="mugs" />);
     expect(screen.getByRole('heading', { name: 'Catalog not found' })).toBeTruthy();
+  });
+
+  it('opens Sippers as a separate catalog with an honest empty state', () => {
+    render(<CatalogCategoryPage category="sippers" />);
+    expect(screen.getByRole('heading', { name: 'Sippers' })).toBeTruthy();
+    expect(screen.getByText(/No verified sippers catalog entries have been added yet/)).toBeTruthy();
+    expect(screen.queryByText('Catalog not found')).toBeNull();
   });
 
   it('renders sourced records with honest dates, prices, credit and links', () => {

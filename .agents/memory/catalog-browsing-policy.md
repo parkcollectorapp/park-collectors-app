@@ -8,7 +8,7 @@ The signed-in home stays the catalog, grouped by character. Keep text search and
 
 **How to apply:** Show each design once using its first recorded character tag; a selected Character filter may bring a secondary tag forward. Untagged designs belong in Other designs. Do not invent or rewrite catalog tags to organize the display.
 
-The Catalog navigation opens a category chooser for Buckets, Pins, Loungefly, Ears, and Medallions. Buckets use the verified bucket catalog; non-bucket categories are separate reference catalogs, not marketplace listings.
+The Catalog navigation opens a category chooser for Buckets, Sippers, Pins, Loungefly, Ears, and Medallions. Buckets use the verified bucket catalog; non-bucket categories are separate reference catalogs, not marketplace listings.
 
 **Why:** The owner wants category selection while keeping marketplace offers distinct from reference catalog records.
 

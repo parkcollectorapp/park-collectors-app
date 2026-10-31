@@ -5,6 +5,7 @@ import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, type Re
 import './catalog-chooser.css';
 
 export const referenceCatalogs = {
+  sippers: { label: 'Sippers', mark: 'S' },
   pins: { label: 'Pins', mark: 'P' },
   loungefly: { label: 'Loungefly', mark: 'L' },
   ears: { label: 'Ears', mark: 'E' },

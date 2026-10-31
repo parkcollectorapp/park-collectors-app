@@ -1,6 +1,6 @@
 import records from '@/data/referenceCatalog2026.json';
 
-export type ReferenceCategory = 'pins' | 'loungefly' | 'ears' | 'medallions';
+export type ReferenceCategory = 'sippers' | 'pins' | 'loungefly' | 'ears' | 'medallions';
 
 export interface ReferenceCatalogItem {
   id: string;
