@@ -17,7 +17,7 @@ vi.mock('@workspace/api-client-react', () => ({
   getGetMemberReferenceCollectionQueryKey: () => ['/member-owned'],
 }));
 import { ReferenceItemDetail } from './ReferenceItemDetail';
-import { PinWishlist } from './ReferenceWishlist';
+import { PinWishlist, PinWishlistPage } from './ReferenceWishlist';
 import { referenceItemsFor } from '@/lib/referenceCatalog';
 
 const pin = referenceItemsFor('pins')[0];
@@ -48,4 +48,11 @@ it('wish list displays saved pins linking back to their detail pages', () => {
   expect(screen.getByTestId(`link-collection-item-${pin.id}`).getAttribute('href')).toBe(`/catalog/pins/${pin.id}`);
   fireEvent.click(screen.getByRole('button', { name: /Remove from my wish list/ }));
   expect(mocks.wishMutate.mock.calls[0][0]).toEqual({ itemId: pin.id, data: { wishlisted: false } });
+});
+it('pin wish list page has a visible active Pins tab independent of bucket wish lists', () => {
+  wrap(<PinWishlistPage />);
+  expect(screen.getByRole('link', { name: 'Pins' }).getAttribute('href')).toBe('/wishlist/pins');
+  expect(screen.getByRole('link', { name: 'Pins' }).getAttribute('aria-current')).toBe('page');
+  expect(screen.getByRole('link', { name: 'Buckets' }).getAttribute('href')).toBe('/wishlist');
+  expect(screen.getByRole('heading', { name: 'My pin wish list' })).toBeTruthy();
 });

@@ -78,7 +78,7 @@ import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews'
 import { OwnerSalesReports } from '@/components/OwnerSalesReports';
 import { CatalogCategoryPage, CatalogChooser } from '@/components/CatalogChooser';
 import { ReferenceItemDetail } from '@/components/ReferenceItemDetail';
-import { PinWishlist } from '@/components/ReferenceWishlist';
+import { PinWishlistPage, WishlistNav } from '@/components/ReferenceWishlist';
 import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
@@ -386,6 +386,7 @@ function Collection({ wishlist = false }: { wishlist?: boolean }) {
   return <>
     <TitleBlock eyebrow={wishlist ? 'SOMEDAY, SOON' : 'YOUR PRIVATE CABINET'} title={wishlist ? 'The wish list' : 'My collection'} desc={wishlist ? 'A little list of the memories you hope to bring home.' : 'A personal cabinet of park-day memories, gathered one piece at a time.'} action={<div className="collection-header-actions">{!wishlist && <Link href="/listings" className="button-gold"><Plus size={17} /> List a piece</Link>}<Link href="/privacy" className="text-link">Privacy policy <ArrowRight size={14} /></Link></div>} />
     {!wishlist && <CollectionNav active="buckets" />}
+    {wishlist && <WishlistNav active="buckets" />}
     {!wishlist && <div className="progress-panel surface"><div className="progress-top"><div><span className="eyebrow">COLLECTOR CHECKLIST</span><h2 className="story">{count} <span>of {targetCount}</span></h2></div><span className="progress-percent">{percent}%</span></div><div className="progress-track"><span style={{ width: `${percent}%` }} /></div><p>Your checklist is yours to keep. Every mark is a memory found.</p></div>}
     {!wishlist && <p className="collection-details-help">For any bucket below, add what you paid, where you bought it, and a personal memory.</p>}
     {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : buckets.length ? <div className="bucket-grid collection-grid">{buckets.map(bucket => <div className="collection-entry" key={bucket.id}>
@@ -410,7 +411,6 @@ function Collection({ wishlist = false }: { wishlist?: boolean }) {
         </button>
       </>}
     </div>)}</div> : <EmptyState title={wishlist ? 'Your wish list is waiting' : 'Your cabinet is ready for its first memory'} detail={wishlist ? 'Browse the catalog and save the pieces you hope to find.' : 'Mark a bucket as yours from the catalog. Then use the purchase-details button beneath it to record what you paid and where you bought it.'} icon={wishlist ? Heart : TicketCheck} action={<Link href="/" className="button-gold">Explore the catalog <ArrowRight size={16} /></Link>} />}
-    {wishlist && <PinWishlist />}
     {editingBucket && <div className="modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setEditingBucket(null); }}>
       <section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="collection-details-title">
         <div className="modal-head"><div><div className="eyebrow">PRIVATE TO YOU</div><h2 className="story" id="collection-details-title">{editingBucket.name}</h2></div><button className="icon-only" type="button" onClick={() => setEditingBucket(null)} aria-label="Close purchase details"><X /></button></div>
@@ -727,6 +727,7 @@ function Router() {
     <Route path="/bucket/:id"><Page><BucketDetail /></Page></Route>
     <Route path="/collection"><Page><ProtectedAccount><Collection /></ProtectedAccount></Page></Route>
     <Route path="/collection/:category">{params => <Page><ProtectedAccount><ReferenceCollectionPage category={params.category} /></ProtectedAccount></Page>}</Route>
+    <Route path="/wishlist/pins"><Page><ProtectedAccount><PinWishlistPage /></ProtectedAccount></Page></Route>
     <Route path="/wishlist"><Page><ProtectedAccount><Collection wishlist /></ProtectedAccount></Page></Route>
     <Route path="/listings"><Page><ProtectedAccount><Listings /></ProtectedAccount></Page></Route>
     <Route path="/reseller-rankings"><Page><ProtectedAccount><ResellerRankingsPage /></ProtectedAccount></Page></Route>

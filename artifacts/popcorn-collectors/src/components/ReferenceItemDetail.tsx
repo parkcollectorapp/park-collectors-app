@@ -57,7 +57,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
             : <button type="button" className="button-quiet" disabled={Boolean(wishToggle.pendingId)} onClick={() => wishToggle.set(item.id, !wished)} data-testid="button-toggle-reference-wishlist">
               <Heart size={16} fill={wished ? 'currentColor' : 'none'} />{wishToggle.pendingId ? 'Saving…' : wished ? 'On my wish list · Remove' : 'Add to my wish list'}</button>}
           {wishToggle.error && <p className="form-error" role="alert">{wishToggle.error}</p>}
-          <Link href="/wishlist" className="text-link">View my wish list</Link>
+          <Link href="/wishlist/pins" className="text-link">View my pin wish list</Link>
         </div>}
         <div className="gold-line" />
         <div className="ref-source">

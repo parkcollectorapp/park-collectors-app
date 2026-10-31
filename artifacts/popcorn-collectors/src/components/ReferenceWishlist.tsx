@@ -24,6 +24,17 @@ export function useReferenceWishToggle() {
   return { set, pendingId, error };
 }
 
+export function WishlistNav({ active }: { active: 'buckets' | 'pins' }) {
+  return <nav className="rc-nav" aria-label="My wish lists">
+    <Link href="/wishlist" className={`rc-tab ${active === 'buckets' ? 'active' : ''}`} aria-current={active === 'buckets' ? 'page' : undefined}>Buckets</Link>
+    <Link href="/wishlist/pins" className={`rc-tab ${active === 'pins' ? 'active' : ''}`} aria-current={active === 'pins' ? 'page' : undefined}>Pins</Link>
+  </nav>;
+}
+
+export function PinWishlistPage() {
+  return <><WishlistNav active="pins" /><PinWishlist /></>;
+}
+
 export function PinWishlist() {
   const { data, isLoading, isError, refetch } = useGetMyReferenceWishlist();
   const toggle = useReferenceWishToggle();
