@@ -4,6 +4,10 @@ import { IP_TEXT } from "./policies/intellectual-property";
 import { ARBITRATION_TEXT, ARBITRATION_VERSION } from "./policies/arbitration";
 export { ARBITRATION_VERSION };
 
+// Retain the existing evidence column/contract without claiming a typed signature.
+// Older acceptances keep their original member-entered signature unchanged.
+export const CHECKBOX_ACCEPTANCE_EVIDENCE = "Affirmative checkbox acceptance (no typed signature)";
+
 // Published versions and their document text are immutable.
 export const TERMS_VERSION = "2026-10-28-all-terms-v2";
 export const LEGAL_MAILING_ADDRESS = "10263 Industrial Blvd. Covington GA 30014.";

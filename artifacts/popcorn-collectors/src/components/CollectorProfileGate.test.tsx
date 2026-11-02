@@ -164,8 +164,7 @@ describe('CollectorProfileGate profile recovery', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Save profile & continue' }));
     expect(mocks.mutate).not.toHaveBeenCalled();
-    screen.getAllByRole('checkbox', { name: /I have read and agree/ }).forEach(box => fireEvent.click(box));
-    fireEvent.change(screen.getByLabelText('Full name — electronic signature'), { target: { value: 'Casey Collector' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /I agree to the Terms & Conditions/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save profile & continue' }));
 
     expect(mocks.mutate).toHaveBeenCalledWith(
@@ -180,7 +179,7 @@ describe('CollectorProfileGate profile recovery', () => {
           releaseEmails: true,
           tradingPolicyAccepted: true,
           tradingPolicyVersion: '2026-10-28-all-terms-v2',
-          tradingPolicySignature: 'Casey Collector',
+          tradingPolicySignature: 'Affirmative checkbox acceptance (no typed signature)',
           acceptedPolicyIds: ['trading', 'liability', 'intellectual-property', 'arbitration'],
         },
       },
@@ -218,8 +217,7 @@ describe('CollectorProfileGate profile recovery', () => {
       target: { value: '555-0100' },
     });
     fireEvent.change(screen.getByLabelText('Member type'), { target: { value: 'Admirer' } });
-    screen.getAllByRole('checkbox', { name: /I have read and agree/ }).forEach(box => fireEvent.click(box));
-    fireEvent.change(screen.getByLabelText('Full name — electronic signature'), { target: { value: 'Casey Collector' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /I agree to the Terms & Conditions/ }));
     fireEvent.click(
       screen.getByRole('checkbox', {
         name: /I confirm that I am a member of the Facebook group/,

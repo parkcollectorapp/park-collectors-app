@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MembershipTermsGate, MembershipTermsPage } from './MembershipTerms';
-import { TERMS_VERSION, TERMS_DOCUMENTS } from '@workspace/api-zod/membership-terms';
+import { TERMS_VERSION, TERMS_DOCUMENTS, CHECKBOX_ACCEPTANCE_EVIDENCE } from '@workspace/api-zod/membership-terms';
 
 const mocks = vi.hoisted(() => ({
   status: { isLoading: false, isError: false, data: { accepted: false, version: '2026-10-28-all-terms-v1',
@@ -29,25 +29,26 @@ beforeEach(() => {
 });
 
 describe('required agreements for all members', () => {
-  it('blocks an existing member until all four checkboxes and a signature are supplied', () => {
+  it('blocks an existing member until one explicit checkbox accepts all documents, with no typed signature', () => {
     render(<MembershipTermsGate><p>Private catalog</p></MembershipTermsGate>);
     expect(screen.queryByText('Private catalog')).toBeNull();
     const boxes = screen.getAllByRole('checkbox');
-    expect(boxes).toHaveLength(4);
-    const arbitration = screen.getByRole('checkbox', {name:/I have read and agree to the Binding Arbitration Agreement/});
+    expect(boxes).toHaveLength(1);
+    const arbitration = screen.getByRole('checkbox', {name:/I agree to the Terms & Conditions, including the Binding Arbitration Agreement and Class-Action Waiver/});
     expect(arbitration).toHaveProperty('checked', false);
-    expect(screen.getByText('IMPORTANT: BINDING ARBITRATION & CLASS-ACTION WAIVER')).toBeTruthy();
-    expect(screen.getByText('Binding Arbitration Agreement and Class Action Waiver', {selector:'summary'}).parentElement).toHaveProperty('open', true);
-    const submit = screen.getByRole('button', {name:'Sign agreements & continue'});
+    expect(screen.getByRole('link', {name:'Terms & Conditions'}).getAttribute('href')).toBe('/terms');
+    expect(screen.getByRole('link', {name:'Binding Arbitration Agreement and Class-Action Waiver'}).getAttribute('href')).toBe('/terms#terms-arbitration');
+    expect(screen.queryByLabelText('Full name — electronic signature')).toBeNull();
+    const submit = screen.getByRole('button', {name:'Agree & continue'});
     expect(submit).toHaveProperty('disabled', true);
-    boxes.slice(0,3).forEach(box => fireEvent.click(box));
-    fireEvent.change(screen.getByLabelText('Full name — electronic signature'), {target:{value:'Test Collector'}});
-    expect(submit).toHaveProperty('disabled', true);
-    fireEvent.click(boxes[3]);
+    fireEvent.click(boxes[0]);
     expect(submit).toHaveProperty('disabled', false);
+    fireEvent.click(boxes[0]);
+    expect(submit).toHaveProperty('disabled', true);
+    fireEvent.click(boxes[0]);
     fireEvent.click(submit);
     expect(mocks.save).toHaveBeenCalledWith({data:{
-      tradingPolicyAccepted:true, tradingPolicyVersion:TERMS_VERSION, tradingPolicySignature:'Test Collector',
+      tradingPolicyAccepted:true, tradingPolicyVersion:TERMS_VERSION, tradingPolicySignature:CHECKBOX_ACCEPTANCE_EVIDENCE,
       acceptedPolicyIds:TERMS_DOCUMENTS.map(doc => doc.id),
     }}, expect.any(Object));
     expect(screen.queryByText('Private catalog')).toBeNull();
@@ -56,8 +57,7 @@ describe('required agreements for all members', () => {
     mocks.save.mockImplementation((_data, callbacks) => callbacks.onError({data:{error:'Save failed'}}));
     const view = render(<MembershipTermsGate><p>Private catalog</p></MembershipTermsGate>);
     screen.getAllByRole('checkbox').forEach(box => fireEvent.click(box));
-    fireEvent.change(screen.getByLabelText('Full name — electronic signature'), {target:{value:'Test Collector'}});
-    fireEvent.click(screen.getByRole('button', {name:'Sign agreements & continue'}));
+    fireEvent.click(screen.getByRole('button', {name:'Agree & continue'}));
     expect(screen.getByRole('alert').textContent).toBe('Save failed');
     expect(screen.queryByText('Private catalog')).toBeNull();
     mocks.status.data.accepted = true;
@@ -77,6 +77,12 @@ describe('required agreements for all members', () => {
     TERMS_DOCUMENTS.forEach(doc => expect(screen.getByText(doc.title, {selector:'summary'})).toBeTruthy());
     expect(screen.getByText('10263 Industrial Blvd. Covington GA 30014.')).toBeTruthy();
     expect(screen.getByRole('link', {name:'herewegotravel23@gmail.com'})).toHaveProperty('href','mailto:herewegotravel23@gmail.com');
+  });
+  it('keeps full documents readable on the terms page for signed-in members who have not accepted yet', () => {
+    render(<MembershipTermsPage />);
+    TERMS_DOCUMENTS.forEach(doc => expect(screen.getByText(doc.title, {selector:'summary'})).toBeTruthy());
+    expect(document.getElementById('terms-arbitration')).toBeTruthy();
+    expect(screen.getByRole('checkbox', {name:/I agree to the Terms & Conditions/})).toHaveProperty('checked', false);
   });
   it('lets a signed member record an explicit written opt-out within the deadline', () => {
     mocks.status.data = {...mocks.status.data, accepted:true, signature:'Test Collector',

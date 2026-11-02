@@ -66,7 +66,7 @@ export async function upsertProfileWithinEnrollment(client: PoolClient, input: P
   await assignExistingMembers(client);
   const existing = await client.query("SELECT id FROM collector_profiles WHERE id=$1", [input.id]);
   if (!existing.rowCount && !validMembershipTerms(input)) {
-    throw new TradingAgreementRequired("Please read and check all four membership agreements and sign with your full name.");
+    throw new TradingAgreementRequired("Please agree to the Terms & Conditions, including the Binding Arbitration Agreement and Class-Action Waiver.");
   }
   let memberNumber: number | null = null;
   if (!existing.rowCount) {

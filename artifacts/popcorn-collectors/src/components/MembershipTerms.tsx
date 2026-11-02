@@ -7,6 +7,7 @@ import {
   useOptOutOfArbitration, useGetMyProfile, getGetMyProfileQueryKey,
 } from '@workspace/api-client-react';
 import { TradingAgreement, TermsDocuments, validTradingAgreement, type TradingAgreementInput } from './TradingAgreement';
+import { CHECKBOX_ACCEPTANCE_EVIDENCE } from '@workspace/api-zod/membership-terms';
 
 function errorMessage(error: unknown) {
   return (error as {data?: {error?: string}})?.data?.error ?? 'We could not save your agreement. Please try again.';
@@ -31,8 +32,8 @@ function TermsReview() {
   const qc = useQueryClient();
   return <section className="surface terms-review">
     <div className="eyebrow">REQUIRED FOR ALL MEMBERS</div>
-    <h1 className="story">Review and sign your member agreements</h1>
-    <p>All members, including existing members, must review and sign these terms before continuing. Your profile, collection, wishlist, and listings will remain saved.</p>
+    <h1 className="story">Review your member agreements</h1>
+    <p>Please agree to the membership terms before continuing. Your profile, collection, wishlist, and listings will remain saved.</p>
     <form onSubmit={event => {
       event.preventDefault();
       if (!validTradingAgreement(agreement) || save.isPending) return;
@@ -49,7 +50,7 @@ function TermsReview() {
       <TradingAgreement value={agreement} onChange={setAgreement} />
       {error && <p role="alert" className="form-error">{error}</p>}
       <button className="button-gold" type="submit" disabled={!validTradingAgreement(agreement) || save.isPending}>
-        {save.isPending ? 'Saving signed agreements…' : 'Sign agreements & continue'}
+        {save.isPending ? 'Saving agreement…' : 'Agree & continue'}
       </button>
     </form>
   </section>;
@@ -67,10 +68,9 @@ function SignedTerms() {
   const record = status.data;
   const withinDeadline = !!record.arbitrationOptOutDeadline && new Date(record.arbitrationOptOutDeadline).getTime() >= Date.now();
   return <section className="surface terms-review">
-    <h1 className="story">Your signed agreements</h1>
-    <p>Signed by {record.signature} on {record.acceptedAt && new Date(record.acceptedAt).toLocaleString()}. Version: {record.version}.</p>
+    <h1 className="story">Your agreements</h1>
+    <p>{record.signature === CHECKBOX_ACCEPTANCE_EVIDENCE ? 'Accepted by affirmative checkbox' : `Signed by ${record.signature}`} on {record.acceptedAt && new Date(record.acceptedAt).toLocaleString()}. Version: {record.version}.</p>
     {record.arbitrationVersion && <p>Arbitration agreement accepted: version {record.arbitrationVersion}.</p>}
-    <TermsDocuments />
     {record.arbitrationOptedOutAt ? <p role="status">Your arbitration opt-out was recorded on {new Date(record.arbitrationOptedOutAt).toLocaleString()}. Your other agreements and membership access are unchanged.</p>
       : <section><h2 className="story">Arbitration opt-out</h2>
         {record.arbitrationOptOutDeadline && <p>Your 30-day opt-out deadline: {new Date(record.arbitrationOptOutDeadline).toLocaleString()}.</p>}
@@ -93,10 +93,10 @@ function SignedTerms() {
 export function MembershipTermsPage() {
   const { isSignedIn } = useUser();
   const profile = useGetMyProfile({query: {queryKey: getGetMyProfileQueryKey(), enabled: !!isSignedIn}});
-  if (isSignedIn && profile.data) return <SignedTerms />;
-  return <section className="surface terms-review">
+  return <><section className="surface terms-review">
     <h1 className="story">Membership terms &amp; agreements</h1>
     <TermsDocuments />
-    <p>{isSignedIn ? <Link href="/account" className="button-gold">Complete your member profile</Link> : <Link href="/sign-in" className="button-gold">Sign in to review your agreement record</Link>}</p>
-  </section>;
+  </section>{isSignedIn && profile.data ? <SignedTerms /> :
+    <p>{isSignedIn ? <Link href="/account" className="button-gold">Complete your member profile</Link> : <Link href="/sign-in" className="button-gold">Sign in to review your agreement record</Link>}</p>}
+  </>;
 }

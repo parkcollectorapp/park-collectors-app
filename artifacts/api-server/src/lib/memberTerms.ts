@@ -11,7 +11,7 @@ export class TermsAgreementError extends Error {
 
 export async function recordTermsAcceptance(client: PoolClient, memberId: string, input: MembershipTermsInput) {
   if (!validMembershipTerms(input)) {
-    throw new TermsAgreementError("Please read and check all four agreements and sign with your full name.");
+    throw new TermsAgreementError("Please agree to the Terms & Conditions, including the Binding Arbitration Agreement and Class-Action Waiver.");
   }
   await client.query(`INSERT INTO member_terms_acceptances
     (member_id,terms_version,terms_snapshot,terms_sha256,signature,arbitration_version)

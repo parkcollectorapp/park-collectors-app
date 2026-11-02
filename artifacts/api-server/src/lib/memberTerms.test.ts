@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { readFileSync } from "node:fs";
 import { pool } from "@workspace/db";
-import { TERMS_DOCUMENTS, TERMS_VERSION, ARBITRATION_VERSION, TERMS_SNAPSHOT, validMembershipTerms } from "@workspace/api-zod/membership-terms";
+import { TERMS_DOCUMENTS, TERMS_VERSION, ARBITRATION_VERSION, TERMS_SNAPSHOT, CHECKBOX_ACCEPTANCE_EVIDENCE, validMembershipTerms } from "@workspace/api-zod/membership-terms";
 import { readTermsStatus, recordTermsAcceptance, recordArbitrationOptOut, TermsAgreementError, termsSha256 } from "./memberTerms";
 
 after(async () => pool.end());
@@ -32,6 +32,33 @@ test("all checkboxes, current version and signature required; old trading-only a
     { ...signed, acceptedPolicyIds: ["trading", "trading", "liability", "arbitration"] as typeof signed.acceptedPolicyIds },
     { ...signed, tradingPolicyVersion: "2026-10-28" }, { ...signed, tradingPolicySignature: "" },
     { ...signed, tradingPolicySignature: "123" }]) assert.equal(validMembershipTerms(invalid), false);
+});
+
+test("combined checkbox evidence is accepted while incomplete, unchecked, and outdated consent is rejected", () => {
+  const checked = { ...signed, tradingPolicySignature: CHECKBOX_ACCEPTANCE_EVIDENCE };
+  assert.equal(validMembershipTerms(checked), true);
+  assert.equal(validMembershipTerms({ ...checked, tradingPolicyAccepted: false }), false);
+  assert.equal(validMembershipTerms({ ...checked, acceptedPolicyIds: [] }), false);
+  assert.equal(validMembershipTerms({ ...checked, tradingPolicyVersion: 'old-version' }), false);
+});
+
+test("checkbox acceptance stores account, timestamp, all versioned documents, and accurate evidence without inventing a typed signature", async () => {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("CREATE TEMP TABLE member_terms_acceptances (LIKE public.member_terms_acceptances INCLUDING ALL) ON COMMIT DROP");
+    await recordTermsAcceptance(client, "checkbox-fixture", { ...signed, tradingPolicySignature: CHECKBOX_ACCEPTANCE_EVIDENCE });
+    const { rows: [evidence] } = await client.query("SELECT * FROM member_terms_acceptances WHERE member_id='checkbox-fixture'");
+    assert.equal(evidence.member_id, 'checkbox-fixture');
+    assert.equal(evidence.signature, CHECKBOX_ACCEPTANCE_EVIDENCE);
+    assert.equal(evidence.terms_snapshot, TERMS_SNAPSHOT);
+    assert.equal(evidence.terms_version, TERMS_VERSION);
+    assert.equal(evidence.arbitration_version, ARBITRATION_VERSION);
+    assert.ok(evidence.accepted_at instanceof Date);
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+  }
 });
 
 test("existing member must accept, immutable evidence persists; opt-out is idempotent and does not revoke access or reset the deadline", async () => {

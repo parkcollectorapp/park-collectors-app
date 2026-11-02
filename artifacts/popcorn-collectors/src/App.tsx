@@ -670,7 +670,23 @@ function SignupGate() {
     return { name: '', phone: '', email: '', memberType: '' as MemberType | '' };
   });
   const [error, setError] = useState('');
-  const validate = (e: FormEvent) => { e.preventDefault(); setError(''); if (!confirmed) { setError('Please confirm before continuing.'); return; } if (!validTradingAgreement(agreement)) { setError('Please check all four agreements and sign with your full name.'); return; } if (values.name.trim().length < 1 || values.phone.trim().length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || !values.memberType) { setError('Enter your name, a valid email, a phone number, and your member type.'); return; } sessionStorage.setItem('collector-signup-profile', JSON.stringify({ ...values, tradingPolicyAccepted: agreement.tradingPolicyAccepted, tradingPolicySignature: agreement.tradingPolicySignature, tradingPolicyVersion: agreement.tradingPolicyVersion, acceptedPolicyIds: agreement.acceptedPolicyIds, groupConfirmed: true })); setContinueToClerk(true); };
+  const validate = (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (!confirmed) { setError('Please confirm before continuing.'); return; }
+    if (!validTradingAgreement(agreement)) { setError('Please agree to the Terms & Conditions, including the Binding Arbitration Agreement and Class-Action Waiver.'); return; }
+    if (values.name.trim().length < 1 || values.phone.trim().length < 5 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || !values.memberType) {
+      setError('Enter your name, a valid email, a phone number, and your member type.');
+      return;
+    }
+    sessionStorage.setItem('collector-signup-profile', JSON.stringify({
+      ...values, tradingPolicyAccepted: agreement.tradingPolicyAccepted,
+      tradingPolicySignature: agreement.tradingPolicySignature,
+      tradingPolicyVersion: agreement.tradingPolicyVersion,
+      acceptedPolicyIds: agreement.acceptedPolicyIds, groupConfirmed: true,
+    }));
+    setContinueToClerk(true);
+  };
   return <><TitleBlock eyebrow="COME ON IN" title="Join the cabinet" desc="A welcoming corner for people who treasure the little keepsakes and the memories behind them." /><FoundingSpotsPromo variant="signup" />{!continueToClerk ? <form className="auth-gate surface" onSubmit={validate}>
     <div className="group-gate"><div className="group-icon"><Star size={22} /></div><div><strong>First, join our collector group</strong><p>New accounts are for people in the Facebook community. Open the group to request membership; we cannot verify membership.</p><a className="button-quiet group-open" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group <ArrowRight size={15} /></a></div></div>
     <label>Your name<input className="input-night" required minLength={1} maxLength={120} value={values.name} onChange={e => setValues({ ...values, name: e.target.value })} autoComplete="name" /></label>
