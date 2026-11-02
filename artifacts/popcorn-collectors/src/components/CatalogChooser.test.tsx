@@ -30,6 +30,17 @@ const second: ReferenceCatalogItem = {
 afterEach(() => { cleanup(); mocks.items = []; });
 
 describe('catalog chooser', () => {
+  it('labels announced pins with expected dates and filters new releases without hiding resort controls', () => {
+    mocks.items = [base, { ...second, releaseStatus: 'announced', releaseDate: '2026-11-03' }];
+    render(<CatalogCategoryPage category="pins" />);
+    expect(screen.getByTestId('text-availability-b').textContent).toBe('Expected release November 3, 2026');
+    fireEvent.click(screen.getByRole('button', { name: 'New releases' }));
+    expect(screen.queryByTestId('card-reference-a')).toBeNull();
+    expect(screen.getByTestId('card-reference-b')).toBeTruthy();
+    expect(screen.getByTestId('text-reference-count').textContent).toBe('1 of 2 records');
+    fireEvent.click(screen.getByRole('button', { name: 'New releases' }));
+    expect(screen.getByTestId('card-reference-a')).toBeTruthy();
+  });
   it('offers all six catalogs with the correct destinations', () => {
     render(<CatalogChooser />);
     expect(screen.getByRole('heading', { name: 'Choose a catalog' })).toBeTruthy();

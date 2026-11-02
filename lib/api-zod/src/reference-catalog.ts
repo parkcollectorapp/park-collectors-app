@@ -1,5 +1,6 @@
 import records from './reference-data/referenceCatalog2026.json';
 import sippers from './reference-data/sippers2026.json';
+import { novemberPinReleases } from './november-pin-releases';
 
 export type ReferenceCategory = 'sippers' | 'pins' | 'loungefly' | 'ears' | 'medallions';
 export interface ReferenceCatalogItem {
@@ -10,6 +11,7 @@ export interface ReferenceCatalogItem {
   resorts: string[];
   location: string;
   releaseDate: string | null;
+  releaseStatus?: 'announced';
   reportedOn: string;
   price: string | null;
   notes: string;
@@ -19,7 +21,7 @@ export interface ReferenceCatalogItem {
   sourceTitle: string;
   additionalSources?: { title: string; url: string; reportedOn: string }[];
 }
-export const referenceCatalogItems = [...records, ...sippers] as ReferenceCatalogItem[];
-export const referenceCatalogAsOf = '2026-10-31';
+export const referenceCatalogItems = [...novemberPinReleases, ...records, ...sippers] as ReferenceCatalogItem[];
+export const referenceCatalogAsOf = '2026-11-01';
 export const referenceItemsFor = (category: string) => referenceCatalogItems.filter(item => item.category === category);
 export const referenceItemById = new Map(referenceCatalogItems.map(item => [item.id, item]));

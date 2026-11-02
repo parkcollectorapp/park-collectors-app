@@ -10,8 +10,8 @@ describe('researched reference catalog data', () => {
     for (const item of referenceCatalogItems) {
       expect(item.year).toBe(2026);
       expect(item.name.trim()).not.toBe('');
-      expect(item.imageUrl).toMatch(/^https:\/\//);
-      expect(item.sourceUrl).toMatch(/^https:\/\//);
+      expect(item.imageUrl).toMatch(/^(https:\/\/|\/api\/storage\/public-objects\/)/);
+      expect(item.sourceUrl).toMatch(/^(https:\/\/|\/api\/storage\/public-objects\/)/);
       expect(item.imageCredit.trim()).not.toBe('');
       expect(item.sourceTitle.trim()).not.toBe('');
       expect(item.resorts.length).toBeGreaterThan(0);
@@ -19,9 +19,20 @@ describe('researched reference catalog data', () => {
       expect(item.reportedOn <= referenceCatalogAsOf).toBe(true);
       if (item.releaseDate) {
         expect(item.releaseDate).toMatch(/^2026-\d{2}-\d{2}$/);
-        expect(item.releaseDate <= referenceCatalogAsOf).toBe(true);
+        if (item.releaseStatus === 'announced') expect(item.releaseDate).toMatch(/^2026-11-/);
+        else expect(item.releaseDate <= referenceCatalogAsOf).toBe(true);
       }
     }
+  });
+
+  it('includes all 54 owner-supplied November announcements, with shared resort products combined', () => {
+    const announcements = referenceItemsFor('pins').filter(item => item.releaseStatus === 'announced');
+    expect(announcements).toHaveLength(54);
+    expect(referenceItemsFor('pins')).toHaveLength(415);
+    expect(announcements.find(item => item.id === 'pin-2026-nov-life-day')?.resorts).toHaveLength(2);
+    expect(announcements.find(item => item.id === 'pin-2026-nov-holiday-six-pin-box')?.price).toBe('$140');
+    expect(announcements.every(item => item.imageCredit.includes('owner-supplied'))).toBe(true);
+    expect(announcements.filter(item => item.name.includes('Ornament & Pin'))).toHaveLength(2);
   });
 
   it('includes verified sippers without duplicating cross-resort reports', () => {

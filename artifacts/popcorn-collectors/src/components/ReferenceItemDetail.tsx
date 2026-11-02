@@ -40,7 +40,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
         {item.resorts.length > 0 && <p className="ref-year">{item.resorts.join(', ')}</p>}
         {item.location && <p className="ref-location">{item.location}</p>}
         <dl className="ref-facts">
-          <div><dt>Availability</dt><dd data-testid="text-detail-availability">{item.releaseDate ? `Released ${formatCatalogDate(item.releaseDate)}` : `Reported available ${formatCatalogDate(item.reportedOn)}`}</dd></div>
+          <div><dt>Availability</dt><dd data-testid="text-detail-availability">{item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : `Reported available ${formatCatalogDate(item.reportedOn)}`}</dd></div>
           <div><dt>Reported price</dt><dd data-testid="text-detail-price">{item.price ?? 'Not supplied by source'}</dd></div>
         </dl>
         {item.notes && <p className="ref-notes">{item.notes}</p>}

@@ -91,13 +91,14 @@ function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; index: num
       </Link>
       <div className="ref-body">
         <div className="ref-year">{item.year}{item.resorts.length ? ` · ${item.resorts.join(', ')}` : ''}</div>
+        {item.releaseStatus === 'announced' && <span className="eyebrow">NEW RELEASE · ANNOUNCED</span>}
         <h2 className="story"><Link href={`/catalog/${item.category}/${item.id}`} className="ref-title-link" data-testid={`link-reference-${item.id}`}>{item.name}</Link></h2>
         {item.location && <p className="ref-location">{item.location}</p>}
         <dl className="ref-facts">
           <div>
             <dt>Availability</dt>
             <dd data-testid={`text-availability-${item.id}`}>
-              {item.releaseDate ? `Released ${formatCatalogDate(item.releaseDate)}` : `Reported available ${formatCatalogDate(item.reportedOn)}`}
+              {item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : `Reported available ${formatCatalogDate(item.reportedOn)}`}
             </dd>
           </div>
           <div>
@@ -133,15 +134,16 @@ export function CatalogCategoryPage({ category }: { category: string }) {
   const items = useMemo(() => referenceItemsFor(category), [category]);
   const [query, setQuery] = useState('');
   const [resort, setResort] = useState('');
+  const [announcedOnly, setAnnouncedOnly] = useState(false);
   const [visibleCount, setVisibleCount] = useState(60);
-  useEffect(() => { setQuery(''); setResort(''); }, [category]);
-  useEffect(() => { setVisibleCount(60); }, [category, query, resort]);
+  useEffect(() => { setQuery(''); setResort(''); setAnnouncedOnly(false); }, [category]);
+  useEffect(() => { setVisibleCount(60); }, [category, query, resort, announcedOnly]);
   const resorts = useMemo(() => [...new Set(items.flatMap(i => i.resorts))].sort(), [items]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter(item => (!resort || item.resorts.includes(resort)) && (!q ||
+    return items.filter(item => (!announcedOnly || item.releaseStatus === 'announced') && (!resort || item.resorts.includes(resort)) && (!q ||
       [item.name, item.location, item.notes, item.sourceTitle, ...item.resorts].join(' ').toLowerCase().includes(q)));
-  }, [items, query, resort]);
+  }, [items, query, resort, announcedOnly]);
 
   if (!catalog) {
     return (
@@ -168,7 +170,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
     );
   }
 
-  const clear = () => { setQuery(''); setResort(''); };
+  const clear = () => { setQuery(''); setResort(''); setAnnouncedOnly(false); };
   return (
     <section className="ref-page" data-testid={`page-catalog-${category}`}>
       <Link href="/catalog" className="back-link"><ArrowLeft size={16} /> All catalogs</Link>
@@ -200,7 +202,8 @@ export function CatalogCategoryPage({ category }: { category: string }) {
       </div>
       <div className="results-meta" aria-live="polite">
         <span data-testid="text-reference-count">{filtered.length} of {items.length} {items.length === 1 ? 'record' : 'records'}</span>
-        {(query || resort) && <button type="button" className="clear-button" onClick={clear}><X size={12} aria-hidden="true" /> Clear</button>}
+        {category === 'pins' && <button type="button" className={`ref-chip ${announcedOnly ? 'active' : ''}`} aria-pressed={announcedOnly} onClick={() => setAnnouncedOnly(!announcedOnly)}>New releases</button>}
+        {(query || resort || announcedOnly) && <button type="button" className="clear-button" onClick={clear}><X size={12} aria-hidden="true" /> Clear</button>}
       </div>
       {filtered.length ? (
         <>
