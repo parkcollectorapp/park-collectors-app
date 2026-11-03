@@ -1,0 +1,71 @@
+plugins {
+    id "com.android.application"
+}
+
+def signingKeys = [
+    "ANDROID_KEYSTORE_PATH",
+    "ANDROID_KEYSTORE_PASSWORD",
+    "ANDROID_KEY_ALIAS",
+    "ANDROID_KEY_PASSWORD"
+]
+def releaseSigningReady = signingKeys.every { System.getenv(it)?.trim() }
+def releaseRequested = gradle.startParameter.taskNames.any {
+    it.toLowerCase().contains("release")
+}
+if (releaseRequested && !releaseSigningReady) {
+    throw new GradleException(
+        "Release signing is not configured. Supply the four ANDROID_KEY* " +
+        "environment variables documented in README.md. Use bundleDebug for testing."
+    )
+}
+
+android {
+    namespace "com.herewegovacations.parkcollectors"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.herewegovacations.parkcollectors"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+        manifestPlaceholders = [
+            appName: "The Park Collectors App",
+            launchUrl: "https://buckets.herewegovacations.com/",
+            hostName: "buckets.herewegovacations.com"
+        ]
+    }
+
+    signingConfigs {
+        if (releaseSigningReady) {
+            release {
+                storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            // Separate install and signing identity: never mistake this for a store release.
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+            manifestPlaceholders.appName = "Park Collectors (Test)"
+        }
+        release {
+            if (releaseSigningReady) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.7.4"
+}

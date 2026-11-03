@@ -30,3 +30,4 @@
 - [Listing withdrawal history](listing-withdrawal-audit.md) — require seller reasons and retain per-seller quarterly/yearly counts after a listing is removed.
 - [Membership pricing](membership-pricing-policy.md) — first 50 profiles get 12 free months; later members choose monthly trial, annual, or three-year access.
 - [Membership consent](membership-consent-policy.md) — one explicit checkbox links to full terms; preserve arbitration notice, versioned evidence, and opt-out.
+- [Android release approach](android-release-policy.md) — reuse the website through a TWA; packaging alone does not complete signing, Play billing, or device verification.

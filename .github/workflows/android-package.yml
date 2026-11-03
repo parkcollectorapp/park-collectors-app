@@ -1,0 +1,32 @@
+name: Android package (test only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install required SDK
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Build signed test bundle and installable APK
+        working-directory: android/park-collectors
+        run: bash gradlew --no-daemon :app:bundleDebug :app:assembleDebug :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: park-collectors-android-test
+          if-no-files-found: error
+          path: |
+            android/park-collectors/app/build/outputs/bundle/debug/*.aab
+            android/park-collectors/app/build/outputs/apk/debug/*.apk
+            android/park-collectors/app/build/reports/lint-results-debug.html

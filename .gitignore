@@ -48,3 +48,10 @@ Thumbs.db
 .cache/
 .local/
 /generated-artifacts/
+
+# Android build output and signing material (never commit private keys).
+/android/**/.gradle/
+/android/**/build/
+/android/**/local.properties
+*.jks
+*.keystore

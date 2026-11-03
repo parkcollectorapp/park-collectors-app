@@ -56,3 +56,31 @@ mtime_ms = 1793469858714
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/458b1e98-ee35-423d-ab7a-bd247f178f30/a151a893-0633-4061-a0d7-1af808a4b3a5"
 storage_version_token = "1793469935078127"
 content_type = "image/png"
+
+[[outputs]]
+id = "9WiiygQmbhmAoRvs_I_xL"
+uri = "file://generated-artifacts/android/park-collectors-test.apk"
+type = "unspecified"
+title = "Park Collectors — Android test install"
+description = "Signed test APK. Opens the live website; Android phone testing is still required. Not a Google Play release."
+logical_id = "dd61ecb9-bdf2-4b2f-a49a-786842f279bb"
+content_hash = "sha256:7ffe6298bb56934abdcb45c8b358470bd7606ec40b5570c5d4f57659950d29fa"
+size = 5558289
+mtime_ms = 1793682928027
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/dd61ecb9-bdf2-4b2f-a49a-786842f279bb/d523cb4e-c301-4de3-84a1-e9a70e827c1a"
+storage_version_token = "1793682956791520"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "jcIPbw7T1op_HJ4OSRpJS"
+uri = "file://generated-artifacts/android/park-collectors-test.aab"
+type = "unspecified"
+title = "Park Collectors — Android test bundle"
+description = "Validated, debug-signed Android App Bundle. For preparation/testing only, not for Play Store submission."
+logical_id = "514617ff-1599-41a3-af90-53a821e332c9"
+content_hash = "sha256:39dfa895440b38da0b26ece508c0b005226e6b54ac23653b61e5e6417be02894"
+size = 4610581
+mtime_ms = 1793682928015
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/514617ff-1599-41a3-af90-53a821e332c9/4702d539-0a2e-4be7-9a87-78e5cd300c87"
+storage_version_token = "1793682957368969"
+content_type = "application/octet-stream"
