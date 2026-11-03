@@ -6936,5 +6936,39 @@
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/366.jpg",
     "releaseHistory": []
+  },
+  {
+    "id": "367",
+    "name": "Mickey Train Light-Up",
+    "year": 2026,
+    "releaseDate": null,
+    "datePrecision": "Announced (date TBA)",
+    "destination": "Disneyland Resort",
+    "park": "Park locations to be announced",
+    "notes": "Announced for the 2026 holiday season at Disneyland California; also previewed for Hong Kong Disneyland. Exact release date and price have not been announced in the source. A white, teal green, and red train with Santa-hat Mickey, presents, a reindeer, and Pluto wearing antlers. Source and preview photo: WDW News Today, September 4, 2026 (preview via @hkppltravell): https://wdwnt.com/2026/09/first-look-toy-story-gingerbread-house-and-christmas-mickey-mouse-train-popcorn-buckets-coming-to-disney-parks/",
+    "verification": "Owner-supplied announcement; release date TBA",
+    "characters": ["Mickey Mouse", "Pluto"],
+    "seasons": ["Christmas"],
+    "festivals": [],
+    "owned": false,
+    "imageUrl": "https://r2-media.wdwnt.com/2026/09/hkd-holiday-bucket-preview-2026-09-04-at-8.20.58-AM.png",
+    "releaseHistory": []
+  },
+  {
+    "id": "368",
+    "name": "Toy Story Gingerbread House",
+    "year": 2026,
+    "releaseDate": null,
+    "datePrecision": "Announced (date TBA)",
+    "destination": "Hong Kong Disneyland Resort",
+    "park": "Hong Kong Disneyland",
+    "notes": "Previewed for the 2026 holiday season at Hong Kong Disneyland. Disneyland California availability is NOT confirmed in the supplied announcement; the article says the bucket may also be released stateside. Exact release date and price have not been announced in the source. An icing-covered gingerbread house featuring Woody, Bo Peep, her sheep dressed as snowmen, Hamm, and an interactive Little Green Alien in the chimney. Source and preview photo: WDW News Today, September 4, 2026 (preview via @hkppltravell): https://wdwnt.com/2026/09/first-look-toy-story-gingerbread-house-and-christmas-mickey-mouse-train-popcorn-buckets-coming-to-disney-parks/",
+    "verification": "Owner-supplied announcement; California availability unconfirmed",
+    "characters": ["Woody", "Bo Peep", "Hamm", "Little Green Alien"],
+    "seasons": ["Christmas"],
+    "festivals": [],
+    "owned": false,
+    "imageUrl": "https://r2-media.wdwnt.com/2026/09/hkd-holiday-bucket-preview-2026-09-04-at-8.19.22-AM.png",
+    "releaseHistory": []
   }
 ]

@@ -10,7 +10,7 @@ export function ReleaseHistory({ bucket }: { bucket: Bucket }) {
         <h3 className="story">{release.destination}</h3>
         <dl className="release-history-facts">
           <div><dt>Park / area</dt><dd>{release.park}</dd></div>
-          <div><dt>Release date</dt><dd>{release.releaseDate || 'Not recorded'} · {release.year}</dd></div>
+          <div><dt>Release date</dt><dd>{release.releaseDate || (release.datePrecision === 'Announced (date TBA)' ? 'To be announced' : 'Not recorded')} · {release.year}</dd></div>
           <div><dt>Date precision</dt><dd>{release.datePrecision}</dd></div>
         </dl>
         {release.notes && <p className="detail-notes">{release.notes}</p>}

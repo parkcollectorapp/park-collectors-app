@@ -198,9 +198,9 @@ export async function applyRecentCatalogCorrections(client: Client) {
 }
 
 export async function syncCatalogInTransaction(client: Client) {
-  if (catalog.length !== 347 || new Set(catalog.map(row => row.id)).size !== 347 ||
+  if (catalog.length !== 349 || new Set(catalog.map(row => row.id)).size !== 349 ||
       catalog.some(row => [...EXCLUDED_IDS, ...REMOVED_IDS, ...ELF_REMOVED_IDS, ...DISNEY100_REMOVED_IDS, ...RED_TIN_REMOVED_IDS, ...JACK_REMOVED_IDS, ...MICKEY_MUMMY_REMOVED_IDS, ...RECENT_MERGES.flatMap(merge => merge.removed)].includes(row.id)) ||
-      catalog.filter(row => row.imageUrl).length !== 334 ||
+      catalog.filter(row => row.imageUrl).length !== 336 ||
       JSON.stringify(catalog.filter(row => !row.imageUrl).map(row => row.id).sort()) !== JSON.stringify([...PLACEHOLDERS].sort()))
     throw new Error("Authoritative catalog failed count/placeholder validation.");
     await client.query("SET LOCAL lock_timeout = '30s'");

@@ -32,8 +32,8 @@ test("Gravestone and pumpkin merges preserve choices, details and releases, and 
       await client.query(`INSERT INTO bucket_states (member_id,bucket_id,owned) VALUES ($1,$2,true)`, [member, id]);
     }
     const result = await syncCatalogInTransaction(client);
-    assert.equal(result.records, 347);
-    assert.equal(result.photos, 334);
+    assert.equal(result.records, 349);
+    assert.equal(result.photos, 336);
     for (const id of ["293", "96"]) {
       const state = (await client.query("SELECT * FROM bucket_states WHERE member_id=$1 AND bucket_id=$2", [member, id])).rows[0];
       assert.equal(state.owned, true);
@@ -166,7 +166,7 @@ test("Mickey Mummy retains its debut data and unions selections without includin
     await client.query(`INSERT INTO bucket_contributions (member_id,bucket_id,information)
       VALUES ($1,'169','Keep this member submission')`,[memberId]);
     const result=await syncCatalogInTransaction(client);
-    assert.equal(result.records,347); assert.equal(result.photos,334); assert.equal(result.merged,true);
+    assert.equal(result.records,349); assert.equal(result.photos,336); assert.equal(result.merged,true);
     assert.deepEqual((await client.query("SELECT image_url,original_price,rare_fact FROM buckets WHERE id='154'")).rows,canonical);
     assert.deepEqual((await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id IN ('294','295') ORDER BY id")).rows,stitch);
     const states=(await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows;
@@ -211,7 +211,7 @@ test("Jack face merge preserves 148 canonical data and the unrelated Jack design
     await client.query(`INSERT INTO listings (member_id,bucket_id,type,price,condition,notes)
       VALUES ($1,'146','sale',40,'Good','Identical offer'),($1,'148','sale',40,'Good','Identical offer')`,[memberId]);
     const result=await syncCatalogInTransaction(client);
-    assert.equal(result.records,347); assert.equal(result.photos,334); assert.equal(result.merged,true);
+    assert.equal(result.records,349); assert.equal(result.photos,336); assert.equal(result.merged,true);
     assert.deepEqual((await client.query("SELECT image_url,original_price,rare_fact FROM buckets WHERE id='148'")).rows,canonical);
     assert.deepEqual((await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id IN ('17','214','293','302') ORDER BY id")).rows,before);
     const states=(await client.query("SELECT * FROM bucket_states WHERE member_id=$1",[memberId])).rows;
@@ -253,7 +253,7 @@ test("red musical tin combines three resorts without changing either gold tin", 
     await client.query(`INSERT INTO bucket_contributions (member_id,bucket_id,information)
       VALUES ($1,'180','Keep this red tin submission')`, [memberId]);
     const result=await syncCatalogInTransaction(client);
-    assert.equal(result.records,347); assert.equal(result.photos,334); assert.equal(result.merged,true);
+    assert.equal(result.records,349); assert.equal(result.photos,336); assert.equal(result.merged,true);
     assert.deepEqual((await client.query("SELECT image_url,original_price,rare_fact FROM buckets WHERE id='177'")).rows,canonicalBefore);
     assert.deepEqual((await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id IN ('219','309') ORDER BY id")).rows,goldBefore);
     const record=(await client.query("SELECT * FROM buckets WHERE id='177'")).rows[0];
@@ -310,7 +310,7 @@ test("Disney100 balloon merge keeps 188 photo/price, preserves 193 and member da
     await client.query(`INSERT INTO release_alert_deliveries (member_id,bucket_id,status)
       VALUES ($1,'188','sent'),($1,'189','pending')`, [memberId]);
     const result=await syncCatalogInTransaction(client);
-    assert.equal(result.records,347); assert.equal(result.photos,334); assert.equal(result.merged,true);
+    assert.equal(result.records,349); assert.equal(result.photos,336); assert.equal(result.merged,true);
     assert.equal((await client.query("SELECT id FROM buckets WHERE id='189'")).rowCount,0);
     assert.deepEqual((await client.query("SELECT image_url,original_price FROM buckets WHERE id='188'")).rows,canonicalBefore);
     assert.deepEqual((await client.query("SELECT to_jsonb(b) AS data FROM buckets b WHERE id='193'")).rows,purpleBefore);
@@ -365,7 +365,7 @@ test("modern Elf merge preserves canonical data, legacy designs, member details 
       VALUES ($1,$2,$3,$3,'256','Mickey Elf','acct_isolated_fixture','paid',5000,500,5500,275,5225)`,
       [orderId,paidListing,memberId]);
     const result = await syncCatalogInTransaction(client);
-    assert.equal(result.records,347); assert.equal(result.photos,334);
+    assert.equal(result.records,349); assert.equal(result.photos,336);
     const rows = (await client.query("SELECT * FROM bucket_states WHERE member_id=$1", [memberId])).rows;
     assert.equal(rows.length,1); assert.equal(rows[0].bucket_id,"311");
     assert.equal(rows[0].owned,true); assert.equal(rows[0].wishlisted,true);
@@ -428,8 +428,8 @@ test("startup sync preserves member data, merges four releases, and is idempoten
       VALUES ($1,'3','sent'),($1,'6','pending')`, [memberId]);
     const accountsBefore = (await client.query("SELECT count(*) FROM collector_profiles")).rows;
     const first = await syncCatalogInTransaction(client);
-    assert.equal(first.records, 347);
-    assert.equal(first.photos, 334);
+    assert.equal(first.records, 349);
+    assert.equal(first.photos, 336);
     assert.equal(first.merged, true);
     const [state] = (await client.query("SELECT * FROM bucket_states WHERE member_id=$1", [memberId])).rows;
     assert.equal(state.bucket_id, "2");
@@ -502,8 +502,8 @@ test("explicit removal cleans only 206 references and preserves future owner-add
     }
     const profileBefore = (await client.query("SELECT to_jsonb(p) AS data FROM collector_profiles p WHERE id=$1", [memberId])).rows;
     const first = await syncCatalogInTransaction(client);
-    assert.equal(first.records, 348); // Bundled records plus the unrelated future design.
-    assert.equal(first.photos, 334);
+    assert.equal(first.records, 350); // Bundled records plus the unrelated future design.
+    assert.equal(first.photos, 336);
     assert.equal((await client.query("SELECT id FROM buckets WHERE id='206'")).rowCount, 0);
     for (const [index, table] of memberTables.entries()) {
       assert.equal((await client.query(`SELECT * FROM ${table} WHERE bucket_id='206'`)).rowCount, 0);

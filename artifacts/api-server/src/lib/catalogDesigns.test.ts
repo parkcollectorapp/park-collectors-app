@@ -95,6 +95,20 @@ test("upcoming feed counts a design once and displays its next release, not its 
   assert.equal(upcomingDesigns(rows, "2026-11-01").length, 0);
 });
 
+test("announced TBA designs appear once after dated releases without fabricating a date", () => {
+  const rows = [
+    record("367", { name: "Mickey Train Light-Up", year: 2026, releaseDate: null, datePrecision: "Announced (date TBA)" }),
+    record("368", { name: "Toy Story Gingerbread House", year: 2026, releaseDate: null, datePrecision: "Announced (date TBA)" }),
+    record("future", { releaseDate: "2026-11-13" }),
+    record("old", { releaseDate: "2025-11-13" }),
+    record("unknown", { releaseDate: null, datePrecision: "Unknown" }),
+  ];
+  const feed = upcomingDesigns(rows, "2026-11-02");
+  assert.deepEqual(feed.map(row => row.id), ["future", "367", "368"]);
+  assert.equal(feed[1].releaseDate, null);
+  assert.equal(feed[2].releaseDate, null);
+});
+
 test("persisted arbitrary memberships, not registry entries or equal names, define designs", () => {
   const empty = catalogDesigns([]);
   assert.equal(empty.groupCatalogRecords([record("24"), record("28")]).length, 2);

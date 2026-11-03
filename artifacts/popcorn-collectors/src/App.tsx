@@ -164,6 +164,8 @@ function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }
   const years = [...new Set(bucket.releases.map(release => release.year))].sort((a, b) => a - b);
   const releaseSummary = bucket.releases.length > 1
     ? `${years.join(' & ')} · ${bucket.releases.length} releases`
+    : bucket.datePrecision === 'Announced (date TBA)'
+    ? `${bucket.year} · Release date to be announced`
     : `${bucket.year}${bucket.park ? ` · ${bucket.park}` : ''}`;
   return <article className="bucket-card surface" data-testid={`card-bucket-${bucket.id}`}>
     <Link href={`/bucket/${bucket.id}`} className={`bucket-art ${bucket.imageUrl ? 'has-bucket-photo' : ''}`} aria-label={`View ${bucket.name}`}>
@@ -438,7 +440,7 @@ function Releases() {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
     update.mutate({ id: bucketId, data: { [field]: value } }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }) });
   };
-  return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced popcorn buckets that have not been released yet, with the nearest release dates first." /><div className="releases-note surface"><Sparkles size={18} /><span>Only buckets with a future release date appear here. They leave this feed on release day (Eastern time), but remain in the catalog. Dates may be approximate where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : data?.length ? <div className="bucket-grid">{data.map(b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />)}</div> : <EmptyState title="No upcoming releases announced" detail="There are no catalog announcements with a future release date right now. Already-released buckets are available in the catalog." />}</>;
+  return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced popcorn buckets that have not been released yet, with the nearest release dates first." /><div className="releases-note surface"><Sparkles size={18} /><span>Upcoming announcements appear here, including those with a release date still to be announced. Dated releases leave this feed on release day (Eastern time), but remain in the catalog. Availability and dates may be unconfirmed where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : data?.length ? <div className="bucket-grid">{data.map(b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />)}</div> : <EmptyState title="No upcoming releases announced" detail="There are no unreleased catalog announcements right now. Already-released buckets are available in the catalog." />}</>;
 }
 
 function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }) {

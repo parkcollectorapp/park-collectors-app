@@ -185,6 +185,12 @@ The user states: “New releases should only list popcorn buckets that are annou
 
 **How to apply:** Keep released buckets in the main catalog, not New Releases. Apply the upcoming-only meaning consistently to the feed, its count, NEW badges, and announcement emails; do not restore a rolling recent-release window.
 
+Explicit owner-sourced announcements may appear before an exact release date is known. Label their date as to be announced, keep unconfirmed resort availability clearly distinguished, and never substitute the holiday season's opening date for the product's actual release date.
+
+**Why:** The owner supplied a holiday preview identifying new buckets without exact release dates, and the article confirmed different resort availability for the two designs.
+
+**How to apply:** Unknown dates alone never qualify a bucket for New Releases. Require an explicit sourced announcement; replace that status with an actual date or released status when confirmed. Listing an announcement does not itself authorize member email alerts.
+
 ## Publishing and catalog data
 
 Verify the published catalog independently of development. Republishing application code must not be treated as proof that catalog records or photo references were copied to production.

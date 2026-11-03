@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isUpcomingRelease, releaseDay } from "./upcomingReleases";
+import { ANNOUNCED_DATE_TBA, isUpcomingRelease, releaseDay } from "./upcomingReleases";
 
 test("only dates strictly after today qualify", () => {
   const today = "2026-10-17";
@@ -19,6 +19,13 @@ test("undated records do not imply an upcoming announcement", () => {
 test("a bucket stops qualifying on its release day", () => {
   assert.equal(isUpcomingRelease("2026-10-18", "2026-10-17"), true);
   assert.equal(isUpcomingRelease("2026-10-18", "2026-10-18"), false);
+});
+
+test("only explicitly announced TBA records qualify without an invented release date", () => {
+  assert.equal(isUpcomingRelease(null, "2026-11-02", ANNOUNCED_DATE_TBA), true);
+  assert.equal(isUpcomingRelease(null, "2026-11-02", "Unknown"), false);
+  assert.equal(isUpcomingRelease("2026-11-02", "2026-11-02", ANNOUNCED_DATE_TBA), false);
+  assert.equal(isUpcomingRelease("2026-11-01", "2026-11-02", ANNOUNCED_DATE_TBA), false);
 });
 
 test("the release-day boundary uses Eastern time, not server UTC", () => {

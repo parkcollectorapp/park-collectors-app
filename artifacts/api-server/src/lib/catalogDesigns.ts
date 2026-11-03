@@ -72,7 +72,7 @@ export function catalogDesigns(members: readonly DesignMembership[]) {
         characters: [...new Set(releases.flatMap((record) => record.characters))],
         seasons: [...new Set(releases.flatMap((record) => record.seasons))],
         festivals: [...new Set(releases.flatMap((record) => record.festivals))],
-        isNew: releases.some((record) => isUpcomingRelease(record.releaseDate, today)),
+        isNew: releases.some((record) => isUpcomingRelease(record.releaseDate, today, record.datePrecision)),
         releases: displayReleases,
       };
     });
@@ -82,10 +82,10 @@ export function catalogDesigns(members: readonly DesignMembership[]) {
     return groupCatalogRecords(records, today)
       .filter((design) => design.isNew)
       .map((design) => {
-        const next = design.releases.find((release) => isUpcomingRelease(release.releaseDate, today))!;
+        const next = design.releases.find((release) => isUpcomingRelease(release.releaseDate, today, release.datePrecision))!;
         return { ...design, releaseDate: next.releaseDate, year: next.year, destination: next.destination, park: next.park };
       })
-      .sort((a, b) => a.releaseDate!.localeCompare(b.releaseDate!) || a.id.localeCompare(b.id));
+      .sort((a, b) => (a.releaseDate ?? "9999").localeCompare(b.releaseDate ?? "9999") || a.id.localeCompare(b.id));
   }
 
   return { canonicalDesignId, designReleaseIds, selectedDesignIds, groupCatalogRecords, upcomingDesigns };
