@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.herewegovacations.parkcollectors",
+      "sha256_cert_fingerprints": [
+        "24:13:41:12:B0:CD:1D:0F:B6:38:66:55:F0:6F:24:17:73:A8:FF:14:08:9F:8D:1E:87:B4:86:F0:18:3A:7F:AB"
+      ]
+    }
+  }
+]

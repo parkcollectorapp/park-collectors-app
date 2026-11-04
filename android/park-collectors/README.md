@@ -71,12 +71,15 @@ app-signing certificate used for Digital Asset Links. Once Play App Signing
 is enabled, obtain that separate certificate from Play Console for website
 verification.
 
-## Website verification — separate follow-up, not deployed by this package
+## Website verification
 
 The website must serve `/.well-known/assetlinks.json` with HTTP 200 JSON, containing
 the release package name and the **Play app-signing** certificate SHA-256, not
-merely the upload certificate. `assetlinks-template.json` is a template only;
-it is deliberately not copied into the site's public folder with fake values.
+merely the upload certificate. The website public directory now includes
+`.well-known/assetlinks.json` using the Play app-signing fingerprint supplied by
+the owner. It must be published and checked at the live HTTPS URL before claiming
+that website verification works. `assetlinks-template.json` remains a template
+only, not a deployed file.
 
 For a sideloaded test build, use its `.test` package and debug certificate in a
 separate statement. Until matching statements are live, Android opens a browser

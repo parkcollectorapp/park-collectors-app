@@ -53,7 +53,7 @@ Verified 2026-11-04 UTC (2026-11-03 America/New_York):
 | Release package | `com.herewegovacations.parkcollectors` |
 | Release version | `0.1.0` / code `1`; not debuggable |
 | Minimum / target API | 24 / 36 |
-| Play App Signing / website association | NOT COMPLETED |
+| Play App Signing / website association | Owner supplied Play fingerprint; association file prepared in draft, live verification pending |
 | Membership billing compliance / on-device testing | NOT COMPLETED |
 
 New files under ignored `generated-artifacts/android/`:
@@ -70,3 +70,8 @@ The private keystore is not included in these downloads. The owner must make a
 secure external backup of it and retain the password; see README.md. The upload
 certificate is not necessarily the final Google Play app-signing certificate.
 No app or website was published, and no payment/member/catalog data was changed.
+
+The owner-supplied Play signing SHA-256 fingerprint is now configured in the
+website's `public/.well-known/assetlinks.json` for the release package. This
+does not trust the upload-key-signed sideload APK or the `.test` package.
+Publishing the website and checking the live JSON endpoint are still required.
