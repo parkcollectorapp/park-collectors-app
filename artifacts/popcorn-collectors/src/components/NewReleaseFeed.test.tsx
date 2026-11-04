@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { Bucket } from '@workspace/api-client-react';
-import { NewReleaseFeed, upcomingSippers } from './NewReleaseFeed';
+import { NewReleaseFeed, upcomingReferenceReleases } from './NewReleaseFeed';
+vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -18,14 +19,17 @@ describe('main New Releases feed', () => {
     expect(screen.getByText('Toy Story Gingerbread House')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Stitch Christmas Tree Sipper' }).getAttribute('href'))
       .toBe('/catalog/sippers/sipper-2026-stitch-christmas-tree');
-    expect(screen.getByText('Expected release November 6, 2026')).toBeTruthy();
-    expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(3);
+    expect(screen.getAllByText('Expected release November 6, 2026').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(2 + upcomingReferenceReleases().length);
+    expect(screen.getByTestId('link-reference-pin-2026-nov-jollywood-nights').getAttribute('href'))
+      .toBe('/catalog/pins/pin-2026-nov-jollywood-nights');
     expect(document.querySelector('.bucket-grid > div')?.textContent).toContain('Stitch Christmas Tree Sipper');
   });
 
   it('removes dated sippers on release day in Eastern time, not UTC', () => {
-    expect(upcomingSippers(new Date('2026-11-06T04:59:00Z')).map(item => item.id))
+    expect(upcomingReferenceReleases(new Date('2026-11-06T04:59:00Z')).map(item => item.id))
       .toContain('sipper-2026-stitch-christmas-tree');
-    expect(upcomingSippers(new Date('2026-11-06T05:00:00Z'))).toHaveLength(0);
+    expect(upcomingReferenceReleases(new Date('2026-11-06T05:00:00Z')).map(item => item.id))
+      .not.toContain('sipper-2026-stitch-christmas-tree');
   });
 });

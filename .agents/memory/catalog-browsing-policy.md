@@ -14,9 +14,9 @@ The Catalog navigation opens a category chooser for Buckets, Sippers, Pins, Loun
 
 **How to apply:** Do not fabricate non-bucket reference entries or use seller listings as catalog data. Keep those category pages explicit when verified records have not yet been loaded.
 
-Every catalog category has item detail pages and its own member collection: Buckets, Pin Board, Loungefly, Ears, Medallions, and Sippers. Existing bucket ownership stays separate from non-bucket items.
+Every catalog category must offer the same basic experience as Buckets: clickable item detail pages, collection and wishlist actions on cards and detail pages, and separate member collections and wishlists. This applies to Buckets, Pin Board, Loungefly, Ears, Medallions, and Sippers. Existing bucket ownership stays separate from non-bucket items. The main New Releases navigation covers all six categories, not only buckets.
 
-**Why:** The owner wants members to track each kind of collectible independently, with pins presented as a Pin Board.
+**Why:** The owner explicitly requested parity across all catalog categories and clarified that the top New Releases feed must not exclude non-bucket announcements. Pins are presented as a Pin Board.
 
 **How to apply:** Use stable catalog item IDs for saved ownership, preserve existing bucket collections, and apply the existing collection-privacy preference to new collection types as well.
 

@@ -1,3 +1,5 @@
+.reference-item-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1rem 0; }
+.reference-item-actions > button { min-height: 44px; white-space: normal; }
 .catalog-chooser { padding:clamp(24px,5vw,48px) 0 28px; }
 .catalog-chooser-heading { margin-bottom:25px; }
 .catalog-chooser-heading h1,.catalog-empty-page h1 { color:#f5e7bf; font-size:clamp(36px,5vw,52px); font-weight:400; line-height:1.1; margin:10px 0 8px; }

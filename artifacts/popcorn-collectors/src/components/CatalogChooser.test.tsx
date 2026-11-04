@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReferenceCatalogItem } from '@/lib/referenceCatalog';
 
 const mocks = vi.hoisted(() => ({ items: [] as ReferenceCatalogItem[] }));
+vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
 
 vi.mock('@/lib/referenceCatalog', () => ({
   referenceCatalogAsOf: '2026-10-31',

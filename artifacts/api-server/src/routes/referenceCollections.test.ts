@@ -106,6 +106,11 @@ test('member reads respect collection privacy, own access, and reseller restrict
 test('removes only the requested own item and works for every reference category', async () => {
   for (const category of ['pins', 'sippers', 'loungefly', 'ears', 'medallions']) {
     const target = referenceCatalogItems.find(item => item.category === category)!;
+    const wishPath = `/collectors/reference-wishlist/${target.id}`;
+    assert.equal((await request(wishPath, a, 'PUT', { wishlisted: true })).status, 200);
+    assert.ok((await (await request('/collectors/reference-wishlist')).json() as { itemId: string }[]).some(entry => entry.itemId === target.id));
+    assert.deepEqual(await (await request('/collectors/reference-wishlist', b)).json(), []);
+    assert.equal((await request(wishPath, a, 'PUT', { wishlisted: false })).status, 200);
     const path = `/collectors/reference-collection/${target.id}`;
     assert.equal((await request(path, a, 'PUT', { owned: true })).status, 200);
     assert.equal((await request(path, a, 'PUT', { owned: false })).status, 200);

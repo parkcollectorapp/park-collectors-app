@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import type { Bucket } from '@workspace/api-client-react';
-import { referenceItemsFor } from '@/lib/referenceCatalog';
+import { referenceCatalogItems } from '@/lib/referenceCatalog';
 import { ReferenceCard } from './CatalogChooser';
 
-export function upcomingSippers(now = new Date()) {
+export function upcomingReferenceReleases(now = new Date()) {
   const today = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(now);
-  return referenceItemsFor('sippers').filter(item =>
+  return referenceCatalogItems.filter(item =>
     item.releaseStatus === 'announced' && (!item.releaseDate || item.releaseDate > today));
 }
 
@@ -20,7 +20,7 @@ export function NewReleaseFeed({ buckets, renderBucket }: {
       key: `bucket-${bucket.id}`, date: bucket.releaseDate,
       render: () => renderBucket(bucket),
     })),
-    ...upcomingSippers().map(item => ({
+    ...upcomingReferenceReleases().map(item => ({
       key: item.id, date: item.releaseDate,
       render: () => <ReferenceCard item={item} index={0} />,
     })),

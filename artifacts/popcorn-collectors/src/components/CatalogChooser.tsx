@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, ImageOff, Search, Sparkles, X } fr
 import { Link } from 'wouter';
 import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import './catalog-chooser.css';
+import { ReferenceItemActions } from './ReferenceItemActions';
 
 export const referenceCatalogs = {
   sippers: { label: 'Sippers', mark: 'S' },
@@ -90,7 +91,7 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
         <ItemPhoto item={item} />
       </Link>
       <div className="ref-body">
-        <div className="ref-year">{item.year}{item.resorts.length ? ` · ${item.resorts.join(', ')}` : ''}</div>
+        <div className="ref-year">{referenceCatalogs[item.category].label} · {item.year}{item.resorts.length ? ` · ${item.resorts.join(', ')}` : ''}</div>
         {item.releaseStatus === 'announced' && <span className="eyebrow">NEW RELEASE · ANNOUNCED</span>}
         <h2 className="story"><Link href={`/catalog/${item.category}/${item.id}`} className="ref-title-link" data-testid={`link-reference-${item.id}`}>{item.name}</Link></h2>
         {item.location && <p className="ref-location">{item.location}</p>}
@@ -108,6 +109,7 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
         </dl>
         {item.notes && <p className="ref-notes">{item.notes}</p>}
         <Link href={`/catalog/${item.category}/${item.id}`} className="ref-detail-link" data-testid={`link-reference-detail-${item.id}`}>View details <ArrowRight size={13} aria-hidden="true" /></Link>
+        <ReferenceItemActions itemId={item.id} />
         <div className="ref-source">
           {item.imageCredit && <span className="ref-credit">Photo: {item.imageCredit}</span>}
           <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid={`link-source-${item.id}`}>
