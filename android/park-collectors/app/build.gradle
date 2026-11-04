@@ -5,16 +5,19 @@ plugins {
 def signingKeys = [
     "ANDROID_KEYSTORE_PATH",
     "ANDROID_KEYSTORE_PASSWORD",
-    "ANDROID_KEY_ALIAS",
-    "ANDROID_KEY_PASSWORD"
+    "ANDROID_KEY_ALIAS"
 ]
+// PKCS12 uses the store password for its private key. Existing keystores may
+// still provide a separate key password explicitly.
+def releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?:
+    System.getenv("ANDROID_KEYSTORE_PASSWORD")
 def releaseSigningReady = signingKeys.every { System.getenv(it)?.trim() }
 def releaseRequested = gradle.startParameter.taskNames.any {
     it.toLowerCase().contains("release")
 }
 if (releaseRequested && !releaseSigningReady) {
     throw new GradleException(
-        "Release signing is not configured. Supply the four ANDROID_KEY* " +
+        "Release signing is not configured. Supply the ANDROID_KEY* " +
         "environment variables documented in README.md. Use bundleDebug for testing."
     )
 }
@@ -42,7 +45,7 @@ android {
                 storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
                 storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                 keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                keyPassword releaseKeyPassword
             }
         }
     }

@@ -84,3 +84,31 @@ mtime_ms = 1793682928015
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/514617ff-1599-41a3-af90-53a821e332c9/4702d539-0a2e-4be7-9a87-78e5cd300c87"
 storage_version_token = "1793682957368969"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "jtVLAZdzvmdylpNglYLZ_"
+uri = "file://generated-artifacts/android/park-collectors-release.aab"
+type = "unspecified"
+title = "Park Collectors — Signed Android bundle"
+description = "Upload-key-signed AAB with the release package name. Preparation only: website verification, membership payment compliance, and device testing remain. Do not roll out publicly yet."
+logical_id = "5debeac2-e950-453a-af3f-c3dba4c2cbb2"
+content_hash = "sha256:aad434e0a3e1b5e1a01988a47567fabcd1da95d506f018e8e8cf0b781396c80f"
+size = 3947181
+mtime_ms = 1793764399081
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/5debeac2-e950-453a-af3f-c3dba4c2cbb2/16473f64-667b-4626-899d-dd97be9e7309"
+storage_version_token = "1793764431809687"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "LJaK3cZnje-sNd6Ot5msR"
+uri = "file://generated-artifacts/android/park-collectors-release.apk"
+type = "unspecified"
+title = "Park Collectors — Signed Android phone install"
+description = "Installable signed APK for Android device testing. Opens the live website; avoid real purchases just for testing. Website association is still pending."
+logical_id = "22e55bff-b3bb-46f4-ae01-5f0fd0364e09"
+content_hash = "sha256:2a06f4d1b37e96d1d5b9f17e2a5fb0a2d72bbdb89e8c5f01cddc9539bfd37f10"
+size = 4104647
+mtime_ms = 1793764399097
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/22e55bff-b3bb-46f4-ae01-5f0fd0364e09/174acb48-65ee-406a-8827-c54c8d479cd1"
+storage_version_token = "1793764432376515"
+content_type = "application/octet-stream"

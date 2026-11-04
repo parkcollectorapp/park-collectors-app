@@ -49,13 +49,27 @@ For `./gradlew :app:bundleRelease`, supply securely:
 - `ANDROID_KEYSTORE_PATH` — absolute path to an existing private upload keystore.
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
-- `ANDROID_KEY_PASSWORD`
+- `ANDROID_KEY_PASSWORD` — optional; defaults to the keystore password (PKCS12).
 
 Passwords/private keystores belong in a secure signing system, never Git or chat.
 There is intentionally **no silent fallback to a debug-signed release**.
 Keep a secure backup of the upload key and enroll in Play App Signing.
 The release output is `app/build/outputs/bundle/release/app-release.aab`.
 Increase `versionCode` for every subsequent Play upload.
+
+The upload keystore created for this project is kept at
+`.local/android-signing/park-collectors-upload.jks` (relative to the workspace
+root), with alias `park-collectors-upload`. It is excluded from Git and web
+deployments and protected by the `ANDROID_KEYSTORE_PASSWORD` secret. Download
+that private file directly from the workspace Files panel to a secure encrypted
+backup; do not upload it to chat, commit it, or share it as a Library asset.
+Keep the password in a password manager separately. A project fork/checkpoint
+must not be treated as a backup of this ignored file.
+
+The public upload certificate can be distributed; it is **not** the Play
+app-signing certificate used for Digital Asset Links. Once Play App Signing
+is enabled, obtain that separate certificate from Play Console for website
+verification.
 
 ## Website verification — separate follow-up, not deployed by this package
 

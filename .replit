@@ -30,6 +30,8 @@ POPCORN_ADMIN_EMAIL = "herewegotravel23@gmail.com"
 POPCORN_RELEASES_FROM = "Disney Popcorn Bucket Collectors <alerts@updates.herewegovacations.com>"
 POPCORN_APP_URL = "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app"
 POPCORN_RELEASES_REPLY_TO = "herewegotravel23@gmail.com"
+ANDROID_KEYSTORE_PATH = "/home/runner/workspace/.local/android-signing/park-collectors-upload.jks"
+ANDROID_KEY_ALIAS = "park-collectors-upload"
 
 [userenv.development]
 STRIPE_ANNUAL_PRICE_ID = "price_1UW6hJKOG5kkDRtrwgCSe604"
