@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
+import { NewReleaseFeed, upcomingSippers } from './components/NewReleaseFeed';
 import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
 import { RareFact } from './components/RareFact';
 import { BehindBucket } from './components/BehindBucket';
@@ -132,7 +133,7 @@ function Shell({ children }: { children: ReactNode }) {
   const { isSignedIn } = useUser();
   const { signOut } = useClerk();
   const { data: summary } = useGetCollectorSummary({ query: { queryKey: getGetCollectorSummaryQueryKey(), enabled: Boolean(isSignedIn), refetchInterval: 60_000 } });
-  const newReleaseCount = summary?.newCount ?? 0;
+  const newReleaseCount = (summary?.newCount ?? 0) + upcomingSippers().length;
   const unreadMessages = useChatUnread(Boolean(isSignedIn));
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn), retry: false } });
   return <div className="app-shell"><Ribbon /><header className={`topbar ${isSignedIn ? 'topbar-member' : ''}`}>
@@ -440,7 +441,7 @@ function Releases() {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
     update.mutate({ id: bucketId, data: { [field]: value } }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }) });
   };
-  return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced popcorn buckets that have not been released yet, with the nearest release dates first." /><div className="releases-note surface"><Sparkles size={18} /><span>Upcoming announcements appear here, including those with a release date still to be announced. Dated releases leave this feed on release day (Eastern time), but remain in the catalog. Availability and dates may be unconfirmed where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : data?.length ? <div className="bucket-grid">{data.map(b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />)}</div> : <EmptyState title="No upcoming releases announced" detail="There are no unreleased catalog announcements right now. Already-released buckets are available in the catalog." />}</>;
+  return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced popcorn buckets and sippers that have not been released yet, with the nearest release dates first." /><div className="releases-note surface"><Sparkles size={18} /><span>Upcoming announcements appear here, including those with a release date still to be announced. Dated releases leave this feed on release day (Eastern time), but remain in the catalog. Availability and dates may be unconfirmed where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : data?.length || upcomingSippers().length ? <NewReleaseFeed buckets={data ?? []} renderBucket={b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />} /> : <EmptyState title="No upcoming releases announced" detail="There are no unreleased catalog announcements right now. Already-released items are available in the catalog." />}</>;
 }
 
 function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }) {

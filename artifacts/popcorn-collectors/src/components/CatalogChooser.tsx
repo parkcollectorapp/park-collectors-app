@@ -83,7 +83,7 @@ export function ItemPhoto({ item }: { item: ReferenceCatalogItem }) {
   );
 }
 
-function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; index: number }) {
+export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; index: number }) {
   return (
     <article className="ref-card surface" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }} data-testid={`card-reference-${item.id}`}>
       <Link href={`/catalog/${item.category}/${item.id}`} className="ref-photo-link" aria-label={`View details for ${item.name}`} data-testid={`link-reference-photo-${item.id}`}>
