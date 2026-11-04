@@ -202,7 +202,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
       </div>
       <div className="results-meta" aria-live="polite">
         <span data-testid="text-reference-count">{filtered.length} of {items.length} {items.length === 1 ? 'record' : 'records'}</span>
-        {category === 'pins' && <button type="button" className={`ref-chip ${announcedOnly ? 'active' : ''}`} aria-pressed={announcedOnly} onClick={() => setAnnouncedOnly(!announcedOnly)}>New releases</button>}
+        {(category === 'pins' || items.some(item => item.releaseStatus === 'announced')) && <button type="button" className={`ref-chip ${announcedOnly ? 'active' : ''}`} aria-pressed={announcedOnly} onClick={() => setAnnouncedOnly(!announcedOnly)}>New releases</button>}
         {(query || resort || announcedOnly) && <button type="button" className="clear-button" onClick={clear}><X size={12} aria-hidden="true" /> Clear</button>}
       </div>
       {filtered.length ? (

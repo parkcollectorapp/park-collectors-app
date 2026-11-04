@@ -1,5 +1,22 @@
 [
   {
+    "id": "sipper-2026-stitch-christmas-tree",
+    "category": "sippers",
+    "name": "Stitch Christmas Tree Sipper",
+    "year": 2026,
+    "resorts": ["Walt Disney World"],
+    "location": "Magic Kingdom: Cosmic Ray’s Starlight Café; EPCOT: Connections Eatery and Regal Eagle Smokehouse; Disney’s Hollywood Studios: Fairfax Fare, ABC Commissary, Backlot Express, and select outdoor vending locations; Disney’s Animal Kingdom: select outdoor vending locations",
+    "releaseDate": "2026-11-06",
+    "releaseStatus": "announced",
+    "reportedOn": "2026-11-04",
+    "price": null,
+    "notes": "Announced for November 6, 2026. Stitch is dressed as a Christmas tree with ornament lights and a candy cane in his mouth. Includes a Stitch holiday-lights lanyard and any fountain beverage at purchase. Available while supplies last; limit two per person, per transaction.",
+    "imageUrl": "https://wdwmagic.twic.pics/ElementGalleryItems/events/Fullsize/Mickeys-Very-Merry-Christmas-Party_Full_69232.jpg?twic=v1/resize=800",
+    "imageCredit": "Disney, via WDWMAGIC",
+    "sourceUrl": "https://www.wdwmagic.com/events/mickeys-very-merry-christmas-party/news/04nov2026-new-holiday-popcorn-buckets-sippers-and-straw-clips-coming-to-walt-disney-world.htm",
+    "sourceTitle": "New 2026 Holiday Popcorn Buckets, Sippers, and Straw Clips Coming to Walt Disney World"
+  },
+  {
     "id": "sipper-2026-jiminy-cricket",
     "category": "sippers",
     "name": "Jiminy Cricket Sipper",

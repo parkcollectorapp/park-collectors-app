@@ -30,6 +30,20 @@ const second: ReferenceCatalogItem = {
 afterEach(() => { cleanup(); mocks.items = []; });
 
 describe('catalog chooser', () => {
+  it('includes upcoming sippers in the New releases filter and opens their detail page', () => {
+    mocks.items = [
+      { ...base, id: 'released-sipper', category: 'sippers' },
+      { ...base, id: 'sipper-2026-stitch-christmas-tree', category: 'sippers',
+        name: 'Stitch Christmas Tree Sipper', releaseStatus: 'announced', releaseDate: '2026-11-06' },
+    ];
+    render(<CatalogCategoryPage category="sippers" />);
+    fireEvent.click(screen.getByRole('button', { name: 'New releases' }));
+    expect(screen.queryByTestId('card-reference-released-sipper')).toBeNull();
+    expect(screen.getByTestId('text-availability-sipper-2026-stitch-christmas-tree').textContent).toBe('Expected release November 6, 2026');
+    expect(screen.getByTestId('link-reference-detail-sipper-2026-stitch-christmas-tree').getAttribute('href')).toBe('/catalog/sippers/sipper-2026-stitch-christmas-tree');
+    expect(screen.getByTestId('text-reference-count').textContent).toBe('1 of 2 records');
+  });
+
   it('labels announced pins with expected dates and filters new releases without hiding resort controls', () => {
     mocks.items = [base, { ...second, releaseStatus: 'announced', releaseDate: '2026-11-03' }];
     render(<CatalogCategoryPage category="pins" />);

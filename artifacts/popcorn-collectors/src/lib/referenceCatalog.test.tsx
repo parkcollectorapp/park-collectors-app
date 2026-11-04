@@ -37,10 +37,28 @@ describe('researched reference catalog data', () => {
 
   it('includes verified sippers without duplicating cross-resort reports', () => {
     const sippers = referenceItemsFor('sippers');
-    expect(sippers).toHaveLength(13);
+    expect(sippers).toHaveLength(14);
     expect(sippers.find(item => item.id === 'sipper-2026-bantha')?.resorts).toHaveLength(2);
     expect(sippers.find(item => item.id === 'sipper-2026-bluey')?.additionalSources).toHaveLength(1);
     expect(sippers.find(item => item.id === 'sipper-2026-haunted-cozy-cone')?.notes).toContain('Returning 2025 design');
+  });
+
+  it('lists the owner-supplied Stitch Christmas Tree announcement once in Sippers', () => {
+    const matches = referenceItemsFor('sippers').filter(item => item.id === 'sipper-2026-stitch-christmas-tree');
+    expect(matches).toHaveLength(1);
+    expect(matches[0]).toMatchObject({
+      name: 'Stitch Christmas Tree Sipper',
+      releaseDate: '2026-11-06',
+      releaseStatus: 'announced',
+      reportedOn: '2026-11-04',
+      resorts: ['Walt Disney World'],
+      price: null,
+      imageCredit: 'Disney, via WDWMAGIC',
+    });
+    expect(matches[0].location).toContain('Magic Kingdom');
+    expect(matches[0].location).toContain('EPCOT');
+    expect(matches[0].location).toContain('Hollywood Studios');
+    expect(matches[0].location).toContain('Animal Kingdom');
   });
 
   it('never treats a marketplace listing as a reference record', () => {

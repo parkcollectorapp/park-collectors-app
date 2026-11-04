@@ -22,6 +22,6 @@ export interface ReferenceCatalogItem {
   additionalSources?: { title: string; url: string; reportedOn: string }[];
 }
 export const referenceCatalogItems = [...novemberPinReleases, ...records, ...sippers] as ReferenceCatalogItem[];
-export const referenceCatalogAsOf = '2026-11-01';
+export const referenceCatalogAsOf = '2026-11-04';
 export const referenceItemsFor = (category: string) => referenceCatalogItems.filter(item => item.category === category);
 export const referenceItemById = new Map(referenceCatalogItems.map(item => [item.id, item]));
