@@ -12,11 +12,11 @@ test("bucket listings remain available to ordinary collectors and permit repeate
   assert.deepEqual(validateResellerItem(input, "Disney Shopper"), validateResellerItem(input, "Collector"));
 });
 
-test("all five non-bucket categories require reseller role, a title and uploaded photos", () => {
+test("all five non-bucket categories allow collectors and require a title and uploaded photos", () => {
   for (const productCategory of ["sipper", "pin", "loungefly", "medallion", "ears"]) {
     const input = { bucketId: "", productCategory, itemTitle: " Example item ", photoSource: "upload" };
     assert.equal(validateResellerItem(input, "Disney Shopper").itemTitle, "Example item");
-    assert.throws(() => validateResellerItem(input, "Collector"), /Only Reseller/);
+    assert.deepEqual(validateResellerItem(input, "Collector"), validateResellerItem(input, "Disney Shopper"));
     assert.throws(() => validateResellerItem({ ...input, itemTitle: "" }, "Disney Shopper"), /title/);
     assert.throws(() => validateResellerItem({ ...input, photoSource: "catalog" }, "Disney Shopper"), /photos/);
     const payload = { ...input, type: "sale", price: 25, condition: "New", notes: "", photoIds: ["77ea313b-86f2-4ca7-867b-fcd2d906c007"] };

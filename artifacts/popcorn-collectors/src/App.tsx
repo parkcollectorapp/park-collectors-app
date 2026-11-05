@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
 import { NewReleaseFeed, upcomingReferenceReleases } from './components/NewReleaseFeed';
+import { referenceSaleInput } from './lib/catalogSale';
 import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
 import { RareFact } from './components/RareFact';
 import { BehindBucket } from './components/BehindBucket';
@@ -184,6 +185,7 @@ function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }
         {onOwn && <button type="button" className={`icon-action ${owned ? 'selected' : ''}`} onClick={onOwn} aria-label={owned ? 'Remove from collection' : 'Add to collection'} title={owned ? 'In your collection' : 'Add to collection'}><Check size={16} /> <span>{owned ? 'Collected' : 'I have this'}</span></button>}
         {onWish && <button type="button" className={`icon-action ${wishlisted ? 'selected' : ''}`} onClick={onWish} aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}><Heart size={16} fill={wishlisted ? 'currentColor' : 'none'} /><span>{wishlisted ? 'Wished' : 'Wish'}</span></button>}
       </div>
+      {onOwn && <BucketMarketplaceEntry bucketId={bucket.id} signedIn />}
     </div>
   </article>;
 }
@@ -447,6 +449,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   const search = useSearch();
   const [, setLocation] = useLocation();
   const requestedBucket = new URLSearchParams(search).get('bucketId');
+  const requestedReference = new URLSearchParams(search).get('referenceItemId');
   const { data: listings, isLoading, isError, refetch } = useGetListings();
   const { data: buckets } = useGetBuckets();
   const { data: profile, isLoading: profileLoading } = useGetMyProfile();
@@ -465,18 +468,21 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory | ''>('');
   const here = resellerDashboard ? '/reseller' : '/listings';
   useEffect(() => {
-    if (!requestedBucket || !buckets) return;
-    if (buckets.some(bucket => bucket.id === requestedBucket)) {
+    if (!requestedBucket && !requestedReference) return;
+    if (requestedBucket && !buckets) return;
+    const prefilled = requestedReference ? referenceSaleInput(requestedReference)
+      : buckets?.some(bucket => bucket.id === requestedBucket) ? blankListingInput(requestedBucket!) : null;
+    if (prefilled) {
       setEditing(null);
       setDuplicating(false);
-      setForm(blankListingInput(requestedBucket));
+      setForm(prefilled);
       setShippingAccepted(false);
       setError('');
       setOpen(true);
     }
     // Consume the entry request once, so refetches cannot reopen/reset the form.
     setLocation(here, { replace: true });
-  }, [requestedBucket, buckets, setLocation, here]);
+  }, [requestedBucket, requestedReference, buckets, setLocation, here]);
   if (resellerDashboard && profileLoading) return <LoadingState />;
   if (resellerDashboard && !reseller) return <EmptyState title="Reseller dashboard is for Resellers" detail="This workspace opens for members whose account type is Reseller. You can update your member type in account settings." icon={LockKeyhole} action={<Link href="/account" className="button-quiet" data-testid="link-reseller-account">Account settings</Link>} />;
   const ownListings = listings?.filter(l => l.memberId === profile?.id) || [];

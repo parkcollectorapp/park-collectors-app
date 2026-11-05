@@ -6,7 +6,7 @@ export type ProductCategory = typeof PRODUCT_CATEGORIES[number];
 
 export function validateResellerItem(input: {
   productCategory?: string; itemTitle?: string | null; bucketId: string; photoSource?: string; saleUnit?: string; itemCount?: number;
-}, memberType?: string | null) {
+}, _memberType?: string | null) {
   const category = input.productCategory ?? "bucket";
   platformFeePerSale(input);
   if (!(PRODUCT_CATEGORIES as readonly string[]).includes(category)) throw new Error("Choose a supported item category.");
@@ -14,7 +14,6 @@ export function validateResellerItem(input: {
     if (!input.bucketId) throw new Error("Choose a bucket from the catalog.");
     return { productCategory: category as ProductCategory, itemTitle: null };
   }
-  if (memberType !== "Disney Shopper") throw new Error("Only Reseller accounts can list non-bucket items.");
   const title = input.itemTitle?.trim();
   if (!title || title.length > 200) throw new Error("Enter an item title of 1–200 characters.");
   if (input.photoSource !== "upload") throw new Error("Upload your own photos for non-bucket items.");

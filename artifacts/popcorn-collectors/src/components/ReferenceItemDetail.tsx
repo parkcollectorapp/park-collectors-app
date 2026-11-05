@@ -7,6 +7,8 @@ import { ItemPhoto, formatCatalogDate, referenceCatalogs } from './CatalogChoose
 import { sectionFor, useReferenceToggle } from './ReferenceCollections';
 import { useReferenceWishToggle } from './ReferenceWishlist';
 import './reference-collections.css';
+import { CatalogMarketplaceEntry } from './BucketMarketplaceEntry';
+import { referenceSalePath } from '@/lib/catalogSale';
 
 export function ReferenceItemDetail({ category, itemId }: { category: string; itemId: string }) {
   const item = referenceItemById.get(itemId);
@@ -51,6 +53,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
               {owned ? <Check size={16} /> : <Plus size={16} />}{pending ? 'Saving…' : owned ? `In my ${section.label} · Remove` : `Add to my ${section.label}`}</button>}
           {toggle.errors[item.id] && <p className="form-error" role="alert" data-testid="text-toggle-error">{toggle.errors[item.id]}</p>}
         </div>
+        <CatalogMarketplaceEntry path={referenceSalePath(item.id)} />
         <div className="rc-own">
           {wishlist.isLoading ? <p role="status">Loading your wish list…</p> : wishlist.isError
             ? <p className="form-error" role="alert">Your wish list could not be loaded. <button type="button" className="text-button" onClick={() => void wishlist.refetch()}>Try again</button></p>

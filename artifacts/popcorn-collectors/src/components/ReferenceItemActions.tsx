@@ -5,6 +5,8 @@ import {
 } from '@workspace/api-client-react';
 import { useReferenceToggle } from './ReferenceCollections';
 import { useReferenceWishToggle } from './ReferenceWishlist';
+import { CatalogMarketplaceEntry } from './BucketMarketplaceEntry';
+import { referenceSalePath } from '@/lib/catalogSale';
 
 /** Same persisted member state on catalog cards, release cards, and item pages. */
 export function ReferenceItemActions({ itemId }: { itemId: string }) {
@@ -22,6 +24,7 @@ export function ReferenceItemActions({ itemId }: { itemId: string }) {
         {owned ? <Check size={16} /> : <Plus size={16} />}
         {collection.isLoading ? 'Loading collection…' : ownToggle.pendingId ? 'Saving…' : owned ? 'In my collection · Remove' : 'Add to my collection'}
       </button>}
+    <CatalogMarketplaceEntry path={referenceSalePath(itemId)} />
     {wishlist.isError ? <p role="alert">Wish list unavailable. <button type="button" className="text-button" onClick={() => void wishlist.refetch()}>Try again</button></p>
       : <button type="button" className="button-quiet"
         disabled={wishlist.isLoading || Boolean(wishToggle.pendingId)}
