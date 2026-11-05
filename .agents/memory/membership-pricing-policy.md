@@ -1,10 +1,10 @@
 ---
-name: Membership pricing
-description: The owner's current first-50 free-year offer and paid membership choices.
+name: Free membership
+description: Membership is free for everyone; marketplace seller fees remain in effect.
 ---
 
-The first 50 collector profiles receive 12 months of free access from enrollment. Members after that, and members after their free year ends, can choose $4.99/month after a 10-day trial that requires a card, $49.99 paid upfront for 12 months, or $126 paid upfront for 36 months. Upfront payments grant fixed access terms only after Stripe confirms payment. The monthly free trial is available once per Stripe customer; a canceled trial does not restart.
+All members receive free app access without a subscription, paid term, trial, credit card, first-50 limit, or free-year expiration. This supersedes all earlier membership pricing and reseller sales-quota fee exemptions. Existing signup, Facebook-group confirmation, terms, privacy, and owner permissions still apply.
 
-**Why:** The owner replaced the former paid-only monthly offer with a card-required trial and two prepaid terms while preserving the existing first-50 free-year offer.
+**Why:** The owner explicitly decided: "make the app free to everyone. Only charges should be when you sell on marketplace. Those charges will still apply."
 
-**How to apply:** Keep the landing page, signup promotions, membership gate, Stripe checkout, payment confirmation, and account status text consistent with these amounts and terms. Upfront plan price IDs are environment configuration, not hardcoded values.
+**How to apply:** Do not reintroduce membership checkout, subscription gates, paid membership promotions, or free-month referral incentives. Keep existing marketplace seller platform/processing fees, shipping, delivery rules, and payouts unchanged. Preserve historical membership receipts for owner reporting; free membership does not imply refunds of prior payments.

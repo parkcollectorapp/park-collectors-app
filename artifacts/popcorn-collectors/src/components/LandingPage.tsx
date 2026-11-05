@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'wouter';
 import {
   ArrowRight, BadgeCheck, BellRing, BookOpen, Camera, Crown, EyeOff, Gem,
-  ListChecks, RefreshCw, Repeat, Star, Tag, Users,
+  ListChecks, Repeat, Star, Tag, Users,
 } from 'lucide-react';
 import { useMembershipStatus } from '@/hooks/use-membership';
 import './landing-page.css';
@@ -11,41 +11,12 @@ const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const groupName = 'Disney Popcorn Bucket Collectors Buy Sale Trade Group';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-type Offer =
-  | { kind: 'loading' }
-  | { kind: 'error' }
-  | { kind: 'free'; left: number; limit: number; price: string }
-  | { kind: 'paid'; limit: number; price: string };
-
-function useOffer(): { offer: Offer; retry: () => void; fetching: boolean } {
-  const q = useMembershipStatus();
-  const retry = () => void q.refetch();
-  if (q.data) {
-    const price = q.data.monthlyPrice || '$4.99';
-    const left = Math.max(0, q.data.freeYearSpotsLeft);
-    return {
-      offer: left > 0 ? { kind: 'free', left, limit: q.data.freeYearLimit, price } : { kind: 'paid', limit: q.data.freeYearLimit, price },
-      retry, fetching: q.isFetching,
-    };
-  }
-  return { offer: q.isError ? { kind: 'error' } : { kind: 'loading' }, retry, fetching: q.isFetching };
+function JoinCta({ id }: { id: string }) {
+  return <Link href="/sign-up" className="lp-btn lp-btn-gold" data-testid={`link-join-${id}`}>Join for free <ArrowRight size={17} aria-hidden="true" /></Link>;
 }
 
-function ctaLabel(offer: Offer) {
-  if (offer.kind === 'free') return 'Claim your free-year spot';
-  if (offer.kind === 'paid') return 'Join now — choose a membership plan';
-  return 'Join the collectors';
-}
-
-function JoinCta({ offer, id }: { offer: Offer; id: string }) {
-  return <Link href="/sign-up" className="lp-btn lp-btn-gold" data-testid={`link-join-${id}`}>{ctaLabel(offer)} <ArrowRight size={17} aria-hidden="true" /></Link>;
-}
-
-function SpotsCounter({ offer, retry, fetching, id }: { offer: Offer; retry: () => void; fetching: boolean; id: string }) {
-  if (offer.kind === 'free') return <p className="lp-counter" role="status" data-testid={`text-spots-${id}`}><strong>{offer.left} of {offer.limit}</strong> free-year spots left</p>;
-  if (offer.kind === 'paid') return <p className="lp-counter lp-counter-paid" role="status" data-testid={`text-spots-${id}`}>All {offer.limit} free-year spots are claimed. Choose a 10-day free trial then {offer.price}/month, $49.99 for 12 months, or $126 for 36 months.</p>;
-  if (offer.kind === 'error') return <p className="lp-counter lp-counter-muted" role="status" data-testid={`text-spots-${id}`}>We couldn't check free-year spots right now. <button type="button" className="lp-retry" onClick={retry} disabled={fetching} data-testid={`button-retry-${id}`}><RefreshCw size={13} aria-hidden="true" /> {fetching ? 'Checking…' : 'Try again'}</button></p>;
-  return <p className="lp-counter lp-counter-muted" role="status" aria-live="polite" data-testid={`text-spots-${id}`}><span className="lp-pulse" aria-hidden="true" /> Checking free-year spots…</p>;
+function SpotsCounter({ id }: { id: string }) {
+  return <p className="lp-counter" data-testid={`text-spots-${id}`}>Free for everyone — no subscription or credit card required.</p>;
 }
 
 const features = [
@@ -60,7 +31,6 @@ const features = [
 ];
 
 export function LandingPage() {
-  const { offer, retry, fetching } = useOffer();
   const { data: membership } = useMembershipStatus();
   const catalogCount = membership?.catalogCount;
 
@@ -71,11 +41,10 @@ export function LandingPage() {
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
     const prevDesc = meta.content;
     document.title = 'The Park Collectors App — Catalog, Checklist & Trading';
-    meta.content = `The Park Collectors App helps you catalog, value, and trade park-day collectibles, including popcorn buckets, pins, Loungefly, sippers, medallions, and ears. ${catalogCount == null ? 'Explore the worldwide catalog' : `Explore all ${catalogCount} cataloged designs`}. First 50 Members get the app FREE for the 1st year; after that choose monthly, annual, or three-year membership.`;
+    meta.content = `The Park Collectors App helps you catalog, value, and trade park-day collectibles, including popcorn buckets, pins, Loungefly, sippers, medallions, and ears. ${catalogCount == null ? 'Explore the worldwide catalog' : `Explore all ${catalogCount} cataloged designs`}. Free membership for everyone. Marketplace seller fees apply.`;
     return () => { document.title = prevTitle; if (created) meta?.remove(); else if (meta) meta.content = prevDesc; };
   }, [catalogCount]);
 
-  const price = offer.kind === 'free' || offer.kind === 'paid' ? offer.price : '$4.99';
 
   return <div className="lp">
     {/* 1 HERO */}
@@ -85,11 +54,10 @@ export function LandingPage() {
       <h1 id="lp-title" className="story lp-title">The Park Collectors App</h1>
       <p className="lp-pitch">The complete collector’s companion for park-day keepsakes</p>
       <div className="lp-hero-actions">
-        <JoinCta offer={offer} id="hero" />
+        <JoinCta id="hero" />
         <Link href="/sign-in" className="lp-btn lp-btn-quiet" data-testid="link-signin-hero">Sign in</Link>
       </div>
-      <SpotsCounter offer={offer} retry={retry} fetching={fetching} id="hero" />
-      {offer.kind === 'paid' && <p className="lp-sub-line">Choose monthly with a 10-day free trial, one year upfront, or three years upfront.</p>}
+      <SpotsCounter id="hero" />
     </section>
 
     {/* 2 FEATURES */}
@@ -116,36 +84,23 @@ export function LandingPage() {
 
     {/* 4 PRICING */}
     <section className="lp-section" aria-labelledby="lp-pricing">
-      <div className="lp-head"><p className="lp-eyebrow">Membership</p><h2 id="lp-pricing" className="story">The same full access, with flexible plans</h2>
-        <p className="lp-lede">First 50 Members get the app FREE for the 1st year. After the free year, or for members joining after the first 50, choose monthly, annual, or three-year access.</p></div>
+      <div className="lp-head"><p className="lp-eyebrow">Membership</p><h2 id="lp-pricing" className="story">Free for every collector</h2>
+        <p className="lp-lede">Enjoy the app without a membership charge. Marketplace seller fees still apply when you sell.</p></div>
       <div className="lp-prices">
-        <article className={`lp-price lp-price-founder ${offer.kind === 'paid' ? 'is-closed' : ''}`} aria-labelledby="lp-plan-founder">
-          <span className="lp-badge"><Crown size={13} aria-hidden="true" /> First 50 Members</span>
-          <h3 id="lp-plan-founder">Free first year</h3>
-          <p className="lp-amount">$0 <small>for the 1st year</small></p>
-          <p>Full access for 12 months from enrollment. After that, choose a 10-day free trial then $4.99/month, $49.99 for one year, or $126 for three years.</p>
-          <SpotsCounter offer={offer} retry={retry} fetching={fetching} id="pricing" />
+        <article className="lp-price lp-price-founder" aria-labelledby="lp-plan-founder">
+          <span className="lp-badge"><Crown size={13} aria-hidden="true" /> All members</span>
+          <h3 id="lp-plan-founder">Free membership</h3>
+          <p className="lp-amount">$0 <small>membership fees</small></p>
+          <p>Track your collections, build wishlists, message members, and browse every catalog. No trial, card, or paid plan required.</p>
+          <SpotsCounter id="pricing" />
         </article>
-        <article className="lp-price" aria-labelledby="lp-plan-monthly">
-          <span className="lp-badge lp-badge-quiet"><BadgeCheck size={13} aria-hidden="true" /> Monthly</span>
-          <h3 id="lp-plan-monthly">Try it free for 10 days</h3>
-          <p className="lp-amount">$4.99 <small>/month after trial</small></p>
-          <p>Enter a card to start. You will be charged after 10 days, then monthly. Cancel before the trial ends to avoid a charge.</p>
-        </article>
-        <article className="lp-price" aria-labelledby="lp-plan-annual">
-          <span className="lp-badge lp-badge-quiet"><BadgeCheck size={13} aria-hidden="true" /> One payment</span>
-          <h3 id="lp-plan-annual">One year upfront</h3>
-          <p className="lp-amount">$49.99 <small>/12 months</small></p>
-          <p>Full access for one year from payment. No recurring charge.</p>
-        </article>
-        <article className="lp-price" aria-labelledby="lp-plan-three-year">
-          <span className="lp-badge lp-badge-quiet"><BadgeCheck size={13} aria-hidden="true" /> Best value</span>
-          <h3 id="lp-plan-three-year">Three years upfront</h3>
-          <p className="lp-amount">$126 <small>/36 months</small></p>
-          <p>Full access for three years from payment. No recurring charge.</p>
+        <article className="lp-price" aria-labelledby="lp-plan-marketplace">
+          <span className="lp-badge lp-badge-quiet"><BadgeCheck size={13} aria-hidden="true" /> Marketplace</span>
+          <h3 id="lp-plan-marketplace">Seller fees only</h3>
+          <p>Existing marketplace platform and processing fees are deducted from seller proceeds. Review your itemized fee summary when creating a listing.</p>
         </article>
       </div>
-      <div className="lp-center"><JoinCta offer={offer} id="pricing" /></div>
+      <div className="lp-center"><JoinCta id="pricing" /></div>
     </section>
 
     {/* 5 FAQ */}
@@ -154,17 +109,16 @@ export function LandingPage() {
       <div className="lp-faq">
         <details><summary>Why do I need to be in the Facebook group?</summary><p>Trading only works when people trust each other. Tying the app to the {groupName} means the collectors you buy from, sell to and trade with are part of a community with its own history and reputation. The app cannot verify group membership for you, so we ask you to join first.</p></details>
         <details><summary>What happens to my email and data?</summary><p>We never sell, rent or share your information with anyone for their marketing. Collections and wishlists are shared with signed-in members by default; either can be made private in your account settings. Contact details stay hidden unless you opt in. To run the app we use a few service providers that process data only to do their job: Clerk for sign-in, Stripe for payments and Resend for email. Details are in the <Link href="/privacy">Privacy Policy</Link>.</p></details>
-        <details><summary>What if I miss a free-year spot?</summary><p>Choose a 10-day free trial followed by {price}/month, $49.99 for 12 months, or $126 for 36 months. The monthly trial requires a card and charges after day 10 unless canceled.</p></details>
-        <details><summary>What happens after my free year?</summary><p>Your free year runs for 12 months from your original enrollment date. After it ends, choose a 10-day free trial followed by monthly billing, or pay upfront for one or three years. Your profile and collection stay saved if you do not subscribe.</p></details>
-        <details><summary>Can I cancel anytime?</summary><p>Yes. Cancel whenever you like from your account. Your collection data stays in your account.</p></details>
+        <details><summary>Does membership cost anything?</summary><p>No. The app is free for everyone, with no trial, expiration, or subscription.</p></details>
+        <details><summary>When do fees apply?</summary><p>Only marketplace sellers pay the existing platform and payment-processing fees. Buyers still pay their item price and shipping at checkout.</p></details>
       </div>
     </section>
 
     {/* 6 FINAL CTA */}
     <section className="lp-final" aria-labelledby="lp-final-title">
       <h2 id="lp-final-title" className="story">Your shelf is waiting.</h2>
-      <SpotsCounter offer={offer} retry={retry} fetching={fetching} id="final" />
-      <div className="lp-hero-actions"><JoinCta offer={offer} id="final" /><a href={groupUrl} target="_blank" rel="noreferrer" className="lp-btn lp-btn-quiet" data-testid="link-group-final">Join the Facebook group</a></div>
+      <SpotsCounter id="final" />
+      <div className="lp-hero-actions"><JoinCta id="final" /><a href={groupUrl} target="_blank" rel="noreferrer" className="lp-btn lp-btn-quiet" data-testid="link-group-final">Join the Facebook group</a></div>
     </section>
     <footer id="lp-footer" className="lp-footer">
       <nav aria-label="Landing page footer"><Link href="/privacy" data-testid="link-privacy-footer">Privacy Policy</Link><Link href="/sign-in">Sign in</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></nav>

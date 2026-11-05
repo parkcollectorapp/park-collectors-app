@@ -1,13 +1,14 @@
 import Stripe from "stripe";
 import { StripeSync, runMigrations } from "stripe-replit-sync";
 import { logger } from "./lib/logger";
-import { membershipPriceId, validMembershipPrice, type MembershipPlan } from "./lib/membershipPlans";
+import type { MembershipPlan } from "./lib/membershipPlans";
+import { retireMembershipBilling } from "./lib/retireMembershipBilling";
 
 let sync: StripeSync | null = null;
 let initialized = false;
 const validPlans: Record<MembershipPlan, boolean> = { monthly: false, annual: false, three_year: false };
 export function stripeConfigured() {
-  return ["STRIPE_SECRET_KEY","STRIPE_PUBLISHABLE_KEY","STRIPE_WEBHOOK_SECRET","STRIPE_PRICE_ID"]
+  return ["STRIPE_SECRET_KEY","STRIPE_PUBLISHABLE_KEY","STRIPE_WEBHOOK_SECRET"]
     .every(key => !!process.env[key]?.trim());
 }
 export function stripeReady() { return stripeConfigured() && initialized; }
@@ -29,7 +30,7 @@ export function getStripeSync() {
 }
 export async function initializeStripe() {
   if (!stripeConfigured()) {
-    logger.info("Stripe secrets incomplete; subscriptions opening shortly. Unexpired free-year access remains available.");
+    logger.info("Stripe secrets incomplete; marketplace payments unavailable. Membership remains free.");
     return;
   }
   try {
@@ -43,28 +44,15 @@ export async function initializeStripe() {
     // The owner supplies the webhook secret, so register the endpoint in Stripe
     // instead of replacing it with a managed endpoint with a different secret.
     await sync.syncBackfill({ object: "all" });
-    const stripe = getStripeClient();
-    const monthly = await stripe.prices.retrieve(process.env.STRIPE_PRICE_ID!);
-    if (!validMembershipPrice("monthly", monthly)) {
-      throw new Error("STRIPE_PRICE_ID must be an active USD $4.99/month recurring price.");
-    }
-    validPlans.monthly = true;
-    for (const plan of ["annual", "three_year"] as const) {
-      const priceId = membershipPriceId(plan);
-      if (!priceId) continue;
-      try {
-        const price = await stripe.prices.retrieve(priceId);
-        if (!validMembershipPrice(plan, price)) {
-          logger.warn({ plan }, "Upfront membership price is not the expected active USD one-time price");
-          continue;
-        }
-        validPlans[plan] = true;
-      } catch (error) {
-        logger.warn({ err: error, plan }, "Upfront membership price is unavailable");
-      }
-    }
     initialized = true;
-    logger.info({ annualPlanReady: validPlans.annual, threeYearPlanReady: validPlans.three_year }, "Stripe membership checkout and webhook synchronization ready");
+    logger.info("Stripe marketplace payments and webhook synchronization ready");
+    try {
+      const result = await retireMembershipBilling(getStripeClient());
+      logger.info(result, "Retired membership subscriptions and open membership checkouts; membership is free");
+    } catch (error) {
+      // A billing-retirement error must not disable physical-goods checkout.
+      logger.error({ err: error }, "Could not retire old membership billing; owner review required");
+    }
   } catch (error) {
     // Never take members in their free year offline because payments are unavailable.
     logger.error({ err: error }, "Stripe unavailable; subscriptions opening shortly");
