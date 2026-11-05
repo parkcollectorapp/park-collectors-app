@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Bucket } from '@workspace/api-client-react';
 import { NewReleaseFeed, upcomingReferenceReleases } from './NewReleaseFeed';
 vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
@@ -31,5 +31,24 @@ describe('main New Releases feed', () => {
       .toContain('sipper-2026-stitch-christmas-tree');
     expect(upcomingReferenceReleases(new Date('2026-11-06T05:00:00Z')).map(item => item.id))
       .not.toContain('sipper-2026-stitch-christmas-tree');
+  });
+
+  it('filters each category, handles empty categories, and restores all releases', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-04T17:00:00Z'));
+    render(<NewReleaseFeed buckets={[{ id: '367', name: 'Holiday Train', releaseDate: null } as Bucket]}
+      renderBucket={bucket => <article>{bucket.name}</article>} />);
+    for (const label of ['Buckets', 'Sippers', 'Pins', 'Loungefly', 'Ears', 'Medallions']) {
+      const button = screen.getByRole('button', { name: label });
+      fireEvent.click(button);
+      expect(button.getAttribute('aria-pressed')).toBe('true');
+      const expected = label === 'Buckets' ? 1 : upcomingReferenceReleases()
+        .filter(item => item.category === label.toLowerCase()).length;
+      expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(expected);
+      if (!expected) expect(screen.getByRole('status').textContent).toContain('No upcoming');
+      expect(Boolean(screen.queryByText('Holiday Train'))).toBe(label === 'Buckets');
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(1 + upcomingReferenceReleases().length);
   });
 });

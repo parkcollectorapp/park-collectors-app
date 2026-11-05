@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Bucket } from '@workspace/api-client-react';
-import { referenceCatalogItems } from '@/lib/referenceCatalog';
+import { referenceCatalogItems, type ReferenceCategory } from '@/lib/referenceCatalog';
 import { ReferenceCard } from './CatalogChooser';
 
 export function upcomingReferenceReleases(now = new Date()) {
@@ -15,17 +15,33 @@ export function NewReleaseFeed({ buckets, renderBucket }: {
   buckets: Bucket[];
   renderBucket: (bucket: Bucket) => ReactNode;
 }) {
+  const [category, setCategory] = useState<'all' | 'buckets' | ReferenceCategory>('all');
+  const categories = [
+    ['all', 'All'], ['buckets', 'Buckets'], ['sippers', 'Sippers'], ['pins', 'Pins'],
+    ['loungefly', 'Loungefly'], ['ears', 'Ears'], ['medallions', 'Medallions'],
+  ] as const;
   const entries = [
     ...buckets.map(bucket => ({
-      key: `bucket-${bucket.id}`, date: bucket.releaseDate,
+      key: `bucket-${bucket.id}`, date: bucket.releaseDate, category: 'buckets',
       render: () => renderBucket(bucket),
     })),
     ...upcomingReferenceReleases().map(item => ({
-      key: item.id, date: item.releaseDate,
+      key: item.id, date: item.releaseDate, category: item.category,
       render: () => <ReferenceCard item={item} index={0} />,
     })),
-  ].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+  ].filter(entry => category === 'all' || entry.category === category)
+    .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
 
-  return <div className="bucket-grid">{entries.map(entry =>
-    <div key={entry.key}>{entry.render()}</div>)}</div>;
+  return <>
+    <div className="rc-nav" role="group" aria-label="New release categories">
+      {categories.map(([value, label]) => <button key={value} type="button"
+        className={`rc-tab ${category === value ? 'active' : ''}`}
+        aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>)}
+    </div>
+    {entries.length ? <div className="bucket-grid">{entries.map(entry =>
+      <div key={entry.key}>{entry.render()}</div>)}</div>
+      : <div className="surface" role="status" style={{ padding: '1.5rem' }}>
+        No upcoming {category === 'all' ? '' : categories.find(([value]) => value === category)?.[1].toLowerCase() + ' '}releases announced.
+      </div>}
+  </>;
 }
