@@ -112,3 +112,17 @@ mtime_ms = 1793764399097
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/22e55bff-b3bb-46f4-ae01-5f0fd0364e09/174acb48-65ee-406a-8827-c54c8d479cd1"
 storage_version_token = "1793764432376515"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "GtQSGitnyVvEZWybGS_lh"
+uri = "file://reports/shopping-the-parks-catalog-review.csv"
+type = "table"
+title = "Shopping the Parks catalog import review"
+description = "Every reviewed source item, including added entries, repeated shop listings, and possible matches held back to avoid duplicates."
+logical_id = "3b8c4942-c83e-4161-9b49-7395029a7c67"
+content_hash = "sha256:2c14cce4879e224e05285ccf7287f71aad3025f40995bef23dd75693bc557239"
+size = 311658
+mtime_ms = 1793915986267
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/3b8c4942-c83e-4161-9b49-7395029a7c67/6fcc37e6-9a47-4d74-9d60-62a613e1b029"
+storage_version_token = "1793916159554733"
+content_type = "text/csv"

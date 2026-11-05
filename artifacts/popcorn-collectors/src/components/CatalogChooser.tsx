@@ -31,7 +31,7 @@ export function CatalogChooser() {
       const count = countFor(key);
       return {
         key, ...item, count,
-        detail: count ? `Researched 2026 ${item.label.toLowerCase()} with sources.` : `The ${item.label.toLowerCase()} reference catalog is being researched.`,
+        detail: count ? `Researched ${item.label.toLowerCase()} with sources.` : `The ${item.label.toLowerCase()} reference catalog is being researched.`,
         href: `/catalog/${key}`,
       };
     }),
@@ -62,7 +62,7 @@ export function CatalogChooser() {
           </Link>
         ))}
       </div>
-      <p className="catalog-chooser-honesty">Reference counts reflect sourced 2026 records researched as of {asOfLabel}. They are not an exhaustive worldwide inventory.</p>
+      <p className="catalog-chooser-honesty">Reference counts reflect sourced records researched as of {asOfLabel}. They are not an exhaustive worldwide inventory.</p>
     </section>
   );
 }
@@ -91,7 +91,7 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
         <ItemPhoto item={item} />
       </Link>
       <div className="ref-body">
-        <div className="ref-year">{referenceCatalogs[item.category].label} · {item.year}{item.resorts.length ? ` · ${item.resorts.join(', ')}` : ''}</div>
+        <div className="ref-year">{referenceCatalogs[item.category].label}{item.year ? ` · ${item.year}` : ''}{item.resorts.length ? ` · ${item.resorts.join(', ')}` : ''}</div>
         {item.releaseStatus === 'announced' && <span className="eyebrow">NEW RELEASE · ANNOUNCED</span>}
         <h2 className="story"><Link href={`/catalog/${item.category}/${item.id}`} className="ref-title-link" data-testid={`link-reference-${item.id}`}>{item.name}</Link></h2>
         {item.location && <p className="ref-location">{item.location}</p>}
@@ -99,7 +99,7 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
           <div>
             <dt>Availability</dt>
             <dd data-testid={`text-availability-${item.id}`}>
-              {item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : `Reported available ${formatCatalogDate(item.reportedOn)}`}
+              {item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : `${item.listingEvidence ? 'Listed by source' : 'Reported available'} ${formatCatalogDate(item.reportedOn)}`}
             </dd>
           </div>
           <div>
@@ -179,14 +179,14 @@ export function CatalogCategoryPage({ category }: { category: string }) {
       <header className="ref-head reveal">
         <span className="catalog-empty-mark" aria-hidden="true">{catalog.mark}</span>
         <div>
-          <div className="eyebrow">REFERENCE CATALOG · 2026</div>
+          <div className="eyebrow">REFERENCE CATALOG</div>
           <h1 className="story">{catalog.label}</h1>
           <p>Sourced reference records, separate from member marketplace offers.</p>
         </div>
       </header>
       <p className="ref-honesty surface" data-testid="text-coverage">
         <Sparkles size={15} aria-hidden="true" />
-        <span>Researched as of {asOfLabel}. Each entry links to its source; this is not an exhaustive worldwide inventory. Where no exact release date was published, we show the date it was reported available.</span>
+        <span>Researched as of {asOfLabel}. Each entry links to its source; this is not an exhaustive worldwide inventory. Unknown release dates and years are not guessed. Retailer entries show when the source listing was checked, not an original release date.</span>
       </p>
       <div className="ref-tools surface">
         <label className="search-field">

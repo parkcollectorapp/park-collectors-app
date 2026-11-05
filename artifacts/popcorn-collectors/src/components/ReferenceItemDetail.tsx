@@ -37,12 +37,12 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
     <div className="rc-detail-layout">
       <div className="rc-detail-photo surface"><ItemPhoto item={item} />{item.imageCredit && <p className="ref-credit">Photo: {item.imageCredit}</p>}</div>
       <div className="rc-detail-copy surface reveal">
-        <div className="eyebrow">{catalog.label.toUpperCase()} · {item.year}</div>
+        <div className="eyebrow">{catalog.label.toUpperCase()}{item.year ? ` · ${item.year}` : ''}</div>
         <h1 className="story" data-testid="text-reference-name">{item.name}</h1>
         {item.resorts.length > 0 && <p className="ref-year">{item.resorts.join(', ')}</p>}
         {item.location && <p className="ref-location">{item.location}</p>}
         <dl className="ref-facts">
-          <div><dt>Availability</dt><dd data-testid="text-detail-availability">{item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : `Reported available ${formatCatalogDate(item.reportedOn)}`}</dd></div>
+          <div><dt>Availability</dt><dd data-testid="text-detail-availability">{item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : `${item.listingEvidence ? 'Listed by source' : 'Reported available'} ${formatCatalogDate(item.reportedOn)}`}</dd></div>
           <div><dt>Reported price</dt><dd data-testid="text-detail-price">{item.price ?? 'Not supplied by source'}</dd></div>
         </dl>
         {item.notes && <p className="ref-notes">{item.notes}</p>}

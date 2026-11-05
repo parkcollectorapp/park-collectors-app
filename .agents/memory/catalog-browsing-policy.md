@@ -31,3 +31,15 @@ Preserve literal source and photo URLs from the fetched evidence; treat automate
 **Why:** Extraction can reconstruct a plausible but nonexistent article slug or silently change an image filename, even when the surrounding product description is correct.
 
 **How to apply:** Match imported URLs against the actual source content and check that photo URLs return images before calling the records verified.
+
+The owner authorized importing Shopping the Parks listings for Medallions, Pins, Loungefly, and Ears, not just its 2026 items. Retailer listing dates and asking prices are not original release dates or retail prices.
+
+**Why:** The owner asked for all four categories from that site without duplicates; the site includes older products and differently named items already in the catalog.
+
+**How to apply:** Keep uncertain identities out of the import until compared, preserve original catalog identities/member saves, leave unsupported years/prices empty, and label retailer observations separately from release announcements.
+
+Automated semantic matching is only a review aid, never evidence that two items are the same.
+
+**Why:** Retailer comparisons produced plausible but incorrect matches between different characters, mystery sets and individual pins, and unrelated attraction series.
+
+**How to apply:** Require supporting descriptions/photos for identity decisions; never merge or delete member-linked catalog entries solely on an automated similarity suggestion.

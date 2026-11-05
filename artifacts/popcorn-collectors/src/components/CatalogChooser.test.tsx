@@ -132,6 +132,15 @@ describe('catalog chooser', () => {
     expect(screen.getByTestId('img-reference-b').getAttribute('src')).toBe('https://img.test/b.jpg');
   });
 
+  it('labels retailer observations honestly without inventing a release year or retail price', () => {
+    mocks.items = [{ ...second, year: null, listingEvidence: true }];
+    render(<CatalogCategoryPage category="pins" />);
+    expect(screen.getByTestId('text-availability-b').textContent).toBe('Listed by source June 10, 2026');
+    expect(screen.getByTestId('text-price-b').textContent).toBe('Not supplied by source');
+    expect(document.querySelector('.ref-year')?.textContent).not.toContain('null');
+    expect(document.querySelector('.ref-year')?.textContent).not.toContain('2026');
+  });
+
   it('pin photo, name, and detail action all open the pin page', () => {
     mocks.items = [base];
     render(<CatalogCategoryPage category="pins" />);
