@@ -47,7 +47,7 @@ export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; sign
       memory.purchasedAt.trim() && `Purchased At: ${memory.purchasedAt.trim()}`,
       memory.pricePaid.trim() && `Price Paid: ${memory.pricePaid.trim()}`,
       memory.companions.trim() && `Who Was With You: ${memory.companions.trim()}`,
-      memory.favoriteMemory.trim() && `${bucket.id === '367' ? "Favorite Mickey's Very Merry Christmas Party Memory" : 'Favorite Memory'}: ${memory.favoriteMemory.trim()}`,
+      memory.favoriteMemory.trim() && `${bucket.id === '367' ? "Favorite Mickey's Very Merry Christmas Party Memory" : bucket.id === '368' ? 'Favorite Walt Disney World Christmas or Toy Story Memory' : 'Favorite Memory'}: ${memory.favoriteMemory.trim()}`,
     ].filter(Boolean);
     const information = [memoryLines.length ? `Collector's Memory\n${memoryLines.join('\n')}` : '', text.trim()].filter(Boolean).join('\n\n');
     if (!information && !file) { setError('Add some information, a photo, or both.'); return; }
@@ -103,7 +103,7 @@ export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; sign
           <label>Purchased At<input className="input-night" maxLength={200} value={memory.purchasedAt} onChange={e => setMemory({ ...memory, purchasedAt: e.target.value })} /></label>
           <label>Price Paid<input className="input-night" maxLength={100} value={memory.pricePaid} onChange={e => setMemory({ ...memory, pricePaid: e.target.value })} placeholder="e.g. $35.00" /></label>
           <label>Who Was With You<input className="input-night" maxLength={200} value={memory.companions} onChange={e => setMemory({ ...memory, companions: e.target.value })} /></label>
-          <label>{bucket.id === '367' ? "Favorite Mickey's Very Merry Christmas Party Memory" : 'Favorite Memory'}<textarea className="input-night" rows={4} maxLength={2000} value={memory.favoriteMemory} onChange={e => setMemory({ ...memory, favoriteMemory: e.target.value })} /></label>
+          <label>{bucket.id === '367' ? "Favorite Mickey's Very Merry Christmas Party Memory" : bucket.id === '368' ? 'Favorite Walt Disney World Christmas or Toy Story Memory' : 'Favorite Memory'}<textarea className="input-night" rows={4} maxLength={2000} value={memory.favoriteMemory} onChange={e => setMemory({ ...memory, favoriteMemory: e.target.value })} /></label>
         </fieldset>
         <label>Information<textarea className="input-night" rows={4} maxLength={4000} value={text} onChange={e => setText(e.target.value)} disabled={busy} placeholder="Release details, where you found it, variations you noticed" data-testid="input-contrib-information" /></label>
         <label>Photo (optional, JPEG, PNG, or WebP up to 8 MB)<span className="contrib-file"><Camera size={16} /><input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => pick(e.target.files?.[0])} disabled={busy} data-testid="input-contrib-photo" /></span>{file && <small className="contrib-filename">{file.name}</small>}</label>

@@ -6979,17 +6979,38 @@
     "id": "368",
     "name": "Toy Story Gingerbread House",
     "year": 2026,
-    "releaseDate": null,
-    "datePrecision": "Announced (date TBA)",
-    "destination": "Hong Kong Disneyland Resort",
-    "park": "Hong Kong Disneyland",
-    "notes": "Previewed for the 2026 holiday season at Hong Kong Disneyland. Disneyland California availability is NOT confirmed in the supplied announcement; the article says the bucket may also be released stateside. Exact release date and price have not been announced in the source. An icing-covered gingerbread house featuring Woody, Bo Peep, her sheep dressed as snowmen, Hamm, and an interactive Little Green Alien in the chimney. Source and preview photo: WDW News Today, September 4, 2026 (preview via @hkppltravell): https://wdwnt.com/2026/09/first-look-toy-story-gingerbread-house-and-christmas-mickey-mouse-train-popcorn-buckets-coming-to-disney-parks/",
-    "verification": "Owner-supplied announcement; California availability unconfirmed",
-    "characters": ["Woody", "Bo Peep", "Hamm", "Little Green Alien"],
+    "releaseDate": "2026-11-06",
+    "datePrecision": "Exact date",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / Disney's Hollywood Studios",
+    "notes": "Owner's collector guide: Released November 6, 2026 at select outdoor vending locations in Magic Kingdom and Disney's Hollywood Studios for $31.99 with popcorn. Seasonal Christmas release; not exclusive to a separately ticketed party. Limit two per person per transaction, while supplies last. Features a pop-up Little Green Alien in the chimney, opening roof, and red holiday strap with Toy Story artwork. No electronic feature documented. Previously previewed for Hong Kong Disneyland; its exact regional release date remains unconfirmed. Disneyland California availability remains unconfirmed. Preview photo: WDW News Today, September 4, 2026 (preview via @hkppltravell): https://wdwnt.com/2026/09/first-look-toy-story-gingerbread-house-and-christmas-mickey-mouse-train-popcorn-buckets-coming-to-disney-parks/",
+    "verification": "Owner's collector guide data supplied November 7, 2026",
+    "characters": ["Woody", "Bo Peep", "Hamm", "Little Green Alien", "Bo Peep's sheep", "Angel Kitty"],
     "seasons": ["Christmas"],
     "festivals": [],
     "owned": false,
     "imageUrl": "https://r2-media.wdwnt.com/2026/09/hkd-holiday-bucket-preview-2026-09-04-at-8.19.22-AM.png",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "368",
+        "name": "Toy Story Gingerbread House",
+        "year": 2026,
+        "releaseDate": "2026-11-06",
+        "datePrecision": "Exact date",
+        "destination": "Walt Disney World",
+        "park": "Magic Kingdom / Disney's Hollywood Studios",
+        "notes": "Owner's collector guide: $31.99 with popcorn at select outdoor vending locations. Seasonal Christmas release, not party exclusive. Limit two per person per transaction, while supplies last."
+      },
+      {
+        "id": "368-hk",
+        "name": "Toy Story Gingerbread House",
+        "year": 2026,
+        "releaseDate": null,
+        "datePrecision": "Announced (date TBA)",
+        "destination": "Hong Kong Disneyland Resort",
+        "park": "Hong Kong Disneyland",
+        "notes": "Previewed for the 2026 holiday season in the owner-supplied September 4 announcement; exact regional release date unconfirmed."
+      }
+    ]
   }
 ]

@@ -5,6 +5,19 @@ import { BehindBucket } from "./BehindBucket";
 import stories from "../../../api-server/src/data/behindBucketStories.json";
 
 describe("BehindBucket", () => {
+  it("uses the train layout for the Gingerbread House with its own text and 18 care/display tips", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "story" }));
+    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "sidebar" }));
+    for (const heading of ["Why This Bucket Matters", "Did You Know?", "Why Collectors Love It"]) {
+      expect(story).toContain(`<h3>${heading}</h3>`);
+    }
+    expect(story).toContain("Angel Kitty");
+    expect(story).not.toContain("powered movement");
+    expect(sidebar.match(/<li>/g)).toHaveLength(18);
+    expect(sidebar).toContain("2026 Best Pixar Holiday Popcorn Bucket");
+    expect(sidebar).toContain("Preliminary Collector&#x27;s Choice Award");
+    expect(story).not.toContain("<h3>Preservation Tips</h3>");
+  });
   it("shows the section with a clear empty state on buckets without a story", () => {
     const html = renderToStaticMarkup(createElement(BehindBucket, { story: null }));
     expect(html).toMatch(/aria-label="Behind the Bucket"/);

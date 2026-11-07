@@ -58,7 +58,7 @@ test("owner guide overrides only specified releases, including grouped design pa
 });
 
 test("release-specific guide scores preserve the earlier tin guide and decimal categories", () => {
-  assert.equal(Object.keys(ownerGuide.ratings).length, 20);
+  assert.equal(Object.keys(ownerGuide.ratings).length, 21);
   assert.equal(Object.keys(ownerGuide.marketValues).length, 18);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "219")?.overallRating, 4.5);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "309")?.overallRating, 4.9);
@@ -74,6 +74,19 @@ test("release-specific guide scores preserve the earlier tin guide and decimal c
     method: "Owner-supplied condition guide: Mint/New $50–70; Excellent $42–49; Very Good $34–41; Good $25–33; Fair under $25.",
   });
   assert.equal(Object.hasOwn(ownerGuide.marketValues, "200"), false);
+});
+
+test("owner Gingerbread House scores are independent, provisional, and do not invent resale values", () => {
+  const house = getAiRatingsForDesign("368");
+  assert.ok(house && "source" in house);
+  assert.equal(house.designAppeal, 5);
+  assert.equal(house.overallAssessment, 5);
+  assert.equal(house.rarityLimitedProduction, 4);
+  assert.equal(house.interactiveFeatures, 5);
+  assert.equal(house.collectorValuePotential, 4);
+  assert.equal(house.overallRating, 4.8);
+  assert.match(house.source, /provisional/);
+  assert.equal(Object.hasOwn(ownerGuide.marketValues, "368"), false);
 });
 
 test("owner-supplied Holiday Train ratings include the provisional five-star overall score", () => {
