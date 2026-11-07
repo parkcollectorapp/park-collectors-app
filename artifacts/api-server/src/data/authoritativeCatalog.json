@@ -6945,8 +6945,8 @@
     "datePrecision": "Exact date",
     "destination": "Disneyland Resort",
     "park": "Disneyland Park / Disney California Adventure / Disneyland Hotel / Disney's Grand Californian Hotel & Spa",
-    "notes": "Owner-supplied release update: Available at Disneyland Resort starting November 13, 2026 during regular park hours, with no separate party ticket required. Locations: select popcorn carts at Disneyland Park and Disney California Adventure; Disneyland Hotel; Disney's Grand Californian Hotel & Spa. Limit two per person per transaction, while supplies last. Walt Disney World availability is exclusive to Mickey's Very Merry Christmas Party at Magic Kingdom and requires a separate party ticket; an exact Walt Disney World release date was not supplied. Price not supplied. International comparison supplied by the owner: Tokyo Disney Resort has a separate Lil Lin Lin Christmas bucket (Mickey elf theme); Disneyland Paris is returning standard seasonal buckets and is not receiving this rolling Mickey Train design. Earlier preview mentioned Hong Kong Disneyland; this update does not establish an exact Hong Kong release date or confirmed availability.",
-    "verification": "Owner-supplied release correction: Disneyland Resort November 13, 2026; Walt Disney World date TBA",
+    "notes": "Owner-supplied release update: Available at Disneyland Resort starting November 13, 2026 during regular park hours, with no separate party ticket required. Locations: select popcorn carts at Disneyland Park and Disney California Adventure; Disneyland Hotel; Disney's Grand Californian Hotel & Spa. Limit two per person per transaction, while supplies last. Walt Disney World release date: November 8, 2026, exclusively at Mickey's Very Merry Christmas Party at Magic Kingdom; a separate party ticket is required. Price not supplied. International comparison supplied by the owner: Tokyo Disney Resort has a separate Lil Lin Lin Christmas bucket (Mickey elf theme); Disneyland Paris is returning standard seasonal buckets and is not receiving this rolling Mickey Train design. Earlier preview mentioned Hong Kong Disneyland; this update does not establish an exact Hong Kong release date or confirmed availability.",
+    "verification": "Owner-supplied release correction: Walt Disney World November 8, 2026; Disneyland Resort November 13, 2026",
     "characters": ["Mickey Mouse", "Pluto"],
     "seasons": ["Christmas"],
     "festivals": [],
@@ -6967,11 +6967,11 @@
         "id": "367-wdw",
         "name": "Mickey Train Light-Up",
         "year": 2026,
-        "releaseDate": null,
-        "datePrecision": "Announced (date TBA)",
+        "releaseDate": "2026-11-08",
+        "datePrecision": "Exact date",
         "destination": "Walt Disney World",
         "park": "Magic Kingdom — Mickey's Very Merry Christmas Party",
-        "notes": "Exclusive to Mickey's Very Merry Christmas Party; a separate party ticket is required. Exact release date not supplied in the owner's update."
+        "notes": "Released November 8, 2026, exclusively at Mickey's Very Merry Christmas Party; a separate party ticket is required. Date confirmed by the catalog owner."
       }
     ]
   },
