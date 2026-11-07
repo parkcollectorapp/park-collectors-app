@@ -19,6 +19,7 @@ import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/r
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './components/TradingAgreement';
 import { MembershipTermsPage } from './components/MembershipTerms';
 import { WelcomeGuidePage } from './components/MemberWelcome';
+import { HomeScreenInstall } from './components/HomeScreenInstall';
 import { getGetMyTermsAgreementQueryKey } from '@workspace/api-client-react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
@@ -614,6 +615,7 @@ function Account() {
     <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin || isReseller(profile) ? <div className="collection-header-actions">{isReseller(profile) && <Link href="/reseller" className="button-quiet" data-testid="link-account-reseller"><Bookmark size={16} /> Reseller dashboard</Link>}{profile.isAdmin && <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link>}</div> : undefined} />
     <p className="privacy-reminder" data-testid="member-usage-notice"><LockKeyhole size={15} /> For service improvements, we record signed-in sessions, approximate time while the app is visible and focused, and visits to broad app features. Only the owner sees usage reports; message contents and specific bucket IDs are not tracked. <Link href="/privacy">Privacy details</Link></p>
     <AccountMembership /><AccountNotifications /><PayoutArea />
+    <HomeScreenInstall key={profile.id} memberId={profile.id} permanent />
     <p><Link href="/welcome" className="text-link">App guide &amp; installation instructions <ArrowRight size={15} /></Link></p>
     <form className="account-form surface" onSubmit={saveProfile}>
       <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div>

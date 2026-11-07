@@ -42,13 +42,14 @@ const tabs: { id: Platform; label: string; icon: ReactNode }[] = [
   { id: 'desktop', label: 'Computer', icon: <Laptop size={15} /> },
 ];
 
-function Panel({ platform }: { platform: Platform }) {
+export function InstallInstructions({ platform }: { platform: Platform }) {
   if (platform === 'iphone') return <>
     <h3 className="story">iPhone & iPad (Safari)</h3>
     <ol>
       <li>Open the published app address in <strong>Safari</strong>.</li>
       <li>Tap the <strong>Share</strong> button (square with an upward arrow).</li>
       <li>Scroll down the Share sheet and tap <strong>Add to Home Screen</strong>.</li>
+      <li>If shown, leave <strong>Open as Web App</strong> turned on.</li>
       <li>Tap <strong>Add</strong>. The icon appears on your Home Screen.</li>
     </ol>
   </>;
@@ -134,7 +135,7 @@ export function WelcomeGuide({ welcomeMessage, onContinue, isSaving = false, err
         </button>)}
       </div>
       <div className="surface wg-panel" role="tabpanel" id={`wg-panel-${platform}`} aria-labelledby={`wg-tab-${platform}`} tabIndex={0} data-testid="panel-install">
-        <Panel platform={platform} />
+        <InstallInstructions platform={platform} />
         <div className="wg-notes">
           <div className="community-note surface"><Info size={16} /> The installed icon or shortcut opens this same app and your same account - nothing separate to sign up for.</div>
           <div className="community-note surface"><Store size={16} /> No App Store or Play Store download is needed. Menu names can vary a little between browser versions.</div>

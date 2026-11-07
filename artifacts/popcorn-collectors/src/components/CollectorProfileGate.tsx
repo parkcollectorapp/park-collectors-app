@@ -9,6 +9,7 @@ import {
 } from '@workspace/api-client-react';
 import { MembershipCheck } from '@/components/Membership';
 import { MemberWelcome } from '@/components/MemberWelcome';
+import { HomeScreenInstall } from './HomeScreenInstall';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './MemberTypeField';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './TradingAgreement';
 import { MembershipTermsGate } from './MembershipTerms';
@@ -83,7 +84,7 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
   if (!isSignedIn) return <SignInRequired />;
   if (profile.isLoading) return <div className="empty-panel" role="status"><LoaderCircle className="animate-spin" /><p>Opening your collector profile…</p></div>;
   if (profile.data) return <MembershipTermsGate>{user
-    ? <MemberWelcome key={user.id} memberId={user.id}><MembershipCheck>{children}</MembershipCheck></MemberWelcome>
+    ? <MemberWelcome key={user.id} memberId={user.id}><MembershipCheck>{(location === '/' || location === '/catalog') && <HomeScreenInstall key={user.id} memberId={user.id} />}{children}</MembershipCheck></MemberWelcome>
     : <MembershipCheck>{children}</MembershipCheck>}</MembershipTermsGate>;
   const failure = apiFailure(profile.error);
   if (failure.status === 404 && failure.data?.error === 'Collector profile not found.') {

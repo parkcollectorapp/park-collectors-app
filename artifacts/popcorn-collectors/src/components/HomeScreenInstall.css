@@ -1,0 +1,16 @@
+.home-screen-install { padding: clamp(18px, 3vw, 28px); margin: 0 0 24px; }
+.home-screen-install-heading { display: flex; align-items: flex-start; gap: 14px; }
+.home-screen-install-heading > svg { color: #e7c56f; flex-shrink: 0; margin-top: 5px; }
+.home-screen-install-heading > div { flex: 1; min-width: 0; }
+.home-screen-install h2 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 28px); }
+.home-screen-install p { line-height: 1.65; }
+.home-screen-install-heading button { flex-shrink: 0; padding: 10px; }
+.home-screen-install > button { margin-top: 10px; white-space: normal; }
+.home-screen-install-content { margin-top: 18px; }
+.home-screen-install-devices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.home-screen-install-devices h3 { color: #e7c56f; }
+.home-screen-install-devices ol { padding-left: 22px; line-height: 1.8; }
+.home-screen-install-devices li { margin-bottom: 8px; }
+@media (max-width: 640px) {
+  .home-screen-install-devices { grid-template-columns: 1fr; gap: 8px; }
+}
