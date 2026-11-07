@@ -275,6 +275,7 @@ function BucketDetail() {
               : <p className="collection-details-help">Add this bucket to My Collection to record what you paid, where you acquired it, and a memory.</p>)}
        </section>
        <BucketMarketplaceEntry bucketId={bucket.id} signedIn={Boolean(isSignedIn)} />
+       <BehindBucket story={bucket.behindBucketStory} placement="sidebar" />
       </div>
       <section className="detail-copy surface">
         <div className="eyebrow">{bucket.releases.length > 1 ? `${bucket.releases.length} recorded park releases` : `${bucket.destination} · ${bucket.park}`}</div>
@@ -282,7 +283,7 @@ function BucketDetail() {
         <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
         <OriginalPrice price={bucket.originalPrice} />
         <RareFact fact={bucket.rareFact} />
-        <BehindBucket story={bucket.behindBucketStory} />
+        <BehindBucket story={bucket.behindBucketStory} placement="story" />
         <div className="gold-line" />
         <p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p>
         <TagGroup label="Characters" values={bucket.characters} />

@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { Sparkles } from "lucide-react";
 import "./behind-bucket.css";
 
-export function BehindBucket({ story }: { story?: string | null }) {
+export function BehindBucket({ story, placement = "all" }: { story?: string | null; placement?: "all" | "story" | "sidebar" }) {
   const paragraphs = story?.split(/\n{2,}/).map(part => part.trim()).filter(Boolean) ?? [];
   const intro = paragraphs[0]?.replace(/:$/, "");
   const namedHeadings = new Set(["Why This Bucket Matters", "Did You Know?", "Why Collectors Love It", "Preservation Tips", "Display Tips", "Award Recommendation"]);
@@ -24,16 +24,21 @@ export function BehindBucket({ story }: { story?: string | null }) {
       : { heading: "", paragraphs: [paragraph] });
   }
 
-  return createElement("section", { className: "behind-bucket-panel", "aria-label": "Behind the Bucket" },
+  const sidebarHeadings = new Set(["Preservation Tips", "Display Tips", "Award Recommendation"]);
+  const visibleSections = sections.filter(section => placement === "all" ||
+    (placement === "sidebar" ? sidebarHeadings.has(section.heading) : !sidebarHeadings.has(section.heading)));
+  if (placement === "sidebar" && !visibleSections.length) return null;
+  const title = placement === "sidebar" ? "Care, display & awards" : "Behind the Bucket";
+  return createElement("section", { className: "behind-bucket-panel", "aria-label": title },
     createElement("div", { className: "behind-bucket-heading" },
       createElement(Sparkles, { size: 22, "aria-hidden": true }),
       createElement("div", null,
-        createElement("div", { className: "eyebrow" }, "COLLECTOR STORY"),
-        createElement("h2", { className: "story" }, "Behind the Bucket"))),
+        createElement("div", { className: "eyebrow" }, placement === "sidebar" ? "COLLECTOR GUIDE" : "COLLECTOR STORY"),
+        createElement("h2", { className: "story" }, title))),
     story
       ? createElement("div", { className: "behind-bucket-content" },
-        intro && createElement("p", { className: "behind-bucket-intro" }, intro),
-        ...sections.map(({ heading, paragraphs: content }, index) => createElement("article", { className: "behind-bucket-section", key: index },
+        placement !== "sidebar" && intro && createElement("p", { className: "behind-bucket-intro" }, intro),
+        ...visibleSections.map(({ heading, paragraphs: content }, index) => createElement("article", { className: "behind-bucket-section", key: index },
           heading && createElement("h3", null, heading),
           ...content.map((body, paragraphIndex) => body.startsWith("- ")
             ? createElement("ul", { key: paragraphIndex },

@@ -27,6 +27,10 @@
   margin-top: 0;
 }
 
+.detail-sidebar .behind-bucket-panel {
+  margin: 0;
+}
+
 .detail-sidebar .market-value-panel > p {
   color: #cfc6dc;
   font-size: 13px;

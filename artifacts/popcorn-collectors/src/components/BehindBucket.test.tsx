@@ -35,4 +35,19 @@ describe("BehindBucket", () => {
     expect(html).toContain("Remove batteries for storage:");
     expect(html).toContain("Store it securely:");
   });
+
+  it("moves care, display and award sections to the sidebar without duplicating story content", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, { story: stories["367"], placement: "story" }));
+    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["367"], placement: "sidebar" }));
+    for (const heading of ["Preservation Tips", "Display Tips", "Award Recommendation"]) {
+      expect(sidebar).toContain(`<h3>${heading}</h3>`);
+      expect(story).not.toContain(`<h3>${heading}</h3>`);
+    }
+    expect(sidebar.match(/<li>/g)).toHaveLength(17);
+    expect(story).toContain("<h3>Why This Bucket Matters</h3>");
+    expect(sidebar).not.toContain("<h3>Why This Bucket Matters</h3>");
+    expect(sidebar).not.toContain("brings the charm of a Christmas toy train");
+    expect(renderToStaticMarkup(createElement(BehindBucket, { story: stories["2"], placement: "sidebar" }))).toBe("");
+    expect(renderToStaticMarkup(createElement(BehindBucket, { story: null, placement: "sidebar" }))).toBe("");
+  });
 });
