@@ -26,7 +26,9 @@ export function getAiRatingsForDesign(designId: string, releaseIds: string[] = [
   const ownerId = candidates.find(id => Object.hasOwn(ownerGuide.ratings, id));
   if (ownerId) {
     const scores = ownerGuide.ratings[ownerId as keyof typeof ownerGuide.ratings];
-    return { ...scores, source: ownerGuide.source, model: "Owner's collector guide",
+    const source = ownerGuide.provisionalOverallRatings.includes(ownerId)
+      ? `${ownerGuide.source} — Overall rating provisional` : ownerGuide.source;
+    return { ...scores, source, model: "Owner's collector guide",
       generatedAt: `${ownerGuide.asOf}T00:00:00.000Z`, photoUsed: false };
   }
   const scores = dataset.scores[designId];

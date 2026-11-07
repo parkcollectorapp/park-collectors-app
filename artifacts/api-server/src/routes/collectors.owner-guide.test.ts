@@ -54,14 +54,16 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
       assert.ok(body.aiRatings);
       for (const [key, value] of Object.entries(guide.ratings[bucketId]))
         assert.equal(body.aiRatings[key as keyof typeof body.aiRatings], value, `${bucketId}.${key}`);
-      assert.equal(body.aiRatings.source, guide.source);
-      if (bucketId === "200") {
+      assert.equal(body.aiRatings.source, guide.provisionalOverallRatings.includes(bucketId)
+        ? `${guide.source} — Overall rating provisional` : guide.source);
+      if (!Object.hasOwn(guide.marketValues, bucketId)) {
         assert.equal(body.marketValue, null);
       } else {
+        const value = guide.marketValues[bucketId as keyof typeof guide.marketValues];
         assert.ok(body.marketValue);
-        assert.equal(body.marketValue.low, guide.marketValues[bucketId].low);
-        assert.equal(body.marketValue.high, guide.marketValues[bucketId].high);
-        assert.equal(body.marketValue.method, guide.marketValues[bucketId].method);
+        assert.equal(body.marketValue.low, value.low);
+        assert.equal(body.marketValue.high, value.high);
+        assert.equal(body.marketValue.method, value.method);
         assert.equal(body.marketValue.sourceName, guide.source);
         assert.equal(body.marketValue.sourceUrl, "");
       }

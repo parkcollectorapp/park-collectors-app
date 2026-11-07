@@ -1,7 +1,9 @@
 {
   "source": "Owner's collector guide data",
   "asOf": "2026-10-24",
+  "provisionalOverallRatings": ["367"],
   "ratings": {
+    "367": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 5, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 5.0 },
     "208": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.7 },
     "219": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 3, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.5 },
     "200": { "designAppeal": null, "overallAssessment": null, "rarityLimitedProduction": null, "interactiveFeatures": null, "collectorValuePotential": null, "overallRating": 4.7 },

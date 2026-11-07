@@ -66,11 +66,22 @@
 }
 
 .behind-bucket-section p,
+.behind-bucket-section li,
 .behind-bucket-empty {
   margin: 0;
   color: #e4dced;
   font-size: 13px;
   line-height: 1.75;
+}
+
+.behind-bucket-section ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.behind-bucket-section li + li,
+.behind-bucket-section p + p {
+  margin-top: 8px;
 }
 
 .behind-bucket-empty {

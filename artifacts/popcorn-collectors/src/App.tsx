@@ -330,7 +330,7 @@ function BucketRating({ bucket }: { bucket: Bucket }) {
       return <div className="rating-category-row" key={key}>
         <div className="rating-category-head">
           <span className="rating-category-title">{label}</span>
-          <span className="rating-average">{score ? `${score} / 5` : ratings?.source ? 'Not supplied' : 'AI score pending'}</span>
+          <span className="rating-average">{score ? key === 'overallRating' && ratings?.source?.endsWith(' — Overall rating provisional') ? `${score.toFixed(1)} / 5 — Provisional` : `${score} / 5` : ratings?.source ? 'Not supplied' : 'AI score pending'}</span>
         </div>
         <div className="rating-controls" aria-label={`${label}: ${score ?? 'pending'} out of 5 stars`}>
           {[1, 2, 3, 4, 5].map(value => <span key={value} className={`rating-star ${score != null && value <= score ? 'active' : ''}`} aria-hidden="true"><Star size={21} fill={score != null && value <= score ? 'currentColor' : 'none'} /></span>)}

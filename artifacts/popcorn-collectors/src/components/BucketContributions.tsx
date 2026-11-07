@@ -23,6 +23,7 @@ export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; sign
   const requestUpload = useRequestContributionUpload();
   const [releaseId, setReleaseId] = useState(bucket.releases[0]?.id ?? '');
   const [text, setText] = useState('');
+  const [memory, setMemory] = useState({ dateAcquired: '', purchasedAt: '', pricePaid: '', companions: '', favoriteMemory: '' });
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
@@ -41,8 +42,16 @@ export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; sign
   };
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault(); setError(''); setDone('');
-    const information = text.trim();
+    const memoryLines = [
+      memory.dateAcquired && `Date Acquired: ${memory.dateAcquired}`,
+      memory.purchasedAt.trim() && `Purchased At: ${memory.purchasedAt.trim()}`,
+      memory.pricePaid.trim() && `Price Paid: ${memory.pricePaid.trim()}`,
+      memory.companions.trim() && `Who Was With You: ${memory.companions.trim()}`,
+      memory.favoriteMemory.trim() && `${bucket.id === '367' ? "Favorite Mickey's Very Merry Christmas Party Memory" : 'Favorite Memory'}: ${memory.favoriteMemory.trim()}`,
+    ].filter(Boolean);
+    const information = [memoryLines.length ? `Collector's Memory\n${memoryLines.join('\n')}` : '', text.trim()].filter(Boolean).join('\n\n');
     if (!information && !file) { setError('Add some information, a photo, or both.'); return; }
+    if (information.length > 4000) { setError('Please keep your memory and additional information within 4,000 characters combined. Your entries have not been changed.'); return; }
     setBusy(true);
     try {
       let photoUploadId: string | undefined;
@@ -54,6 +63,7 @@ export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; sign
       }
       await submit.mutateAsync({ id: releaseId || bucket.id, data: { ...(information ? { information } : {}), ...(photoUploadId ? { photoUploadId } : {}) } });
       setText(''); setFile(null); if (fileRef.current) fileRef.current.value = '';
+      setMemory({ dateAcquired: '', purchasedAt: '', pricePaid: '', companions: '', favoriteMemory: '' });
       setDone('Thank you. Your submission is waiting for the owner to review it.');
       void qc.invalidateQueries({ queryKey: getGetMyContributionsQueryKey() });
       void qc.invalidateQueries({ queryKey: getGetBucketContributionsQueryKey(bucket.id) });
@@ -71,7 +81,7 @@ export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; sign
       : pub.isError ? <div className="contrib-alert" role="alert">Collector notes could not load. <button className="small-action" type="button" onClick={() => void pub.refetch()}>Try again</button></div>
       : approved.length ? <div className="contrib-gallery">{approved.map(c => <article className="contrib-card" key={c.id} data-testid={`card-contribution-${c.id}`}>
           {c.photoUrl && <img src={photoSrc(c.photoUrl)} alt={`Collector photo of ${bucket.name}`} loading="lazy" />}
-          <div className="contrib-card-body">{bucket.releases.length > 1 && releaseName(c.releaseId) && <span className="contrib-release">{releaseName(c.releaseId)}</span>}{c.information && <p>{c.information}</p>}<small>{new Date(c.createdAt).toLocaleDateString()}</small></div>
+          <div className="contrib-card-body">{bucket.releases.length > 1 && releaseName(c.releaseId) && <span className="contrib-release">{releaseName(c.releaseId)}</span>}{c.information && <p style={{ whiteSpace: 'pre-wrap' }}>{c.information}</p>}<small>{new Date(c.createdAt).toLocaleDateString()}</small></div>
         </article>)}</div>
       : <p className="contrib-empty">No approved collector notes yet. Be the first to share what you know.</p>}
 
@@ -81,6 +91,15 @@ export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; sign
       <div className="contrib-notice"><ShieldCheck size={16} /><span>Your information and photos become public only after the owner approves them. Your name and contact details are never published. Submit only photos you took or have permission to share.</span></div>
       <form className="form-stack contrib-form" onSubmit={e => void onSubmit(e)}>
         {bucket.releases.length > 1 && <label>Park release<select className="input-night" value={releaseId} onChange={e => setReleaseId(e.target.value)} disabled={busy} data-testid="select-contrib-release">{bucket.releases.map(r => <option key={r.id} value={r.id}>{r.destination} · {r.park} ({r.year})</option>)}</select></label>}
+        <fieldset disabled={busy} className="form-stack" style={{ border: '1px solid rgba(224,193,110,.35)', borderRadius: 12, padding: 16 }}>
+          <legend className="story">Collector's Memory</legend>
+          <p className="intro-copy">Optional. Include only details you are comfortable sharing with other members after owner approval. Your private collection purchase details are separate.</p>
+          <label>Date Acquired<input className="input-night" type="date" value={memory.dateAcquired} onChange={e => setMemory({ ...memory, dateAcquired: e.target.value })} /></label>
+          <label>Purchased At<input className="input-night" maxLength={200} value={memory.purchasedAt} onChange={e => setMemory({ ...memory, purchasedAt: e.target.value })} /></label>
+          <label>Price Paid<input className="input-night" maxLength={100} value={memory.pricePaid} onChange={e => setMemory({ ...memory, pricePaid: e.target.value })} placeholder="e.g. $35.00" /></label>
+          <label>Who Was With You<input className="input-night" maxLength={200} value={memory.companions} onChange={e => setMemory({ ...memory, companions: e.target.value })} /></label>
+          <label>{bucket.id === '367' ? "Favorite Mickey's Very Merry Christmas Party Memory" : 'Favorite Memory'}<textarea className="input-night" rows={4} maxLength={2000} value={memory.favoriteMemory} onChange={e => setMemory({ ...memory, favoriteMemory: e.target.value })} /></label>
+        </fieldset>
         <label>Information<textarea className="input-night" rows={4} maxLength={4000} value={text} onChange={e => setText(e.target.value)} disabled={busy} placeholder="Release details, where you found it, variations you noticed" data-testid="input-contrib-information" /></label>
         <label>Photo (optional, JPEG, PNG, or WebP up to 8 MB)<span className="contrib-file"><Camera size={16} /><input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => pick(e.target.files?.[0])} disabled={busy} data-testid="input-contrib-photo" /></span>{file && <small className="contrib-filename">{file.name}</small>}</label>
         {error && <p className="form-error" role="alert" data-testid="text-contrib-error">{error}</p>}
