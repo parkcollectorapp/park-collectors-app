@@ -1,0 +1,51 @@
+.bucket-award-ribbon {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  margin: 8px 12px 28px;
+  padding: 23px 30px;
+  border: 1px solid #ffdf84;
+  border-radius: 6px;
+  color: #2c183d;
+  background: linear-gradient(115deg, #bf8533 0%, #ffe7a1 18%, #fff3c5 46%, #f1c563 78%, #d49b3e 100%);
+  box-shadow: 0 0 28px #e9bb4d26, 0 8px 22px #08031466, inset 0 0 0 5px #6e401c24, inset 0 0 0 7px #fff4cf80;
+}
+
+.bucket-award-ribbon::before,
+.bucket-award-ribbon::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 26px;
+  top: 14px;
+  bottom: -12px;
+  background: linear-gradient(#ba7f2d, #e9b958);
+}
+.bucket-award-ribbon::before { left: -14px; clip-path: polygon(0 0,100% 0,100% 100%,0 100%,30% 50%); }
+.bucket-award-ribbon::after { right: -14px; clip-path: polygon(0 0,100% 0,70% 50%,100% 100%,0 100%); }
+.bucket-award-medallion {
+  display: grid;
+  place-items: center;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid #906022;
+  color: #fce6a3;
+  background: radial-gradient(circle at 35% 25%, #624078, #29143d 75%);
+  box-shadow: 0 0 0 4px #fff0ba88, 0 4px 9px #633b3433;
+}
+.bucket-award-copy { flex: 1; min-width: 0; }
+.bucket-award-eyebrow { display: flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.bucket-award-ribbon h2 { margin: 7px 0; font-family: var(--app-font-serif, Georgia, serif); font-size: clamp(22px, 2.5vw, 32px); line-height: 1.18; font-weight: 600; text-wrap: balance; }
+.bucket-award-ribbon p { margin: 0; font-size: 12px; font-weight: 700; color: #503025; }
+.bucket-award-star { color: #7a4c20; font-size: 31px; }
+@media (max-width: 600px) {
+  .bucket-award-ribbon { gap: 13px; padding: 20px 18px; margin-inline: 10px; }
+  .bucket-award-medallion { flex-basis: 46px; width: 46px; height: 46px; }
+  .bucket-award-medallion svg { width: 28px; }
+  .bucket-award-eyebrow { font-size: 9px; letter-spacing: .06em; }
+  .bucket-award-star { display: none; }
+}

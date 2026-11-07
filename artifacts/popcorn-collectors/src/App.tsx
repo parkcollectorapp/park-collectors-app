@@ -56,6 +56,7 @@ import { CatalogImportPanel } from '@/components/CatalogImportPanel';
 import { ContributionModeration } from '@/components/ContributionModeration';
 import { CombineDesigns } from '@/components/CombineDesigns';
 import { PurchaseDetailsForm } from '@/components/PurchaseDetailsForm';
+import { BucketAwardRibbon } from '@/components/BucketAwardRibbon';
 import './collection-details.css';
 import './bucket-detail.css';
 import { AccountMembership, FoundingBadge, FoundingSpotsPromo } from '@/components/Membership';
@@ -255,6 +256,7 @@ function BucketDetail() {
   };
   return <>
     <Link href="/" className="back-link"><ArrowLeft size={16} /> Back to catalog</Link>
+    <BucketAwardRibbon story={bucket.behindBucketStory} />
     <div className="detail-layout">
       <div className="detail-sidebar">
        <div className="detail-art surface">
