@@ -19,6 +19,10 @@
 .rc-detail-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem; align-items: start; }
 .rc-detail-photo { padding: 1rem; overflow: hidden; }
 .rc-detail-photo .ref-photo img { width: 100%; height: auto; max-height: 560px; object-fit: contain; }
+.rc-photo-heading { margin: 0 0 1rem; font-size: 1.35rem; color: #f2d47f; }
+.rc-set-photo { margin: 1.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid rgba(231,197,111,.3); }
+.rc-set-photo figcaption { margin-top: .75rem; line-height: 1.6; }
+.rc-set-photo .ref-credit { display: block; margin-top: .5rem; }
 .rc-detail-copy { padding: 1.75rem; display: flex; flex-direction: column; gap: .75rem; }
 .rc-detail-copy h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; }
 .rc-detail-copy .ref-source { display: flex; flex-direction: column; gap: .4rem; }

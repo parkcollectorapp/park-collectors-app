@@ -3,7 +3,8 @@ import { Link } from 'wouter';
 import { ArrowLeft, Check, ExternalLink, Heart, Plus } from 'lucide-react';
 import { useGetMyReferenceCollection, useGetMyReferenceWishlist, getGetMyReferenceWishlistQueryKey } from '@workspace/api-client-react';
 import { referenceItemById } from '@/lib/referenceCatalog';
-import { ItemPhoto, formatCatalogDate, referenceCatalogs } from './CatalogChooser';
+import { formatCatalogDate, referenceCatalogs } from './CatalogChooser';
+import { ReferenceItemPhotos } from './ReferenceItemPhotos';
 import { sectionFor, useReferenceToggle } from './ReferenceCollections';
 import { useReferenceWishToggle } from './ReferenceWishlist';
 import './reference-collections.css';
@@ -35,7 +36,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
       <Link href={section.href} className="back-link" data-testid="link-back-collection">My {section.label}</Link>
     </div>
     <div className="rc-detail-layout">
-      <div className="rc-detail-photo surface"><ItemPhoto item={item} />{item.imageCredit && <p className="ref-credit">Photo: {item.imageCredit}</p>}</div>
+      <ReferenceItemPhotos item={item} />
       <div className="rc-detail-copy surface reveal">
         <div className="eyebrow">{catalog.label.toUpperCase()}{item.year ? ` · ${item.year}` : ''}</div>
         <h1 className="story" data-testid="text-reference-name">{item.name}</h1>
