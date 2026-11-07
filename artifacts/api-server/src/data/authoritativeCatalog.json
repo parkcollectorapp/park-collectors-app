@@ -6941,18 +6941,39 @@
     "id": "367",
     "name": "Mickey Train Light-Up",
     "year": 2026,
-    "releaseDate": null,
-    "datePrecision": "Announced (date TBA)",
+    "releaseDate": "2026-11-13",
+    "datePrecision": "Exact date",
     "destination": "Disneyland Resort",
-    "park": "Park locations to be announced",
-    "notes": "Announced for the 2026 holiday season at Disneyland California; also previewed for Hong Kong Disneyland. Exact release date and price have not been announced in the source. A white, teal green, and red train with Santa-hat Mickey, presents, a reindeer, and Pluto wearing antlers. Source and preview photo: WDW News Today, September 4, 2026 (preview via @hkppltravell): https://wdwnt.com/2026/09/first-look-toy-story-gingerbread-house-and-christmas-mickey-mouse-train-popcorn-buckets-coming-to-disney-parks/",
-    "verification": "Owner-supplied announcement; release date TBA",
+    "park": "Disneyland Park / Disney California Adventure / Disneyland Hotel / Disney's Grand Californian Hotel & Spa",
+    "notes": "Owner-supplied release update: Available at Disneyland Resort starting November 13, 2026 during regular park hours, with no separate party ticket required. Locations: select popcorn carts at Disneyland Park and Disney California Adventure; Disneyland Hotel; Disney's Grand Californian Hotel & Spa. Limit two per person per transaction, while supplies last. Walt Disney World availability is exclusive to Mickey's Very Merry Christmas Party at Magic Kingdom and requires a separate party ticket; an exact Walt Disney World release date was not supplied. Price not supplied. International comparison supplied by the owner: Tokyo Disney Resort has a separate Lil Lin Lin Christmas bucket (Mickey elf theme); Disneyland Paris is returning standard seasonal buckets and is not receiving this rolling Mickey Train design. Earlier preview mentioned Hong Kong Disneyland; this update does not establish an exact Hong Kong release date or confirmed availability.",
+    "verification": "Owner-supplied release correction: Disneyland Resort November 13, 2026; Walt Disney World date TBA",
     "characters": ["Mickey Mouse", "Pluto"],
     "seasons": ["Christmas"],
     "festivals": [],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/367-owner-photo.webp",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "367",
+        "name": "Mickey Train Light-Up",
+        "year": 2026,
+        "releaseDate": "2026-11-13",
+        "datePrecision": "Exact date",
+        "destination": "Disneyland Resort",
+        "park": "Disneyland Park / Disney California Adventure / Disneyland Hotel / Disney's Grand Californian Hotel & Spa",
+        "notes": "Available during regular park hours starting November 13, 2026; no separate party ticket required. Select popcorn carts at Disneyland Park and Disney California Adventure, plus Disneyland Hotel and Disney's Grand Californian Hotel & Spa. Limit two per person per transaction, while supplies last."
+      },
+      {
+        "id": "367-wdw",
+        "name": "Mickey Train Light-Up",
+        "year": 2026,
+        "releaseDate": null,
+        "datePrecision": "Announced (date TBA)",
+        "destination": "Walt Disney World",
+        "park": "Magic Kingdom — Mickey's Very Merry Christmas Party",
+        "notes": "Exclusive to Mickey's Very Merry Christmas Party; a separate party ticket is required. Exact release date not supplied in the owner's update."
+      }
+    ]
   },
   {
     "id": "368",

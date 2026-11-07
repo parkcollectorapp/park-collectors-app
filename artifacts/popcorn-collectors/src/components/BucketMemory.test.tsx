@@ -16,9 +16,9 @@ vi.mock('@workspace/api-client-react', () => ({
 }));
 afterEach(() => { cleanup(); submit.mockClear(); });
 
-function show(signedIn = true) {
+function show(signedIn = true, releases: Bucket['releases'] = []) {
   render(<QueryClientProvider client={new QueryClient()}>
-    <BucketContributions bucket={{ id: '367', name: 'Mickey Train Light-Up', releases: [] } as unknown as Bucket} signedIn={signedIn} />
+    <BucketContributions bucket={{ id: '367', name: 'Mickey Train Light-Up', releases } as unknown as Bucket} signedIn={signedIn} />
   </QueryClientProvider>);
 }
 
@@ -52,4 +52,17 @@ it('keeps entered memories when submission fails', async () => {
 it('does not offer the memory submission form to logged-out visitors', () => {
   show(false);
   expect(screen.queryByLabelText('Date Acquired')).toBeNull();
+});
+
+it('submits regional history notes to the surviving bucket without losing the chosen region', async () => {
+  show(true, [
+    { id: '367', destination: 'Disneyland Resort', park: 'Disneyland Park', year: 2026 },
+    { id: '367-wdw', destination: 'Walt Disney World', park: 'Magic Kingdom', year: 2026 },
+  ] as Bucket['releases']);
+  fireEvent.change(screen.getByLabelText('Park release'), { target: { value: '367-wdw' } });
+  fireEvent.change(screen.getByLabelText('Information'), { target: { value: 'Party visit' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send for review' }));
+  await waitFor(() => expect(submit).toHaveBeenCalledWith({
+    id: '367', data: { information: 'Park release: Walt Disney World · Magic Kingdom\n\nParty visit' },
+  }));
 });

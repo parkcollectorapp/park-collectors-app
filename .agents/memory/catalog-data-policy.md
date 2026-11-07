@@ -177,13 +177,13 @@ Do not combine real catalog designs merely to exercise a test, or leave invented
 
 **How to apply:** Keep test records invisible outside their transaction and roll it back, including on failures. When checking owner UI, distinguish intercepted UI checks from real API/database checks.
 
-## New Releases means unreleased announcements
+## New Releases includes the release month
 
-The user states: “New releases should only list popcorn buckets that are announced but not yet released.”
+The owner superseded the upcoming-only rule: New Releases should show items throughout the calendar month they release, as well as upcoming announcements.
 
-**Why:** The owner does not want recently released or historical buckets in this feed.
+**Why:** A November 6 sipper disappeared on release day, but the owner expects it to remain in New Releases throughout November.
 
-**How to apply:** Keep released buckets in the main catalog, not New Releases. Apply the upcoming-only meaning consistently to the feed, its count, NEW badges, and announcement emails; do not restore a rolling recent-release window.
+**How to apply:** Use Eastern calendar-month boundaries for the feed, count, and NEW badges. Remove dated releases at the start of the following month. Keep upcoming-only email eligibility separate and unchanged.
 
 Explicit owner-sourced announcements may appear before an exact release date is known. Label their date as to be announced, keep unconfirmed resort availability clearly distinguished, and never substitute the holiday season's opening date for the product's actual release date.
 

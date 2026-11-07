@@ -61,7 +61,12 @@ export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; sign
         if (!res.ok) throw new Error('The photo upload did not finish. Your details are still here, so please try again.');
         photoUploadId = up.uploadId;
       }
-      await submit.mutateAsync({ id: releaseId || bucket.id, data: { ...(information ? { information } : {}), ...(photoUploadId ? { photoUploadId } : {}) } });
+      // A regional history-only entry is not a standalone database bucket.
+      const historyOnlyRelease = releaseId.startsWith(`${bucket.id}-`);
+      const submissionInformation = historyOnlyRelease
+        ? [`Park release: ${releaseName(releaseId)}`, information].filter(Boolean).join('\n\n') : information;
+      if (submissionInformation.length > 4000) throw new Error('The photo or information exceeds the submission limit. Please shorten your information and try again.');
+      await submit.mutateAsync({ id: historyOnlyRelease ? bucket.id : releaseId || bucket.id, data: { ...(submissionInformation ? { information: submissionInformation } : {}), ...(photoUploadId ? { photoUploadId } : {}) } });
       setText(''); setFile(null); if (fileRef.current) fileRef.current.value = '';
       setMemory({ dateAcquired: '', purchasedAt: '', pricePaid: '', companions: '', favoriteMemory: '' });
       setDone('Thank you. Your submission is waiting for the owner to review it.');
