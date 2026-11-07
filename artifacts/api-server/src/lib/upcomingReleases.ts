@@ -17,3 +17,14 @@ export function isUpcomingRelease(
 ): boolean {
   return releaseDate ? releaseDate > today : datePrecision === ANNOUNCED_DATE_TBA;
 }
+
+// Feed visibility is broader than email eligibility: keep releases all month.
+export function isNewReleaseForMonth(
+  releaseDate: string | null | undefined,
+  today = releaseDay(),
+  datePrecision?: string | null,
+): boolean {
+  return releaseDate
+    ? releaseDate >= `${today.slice(0, 7)}-01`
+    : datePrecision === ANNOUNCED_DATE_TBA;
+}

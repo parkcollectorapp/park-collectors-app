@@ -23,13 +23,15 @@ describe('main New Releases feed', () => {
     expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(2 + upcomingReferenceReleases().length);
     expect(screen.getByTestId('link-reference-pin-2026-nov-jollywood-nights').getAttribute('href'))
       .toBe('/catalog/pins/pin-2026-nov-jollywood-nights');
-    expect(document.querySelector('.bucket-grid > div')?.textContent).toContain('Stitch Christmas Tree Sipper');
+    expect(document.querySelector('.bucket-grid > div')?.textContent).toContain('Merry Menagerie');
   });
 
-  it('removes dated sippers on release day in Eastern time, not UTC', () => {
-    expect(upcomingReferenceReleases(new Date('2026-11-06T04:59:00Z')).map(item => item.id))
-      .toContain('sipper-2026-stitch-christmas-tree');
+  it('keeps dated releases through their release month in Eastern time', () => {
     expect(upcomingReferenceReleases(new Date('2026-11-06T05:00:00Z')).map(item => item.id))
+      .toContain('sipper-2026-stitch-christmas-tree');
+    expect(upcomingReferenceReleases(new Date('2026-12-01T04:59:00Z')).map(item => item.id))
+      .toContain('sipper-2026-stitch-christmas-tree');
+    expect(upcomingReferenceReleases(new Date('2026-12-01T05:00:00Z')).map(item => item.id))
       .not.toContain('sipper-2026-stitch-christmas-tree');
   });
 
@@ -45,7 +47,7 @@ describe('main New Releases feed', () => {
       const expected = label === 'Buckets' ? 1 : upcomingReferenceReleases()
         .filter(item => item.category === label.toLowerCase()).length;
       expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(expected);
-      if (!expected) expect(screen.getByRole('status').textContent).toContain('No upcoming');
+      if (!expected) expect(screen.getByRole('status').textContent).toContain('No current-month or upcoming');
       expect(Boolean(screen.queryByText('Holiday Train'))).toBe(label === 'Buckets');
     }
     fireEvent.click(screen.getByRole('button', { name: 'All' }));

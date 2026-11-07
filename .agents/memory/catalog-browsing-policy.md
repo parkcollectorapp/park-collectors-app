@@ -43,3 +43,9 @@ Automated semantic matching is only a review aid, never evidence that two items 
 **Why:** Retailer comparisons produced plausible but incorrect matches between different characters, mystery sets and individual pins, and unrelated attraction series.
 
 **How to apply:** Require supporting descriptions/photos for identity decisions; never merge or delete member-linked catalog entries solely on an automated similarity suggestion.
+
+New Releases includes the entire release month as well as future announcements across all six categories, using America/New_York calendar boundaries.
+
+**Why:** The owner clarified that items must remain visible during the month they release, not disappear on release day.
+
+**How to apply:** Remove dated items from the feed at the start of the following month; retain explicit date-TBA announcements. Keep stricter upcoming-only email eligibility separate.

@@ -8,7 +8,7 @@ export function upcomingReferenceReleases(now = new Date()) {
     timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(now);
   return referenceCatalogItems.filter(item =>
-    item.releaseStatus === 'announced' && (!item.releaseDate || item.releaseDate > today));
+    item.releaseStatus === 'announced' && (!item.releaseDate || item.releaseDate >= `${today.slice(0, 7)}-01`));
 }
 
 export function NewReleaseFeed({ buckets, renderBucket }: {
@@ -41,7 +41,7 @@ export function NewReleaseFeed({ buckets, renderBucket }: {
     {entries.length ? <div className="bucket-grid">{entries.map(entry =>
       <div key={entry.key}>{entry.render()}</div>)}</div>
       : <div className="surface" role="status" style={{ padding: '1.5rem' }}>
-        No upcoming {category === 'all' ? '' : categories.find(([value]) => value === category)?.[1].toLowerCase() + ' '}releases announced.
+        No current-month or upcoming {category === 'all' ? '' : categories.find(([value]) => value === category)?.[1].toLowerCase() + ' '}releases announced.
       </div>}
   </>;
 }

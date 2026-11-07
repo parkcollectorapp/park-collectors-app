@@ -92,7 +92,10 @@ test("upcoming feed counts a design once and displays its next release, not its 
   assert.equal(design.releaseDate, "2026-11-01");
   assert.equal(design.park, "Magic Kingdom");
   assert.equal(design.releases.length, 2);
-  assert.equal(upcomingDesigns(rows, "2026-11-01").length, 0);
+  assert.equal(upcomingDesigns(rows, "2026-11-01").length, 1);
+  assert.equal(upcomingDesigns(rows, "2026-11-30").length, 1);
+  assert.equal(upcomingDesigns(rows, "2026-12-01").length, 0);
+  assert.equal(upcomingDesigns(rows, "2027-01-01").length, 0);
 });
 
 test("announced TBA designs appear once after dated releases without fabricating a date", () => {
