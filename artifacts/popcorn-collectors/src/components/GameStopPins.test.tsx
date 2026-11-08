@@ -13,6 +13,10 @@ describe('owner-supplied GameStop Aristocats pins', () => {
       .toBe('/api/storage/public-objects/reference-photos/gamestop-aristocats/marie-owner-original.jpg');
     expect(referenceItemById.get('gamestop-aristocats-musical-notes-berlioz')?.imageUrl)
       .toBe('/api/storage/public-objects/reference-photos/gamestop-aristocats/berlioz-owner-original.jpg');
+    expect(referenceItemById.get('gamestop-aristocats-musical-notes-toulouse')?.imageUrl)
+      .toBe('/api/storage/public-objects/reference-photos/gamestop-aristocats/toulouse-owner-original.jpg');
+    expect(referenceItemById.get('gamestop-aristocats-musical-notes-toulouse')?.imageCredit)
+      .toBe('Owner-supplied pin photo');
     for (const pin of pins) {
       expect(referenceItemById.get(pin.id)).toBe(pin);
       expect(pin.category).toBe('pins');

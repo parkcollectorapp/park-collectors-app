@@ -22,8 +22,8 @@ export const gamestopPins: ReferenceCatalogItem[] = designs.map(([slug, characte
   listingEvidence: true,
   price: '$10.99',
   notes: 'Owner-reported GameStop release, priced at $10.99 each. The supplied package shows six collectible designs and states that it contains one enamel pin. This entry represents one design, not the full six-pin assortment. Exact release date and year were not supplied. Disney Parks availability is not confirmed.',
-  imageUrl: `/api/storage/public-objects/reference-photos/gamestop-aristocats/${slug === 'marie' || slug === 'berlioz' ? `${slug}-owner-original` : slug === 'duchess-thomas-omalley' ? `${slug}-corrected` : slug}.jpg`,
-  imageCredit: slug === 'marie' || slug === 'berlioz' ? 'Owner-supplied pin photo' : 'Owner-supplied package artwork (cropped)',
+  imageUrl: `/api/storage/public-objects/reference-photos/gamestop-aristocats/${slug === 'marie' || slug === 'berlioz' || slug === 'toulouse' ? `${slug}-owner-original` : slug === 'duchess-thomas-omalley' ? `${slug}-corrected` : slug}.jpg`,
+  imageCredit: slug === 'marie' || slug === 'berlioz' || slug === 'toulouse' ? 'Owner-supplied pin photo' : 'Owner-supplied package artwork (cropped)',
   setImage: {
     url: '/api/storage/public-objects/reference-photos/gamestop-aristocats/package.jpg',
     caption: 'The Aristocats Musical Notes — all six designs. Package contains one enamel pin, not the full set.',
