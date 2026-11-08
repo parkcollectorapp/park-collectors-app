@@ -20,10 +20,44 @@ import { ReferenceItemDetail } from './ReferenceItemDetail';
 import { PinWishlist, PinWishlistPage, ReferenceWishlistPage } from './ReferenceWishlist';
 import { ReferenceCard } from './CatalogChooser';
 import { referenceItemsFor } from '@/lib/referenceCatalog';
+import { referenceSaleInput, referenceSalePath } from '@/lib/catalogSale';
 
 const pin = referenceItemsFor('pins')[0];
+const loungeflyParkReleases2026 = referenceItemsFor('loungefly').filter(item => /^2026-loungefly-[a-z]/.test(item.id));
+const earsParkReleases2026 = referenceItemsFor('ears').filter(item => /^2026-ears-[a-z]/.test(item.id));
 const wrap = (ui: React.ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 afterEach(() => { cleanup(); mocks.wishlist = []; mocks.owned = []; vi.clearAllMocks(); });
+
+it.each([...loungeflyParkReleases2026, ...earsParkReleases2026].map(item => [item.name, item] as const))('%s has its own page, photo, collection, wish list and marketplace actions', (_name, item) => {
+  wrap(<ReferenceItemDetail category={item.category} itemId={item.id} />);
+  expect(screen.getByTestId('text-reference-name').textContent).toBe(item.name);
+  expect(document.querySelector(`img[src="${item.imageUrl}"]`)).toBeTruthy();
+  fireEvent.click(screen.getByTestId('button-toggle-reference'));
+  expect(mocks.ownMutate.mock.calls[0][0]).toEqual({ itemId: item.id, data: { owned: true } });
+  fireEvent.click(screen.getByTestId('button-toggle-reference-wishlist'));
+  expect(mocks.wishMutate.mock.calls[0][0]).toEqual({ itemId: item.id, data: { wishlisted: true } });
+  expect(document.querySelector(`a[href="${referenceSalePath(item.id)}"]`)).toBeTruthy();
+  expect(referenceSaleInput(item.id)).toMatchObject({ productCategory: item.category, itemTitle: item.name });
+});
+
+it('researched ear additions preserve unique identities and do not duplicate existing photos or names', () => {
+  expect(earsParkReleases2026).toHaveLength(19);
+  const ears = referenceItemsFor('ears');
+  const original = ears.filter(item => !earsParkReleases2026.includes(item));
+  expect(original).toHaveLength(92);
+  expect(new Set(ears.map(item => item.id)).size).toBe(ears.length);
+  for (const item of earsParkReleases2026) {
+    expect(original.some(old => old.name.toLowerCase() === item.name.toLowerCase() || old.imageUrl === item.imageUrl)).toBe(false);
+    expect(item.year).toBe(2026);
+    expect(item.sourceUrl).toMatch(/^https:\/\/mickeyblog\.com\/2026\//);
+    expect(item.imageUrl).toMatch(/^https:\/\/mickeyblog\.com\/wp-content\/uploads\/2026\//);
+  }
+});
+
+it.each(earsParkReleases2026.map(item => [item.name, item] as const))('%s catalog card opens its own page', (_name, item) => {
+  wrap(<ReferenceCard item={item} index={0} />);
+  expect(screen.getByTestId(`link-reference-${item.id}`).getAttribute('href')).toBe(`/catalog/ears/${item.id}`);
+});
 
 it('pin page offers independent Pin Board and wish list actions', () => {
   wrap(<ReferenceItemDetail category="pins" itemId={pin.id} />);
