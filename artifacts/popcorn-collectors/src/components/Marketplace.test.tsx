@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { availableActions, quote, validateListingMoney } from '@/lib/marketplaceMoney';
-import { FEE_COPY } from './Marketplace';
+import { FEE_COPY, FUNDS_COPY, ListingMoney } from './Marketplace';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { Listing } from '@workspace/api-client-react';
 
 describe('marketplace money', () => {
+  it.each([false, true])('keeps seller fee details off marketplace cards, isOwn=%s', isOwn => {
+    const item = { id: 'privacy-test', type: 'sale', price: 60, status: 'listed', reviewStatus: 'approved', sellerZip: '30014' } as Listing;
+    const html = renderToStaticMarkup(<ListingMoney item={item} isOwn={isOwn} />);
+    expect(html).toContain('$60.00');
+    expect(html).toContain('Calculated at checkout');
+    expect(html).not.toMatch(/platform fee|processing|your net|seller net|2\.99|text-net/i);
+    expect(FUNDS_COPY).not.toMatch(/fee|processing/i);
+  });
   it('computes flat per-bucket and transaction processing with integer cent rounding', () => {
     expect(quote(19.99, 5.01)).toEqual({ itemCents: 1999, shippingCents: 501, grossCents: 2500, platformFeeCents: 500, processingFeeCents: 105, feeCents: 605, netCents: 1895 });
     expect(quote(10.1, 0).feeCents).toBe(560);
