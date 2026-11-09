@@ -48,3 +48,9 @@ Pin collections should resemble a cork board with the member's collected pins di
 **Why:** The owner explicitly requested this physical pin-board appearance, rather than the usual collection card grid.
 
 **How to apply:** Preserve the cork-board treatment for pin collections while retaining the app's branding around it; other collection categories keep their existing presentation.
+
+Use transparent pin-only images on the board, not rectangular photos or printed packaging. Clicking the pin opens its individual detail page; preserve original photographs on that page.
+
+**Why:** The owner specifically asked for only the actual pin to appear on the cork board.
+
+**How to apply:** Prepare and visually review transparent cutouts when adding pin-board imagery. Keep catalog evidence photos separate; do not invent hidden portions when packaging obscures the pin.

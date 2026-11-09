@@ -100,5 +100,10 @@
 .pb-remove:hover:not(:disabled) { background: #3a3468; }
 .pb-remove:disabled { opacity: .6; cursor: wait; }
 .pb-error { color: #9a2a2a; font-size: 11px; margin: 0; }
+.pb-controls { display: flex; flex-direction: column; align-items: center; min-height: 28px; }
+.pb-controls .pb-remove { opacity: 0; transition: opacity .15s; }
+.pb-pin:hover .pb-remove, .pb-pin:focus-within .pb-remove, .pb-controls .pb-remove:disabled { opacity: 1; }
+.pb-controls .pb-error { background: #fbf3df; padding: 4px 7px; border-radius: 4px; }
+@media (hover: none) { .pb-controls .pb-remove { opacity: 1; } }
 @media (max-width: 480px) { .pb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pb-name { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .pb-pin { transform: none; } }
