@@ -6,19 +6,21 @@ import {
   UpdateMemberNotificationSettingsBody, SubscribeMemberPushBody, UnsubscribeMemberPushBody,
 } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
+import { notificationPayload } from "../lib/notificationPresentation";
+import { GetMemberNotificationInboxResponse } from "@workspace/api-zod";
 
 const router=Router();
 router.use("/collectors/notifications",async(req,res,next)=>{
-  res.setHeader("Cache-Control","private, no-store");
   if(res.headersSent) return;
+  res.setHeader("Cache-Control","private, no-store");
   const member=currentUserId(req);
-  if(!member) {res.status(401).json({error:"Sign in to manage notifications."});return;}
-  if(req.get("Sec-Fetch-Site")==="cross-site") {res.status(403).json({error:"Open notification settings in the app."});return;}
+  if(!member) {res.status(401).json({error:"Sign in to view your notifications."});return;}
+  if(req.get("Sec-Fetch-Site")==="cross-site") {res.status(403).json({error:"Open notifications in the app."});return;}
   try {
     const {rows:[profile]}=await pool.query("SELECT id FROM collector_profiles WHERE id=$1 AND group_confirmed=true",[member]);
     if(!profile) {res.status(403).json({error:"Complete your collector profile first."});return;}
     next();
-  } catch {res.status(503).json({error:"Notification settings are temporarily unavailable."});}
+  } catch {res.status(503).json({error:"Notifications are temporarily unavailable."});}
 });
 async function settings(member:string) {
   const {rows:[profile]}=await pool.query("SELECT email_messages FROM collector_profiles WHERE id=$1",[member]);
@@ -28,6 +30,24 @@ async function settings(member:string) {
 router.get("/collectors/notifications",async(req,res)=>{
   try {res.json(await settings(currentUserId(req)!));}
   catch {res.status(503).json({error:"Could not load notification settings. Please try again."});}
+});
+router.get("/collectors/notifications/inbox",async(req,res)=>{
+  const offset=Number(req.query.offset??0);
+  if(!Number.isInteger(offset)||offset<0||offset>100000){res.status(400).json({error:"Choose a valid notifications page."});return;}
+  const member=currentUserId(req)!;
+  try{
+    const [events,count]=await Promise.all([
+      pool.query<{id:string;member_id:string;kind:string;source_id:string;thread_id:string|null;created_at:Date}>(
+        `SELECT id,member_id,kind,source_id,thread_id,created_at FROM member_notification_events
+         WHERE member_id=$1 ORDER BY created_at DESC,id DESC LIMIT 30 OFFSET $2`,[member,offset]),
+      pool.query<{total:number}>("SELECT count(*)::int AS total FROM member_notification_events WHERE member_id=$1",[member]),
+    ]);
+    const items=events.rows.map(event=>{
+      const {title,body,url}=notificationPayload(event);
+      return{id:event.id,kind:event.kind,title,body,url,createdAt:event.created_at.toISOString()};
+    });
+    res.json(GetMemberNotificationInboxResponse.parse({items,total:count.rows[0].total}));
+  }catch{res.status(503).json({error:"Your notifications could not be loaded. Please try again."});}
 });
 router.put("/collectors/notifications",async(req,res)=>{
   const parsed=UpdateMemberNotificationSettingsBody.safeParse(req.body);

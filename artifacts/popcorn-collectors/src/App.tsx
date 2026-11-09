@@ -46,6 +46,7 @@ import {
 } from '@workspace/api-client-react';
 import type { Bucket, Listing, ListingInput, ProfileInput } from '@workspace/api-client-react';
 import { AccountNotifications } from '@/components/AccountNotifications';
+import { NotificationsPage } from '@/components/NotificationsPage';
 import { PushOwnerSync } from '@/components/PushOwnerSync';
 import { ReferralCodeField } from '@/components/ReferralCodeField';
 import { captureReferralFromSearch, clearReferralCode, readReferralCode } from '@/lib/referralCapture';
@@ -87,6 +88,7 @@ import { ListingReviewStatus } from '@/components/ListingReviewStatus';
 import { isApproved, splitForShopper } from '@/lib/listingReview';
 import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews';
 import { OwnerSalesReports } from '@/components/OwnerSalesReports';
+import { OwnerReleaseResearch } from '@/components/OwnerReleaseResearch';
 import { CatalogCategoryPage, CatalogChooser } from '@/components/CatalogChooser';
 import { ReferenceItemDetail } from '@/components/ReferenceItemDetail';
 import { ReferenceWishlistPage, WishlistNav } from '@/components/ReferenceWishlist';
@@ -146,6 +148,7 @@ const nav = [
 function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(()=>setMenuOpen(false),[loc]);
   const { isSignedIn } = useUser();
   const { signOut } = useClerk();
   const { data: summary } = useGetCollectorSummary({ query: { queryKey: getGetCollectorSummaryQueryKey(), enabled: Boolean(isSignedIn), refetchInterval: 60_000 } });
@@ -716,6 +719,7 @@ function Admin() {
     <TitleBlock eyebrow="OWNER'S DESK" title="Owner dashboard" desc="The community at a glance. Admin access is confirmed by the server, never the browser." />
     <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
     <ListingModeration />
+    <OwnerReleaseResearch ownerId={me?.id} />
     <OwnerSalesReports ownerId={me?.id} />
     <ListingWithdrawalReport ownerId={me?.id} />
     <MemberUsageReport ownerId={me?.id} />
@@ -808,6 +812,7 @@ function Page({ children }: { children: ReactNode }) { return <Shell><RoutedErro
 function BrandedNotFound() { return <Page><div className="signed-out-panel surface"><Sparkles /><h1 className="story">A page not found</h1><p>That memory may have moved. The collector cabinet is still right here.</p><Link className="button-gold" href="/">Return to the catalog</Link></div></Page>; }
 
 function OrdersRoute() { const { data: me } = useGetMyProfile(); return <OrdersPage meId={me?.id} isOwner={Boolean(me?.isAdmin)} />; }
+function NotificationsRoute() { const { data: me } = useGetMyProfile(); return <NotificationsPage memberId={me?.id} />; }
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -852,6 +857,7 @@ function Router() {
     <Route path="/welcome"><Page><WelcomeGuidePage /></Page></Route>
     <Route path="/contact"><Redirect to="/account" /></Route>
     <Route path="/orders"><Page><ProtectedAccount><OrdersRoute /></ProtectedAccount></Page></Route>
+    <Route path="/notifications"><Page><ProtectedAccount><NotificationsRoute /></ProtectedAccount></Page></Route>
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>
     <Route path="/admin"><Page><ProtectedAccount><Admin /></ProtectedAccount></Page></Route>
     <Route component={BrandedNotFound} />

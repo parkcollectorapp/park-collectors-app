@@ -1,16 +1,19 @@
-import { ArrowRight, BookOpen, Package, Sparkles, Store, Tags, Trophy, UserCog, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { Link } from 'wouter';
 import './member-home.css';
 
-type Action = { key: string; label: string; detail: string; href: string; icon: LucideIcon };
+type Action = { key: string; label: string; detail: string; href: string; character: string };
+
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const characterSrc = (name: string) => `${base}images/home-characters/${name}.webp`;
 
 const actions: Action[] = [
-  { key: 'catalog', label: 'Explore collections', detail: 'Browse all six reference catalogs, from buckets to medallions.', href: '/catalog', icon: BookOpen },
-  { key: 'listings', label: 'Browse marketplace', detail: 'See what fellow members are offering to trade or sell.', href: '/listings', icon: Store },
-  { key: 'leaderboard', label: 'See collectors leaderboard', detail: 'Find out who is leading the clubhouse collection count.', href: '/leaderboard', icon: Trophy },
-  { key: 'my-listings', label: 'Check my listings', detail: 'Review, edit, or remove the offers you have posted.', href: '/my-listings', icon: Tags },
-  { key: 'orders', label: 'Check my orders', detail: 'Follow up on the trades and purchases you are part of.', href: '/orders', icon: Package },
-  { key: 'account', label: 'Manage my profile', detail: 'Update your collector details and privacy choices.', href: '/account', icon: UserCog },
+  { key: 'catalog', label: 'Explore collections', detail: 'Browse all six reference catalogs, from buckets to medallions.', href: '/catalog', character: 'mickey' },
+  { key: 'listings', label: 'Browse marketplace', detail: 'See what fellow members are offering to trade or sell.', href: '/listings', character: 'minnie' },
+  { key: 'leaderboard', label: 'See collectors leaderboard', detail: 'Find out who is leading the clubhouse collection count.', href: '/leaderboard', character: 'goofy' },
+  { key: 'my-listings', label: 'Check my listings', detail: 'Review, edit, or remove the offers you have posted.', href: '/my-listings', character: 'donald' },
+  { key: 'orders', label: 'Check my orders', detail: 'Follow up on the trades and purchases you are part of.', href: '/orders', character: 'pluto' },
+  { key: 'account', label: 'Manage my profile', detail: 'Update your collector details and privacy choices.', href: '/account', character: 'stitch' },
 ];
 
 export function MemberHome({ name }: { name?: string }) {
@@ -27,10 +30,12 @@ export function MemberHome({ name }: { name?: string }) {
         <h2 id="member-home-question">What would you like to do?</h2>
       </header>
       <ul className="member-home-grid" aria-labelledby="member-home-question">
-        {actions.map(({ key, label, detail, href, icon: Icon }, i) => (
+        {actions.map(({ key, label, detail, href, character }, i) => (
           <li key={key}>
             <Link href={href} className="member-home-link surface" style={{ animationDelay: `${i * 50}ms` }} data-testid={`link-home-${key}`}>
-              <span className="member-home-icon" aria-hidden="true"><Icon size={20} /></span>
+              <span className="member-home-icon" aria-hidden="true">
+                <img src={characterSrc(character)} alt="" loading="lazy" decoding="async" data-testid={`img-home-${character}`} />
+              </span>
               <span className="member-home-copy">
                 <strong className="story">{label}</strong>
                 <small>{detail}</small>

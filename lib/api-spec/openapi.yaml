@@ -10,6 +10,28 @@
     }
   ],
   "paths": {
+    "/collectors/admin/release-research": {
+      "get": {
+        "operationId": "getReleaseResearchInbox",
+        "parameters": [
+          {"name":"status","in":"query","schema":{"type":"string","enum":["pending","approved","rejected"],"default":"pending"}},
+          {"name":"offset","in":"query","schema":{"type":"integer","minimum":0,"maximum":100000,"default":0}}
+        ],
+        "responses":{"200":{"description":"Owner-only sourced research inbox","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReleaseResearchInbox"}}}},"403":{"description":"Owner access required"}}
+      },
+      "post":{
+        "operationId":"runOwnerReleaseResearch",
+        "responses":{"200":{"description":"Today's search result; once per Eastern calendar day","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReleaseResearchRun"}}}},"409":{"description":"Search already running"},"502":{"description":"One or more searches failed"}}
+      }
+    },
+    "/collectors/admin/release-research/{id}": {
+      "patch":{
+        "operationId":"reviewReleaseResearchFinding",
+        "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReleaseResearchReview"}}}},
+        "responses":{"200":{"description":"Source review recorded; does not publish a catalog entry","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReleaseResearchFinding"}}}},"403":{"description":"Owner access required"},"404":{"description":"Finding not found"}}
+      }
+    },
     "/collectors/members/{memberId}/reference-wishlist": {
       "get": {
         "operationId": "getMemberReferenceWishlist",
@@ -163,6 +185,12 @@
     "/collectors/notifications": {
       "get": {"operationId":"getMemberNotificationSettings","tags":["collectors"],"responses":{"200":{"description":"Private notification preferences","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}},
       "put": {"operationId":"updateMemberNotificationSettings","tags":["collectors"],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationPreferences"}}}},"responses":{"200":{"description":"Saved","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}}
+    },
+    "/collectors/notifications/inbox": {
+      "get":{"operationId":"getMemberNotificationInbox","tags":["collectors"],
+        "parameters":[{"name":"offset","in":"query","schema":{"type":"integer","minimum":0,"maximum":100000,"default":0}}],
+        "responses":{"200":{"description":"All stored alerts belonging to the signed-in member, newest first","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationInbox"}}}},"401":{"description":"Sign in required"},"403":{"description":"Member profile required"}}
+      }
     },
     "/collectors/notifications/subscribe": {
       "post":{"operationId":"subscribeMemberPush","tags":["collectors"],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberPushSubscription"}}}},"responses":{"200":{"description":"Device subscribed","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationResult"}}}}}}
@@ -891,6 +919,21 @@
   },
   "components": {
     "schemas": {
+      "ReleaseResearchReview":{"type":"object","required":["status"],"properties":{"status":{"type":"string","enum":["pending","approved","rejected"]}}},
+      "ReleaseResearchRun":{"type":"object","required":["day","status","startedAt","finishedAt","queriesCompleted","queriesTotal","findingsAdded","errors"],"properties":{
+        "day":{"type":"string"},"status":{"type":"string","enum":["running","completed","partial","failed"]},"startedAt":{"type":"string"},"finishedAt":{"type":["string","null"]},
+        "queriesCompleted":{"type":"integer"},"queriesTotal":{"type":"integer"},"findingsAdded":{"type":"integer"},"errors":{"type":"array","items":{"type":"string"}}
+      }},
+      "ReleaseResearchFinding":{"type":"object","required":["id","title","url","summary","categories","scopes","status","discoveredAt","lastSeenAt","reviewedAt"],"properties":{
+        "id":{"type":"string"},"title":{"type":"string"},"url":{"type":"string"},"summary":{"type":"string"},
+        "categories":{"type":"array","items":{"type":"string"}},"scopes":{"type":"array","items":{"type":"string"}},
+        "status":{"type":"string","enum":["pending","approved","rejected"]},
+        "discoveredAt":{"type":"string"},"lastSeenAt":{"type":"string"},"reviewedAt":{"type":["string","null"]}
+      }},
+      "ReleaseResearchInbox":{"type":"object","required":["runs","findings","total"],"properties":{
+        "runs":{"type":"array","items":{"$ref":"#/components/schemas/ReleaseResearchRun"}},
+        "findings":{"type":"array","items":{"$ref":"#/components/schemas/ReleaseResearchFinding"}},"total":{"type":"integer"}
+      }},
       "WishlistSaleInput": {
         "type":"object","required":["listingId","kind","itemId"],
         "properties":{"listingId":{"type":"string","pattern":"^[1-9][0-9]{0,9}$"},"kind":{"type":"string","enum":["bucket","reference"]},"itemId":{"type":"string","minLength":1,"maxLength":200}}
@@ -1023,6 +1066,8 @@
         }
       },
       "MemberNotificationSettings":{"type":"object","required":["emailMessages","pushPublicKey"],"properties":{"emailMessages":{"type":"boolean"},"pushPublicKey":{"type":"string"}}},
+      "MemberNotificationInbox":{"type":"object","required":["items","total"],"properties":{"items":{"type":"array","items":{"$ref":"#/components/schemas/MemberInboxNotification"}},"total":{"type":"integer"}}},
+      "MemberInboxNotification":{"type":"object","required":["id","kind","title","body","url","createdAt"],"properties":{"id":{"type":"string"},"kind":{"type":"string"},"title":{"type":"string"},"body":{"type":"string"},"url":{"type":"string"},"createdAt":{"type":"string"}}},
       "MemberNotificationPreferences":{"type":"object","required":["emailMessages"],"properties":{"emailMessages":{"type":"boolean"}}},
       "MemberPushSubscription":{"type":"object","required":["endpoint","keys"],"properties":{"endpoint":{"type":"string","maxLength":2048},"keys":{"type":"object","required":["p256dh","auth"],"properties":{"p256dh":{"type":"string","maxLength":100},"auth":{"type":"string","maxLength":30}}}}},
       "MemberPushRemoval":{"type":"object","required":["endpoint"],"properties":{"endpoint":{"type":"string","maxLength":2048}}},

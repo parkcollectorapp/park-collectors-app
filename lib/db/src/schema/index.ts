@@ -16,6 +16,7 @@ import {
 export * from "./listingWithdrawals";
 export * from "./memberUsage";
 export * from "./referenceCollections";
+export * from "./releaseResearch";
 export * from "./marketplaceOffers";
 
 export const referralCodesTable = pgTable("referral_codes", {

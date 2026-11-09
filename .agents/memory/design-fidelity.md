@@ -43,6 +43,12 @@ Phone navigation must expose Notifications in the top bar, not only inside the c
 
 **How to apply:** Preserve a visible phone-header notification shortcut when changing mobile navigation.
 
+The member Home shortcuts should use recognizable Disney character artwork rather than generic utility icons.
+
+**Why:** The owner specifically requested Disney characters for the Home page icons.
+
+**How to apply:** Keep the destination labels clear and the shortcuts working, and make the characters recognizable on phones. This request does not change utility icons throughout the rest of the app.
+
 Pin collections should resemble a cork board with the member's collected pins displayed on it.
 
 **Why:** The owner explicitly requested this physical pin-board appearance, rather than the usual collection card grid.

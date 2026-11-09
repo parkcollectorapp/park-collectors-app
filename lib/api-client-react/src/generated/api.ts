@@ -49,9 +49,11 @@ import type {
   DesignSeparationPreview,
   GetDesignHistoryParams,
   GetListingWithdrawalReportParams,
+  GetMemberNotificationInboxParams,
   GetMemberUsageReportParams,
   GetMyReferrals200,
   GetOwnerSalesReportParams,
+  GetReleaseResearchInboxParams,
   GetSellerReviewsParams,
   HealthStatus,
   Listing,
@@ -76,6 +78,7 @@ import type {
   MemberActivityHeartbeatInput,
   MemberDetail,
   MemberFeatureVisitInput,
+  MemberNotificationInbox,
   MemberNotificationPreferences,
   MemberNotificationResult,
   MemberNotificationSettings,
@@ -91,6 +94,10 @@ import type {
   ReferenceCollectionInput,
   ReferenceWishlistEntry,
   ReferenceWishlistInput,
+  ReleaseResearchFinding,
+  ReleaseResearchInbox,
+  ReleaseResearchReview,
+  ReleaseResearchRun,
   ResellerRankings,
   SearchChatMembersParams,
   SellerPayoutStatus,
@@ -133,6 +140,235 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetReleaseResearchInboxUrl = (params?: GetReleaseResearchInboxParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/collectors/admin/release-research?${stringifiedParams}` : `/api/collectors/admin/release-research`
+}
+
+export const getReleaseResearchInbox = async (params?: GetReleaseResearchInboxParams, options?: Parameters<typeof customFetch>[1]): Promise<ReleaseResearchInbox> => {
+
+  return customFetch<ReleaseResearchInbox>(getGetReleaseResearchInboxUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReleaseResearchInboxQueryKey = (params?: GetReleaseResearchInboxParams,) => {
+    return [
+    `/api/collectors/admin/release-research`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetReleaseResearchInboxQueryOptions = <TData = Awaited<ReturnType<typeof getReleaseResearchInbox>>, TError = ErrorType<void>>(params?: GetReleaseResearchInboxParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReleaseResearchInbox>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReleaseResearchInboxQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReleaseResearchInbox>>> = ({ signal }) => getReleaseResearchInbox(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReleaseResearchInbox>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetReleaseResearchInboxQueryResult = NonNullable<Awaited<ReturnType<typeof getReleaseResearchInbox>>>
+export type GetReleaseResearchInboxQueryError = ErrorType<void>
+
+
+
+export function useGetReleaseResearchInbox<TData = Awaited<ReturnType<typeof getReleaseResearchInbox>>, TError = ErrorType<void>>(
+ params?: GetReleaseResearchInboxParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReleaseResearchInbox>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetReleaseResearchInboxQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRunOwnerReleaseResearchUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/release-research`
+}
+
+export const runOwnerReleaseResearch = async ( options?: Parameters<typeof customFetch>[1]): Promise<ReleaseResearchRun> => {
+
+  return customFetch<ReleaseResearchRun>(getRunOwnerReleaseResearchUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunOwnerReleaseResearchMutationKey = () => ['runOwnerReleaseResearch'] as const;
+
+export const getRunOwnerReleaseResearchMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runOwnerReleaseResearch>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runOwnerReleaseResearch>>, TError,void, TContext> => {
+
+const mutationKey = getRunOwnerReleaseResearchMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runOwnerReleaseResearch>>, void> = () => {
+
+
+          return  runOwnerReleaseResearch(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunOwnerReleaseResearchMutationResult = NonNullable<Awaited<ReturnType<typeof runOwnerReleaseResearch>>>
+
+    export type RunOwnerReleaseResearchMutationError = ErrorType<void>
+
+
+    export const useRunOwnerReleaseResearch = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runOwnerReleaseResearch>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runOwnerReleaseResearch>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRunOwnerReleaseResearchMutationOptions(options));
+    }
+
+export const getReviewReleaseResearchFindingUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/admin/release-research/${id}`
+}
+
+export const reviewReleaseResearchFinding = async (id: string,
+    releaseResearchReview: ReleaseResearchReview, options?: Parameters<typeof customFetch>[1]): Promise<ReleaseResearchFinding> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReleaseResearchFinding>(getReviewReleaseResearchFindingUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(releaseResearchReview)
+  }
+);}
+
+
+
+
+
+export const getReviewReleaseResearchFindingMutationKey = () => ['reviewReleaseResearchFinding'] as const;
+
+export const getReviewReleaseResearchFindingMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewReleaseResearchFinding>>, TError,ReviewReleaseResearchFindingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewReleaseResearchFinding>>, TError,ReviewReleaseResearchFindingMutationVariables, TContext> => {
+
+const mutationKey = getReviewReleaseResearchFindingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewReleaseResearchFinding>>, ReviewReleaseResearchFindingMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewReleaseResearchFinding(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewReleaseResearchFindingMutationResult = NonNullable<Awaited<ReturnType<typeof reviewReleaseResearchFinding>>>
+    export type ReviewReleaseResearchFindingMutationBody = BodyType<ReleaseResearchReview>
+    export type ReviewReleaseResearchFindingMutationError = ErrorType<void>
+    export type ReviewReleaseResearchFindingMutationVariables = {id: string;data: BodyType<ReleaseResearchReview>}
+
+    export const useReviewReleaseResearchFinding = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewReleaseResearchFinding>>, TError,ReviewReleaseResearchFindingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewReleaseResearchFinding>>,
+        TError,
+        ReviewReleaseResearchFindingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewReleaseResearchFindingMutationOptions(options));
+    }
 
 export const getGetMemberReferenceWishlistUrl = (memberId: string,) => {
 
@@ -1443,6 +1679,84 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getUpdateMemberNotificationSettingsMutationOptions(options));
     }
+
+export const getGetMemberNotificationInboxUrl = (params?: GetMemberNotificationInboxParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/collectors/notifications/inbox?${stringifiedParams}` : `/api/collectors/notifications/inbox`
+}
+
+export const getMemberNotificationInbox = async (params?: GetMemberNotificationInboxParams, options?: Parameters<typeof customFetch>[1]): Promise<MemberNotificationInbox> => {
+
+  return customFetch<MemberNotificationInbox>(getGetMemberNotificationInboxUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMemberNotificationInboxQueryKey = (params?: GetMemberNotificationInboxParams,) => {
+    return [
+    `/api/collectors/notifications/inbox`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMemberNotificationInboxQueryOptions = <TData = Awaited<ReturnType<typeof getMemberNotificationInbox>>, TError = ErrorType<void>>(params?: GetMemberNotificationInboxParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberNotificationInbox>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMemberNotificationInboxQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMemberNotificationInbox>>> = ({ signal }) => getMemberNotificationInbox(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberNotificationInbox>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMemberNotificationInboxQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberNotificationInbox>>>
+export type GetMemberNotificationInboxQueryError = ErrorType<void>
+
+
+
+export function useGetMemberNotificationInbox<TData = Awaited<ReturnType<typeof getMemberNotificationInbox>>, TError = ErrorType<void>>(
+ params?: GetMemberNotificationInboxParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberNotificationInbox>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMemberNotificationInboxQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getSubscribeMemberPushUrl = () => {
 

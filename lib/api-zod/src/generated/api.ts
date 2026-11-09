@@ -7,6 +7,79 @@
 import * as zod from 'zod';
 
 
+export const getReleaseResearchInboxQueryStatusDefault = `pending`;
+export const getReleaseResearchInboxQueryOffsetDefault = 0;
+export const getReleaseResearchInboxQueryOffsetMin = 0;
+export const getReleaseResearchInboxQueryOffsetMax = 100000;
+
+
+
+export const GetReleaseResearchInboxQueryParams = zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected']).default(getReleaseResearchInboxQueryStatusDefault),
+  "offset": zod.coerce.number().int().min(getReleaseResearchInboxQueryOffsetMin).max(getReleaseResearchInboxQueryOffsetMax).default(getReleaseResearchInboxQueryOffsetDefault)
+})
+
+export const GetReleaseResearchInboxResponse = zod.object({
+  "runs": zod.array(zod.object({
+  "day": zod.string(),
+  "status": zod.enum(['running', 'completed', 'partial', 'failed']),
+  "startedAt": zod.string(),
+  "finishedAt": zod.string().nullable(),
+  "queriesCompleted": zod.int(),
+  "queriesTotal": zod.int(),
+  "findingsAdded": zod.int(),
+  "errors": zod.array(zod.string())
+})),
+  "findings": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "url": zod.string(),
+  "summary": zod.string(),
+  "categories": zod.array(zod.string()),
+  "scopes": zod.array(zod.string()),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "discoveredAt": zod.string(),
+  "lastSeenAt": zod.string(),
+  "reviewedAt": zod.string().nullable()
+})),
+  "total": zod.int()
+})
+
+
+export const RunOwnerReleaseResearchResponse = zod.object({
+  "day": zod.string(),
+  "status": zod.enum(['running', 'completed', 'partial', 'failed']),
+  "startedAt": zod.string(),
+  "finishedAt": zod.string().nullable(),
+  "queriesCompleted": zod.int(),
+  "queriesTotal": zod.int(),
+  "findingsAdded": zod.int(),
+  "errors": zod.array(zod.string())
+})
+
+
+export const ReviewReleaseResearchFindingParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const ReviewReleaseResearchFindingBody = zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected'])
+})
+
+export const ReviewReleaseResearchFindingResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "url": zod.string(),
+  "summary": zod.string(),
+  "categories": zod.array(zod.string()),
+  "scopes": zod.array(zod.string()),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "discoveredAt": zod.string(),
+  "lastSeenAt": zod.string(),
+  "reviewedAt": zod.string().nullable()
+})
+
+
 export const GetMemberReferenceWishlistParams = zod.object({
   "memberId": zod.coerce.string()
 })
@@ -268,6 +341,29 @@ export const UpdateMemberNotificationSettingsBody = zod.object({
 export const UpdateMemberNotificationSettingsResponse = zod.object({
   "emailMessages": zod.boolean(),
   "pushPublicKey": zod.string()
+})
+
+
+export const getMemberNotificationInboxQueryOffsetDefault = 0;
+export const getMemberNotificationInboxQueryOffsetMin = 0;
+export const getMemberNotificationInboxQueryOffsetMax = 100000;
+
+
+
+export const GetMemberNotificationInboxQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(getMemberNotificationInboxQueryOffsetMin).max(getMemberNotificationInboxQueryOffsetMax).default(getMemberNotificationInboxQueryOffsetDefault)
+})
+
+export const GetMemberNotificationInboxResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.string(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "url": zod.string(),
+  "createdAt": zod.string()
+})),
+  "total": zod.int()
 })
 
 

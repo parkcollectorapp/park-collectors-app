@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearch } from 'wouter';
+import { Link, useSearch } from 'wouter';
 import { BellRing, LoaderCircle, Mail, Smartphone, TriangleAlert } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -132,7 +132,7 @@ export function AccountNotifications() {
   };
 
   return <section ref={panelRef} className="notify-panel surface" style={{scrollMarginTop:160}} aria-labelledby="notify-title" data-testid="panel-notifications">
-    <div className="form-section-title"><BellRing size={20} /><div><h2 id="notify-title" className="story">Notifications</h2><p>Alerts cover messages, sales, and wishlist matches. Message text and contact details are never included.</p></div></div>
+    <div className="form-section-title"><BellRing size={20} /><div><h2 id="notify-title" className="story">Notification settings</h2><p>Alerts cover messages, sales, and wishlist matches. Message text and contact details are never included.</p><Link href="/notifications" className="button-quiet">View all notifications</Link></div></div>
     {settings.isLoading ? <div className="loading-grid" aria-label="Loading notification settings"><div className="skeleton skeleton-wide" /><div className="skeleton" /></div>
       : settings.isError || !settings.data ? <div className="notify-note" role="alert"><p>Your notification settings could not be loaded. Nothing has changed.</p><button type="button" className="button-quiet" data-testid="button-retry-notifications" onClick={() => void settings.refetch()}>Try again</button></div>
       : <>

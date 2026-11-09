@@ -14,10 +14,12 @@ import referralsRouter from "./referrals";
 import notificationsRouter from "./notifications";
 import memberUsageRouter from "./memberUsage";
 import referenceCollectionsRouter from "./referenceCollections";
+import releaseResearchRouter from "./releaseResearch";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(releaseResearchRouter);
 router.use(memberTermsRouter);
 router.use(ownerSalesRouter);
 router.use(referralsRouter);

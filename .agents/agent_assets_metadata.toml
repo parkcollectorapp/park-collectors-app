@@ -126,3 +126,17 @@ mtime_ms = 1793915986267
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/3b8c4942-c83e-4161-9b49-7395029a7c67/6fcc37e6-9a47-4d74-9d60-62a613e1b029"
 storage_version_token = "1793916159554733"
 content_type = "text/csv"
+
+[[outputs]]
+id = "OxSH1F96qfh0KekrcAssg"
+uri = "file://generated-artifacts/release-research-setup.html"
+type = "html"
+title = "Daily Release Search Setup"
+description = "Steps to keep the app on Autoscale and activate the separate 6 a.m. Eastern scheduled worker, with secure authorization and owner-only source review."
+logical_id = "242c3b92-043e-44c1-bd8c-08d3997db524"
+content_hash = "sha256:4425110c17c286e31bf94c03f8dee412cf74b0639e65b6280e9100128bfb4efc"
+size = 4824
+mtime_ms = 1794202524503
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/242c3b92-043e-44c1-bd8c-08d3997db524/6951f25e-c80b-4088-9747-0f6b46365c71"
+storage_version_token = "1794202588257601"
+content_type = "text/html"

@@ -15,6 +15,7 @@
 - [Collection values and ratings](collection-value-and-ratings.md) — community ratings are 1–5 stars; estimates must be sourced, dated, and cover the grouped catalog.
 - [Member directory visibility](member-directory-visibility.md) — collections and wishlists shared with members by default, with independent privacy opt-outs; contact details remain opt-in.
 - [Member messaging privacy](member-messaging-policy.md) — members-only private chats; independent of wishlist privacy; blocking stops both directions and reports go to the owner.
+- [Notification navigation](notification-navigation-policy.md) — Notifications opens private alert history; preferences remain a separate Account destination.
 - [Dependency validation](dependency-validation.md) — rebuild shared declarations after validation-library upgrades before diagnosing downstream type errors.
 - [Marketplace payout policy](marketplace-payout-policy.md) — seller pays $5/bucket plus 2.99% + $0.30; calculated shipping; Stripe release only after delivery.
 - [Marketplace display](marketplace-display-policy.md) — one entry per bucket design, with separate seller listings underneath; never merge listing records.
@@ -29,7 +30,7 @@
 - [Seller feedback](seller-feedback-policy.md) — buyer reviews follow verified delivery; separate from sales-volume ranks and never a condition of payout.
 - [Member referrals](member-referral-policy.md) — Collector referrals earn one free month after the referred member’s first successful membership payment, not signup.
 - [Temporary browser cleanup](browser-fixture-cleanup.md) — close test fixture tabs before deleting their files to avoid stale browser renderers consuming resources.
-- [Background hosting](background-hosting-policy.md) — owner chose Reserved VM so deadline refunds and queued notifications can run without visitor traffic.
+- [Background hosting](background-hosting-policy.md) — keep the app on Autoscale; owner chose a separate Scheduled project for daily release research.
 - [Listing withdrawal history](listing-withdrawal-audit.md) — require seller reasons and retain per-seller quarterly/yearly counts after a listing is removed.
 - [Membership pricing](membership-pricing-policy.md) — app membership is free for everyone; existing marketplace seller fees still apply.
 - [Membership consent](membership-consent-policy.md) — one explicit checkbox links to full terms; preserve arbitration notice, versioned evidence, and opt-out.

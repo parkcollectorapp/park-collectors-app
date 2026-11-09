@@ -2,6 +2,8 @@ import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
 import { sendMemberPush, sendMessageEmail, sendOfferEmail, sendWishlistEmail, type NotificationSql } from "./memberNotificationTransport";
 import { wishlistListingStillRelevant } from "./wishlistListingAlerts";
+import { notificationPayload } from "./notificationPresentation";
+export { notificationPayload } from "./notificationPresentation";
 
 type Event = { id: string; member_id: string; kind: string; source_id: string; thread_id: string | null };
 export async function enqueueMessageNotification(sql: NotificationSql, memberId: string, messageId: number, threadId: string) {
@@ -13,18 +15,6 @@ export async function enqueueSaleNotification(sql: NotificationSql, memberId: st
   // The established marketplace email queue remains the sole sale-email sender.
   await sql.query(`INSERT INTO member_notification_events(id,member_id,kind,source_id,email_status)
     VALUES($1,$2,'sale',$3,'skipped') ON CONFLICT(id) DO NOTHING`,[`sale:${orderId}`,memberId,orderId]);
-}
-
-export function notificationPayload(event: Event) {
-  if (event.kind === "wishlist") return {memberId:event.member_id,title:"An item on your wishlist is for sale!",
-    body:"A matching Marketplace listing is now available. Tap to view it.",url:`/listings/${encodeURIComponent(event.source_id)}`,tag:`wishlist:${event.source_id}`};
-  if (event.kind === "offer") return {memberId:event.member_id,title:"Marketplace offer update",
-    body:"You have a new offer or response. Open Marketplace to review.",url:"/listings#offers",tag:`offer:${event.source_id}`};
-  return event.kind === "message"
-    ? { memberId:event.member_id,title:"New private message",body:"You have a new message. Sign in to read and reply.",
-      url:`/messages/${encodeURIComponent(event.thread_id!)}`,tag:`chat:${event.thread_id}` }
-    : { memberId:event.member_id,title:"You made a sale!",body:"Payment was confirmed for your listing. Open My orders and ship within 5 days.",
-      url:"/orders",tag:`sale:${event.source_id}` };
 }
 
 export async function notificationStillRelevant(sql: NotificationSql, event: Event) {

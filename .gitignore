@@ -55,3 +55,4 @@ Thumbs.db
 /android/**/local.properties
 *.jks
 *.keystore
+/generated-artifacts/

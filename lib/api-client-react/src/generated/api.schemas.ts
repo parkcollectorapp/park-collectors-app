@@ -4,6 +4,70 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export type ReleaseResearchReviewStatus = typeof ReleaseResearchReviewStatus[keyof typeof ReleaseResearchReviewStatus];
+
+
+export const ReleaseResearchReviewStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface ReleaseResearchReview {
+  status: ReleaseResearchReviewStatus;
+}
+
+export type ReleaseResearchRunStatus = typeof ReleaseResearchRunStatus[keyof typeof ReleaseResearchRunStatus];
+
+
+export const ReleaseResearchRunStatus = {
+  running: 'running',
+  completed: 'completed',
+  partial: 'partial',
+  failed: 'failed',
+} as const;
+
+export interface ReleaseResearchRun {
+  day: string;
+  status: ReleaseResearchRunStatus;
+  startedAt: string;
+  /** @nullable */
+  finishedAt: string | null;
+  queriesCompleted: number;
+  queriesTotal: number;
+  findingsAdded: number;
+  errors: string[];
+}
+
+export type ReleaseResearchFindingStatus = typeof ReleaseResearchFindingStatus[keyof typeof ReleaseResearchFindingStatus];
+
+
+export const ReleaseResearchFindingStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface ReleaseResearchFinding {
+  id: string;
+  title: string;
+  url: string;
+  summary: string;
+  categories: string[];
+  scopes: string[];
+  status: ReleaseResearchFindingStatus;
+  discoveredAt: string;
+  lastSeenAt: string;
+  /** @nullable */
+  reviewedAt: string | null;
+}
+
+export interface ReleaseResearchInbox {
+  runs: ReleaseResearchRun[];
+  findings: ReleaseResearchFinding[];
+  total: number;
+}
+
 export type WishlistSaleInputKind = typeof WishlistSaleInputKind[keyof typeof WishlistSaleInputKind];
 
 
@@ -195,6 +259,20 @@ export interface ListingWithdrawalReport {
 export interface MemberNotificationSettings {
   emailMessages: boolean;
   pushPublicKey: string;
+}
+
+export interface MemberInboxNotification {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  url: string;
+  createdAt: string;
+}
+
+export interface MemberNotificationInbox {
+  items: MemberInboxNotification[];
+  total: number;
 }
 
 export interface MemberNotificationPreferences {
@@ -1525,6 +1603,24 @@ export interface CatalogImport {
   buckets: CatalogBucketInput[];
 }
 
+export type GetReleaseResearchInboxParams = {
+status?: GetReleaseResearchInboxStatus;
+/**
+ * @minimum 0
+ * @maximum 100000
+ */
+offset?: number;
+};
+
+export type GetReleaseResearchInboxStatus = typeof GetReleaseResearchInboxStatus[keyof typeof GetReleaseResearchInboxStatus];
+
+
+export const GetReleaseResearchInboxStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
 export type GetListingWithdrawalReportParams = {
 /**
  * @minimum 2020
@@ -1551,6 +1647,14 @@ export const GetMemberUsageReportWeeks = {
   NUMBER_26: 26,
   NUMBER_52: 52,
 } as const;
+
+export type GetMemberNotificationInboxParams = {
+/**
+ * @minimum 0
+ * @maximum 100000
+ */
+offset?: number;
+};
 
 export type GetMyReferrals200 = {
   eligible: boolean;

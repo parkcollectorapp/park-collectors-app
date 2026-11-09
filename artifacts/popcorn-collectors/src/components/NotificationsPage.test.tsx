@@ -1,0 +1,57 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as api from '@workspace/api-client-react';
+import { NotificationsPage, safeInternalPath } from './NotificationsPage';
+
+vi.mock('@workspace/api-client-react', () => ({
+  getGetMemberNotificationInboxQueryKey: (p?: unknown) => ['/inbox', ...(p ? [p] : [])],
+  useGetMemberNotificationInbox: vi.fn(),
+}));
+const hook = (api as unknown as Record<string, ReturnType<typeof vi.fn>>).useGetMemberNotificationInbox;
+const refetch = vi.fn();
+const item = (id: string, url = '/messages') => ({ id, kind: 'message', title: 'Title ' + id, body: 'Body', url, createdAt: '2025-03-04T10:00:00Z' });
+
+beforeEach(() => { refetch.mockReset(); hook.mockReset(); });
+afterEach(cleanup);
+
+describe('NotificationsPage', () => {
+  it('disables query without member', () => {
+    hook.mockReturnValue({ isLoading: true, refetch });
+    render(<NotificationsPage />);
+    expect(hook.mock.calls[0][1].query.enabled).toBe(false);
+    expect(screen.getByTestId('loading-notifications')).toBeTruthy();
+  });
+  it('member-scoped key, offset, settings link', () => {
+    hook.mockReturnValue({ isLoading: false, data: { items: [item('a'), item('b', 'https://evil.com')], total: 2 }, refetch });
+    render(<NotificationsPage memberId="m1" />);
+    const [params, opts] = hook.mock.calls[0];
+    expect(params).toEqual({ offset: 0 });
+    expect(opts.query.queryKey).toContain('m1');
+    expect(opts.query.enabled).toBe(true);
+    expect(screen.getByTestId('link-notification-a').getAttribute('href')).toBe('/messages');
+    expect(screen.queryByTestId('link-notification-b')).toBeNull();
+    expect(screen.getByTestId('link-notification-settings').getAttribute('href')).toBe('/account?section=notifications');
+    expect(screen.getByTestId('text-notification-date-a').getAttribute('datetime')).toBe('2025-03-04T10:00:00Z');
+  });
+  it('error retry', () => {
+    hook.mockReturnValue({ isLoading: false, isError: true, refetch });
+    render(<NotificationsPage memberId="m1" />);
+    fireEvent.click(screen.getByTestId('button-retry-notifications'));
+    expect(refetch).toHaveBeenCalled();
+  });
+  it('empty state', () => {
+    hook.mockReturnValue({ isLoading: false, data: { items: [], total: 0 }, refetch });
+    render(<NotificationsPage memberId="m1" />);
+    expect(screen.getByTestId('empty-notifications')).toBeTruthy();
+  });
+  it('paginates to older', () => {
+    hook.mockReturnValue({ isLoading: false, data: { items: [item('a')], total: 45 }, refetch });
+    render(<NotificationsPage memberId="m1" />);
+    fireEvent.click(screen.getByTestId('button-older-page'));
+    expect(hook.mock.calls.at(-1)![0]).toEqual({ offset: 30 });
+  });
+  it('safeInternalPath', () => {
+    expect(safeInternalPath('/listings/5?x=1')).toBe('/listings/5?x=1');
+    for (const u of ['//evil.com', 'javascript:alert(1)', 'https://x.com', '/\\evil.com', 'rel']) expect(safeInternalPath(u)).toBeNull();
+  });
+});

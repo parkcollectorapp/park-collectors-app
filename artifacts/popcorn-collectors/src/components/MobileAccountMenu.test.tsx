@@ -5,7 +5,7 @@ afterEach(cleanup);
 it('offers a top-bar notification shortcut independently of the collapsed menu', () => {
   render(<MobileNotificationLink />);
   const link = screen.getByRole('link', { name: 'Notifications' });
-  expect(link.getAttribute('href')).toBe('/account?section=notifications');
+  expect(link.getAttribute('href')).toBe('/notifications');
   expect(link.textContent).toBe('Notifications');
   expect(link.closest('.mobile-account-menu')).toBeNull();
 });
@@ -14,7 +14,7 @@ it('places messages and notifications between profile and sign out, closes on na
   render(<MobileAccountMenu unread={3} close={close} signOut={signOut} />);
   expect(screen.getAllByRole('link').map(link=>link.textContent)).toEqual(['Profile','Messages3','Notifications']);
   expect(screen.getByRole('link',{name:/Messages/}).getAttribute('href')).toBe('/messages');
-  expect(screen.getByRole('link',{name:'Notifications'}).getAttribute('href')).toBe('/account?section=notifications');
+  expect(screen.getByRole('link',{name:'Notifications'}).getAttribute('href')).toBe('/notifications');
   fireEvent.click(screen.getByRole('link',{name:'Notifications'}));
   expect(close).toHaveBeenCalledOnce();
   fireEvent.click(screen.getByRole('button',{name:'Sign out'}));
