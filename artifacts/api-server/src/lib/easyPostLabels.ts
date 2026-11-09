@@ -1,4 +1,5 @@
 import { MarketplaceError } from "./marketplacePolicy";
+import { logger } from "./logger";
 
 export type LabelParcel = { weightOz: number; length: number; width: number; height: number };
 export type LabelAddress = { name: string; line1: string; line2?: string; city: string; state: string; postalCode: string; country: string };
@@ -23,6 +24,36 @@ export class EasyPostLabelError extends MarketplaceError {
   constructor(message: string, public readonly rejectedBeforePurchase = false) { super(message, 503); }
 }
 
+// Provider messages go only to the authorized seller/owner, never to logs.
+// Do not expose raw response bodies, request headers, or credentials.
+export function labelFailureDetails(payload: unknown, secret = ""): { code: string | null; detail: string } {
+  const clean = (value: unknown) => {
+    if (typeof value !== "string") return "";
+    return (secret ? value.split(secret).join("[redacted]") : value)
+      .replace(/\b(?:EZAK|EZTK|sk_live_|sk_test_)[a-zA-Z0-9_-]+/g, "[redacted]")
+      .replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
+  };
+  if (!payload || typeof payload !== "object" || !("error" in payload)) return { code: null, detail: "" };
+  const error = payload.error;
+  if (!error || typeof error !== "object") return { code: null, detail: "" };
+  const code = "code" in error && typeof error.code === "string" && /^[A-Z][A-Z0-9_.]{0,79}$/.test(error.code)
+    ? error.code : null;
+  const messages = ["message" in error ? clean(error.message) : ""];
+  if ("errors" in error && Array.isArray(error.errors)) {
+    for (const entry of error.errors.slice(0, 5)) {
+      if (typeof entry === "string") messages.push(clean(entry));
+      else if (entry && typeof entry === "object") {
+        const message = clean(entry.message);
+        // A field label helps locate invalid inputs without exposing suggestions
+        // or other provider metadata that may contain address/account data.
+        const field = typeof entry.field === "string" && /^[a-z_][a-z0-9_.]{0,59}$/.test(entry.field) ? entry.field : "";
+        if (message) messages.push(field ? `${field}: ${message}` : message);
+      }
+    }
+  }
+  return { code, detail: [...new Set(messages.filter(Boolean))].join(" · ").slice(0, 900) };
+}
+
 export class EasyPostLabels implements LabelProvider {
   private async request(path: string, body?: unknown): Promise<EasyPostShipment> {
     const key = process.env.EASYPOST_API_KEY?.trim();
@@ -36,10 +67,17 @@ export class EasyPostLabels implements LabelProvider {
       });
     } catch { throw new EasyPostLabelError("EasyPost did not confirm the request. Check label status before trying anything else."); }
     if (!response.ok) {
-      const detail = response.status === 402 ? "Check your EasyPost billing balance."
+      let payload: unknown;
+      try { payload = await response.json(); } catch { /* An HTML/empty error still uses the safe fallback. */ }
+      const failure = labelFailureDetails(payload, key);
+      const operation = path.endsWith("/buy") ? "buy" : body ? "create" : "retrieve";
+      logger.warn({ provider: "easypost", operation, upstreamStatus: response.status, providerCode: failure.code },
+        "EasyPost label request rejected");
+      const fallback = response.status === 402 ? "Check your EasyPost billing balance."
         : response.status === 401 || response.status === 403 ? "The owner needs to check EasyPost authorization."
           : "Check the addresses, package, and EasyPost account.";
-      throw new EasyPostLabelError(`EasyPost rejected the label request (HTTP ${response.status}). ${detail}`,
+      const detail = failure.detail || fallback;
+      throw new EasyPostLabelError(`EasyPost rejected the label request (HTTP ${response.status}${failure.code ? `; ${failure.code}` : ""}). ${detail}`,
         [400, 401, 402, 403, 404, 422].includes(response.status));
     }
     try { return await response.json() as EasyPostShipment; }
