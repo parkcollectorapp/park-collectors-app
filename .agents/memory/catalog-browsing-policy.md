@@ -14,6 +14,12 @@ Bucket browsing must offer a Star Wars shortcut covering the franchise's charact
 
 **How to apply:** Apply these as display/filter aliases across grouped designs and release names without merging records or changing member ownership. Preserve all six combinable release filters.
 
+Jabba the Hutt and BDX-Droid must have their own character groups while also carrying the Star Wars tag.
+
+**Why:** The owner explicitly wants these characters discoverable individually, not placed in Other designs or only in the franchise group.
+
+**How to apply:** Their individual character takes priority in default browsing; selecting Star Wars still includes them. Keep the franchise tag separate from character identity.
+
 The Catalog navigation opens a category chooser for Buckets, Sippers, Pins, Loungefly, Ears, and Medallions. Buckets use the verified bucket catalog; non-bucket categories are separate reference catalogs, not marketplace listings.
 
 **Why:** The owner wants category selection while keeping marketplace offers distinct from reference catalog records.

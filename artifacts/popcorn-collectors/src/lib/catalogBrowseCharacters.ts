@@ -9,6 +9,7 @@ export function catalogBrowseCharacters(record: CharacterRecord): string[] {
   const namesAndTags = [record.name, ...record.characters].join(' ').replace(/[–—‑−]/g, '-');
   return [...new Set([
     ...(mickey.test(record.name) ? ['Mickey Mouse'] : []),
+    ...tags.filter(tag => tag === 'Jabba the Hutt' || tag === 'BDX-Droid'),
     ...(starWars.test(namesAndTags) ? ['Star Wars'] : []),
     ...tags,
   ])];

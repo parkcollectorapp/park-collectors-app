@@ -50,6 +50,20 @@ describe('bucket quick browsing', () => {
     expect(matchesCatalog(items[2], '', { ...blank, character: 'Star Wars', year: '2025' })).toBe(false);
   });
 
+  it('keeps Jabba and BDX-Droid in their own character groups while retaining Star Wars browsing', () => {
+    const corrected = [
+      bucket('Jabba the Hutt Talking', ['Jabba the Hutt', 'Star Wars']),
+      bucket('BDX Droid', ['BDX-Droid', 'Star Wars']),
+    ];
+    expect(catalogCharacterGroups(corrected).map(group => group.character)).toEqual(['BDX-Droid', 'Jabba the Hutt']);
+    expect(catalogCharacterGroups(corrected, 'Star Wars').map(group => group.character)).toEqual(['Star Wars']);
+    for (const item of corrected) {
+      expect(matchesCatalog(item, '', { ...blank, character: 'Star Wars' })).toBe(true);
+      expect(matchesCatalog(item, '', { ...blank, character: item.characters[0] })).toBe(true);
+      expect(catalogOptions(corrected, 'character')).toContain(item.characters[0]);
+    }
+  });
+
   it('buttons select the matching family, update counts/results and return to all buckets', () => {
     function Harness() {
       const [filters, setFilters] = useState(blank);

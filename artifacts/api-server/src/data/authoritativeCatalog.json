@@ -4416,7 +4416,10 @@
     "park": "Disneyland Park",
     "notes": "Season of the Force release",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Jabba the Hutt",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6363,7 +6366,10 @@
     "park": "Disneyland Park",
     "notes": "Galaxy's Edge release",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "BDX-Droid",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6380,7 +6386,10 @@
     "park": "Disney's Hollywood Studios",
     "notes": "Limited Galaxy's Edge release",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "BDX-Droid",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": true,
