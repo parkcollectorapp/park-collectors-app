@@ -1,3 +1,6 @@
+.catalog-quick-browse { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.catalog-quick-browse button { min-height: 44px; }
+.catalog-quick-count { border-radius: 20px; padding: 2px 8px; background: rgba(128, 105, 56, .16); font-size: 12px; }
 .catalog-group-help { color: #c9c1d6; font-size: 13px; margin: 0 0 24px; line-height: 1.6; }
 .catalog-character-group { margin-bottom: 36px; }
 .catalog-character-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 0; margin-bottom: 18px; border-bottom: 1px solid rgba(222,191,103,.4); }

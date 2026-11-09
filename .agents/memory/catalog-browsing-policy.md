@@ -6,7 +6,13 @@ The signed-in home is now a welcome page with choices for exploring the catalogs
 
 **Why:** The owner superseded the catalog-as-home requirement with an explicit welcome home page and six destinations. Character-based catalog browsing and its search/filter options must still be preserved.
 
-**How to apply:** Show each design once using its first recorded character tag; a selected Character filter may bring a secondary tag forward. Untagged designs belong in Other designs. Do not invent or rewrite catalog tags to organize the display.
+**How to apply:** Show each design once. Apply the owner's browsing exceptions below before using the first recorded character tag; a selected Character filter may bring a secondary tag forward. Untagged designs belong in Other designs. Do not rewrite stored catalog tags to organize the display.
+
+Bucket browsing must offer a Star Wars shortcut covering the franchise's characters, droids, and vehicles. Every bucket with Mickey in its title belongs under Mickey Mouse.
+
+**Why:** The owner requested quick Star Wars browsing and a single Mickey Mouse group instead of separate Mickey-name variants.
+
+**How to apply:** Apply these as display/filter aliases across grouped designs and release names without merging records or changing member ownership. Preserve all six combinable release filters.
 
 The Catalog navigation opens a category chooser for Buckets, Sippers, Pins, Loungefly, Ears, and Medallions. Buckets use the verified bucket catalog; non-bucket categories are separate reference catalogs, not marketplace listings.
 

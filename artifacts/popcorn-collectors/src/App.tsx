@@ -10,6 +10,7 @@ import { MemberHome } from './components/MemberHome';
 import './components/home-navigation.css';
 import { House } from 'lucide-react';
 import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
+import { CatalogQuickBrowse } from './components/CatalogQuickBrowse';
 import { RareFact } from './components/RareFact';
 import { BehindBucket } from './components/BehindBucket';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
@@ -241,6 +242,8 @@ function Catalog() {
     <div className="sparkle-divider"><span>✦</span><span>✧</span><span>✦</span></div>
     <section className="catalog-section">
       <TitleBlock eyebrow="THE CATALOG" title="Find your next favorite" desc="Browse by character, or refine by year, destination, park, season, and festival." />
+      <CatalogQuickBrowse buckets={list} search={search} filters={filters}
+        onChange={character => setFilters(current => ({ ...current, character }))} />
       <div className="catalog-tools surface">
         <label className="search-field"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search buckets, characters, parks…" aria-label="Search catalog" data-testid="input-catalog-search" /></label>
         <div className="filters-row"><span className="filter-label"><Filter size={15} /> Refine</span>
