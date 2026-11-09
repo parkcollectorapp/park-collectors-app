@@ -1,0 +1,84 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Bucket, Listing } from '@workspace/api-client-react';
+
+const m = vi.hoisted(() => ({ shelf: {} as Record<string, unknown>, ref: {} as Record<string, unknown> }));
+vi.mock('wouter', () => ({ Link: ({ href, children, ...p }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...p}>{children}</a> }));
+vi.mock('./CatalogChooser', () => ({ ReferenceCard: ({ item }: { item: { id: string } }) => <div data-testid={`ref-${item.id}`} /> }));
+vi.mock('./ReferenceCollections', () => ({ MiniCard: () => null, referenceSections: [] }));
+vi.mock('@/lib/referenceCatalog', () => ({
+  referenceCatalogItems: [
+    { id: 'p1', category: 'pins', releaseStatus: 'announced', releaseDate: null },
+    { id: 's-old', category: 'sippers', releaseStatus: 'released', releaseDate: '2020-01-01' },
+  ],
+  referenceItemById: new Map([['p1', { id: 'p1', category: 'pins' }], ['e1', { id: 'e1', category: 'ears' }]]),
+}));
+vi.mock('@workspace/api-client-react', () => ({
+  useGetMyShelf: () => m.shelf, useGetMyReferenceWishlist: () => m.ref,
+  useSetReferenceWishlistItem: () => ({ mutate: vi.fn() }), getGetMyReferenceWishlistQueryKey: () => ['x'],
+}));
+vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}) }));
+
+import { NewReleaseFeed } from './NewReleaseFeed';
+import { WishlistNav } from './ReferenceWishlist';
+import { marketplaceGroupCounts, listingCollectorCategory } from '@/lib/collectorCategories';
+
+afterEach(cleanup);
+const labels = ['Buckets', 'Sippers', 'Pins', 'Loungefly', 'Ears', 'Medallions'];
+
+describe('shared category selector', () => {
+  it('releases: six labels, counts before filter, default Buckets, zero selectable', () => {
+    const b = { id: 'b1', releaseDate: '2099-01-01' } as Bucket;
+    render(<NewReleaseFeed buckets={[b]} renderBucket={x => <div data-testid={`bucket-${x.id}`} />} />);
+    const nav = screen.getByTestId('releases-categories');
+    expect([...nav.querySelectorAll('.cat-select-label')].map(n => n.textContent)).toEqual(labels);
+    expect(screen.getByTestId('count-releases-buckets').textContent).toBe('1');
+    expect(screen.getByTestId('count-releases-pins').textContent).toBe('1');
+    expect(screen.getByTestId('count-releases-sippers').textContent).toBe('0');
+    expect(screen.getByTestId('bucket-b1')).toBeTruthy();
+    expect(screen.getByTestId('button-releases-buckets').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByTestId('button-releases-pins'));
+    expect(screen.getByTestId('ref-p1')).toBeTruthy();
+    expect(screen.queryByTestId('bucket-b1')).toBeNull();
+    fireEvent.click(screen.getByTestId('button-releases-sippers'));
+    expect(screen.getByTestId('empty-releases')).toBeTruthy();
+    expect(screen.getByTestId('button-releases-sippers').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('wishlist: root/deep links with deduped, known-only counts', () => {
+    m.shelf = { isLoading: false, isError: false, data: { wishlist: [{ id: 'a' }, { id: 'a' }, { id: 'c' }] } };
+    m.ref = { isLoading: false, isError: false, data: [
+      { itemId: 'p1', category: 'pins', wishlisted: true }, { itemId: 'p1', category: 'pins', wishlisted: true },
+      { itemId: 'gone', category: 'pins', wishlisted: true }, { itemId: 'e1', category: 'ears', wishlisted: false },
+    ] };
+    render(<WishlistNav active="pins" />);
+    expect(screen.getByTestId('link-wishlist-buckets').getAttribute('href')).toBe('/wishlist');
+    expect(screen.getByTestId('link-wishlist-medallions').getAttribute('href')).toBe('/wishlist/medallions');
+    expect(screen.getByTestId('link-wishlist-pins').getAttribute('aria-current')).toBe('page');
+    expect(screen.getByTestId('count-wishlist-buckets').textContent).toBe('2');
+    expect(screen.getByTestId('count-wishlist-pins').textContent).toBe('1');
+    expect(screen.getByTestId('count-wishlist-ears').textContent).toBe('0');
+  });
+
+  it('wishlist: shows error instead of zero on failure', () => {
+    m.shelf = { isLoading: false, isError: true, refetch: vi.fn() };
+    m.ref = { isLoading: false, isError: false, data: [] };
+    render(<WishlistNav active="buckets" />);
+    expect(screen.getByTestId('count-wishlist-buckets').textContent).toBe('?');
+    expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
+  it('marketplace: counts design groups, not units or sellers', () => {
+    const l = (id: string, extra: Partial<Listing>) => ({ id, bucketId: 'x', bucketName: 'X', quantityAvailable: 5, ...extra }) as Listing;
+    const listings = [
+      l('1', { bucketId: 'bk1', productCategory: 'bucket', memberId: 'a' }),
+      l('2', { bucketId: 'bk1', productCategory: 'bucket', memberId: 'b' }),
+      l('3', { bucketId: 'bk2', productCategory: 'bucket' }),
+      l('4', { bucketId: '', productCategory: 'pin', itemTitle: 'Star Pin' }),
+      l('5', { bucketId: '', productCategory: 'pin', itemTitle: 'star  pin' }),
+      l('6', { bucketId: '', productCategory: 'medallion', itemTitle: 'Coin' }),
+    ];
+    expect(marketplaceGroupCounts(listings)).toEqual({ buckets: 2, sippers: 0, pins: 1, loungefly: 0, ears: 0, medallions: 1 });
+    expect(listings.filter(x => listingCollectorCategory(x) === 'pins').map(x => x.id)).toEqual(['4', '5']);
+  });
+});

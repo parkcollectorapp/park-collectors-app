@@ -17,13 +17,14 @@ describe('main New Releases feed', () => {
     render(<NewReleaseFeed buckets={buckets} renderBucket={bucket => <article>{bucket.name}</article>} />);
     expect(screen.getByText('Holiday Train')).toBeTruthy();
     expect(screen.getByText('Toy Story Gingerbread House')).toBeTruthy();
+    expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: /^Sippers,/ }));
     expect(screen.getByRole('link', { name: 'Stitch Christmas Tree Sipper' }).getAttribute('href'))
       .toBe('/catalog/sippers/sipper-2026-stitch-christmas-tree');
     expect(screen.getAllByText('Expected release November 6, 2026').length).toBeGreaterThan(0);
-    expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(2 + upcomingReferenceReleases().length);
+    fireEvent.click(screen.getByRole('button', { name: /^Pins,/ }));
     expect(screen.getByTestId('link-reference-pin-2026-nov-jollywood-nights').getAttribute('href'))
       .toBe('/catalog/pins/pin-2026-nov-jollywood-nights');
-    expect(document.querySelector('.bucket-grid > div')?.textContent).toContain('Merry Menagerie');
   });
 
   it('keeps dated releases through their release month in Eastern time', () => {
@@ -35,22 +36,22 @@ describe('main New Releases feed', () => {
       .not.toContain('sipper-2026-stitch-christmas-tree');
   });
 
-  it('filters each category, handles empty categories, and restores all releases', () => {
+  it('filters each category, handles empty categories, and has no mixed All view', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-04T17:00:00Z'));
     render(<NewReleaseFeed buckets={[{ id: '367', name: 'Holiday Train', releaseDate: null } as Bucket]}
       renderBucket={bucket => <article>{bucket.name}</article>} />);
     for (const label of ['Buckets', 'Sippers', 'Pins', 'Loungefly', 'Ears', 'Medallions']) {
-      const button = screen.getByRole('button', { name: label });
+      const button = screen.getByRole('button', { name: new RegExp(`^${label},`) });
       fireEvent.click(button);
       expect(button.getAttribute('aria-pressed')).toBe('true');
       const expected = label === 'Buckets' ? 1 : upcomingReferenceReleases()
         .filter(item => item.category === label.toLowerCase()).length;
       expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(expected);
+      expect(screen.getByTestId(`count-releases-${label.toLowerCase()}`).textContent).toBe(String(expected));
       if (!expected) expect(screen.getByRole('status').textContent).toContain('No current-month or upcoming');
       expect(Boolean(screen.queryByText('Holiday Train'))).toBe(label === 'Buckets');
     }
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
-    expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(1 + upcomingReferenceReleases().length);
+    expect(screen.queryByRole('button', { name: /^All/ })).toBeNull();
   });
 });

@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import { Heart } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useGetMyReferenceWishlist, useSetReferenceWishlistItem, getGetMyReferenceWishlistQueryKey } from '@workspace/api-client-react';
+import { useGetMyShelf, useGetMyReferenceWishlist, useSetReferenceWishlistItem, getGetMyReferenceWishlistQueryKey } from '@workspace/api-client-react';
 import { referenceItemById } from '@/lib/referenceCatalog';
+import { wishlistCounts, type CollectorCategory } from '@/lib/collectorCategories';
+import { CategorySelector } from './CategorySelector';
 import { MiniCard, referenceSections } from './ReferenceCollections';
 
 export function useReferenceWishToggle() {
@@ -25,10 +27,13 @@ export function useReferenceWishToggle() {
 }
 
 export function WishlistNav({ active }: { active: string }) {
-  return <nav className="rc-nav" aria-label="My wish lists">
-    <Link href="/wishlist" className={`rc-tab ${active === 'buckets' ? 'active' : ''}`} aria-current={active === 'buckets' ? 'page' : undefined}>Buckets</Link>
-    {referenceSections.map(section => <Link key={section.key} href={`/wishlist/${section.key}`} className={`rc-tab ${active === section.key ? 'active' : ''}`} aria-current={active === section.key ? 'page' : undefined}>{section.key === 'pins' ? 'Pins' : section.label}</Link>)}
-  </nav>;
+  const shelf = useGetMyShelf();
+  const ref = useGetMyReferenceWishlist();
+  const status = shelf.isError || ref.isError ? 'error' : shelf.isLoading || ref.isLoading ? 'loading' : 'ready';
+  const counts = status === 'ready' ? wishlistCounts((shelf.data?.wishlist ?? []).map(b => b.id), ref.data ?? [], id => referenceItemById.get(id)) : undefined;
+  return <CategorySelector label="My wish lists" testPrefix="wishlist" active={active as CollectorCategory} counts={counts} status={status}
+    hrefFor={key => key === 'buckets' ? '/wishlist' : `/wishlist/${key}`}
+    onRetry={() => { if (shelf.isError) void shelf.refetch(); if (ref.isError) void ref.refetch(); }} />;
 }
 
 export function PinWishlistPage() {
@@ -59,7 +64,7 @@ export function ReferenceWishlist({ category }: { category: string }) {
         <button type="button" className="button-quiet" disabled={Boolean(toggle.pendingId)} onClick={() => toggle.set(item.id, false)}>
           <Heart size={16} />{toggle.pendingId === item.id ? 'Saving…' : 'Remove from my wish list'}</button>
       </MiniCard>)}</div>
-      : <p>Open an item’s page in the {category} catalog and choose “Add to my wish list” to save it here.</p>}
+      : <div className="empty-panel" data-testid="empty-wishlist"><p>Nothing saved in this wish list yet. Open an item’s page in the {category} catalog and choose “Add to my wish list” to save it here.</p></div>}
     {toggle.error && <p role="alert" className="form-error">{toggle.error}</p>}
   </section>;
 }

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   wishMutate: vi.fn(), ownMutate: vi.fn(),
 }));
 vi.mock('@workspace/api-client-react', () => ({
+  useGetMyShelf: () => ({data:{wishlist:[]},isLoading:false,isError:false}),
   useGetMyReferenceWishlist: () => ({ data: mocks.wishlist, isLoading: false, isError: false }),
   useSetReferenceWishlistItem: () => ({ mutate: mocks.wishMutate }),
   getGetMyReferenceWishlistQueryKey: () => ['/wish'],
@@ -86,9 +87,9 @@ it('wish list displays saved pins linking back to their detail pages', () => {
 });
 it('pin wish list page has a visible active Pins tab independent of bucket wish lists', () => {
   wrap(<PinWishlistPage />);
-  expect(screen.getByRole('link', { name: 'Pins' }).getAttribute('href')).toBe('/wishlist/pins');
-  expect(screen.getByRole('link', { name: 'Pins' }).getAttribute('aria-current')).toBe('page');
-  expect(screen.getByRole('link', { name: 'Buckets' }).getAttribute('href')).toBe('/wishlist');
+  expect(screen.getByRole('link', { name: 'Pins, 0 items' }).getAttribute('href')).toBe('/wishlist/pins');
+  expect(screen.getByRole('link', { name: 'Pins, 0 items' }).getAttribute('aria-current')).toBe('page');
+  expect(screen.getByRole('link', { name: 'Buckets, 0 items' }).getAttribute('href')).toBe('/wishlist');
   expect(screen.getByRole('heading', { name: 'My pin wish list' })).toBeTruthy();
 });
 
