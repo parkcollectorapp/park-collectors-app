@@ -2,19 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor } from './referenceCatalog';
 
 describe('researched reference catalog data', () => {
-  it('provides sourced, pictured 2026 records in all five reference categories', () => {
+  it('provides sourced, pictured records without inventing dates or park availability for retailer observations', () => {
     for (const category of ['sippers', 'pins', 'loungefly', 'ears', 'medallions']) {
       expect(referenceItemsFor(category).length).toBeGreaterThan(0);
     }
     expect(new Set(referenceCatalogItems.map(item => item.id)).size).toBe(referenceCatalogItems.length);
     for (const item of referenceCatalogItems) {
-      expect(item.year).toBe(2026);
+      if (item.listingEvidence) expect([null, 2026]).toContain(item.year);
+      else expect(item.year).toBe(2026);
       expect(item.name.trim()).not.toBe('');
       expect(item.imageUrl).toMatch(/^(https:\/\/|\/api\/storage\/public-objects\/)/);
       expect(item.sourceUrl).toMatch(/^(https:\/\/|\/api\/storage\/public-objects\/)/);
       expect(item.imageCredit.trim()).not.toBe('');
       expect(item.sourceTitle.trim()).not.toBe('');
-      expect(item.resorts.length).toBeGreaterThan(0);
+      if (!item.listingEvidence) expect(item.resorts.length).toBeGreaterThan(0);
       expect(item.reportedOn).toMatch(/^2026-\d{2}-\d{2}$/);
       expect(item.reportedOn <= referenceCatalogAsOf).toBe(true);
       if (item.releaseDate) {
@@ -28,7 +29,8 @@ describe('researched reference catalog data', () => {
   it('includes all 54 owner-supplied November announcements, with shared resort products combined', () => {
     const announcements = referenceItemsFor('pins').filter(item => item.releaseStatus === 'announced');
     expect(announcements).toHaveLength(54);
-    expect(referenceItemsFor('pins')).toHaveLength(415);
+    // The wider pin catalog grows independently of these 54 announcements.
+    expect(referenceItemsFor('pins').length).toBeGreaterThanOrEqual(announcements.length);
     expect(announcements.find(item => item.id === 'pin-2026-nov-life-day')?.resorts).toHaveLength(2);
     expect(announcements.find(item => item.id === 'pin-2026-nov-holiday-six-pin-box')?.price).toBe('$140');
     expect(announcements.every(item => item.imageCredit.includes('owner-supplied'))).toBe(true);
