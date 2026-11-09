@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, ImageOff, Search, Sparkles, X } from 'lucide-react';
 import { Link } from 'wouter';
+import { useGetBuckets } from '@workspace/api-client-react';
 import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import './catalog-chooser.css';
 import { ReferenceItemActions } from './ReferenceItemActions';
@@ -25,8 +26,9 @@ export function formatCatalogDate(value: string) {
 const asOfLabel = formatCatalogDate(referenceCatalogAsOf);
 
 export function CatalogChooser() {
+  const { data: buckets, isLoading, isError, refetch } = useGetBuckets();
   const choices = [
-    { key: 'buckets', label: 'Buckets', mark: 'B', detail: 'Browse the popcorn bucket catalog, with release history and collector details.', href: '/catalog/buckets', count: null as number | null },
+    { key: 'buckets', label: 'Buckets', mark: 'B', detail: 'Browse the popcorn bucket catalog, with release history and collector details.', href: '/catalog/buckets', count: buckets?.length ?? null },
     ...Object.entries(referenceCatalogs).map(([key, item]) => {
       const count = countFor(key);
       return {
@@ -52,16 +54,15 @@ export function CatalogChooser() {
               <small>{choice.detail}</small>
             </span>
             <span className="catalog-choice-foot">
-              {choice.count !== null && (
-                <span className={`catalog-choice-count ${choice.count ? '' : 'is-empty'}`} data-testid={`count-catalog-${choice.key}`}>
-                  {choice.count} {choice.count === 1 ? 'item' : 'items'}
+                <span className={`catalog-choice-count ${choice.count === 0 ? 'is-empty' : ''}`} data-testid={`count-catalog-${choice.key}`}>
+                  {choice.count !== null ? `${choice.count} ${choice.count === 1 ? 'item' : 'items'}` : isLoading ? 'Counting…' : 'Count unavailable'}
                 </span>
-              )}
               <ArrowRight className="catalog-choice-arrow" size={18} aria-hidden="true" />
             </span>
           </Link>
         ))}
       </div>
+      {isError && <p role="alert">The bucket count could not be loaded. <button type="button" className="text-button" onClick={() => void refetch()}>Try again</button></p>}
       <p className="catalog-chooser-honesty">Reference counts reflect sourced records researched as of {asOfLabel}. They are not an exhaustive worldwide inventory.</p>
     </section>
   );

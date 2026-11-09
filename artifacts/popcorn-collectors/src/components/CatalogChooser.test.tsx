@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReferenceCatalogItem } from '@/lib/referenceCatalog';
 
-const mocks = vi.hoisted(() => ({ items: [] as ReferenceCatalogItem[] }));
+const mocks = vi.hoisted(() => ({ items: [] as ReferenceCatalogItem[], buckets: { data: [{ id: '367' }, { id: '368' }] as { id: string }[] | undefined, isLoading: false, isError: false, refetch: vi.fn() } }));
+vi.mock('@workspace/api-client-react', () => ({ useGetBuckets: () => mocks.buckets }));
 vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
 
 vi.mock('@/lib/referenceCatalog', () => ({
@@ -28,9 +29,27 @@ const second: ReferenceCatalogItem = {
   price: null, imageUrl: 'https://img.test/b.jpg', sourceUrl: 'https://src.test/b', sourceTitle: 'Test Source B', notes: '',
 };
 
-afterEach(() => { cleanup(); mocks.items = []; });
+afterEach(() => { cleanup(); mocks.items = []; mocks.buckets.data = [{ id: '367' }, { id: '368' }]; mocks.buckets.isLoading = false; mocks.buckets.isError = false; });
 
 describe('catalog chooser', () => {
+  it('shows the live grouped bucket catalog count', () => {
+    render(<CatalogChooser />);
+    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('2 items');
+  });
+  it('shows counting while loading, not a false zero', () => {
+    mocks.buckets.data = undefined;
+    mocks.buckets.isLoading = true;
+    render(<CatalogChooser />);
+    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('Counting…');
+  });
+  it('offers retry when the bucket count fails', () => {
+    mocks.buckets.data = undefined;
+    mocks.buckets.isError = true;
+    render(<CatalogChooser />);
+    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('Count unavailable');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(mocks.buckets.refetch).toHaveBeenCalled();
+  });
   it('includes upcoming sippers in the New releases filter and opens their detail page', () => {
     mocks.items = [
       { ...base, id: 'released-sipper', category: 'sippers' },
@@ -75,7 +94,7 @@ describe('catalog chooser', () => {
     render(<CatalogChooser />);
     expect(screen.getByTestId('count-catalog-pins').textContent).toBe('2 items');
     expect(screen.getByTestId('count-catalog-ears').textContent).toBe('0 items');
-    expect(screen.queryByTestId('count-catalog-buckets')).toBeNull();
+    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('2 items');
     expect(screen.getByText(/not an exhaustive worldwide inventory/)).toBeTruthy();
   });
 
