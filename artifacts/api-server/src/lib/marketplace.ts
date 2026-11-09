@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { effectiveOfferListing } from "./marketplaceOffers";
 import type Stripe from "stripe";
 import { enqueueMarketplaceEmails } from "./marketplaceEmails";
 import { quoteOrderLabel, buyOrderLabel } from "./marketplaceLabels";
@@ -115,8 +116,9 @@ export class Marketplace {
     await this.sql.query("BEGIN");
     let orderId: string;
     try {
-      const { rows: [listing] } = await this.sql.query(
+      const { rows: [rawListing] } = await this.sql.query(
         `SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name FROM listings l LEFT JOIN buckets b ON b.id=l.bucket_id WHERE l.id=$1 FOR UPDATE OF l`, [listingId]);
+      const listing = rawListing ? await effectiveOfferListing(this.sql,rawListing,buyerId) : undefined;
       if (!listing || listing.type === "trade") throw new MarketplaceError("This listing is not available for purchase.", 404);
       if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval and cannot be purchased.", 409);
       if (listing.member_id === buyerId) throw new MarketplaceError("You cannot buy your own listing.", 400);
@@ -132,7 +134,7 @@ export class Marketplace {
           const sameAddress = prior?.name === shippingDetails.name && Object.entries(shippingDetails.address)
             .every(([key, value]) => ((prior.address as unknown as Record<string, unknown>)?.[key] ?? "") === (value ?? ""));
           if (oldOrder.fee_model !== MARKETPLACE_FEES.model || oldOrder.shipping_quote?.postalCode !== shippingQuote.postalCode ||
-              oldOrder.shipping_cents !== shippingQuote.shippingCents || !sameAddress)
+              oldOrder.shipping_cents !== shippingQuote.shippingCents || oldOrder.item_cents !== Math.round(Number(listing.price)*100) || !sameAddress)
             throw new MarketplaceError("An existing checkout uses a different quote or address. Cancel that unpaid reservation in My orders before starting a new one.");
           orderId = existing.id;
         }

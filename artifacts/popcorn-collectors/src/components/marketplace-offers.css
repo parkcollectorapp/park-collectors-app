@@ -1,0 +1,23 @@
+.offers-panel { border-radius:19px; padding:20px; margin:0 0 20px; }
+.offers-head { display:flex; justify-content:space-between; align-items:end; gap:12px; margin-bottom:12px; }
+.offers-head h2 { margin:5px 0 0; font-size:28px; font-weight:400; color:#f3e4b9; }
+.offers-count { border:1px solid rgba(231,197,111,.45); color:#f0d481; border-radius:999px; padding:5px 11px; font-size:11px; font-weight:700; }
+.offers-alert { display:flex; align-items:center; gap:8px; margin:0 0 14px; padding:10px 13px; border-radius:12px; background:rgba(231,197,111,.12); border:1px solid rgba(231,197,111,.45); color:#f6e3a8; font-size:12px; animation:rise-in .4s both; }
+.offers-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.offers-skeleton { display:grid; grid-template-columns:1fr 1fr; gap:12px; }.offers-skeleton .skeleton { min-height:110px; }
+.offers-empty { text-align:center; color:#bbb5cc; font-size:12px; padding:18px; border:1px dashed rgba(208,176,92,.35); border-radius:14px; }.offers-empty svg { color:#d7b765; }
+.offer-card { border-radius:15px; padding:15px; background:#1b1a3a; border:1px solid rgba(207,171,83,.25); display:flex; flex-direction:column; gap:8px; }
+.offer-card-attention { border-color:rgba(240,214,140,.8); box-shadow:inset 3px 0 0 #e7c56f; }
+.offer-card h3 { margin:0; font-size:19px; font-weight:400; color:#f2e6c2; }
+.offer-card-top { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; }
+.offer-role { color:#aaa4bd; font-size:10px; }
+.offer-status { font-size:9px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; padding:4px 9px; border-radius:999px; border:1px solid rgba(201,177,113,.4); color:#d7ccaa; }
+.offer-status-pending,.offer-status-countered { color:#1a1730; background:#e6c86f; border-color:#e6c86f; }
+.offer-status-accepted { color:#c8e2b8; border-color:rgba(160,210,150,.5); }
+.offer-status-declined,.offer-status-unavailable { color:#e9a9a9; border-color:rgba(203,100,100,.38); }
+.offer-amount { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; color:#bdb6cc; font-size:11px; }
+.offer-amount strong { color:#f0d481; font-size:20px; }.offer-amount small { color:#8f89a6; }
+.offer-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.offer-button { margin-top:8px; }
+.offer-input { position:relative; display:block; }.offer-input>span { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#d9bc71; }.offer-input input { padding-left:24px; }
+@media (max-width:640px) { .offers-grid,.offers-skeleton { grid-template-columns:1fr; } }

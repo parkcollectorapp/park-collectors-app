@@ -13,8 +13,37 @@ import { withMarketplace } from "../lib/marketplace";
 import { stripeReady } from "../stripeClient";
 import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse, CheckoutListingBody, QuoteListingShippingBody } from "@workspace/api-zod";
 import { calculateShipping } from "../lib/marketplaceShipping";
+import { CreateMarketplaceOfferBody, RespondMarketplaceOfferBody } from "@workspace/api-zod";
+import { effectiveOfferListing, negotiateOffer, offerRows } from "../lib/marketplaceOffers";
+import { kickMemberNotifications } from "../lib/memberNotifications";
 
 const router = Router();
+
+router.get("/collectors/marketplace/offers", run(async (req,res) => {
+  res.json(await offerRows(pool,(await member(req)).id));
+}));
+router.post("/collectors/marketplace/offers", run(async (req,res) => {
+  const viewer = await member(req); originFor(req);
+  const body = CreateMarketplaceOfferBody.safeParse(req.body);
+  if (!body.success) throw new MarketplaceError("Enter a valid item-price offer.",400);
+  const sql = await pool.connect();
+  try {
+    const id = await negotiateOffer(sql,viewer.id,body.data);
+    res.json((await offerRows(sql,viewer.id)).find(o=>o.id===id));
+    kickMemberNotifications();
+  } finally { sql.release(); }
+}));
+router.post("/collectors/marketplace/offers/:id", run(async (req,res) => {
+  const viewer = await member(req); originFor(req);
+  const body = RespondMarketplaceOfferBody.safeParse(req.body), id = Number(req.params.id);
+  if (!body.success || !Number.isSafeInteger(id) || id<1) throw new MarketplaceError("Invalid offer response.",400);
+  const sql = await pool.connect();
+  try {
+    await negotiateOffer(sql,viewer.id,{...body.data,id});
+    res.json((await offerRows(sql,viewer.id)).find(o=>o.id===id));
+    kickMemberNotifications();
+  } finally { sql.release(); }
+}));
 
 function originFor(req: Request) {
   const origins = [process.env.REPLIT_DOMAINS, process.env.REPLIT_DEV_DOMAIN].filter(Boolean)
@@ -158,7 +187,7 @@ router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (re
   if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval.", 409);
   if (listing.member_id === viewer.id) throw new MarketplaceError("You cannot buy your own listing.", 400);
   if (!(await getMembership(listing.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
-  res.json(await calculateShipping(listing, viewer.id, body.data.postalCode, body.data.country));
+  res.json(await calculateShipping(await effectiveOfferListing(pool,listing,viewer.id), viewer.id, body.data.postalCode, body.data.country));
 }));
 
 router.get("/collectors/marketplace/cancellation-balance", run(async (req, res) => {

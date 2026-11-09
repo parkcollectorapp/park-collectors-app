@@ -1121,6 +1121,51 @@ export interface MarketplaceCheckoutInput {
   address: MarketplaceDeliveryAddress;
 }
 
+export interface MarketplaceOfferInput {
+  /** @minimum 1 */
+  listingId: number;
+  /**
+     * @minimum 1
+     * @maximum 99999999
+     */
+  amountCents: number;
+}
+
+export type MarketplaceOfferResponseInputAction = typeof MarketplaceOfferResponseInputAction[keyof typeof MarketplaceOfferResponseInputAction];
+
+
+export const MarketplaceOfferResponseInputAction = {
+  accept: 'accept',
+  decline: 'decline',
+  counter: 'counter',
+} as const;
+
+export interface MarketplaceOfferResponseInput {
+  /** @minimum 1 */
+  version: number;
+  action: MarketplaceOfferResponseInputAction;
+  /**
+     * @minimum 1
+     * @maximum 99999999
+     */
+  amountCents?: number;
+}
+
+export interface MarketplaceOffer {
+  id: number;
+  listingId: number;
+  buyerId: string;
+  sellerId: string;
+  buyerName: string;
+  sellerName: string;
+  title: string;
+  amountCents: number;
+  status: string;
+  proposerId: string;
+  version: number;
+  available: boolean;
+}
+
 export interface MarketplaceShippingQuote {
   quoteToken: string;
   itemCents: number;

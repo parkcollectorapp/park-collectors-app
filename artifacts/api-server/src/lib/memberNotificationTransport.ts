@@ -60,3 +60,18 @@ export async function sendMessageEmail(email: string, threadId: string, key: str
   if (!data.id) throw new Error("Email provider did not confirm delivery acceptance.");
   return data.id;
 }
+
+export async function sendOfferEmail(email: string, key: string) {
+  const from = process.env.POPCORN_RELEASES_FROM?.trim();
+  if (!from) throw new Error("Member email sender is not configured.");
+  const response = await connectors.proxy("resend", "/emails", {
+    method:"POST", headers:{"Idempotency-Key":key},
+    body:{from,to:email,subject:"Marketplace offer update — The Park Collectors App",
+      text:"You have a new marketplace offer or response. Sign in to review the amount and accept, decline, counteroffer, or complete checkout: https://buckets.herewegovacations.com/listings#offers\n\nShipping is calculated separately. Accepting an offer does not confirm payment.",
+      html:'<p>You have a new marketplace offer or response.</p><p><a href="https://buckets.herewegovacations.com/listings#offers">Review your offers</a> to accept, decline, counteroffer, or complete checkout.</p><p>Shipping is calculated separately. Accepting an offer does not confirm payment.</p>'},
+  });
+  if (!response.ok) throw new Error(`Offer email rejected (HTTP ${response.status}).`);
+  const data = await response.json() as {id?:string};
+  if (!data.id) throw new Error("Email provider did not confirm acceptance.");
+  return data.id;
+}

@@ -7,6 +7,80 @@
 import * as zod from 'zod';
 
 
+export const GetMarketplaceOffersResponseItem = zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "buyerId": zod.string(),
+  "sellerId": zod.string(),
+  "buyerName": zod.string(),
+  "sellerName": zod.string(),
+  "title": zod.string(),
+  "amountCents": zod.int(),
+  "status": zod.string(),
+  "proposerId": zod.string(),
+  "version": zod.int(),
+  "available": zod.boolean()
+})
+export const GetMarketplaceOffersResponse = zod.array(GetMarketplaceOffersResponseItem)
+
+
+
+export const createMarketplaceOfferBodyAmountCentsMax = 99999999;
+
+
+
+export const CreateMarketplaceOfferBody = zod.object({
+  "listingId": zod.int().min(1),
+  "amountCents": zod.int().min(1).max(createMarketplaceOfferBodyAmountCentsMax)
+})
+
+export const CreateMarketplaceOfferResponse = zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "buyerId": zod.string(),
+  "sellerId": zod.string(),
+  "buyerName": zod.string(),
+  "sellerName": zod.string(),
+  "title": zod.string(),
+  "amountCents": zod.int(),
+  "status": zod.string(),
+  "proposerId": zod.string(),
+  "version": zod.int(),
+  "available": zod.boolean()
+})
+
+
+export const RespondMarketplaceOfferParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+
+export const respondMarketplaceOfferBodyAmountCentsMax = 99999999;
+
+
+
+export const RespondMarketplaceOfferBody = zod.object({
+  "version": zod.int().min(1),
+  "action": zod.enum(['accept', 'decline', 'counter']),
+  "amountCents": zod.int().min(1).max(respondMarketplaceOfferBodyAmountCentsMax).optional()
+})
+
+export const RespondMarketplaceOfferResponse = zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "buyerId": zod.string(),
+  "sellerId": zod.string(),
+  "buyerName": zod.string(),
+  "sellerName": zod.string(),
+  "title": zod.string(),
+  "amountCents": zod.int(),
+  "status": zod.string(),
+  "proposerId": zod.string(),
+  "version": zod.int(),
+  "available": zod.boolean()
+})
+
+
 export const GetMyReferenceWishlistResponseItem = zod.object({
   "itemId": zod.string(),
   "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),

@@ -3,6 +3,7 @@ import { test, after } from "node:test";
 import Stripe from "stripe";
 import { pool } from "@workspace/db";
 import { Marketplace } from "./marketplace";
+import { effectiveOfferListing } from "./marketplaceOffers";
 import { mayAct, saleAmounts } from "./marketplacePolicy";
 import { calculateShipping } from "./marketplaceShipping";
 import { sellerFees } from "@workspace/api-zod/marketplace-policy";
@@ -46,7 +47,7 @@ test("order actions reject outsiders, early release, seller delivery confirmatio
 
 test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipment, delivery, one transfer, refunds and cancellation", async () => {
   const client = await pool.connect();
-  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events"];
+  const tables = ["collector_profiles", "buckets", "listings", "marketplace_offers", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events"];
   const { rows: [before] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
   const sessions = new Map<string, Record<string, unknown>>();
   const transfers: { id: string; amount: number; destination: string; reversed: boolean; metadata: { marketplaceOrderId: string } }[] = [];
@@ -271,6 +272,19 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     for (let batch = 0; batch < 4; batch++) await processMarketplaceEmailQueue(client, send);
     assert.equal(sent.length, (await client.query("SELECT * FROM marketplace_email_deliveries")).rowCount);
     assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE status<>'sent'")).rowCount, 0);
+    // Negotiated prices must reach both the signed shipping quote and Checkout.
+    await client.query(`INSERT INTO listings(id,bucket_id,member_id,type,price,seller_zip,condition,review_status)
+      VALUES(7,'fixture','seller','sale',100,'30301','Good','approved')`);
+    await client.query(`INSERT INTO marketplace_offers(listing_id,buyer_id,seller_id,amount_cents,listing_price,proposer_id,status)
+      VALUES(7,'buyer','seller',7500,'100.00','seller','accepted')`);
+    const raw = (await client.query("SELECT * FROM listings WHERE id=7")).rows[0];
+    const negotiated = await effectiveOfferListing(client,raw,"buyer");
+    const offeredQuote = await calculateShipping(negotiated,"buyer","90210","US",{apiKey:""});
+    await market.checkout(7,"buyer","https://example.invalid",{quoteToken:offeredQuote.quoteToken,address});
+    const offerOrder = (await client.query("SELECT * FROM marketplace_orders WHERE listing_id=7")).rows[0];
+    assert.equal(offerOrder.item_cents,7500);
+    assert.equal(sessions.get(offerOrder.checkout_session_id)!.amount_total,7500+offeredQuote.shippingCents);
+    assert.equal(Number((await client.query("SELECT price FROM listings WHERE id=7")).rows[0].price),100);
     const { rows: [after] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
     assert.equal(after.profiles, before.profiles, "no real profiles/founding spots changed");
   } finally {

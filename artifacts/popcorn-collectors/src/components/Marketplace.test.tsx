@@ -3,11 +3,12 @@ import { availableActions, quote, validateListingMoney } from '@/lib/marketplace
 import { FEE_COPY, FUNDS_COPY, ListingMoney } from './Marketplace';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Listing } from '@workspace/api-client-react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 describe('marketplace money', () => {
   it.each([false, true])('keeps seller fee details off marketplace cards, isOwn=%s', isOwn => {
     const item = { id: 'privacy-test', type: 'sale', price: 60, status: 'listed', reviewStatus: 'approved', sellerZip: '30014' } as Listing;
-    const html = renderToStaticMarkup(<ListingMoney item={item} isOwn={isOwn} />);
+    const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><ListingMoney item={item} isOwn={isOwn} /></QueryClientProvider>);
     expect(html).toContain('$60.00');
     expect(html).toContain('Calculated at checkout');
     expect(html).not.toMatch(/platform fee|processing|your net|seller net|2\.99|text-net/i);

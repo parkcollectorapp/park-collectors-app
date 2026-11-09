@@ -18,6 +18,7 @@ import { OrderTracking } from './OrderTracking';
 import { CancellationBalance } from './CancellationBalance';
 import { cancellationStatus, cancellationStatusCopy, deadlineInfo, formatTimeLeft, payoutNote, sellerMoneyLines, shipmentBlocked } from '@/lib/shippingPolicy';
 import { BuyerSellerReview } from './SellerReviews';
+import { MakeOfferButton } from './MarketplaceOffers';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
 
@@ -74,6 +75,7 @@ export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; 
     {status !== 'listed' && <span className="order-pill">{status === 'reserved' ? 'Checkout in progress' : 'Sold'}</span>}
     {status === 'listed' && !approved && <span className={`order-pill review-pill review-${item.reviewStatus ?? 'pending'}`} data-testid={`status-listing-approval-${item.id}`}>{item.reviewStatus === 'rejected' ? 'Changes needed' : 'Awaiting owner approval'}</span>}
     {!isOwn && signedIn && status === 'listed' && approved && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
+    <MakeOfferButton item={item} isOwn={isOwn} signedIn={signedIn} />
     {checkoutOpen && <MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} />}
   </div>;
 }

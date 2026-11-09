@@ -1,0 +1,60 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MakeOfferButton, MarketplaceOffersPanel } from './MarketplaceOffers';
+import type { Listing } from '@workspace/api-client-react';
+
+const state = vi.hoisted(()=>({
+  me:'seller', offers:[] as any[], create:vi.fn(), respond:vi.fn(),
+}));
+vi.mock('@workspace/api-client-react',async importOriginal=>({
+  ...await importOriginal<typeof import('@workspace/api-client-react')>(),
+  useGetMyProfile:()=>({data:{id:state.me}}),
+  useGetMarketplaceOffers:()=>({data:state.offers,isLoading:false,isError:false,refetch:vi.fn()}),
+  useGetListings:()=>({data:[{id:12,type:'sale',price:60,bucketName:'Test pin',status:'listed',reviewStatus:'approved'}]}),
+  useCreateMarketplaceOffer:()=>({mutate:state.create,isPending:false}),
+  useRespondMarketplaceOffer:()=>({mutate:state.respond,isPending:false}),
+}));
+const item={id:12,type:'sale',price:60,bucketName:'Test pin',status:'listed',reviewStatus:'approved'} as unknown as Listing;
+const offer={id:5,listingId:12,buyerId:'buyer',sellerId:'seller',buyerName:'Buyer',sellerName:'Seller',
+  title:'Test pin',amountCents:4500,status:'pending',proposerId:'buyer',version:3,available:true};
+const mount=(ui:React.ReactNode)=>render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+beforeEach(()=>{state.me='seller';state.offers=[{...offer}];state.create.mockReset();state.respond.mockReset();});
+afterEach(cleanup);
+
+it('seller receives an alert and can accept the exact current offer version',()=>{
+  mount(<MarketplaceOffersPanel />);
+  expect(screen.getByTestId('text-offers-pending').textContent).toContain('1 awaiting');
+  expect(screen.getByTestId('alert-offers').textContent).toContain('waiting for your response');
+  fireEvent.click(screen.getByRole('button',{name:/^Accept/}));
+  expect(state.respond.mock.calls[0][0]).toEqual({id:5,data:{version:3,action:'accept'}});
+});
+it('seller can counter with an item-only dollar amount',()=>{
+  mount(<MarketplaceOffersPanel />);
+  fireEvent.click(screen.getByRole('button',{name:/Counter/}));
+  const input=screen.getByTestId('input-counter-5-amount');
+  fireEvent.change(input,{target:{value:'50.123'}});
+  fireEvent.click(screen.getByRole('button',{name:'Send counteroffer'}));
+  expect(state.respond).not.toHaveBeenCalled();
+  fireEvent.change(input,{target:{value:'50.25'}});
+  fireEvent.click(screen.getByRole('button',{name:'Send counteroffer'}));
+  expect(state.respond.mock.calls[0][0]).toEqual({id:5,data:{version:3,action:'counter',amountCents:5025}});
+});
+it('buyer sends a correctly scaled offer and cannot respond to their own proposal',()=>{
+  state.me='buyer';
+  mount(<><MakeOfferButton item={item} isOwn={false} /><MarketplaceOffersPanel /></>);
+  expect(screen.queryByRole('button',{name:/^Accept/})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'Make an offer'}));
+  fireEvent.change(screen.getByTestId('input-offer-amount'),{target:{value:'42.50'}});
+  fireEvent.click(screen.getByRole('button',{name:'Send offer'}));
+  expect(state.create.mock.calls[0][0]).toEqual({data:{listingId:12,amountCents:4250}});
+});
+it('accepted buyer can open the existing shipping checkout, not a direct payment',()=>{
+  state.me='buyer';state.offers=[{...offer,status:'accepted'}];
+  mount(<MarketplaceOffersPanel />);
+  const button=screen.getAllByRole('button').find(b=>/shipping|checkout/i.test(b.textContent??''));
+  expect(button).toBeTruthy();
+  fireEvent.click(button!);
+  expect(screen.getByRole('heading',{name:'Delivery & shipping'})).toBeTruthy();
+  expect(screen.getByText(/Shipping is calculated before you pay/)).toBeTruthy();
+});

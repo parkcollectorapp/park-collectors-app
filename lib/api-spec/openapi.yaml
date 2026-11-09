@@ -10,6 +10,25 @@
     }
   ],
   "paths": {
+    "/collectors/marketplace/offers": {
+      "get": {
+        "operationId": "getMarketplaceOffers",
+        "responses": {"200": {"description": "Private offers for the signed-in buyer or seller.", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/MarketplaceOffer"}}}}}}
+      },
+      "post": {
+        "operationId": "createMarketplaceOffer",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MarketplaceOfferInput"}}}},
+        "responses": {"200": {"description": "Offer sent.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MarketplaceOffer"}}}}}
+      }
+    },
+    "/collectors/marketplace/offers/{id}": {
+      "post": {
+        "operationId": "respondMarketplaceOffer",
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MarketplaceOfferResponseInput"}}}},
+        "responses": {"200": {"description": "Offer updated.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MarketplaceOffer"}}}}}
+      }
+    },
     "/collectors/reference-wishlist": {
       "get": {
         "operationId": "getMyReferenceWishlist",
@@ -1838,6 +1857,18 @@
       "MarketplaceCheckoutInput": {
         "type":"object","required":["quoteToken","address"],
         "properties":{"quoteToken":{"type":"string","minLength":1,"maxLength":5000},"address":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"}}
+      },
+      "MarketplaceOfferInput": {
+        "type":"object","required":["listingId","amountCents"],
+        "properties":{"listingId":{"type":"integer","minimum":1},"amountCents":{"type":"integer","minimum":1,"maximum":99999999}}
+      },
+      "MarketplaceOfferResponseInput": {
+        "type":"object","required":["version","action"],
+        "properties":{"version":{"type":"integer","minimum":1},"action":{"type":"string","enum":["accept","decline","counter"]},"amountCents":{"type":"integer","minimum":1,"maximum":99999999}}
+      },
+      "MarketplaceOffer": {
+        "type":"object","required":["id","listingId","buyerId","sellerId","buyerName","sellerName","title","amountCents","status","proposerId","version","available"],
+        "properties":{"id":{"type":"integer"},"listingId":{"type":"integer"},"buyerId":{"type":"string"},"sellerId":{"type":"string"},"buyerName":{"type":"string"},"sellerName":{"type":"string"},"title":{"type":"string"},"amountCents":{"type":"integer"},"status":{"type":"string"},"proposerId":{"type":"string"},"version":{"type":"integer"},"available":{"type":"boolean"}}
       },
       "MarketplaceShippingQuote": {
         "type":"object","required":["quoteToken","itemCents","shippingCents","grossCents","estimated","testRate","label","expiresAt"],
