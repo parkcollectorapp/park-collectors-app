@@ -31,6 +31,7 @@ export function listingToInput(listing: Listing, mode: 'edit' | 'duplicate' = 'd
     sellerZip: listing.sellerZip, packageWeightOz: listing.packageWeightOz, condition: listing.condition, notes: listing.notes,
     photoSource: bucket ? listing.photoSource ?? 'catalog' : 'upload', photoIds: [...(listing.photoIds ?? [])],
     productCategory: category, itemTitle: bucket ? undefined : (listing as CategorizedListing).itemTitle ?? listing.bucketName,
+    referenceItemId: bucket ? null : listing.referenceItemId ?? null,
     saleUnit: listing.saleUnit ?? 'single', itemCount: listing.itemCount ?? 1,
     quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(listing.quantityAvailable ?? 1) || 1)),
     bundleEligible: listing.bundleEligible !== false,
@@ -42,7 +43,7 @@ export function listingToInput(listing: Listing, mode: 'edit' | 'duplicate' = 'd
 /** Normalises the payload: bucket listings drop itemTitle; non-bucket listings send empty bucketId and uploaded photos. */
 export function normaliseListingInput(input: CategorizedInput): CategorizedInput {
   const form: CategorizedInput = { ...input, quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(input.quantityAvailable ?? 1) || 1)), bundleEligible: input.bundleEligible !== false };
-  if (isBucketCategory(form.productCategory)) { const { itemTitle: _drop, ...rest } = form; void _drop; return { ...rest, productCategory: 'bucket' }; }
+  if (isBucketCategory(form.productCategory)) { const { itemTitle: _drop, ...rest } = form; void _drop; return { ...rest, productCategory: 'bucket', referenceItemId: null }; }
   return { ...form, bucketId: '', photoSource: 'upload', itemTitle: (form.itemTitle ?? '').trim() };
 }
 

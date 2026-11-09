@@ -132,7 +132,7 @@ export function AccountNotifications() {
   };
 
   return <section ref={panelRef} className="notify-panel surface" style={{scrollMarginTop:160}} aria-labelledby="notify-title" data-testid="panel-notifications">
-    <div className="form-section-title"><BellRing size={20} /><div><h2 id="notify-title" className="story">Notifications</h2><p>Alerts say who wrote or what sold. Message text and contact details are never included.</p></div></div>
+    <div className="form-section-title"><BellRing size={20} /><div><h2 id="notify-title" className="story">Notifications</h2><p>Alerts cover messages, sales, and wishlist matches. Message text and contact details are never included.</p></div></div>
     {settings.isLoading ? <div className="loading-grid" aria-label="Loading notification settings"><div className="skeleton skeleton-wide" /><div className="skeleton" /></div>
       : settings.isError || !settings.data ? <div className="notify-note" role="alert"><p>Your notification settings could not be loaded. Nothing has changed.</p><button type="button" className="button-quiet" data-testid="button-retry-notifications" onClick={() => void settings.refetch()}>Try again</button></div>
       : <>
@@ -158,6 +158,10 @@ export function AccountNotifications() {
             : device === 'working' || device === 'checking' ? <span className="notify-pill" data-testid="status-push-working"><LoaderCircle size={14} className="animate-spin" /> {device === 'checking' ? 'Checking' : 'Working'}</span>
             : null}
         </div>
+        <div className="notify-row">
+          <Mail size={18} aria-hidden="true" />
+          <div className="notify-copy"><h3>Wishlist matches</h3><p>When an item on your wishlist is approved for sale, we email you a link to its listing. Enable push on this device for an alert too. Private wishlists also receive matches; sellers cannot see who was notified. Remove the item from your wishlist to stop its future match alerts.</p></div>
+        </div>
         {error && <p className="notify-warning" role="alert" data-testid="text-push-error"><TriangleAlert size={15} /> {error}</p>}
       </>}
   </section>;
@@ -169,7 +173,7 @@ function DeviceCopy({ state }: { state: DeviceState }) {
     unsupported: 'This browser does not support web push. Email alerts still work.',
     'needs-home-screen': 'On iPhone and iPad, add this app to your Home Screen first (Share, then Add to Home Screen), open it from there, and return here.',
     denied: 'Notifications are blocked for this site. Allow them in your browser or system settings, then reload this page.',
-    off: 'Off. Turn on to get new message and sold listing alerts on this device only.',
+    off: 'Off. Turn on to get message, sold listing, and wishlist match alerts on this device only.',
     on: 'On for this device. Other collectors who sign in here will not see your alerts.',
     working: 'Waiting for your browser and our server to confirm.',
   };

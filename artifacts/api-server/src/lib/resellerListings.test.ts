@@ -8,7 +8,7 @@ after(() => pool.end());
 
 test("bucket listings remain available to ordinary collectors and permit repeated listings", () => {
   const input = { bucketId: "2", photoSource: "catalog" };
-  assert.deepEqual(validateResellerItem(input, "Collector"), { productCategory: "bucket", itemTitle: null });
+  assert.deepEqual(validateResellerItem(input, "Collector"), { productCategory: "bucket", itemTitle: null, referenceItemId: null });
   assert.deepEqual(validateResellerItem(input, "Disney Shopper"), validateResellerItem(input, "Collector"));
 });
 

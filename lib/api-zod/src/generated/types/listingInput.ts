@@ -30,6 +30,11 @@ export interface ListingInput {
      * @nullable
      */
   itemTitle?: string | null;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  referenceItemId?: string | null;
   photoSource?: ListingInputPhotoSource;
   /** @maxItems 5 */
   photoIds?: string[];

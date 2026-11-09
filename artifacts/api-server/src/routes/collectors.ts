@@ -43,6 +43,8 @@ import { collectorRankings } from "../lib/collectorRankings";
 import { saleAmounts } from "../lib/marketplacePolicy";
 import { listingPhotoUrls, prepareListingPhotos } from "../lib/listingPhotos";
 import { withdrawalPeriod } from "../lib/listingWithdrawals";
+import { enqueueWishlistListingAlerts, wishlistTransactionSql } from "../lib/wishlistListingAlerts";
+import { kickMemberNotifications } from "../lib/memberNotifications";
 import { DeleteListingBody, GetListingWithdrawalReportResponse } from "@workspace/api-zod";
 import {
   CreateListingBody,
@@ -536,6 +538,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       saleUnit: listingsTable.saleUnit,
       itemCount: listingsTable.itemCount,
       itemTitle: listingsTable.itemTitle,
+      referenceItemId: listingsTable.referenceItemId,
       catalogImageUrl: bucketsTable.imageUrl,
       photoSource: listingsTable.photoSource,
       photoIds: listingsTable.photoIds,
@@ -738,16 +741,23 @@ router.post("/collectors/admin/listings/:id/review", async (req, res): Promise<v
   if (!parsed.success || !Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) {
     res.status(400).json({ error: "Choose approve or reject and provide the current listing version." }); return;
   }
-  const [updated] = await db.update(listingsTable).set({
-    reviewStatus: parsed.data.decision === "approve" ? "approved" : "rejected",
-    reviewNote: parsed.data.note?.trim() ?? "",
-    reviewedAt: new Date(), reviewedBy: currentUserId(req),
-  }).where(and(eq(listingsTable.id, id), eq(listingsTable.status, "listed"),
-    eq(listingsTable.reviewStatus, "pending"), eq(listingsTable.reviewVersion, parsed.data.version)))
-    .returning({ id: listingsTable.id });
+  const updated=await db.transaction(async tx=>{
+    const [listing]=await tx.update(listingsTable).set({
+      reviewStatus:parsed.data.decision==="approve"?"approved":"rejected",
+      reviewNote:parsed.data.note?.trim()??"",reviewedAt:new Date(),reviewedBy:currentUserId(req),
+    }).where(and(eq(listingsTable.id,id),eq(listingsTable.status,"listed"),
+      eq(listingsTable.reviewStatus,"pending"),eq(listingsTable.reviewVersion,parsed.data.version)))
+      .returning({id:listingsTable.id});
+    if(listing && parsed.data.decision==="approve") {
+      const designs=await loadCatalogDesigns(tx);
+      await enqueueWishlistListingAlerts(wishlistTransactionSql(statement=>tx.execute(statement)),id,key=>[...designs.designReleaseIds(key)]);
+    }
+    return !!listing;
+  });
   if (!updated) {
     res.status(409).json({ error: "This listing changed, was reviewed, or is no longer available. Refresh before reviewing it." }); return;
   }
+  if(parsed.data.decision==="approve") kickMemberNotifications();
   res.json({ success: true });
 });
 

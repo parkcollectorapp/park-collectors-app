@@ -1,6 +1,7 @@
 import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
-import { sendMemberPush, sendMessageEmail, sendOfferEmail, type NotificationSql } from "./memberNotificationTransport";
+import { sendMemberPush, sendMessageEmail, sendOfferEmail, sendWishlistEmail, type NotificationSql } from "./memberNotificationTransport";
+import { wishlistListingStillRelevant } from "./wishlistListingAlerts";
 
 type Event = { id: string; member_id: string; kind: string; source_id: string; thread_id: string | null };
 export async function enqueueMessageNotification(sql: NotificationSql, memberId: string, messageId: number, threadId: string) {
@@ -15,6 +16,8 @@ export async function enqueueSaleNotification(sql: NotificationSql, memberId: st
 }
 
 export function notificationPayload(event: Event) {
+  if (event.kind === "wishlist") return {memberId:event.member_id,title:"An item on your wishlist is for sale!",
+    body:"A matching Marketplace listing is now available. Tap to view it.",url:`/listings/${encodeURIComponent(event.source_id)}`,tag:`wishlist:${event.source_id}`};
   if (event.kind === "offer") return {memberId:event.member_id,title:"Marketplace offer update",
     body:"You have a new offer or response. Open Marketplace to review.",url:"/listings#offers",tag:`offer:${event.source_id}`};
   return event.kind === "message"
@@ -25,6 +28,7 @@ export function notificationPayload(event: Event) {
 }
 
 export async function notificationStillRelevant(sql: NotificationSql, event: Event) {
+  if (event.kind === "wishlist") return wishlistListingStillRelevant(sql,event.source_id,event.member_id);
   if (event.kind === "offer") {
     const {rows:[offer]} = await sql.query(`SELECT 1 FROM marketplace_offers o WHERE o.id=$1
       AND $2 IN(o.buyer_id,o.seller_id) AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE
@@ -65,6 +69,7 @@ export async function fanOutMemberPush(sql: NotificationSql) {
 }
 
 export async function processMemberEmails(sql: NotificationSql, send=sendMessageEmail) {
+  await processWishlistEmails(sql);
   await processOfferEmails(sql);
   const {rows}=await sql.query(`SELECT e.*,p.email,p.email_messages FROM member_notification_events e
     JOIN collector_profiles p ON p.id=e.member_id WHERE e.kind='message'
@@ -103,6 +108,32 @@ export async function processMemberEmails(sql: NotificationSql, send=sendMessage
       await sql.query(`UPDATE member_notification_events SET email_next_attempt=GREATEST(email_next_attempt,now()+interval '1 minute')
         WHERE member_id=$1 AND thread_id=$2 AND email_status IN('pending','retry')`,[event.member_id,event.thread_id]);
       logger.warn("Message email could not be confirmed; durable retry scheduled");
+    }
+  }
+}
+
+export async function processWishlistEmails(sql: NotificationSql, send=sendWishlistEmail) {
+  const {rows}=await sql.query(`SELECT e.*,p.email FROM member_notification_events e
+    JOIN collector_profiles p ON p.id=e.member_id WHERE e.kind='wishlist'
+      AND e.email_status IN('pending','retry') AND e.email_next_attempt<=now()
+      ORDER BY e.created_at,e.id LIMIT 30`);
+  for (const event of rows) {
+    if (!event.email?.trim() || !await notificationStillRelevant(sql,event)) {
+      await sql.query("UPDATE member_notification_events SET email_status='skipped' WHERE id=$1",[event.id]); continue;
+    }
+    if (event.email_first_attempt && Date.now()-new Date(event.email_first_attempt).getTime()>23*3600_000) {
+      await sql.query("UPDATE member_notification_events SET email_status='failed',email_error='Wishlist email exceeded safe retry window.' WHERE id=$1",[event.id]); continue;
+    }
+    await sql.query("UPDATE member_notification_events SET email_first_attempt=COALESCE(email_first_attempt,now()) WHERE id=$1",[event.id]);
+    try {
+      const provider=await send(event.email,event.source_id,`collector-${event.id}`);
+      await sql.query(`UPDATE member_notification_events SET email_status='sent',email_sent_at=now(),
+        email_provider_id=$2,email_error=NULL WHERE id=$1`,[event.id,provider]);
+    } catch {
+      await sql.query(`UPDATE member_notification_events SET email_status='retry',
+        email_error='Wishlist email could not be confirmed; queued for retry.',
+        email_next_attempt=now()+interval '1 minute' WHERE id=$1`,[event.id]);
+      logger.warn("Wishlist email could not be confirmed; durable retry scheduled");
     }
   }
 }

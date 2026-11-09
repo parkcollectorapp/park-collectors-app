@@ -24,6 +24,8 @@ export interface Listing {
   productCategory?: ListingProductCategory;
   /** @nullable */
   itemTitle?: string | null;
+  /** @nullable */
+  referenceItemId?: string | null;
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
   photoUrls?: string[];

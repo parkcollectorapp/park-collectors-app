@@ -23,6 +23,7 @@
 - [Owner financial reports](owner-financial-reports.md) — monthly membership receipts and released marketplace fees are separate; buyer totals include seller money, not platform income.
 - [Owner access](owner-access-policy.md) — dashboard access is restricted to two explicitly approved accounts; lifetime membership does not grant admin rights.
 - [Marketplace notifications](marketplace-notification-policy.md) — buyer/seller order emails follow verified payment, shipment tracking, and delivery, not marketing preferences.
+- [Wishlist match alerts](wishlist-match-alert-policy.md) — notify at listing approval across all categories, including private wishlists; keep recipients private and avoid duplicate alerts.
 - [Marketplace postage](marketplace-postage-policy.md) — platform-paid EasyPost labels reduce seller proceeds once; label creation is not shipment or delivery.
 - [Seller feedback](seller-feedback-policy.md) — buyer reviews follow verified delivery; separate from sales-volume ranks and never a condition of payout.
 - [Member referrals](member-referral-policy.md) — Collector referrals earn one free month after the referred member’s first successful membership payment, not signup.

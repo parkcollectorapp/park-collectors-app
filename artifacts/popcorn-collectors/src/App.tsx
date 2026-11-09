@@ -85,6 +85,7 @@ import { CatalogCategoryPage, CatalogChooser } from '@/components/CatalogChooser
 import { ReferenceItemDetail } from '@/components/ReferenceItemDetail';
 import { ReferenceWishlistPage, WishlistNav } from '@/components/ReferenceWishlist';
 import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
+import { ListingCatalogMatch } from '@/components/ListingCatalogMatch';
 import { MarketplaceOffersPanel } from '@/components/MarketplaceOffers';
 import { MarketplaceBundle } from '@/components/MarketplaceBundle';
 import { CategorySelector } from '@/components/CategorySelector';
@@ -560,9 +561,9 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
         <p className="listing-form-review-note" data-testid="text-listing-approval-notice">{editing ? 'Saving changes sends this listing back to the owner for review. It is hidden from shoppers until approved again.' : 'Every new listing is reviewed by the owner before shoppers can see it.'}</p>
         {form.type !== 'trade' && <SellerShippingAgreement accepted={shippingAccepted} onChange={setShippingAccepted} />}
         {editing && editing.reviewStatus === 'rejected' && editing.reviewNote && <p className="form-error" data-testid="text-edit-review-note">Owner note: {editing.reviewNote}</p>}
-        {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, saleUnit: 'single', itemCount: 1, photoSource: f.photoIds?.length ? 'upload' : 'catalog' } : { ...f, productCategory, saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
+        {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, referenceItemId: null, saleUnit: 'single', itemCount: 1, photoSource: f.photoIds?.length ? 'upload' : 'catalog' } : { ...f, productCategory, referenceItemId: null, saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
         {nonBucket
-          ? <><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder="e.g. Haunted Mansion 50th anniversary pin" /></label><p className="listing-fee-preview" data-testid="text-upload-required">{categoryLabels[form.productCategory as ProductCategory]} listings are not in the bucket catalog, so at least one uploaded photo of the actual item is required.</p></>
+          ? <><ListingCatalogMatch form={form} onChange={setForm} /><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder="e.g. Haunted Mansion 50th anniversary pin" /></label><p className="listing-fee-preview" data-testid="text-upload-required">Upload at least one photo of the actual item you are selling.</p></>
           : <label>Bucket<select className="input-night" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value })}><option value="">Choose from catalog</option>{buckets?.map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label>}
         <label>Offer type<select className="input-night" value={form.type} onChange={e => { setForm({ ...form, type: e.target.value as ListingInput['type'] }); setShippingAccepted(false); }}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
         <ListingPhotoPicker uploadOnly={nonBucket} source={nonBucket ? 'upload' : form.photoSource} photoIds={form.photoIds} catalogUrl={nonBucket ? undefined : buckets?.find(bucket => bucket.id === form.bucketId)?.imageUrl}
@@ -680,12 +681,12 @@ function Admin() {
   return <>
     <TitleBlock eyebrow="OWNER'S DESK" title="Owner dashboard" desc="The community at a glance. Admin access is confirmed by the server, never the browser." />
     <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+    <ListingModeration />
     <OwnerSalesReports ownerId={me?.id} />
     <ListingWithdrawalReport ownerId={me?.id} />
     <MemberUsageReport ownerId={me?.id} />
     <section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name} <FoundingBadge show={isFoundingFlag(m)} compact /></strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section>
     <AdminOrders meId={me?.id} />
-    <ListingModeration />
     <ContributionModeration />
     <section>
       <TitleBlock eyebrow="CATALOG MANAGEMENT" title="Catalog steward" />

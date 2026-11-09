@@ -15,6 +15,7 @@ export function referenceSaleInput(itemId: string) {
     ...blankListingInput(),
     productCategory: saleCategories[item.category],
     itemTitle: item.name,
+    referenceItemId: item.id,
     photoSource: 'upload' as const,
   } : null;
 }
