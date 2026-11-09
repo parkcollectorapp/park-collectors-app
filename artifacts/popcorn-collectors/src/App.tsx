@@ -6,6 +6,9 @@ import { referenceSaleInput } from './lib/catalogSale';
 import { useGetMemberReferenceWishlist, getGetMemberReferenceWishlistQueryKey } from '@workspace/api-client-react';
 import { SellToWishlist } from './components/SellToWishlist';
 import { MemberWishlistItems } from './components/MemberWishlistItems';
+import { MemberHome } from './components/MemberHome';
+import './components/home-navigation.css';
+import { House } from 'lucide-react';
 import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
 import { RareFact } from './components/RareFact';
 import { BehindBucket } from './components/BehindBucket';
@@ -135,6 +138,7 @@ function Ribbon() {
 }
 
 const nav = [
+  ['Home', '/', House],
   ['Catalog', '/catalog', Compass], ['My collection', '/collection', TicketCheck], ['Wishlist', '/wishlist', Heart],
   ['Marketplace', '/listings', Bookmark], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound], ['Messages', '/messages', MessageCircle],
 ] as const;
@@ -150,7 +154,8 @@ function Shell({ children }: { children: ReactNode }) {
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn), retry: false } });
   return <div className="app-shell"><Ribbon /><header className={`topbar ${isSignedIn ? 'topbar-member' : ''}`}>
     {isSignedIn && <button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>}
-    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${href==='/messages'?'desktop-messages-link':''} ${loc === href || (href === '/catalog' && (loc === '/' || loc.startsWith('/catalog/'))) || (href === '/messages' && loc.startsWith('/messages/')) || (href === '/collection' && loc.startsWith('/collection/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}
+    {isSignedIn && <Link href="/" className="mobile-home-link button-quiet" onClick={()=>setMenuOpen(false)} aria-current={loc==='/'?'page':undefined}><House size={18} aria-hidden="true"/>Home</Link>}
+    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${href==='/messages'?'desktop-messages-link':''} ${loc === href || (href === '/catalog' && loc.startsWith('/catalog/')) || (href==='/members'&&loc==='/leaderboard') || (href === '/messages' && loc.startsWith('/messages/')) || (href === '/collection' && loc.startsWith('/collection/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}
       <MobileAccountMenu unread={unreadMessages} close={()=>setMenuOpen(false)} signOut={()=>{void signOut({redirectUrl:basePath||'/'});}} />
     </nav>}
     <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="founding-badge founding-badge-compact" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<MobileNotificationLink /><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
@@ -268,7 +273,7 @@ function BucketDetail() {
     mutation.mutate({ id: bucket.id, data: { [field]: value } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); } });
   };
   return <>
-    <Link href="/" className="back-link"><ArrowLeft size={16} /> Back to catalog</Link>
+    <Link href="/catalog/buckets" className="back-link"><ArrowLeft size={16} /> Back to catalog</Link>
     <BucketAwardRibbon story={bucket.behindBucketStory} />
     <div className="detail-layout">
       <div className="detail-sidebar">
@@ -430,7 +435,7 @@ function Collection({ wishlist = false }: { wishlist?: boolean }) {
           {bucket.purchasePrice != null || bucket.purchaseLocation || bucket.memory ? 'Edit paid amount & purchase location' : 'Add amount paid & where you bought it'}
         </button>
       </>}
-    </div>)}</div> : <EmptyState title={wishlist ? 'Your wish list is waiting' : 'Your cabinet is ready for its first memory'} detail={wishlist ? 'Browse the catalog and save the pieces you hope to find.' : 'Mark a bucket as yours from the catalog. Then use the purchase-details button beneath it to record what you paid and where you bought it.'} icon={wishlist ? Heart : TicketCheck} action={<Link href="/" className="button-gold">Explore the catalog <ArrowRight size={16} /></Link>} />}
+    </div>)}</div> : <EmptyState title={wishlist ? 'Your wish list is waiting' : 'Your cabinet is ready for its first memory'} detail={wishlist ? 'Browse the catalog and save the pieces you hope to find.' : 'Mark a bucket as yours from the catalog. Then use the purchase-details button beneath it to record what you paid and where you bought it.'} icon={wishlist ? Heart : TicketCheck} action={<Link href="/catalog" className="button-gold">Explore the catalog <ArrowRight size={16} /></Link>} />}
     {editingBucket && <div className="modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setEditingBucket(null); }}>
       <section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="collection-details-title">
         <div className="modal-head"><div><div className="eyebrow">PRIVATE TO YOU</div><h2 className="story" id="collection-details-title">{editingBucket.name}</h2></div><button className="icon-only" type="button" onClick={() => setEditingBucket(null)} aria-label="Close purchase details"><X /></button></div>
@@ -461,7 +466,9 @@ function Releases() {
   return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced Buckets, Sippers, Pins, Loungefly, Ears, and Medallions that have not been released yet, with the nearest release dates first." /><div className="releases-note surface"><Sparkles size={18} /><span>Upcoming announcements appear here, including those with a release date still to be announced. Dated releases leave this feed on release day (Eastern time), but remain in the catalog. Availability and dates may be unconfirmed where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : <NewReleaseFeed buckets={data ?? []} renderBucket={b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />} />}</>;
 }
 
-function Listings({ resellerDashboard = false, sharedListingId }: { resellerDashboard?: boolean; sharedListingId?: string }) {
+function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOnly=false, sharedListingId }: { resellerDashboard?: boolean; ownOnly?:boolean; sharedListingId?: string }) {
+  // Ordinary members share the seller-management layout without gaining Reseller access.
+  const resellerDashboard=resellerDashboardRequested||ownOnly;
   const search = useSearch();
   const [, setLocation] = useLocation();
   const requestedBucket = new URLSearchParams(search).get('bucketId');
@@ -494,7 +501,7 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
       marketplaceResults.current?.focus({ preventScroll: true });
     });
   };
-  const here = resellerDashboard ? '/reseller' : '/listings';
+  const here = ownOnly ? '/my-listings' : resellerDashboard ? '/reseller' : '/listings';
   useEffect(() => {
     if (!requestedBucket && !requestedReference) return;
     if (requestedBucket && !buckets) return;
@@ -513,7 +520,7 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
     setLocation(here, { replace: true });
   }, [requestedBucket, requestedReference, requestedMember, requestedMemberName, buckets, setLocation, here]);
   if (resellerDashboard && profileLoading) return <LoadingState />;
-  if (resellerDashboard && !reseller) return <EmptyState title="Reseller dashboard is for Resellers" detail="This workspace opens for members whose account type is Reseller. You can update your member type in account settings." icon={LockKeyhole} action={<Link href="/account" className="button-quiet" data-testid="link-reseller-account">Account settings</Link>} />;
+  if (resellerDashboardRequested && !reseller) return <EmptyState title="Reseller dashboard is for Resellers" detail="This workspace opens for members whose account type is Reseller. You can update your member type in account settings." icon={LockKeyhole} action={<Link href="/account" className="button-quiet" data-testid="link-reseller-account">Account settings</Link>} />;
   const ownListings = listings?.filter(l => l.memberId === profile?.id) || [];
   const split = splitForShopper(listings || [], profile?.id);
   const marketCounts = marketplaceGroupCounts(split.publicListings);
@@ -541,7 +548,7 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
     </>;
   }
   return <>
-    {resellerDashboard
+    {ownOnly ? <TitleBlock eyebrow="YOUR MARKETPLACE ITEMS" title="My listings" desc="Check and manage your listings across all six categories, including items awaiting approval." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet">Browse marketplace</Link><Link href="/orders" className="button-quiet">My orders</Link><button className="button-gold" onClick={()=>reset()}><Plus size={17}/>New listing</button></div>}/> : resellerDashboard
       ? <TitleBlock eyebrow="RESELLER DASHBOARD" title="Your reseller shelf" desc="Every piece you have listed, in one place. Popcorn Bucket, Sippers, Pins, Loungefly, Medallions, and Ears listings each stay separate." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet" data-testid="link-public-marketplace">Public marketplace</Link><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> New listing</button></div>} />
       : <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions">{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />}
     {!resellerDashboard && <CategorySelector label="Marketplace categories" testPrefix="marketplace" active={marketCategory} counts={isLoading || isError ? undefined : marketCounts} status={isLoading ? 'loading' : isError ? 'error' : 'ready'} onSelect={selectMarketCategory} onRetry={() => void refetch()} />}
@@ -593,10 +600,11 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
   </>;
 }
 
-function Members() {
+function Members({ initialView='directory' }: {initialView?:'directory'|'rankings'}) {
   const { data, isLoading, isError, refetch } = useGetMembers({ query: { queryKey: getGetMembersQueryKey(), refetchOnMount: 'always', refetchInterval: 30_000 } });
   const [search, setSearch] = useState('');
-  const [view, setView] = useState<'directory' | 'rankings'>('directory');
+  const [view, setView] = useState<'directory' | 'rankings'>(initialView);
+  useEffect(()=>setView(initialView),[initialView]);
   const results = data?.filter(m => m.name.toLowerCase().includes(search.toLowerCase())) || [];
   const tabs = <div className="shelf-tablist" role="tablist" aria-label="Collectors view">{([['directory', 'Directory'], ['rankings', 'Top Collectors']] as const).map(([k, l]) => <button key={k} type="button" role="tab" id={`members-tab-${k}`} aria-selected={view === k} aria-controls="members-panel" className={`shelf-tab ${view === k ? 'shelf-tab-active' : ''}`} onClick={() => setView(k)} data-testid={`tab-members-${k}`}>{l}</button>)}</div>;
   if (view === 'rankings') return <><TitleBlock eyebrow="COLLECTOR COMMUNITY" title="Top Collectors" desc="A friendly leaderboard of collectors who share their cabinets." />{tabs}<div id="members-panel" role="tabpanel" aria-labelledby="members-tab-rankings"><RankingsPanel /></div></>;
@@ -782,8 +790,9 @@ function SignInPage() {
 
 function HomeRedirect() {
   const { isSignedIn } = useUser();
+  const {data:profile}=useGetMyProfile({query:{queryKey:getGetMyProfileQueryKey(),enabled:Boolean(isSignedIn),retry:false}});
   if (isSignedIn && sessionStorage.getItem('collector-signup-profile')) return <Redirect to="/account" />;
-  return isSignedIn ? <Catalog /> : <LandingPage />;
+  return isSignedIn ? <MemberHome name={profile?.name}/> : <LandingPage />;
 }
 function ProtectedAccount({ children }: { children: ReactNode }) { return <><Show when="signed-in">{children}</Show><Show when="signed-out"><div className="signed-out-panel surface"><LockKeyhole /><h2 className="story">Your cabinet is just for you</h2><p>Sign in to keep your collection, wish list, and account settings close.</p><Link href="/sign-in" className="button-gold">Sign in to continue</Link></div></Show></>; }
 function SharedMarketplaceListing({ id }: { id: string }) {
@@ -828,6 +837,7 @@ function Router() {
     <Route path="/wishlist/:category">{params => <Page><ProtectedAccount><ReferenceWishlistPage category={params.category} /></ProtectedAccount></Page>}</Route>
     <Route path="/wishlist"><Page><ProtectedAccount><Collection wishlist /></ProtectedAccount></Page></Route>
     <Route path="/listings"><Page><ProtectedAccount><Listings /></ProtectedAccount></Page></Route>
+    <Route path="/my-listings"><Page><ProtectedAccount><Listings ownOnly /></ProtectedAccount></Page></Route>
     <Route path="/listings/:id">{params => <Page><SharedMarketplaceListing id={params.id} /></Page>}</Route>
     <Route path="/reseller-rankings"><Page><ProtectedAccount><ResellerRankingsPage /></ProtectedAccount></Page></Route>
     <Route path="/reseller"><Page><ProtectedAccount><Listings resellerDashboard /></ProtectedAccount></Page></Route>
@@ -836,6 +846,7 @@ function Router() {
     <Route path="/messages"><Page><ProtectedAccount><MessagesPage /></ProtectedAccount></Page></Route>
     <Route path="/members/:id"><Page><MemberDetailPage /></Page></Route>
     <Route path="/members"><Page><Members /></Page></Route>
+    <Route path="/leaderboard"><Page><ProtectedAccount><Members initialView="rankings"/></ProtectedAccount></Page></Route>
     <Route path="/privacy"><Page><Privacy /></Page></Route>
     <Route path="/terms"><Page><MembershipTermsPage /></Page></Route>
     <Route path="/welcome"><Page><WelcomeGuidePage /></Page></Route>

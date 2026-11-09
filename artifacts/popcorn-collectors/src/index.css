@@ -241,7 +241,7 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-i
 /* Give all seven member destinations the full top row, not a wrapped sidebar. */
 @media (min-width:641px) {
   .topbar-member { width:min(1600px,calc(100% - 36px)); flex-wrap:wrap; gap:8px; }
-  .topbar-member .main-nav { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); width:100%; gap:6px; }
+  .topbar-member .main-nav { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); width:100%; gap:6px; }
   .topbar-member .nav-link { justify-content:center; padding:12px 8px; font-size:clamp(11px,1.05vw,16px); gap:7px; }
   .topbar-member .user-nav { margin-left:auto; }
 }

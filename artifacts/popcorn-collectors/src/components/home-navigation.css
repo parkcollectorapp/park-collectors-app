@@ -1,0 +1,2 @@
+.topbar .mobile-home-link{display:none}
+@media(max-width:640px){.topbar .mobile-home-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 10px;white-space:nowrap}}

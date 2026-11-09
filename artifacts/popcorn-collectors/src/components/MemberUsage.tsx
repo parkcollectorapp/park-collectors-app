@@ -37,13 +37,13 @@ const featureNames: Record<string, string> = {
 };
 
 export function usageFeatureForPath(path: string): string {
-  if (path === "/" || path === "/catalog") return "catalog";
+  if (path === "/catalog") return "catalog";
   if (path.startsWith("/bucket/")) return "bucket_details";
   if (path === "/collection") return "collection";
   if (path === "/wishlist") return "wishlist";
-  if (path === "/listings") return "marketplace";
+  if (path === "/listings" || path === "/my-listings") return "marketplace";
   if (path === "/messages" || path.startsWith("/messages/")) return "messages";
-  if (path === "/members" || path.startsWith("/members/")) return "members";
+  if (path === "/members" || path === "/leaderboard" || path.startsWith("/members/")) return "members";
   if (path === "/releases") return "new_releases";
   if (path === "/reseller" || path === "/reseller-rankings") return "reseller_dashboard";
   if (path === "/orders") return "orders";

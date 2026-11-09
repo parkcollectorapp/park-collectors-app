@@ -32,7 +32,10 @@ afterEach(() => cleanup());
 
 describe("member usage", () => {
   it("maps app locations to broad feature categories without retaining path details", () => {
-    expect(usageFeatureForPath("/")).toBe("catalog");
+    expect(usageFeatureForPath("/")).toBe("other");
+    expect(usageFeatureForPath("/catalog")).toBe("catalog");
+    expect(usageFeatureForPath("/my-listings")).toBe("marketplace");
+    expect(usageFeatureForPath("/leaderboard")).toBe("members");
     expect(usageFeatureForPath("/bucket/130")).toBe("bucket_details");
     expect(usageFeatureForPath("/messages/private-id")).toBe("messages");
     expect(usageFeatureForPath("/unknown/private-id")).toBe("other");
