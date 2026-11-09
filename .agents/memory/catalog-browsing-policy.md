@@ -8,13 +8,25 @@ The signed-in home is now a welcome page with choices for exploring the catalogs
 
 **How to apply:** Show each design once. Apply the owner's browsing exceptions below before using the first recorded character tag; a selected Character filter may bring a secondary tag forward. Untagged designs belong in Other designs. Do not rewrite stored catalog tags to organize the display.
 
+Bucket search must find designs by character, their movie or series where
+applicable, and every park and year in their recorded release history,
+including re-releases rather than only the first release year.
+
+**Why:** The owner requested this for the whole bucket catalog rather than
+continuing to add search terms one design at a time.
+
+**How to apply:** Keep search associations separate from character grouping
+and release facts. Extend relevant associations for new designs; do not invent
+movie origins for original park characters or infer park availability from a
+character's franchise.
+
 Bucket browsing must offer a Star Wars shortcut covering the franchise's characters, droids, and vehicles. Every bucket with Mickey in its title belongs under Mickey Mouse.
 
 **Why:** The owner requested quick Star Wars browsing and a single Mickey Mouse group instead of separate Mickey-name variants.
 
 **How to apply:** Apply these as display/filter aliases across grouped designs and release names without merging records or changing member ownership. Preserve all six combinable release filters.
 
-Jabba the Hutt and BDX-Droid must have their own character groups while also carrying the Star Wars tag.
+Jabba the Hutt, BDX-Droid, Tauntaun, TIE Fighter, AT-AT, Salvaged Protocol Droid, Salvaged Clone Trooper Helmet, MSE-6 Mouse Droid, and Han Solo must have their own character groups while also carrying the Star Wars tag.
 
 **Why:** The owner explicitly wants these characters discoverable individually, not placed in Other designs or only in the franchise group.
 

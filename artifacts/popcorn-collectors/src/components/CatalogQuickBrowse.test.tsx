@@ -64,6 +64,76 @@ describe('bucket quick browsing', () => {
     }
   });
 
+  it('keeps Han Solo in his own group with Star Wars, park and year searches', () => {
+    const item = bucket('Han Solo in Carbonite', ['Han Solo', 'Star Wars']);
+    item.releases[0].year = 2015;
+    item.releases[0].park = "Disney's Hollywood Studios";
+    expect(catalogCharacterGroups([item])[0].character).toBe('Han Solo');
+    expect(catalogCharacterGroups([item], 'Star Wars')[0].character).toBe('Star Wars');
+    for (const query of ['han solo', 'star wars', 'hollywood studios', '2015']) {
+      expect(matchesCatalog(item, query, blank)).toBe(true);
+    }
+    expect(matchesCatalog(item, '', { ...blank, character: 'Han Solo' })).toBe(true);
+    expect(matchesCatalog(item, '', { ...blank, character: 'Star Wars' })).toBe(true);
+  });
+
+  it('keeps MSE-6 Mouse Droid in its own group and includes it in Star Wars browsing and search', () => {
+    const item = bucket('MSE-6 Mouse Droid', ['MSE-6 Mouse Droid', 'Star Wars']);
+    expect(catalogCharacterGroups([item])[0].character).toBe('MSE-6 Mouse Droid');
+    expect(catalogCharacterGroups([item], 'Star Wars')[0].character).toBe('Star Wars');
+    expect(matchesCatalog(item, 'star wars', blank)).toBe(true);
+    expect(matchesCatalog(item, '', { ...blank, character: 'Star Wars' })).toBe(true);
+    expect(matchesCatalog(item, '', { ...blank, character: 'MSE-6 Mouse Droid' })).toBe(true);
+    expect(catalogOptions([item], 'character')).toContain('MSE-6 Mouse Droid');
+  });
+
+  it('keeps TIE Fighter in its own group and includes it in Star Wars browsing and search', () => {
+    const item = bucket('Star Wars TIE Fighter', ['TIE Fighter', 'Star Wars']);
+    expect(catalogCharacterGroups([item])[0].character).toBe('TIE Fighter');
+    expect(catalogCharacterGroups([item], 'Star Wars')[0].character).toBe('Star Wars');
+    expect(matchesCatalog(item, 'star wars', blank)).toBe(true);
+    expect(matchesCatalog(item, '', { ...blank, character: 'Star Wars' })).toBe(true);
+    expect(matchesCatalog(item, '', { ...blank, character: 'TIE Fighter' })).toBe(true);
+    expect(catalogOptions([item], 'character')).toEqual(['Star Wars', 'TIE Fighter']);
+  });
+
+  it('keeps Tauntaun in its own group and includes it in Star Wars and May 4th searches', () => {
+    const item = bucket('Tauntaun', ['Tauntaun', 'Star Wars']);
+    item.releases[0].notes = 'Season of the Force release. Star Wars / May 4th.';
+    expect(catalogCharacterGroups([item])[0].character).toBe('Tauntaun');
+    expect(catalogCharacterGroups([item], 'Star Wars')[0].character).toBe('Star Wars');
+    for (const search of ['star wars', 'May 4th']) {
+      expect(matchesCatalog(item, search, blank)).toBe(true);
+    }
+    expect(matchesCatalog(item, 'May 4th', { ...blank, character: 'Star Wars' })).toBe(true);
+  });
+
+  it.each(['AT-AT', 'Salvaged Protocol Droid'])('keeps %s separate and searchable by Star Wars and May 4th', character => {
+    const item = bucket(character, [character, 'Star Wars']);
+    item.releases[0].notes = 'Star Wars / May 4th.';
+    expect(catalogCharacterGroups([item])[0].character).toBe(character);
+    expect(catalogCharacterGroups([item], 'Star Wars')[0].character).toBe('Star Wars');
+    expect(catalogOptions([item], 'character')).toContain(character);
+    for (const search of ['star wars', 'may 4th']) {
+      expect(matchesCatalog(item, search, blank)).toBe(true);
+      expect(matchesCatalog(item, search, { ...blank, character })).toBe(true);
+      expect(matchesCatalog(item, search, { ...blank, character: 'Star Wars' })).toBe(true);
+    }
+  });
+
+  it('keeps Salvaged Clone Trooper Helmet separate and searchable by franchise, helmets, and May 4th', () => {
+    const character = 'Salvaged Clone Trooper Helmet';
+    const item = bucket(character, [character, 'Star Wars']);
+    item.releases[0].notes = 'May the 4th release. Star Wars helmets / May 4th.';
+    expect(catalogCharacterGroups([item])[0].character).toBe(character);
+    expect(catalogCharacterGroups([item], 'Star Wars')[0].character).toBe('Star Wars');
+    for (const search of ['star wars', 'helmets', 'may 4th']) {
+      expect(matchesCatalog(item, search, blank)).toBe(true);
+      expect(matchesCatalog(item, search, { ...blank, character })).toBe(true);
+      expect(matchesCatalog(item, search, { ...blank, character: 'Star Wars' })).toBe(true);
+    }
+  });
+
   it('buttons select the matching family, update counts/results and return to all buckets', () => {
     function Harness() {
       const [filters, setFilters] = useState(blank);

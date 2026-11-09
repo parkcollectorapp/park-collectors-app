@@ -13,6 +13,13 @@ type ConfirmedCrossNameDesignGroup = {
 
 const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
   {
+    canonicalId: "176",
+    releases: [
+      { id: "176", name: "Mr. Toad's Wild Ride" },
+      { id: "205", name: "Mr. Toad with Disney100 Strap" },
+    ],
+  },
+  {
     canonicalId: "58",
     releases: [
       { id: "58", name: "Oogie Boogie Glow-in-the-Dark" },

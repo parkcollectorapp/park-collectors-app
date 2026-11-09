@@ -1,5 +1,6 @@
 import type { Bucket } from '@workspace/api-client-react';
 import { catalogBrowseCharacters } from './catalogBrowseCharacters';
+import { catalogSearchTerms, normalizeCatalogSearch } from './catalogSearchTerms';
 
 export type CatalogFilters = { year: string; destination: string; park: string; character: string; season: string; festival: string };
 
@@ -13,11 +14,15 @@ export function catalogOptions(buckets: Bucket[], key: keyof CatalogFilters): st
 }
 
 export function matchesCatalog(bucket: Bucket, search: string, filters: CatalogFilters): boolean {
-  const text = [bucket.name, ...bucket.releases.flatMap(release => [
+  const query = normalizeCatalogSearch(search);
+  const releaseYearQuery = /^\d{4}$/.test(query) ? query : '';
+  const text = normalizeCatalogSearch([bucket.name, ...catalogSearchTerms(bucket.name), ...bucket.characters, ...bucket.releases.flatMap(release => [
     release.name, release.year, release.park, release.destination, release.notes,
+    ...catalogSearchTerms(release.name),
     ...release.characters, ...release.seasons, ...release.festivals,
-  ])].join(' ').toLowerCase();
-  return text.includes(search.toLowerCase()) && bucket.releases.some(release =>
+  ])].join(' '));
+  return (Boolean(releaseYearQuery) || text.includes(query)) && bucket.releases.some(release =>
+    (!releaseYearQuery || String(release.year) === releaseYearQuery) &&
     (!filters.year || String(release.year) === filters.year) &&
     (!filters.destination || release.destination === filters.destination) &&
     (!filters.park || release.park === filters.park) &&

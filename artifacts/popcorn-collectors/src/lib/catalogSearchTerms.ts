@@ -1,0 +1,78 @@
+// Search-only associations. These never rename designs, change character groups,
+// infer park availability, or modify the owner's release records.
+export function normalizeCatalogSearch(value: string): string {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/['’‘]/g, '').replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+}
+
+const associations: readonly [RegExp, string][] = [
+  [/\bmickey\b/, 'Mickey Mouse'],
+  [/\bminnie\b/, 'Minnie Mouse'],
+  [/\bdonald\b/, 'Donald Duck'],
+  [/\bpluto\b/, 'Pluto'],
+  [/\bchip (?:n|and) dale\b/, "Chip and Dale Chip 'n' Dale"],
+  [/\bsteamboat (?:willie|minnie)\b/, 'Steamboat Willie'],
+  [/\b(?:powerline|max)\b/, 'A Goofy Movie Max Goof Powerline'],
+  [/\b(?:duffy|shelliemay|gelatoni|stellalou|linabell|cookieann)\b/, 'Duffy and Friends'],
+  [/\bshelliemay\b/, 'Shellie May'],
+  [/\bstellalou\b/, 'Stella Lou'],
+  [/\blinabell\b/, 'Lina Bell'],
+  [/\bcookieann\b/, 'Cookie Ann'],
+  [/\b(?:dumbo|casey jr)\b/, 'Dumbo'],
+  [/\bcasey jr\b/, 'Casey Junior Casey Jr'],
+  [/\btimothy\b/, 'Timothy Q. Mouse'],
+  [/\b(?:jack skellington|zero|oogie boogie|scary teddy|nightmare before christmas)\b/,
+    "The Nightmare Before Christmas Tim Burton Tim Burton's"],
+  [/\b(?:hatbox ghost|hitchhiking ghost|phineas|haunted mansion)\b/, 'The Haunted Mansion'],
+  [/\bheadless horseman\b/, 'The Adventures of Ichabod and Mr. Toad The Legend of Sleepy Hollow'],
+  [/\bmr toads?\b/, "Mr. Toad The Adventures of Ichabod and Mr. Toad The Wind in the Willows"],
+  [/\b(?:cinderella|prince charming)\b/, 'Cinderella'],
+  [/\b(?:poison apple|evil queen|seven dwarfs|snow white)\b/, 'Snow White and the Seven Dwarfs'],
+  [/\b(?:winnie the pooh|hunny pot)\b/, 'Winnie the Pooh The Many Adventures of Winnie the Pooh'],
+  [/\b(?:nemo|finding nemo)\b/, 'Finding Nemo Nemo'],
+  [/\b(?:ariel|little mermaid)\b/, 'The Little Mermaid Ariel'],
+  [/\b(?:rapunzel|tangled)\b/, 'Tangled Rapunzel'],
+  [/\b(?:arendelle|frozen)\b/, 'Frozen'],
+  [/\b(?:lightning mcqueen|tow mater|cars land|cars 20th)\b/, 'Cars'],
+  [/\b(?:tow mater|vampire tow mater)\b/, 'Mater Tow Mater'],
+  [/\b(?:sulley|monsters inc|scream canister)\b/, 'Monsters, Inc.'],
+  [/\bsulley\b/, 'Sulley Sully James P. Sullivan'],
+  [/\b(?:toy story|potato head|little green men|alien|buzz lightyear|woody|bullseye)\b/,
+    'Toy Story'],
+  [/\b(?:santa alien|little green men|toy story alien|alien pizza planet|buffalo plaid alien|santa little green alien)\b/,
+    'Little Green Alien Little Green Men Toy Story Aliens'],
+  [/\bmr potato head\b/, 'Mr. Potato Head Mister Potato Head'],
+  [/\b(?:simba|pumbaa|scar|lion king)\b/, 'The Lion King'],
+  [/\b(?:guinevere|onward)\b/, 'Onward Guinevere'],
+  [/\bbeauty and the beast\b/, 'Beauty and the Beast Belle Beast Enchanted Rose'],
+  [/\b(?:groot|guardians of the galaxy)\b/, 'Guardians of the Galaxy Marvel'],
+  [/\belliott\b/, "Pete's Dragon Elliott Elliot"],
+  [/\bvalentino\b/, 'Wish Valentino'],
+  [/\b(?:hopps|nick wilde|zootopia|zoogether)\b/, 'Zootopia Zootropolis'],
+  [/\bhopps\b/, 'Judy Hopps'],
+  [/\bmushu\b/, 'Mulan Mushu Dragon'],
+  [/\bdug\b/, 'Up Dug'],
+  [/\bspider man\b/, 'Spider-Man Spider Man Marvel Peter Parker'],
+  [/\bpeter pan\b/, 'Peter Pan'],
+  [/\bthumper\b/, 'Bambi Thumper Rabbit'],
+  [/\b(?:stitch|angel sweethearts)\b/, 'Lilo and Stitch Lilo & Stitch Stitch Experiment 626'],
+  [/\bangel sweethearts\b/, 'Angel Experiment 624'],
+  [/\bsam eagle\b/, 'The Muppets Sam Eagle Sam the Eagle'],
+  [/\bbaymax\b/, 'Big Hero 6 Baymax'],
+  [/\bcoco\b/, 'Coco'],
+  [/\bfigment\b/, 'Figment Journey Into Imagination'],
+  [/\bchuuby\b/, "Chuuby Mickey and Minnie's Runaway Railway"],
+  [/\b(?:star wars|r2 d2|bb 8|darth vader|han solo|tie fighter|at at|millennium falcon|mse 6|mouse droid|droid parts|jabba|stormtrooper|clone trooper|death star|protocol droid|bdx droid|tauntaun)\b/,
+    'Star Wars'],
+  [/\br2 d2\b/, 'R2D2 R2-D2'],
+  [/\bbb 8\b/, 'BB8 BB-8'],
+  [/\bat at\b/, 'ATAT AT-AT'],
+  [/\bjabba\b/, 'Jabba the Hutt Jabba the Hut'],
+  [/\b(?:salvaged protocol droid|salvaged clone trooper helmet|tauntaun|at at)\b/, 'May 4th May the Fourth'],
+];
+
+export function catalogSearchTerms(name: string): string[] {
+  const normalized = normalizeCatalogSearch(name);
+  return associations.filter(([pattern]) => pattern.test(normalized)).map(([, terms]) => terms);
+}

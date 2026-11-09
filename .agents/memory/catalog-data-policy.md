@@ -17,6 +17,15 @@ The catalog's scope is premium character-inspired popcorn buckets, not standard 
 
 ## Shared designs across park releases
 
+The owner confirms Mr. Toad's Wild Ride and Mr. Toad with Disney100 Strap are
+one bucket design with separate park releases, not separate collectible designs.
+
+**Why:** The owner explicitly confirmed that the Disney100 strap does not make
+this a different bucket.
+
+**How to apply:** Keep both original release names, dates, and parks in one
+design history and preserve selections on either release.
+
 The owner confirms Food & Wine Perfect Picnic Basket belongs under the same Perfect Picnic Basket design, not a separate listing.
 
 **Why:** The owner explicitly treats the Food & Wine appearance as a release despite the historical note calling it a festival variant.
@@ -119,6 +128,15 @@ matching musical features do not make the gold versions the same design.
 **How to apply:** Keep all three November releases in the red tin's history.
 Preserve its original photo, price and Christmas Fantasy Parade music fact;
 never include gold variants in this owner-approved combination.
+
+Display the red and gold tins together in a shared Christmas musical-tin
+browsing group, but keep them as separate catalog designs and collection selections.
+
+**Why:** The owner explicitly requested a shared group, not a merge of the
+different red and gold buckets.
+
+**How to apply:** Group their cards visually without remapping IDs, combining
+release histories, or changing saved ownership.
 
 ### Disney100 platinum balloon across both coasts
 

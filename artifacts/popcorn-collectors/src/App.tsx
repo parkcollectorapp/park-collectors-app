@@ -245,7 +245,7 @@ function Catalog() {
       <CatalogQuickBrowse buckets={list} search={search} filters={filters}
         onChange={character => setFilters(current => ({ ...current, character }))} />
       <div className="catalog-tools surface">
-        <label className="search-field"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search buckets, characters, parks…" aria-label="Search catalog" data-testid="input-catalog-search" /></label>
+        <label className="search-field"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search characters, movies, parks…" aria-label="Search catalog" data-testid="input-catalog-search" /></label>
         <div className="filters-row"><span className="filter-label"><Filter size={15} /> Refine</span>
           {filterLabels.map(([key, label]) => <label className="select-wrap" key={key}><span className="sr-only">{label}</span><select value={filters[key]} onChange={e => setFilters({ ...filters, [key]: e.target.value })} aria-label={`Filter by ${label}`}><option value="">{label}</option>{option(key).map(o => <option key={o} value={o}>{o}</option>)}</select><ChevronDown size={14} /></label>)}
           {Object.values(filters).some(Boolean) && <button className="clear-button" onClick={() => setFilters({ year: '', destination: '', park: '', character: '', season: '', festival: '' })}>Clear all</button>}

@@ -650,7 +650,10 @@
     "park": "Disney's Hollywood Studios",
     "notes": "Star Wars Weekends release",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Han Solo",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -747,7 +750,10 @@
     "park": "Disney's Hollywood Studios",
     "notes": "The Force Awakens period release",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "TIE Fighter",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -897,7 +903,10 @@
     "park": "Disney's Hollywood Studios",
     "notes": "Documented January availability",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "TIE Fighter",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -1165,9 +1174,12 @@
     "datePrecision": "Documented",
     "destination": "Walt Disney World",
     "park": "Disney's Hollywood Studios",
-    "notes": "The Last Jedi period release",
+    "notes": "The Last Jedi period release. Star Wars / May 4th.",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "AT-AT",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -1204,7 +1216,9 @@
     "notes": "Sculpted teacup design",
     "verification": "Moderate",
     "characters": [
-      "Up"
+      "Chip 'n' Dale",
+      "Chip",
+      "Dale"
     ],
     "seasons": [],
     "festivals": [],
@@ -1427,9 +1441,12 @@
     "datePrecision": "Documented",
     "destination": "Walt Disney World",
     "park": "Disney's Hollywood Studios",
-    "notes": "Returning Star Wars design",
+    "notes": "Returning Star Wars design. May 4th.",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "AT-AT",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -1944,7 +1961,10 @@
     "park": "Disneyland Park",
     "notes": "Galaxy's Edge period release",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "MSE-6 Mouse Droid",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -1961,7 +1981,10 @@
     "park": "Disney's Hollywood Studios",
     "notes": "Galaxy's Edge opening",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "MSE-6 Mouse Droid",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -1976,9 +1999,12 @@
     "datePrecision": "Documented",
     "destination": "Walt Disney World",
     "park": "Disney's Hollywood Studios",
-    "notes": "Returning Star Wars design",
+    "notes": "Returning Star Wars design. May 4th.",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "AT-AT",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -2701,7 +2727,10 @@
     "park": "Disney's Hollywood Studios",
     "notes": "Returning Star Wars design",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "MSE-6 Mouse Droid",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -3062,8 +3091,13 @@
     "park": "Shanghai Disneyland",
     "notes": "First durable 2022 documentation in Disney's Lunar New Year guide",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "Chip 'n' Dale",
+      "Chip",
+      "Dale"
+    ],
     "seasons": [
+      "Spring",
       "Easter",
       "Lunar New Year"
     ],
@@ -3196,7 +3230,11 @@
     "park": "Shanghai Disneyland",
     "notes": "Sunny poolside design tied to the resort's summer festivities",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "Chip 'n' Dale",
+      "Chip",
+      "Dale"
+    ],
     "seasons": [
       "Summer"
     ],
@@ -3234,7 +3272,9 @@
     "park": "Tokyo DisneySea",
     "notes": "LinaBell debut collection; character figure atop illustrated bucket",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "LinaBell"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -3251,7 +3291,9 @@
     "park": "Hong Kong Disneyland",
     "notes": "Released with LinaBell's arrival and Duffy Fans-tasy",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "LinaBell"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -3350,9 +3392,11 @@
     "datePrecision": "Exact",
     "destination": "Walt Disney World",
     "park": "Magic Kingdom",
-    "notes": "50th anniversary character-in-motorcar release",
+    "notes": "50th anniversary character-in-motorcar release. Mr Toad / rides.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Mr. Toad"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -3458,7 +3502,9 @@
     "park": "Shanghai Disneyland",
     "notes": "Gift-themed character bucket for Disney Winter Frostival",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "LinaBell"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -3860,6 +3906,9 @@
     "notes": "Donald birthday-season release",
     "verification": "Moderate",
     "characters": [
+      "Chip 'n' Dale",
+      "Chip",
+      "Dale",
       "Donald Duck"
     ],
     "seasons": [],
@@ -3895,9 +3944,11 @@
     "datePrecision": "Exact",
     "destination": "Disneyland Resort",
     "park": "Disneyland Park",
-    "notes": "First Disneyland release of the character bucket",
+    "notes": "First Disneyland release of the character bucket. Mr Toad / rides.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Mr. Toad"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -3967,9 +4018,12 @@
     "datePrecision": "Exact",
     "destination": "Walt Disney World",
     "park": "Magic Kingdom",
-    "notes": "Mickey's Not-So-Scary Halloween Party debut",
+    "notes": "Mickey's Not-So-Scary Halloween Party debut. Tim Burton's The Nightmare Before Christmas.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Mayor",
+      "The Nightmare Before Christmas"
+    ],
     "seasons": [
       "Halloween",
       "Christmas"
@@ -4010,9 +4064,12 @@
     "datePrecision": "Event start",
     "destination": "Disneyland Resort",
     "park": "Disneyland Park / Disney California Adventure",
-    "notes": "Halloween Time release",
+    "notes": "Halloween Time release. Tim Burton's The Nightmare Before Christmas.",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "Mayor",
+      "The Nightmare Before Christmas"
+    ],
     "seasons": [
       "Halloween",
       "Christmas"
@@ -4283,9 +4340,11 @@
     "datePrecision": "Exact",
     "destination": "Shanghai Disney Resort",
     "park": "Shanghai Disneyland",
-    "notes": "2024 Spring Festival collection",
+    "notes": "2024 Spring Festival collection. Mulan / Mushu / dragon.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Mushu"
+    ],
     "seasons": [
       "Easter"
     ],
@@ -4325,8 +4384,13 @@
     "park": "Disneyland Park / Disney California Adventure",
     "notes": "Spring/Easter release",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Chip 'n' Dale",
+      "Chip",
+      "Dale"
+    ],
     "seasons": [
+      "Spring",
       "Easter"
     ],
     "festivals": [],
@@ -4380,7 +4444,9 @@
     "park": "Shanghai Disneyland",
     "notes": "Duffy & Friends spring collection; exact first-sale day not preserved",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "LinaBell"
+    ],
     "seasons": [
       "Easter"
     ],
@@ -5064,7 +5130,9 @@
     "park": "Magic Kingdom",
     "notes": "Light-up, rotating music-box bucket",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Prince Charming Regal Carrousel"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": true,
@@ -5098,7 +5166,9 @@
     "park": "Shanghai Disneyland",
     "notes": "Exact day not located in a durable public archive",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "LinaBell"
+    ],
     "seasons": [
       "Easter"
     ],
@@ -5117,7 +5187,9 @@
     "park": "Disneyland Park",
     "notes": "First sold at Disneyland After Dark: 90s Nite; general release Apr. 4",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Powerline Max"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -5153,9 +5225,12 @@
     "park": "Disneyland Park / Disney California Adventure",
     "notes": "Spring/Easter release",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Thumper"
+    ],
     "seasons": [
-      "Easter"
+      "Easter",
+      "Spring"
     ],
     "festivals": [],
     "owned": false,
@@ -5172,9 +5247,12 @@
     "park": "EPCOT",
     "notes": "Spring/Easter release",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Thumper"
+    ],
     "seasons": [
-      "Easter"
+      "Easter",
+      "Spring"
     ],
     "festivals": [],
     "owned": false,
@@ -5230,7 +5308,11 @@
     "park": "Shanghai Disneyland",
     "notes": "Chip and Dale character bucket",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Chip 'n' Dale",
+      "Chip",
+      "Dale"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -5245,9 +5327,12 @@
     "datePrecision": "Exact",
     "destination": "Disneyland Resort",
     "park": "Disneyland Park",
-    "notes": "Season of the Force release",
+    "notes": "Season of the Force release. Star Wars / May 4th.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Tauntaun",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -5338,9 +5423,12 @@
     "datePrecision": "Exact",
     "destination": "Disneyland Resort",
     "park": "Disneyland Park",
-    "notes": "May the 4th / Season of the Force release",
+    "notes": "May the 4th / Season of the Force release. Star Wars helmets / May 4th.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Salvaged Clone Trooper Helmet",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -5375,9 +5463,12 @@
     "datePrecision": "Exact",
     "destination": "Walt Disney World",
     "park": "Disney's Hollywood Studios",
-    "notes": "May the 4th release",
+    "notes": "May the 4th release. Star Wars helmets / May 4th.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Salvaged Clone Trooper Helmet",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": true,
@@ -5645,7 +5736,9 @@
     "park": "Shanghai Disneyland",
     "notes": "Release grouped with 2025 Mid-Autumn collection",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "LinaBell"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -5701,7 +5794,11 @@
     "park": "Tokyo Disneyland / Tokyo DisneySea",
     "notes": "Picnic basket character design",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Chip 'n' Dale",
+      "Chip",
+      "Dale"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -5719,6 +5816,7 @@
     "notes": "Halloween season began Oct. 4",
     "verification": "Moderate",
     "characters": [
+      "LinaBell",
       "Duffy"
     ],
     "seasons": [
@@ -5800,7 +5898,9 @@
     "park": "Shanghai Disneyland",
     "notes": "Winter Frostival release; LinaBell with holiday envelope",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "LinaBell"
+    ],
     "seasons": [
       "Christmas"
     ],
@@ -5858,7 +5958,9 @@
     "park": "Magic Kingdom",
     "notes": "Mickey's Very Merry Christmas Party release",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Mickey Mouse"
+    ],
     "seasons": [
       "Christmas"
     ],
@@ -5969,7 +6071,9 @@
     "park": "Disneyland Park / Disney California Adventure",
     "notes": "Holiday season release",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Mickey Mouse"
+    ],
     "seasons": [
       "Christmas"
     ],
@@ -6026,7 +6130,10 @@
     "park": "Shanghai Disneyland",
     "notes": "Zootopia 2 period release; precise first-sale day not preserved",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "Nick Wilde",
+      "Zootopia"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6125,9 +6232,12 @@
     "datePrecision": "Documented",
     "destination": "Walt Disney World",
     "park": "Disney's Hollywood Studios",
-    "notes": "Light-up scream canister design",
+    "notes": "Light-up scream canister design. Monster's Inc / scream.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Monsters, Inc. Scream Canister",
+      "Monsters, Inc."
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6142,9 +6252,12 @@
     "datePrecision": "Exact",
     "destination": "Disneyland Resort",
     "park": "Disney California Adventure",
-    "notes": "25th anniversary release; spinning Ferris wheel with swinging gondolas; light-up \"Magic Inside\" interactive tech; $55",
+    "notes": "25th anniversary release; spinning Ferris wheel with swinging gondolas; light-up \"Magic Inside\" interactive tech; $55. Disney California Adventure rides / Mickey.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Pixar Pal-A-Round",
+      "Mickey Mouse"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6239,9 +6352,12 @@
     "datePrecision": "Exact",
     "destination": "Disneyland Resort",
     "park": "Disney California Adventure",
-    "notes": "California debut",
+    "notes": "California debut. Monster's Inc / scream.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Monsters, Inc. Scream Canister",
+      "Monsters, Inc."
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6294,9 +6410,12 @@
     "datePrecision": "Exact",
     "destination": "Disneyland Resort",
     "park": "Disneyland Park",
-    "notes": "Light-up Star Wars release",
+    "notes": "Light-up Star Wars release. May 4th.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Salvaged Protocol Droid",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6311,9 +6430,12 @@
     "datePrecision": "Exact",
     "destination": "Walt Disney World",
     "park": "Disney's Hollywood Studios",
-    "notes": "May the 4th period release",
+    "notes": "May the 4th period release. Star Wars / May 4th.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Salvaged Protocol Droid",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": true,
@@ -6349,7 +6471,10 @@
     "park": "Disneyland Park",
     "notes": "Star Wars season release",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "TIE Fighter",
+      "Star Wars"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6501,9 +6626,12 @@
     "datePrecision": "Exact",
     "destination": "Walt Disney World",
     "park": "Magic Kingdom / resort-wide",
-    "notes": "America 250 release",
+    "notes": "America 250 release. The Muppets / America's 250th Birthday.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Sam Eagle",
+      "The Muppets"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": true,
@@ -6556,9 +6684,12 @@
     "datePrecision": "Exact",
     "destination": "Disneyland Resort",
     "park": "Disneyland Park / Disney California Adventure",
-    "notes": "America 250 release",
+    "notes": "America 250 release. The Muppets / America's 250th Birthday.",
     "verification": "Strong",
-    "characters": [],
+    "characters": [
+      "Sam Eagle",
+      "The Muppets"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6611,7 +6742,9 @@
     "park": "Hong Kong Disneyland",
     "notes": "First documented 2026 availability",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "LinaBell"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,
@@ -6797,7 +6930,11 @@
     "park": "Tokyo Disneyland / Tokyo DisneySea",
     "notes": "Documented current design",
     "verification": "Moderate",
-    "characters": [],
+    "characters": [
+      "Chip 'n' Dale",
+      "Chip",
+      "Dale"
+    ],
     "seasons": [],
     "festivals": [],
     "owned": false,

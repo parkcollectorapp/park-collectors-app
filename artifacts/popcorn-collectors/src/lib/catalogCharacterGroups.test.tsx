@@ -52,4 +52,27 @@ describe('catalog character browsing', () => {
     expect(html).toContain('1 bucket');
     expect(html).toContain('<article>Figment</article>');
   });
+
+  it('displays red and gold Christmas musical tins together without merging their cards or IDs', () => {
+    const tins = [
+      makeBucket('red', 'Red Christmas Rotating Musical Tin', []),
+      makeBucket('gold', 'Gold Musical Rotating Tin', []),
+    ];
+    for (const tin of tins) tin.releases[0].seasons = ['Christmas'];
+    const groups = catalogCharacterGroups(tins);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].character).toBe('Christmas Musical Tins');
+    expect(groups[0].buckets.map(tin => tin.id).sort()).toEqual(['gold', 'red']);
+    expect(catalogOptions(tins, 'character')).toContain('Christmas Musical Tins');
+    for (const tin of tins) {
+      expect(matchesCatalog(tin, '', { ...filters, character: 'Christmas Musical Tins', season: 'Christmas' })).toBe(true);
+      expect(tin.characters).toEqual([]);
+    }
+    const html = renderToStaticMarkup(<CatalogCharacterGroups buckets={tins} selectedCharacter="">
+      {tin => <a key={tin.id} href={`/bucket/${tin.id}`}>{tin.name}</a>}
+    </CatalogCharacterGroups>);
+    expect(html).toContain('2 buckets');
+    expect(html).toContain('href="/bucket/red"');
+    expect(html).toContain('href="/bucket/gold"');
+  });
 });
