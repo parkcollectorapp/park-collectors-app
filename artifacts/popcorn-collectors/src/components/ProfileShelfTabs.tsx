@@ -5,14 +5,15 @@ import './collector-rankings.css';
 
 type TabKey = 'wishlist' | 'collection';
 
-export function ProfileShelfTabs({ profileId, owned, wishlist, renderBucket, isOwn = false, canViewCollection = true, canViewWishlist = true }: {
+export function ProfileShelfTabs({ profileId, owned, wishlist, renderBucket, renderWishlistBucket, wishlistExtras, extraWishlistCount=0, isOwn = false, canViewCollection = true, canViewWishlist = true }: {
   profileId: string; owned: Bucket[]; wishlist: Bucket[]; renderBucket: (bucket: Bucket) => ReactNode; isOwn?: boolean;
+  renderWishlistBucket?: (bucket:Bucket)=>ReactNode; wishlistExtras?: ReactNode; extraWishlistCount?:number;
   canViewCollection?: boolean; canViewWishlist?: boolean;
 }) {
   const [tab, setTab] = useState<TabKey>('wishlist');
   useEffect(() => { setTab('wishlist'); }, [profileId]);
   const refs = useRef<Record<TabKey, HTMLButtonElement | null>>({ wishlist: null, collection: null });
-  const tabs: Array<[TabKey, string, number | null]> = [['wishlist', 'ISO / Wish List', canViewWishlist ? wishlist.length : null], ['collection', 'Collection', canViewCollection ? owned.length : null]];
+  const tabs: Array<[TabKey, string, number | null]> = [['wishlist', 'ISO / Wish List', canViewWishlist ? wishlist.length+extraWishlistCount : null], ['collection', 'Collection', canViewCollection ? owned.length : null]];
   const onKey = (e: KeyboardEvent) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
@@ -29,7 +30,8 @@ export function ProfileShelfTabs({ profileId, owned, wishlist, renderBucket, isO
       </button>)}
     </div>
     <div role="tabpanel" id={`shelf-panel-${tab}`} aria-labelledby={`shelf-tab-${tab}`} className="shelf-panel" data-testid={`panel-${tab}`}>
-      {!visible ? <div className="empty-panel"><LockKeyhole size={25} /><h3 className="story">{tab === 'wishlist' ? 'Wish list is private' : 'Collection details are private'}</h3><p>This member has not shared their {tab === 'wishlist' ? 'wish list' : 'individual collection'}.</p></div> : list.length ? <div className="bucket-grid">{list.map(b => <div key={b.id}>{renderBucket(b)}</div>)}</div> : <div className="empty-panel"><div className="empty-icon">{tab === 'wishlist' ? <Heart size={25} /> : <TicketCheck size={25} />}</div><h3 className="story">{tab === 'wishlist' ? 'Nothing in search of yet' : 'No collected pieces to show'}</h3><p>{tab === 'wishlist' ? 'No ISO or wish list pieces have been added.' : 'No owned pieces have been added to this cabinet.'}</p></div>}
+      {!visible ? <div className="empty-panel"><LockKeyhole size={25} /><h3 className="story">{tab === 'wishlist' ? 'Wish list is private' : 'Collection details are private'}</h3><p>This member has not shared their {tab === 'wishlist' ? 'wish list' : 'individual collection'}.</p></div> : list.length ? <div className="bucket-grid">{list.map(b => <div key={b.id}>{tab==='wishlist'&&renderWishlistBucket?renderWishlistBucket(b):renderBucket(b)}</div>)}</div> : !(tab==='wishlist'&&extraWishlistCount) && <div className="empty-panel"><div className="empty-icon">{tab === 'wishlist' ? <Heart size={25} /> : <TicketCheck size={25} />}</div><h3 className="story">{tab === 'wishlist' ? 'Nothing in search of yet' : 'No collected pieces to show'}</h3><p>{tab === 'wishlist' ? 'No ISO or wish list pieces have been added.' : 'No owned pieces have been added to this cabinet.'}</p></div>}
+      {tab==='wishlist'&&visible&&wishlistExtras}
     </div>
   </section>;
 }

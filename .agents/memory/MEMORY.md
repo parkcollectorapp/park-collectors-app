@@ -1,4 +1,5 @@
 - [Catalog data policy](catalog-data-policy.md) — use only owner-supplied records and explicit owner corrections; never invent bucket data.
+- [Daily release review](daily-release-review-policy.md) — morning worldwide release research requires owner approval before catalog or New Releases updates.
 - [Catalog browsing](catalog-browsing-policy.md) — signed-in home is character-grouped catalog; preserve search and all six release filters without duplicating design cards.
 - [Catalog publishing policy](catalog-publishing-policy.md) — bundled catalog authority must reach production without replacing member data; explicit merges require safe remaps.
 - [Design fidelity](design-fidelity.md) — preserve the fireworks-night collector look and use The Park Collectors App branding.

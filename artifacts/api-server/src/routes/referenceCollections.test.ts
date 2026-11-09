@@ -46,10 +46,30 @@ after(async () => {
 });
 
 test('denies logged-out and incomplete-profile callers', async () => {
+  for(const [path,method] of [[`/collectors/members/${a}/reference-wishlist`,'GET'],[`/collectors/members/${a}/wishlist-sale`,'POST']]){
+    assert.equal((await request(path,null,method)).status,401);
+    assert.equal((await request(path,'missing-profile',method)).status,403);
+  }
   assert.equal((await request('/collectors/reference-collection', null)).status, 401);
   assert.equal((await request('/collectors/reference-collection', 'missing-profile')).status, 403);
   assert.equal((await request('/collectors/reference-wishlist', null)).status, 401);
   assert.equal((await request('/collectors/reference-wishlist', 'missing-profile')).status, 403);
+});
+
+test('member reference wishlist visibility is independent of collection sharing and rejects private or incomplete targets',async()=>{
+  await client.query("UPDATE collector_profiles SET wishlist_private=false,share_collection=false WHERE id=$1",[a]);
+  await request(`/collectors/reference-wishlist/${item.id}`,a,'PUT',{wishlisted:true});
+  const path=`/collectors/members/${a}/reference-wishlist`;
+  const visible=await request(path,b);
+  assert.equal(visible.status,200);
+  assert.ok((await visible.json() as {itemId:string}[]).some(entry=>entry.itemId===item.id));
+  await client.query("UPDATE collector_profiles SET wishlist_private=true WHERE id=$1",[a]);
+  assert.equal((await request(path,b)).status,403);
+  assert.equal((await request(path,a)).status,200,"member can still read their own private wishlist");
+  await client.query("UPDATE collector_profiles SET group_confirmed=false WHERE id=$1",[a]);
+  assert.equal((await request(path,b)).status,404);
+  await client.query("UPDATE collector_profiles SET group_confirmed=true,wishlist_private=false,share_collection=true WHERE id=$1",[a]);
+  await request(`/collectors/reference-wishlist/${item.id}`,a,'PUT',{wishlisted:false});
 });
 test('pin wish list persists independently of ownership and isolates members', async () => {
   const path = `/collectors/reference-wishlist/${item.id}`;

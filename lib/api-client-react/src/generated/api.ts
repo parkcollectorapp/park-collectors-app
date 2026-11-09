@@ -102,7 +102,9 @@ import type {
   Success,
   Summary,
   TermsAgreementInput,
-  TermsAgreementStatus
+  TermsAgreementStatus,
+  WishlistSaleInput,
+  WishlistSaleResult
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -131,6 +133,160 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetMemberReferenceWishlistUrl = (memberId: string,) => {
+
+
+
+
+  return `/api/collectors/members/${memberId}/reference-wishlist`
+}
+
+export const getMemberReferenceWishlist = async (memberId: string, options?: Parameters<typeof customFetch>[1]): Promise<ReferenceWishlistEntry[]> => {
+
+  return customFetch<ReferenceWishlistEntry[]>(getGetMemberReferenceWishlistUrl(memberId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMemberReferenceWishlistQueryKey = (memberId: string,) => {
+    return [
+    `/api/collectors/members/${memberId}/reference-wishlist`
+    ] as const;
+    }
+
+
+export const getGetMemberReferenceWishlistQueryOptions = <TData = Awaited<ReturnType<typeof getMemberReferenceWishlist>>, TError = ErrorType<void>>(memberId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberReferenceWishlist>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMemberReferenceWishlistQueryKey(memberId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMemberReferenceWishlist>>> = ({ signal }) => getMemberReferenceWishlist(memberId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberReferenceWishlist>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMemberReferenceWishlistQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberReferenceWishlist>>>
+export type GetMemberReferenceWishlistQueryError = ErrorType<void>
+
+
+
+export function useGetMemberReferenceWishlist<TData = Awaited<ReturnType<typeof getMemberReferenceWishlist>>, TError = ErrorType<void>>(
+ memberId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberReferenceWishlist>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMemberReferenceWishlistQueryOptions(memberId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getShareWishlistSaleUrl = (memberId: string,) => {
+
+
+
+
+  return `/api/collectors/members/${memberId}/wishlist-sale`
+}
+
+export const shareWishlistSale = async (memberId: string,
+    wishlistSaleInput: WishlistSaleInput, options?: Parameters<typeof customFetch>[1]): Promise<WishlistSaleResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<WishlistSaleResult>(getShareWishlistSaleUrl(memberId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(wishlistSaleInput)
+  }
+);}
+
+
+
+
+
+export const getShareWishlistSaleMutationKey = () => ['shareWishlistSale'] as const;
+
+export const getShareWishlistSaleMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shareWishlistSale>>, TError,ShareWishlistSaleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof shareWishlistSale>>, TError,ShareWishlistSaleMutationVariables, TContext> => {
+
+const mutationKey = getShareWishlistSaleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof shareWishlistSale>>, ShareWishlistSaleMutationVariables> = (props) => {
+          const {memberId,data} = props ?? {};
+
+          return  shareWishlistSale(memberId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ShareWishlistSaleMutationResult = NonNullable<Awaited<ReturnType<typeof shareWishlistSale>>>
+    export type ShareWishlistSaleMutationBody = BodyType<WishlistSaleInput>
+    export type ShareWishlistSaleMutationError = ErrorType<void>
+    export type ShareWishlistSaleMutationVariables = {memberId: string;data: BodyType<WishlistSaleInput>}
+
+    export const useShareWishlistSale = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shareWishlistSale>>, TError,ShareWishlistSaleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof shareWishlistSale>>,
+        TError,
+        ShareWishlistSaleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getShareWishlistSaleMutationOptions(options));
+    }
 
 export const getGetMarketplaceOffersUrl = () => {
 

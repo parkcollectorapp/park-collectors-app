@@ -7,6 +7,38 @@
 import * as zod from 'zod';
 
 
+export const GetMemberReferenceWishlistParams = zod.object({
+  "memberId": zod.coerce.string()
+})
+
+export const GetMemberReferenceWishlistResponseItem = zod.object({
+  "itemId": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "wishlisted": zod.boolean()
+})
+export const GetMemberReferenceWishlistResponse = zod.array(GetMemberReferenceWishlistResponseItem)
+
+
+export const ShareWishlistSaleParams = zod.object({
+  "memberId": zod.coerce.string()
+})
+
+export const shareWishlistSaleBodyListingIdRegExp = new RegExp('^[1-9][0-9]{0,9}$');
+export const shareWishlistSaleBodyItemIdMax = 200;
+
+
+
+export const ShareWishlistSaleBody = zod.object({
+  "listingId": zod.string().regex(shareWishlistSaleBodyListingIdRegExp),
+  "kind": zod.enum(['bucket', 'reference']),
+  "itemId": zod.string().min(1).max(shareWishlistSaleBodyItemIdMax)
+})
+
+export const ShareWishlistSaleResponse = zod.object({
+  "conversationId": zod.string()
+})
+
+
 export const GetMarketplaceOffersResponseItem = zod.object({
   "id": zod.int(),
   "listingId": zod.int(),

@@ -10,6 +10,21 @@
     }
   ],
   "paths": {
+    "/collectors/members/{memberId}/reference-wishlist": {
+      "get": {
+        "operationId": "getMemberReferenceWishlist",
+        "parameters": [{"name":"memberId","in":"path","required":true,"schema":{"type":"string"}}],
+        "responses": {"200":{"description":"Shared reference wishlist","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ReferenceWishlistEntry"}}}}},"403":{"description":"Wishlist is private"}}
+      }
+    },
+    "/collectors/members/{memberId}/wishlist-sale": {
+      "post": {
+        "operationId": "shareWishlistSale",
+        "parameters": [{"name":"memberId","in":"path","required":true,"schema":{"type":"string"}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/WishlistSaleInput"}}}},
+        "responses":{"200":{"description":"Listing sent privately","content":{"application/json":{"schema":{"$ref":"#/components/schemas/WishlistSaleResult"}}}},"400":{"description":"Listing does not match"},"403":{"description":"Sharing not allowed"}}
+      }
+    },
     "/collectors/marketplace/offers": {
       "get": {
         "operationId": "getMarketplaceOffers",
@@ -876,6 +891,14 @@
   },
   "components": {
     "schemas": {
+      "WishlistSaleInput": {
+        "type":"object","required":["listingId","kind","itemId"],
+        "properties":{"listingId":{"type":"string","pattern":"^[1-9][0-9]{0,9}$"},"kind":{"type":"string","enum":["bucket","reference"]},"itemId":{"type":"string","minLength":1,"maxLength":200}}
+      },
+      "WishlistSaleResult": {
+        "type":"object","required":["conversationId"],
+        "properties":{"conversationId":{"type":"string"}}
+      },
       "ReferenceWishlistEntry": {
         "type": "object",
         "required": ["itemId", "category", "wishlisted"],

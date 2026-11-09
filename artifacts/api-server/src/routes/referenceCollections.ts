@@ -1,13 +1,17 @@
 import { Router } from 'express';
 import { pool } from '@workspace/db';
-import { SetReferenceCollectionItemBody, SetReferenceWishlistItemBody } from '@workspace/api-zod';
+import { SetReferenceCollectionItemBody, SetReferenceWishlistItemBody, ShareWishlistSaleBody } from '@workspace/api-zod';
 import { referenceItemById } from '@workspace/api-zod/reference-catalog';
 import { currentUserId } from '../lib/collectorAccess';
+import { shareWishlistListing } from '../lib/wishlistSales';
+import { ChatError } from '../lib/memberMessaging';
+import { kickMemberNotifications } from '../lib/memberNotifications';
 
 const router = Router();
 
 // The app mounts these routes behind its existing terms and membership guards.
-router.use(['/collectors/reference-collection', '/collectors/reference-wishlist', '/collectors/members/:memberId/reference-collection'], async (req, res, next) => {
+router.use(['/collectors/reference-collection', '/collectors/reference-wishlist', '/collectors/members/:memberId/reference-collection',
+  '/collectors/members/:memberId/reference-wishlist','/collectors/members/:memberId/wishlist-sale'], async (req, res, next) => {
   if (res.headersSent) return;
   res.setHeader('Cache-Control', 'private, no-store');
   const memberId = currentUserId(req);
@@ -15,6 +19,29 @@ router.use(['/collectors/reference-collection', '/collectors/reference-wishlist'
   const { rows: [profile] } = await pool.query('SELECT id FROM collector_profiles WHERE id=$1 AND group_confirmed=true', [memberId]);
   if (!profile) { res.status(403).json({ error: 'Complete your collector profile first.' }); return; }
   next();
+});
+
+router.get('/collectors/members/:memberId/reference-wishlist',async(req,res)=>{
+  const memberId=String(req.params.memberId);
+  const {rows:[profile]}=await pool.query('SELECT wishlist_private FROM collector_profiles WHERE id=$1 AND group_confirmed=true',[memberId]);
+  if(!profile) {res.status(404).json({error:'Member not found.'});return;}
+  if(profile.wishlist_private && currentUserId(req)!==memberId) {res.status(403).json({error:'This wishlist is private.'});return;}
+  const {rows}=await pool.query(`SELECT item_id AS "itemId",category,true AS wishlisted FROM reference_wishlists
+    WHERE member_id=$1 ORDER BY added_at,item_id`,[memberId]);
+  res.json(rows);
+});
+
+router.post('/collectors/members/:memberId/wishlist-sale',async(req,res,next)=>{
+  const parsed=ShareWishlistSaleBody.safeParse(req.body);
+  if(!parsed.success) {res.status(400).json({error:'Choose a valid listing and wishlist item.'});return;}
+  const client=await pool.connect();
+  try {
+    const result=await shareWishlistListing(client,currentUserId(req)!,String(req.params.memberId),parsed.data);
+    kickMemberNotifications();
+    res.json(result);
+  } catch(error) {
+    if(error instanceof ChatError) res.status(error.status).json({error:error.message}); else next(error);
+  } finally {client.release();}
 });
 
 router.get('/collectors/reference-wishlist', async (req, res) => {

@@ -4,6 +4,29 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export type WishlistSaleInputKind = typeof WishlistSaleInputKind[keyof typeof WishlistSaleInputKind];
+
+
+export const WishlistSaleInputKind = {
+  bucket: 'bucket',
+  reference: 'reference',
+} as const;
+
+export interface WishlistSaleInput {
+  /** @pattern ^[1-9][0-9]{0,9}$ */
+  listingId: string;
+  kind: WishlistSaleInputKind;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  itemId: string;
+}
+
+export interface WishlistSaleResult {
+  conversationId: string;
+}
+
 export type ReferenceWishlistEntryCategory = typeof ReferenceWishlistEntryCategory[keyof typeof ReferenceWishlistEntryCategory];
 
 

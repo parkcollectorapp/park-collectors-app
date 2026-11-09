@@ -14,6 +14,7 @@ import { apiFailure } from '@/components/CollectorProfileGate';
 import { FoundingBadge } from '@/components/Membership';
 import { blockNotice, catchUpGap, detectGap, type Gap, formatChatTime, initials, makeNonce, mergeMessages, totalUnread } from '@/lib/chat';
 import '../messages.css';
+import { ChatMessageText } from './ChatMessageText';
 
 const isVisible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
@@ -199,7 +200,7 @@ function ThreadView({ id, meId }: { id: string; meId: string }) {
     <div className="chat-scroll" aria-live="polite" data-testid="chat-messages">
       {hasMore && <div className="chat-older"><button type="button" className="button-quiet" onClick={() => void loadOlder()} disabled={history.isPending} data-testid="button-load-older">{history.isPending ? 'Loading…' : 'Load earlier messages'}</button></div>}
       {historyError && <p className="form-error" role="alert">{historyError}</p>}
-      {messages.length ? messages.map(m => { const mine = m.senderId === meId; return <Fragment key={m.id}><div className={`chat-bubble-row ${mine ? 'mine' : ''}`}><div className="chat-bubble" data-testid={`message-${m.id}`}><p>{m.body}</p><time dateTime={m.createdAt}>{mine ? 'You' : conv.member.name} · {formatChatTime(m.createdAt)}</time></div></div>
+      {messages.length ? messages.map(m => { const mine = m.senderId === meId; return <Fragment key={m.id}><div className={`chat-bubble-row ${mine ? 'mine' : ''}`}><div className="chat-bubble" data-testid={`message-${m.id}`}><p><ChatMessageText text={m.body}/></p><time dateTime={m.createdAt}>{mine ? 'You' : conv.member.name} · {formatChatTime(m.createdAt)}</time></div></div>
         {gap && m.id === gap.after && <div className="chat-older chat-gap" data-testid="chat-gap"><button type="button" className="button-quiet" disabled={history.isPending} onClick={() => void fillGap(gap)} data-testid="button-load-gap">{history.isPending ? 'Loading…' : 'Load missed messages'}</button>{gapError && <p className="form-error" role="alert">{gapError}</p>}</div>}</Fragment>; })
         : <div className="chat-muted chat-empty-thread">No messages yet. Say hello to {conv.member.name}.</div>}
       <div ref={bottom} />

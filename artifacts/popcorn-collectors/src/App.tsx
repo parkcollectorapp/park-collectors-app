@@ -3,6 +3,9 @@ import { OriginalPrice } from './components/OriginalPrice';
 import { MobileAccountMenu, MobileNotificationLink } from './components/MobileAccountMenu';
 import { NewReleaseFeed, upcomingReferenceReleases } from './components/NewReleaseFeed';
 import { referenceSaleInput } from './lib/catalogSale';
+import { useGetMemberReferenceWishlist, getGetMemberReferenceWishlistQueryKey } from '@workspace/api-client-react';
+import { SellToWishlist } from './components/SellToWishlist';
+import { MemberWishlistItems } from './components/MemberWishlistItems';
 import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
 import { RareFact } from './components/RareFact';
 import { BehindBucket } from './components/BehindBucket';
@@ -463,6 +466,9 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
   const [, setLocation] = useLocation();
   const requestedBucket = new URLSearchParams(search).get('bucketId');
   const requestedReference = new URLSearchParams(search).get('referenceItemId');
+  const requestedMember = new URLSearchParams(search).get('wishFor');
+  const requestedMemberName = new URLSearchParams(search).get('wishForName');
+  const [wishlistRequest,setWishlistRequest]=useState<{memberId:string;name:string;bucketId:string|null;referenceItemId:string|null}|null>(null);
   const { data: listings, isLoading, isError, refetch } = useGetListings();
   const { data: buckets } = useGetBuckets();
   const { data: profile, isLoading: profileLoading } = useGetMyProfile();
@@ -498,20 +504,21 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
       setEditing(null);
       setDuplicating(false);
       setForm(prefilled);
+      setWishlistRequest(requestedMember?{memberId:requestedMember,name:requestedMemberName||'this member',bucketId:requestedBucket,referenceItemId:requestedReference}:null);
       setShippingAccepted(false);
       setError('');
       setOpen(true);
     }
     // Consume the entry request once, so refetches cannot reopen/reset the form.
     setLocation(here, { replace: true });
-  }, [requestedBucket, requestedReference, buckets, setLocation, here]);
+  }, [requestedBucket, requestedReference, requestedMember, requestedMemberName, buckets, setLocation, here]);
   if (resellerDashboard && profileLoading) return <LoadingState />;
   if (resellerDashboard && !reseller) return <EmptyState title="Reseller dashboard is for Resellers" detail="This workspace opens for members whose account type is Reseller. You can update your member type in account settings." icon={LockKeyhole} action={<Link href="/account" className="button-quiet" data-testid="link-reseller-account">Account settings</Link>} />;
   const ownListings = listings?.filter(l => l.memberId === profile?.id) || [];
   const split = splitForShopper(listings || [], profile?.id);
   const marketCounts = marketplaceGroupCounts(split.publicListings);
   const shown = resellerDashboard ? filterByCategory(ownListings, categoryFilter) : split.publicListings.filter(l => listingCollectorCategory(l) === marketCategory);
-  const reset = (listing?: Listing, duplicate = false) => { setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing, duplicate ? 'duplicate' : 'edit') : blankListingInput()); setShippingAccepted(false); setError(''); setOpen(true); };
+  const reset = (listing?: Listing, duplicate = false) => { setWishlistRequest(null); setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing, duplicate ? 'duplicate' : 'edit') : blankListingInput()); setShippingAccepted(false); setError(''); setOpen(true); };
   const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (needsShippingAcknowledgment(form.type, shippingAccepted)) { setError('Please acknowledge the 5-day shipping requirement before submitting your listing.'); return; } const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } if (isBucketCategory(form.productCategory) && form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => setWithdrawing(listing);
   const nonBucket = !isBucketCategory(form.productCategory);
@@ -557,7 +564,15 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
     {!resellerDashboard && <CollectorGuideListing />}
     {open && <div className="modal-backdrop listing-modal-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !photosBusy && !create.isPending && !edit.isPending) setOpen(false); }}><section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="listing-form-title">
       <div className="modal-head"><div><span className="eyebrow">{editing ? 'UPDATE YOUR POST' : duplicating ? 'A FRESH COPY' : 'SHARE WITH COLLECTORS'}</span><h2 className="story" id="listing-form-title">{editing ? 'Edit listing' : duplicating ? 'Duplicate as new listing' : 'New listing'}</h2></div><button className="icon-only" disabled={photosBusy || create.isPending || edit.isPending} onClick={() => setOpen(false)} aria-label="Close listing form"><X /></button></div>
-      <form onSubmit={submit} className="form-stack">
+      <form onSubmit={e=>{
+        if(wishlistRequest && (form.type==='trade'||(wishlistRequest.referenceItemId
+          ? form.referenceItemId!==wishlistRequest.referenceItemId
+          : !isBucketCategory(form.productCategory)||form.bucketId!==wishlistRequest.bucketId))) {
+          e.preventDefault();setError('Keep the wishlist item selected and choose Sale or Both. To sell a different item, close this form and start a new Marketplace listing.');return;
+        }
+        submit(e);
+      }} className="form-stack">
+        {wishlistRequest&&<p role="status">Creating a listing for an item on {wishlistRequest.name}’s wish list. Matching members are notified after owner approval. This is a public listing, not a private reservation.</p>}
         <p className="listing-form-review-note" data-testid="text-listing-approval-notice">{editing ? 'Saving changes sends this listing back to the owner for review. It is hidden from shoppers until approved again.' : 'Every new listing is reviewed by the owner before shoppers can see it.'}</p>
         {form.type !== 'trade' && <SellerShippingAgreement accepted={shippingAccepted} onChange={setShippingAccepted} />}
         {editing && editing.reviewStatus === 'rejected' && editing.reviewNote && <p className="form-error" data-testid="text-edit-review-note">Owner note: {editing.reviewNote}</p>}
@@ -597,6 +612,10 @@ function MemberDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
   const { data, isLoading, isError, refetch } = useGetMember(id, { query: { enabled: !!id, queryKey: getGetMemberQueryKey(id), refetchOnMount: 'always', refetchInterval: 30_000 } });
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), retry: false } });
+  const sharedReferenceWishlist=useGetMemberReferenceWishlist(id,{query:{
+    queryKey:getGetMemberReferenceWishlistQueryKey(id),
+    enabled:!!data&&canViewWishlist(data.member,me?.id),refetchOnMount:'always',refetchInterval:30_000,
+  }});
   if (isLoading) return <LoadingState />;
   if (isError || !data) return <ErrorState retry={() => void refetch()} />;
   return <>
@@ -614,7 +633,14 @@ function MemberDetailPage() {
     <TitleBlock title={me?.id === data.member.id ? 'Your shelf' : 'Shared shelf'} desc="Wish lists are shared with members unless made private. Collection sharing is a separate choice." />
     <ProfileShelfTabs profileId={data.member.id} isOwn={me?.id === data.member.id}
       canViewCollection={canViewCollection(data.member, me?.id)} canViewWishlist={canViewWishlist(data.member, me?.id)}
-      owned={data.shelf.owned} wishlist={data.shelf.wishlist} renderBucket={b => <BucketCard bucket={b} />} />
+      owned={data.shelf.owned} wishlist={data.shelf.wishlist} renderBucket={b => <BucketCard bucket={b} />}
+      renderWishlistBucket={b=><><BucketCard bucket={b}/><SellToWishlist sellerId={me?.id??''} memberId={data.member.id} memberName={data.member.name} item={{kind:'bucket',id:b.id,name:b.name}}/></>}
+      extraWishlistCount={sharedReferenceWishlist.data?.length??0}
+      wishlistExtras={<>
+        {sharedReferenceWishlist.isError&&<p role="alert">Other wish list items could not be loaded. <button onClick={()=>void sharedReferenceWishlist.refetch()}>Try again</button></p>}
+        {sharedReferenceWishlist.isLoading&&sharedReferenceWishlist.isFetching&&<p role="status">Loading other wish list items…</p>}
+        <MemberWishlistItems entries={sharedReferenceWishlist.data??[]} memberId={data.member.id} memberName={data.member.name} sellerId={me?.id??''}/>
+      </>} />
     {canViewCollection(data.member, me?.id) && !(me && isReseller(me) && me.id !== data.member.id) && <MemberReferenceCollection memberId={data.member.id} />}
     <TitleBlock eyebrow="FOR SALE OR TRADE" title="Their listings" />
     {data.shelf.listings.length ? <div className="listing-grid">{data.shelf.listings.map(item => <article key={item.id} className="listing-card surface"><div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div><h2 className="story">{item.bucketName}</h2>{me?.id === item.memberId && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={me?.id === item.memberId} />{item.notes && <p className="listing-notes">{item.notes}</p>}<div className="listing-controls"><MessageButton memberId={item.memberId} memberName={data.member.name} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></article>)}</div> : <EmptyState title="No active listings" detail="This collector has no pieces currently listed." icon={Bookmark} />}

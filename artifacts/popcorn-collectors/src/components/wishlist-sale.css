@@ -1,0 +1,5 @@
+.wishlist-sell-action{padding:.65rem 0 1rem}.wishlist-sell-action>.button-quiet{width:100%}
+.wishlist-sale-dialog{background:#19172f;color:#f8eedb;border:1px solid #b99a60;max-height:90dvh;overflow-y:auto;max-width:min(34rem,calc(100vw - 2rem));padding:1.5rem;gap:1rem}
+.wishlist-sale-dialog label{display:grid;gap:.6rem}.wishlist-sale-dialog select{width:100%;min-width:0}
+.wishlist-sale-dialog h3{font-size:1rem;font-weight:600}.wishlist-sale-dialog p{line-height:1.6}
+.wishlist-sale-new{border-top:1px solid #b99a6060;padding-top:1rem;margin-top:.5rem}

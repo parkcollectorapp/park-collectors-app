@@ -145,3 +145,6 @@ export * from './summary';
 export * from './termsAgreementInput';
 export * from './termsAgreementInputAcceptedPolicyIdsItem';
 export * from './termsAgreementStatus';
+export * from './wishlistSaleInput';
+export * from './wishlistSaleInputKind';
+export * from './wishlistSaleResult';
