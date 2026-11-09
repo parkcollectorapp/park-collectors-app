@@ -16,7 +16,8 @@ import { ListingWithdrawalDialog } from './components/ListingWithdrawalDialog';
 import { ListingWithdrawalReport } from './components/ListingWithdrawalReport';
 import { MemberUsageReport, MemberUsageTracker } from './components/MemberUsage';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
+import { ClerkProvider, SignIn, SignUp, SignInButton, Show, useClerk, useUser } from '@clerk/react';
+import { ShareListingButton } from './components/ShareListingButton';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './components/TradingAgreement';
 import { MembershipTermsPage } from './components/MembershipTerms';
 import { WelcomeGuidePage } from './components/MemberWelcome';
@@ -456,7 +457,7 @@ function Releases() {
   return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced Buckets, Sippers, Pins, Loungefly, Ears, and Medallions that have not been released yet, with the nearest release dates first." /><div className="releases-note surface"><Sparkles size={18} /><span>Upcoming announcements appear here, including those with a release date still to be announced. Dated releases leave this feed on release day (Eastern time), but remain in the catalog. Availability and dates may be unconfirmed where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : <NewReleaseFeed buckets={data ?? []} renderBucket={b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />} />}</>;
 }
 
-function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }) {
+function Listings({ resellerDashboard = false, sharedListingId }: { resellerDashboard?: boolean; sharedListingId?: string }) {
   const search = useSearch();
   const [, setLocation] = useLocation();
   const requestedBucket = new URLSearchParams(search).get('bucketId');
@@ -511,8 +512,18 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
     <h2 className="story">{item.bucketName}</h2>{!resellerDashboard && <><div className="listing-by">Shared by <Link href={`/members/${item.memberId}`}>{item.memberName}</Link><SellerRatingSummary sellerId={item.memberId} /></div><div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></>}
     {profile?.id === item.memberId && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} />
     {item.notes && <p className="listing-notes">{item.notes}</p>}
+    {isApproved(item) && item.status === 'listed' && <ShareListingButton id={item.id} name={item.bucketName} />}
     {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>{isApproved(item) ? 'Edit' : 'Edit & resubmit'}</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}{item.status === 'listed' && <button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Cancel / delete</button>}</div>}
   </article>;
+  if (sharedListingId) {
+    const shared = split.publicListings.find(item => item.id === sharedListingId);
+    return <>
+      <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Marketplace listing" action={<Link href="/listings" className="button-quiet">Browse Marketplace</Link>} />
+      {isLoading ? <LoadingState /> : isError ? <ErrorState retry={refetch} /> : shared
+        ? <div className="listing-grid">{card(shared)}</div>
+        : <EmptyState title="This listing is no longer available" detail="It may have sold, been removed, or be waiting for approval. Browse Marketplace for other listings." action={<Link href="/listings" className="button-gold">Browse Marketplace</Link>} />}
+    </>;
+  }
   return <>
     {resellerDashboard
       ? <TitleBlock eyebrow="RESELLER DASHBOARD" title="Your reseller shelf" desc="Every piece you have listed, in one place. Popcorn Bucket, Sippers, Pins, Loungefly, Medallions, and Ears listings each stay separate." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet" data-testid="link-public-marketplace">Public marketplace</Link><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> New listing</button></div>} />
@@ -737,6 +748,14 @@ function HomeRedirect() {
   return isSignedIn ? <Catalog /> : <LandingPage />;
 }
 function ProtectedAccount({ children }: { children: ReactNode }) { return <><Show when="signed-in">{children}</Show><Show when="signed-out"><div className="signed-out-panel surface"><LockKeyhole /><h2 className="story">Your cabinet is just for you</h2><p>Sign in to keep your collection, wish list, and account settings close.</p><Link href="/sign-in" className="button-gold">Sign in to continue</Link></div></Show></>; }
+function SharedMarketplaceListing({ id }: { id: string }) {
+  const returnUrl = `${basePath}/listings/${encodeURIComponent(id)}`;
+  return <><Show when="signed-in"><Listings sharedListingId={id} /></Show><Show when="signed-out">
+    <div className="signed-out-panel surface"><LockKeyhole /><h1 className="story">View this Marketplace listing</h1><p>Sign in or create a free member account to view this seller’s listing and buy securely in the app.</p>
+      <SignInButton mode="modal" forceRedirectUrl={returnUrl} signUpForceRedirectUrl={returnUrl}><button type="button" className="button-gold">Sign in to view listing</button></SignInButton>
+    </div>
+  </Show></>;
+}
 function RoutedErrorBoundary({ children }: { children: ReactNode }) { const [location] = useLocation(); return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>; }
 function Page({ children }: { children: ReactNode }) { return <Shell><RoutedErrorBoundary><CollectorProfileGate>{children}</CollectorProfileGate></RoutedErrorBoundary></Shell>; }
 function BrandedNotFound() { return <Page><div className="signed-out-panel surface"><Sparkles /><h1 className="story">A page not found</h1><p>That memory may have moved. The collector cabinet is still right here.</p><Link className="button-gold" href="/">Return to the catalog</Link></div></Page>; }
@@ -771,6 +790,7 @@ function Router() {
     <Route path="/wishlist/:category">{params => <Page><ProtectedAccount><ReferenceWishlistPage category={params.category} /></ProtectedAccount></Page>}</Route>
     <Route path="/wishlist"><Page><ProtectedAccount><Collection wishlist /></ProtectedAccount></Page></Route>
     <Route path="/listings"><Page><ProtectedAccount><Listings /></ProtectedAccount></Page></Route>
+    <Route path="/listings/:id">{params => <Page><SharedMarketplaceListing id={params.id} /></Page>}</Route>
     <Route path="/reseller-rankings"><Page><ProtectedAccount><ResellerRankingsPage /></ProtectedAccount></Page></Route>
     <Route path="/reseller"><Page><ProtectedAccount><Listings resellerDashboard /></ProtectedAccount></Page></Route>
     <Route path="/releases"><Page><Releases /></Page></Route>

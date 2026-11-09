@@ -81,6 +81,9 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
   if (isLanding && !isLoaded) return <>{children}</>;
   if (!isLoaded) return <div className="empty-panel" role="status"><LoaderCircle className="animate-spin" /><p>Checking your collector access…</p></div>;
   if (!isSignedIn && isLanding) return <>{children}</>;
+  // Shared listings provide their own sign-in prompt that returns to the exact listing.
+  // No listing data is rendered until signed in; all member gates below still apply.
+  if (!isSignedIn && /^\/listings\/[^/]+$/.test(location)) return <>{children}</>;
   if (!isSignedIn) return <SignInRequired />;
   if (profile.isLoading) return <div className="empty-panel" role="status"><LoaderCircle className="animate-spin" /><p>Opening your collector profile…</p></div>;
   if (profile.data) return <MembershipTermsGate>{user

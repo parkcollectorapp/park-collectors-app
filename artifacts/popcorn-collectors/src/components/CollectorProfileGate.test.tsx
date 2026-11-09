@@ -55,6 +55,13 @@ vi.mock('@workspace/api-client-react', () => ({
 }));
 
 describe('CollectorProfileGate profile recovery', () => {
+  it('lets a shared listing display its own return-to-listing sign-in prompt', () => {
+    mocks.useLocation.mockReturnValue(['/listings/123', vi.fn()]);
+    mocks.useUser.mockReturnValue({ isLoaded: true, isSignedIn: false });
+    render(<CollectorProfileGate><p>Shared listing sign-in prompt</p></CollectorProfileGate>);
+    expect(screen.getByText('Shared listing sign-in prompt')).toBeTruthy();
+    expect(mocks.useGetMyProfile).toHaveBeenCalledWith(expect.objectContaining({ query: expect.objectContaining({ enabled: false }) }));
+  });
   afterEach(cleanup);
 
   beforeEach(() => {
