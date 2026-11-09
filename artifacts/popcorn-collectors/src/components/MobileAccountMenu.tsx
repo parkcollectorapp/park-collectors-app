@@ -2,6 +2,10 @@ import { Link } from 'wouter';
 import { BellRing, CircleUserRound, LogOut, MessageCircle } from 'lucide-react';
 import './mobile-account-menu.css';
 
+export function MobileNotificationLink() {
+  return <Link href="/account?section=notifications" className="mobile-notification-link" aria-label="Notifications" data-testid="link-top-notifications"><BellRing size={20} aria-hidden="true" /><span>Notifications</span></Link>;
+}
+
 export function MobileAccountMenu({ unread, close, signOut }: {
   unread:number; close:()=>void; signOut:()=>void;
 }) {

@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Bucket, Listing } from '@workspace/api-client-react';
 
@@ -22,11 +23,33 @@ vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}) }));
 import { NewReleaseFeed } from './NewReleaseFeed';
 import { WishlistNav } from './ReferenceWishlist';
 import { marketplaceGroupCounts, listingCollectorCategory } from '@/lib/collectorCategories';
+import { CategorySelector } from './CategorySelector';
+import type { CollectorCategory } from '@/lib/collectorCategories';
 
 afterEach(cleanup);
 const labels = ['Buckets', 'Sippers', 'Pins', 'Loungefly', 'Ears', 'Medallions'];
 
 describe('shared category selector', () => {
+  it('marketplace category taps select the matching listings and make zero results explicit', () => {
+    const listings = [
+      { id: 'a', bucketId: '1', productCategory: 'bucket', bucketName: 'Train' },
+      { id: 'b', bucketId: '', productCategory: 'pin', itemTitle: 'Marie', bucketName: 'Marie' },
+    ] as Listing[];
+    function Browser() {
+      const [active, select] = useState<CollectorCategory>('buckets');
+      const shown = listings.filter(item => listingCollectorCategory(item) === active);
+      return <><CategorySelector label="Marketplace categories" testPrefix="marketplace" active={active} counts={marketplaceGroupCounts(listings)} onSelect={select} />
+        <section aria-label="Results">{shown.length ? shown.map(item => <p key={item.id}>{item.bucketName}</p>) : <p>No {active} listed right now</p>}</section></>;
+    }
+    render(<Browser />);
+    expect(screen.getByText('Train')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('button-marketplace-pins'));
+    expect(screen.getByTestId('button-marketplace-pins').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Marie')).toBeTruthy();
+    expect(screen.queryByText('Train')).toBeNull();
+    fireEvent.click(screen.getByTestId('button-marketplace-ears'));
+    expect(screen.getByText('No ears listed right now')).toBeTruthy();
+  });
   it('releases: six labels, counts before filter, default Buckets, zero selectable', () => {
     const b = { id: 'b1', releaseDate: '2099-01-01' } as Bucket;
     render(<NewReleaseFeed buckets={[b]} renderBucket={x => <div data-testid={`bucket-${x.id}`} />} />);

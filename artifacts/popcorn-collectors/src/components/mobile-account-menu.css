@@ -1,5 +1,12 @@
 .mobile-account-menu { display:none; }
+.mobile-notification-link { display:none; }
 @media (max-width:640px) {
+  .mobile-notification-link { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:62px; min-height:48px; color:#f2d47f; text-decoration:none; flex-shrink:0; }
+  .mobile-notification-link span { font-size:9px; }
+  .mobile-notification-link:focus-visible { outline:2px solid #e7c56f; outline-offset:2px; border-radius:8px; }
+  .topbar-member .user-nav { min-width:0; gap:5px; }
+  .topbar-member .header-identity { min-width:0; }
+  .topbar-member .header-name { max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mobile-account-menu { display:flex; flex-direction:column; border-top:1px solid rgba(207,171,83,.3); margin-top:6px; padding-top:6px; }
   .mobile-account-menu button { width:100%; background:transparent; border:0; cursor:pointer; text-align:left; font:inherit; color:inherit; }
   .main-nav .desktop-messages-link,.user-nav .logout-button { display:none; }

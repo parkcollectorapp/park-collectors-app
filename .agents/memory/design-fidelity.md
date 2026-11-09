@@ -36,3 +36,9 @@ then explicitly renamed the section and moved it below account settings.
 
 **How to apply:** Keep contact details accessible within Account without restoring
 a global contact panel.
+
+Phone navigation must expose Notifications in the top bar, not only inside the collapsed menu.
+
+**Why:** The owner repeatedly reported that Notifications was missing when it was only available in the menu.
+
+**How to apply:** Preserve a visible phone-header notification shortcut when changing mobile navigation.

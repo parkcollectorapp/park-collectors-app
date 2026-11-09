@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
-import { MobileAccountMenu } from './components/MobileAccountMenu';
+import { MobileAccountMenu, MobileNotificationLink } from './components/MobileAccountMenu';
 import { NewReleaseFeed, upcomingReferenceReleases } from './components/NewReleaseFeed';
 import { referenceSaleInput } from './lib/catalogSale';
 import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
@@ -149,7 +149,7 @@ function Shell({ children }: { children: ReactNode }) {
     {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${href==='/messages'?'desktop-messages-link':''} ${loc === href || (href === '/catalog' && (loc === '/' || loc.startsWith('/catalog/'))) || (href === '/messages' && loc.startsWith('/messages/')) || (href === '/collection' && loc.startsWith('/collection/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}
       <MobileAccountMenu unread={unreadMessages} close={()=>setMenuOpen(false)} signOut={()=>{void signOut({redirectUrl:basePath||'/'});}} />
     </nav>}
-    <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="founding-badge founding-badge-compact" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
+    <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="founding-badge founding-badge-compact" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<MobileNotificationLink /><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
   </header><main className="page-content">{children}</main><Footer /></div>;
 }
 
@@ -479,6 +479,14 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
   const [withdrawing, setWithdrawing] = useState<Listing | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory | ''>('');
   const [marketCategory, setMarketCategory] = useState<CollectorCategory>('buckets');
+  const marketplaceResults = useRef<HTMLElement>(null);
+  const selectMarketCategory = (category: CollectorCategory) => {
+    setMarketCategory(category);
+    requestAnimationFrame(() => {
+      marketplaceResults.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      marketplaceResults.current?.focus({ preventScroll: true });
+    });
+  };
   const here = resellerDashboard ? '/reseller' : '/listings';
   useEffect(() => {
     if (!requestedBucket && !requestedReference) return;
@@ -528,15 +536,18 @@ function Listings({ resellerDashboard = false, sharedListingId }: { resellerDash
     {resellerDashboard
       ? <TitleBlock eyebrow="RESELLER DASHBOARD" title="Your reseller shelf" desc="Every piece you have listed, in one place. Popcorn Bucket, Sippers, Pins, Loungefly, Medallions, and Ears listings each stay separate." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet" data-testid="link-public-marketplace">Public marketplace</Link><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> New listing</button></div>} />
       : <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions">{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />}
-    {!resellerDashboard && <CategorySelector label="Marketplace categories" testPrefix="marketplace" active={marketCategory} counts={isLoading || isError ? undefined : marketCounts} status={isLoading ? 'loading' : isError ? 'error' : 'ready'} onSelect={setMarketCategory} onRetry={() => void refetch()} />}
+    {!resellerDashboard && <CategorySelector label="Marketplace categories" testPrefix="marketplace" active={marketCategory} counts={isLoading || isError ? undefined : marketCounts} status={isLoading ? 'loading' : isError ? 'error' : 'ready'} onSelect={selectMarketCategory} onRetry={() => void refetch()} />}
+    <section ref={marketplaceResults} tabIndex={-1} aria-label="Marketplace results" style={{ scrollMarginTop: 160 }}>
+    {!resellerDashboard && <h2 className="story" aria-live="polite">{collectorCategoryLabel(marketCategory)} · {isLoading ? 'Loading…' : isError ? 'Count unavailable' : `${marketCounts[marketCategory]} ${marketCounts[marketCategory] === 1 ? 'item' : 'items'}`}</h2>}
+    {resellerDashboard && <div className="filters-row reseller-filters" role="group" aria-label="Filter by category"><span className="filter-label"><Filter size={15} /> Category</span><label className="select-wrap"><span className="sr-only">Category</span><select value={categoryFilter} data-testid="select-category-filter" onChange={e => setCategoryFilter(e.target.value as ProductCategory | '')}><option value="">All categories</option>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select><ChevronDown size={14} /></label><span className="results-meta">{shown.length} of {ownListings.length} listings</span></div>}
+    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : shown.length
+      ? resellerDashboard ? <div className="listing-grid">{shown.map(card)}</div> : <MarketplaceBucketGroups listings={shown} buckets={buckets} renderListing={card} />
+      : <EmptyState title={resellerDashboard ? (ownListings.length ? 'Nothing in this category' : 'No listings just yet') : `No ${collectorCategoryLabel(marketCategory).toLowerCase()} listed right now`} detail={resellerDashboard ? (ownListings.length ? 'Try another category or create a new listing.' : 'Your listings will appear here once you post a piece.') : split.publicListings.length ? 'Choose another category above, or list a piece of your own.' : 'The exchange will grow as collectors post pieces for sale or trade.'} icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create a listing</button>} />}
+    </section>
     <div className="community-note"><LockKeyhole size={16} /><span>Connect with care. Sale payments happen only through platform Stripe checkout. No direct payments, and never share payment details in public notes.</span></div>
     <MarketplaceOffersPanel />
     <PayoutCard />
     {!resellerDashboard && !isLoading && !isError && <MarketplaceBundle listings={split.publicListings} meId={profile?.id} />}
-    {resellerDashboard && <div className="filters-row reseller-filters" role="group" aria-label="Filter by category"><span className="filter-label"><Filter size={15} /> Category</span><label className="select-wrap"><span className="sr-only">Category</span><select value={categoryFilter} data-testid="select-category-filter" onChange={e => setCategoryFilter(e.target.value as ProductCategory | '')}><option value="">All categories</option>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select><ChevronDown size={14} /></label><span className="results-meta">{shown.length} of {ownListings.length} listings</span></div>}
-    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : shown.length
-      ? resellerDashboard ? <div className="listing-grid">{shown.map(card)}</div> : <MarketplaceBucketGroups listings={shown} buckets={buckets} renderListing={card} />
-      : <EmptyState title={(resellerDashboard ? ownListings.length : split.publicListings.length) ? (resellerDashboard ? 'Nothing in this category' : `No ${collectorCategoryLabel(marketCategory).toLowerCase()} listed right now`) : 'No listings just yet'} detail={resellerDashboard ? (ownListings.length ? 'Try another category or create a new listing.' : 'Your listings will appear here once you post a piece.') : split.publicListings.length ? 'Choose another category above, or list a piece of your own.' : 'The exchange will grow as collectors post pieces for sale or trade.'} icon={Bookmark} action={<button className="button-quiet" onClick={() => reset()}>Create a listing</button>} />}
     {withdrawing && <ListingWithdrawalDialog listing={withdrawing} onClose={() => setWithdrawing(null)} />}
     {!resellerDashboard && !isLoading && !isError && (split.awaiting.length > 0 || split.changesNeeded.length > 0) && <section className="own-review-group" data-testid="section-my-unapproved-listings">
       {split.changesNeeded.length > 0 && <div className="own-review-group" data-testid="group-changes-needed"><TitleBlock eyebrow="ONLY YOU CAN SEE THESE" title="Changes needed" desc="The owner asked for a few changes. Edit a listing to send it back for review." /><div className="listing-grid">{split.changesNeeded.map(card)}</div></div>}
