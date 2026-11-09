@@ -1,0 +1,41 @@
+.pb-frame { position: relative; padding: clamp(12px, 2.4vw, 22px); border-radius: 14px;
+  background: linear-gradient(135deg, #5a3a22, #3d2716 45%, #6b4628 70%, #3a2414);
+  box-shadow: 0 18px 40px rgba(4,3,26,.45), inset 0 0 0 2px rgba(231,197,111,.55), inset 0 0 0 5px rgba(40,24,12,.6); }
+.pb-frame::after { content: ''; position: absolute; inset: 7px; border-radius: 10px; border: 1px solid rgba(242,212,127,.35); pointer-events: none; }
+.pb-cork { position: relative; border-radius: 6px; padding: clamp(18px, 3vw, 34px) clamp(12px, 2.5vw, 28px) clamp(22px, 3vw, 36px);
+  background-color: #b7804b;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(92,52,22,.35) 0 1px, transparent 2px),
+    radial-gradient(circle at 70% 60%, rgba(240,196,140,.4) 0 1px, transparent 2px),
+    radial-gradient(circle at 45% 85%, rgba(80,44,18,.3) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 85% 15%, rgba(120,70,30,.35) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 40%, rgba(214,160,98,.5), transparent 70%),
+    linear-gradient(160deg, #c08a52, #a8723f 60%, #9a6535);
+  background-size: 9px 11px, 13px 7px, 17px 15px, 11px 19px, 100% 100%, 100% 100%;
+  box-shadow: inset 0 4px 14px rgba(40,20,6,.55), inset 0 -2px 8px rgba(40,20,6,.35); }
+.pb-plaque { display: flex; justify-content: center; margin: -6px 0 18px; }
+.pb-plaque span { font-family: var(--app-font-serif); color: #3a2410; font-size: 15px; padding: 5px 18px; border-radius: 4px;
+  background: linear-gradient(180deg, #f4dc93, #c59b47); box-shadow: 0 2px 4px rgba(40,20,6,.5), inset 0 1px rgba(255,255,255,.5); }
+.pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: clamp(18px, 3vw, 30px) clamp(14px, 2.4vw, 24px); list-style: none; margin: 0; padding: 0; }
+.pb-pin { position: relative; display: flex; flex-direction: column; align-items: center; transform: rotate(var(--tilt, 0deg)); transition: transform .25s ease; animation: rise-in .45s both; }
+.pb-pin:hover, .pb-pin:focus-within { transform: rotate(0deg) translateY(-3px); }
+.pb-tack { position: absolute; top: -7px; left: 50%; z-index: 2; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1c2, #e7c56f 35%, #8a6526 90%); box-shadow: 0 3px 3px rgba(30,14,4,.55); }
+.pb-tack.alt { background: radial-gradient(circle at 35% 30%, #d9cff8, #6e5aa8 40%, #2b2152 90%); }
+.pb-photo-link { display: block; width: 100%; text-decoration: none; border-radius: 4px; }
+.pb-photo-link:focus-visible, .pb-name:focus-visible { outline: 2px solid #f2d47f; outline-offset: 3px; }
+.pb-pin .ref-photo { aspect-ratio: 1; padding: 8px; background: transparent; }
+.pb-pin .ref-photo img { border-radius: 2px; filter: drop-shadow(0 6px 6px rgba(40,20,6,.55)) drop-shadow(0 1px 1px rgba(40,20,6,.4)); }
+.pb-pin .ref-photo-missing { background: rgba(250,240,220,.85); color: #5b4630; border: 1px dashed #7a5530; border-radius: 4px; }
+.pb-pin .ref-photo-missing svg { color: #7a5530; }
+.pb-tag { margin-top: 4px; width: 100%; max-width: 190px; padding: 7px 10px 8px; text-align: center; border-radius: 2px;
+  background: linear-gradient(180deg, #fbf3df, #efe2c3); color: #2a2240; box-shadow: 0 3px 6px rgba(40,20,6,.4); display: flex; flex-direction: column; gap: 3px; }
+.pb-name { color: #231c3d; font-family: var(--app-font-serif); font-size: 15px; line-height: 1.2; text-decoration: none; }
+.pb-name:hover { color: #6e4a12; }
+.pb-meta { font-size: 10px; letter-spacing: .06em; color: #6a5a48; }
+.pb-remove { align-self: center; display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; padding: 4px 10px; border-radius: 999px; border: 1px solid #b08a4a; background: #2a2650; color: #f2d47f; font-size: 11px; cursor: pointer; }
+.pb-remove:hover:not(:disabled) { background: #3a3468; }
+.pb-remove:disabled { opacity: .6; cursor: wait; }
+.pb-error { color: #9a2a2a; font-size: 11px; margin: 0; }
+@media (max-width: 480px) { .pb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pb-name { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .pb-pin, .pb-pin:hover, .pb-pin:focus-within { transform: none; animation: none; transition: none; } }

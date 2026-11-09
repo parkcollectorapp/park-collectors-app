@@ -53,6 +53,8 @@ describe('reference collections', () => {
   it('lists owned items with navigation to all six collections', () => {
     m.data = [{ itemId: 'pin-1', category: 'pins', owned: true }];
     render(<ReferenceCollectionPage category="pins" />);
+    expect(screen.getByTestId('board-pins')).toBeTruthy();
+    expect(screen.getByTestId('link-collection-item-pin-1').getAttribute('href')).toBe('/catalog/pins/pin-1');
     expect(screen.getByTestId('card-collection-pin-1')).toBeTruthy();
     expect(screen.getByTestId('link-collection-buckets').getAttribute('href')).toBe('/collection');
     fireEvent.click(screen.getByTestId('button-remove-pin-1'));
@@ -61,8 +63,27 @@ describe('reference collections', () => {
   it('renders member collection switcher', () => {
     m.data = [{ itemId: 'pin-1', category: 'pins', owned: true }];
     render(<MemberReferenceCollection memberId="u1" />);
+    expect(screen.getByTestId('board-pins')).toBeTruthy();
+    expect(screen.queryByTestId('button-remove-pin-1')).toBeNull();
     expect(screen.getByTestId('card-collection-pin-1')).toBeTruthy();
     fireEvent.click(screen.getByTestId('tab-member-ears'));
+    expect(screen.queryByTestId('board-pins')).toBeNull();
     expect(screen.queryByTestId('card-collection-pin-1')).toBeNull();
+  });
+  it('keeps the empty state and other collection categories off the pin board', () => {
+    const { rerender } = render(<ReferenceCollectionPage category="pins" />);
+    expect(screen.queryByTestId('board-pins')).toBeNull();
+    expect(screen.getByTestId('link-empty-catalog').getAttribute('href')).toBe('/catalog/pins');
+    rerender(<ReferenceCollectionPage category="ears" />);
+    expect(screen.queryByTestId('board-pins')).toBeNull();
+    expect(screen.getByTestId('link-empty-catalog').getAttribute('href')).toBe('/catalog/ears');
+  });
+  it('shows removal errors without taking the pin off its board', () => {
+    m.data = [{ itemId: 'pin-1', category: 'pins', owned: true }];
+    m.mutate.mockImplementation((_v, o) => { o.onError(new Error('Please retry')); o.onSettled(); });
+    render(<ReferenceCollectionPage category="pins" />);
+    fireEvent.click(screen.getByTestId('button-remove-pin-1'));
+    expect(screen.getByRole('alert').textContent).toContain('Please retry');
+    expect(screen.getByTestId('card-collection-pin-1')).toBeTruthy();
   });
 });

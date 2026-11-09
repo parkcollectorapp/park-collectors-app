@@ -8,6 +8,7 @@ import {
 } from '@workspace/api-client-react';
 import { referenceItemById, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import { ItemPhoto } from './CatalogChooser';
+import { PinBoard } from './PinBoard';
 import './reference-collections.css';
 
 export const collectionSections = [
@@ -89,11 +90,15 @@ export function ReferenceCollectionPage({ category }: { category: string }) {
     {isLoading ? <Skeletons /> : isError ? <div className="empty-panel"><h3 className="story">We hit a small snag</h3><p>Your {section.label.toLowerCase()} could not be loaded.</p><button type="button" className="button-quiet" onClick={() => void refetch()} data-testid="button-retry-collection">Try again</button></div>
       : items.length ? <>
         <p className="rc-count" data-testid="text-collection-count">{items.length} {items.length === 1 ? 'piece' : 'pieces'} collected</p>
-        <div className="rc-grid">{items.map(item => <MiniCard key={item.id} item={item}>
+        {category === 'pins' ? <PinBoard items={items} title="My Pin Board" renderControls={item => <>
+          <button type="button" className="pb-remove" disabled={toggle.pendingId !== null} onClick={() => toggle.set(item.id, false)} data-testid={`button-remove-${item.id}`} aria-label={`Remove ${item.name} from your pin board`}>
+            <Check size={13} /> {toggle.pendingId === item.id ? 'Removing…' : 'Remove'}</button>
+          {toggle.errors[item.id] && <p className="pb-error" role="alert">{toggle.errors[item.id]}</p>}
+        </>} /> : <div className="rc-grid">{items.map(item => <MiniCard key={item.id} item={item}>
           <button type="button" className="icon-action selected" disabled={toggle.pendingId !== null} onClick={() => toggle.set(item.id, false)} data-testid={`button-remove-${item.id}`}>
             <Check size={15} /> {toggle.pendingId === item.id ? 'Removing…' : 'Remove'}</button>
           {toggle.errors[item.id] && <p className="form-error" role="alert">{toggle.errors[item.id]}</p>}
-        </MiniCard>)}</div>
+        </MiniCard>)}</div>}
       </> : <div className="empty-panel"><div className="empty-icon"><Sparkles size={24} /></div><h3 className="story">Nothing here yet</h3><p>Open any {section.label.toLowerCase()} entry in the catalog and add it to your collection.</p><Link href={`/catalog/${category}`} className="button-gold" data-testid="link-empty-catalog">Explore {section.label.toLowerCase()} <ArrowRight size={15} /></Link></div>}
   </section>;
 }
@@ -111,7 +116,7 @@ export function MemberReferenceCollection({ memberId }: { memberId: string }) {
     })}</div>
     {isLoading ? <Skeletons /> : forbidden ? <p className="rc-private"><LockKeyhole size={15} /> This collection is private.</p>
       : isError ? <div className="rc-private"><span>Collections could not be loaded.</span> <button type="button" className="text-button" onClick={() => void refetch()}>Try again</button></div>
-      : items.length ? <div className="rc-grid">{items.map(item => <MiniCard key={item.id} item={item} />)}</div>
+      : items.length ? active === 'pins' ? <PinBoard items={items} /> : <div className="rc-grid">{items.map(item => <MiniCard key={item.id} item={item} />)}</div>
       : <p className="rc-private">No pieces in this collection yet.</p>}
   </section>;
 }

@@ -42,3 +42,9 @@ Phone navigation must expose Notifications in the top bar, not only inside the c
 **Why:** The owner repeatedly reported that Notifications was missing when it was only available in the menu.
 
 **How to apply:** Preserve a visible phone-header notification shortcut when changing mobile navigation.
+
+Pin collections should resemble a cork board with the member's collected pins displayed on it.
+
+**Why:** The owner explicitly requested this physical pin-board appearance, rather than the usual collection card grid.
+
+**How to apply:** Preserve the cork-board treatment for pin collections while retaining the app's branding around it; other collection categories keep their existing presentation.
