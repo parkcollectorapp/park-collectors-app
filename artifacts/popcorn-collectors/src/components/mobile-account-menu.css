@@ -1,0 +1,7 @@
+.mobile-account-menu { display:none; }
+@media (max-width:640px) {
+  .mobile-account-menu { display:flex; flex-direction:column; border-top:1px solid rgba(207,171,83,.3); margin-top:6px; padding-top:6px; }
+  .mobile-account-menu button { width:100%; background:transparent; border:0; cursor:pointer; text-align:left; font:inherit; color:inherit; }
+  .main-nav .desktop-messages-link,.user-nav .logout-button { display:none; }
+  .main-nav.nav-open { max-height:calc(100dvh - 160px); overflow-y:auto; overscroll-behavior:contain; }
+}

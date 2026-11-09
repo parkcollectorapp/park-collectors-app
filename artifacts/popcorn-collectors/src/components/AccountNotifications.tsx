@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearch } from 'wouter';
 import { BellRing, LoaderCircle, Mail, Smartphone, TriangleAlert } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -13,6 +14,12 @@ import './account-notifications.css';
 type DeviceState = 'checking' | 'unsupported' | 'needs-home-screen' | 'denied' | 'off' | 'on' | 'working';
 
 export function AccountNotifications() {
+  const search=useSearch();
+  const panelRef=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    if (new URLSearchParams(search).get('section')==='notifications')
+      panelRef.current?.scrollIntoView({block:'start',behavior:'smooth'});
+  },[search]);
   const qc = useQueryClient();
   const settings = useGetMemberNotificationSettings({ query: { queryKey: getGetMemberNotificationSettingsQueryKey(), retry: 1 } });
   const profile = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), retry: false } });
@@ -124,7 +131,7 @@ export function AccountNotifications() {
     }
   };
 
-  return <section className="notify-panel surface" aria-labelledby="notify-title" data-testid="panel-notifications">
+  return <section ref={panelRef} className="notify-panel surface" style={{scrollMarginTop:160}} aria-labelledby="notify-title" data-testid="panel-notifications">
     <div className="form-section-title"><BellRing size={20} /><div><h2 id="notify-title" className="story">Notifications</h2><p>Alerts say who wrote or what sold. Message text and contact details are never included.</p></div></div>
     {settings.isLoading ? <div className="loading-grid" aria-label="Loading notification settings"><div className="skeleton skeleton-wide" /><div className="skeleton" /></div>
       : settings.isError || !settings.data ? <div className="notify-note" role="alert"><p>Your notification settings could not be loaded. Nothing has changed.</p><button type="button" className="button-quiet" data-testid="button-retry-notifications" onClick={() => void settings.refetch()}>Try again</button></div>
