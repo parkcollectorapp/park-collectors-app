@@ -66,6 +66,8 @@ export function sellerMoneyLines(order: MarketplaceOrder, canSeeMoney: boolean):
     out.push({ label: 'Cancellation fee assessed', cents: fee, testId: 'cancel-fee' });
     out.push({ label: 'Cancellation fee recovered so far', cents: order.cancellationFeeRecoveredCents ?? 0, testId: 'cancel-recovered' });
   }
+  const bundleSaved = order.bundleDiscountCents ?? 0;
+  if (bundleSaved > 0) out.push({ label: `Bundle platform-fee savings${order.bundleItemCount ? ` (${order.bundleItemCount} listings)` : ''}`, cents: bundleSaved, testId: 'bundle-savings' });
   const deduction = order.payoutDeductionCents ?? 0;
   if (order.actualPayoutCents != null && !NO_PAYOUT_STATES.includes(order.state)) {
     if (deduction > 0) out.push({ label: 'Cancellation arrears deducted', cents: -deduction, testId: 'payout-deduction' });

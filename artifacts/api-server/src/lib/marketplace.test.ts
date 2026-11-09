@@ -4,6 +4,7 @@ import Stripe from "stripe";
 import { pool } from "@workspace/db";
 import { Marketplace } from "./marketplace";
 import { effectiveOfferListing } from "./marketplaceOffers";
+import { checkoutSelection } from "./marketplaceBundles";
 import { mayAct, saleAmounts } from "./marketplacePolicy";
 import { calculateShipping } from "./marketplaceShipping";
 import { sellerFees } from "@workspace/api-zod/marketplace-policy";
@@ -62,18 +63,18 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     accounts: { retrieve: async (id: string | null) => id ? { details_submitted: true, payouts_enabled: payoutReady, capabilities: { transfers: payoutReady ? "active" : "pending" } }
       : { country: "US", settings: { payouts: { schedule: { interval: "manual" } } } } },
     checkout: { sessions: {
-      create: async (params: { ui_mode?: string; client_reference_id: string; metadata: { marketplaceOrderId: string }; payment_intent_data: { transfer_group: string; shipping: unknown }; line_items: Array<{ price_data: { unit_amount: number; product_data: { name: string } } }> }) => {
+      create: async (params: { ui_mode?: string; client_reference_id: string; metadata: { marketplaceOrderId: string }; payment_intent_data: { transfer_group: string; shipping: unknown }; line_items: Array<{ quantity?:number; price_data: { unit_amount: number; product_data: { name: string } } }> }) => {
         assert.equal(params.ui_mode, "hosted_page");
         assert.equal("allowed_payment_method_types" in params, false, "Dashboard methods must not be restricted to cards");
         assert.equal("payment_method_types" in params, false);
         assert.equal("excluded_payment_method_types" in params, false);
         assert.equal(params.payment_intent_data.transfer_group, params.metadata.marketplaceOrderId);
-        assert.equal(params.line_items.length, 2, "buyer sees only item and shipping, never seller fees");
-        assert.ok(params.line_items[1].price_data.product_data.name.startsWith("Shipping"));
+        assert.ok(params.line_items.length>=2, "buyer sees items and shipping, never seller fees");
+        assert.ok(params.line_items.at(-1)!.price_data.product_data.name.startsWith("Shipping"));
         const id = `cs_test_${sessions.size + 1}`;
         const session = { id, client_reference_id: params.client_reference_id, metadata: params.metadata,
           status: "open", payment_status: "unpaid", currency: "usd", mode: "payment",
-          amount_total: params.line_items.reduce((total, line) => total + line.price_data.unit_amount, 0),
+          amount_total: params.line_items.reduce((total, line) => total + line.price_data.unit_amount*(line.quantity??1), 0),
           url: `https://checkout.stripe.com/c/pay/${id}`, payment_intent: `pi_${id}`,
           collected_information: { shipping_details: params.payment_intent_data.shipping },
         };
@@ -86,7 +87,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
       const session = [...sessions.values()].find(s => s.payment_intent === id)!;
       return { id, status: "succeeded", amount_received: session.amount_total, currency: "usd", metadata: session.metadata, latest_charge: `ch_${id}` };
     } },
-    charges: { retrieve: async (id: string) => ({ id, paid: true, refunded: false, disputed: false, amount_refunded: 0, amount: 11000 }) },
+    charges: { retrieve: async (id: string) => ({ id, paid: true, refunded: false, disputed: false, amount_refunded: 0,
+      amount:[...sessions.values()].find(s=>`ch_${s.payment_intent}`===id)?.amount_total??11000 }) },
     transfers: {
       list: async ({ transfer_group }: { transfer_group: string }) => ({ data: transfers.filter(t => t.metadata.marketplaceOrderId === transfer_group) }),
       create: async (params: { amount: number; destination: string; source_transaction: string; metadata: { marketplaceOrderId: string } }) => {
@@ -285,6 +287,82 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(offerOrder.item_cents,7500);
     assert.equal(sessions.get(offerOrder.checkout_session_id)!.amount_total,7500+offeredQuote.shippingCents);
     assert.equal(Number((await client.query("SELECT price FROM listings WHERE id=7")).rows[0].price),100);
+    // A same-seller bundle is one payment/shipment with immutable item snapshots.
+    for (const id of [8,9,10,11,12]) await client.query(`INSERT INTO listings
+      (id,bucket_id,member_id,type,price,seller_zip,condition,review_status)
+      VALUES($1,'fixture','seller','sale',60,'30301','Good','approved')`,[id]);
+    const selection=await checkoutSelection(client,8,"buyer",[8,9,10]);
+    const bundleQuote=await calculateShipping(selection.listing,"buyer","90210","US",{
+      apiKey:"fixture",fetch:(async()=>new Response(JSON.stringify({rates:[{rate:"20.00",currency:"USD",carrier:"Fixture",service:"Ground"}]}))) as typeof fetch,
+    });
+    await assert.rejects(()=>market.checkout(8,"buyer","https://example.invalid",{
+      quoteToken:bundleQuote.quoteToken,address,listingIds:[8,9],
+    }),/quote/i,"cannot reuse a three-item quote for a different bundle");
+    await market.checkout(8,"buyer","https://example.invalid",{quoteToken:bundleQuote.quoteToken,address,listingIds:[8,9,10]});
+    const bundleOrder=(await client.query("SELECT * FROM marketplace_orders WHERE listing_id=8")).rows[0];
+    assert.equal(bundleOrder.item_cents,18000);assert.equal(bundleOrder.gross_cents,20000);
+    assert.equal(bundleOrder.platform_fee_cents,1200);assert.equal(bundleOrder.bundle_discount_cents,300);
+    assert.equal(bundleOrder.processing_fee_cents,628);assert.equal(bundleOrder.net_cents,18172);
+    assert.equal(bundleOrder.bundle_items.length,3);
+    assert.equal((await client.query("SELECT 1 FROM listings WHERE id IN(8,9,10) AND status='reserved'")).rowCount,3);
+    await assert.rejects(()=>checkoutFor(9,"seller"),/own listing/);
+    const bundleSession=sessions.get(bundleOrder.checkout_session_id)!;
+    bundleSession.status="complete";bundleSession.payment_status="paid";
+    await market.act(bundleOrder.id,"buyer",false,"verify");
+    assert.equal((await client.query("SELECT 1 FROM listings WHERE id IN(8,9,10) AND status='sold'")).rowCount,3);
+    await market.act(bundleOrder.id,"seller",false,"ship","USPS","BUNDLE-TRACKING");
+    await market.act(bundleOrder.id,"buyer",false,"receive");
+    assert.equal((await market.order(bundleOrder.id)).state,"released");
+    assert.equal(transfers.at(-1)!.amount,18172);
+    assert.equal((await client.query("SELECT 1 FROM bucket_states WHERE member_id='buyer' AND bucket_id='fixture-canonical' AND owned=true")).rowCount,1,
+      "multiple copies of one design do not duplicate collection entries");
+    // Unpaid bundle cancellation restores every selected listing.
+    const pair=await checkoutSelection(client,11,"buyer",[11,12]);
+    const pairQuote=await calculateShipping(pair.listing,"buyer","90210","US",{apiKey:""});
+    await market.checkout(11,"buyer","https://example.invalid",{quoteToken:pairQuote.quoteToken,address,listingIds:[11,12]});
+    const pairOrder=(await client.query("SELECT * FROM marketplace_orders WHERE listing_id=11")).rows[0];
+    assert.equal(pairOrder.bundle_discount_cents,0);
+    await market.act(pairOrder.id,"buyer",false,"cancel");
+    assert.equal((await client.query("SELECT 1 FROM listings WHERE id IN(11,12) AND status='listed'")).rowCount,2);
+    // Partial-stock orders reserve only their chosen units; retries cannot
+    // reserve again, and canceling one buyer restores only that buyer's stock.
+    await client.query(`INSERT INTO collector_profiles(id,name,email,phone,group_confirmed)
+      VALUES('buyer-two','Second Buyer','fixture-buyer-two@example.invalid','fixture',true)`);
+    await client.query(`INSERT INTO listings(id,bucket_id,member_id,type,price,seller_zip,condition,review_status,quantity_available)
+      VALUES(13,'fixture','seller','sale',60,'30301','Good','approved',3)`);
+    const stockSelection=await checkoutSelection(client,13,"buyer",undefined,false,{"13":2});
+    const stockQuote=await calculateShipping(stockSelection.listing,"buyer","90210","US",{
+      apiKey:"fixture",fetch:(async()=>new Response(JSON.stringify({rates:[{rate:"20.00",currency:"USD",carrier:"Fixture",service:"Ground"}]}))) as typeof fetch,
+    });
+    const stockInput={quoteToken:stockQuote.quoteToken,address,quantities:{"13":2}};
+    await market.checkout(13,"buyer","https://example.invalid",stockInput);
+    let stock=(await client.query("SELECT * FROM listings WHERE id=13")).rows[0];
+    assert.equal(stock.quantity_available,1);assert.equal(stock.status,"listed");
+    await market.checkout(13,"buyer","https://example.invalid",stockInput);
+    assert.equal((await client.query("SELECT quantity_available FROM listings WHERE id=13")).rows[0].quantity_available,1);
+    const otherStock=await checkoutSelection(client,13,"buyer-two",undefined,false,{"13":2});
+    const oversizedQuote=await calculateShipping(otherStock.listing,"buyer-two","90210","US",{apiKey:""});
+    await assert.rejects(()=>market.checkout(13,"buyer-two","https://example.invalid",{
+      quoteToken:oversizedQuote.quoteToken,address,quantities:{"13":2},
+    }),/quantity.*available/);
+    await checkoutFor(13,"buyer-two");
+    stock=(await client.query("SELECT * FROM listings WHERE id=13")).rows[0];
+    assert.equal(stock.quantity_available,0);assert.equal(stock.status,"reserved");
+    const stockOrder=(await client.query("SELECT * FROM marketplace_orders WHERE listing_id=13 AND buyer_id='buyer'")).rows[0];
+    const stockSession=sessions.get(stockOrder.checkout_session_id)!;
+    assert.equal(stockSession.amount_total,14000);
+    stockSession.status="complete";stockSession.payment_status="paid";
+    await market.act(stockOrder.id,"buyer",false,"verify");
+    const remainingOrder=(await client.query("SELECT * FROM marketplace_orders WHERE listing_id=13 AND buyer_id='buyer-two'")).rows[0];
+    await market.act(remainingOrder.id,"buyer-two",false,"cancel");
+    stock=(await client.query("SELECT * FROM listings WHERE id=13")).rows[0];
+    assert.equal(stock.quantity_available,1);assert.equal(stock.status,"listed");
+    await market.processEvent({type:"checkout.session.expired",data:{object:sessions.get(remainingOrder.checkout_session_id)}} as unknown as Stripe.Event);
+    assert.equal((await client.query("SELECT quantity_available FROM listings WHERE id=13")).rows[0].quantity_available,1,"duplicate expiration does not restore stock twice");
+    await market.act(stockOrder.id,"seller",false,"ship","USPS","MULTI-UNIT");
+    await market.act(stockOrder.id,"buyer",false,"receive");
+    assert.equal((await market.order(stockOrder.id)).state,"released");
+    assert.equal((await client.query("SELECT quantity_available FROM listings WHERE id=13")).rows[0].quantity_available,1,"shipment and payout must not consume stock again");
     const { rows: [after] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
     assert.equal(after.profiles, before.profiles, "no real profiles/founding spots changed");
   } finally {

@@ -5,6 +5,8 @@ import { MarketplaceCheckout } from './MarketplaceCheckout';
 
 const calls = vi.hoisted(() => ({ pay: vi.fn(), rate: vi.fn() }));
 vi.mock('@workspace/api-client-react', () => ({
+  useGetListings: () => ({data:[]}),
+  getGetListingsQueryKey: () => ['/api/collectors/listings'],
   useCheckoutListing: () => ({ isPending: false, mutate: calls.pay }),
   useQuoteListingShipping: () => ({ isPending: false, mutate: calls.rate }),
 }));

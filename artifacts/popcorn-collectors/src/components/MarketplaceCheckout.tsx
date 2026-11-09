@@ -1,40 +1,96 @@
-import { useState, type FormEvent } from 'react';
-import { useCheckoutListing, useQuoteListingShipping, type Listing, type MarketplaceDeliveryAddress, type MarketplaceShippingQuote } from '@workspace/api-client-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { getGetListingsQueryKey, useCheckoutListing, useGetListings, useQuoteListingShipping, type Listing, type MarketplaceDeliveryAddress, type MarketplaceShippingQuote } from '@workspace/api-client-react';
+import { Minus, Plus, X } from 'lucide-react';
 import { apiFailure } from './CollectorProfileGate';
 import { centsLabel } from '@/lib/marketplaceMoney';
 import { BUYER_SHIPPING_POLICY } from '@/lib/shippingPolicy';
+import {
+  MAX_CHECKOUT_UNITS, checkoutRequest, clampQuantity, crossSellCandidates, listingTitle, maxQuantity,
+  sellerAllowsBundling, stockOf, totalUnits, validateCheckoutLines, type CheckoutLine,
+} from '@/lib/marketplaceBundle';
 
-export function MarketplaceCheckout({ listing, close }: { listing: Listing; close: () => void }) {
+export const CROSS_SELL_PROMPT = 'Select more items to save on shipping';
+const cents = (price: number) => Math.round(price * 100);
+
+export function MarketplaceCheckout({ listing, close, bundleListings, meId }: { listing: Listing; close: () => void; bundleListings?: Listing[]; meId?: string }) {
+  const [lines, setLines] = useState<CheckoutLine[]>(() => (bundleListings?.length ? bundleListings : [listing]).map(l => ({ listing: l, quantity: 1 })));
   const [address, setAddress] = useState<MarketplaceDeliveryAddress>({ name: '', line1: '', line2: '', city: '', state: '', postalCode: '', country: 'US' });
   const [shipping, setShipping] = useState<MarketplaceShippingQuote | null>(null);
   const [error, setError] = useState('');
   const rate = useQuoteListingShipping(), checkout = useCheckoutListing();
+  const { data: all, isSuccess:listingsLoaded } = useGetListings({ query: { queryKey: getGetListingsQueryKey(), refetchInterval: 10_000 } });
+  useEffect(()=>{
+    if (!listingsLoaded || !all) return;
+    let changed=false;
+    const next=lines.map(line=>{
+      const fresh=all.find(item=>item.id===line.listing.id)??{...line.listing,quantityAvailable:0,status:'unavailable'};
+      if (['quantityAvailable','bundleEligible','price','reviewVersion','status'].some(key=>
+        fresh[key as keyof Listing]!==line.listing[key as keyof Listing])) {
+        changed=true;return {...line,listing:fresh};
+      }
+      return line;
+    });
+    if (changed) {
+      setLines(next);setShipping(null);
+      setError('Availability or listing details changed. Review your items and calculate shipping again.');
+    }
+  },[all,listingsLoaded,lines]);
   const busy = rate.isPending || checkout.isPending;
-  const update = (key: keyof MarketplaceDeliveryAddress, value: string) => {
-    setAddress(current => ({ ...current, [key]: value }));
-    setShipping(null);
-    setError('');
-  };
+  const primary = lines[0]?.listing ?? listing;
+  const selectedIds = new Set(lines.map(l => l.listing.id));
+  const locked = lines.some(l => !sellerAllowsBundling(l.listing));
+  const candidates = useMemo(() => locked ? [] : crossSellCandidates(all ?? [], primary, meId), [all, primary, meId, locked]);
+  const others = candidates.filter(l => !selectedIds.has(l.id));
+  const units = totalUnits(lines);
+  const listedCents = lines.reduce((n, l) => n + cents(l.listing.price) * l.quantity, 0);
+  const multi = lines.length > 1 || units > 1;
+  const invalidate = () => { setShipping(null); setError(''); };
+  const setQty = (id: string, raw: number) => { setLines(cur => cur.map(l => l.listing.id === id ? { ...l, quantity: clampQuantity(raw, maxQuantity(l, cur)) } : l)); invalidate(); };
+  const add = (l: Listing) => { if (units >= MAX_CHECKOUT_UNITS) return; setLines(cur => [...cur, { listing: l, quantity: 1 }]); invalidate(); };
+  const remove = (id: string) => { setLines(cur => cur.length > 1 ? cur.filter(l => l.listing.id !== id) : cur); invalidate(); };
+  const update = (key: keyof MarketplaceDeliveryAddress, value: string) => { setAddress(current => ({ ...current, [key]: value })); invalidate(); };
   const failure = (e: unknown) => setError(apiFailure(e).data?.error ?? 'Could not complete this step. Please try again.');
   const calculate = (e: FormEvent) => {
     e.preventDefault(); setError('');
-    rate.mutate({ id: listing.id, data: { postalCode: address.postalCode, country: 'US' } }, {
-      onSuccess: setShipping, onError: failure,
-    });
+    const problem = validateCheckoutLines(lines); if (problem) { setError(problem); return; }
+    const { routeId, extra } = checkoutRequest(lines);
+    rate.mutate({ id: routeId, data: { postalCode: address.postalCode, country: 'US', ...extra } }, { onSuccess: setShipping, onError: failure });
   };
   const pay = () => {
     if (!shipping) return;
     if (Date.parse(shipping.expiresAt) <= Date.now()) { setShipping(null); setError('Your quote expired. Calculate shipping again.'); return; }
+    const problem = validateCheckoutLines(lines); if (problem) { setError(problem); return; }
     setError('');
-    checkout.mutate({ id: listing.id, data: { quoteToken: shipping.quoteToken, address } }, {
-      onSuccess: result => window.location.assign(result.url), onError: failure,
-    });
+    const { routeId, extra } = checkoutRequest(lines);
+    checkout.mutate({ id: routeId, data: { quoteToken: shipping.quoteToken, address, ...extra } }, { onSuccess: result => window.location.assign(result.url), onError: failure });
   };
   return <div className="modal-backdrop" role="presentation">
-    <section className="modal surface" role="dialog" aria-modal="true" aria-labelledby="shipping-title">
+    <section className="modal surface checkout-modal" role="dialog" aria-modal="true" aria-labelledby="shipping-title">
       <div className="modal-head"><div><div className="eyebrow">REVIEW YOUR PURCHASE</div><h2 className="story" id="shipping-title">Delivery &amp; shipping</h2></div>
         <button type="button" className="button-quiet" onClick={close} disabled={busy}>Close</button></div>
-      <p>{listing.bucketName} · US delivery only. Shipping is calculated before you pay.</p>
+      <p data-testid="text-bundle-summary">{lines.length > 1 ? `${lines.length} listings from ${primary.memberName}` : `${primary.bucketName} from ${primary.memberName}`} · one package, one address, one tracking number. US delivery only.</p>
+      <ul className="checkout-lines" data-testid="list-bundle-items">{lines.map(line => { const max = maxQuantity(line, lines); const l = line.listing; return <li key={l.id} className="checkout-line" data-testid={`row-checkout-${l.id}`}>
+        {l.photoUrls?.[0] ? <img src={l.photoUrls[0]} alt="" className="checkout-thumb" /> : <span className="checkout-thumb" aria-hidden="true" />}
+        <div className="checkout-line-main"><strong>{listingTitle(l)}</strong>
+          <small>{centsLabel(cents(l.price))} each{l.saleUnit === 'set' ? ` · set of ${l.itemCount}` : ''} · {stockOf(l)} available{!sellerAllowsBundling(l) ? ' · Not eligible for bundling' : ''}</small></div>
+        <div className="qty-stepper" aria-label={`Quantity for ${listingTitle(l)}`}>
+          <button type="button" className="icon-only" disabled={busy || line.quantity <= 1} onClick={() => setQty(l.id, line.quantity - 1)} aria-label="Decrease quantity"><Minus size={14} /></button>
+          <input className="input-night" type="number" min={1} max={max} step={1} value={line.quantity} disabled={busy || max <= 1} onChange={e => setQty(l.id, Number(e.target.value))} aria-label={`Quantity of ${listingTitle(l)}`} data-testid={`input-qty-${l.id}`} />
+          <button type="button" className="icon-only" disabled={busy || line.quantity >= max} onClick={() => setQty(l.id, line.quantity + 1)} aria-label="Increase quantity"><Plus size={14} /></button>
+        </div>
+        {lines.length > 1 && <button type="button" className="icon-only" disabled={busy} onClick={() => remove(l.id)} aria-label={`Remove ${listingTitle(l)}`} data-testid={`button-remove-checkout-${l.id}`}><X size={14} /></button>}
+      </li>; })}</ul>
+      {locked && <p className="order-meta" data-testid="text-not-bundle">This seller marked {lines.length === 1 ? 'this item' : 'an item'} as not eligible for bundling, so it is bought alone, one at a time.</p>}
+      {multi && <div className="money-row"><span>Listed subtotal ({units} {units === 1 ? 'unit' : 'units'}, indicative)</span><strong data-testid="text-indicative-subtotal">{centsLabel(listedCents)}</strong></div>}
+      {others.length > 0 && <section className="cross-sell" data-testid="section-cross-sell">
+        <h3 className="story" data-testid="text-cross-sell-prompt">{CROSS_SELL_PROMPT}</h3>
+        <p className="order-meta">More from {primary.memberName}. Combined shipping can reduce costs; the final carrier quote decides the amount.</p>
+        <ul>{others.map(l => <li key={l.id} className="cross-sell-item" data-testid={`card-cross-sell-${l.id}`}>
+          {l.photoUrls?.[0] ? <img src={l.photoUrls[0]} alt={listingTitle(l)} className="checkout-thumb" loading="lazy" /> : <span className="checkout-thumb" aria-hidden="true" />}
+          <div className="checkout-line-main"><strong>{listingTitle(l)}</strong><small>{centsLabel(cents(l.price))} each · {stockOf(l)} available</small></div>
+          <button type="button" className="small-action" disabled={busy || units >= MAX_CHECKOUT_UNITS} onClick={() => add(l)} data-testid={`button-add-bundle-${l.id}`}>Add to bundle</button>
+        </li>)}</ul>
+      </section>}
       <p className="order-meta" data-testid="text-buyer-ship-policy">{BUYER_SHIPPING_POLICY}</p>
       <form className="form-stack" onSubmit={calculate}>
         <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }} className="form-stack">
@@ -48,11 +104,12 @@ export function MarketplaceCheckout({ listing, close }: { listing: Listing; clos
         </fieldset>
       </form>
       {shipping && <div className="listing-fee-preview" data-testid="shipping-review">
-        <div className="money-row"><span>Item price</span><strong>{centsLabel(shipping.itemCents)}</strong></div>
+        <div className="money-row"><span>{multi ? `Items (${units})` : 'Item price'}</span><strong>{centsLabel(shipping.itemCents)}</strong></div>
         <div className="money-row"><span>Shipping{shipping.estimated ? ' (estimated)' : ''}</span><strong>{centsLabel(shipping.shippingCents)}</strong></div>
         <p>{shipping.label}{shipping.estimated && ' — calculated from package weight, dimensions and approximate ZIP distance; not a carrier-guaranteed rate.'}{shipping.testRate && ' — sandbox rate for testing only, not a live postage quote.'}</p>
+        {multi && <p className="order-meta">Item total and combined shipping are from the checkout quote, including any accepted offers.</p>}
         <div className="money-row money-total"><span>Buyer total</span><strong>{centsLabel(shipping.grossCents)}</strong></div>
-        <p>Delivery to {address.postalCode}. To change the destination, edit the address and calculate shipping again.</p>
+        <p>Delivery to {address.postalCode}. To change the destination or items, edit them and calculate shipping again.</p>
         <button type="button" className="button-gold" disabled={busy} onClick={pay} data-testid="button-confirm-checkout">
           {checkout.isPending ? 'Opening Stripe…' : `Continue to payment · ${centsLabel(shipping.grossCents)}`}
         </button>

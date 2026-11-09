@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { MarketplaceBundleItem } from './marketplaceBundleItem';
 import type { MarketplaceOrderShippingDetails } from './marketplaceOrderShippingDetails';
 import type { MarketplaceParcel } from './marketplaceParcel';
 import type { SellerReview } from './sellerReview';
@@ -28,6 +29,9 @@ export interface MarketplaceOrder {
   /** @nullable */
   feeModel?: string | null;
   quantity?: number;
+  bundleDiscountCents?: number;
+  bundleItemCount?: number;
+  bundleItems?: MarketplaceBundleItem[];
   shippingEstimated?: boolean;
   shippingLabel?: string;
   canReview?: boolean;

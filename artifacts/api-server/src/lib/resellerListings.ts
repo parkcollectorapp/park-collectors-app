@@ -27,5 +27,12 @@ export async function initializeResellerListings() {
     ADD COLUMN IF NOT EXISTS item_title text,
     ADD COLUMN IF NOT EXISTS sale_unit text NOT NULL DEFAULT 'single',
     ADD COLUMN IF NOT EXISTS item_count integer NOT NULL DEFAULT 1,
+    ADD COLUMN IF NOT EXISTS quantity_available integer NOT NULL DEFAULT 1,
+    ADD COLUMN IF NOT EXISTS bundle_eligible boolean NOT NULL DEFAULT true,
+    ADD COLUMN IF NOT EXISTS inventory_version integer NOT NULL DEFAULT 1,
     ALTER COLUMN bucket_id DROP NOT NULL`);
+  await pool.query(`ALTER TABLE marketplace_orders
+    ADD COLUMN IF NOT EXISTS bundle_items jsonb NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS bundle_discount_cents integer NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS stock_reserved boolean NOT NULL DEFAULT false`);
 }

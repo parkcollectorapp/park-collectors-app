@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { effectiveOfferListing } from "./marketplaceOffers";
+import { checkoutSelection, bundleAmounts, orderListingIds, type BundleItem } from "./marketplaceBundles";
 import type Stripe from "stripe";
 import { enqueueMarketplaceEmails } from "./marketplaceEmails";
 import { quoteOrderLabel, buyOrderLabel } from "./marketplaceLabels";
@@ -17,6 +17,8 @@ import { verifyShippingQuote, validateDeliveryAddress, assertShippingPaymentMode
 // tables in tests. Production always uses the application's PostgreSQL pool.
 type SqlClient = Pick<PoolClient, "query">;
 type Order = {
+  stock_reserved:boolean;
+  bundle_items: BundleItem[]; bundle_discount_cents:number;
   id: string; listing_id: number | null; buyer_id: string; seller_id: string;
   seller_account_id: string; bucket_id: string; bucket_name: string; state: string;
   item_cents: number; shipping_cents: number; gross_cents: number; fee_cents: number; net_cents: number;
@@ -105,7 +107,7 @@ export class Marketplace {
     }
   }
 
-  async checkout(listingId: number, buyerId: string, origin: string, shipping: { quoteToken: string; address: DeliveryAddress }) {
+  async checkout(listingId: number, buyerId: string, origin: string, shipping: { quoteToken: string; address: DeliveryAddress; listingIds?:number[]; quantities?:Record<string,number> }) {
     // Never allow live platform funds to be automatically paid into the owner's
     // bank while an order is waiting for delivery. Do not change global settings.
     const platform = await this.stripe.accounts.retrieve(null);
@@ -116,45 +118,54 @@ export class Marketplace {
     await this.sql.query("BEGIN");
     let orderId: string;
     try {
-      const { rows: [rawListing] } = await this.sql.query(
-        `SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name FROM listings l LEFT JOIN buckets b ON b.id=l.bucket_id WHERE l.id=$1 FOR UPDATE OF l`, [listingId]);
-      const listing = rawListing ? await effectiveOfferListing(this.sql,rawListing,buyerId) : undefined;
+      const selection = await checkoutSelection(this.sql,listingId,buyerId,shipping.listingIds,true,shipping.quantities);
+      const {listing,items,ids}=selection;
+      const bundled=items.reduce((sum,item)=>sum+(item.quantity??1),0)>1;
+      const feeModel=bundled?"category-bundle-v1":MARKETPLACE_FEES.model;
       if (!listing || listing.type === "trade") throw new MarketplaceError("This listing is not available for purchase.", 404);
       if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval and cannot be purchased.", 409);
       if (listing.member_id === buyerId) throw new MarketplaceError("You cannot buy your own listing.", 400);
       const shippingQuote = verifyShippingQuote(shipping.quoteToken, listing, buyerId);
       assertShippingPaymentMode(shippingQuote, testMode);
       const shippingDetails = validateDeliveryAddress(shipping.address, shippingQuote);
-      if (listing.status !== "listed") {
-        const { rows: [existing] } = await this.sql.query("SELECT id FROM marketplace_orders WHERE listing_id=$1 AND buyer_id=$2 AND state='listed'", [listingId, buyerId]);
-        if (listing.status === "reserved" && existing) {
+      const { rows: [existing] } = await this.sql.query("SELECT id FROM marketplace_orders WHERE listing_id=$1 AND buyer_id=$2 AND state='listed'", [ids[0], buyerId]);
+      if (existing) {
           const oldOrder = await this.order(existing.id);
           // jsonb key order is not stable; compare address fields explicitly.
           const prior = oldOrder.shipping_details;
           const sameAddress = prior?.name === shippingDetails.name && Object.entries(shippingDetails.address)
             .every(([key, value]) => ((prior.address as unknown as Record<string, unknown>)?.[key] ?? "") === (value ?? ""));
-          if (oldOrder.fee_model !== MARKETPLACE_FEES.model || oldOrder.shipping_quote?.postalCode !== shippingQuote.postalCode ||
+          const oldQuantities=oldOrder.bundle_items?.length ? oldOrder.bundle_items.map(item=>item.quantity??1) : [1];
+          if (JSON.stringify(oldQuantities)!==JSON.stringify(items.map(item=>item.quantity??1)) ||
+              JSON.stringify(orderListingIds(oldOrder))!==JSON.stringify(ids) || oldOrder.fee_model !== feeModel || oldOrder.shipping_quote?.postalCode !== shippingQuote.postalCode ||
               oldOrder.shipping_cents !== shippingQuote.shippingCents || oldOrder.item_cents !== Math.round(Number(listing.price)*100) || !sameAddress)
             throw new MarketplaceError("An existing checkout uses a different quote or address. Cancel that unpaid reservation in My orders before starting a new one.");
           orderId = existing.id;
-        }
-        else throw new MarketplaceError("This listing is already reserved or sold.");
       } else {
+        for (const row of selection.rows) {
+          const wanted=items.find(item=>item.listingId===row.id)!.quantity??1;
+          if (row.status!=="listed" || row.quantity_available<wanted)
+            throw new MarketplaceError("The requested quantity is reserved or sold and is no longer available. Refresh the listing and choose a smaller quantity.",409);
+        }
         const payout = await this.payoutStatus(listing.member_id);
         if (!payout.ready) throw new MarketplaceError("The seller must finish Stripe payout onboarding before this listing can be purchased.");
         const { rows: [seller] } = await this.sql.query("SELECT stripe_account_id FROM seller_payout_accounts WHERE member_id=$1", [listing.member_id]);
-        const amounts = saleAmounts(listing.price, shippingQuote.shippingCents / 100, {
+        const amounts = bundled ? bundleAmounts(items,shippingQuote.shippingCents) : {...saleAmounts(listing.price, shippingQuote.shippingCents / 100, {
           productCategory: listing.product_category, saleUnit: listing.sale_unit, itemCount: listing.item_count,
-        });
+        }),bundleDiscountCents:0};
         orderId = randomUUID();
         await this.sql.query(`INSERT INTO marketplace_orders
           (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,item_cents,shipping_cents,gross_cents,fee_cents,net_cents,
-           platform_fee_cents,processing_fee_cents,fee_model,shipping_quote,shipping_details,quantity,fulfillment_policy)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18,$19)`,
-        [orderId,listingId,buyerId,listing.member_id,listing.bucket_id ?? `item-${listingId}`,listing.bucket_name,seller.stripe_account_id,
+           platform_fee_cents,processing_fee_cents,fee_model,shipping_quote,shipping_details,quantity,fulfillment_policy,bundle_items,bundle_discount_cents,stock_reserved)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18,$19,$20::jsonb,$21,true)`,
+        [orderId,ids[0],buyerId,listing.member_id,listing.bucket_id ?? `item-${listingId}`,listing.bucket_name,seller.stripe_account_id,
           amounts.itemCents,amounts.shippingCents,amounts.grossCents,amounts.feeCents,amounts.netCents,
-          amounts.platformFeeCents,amounts.processingFeeCents,MARKETPLACE_FEES.model,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails),listing.item_count ?? 1,SHIPPING_DEADLINE_POLICY.version]);
-        await this.sql.query("UPDATE listings SET status='reserved' WHERE id=$1", [listingId]);
+          amounts.platformFeeCents,amounts.processingFeeCents,feeModel,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails),
+          items.reduce((sum,item)=>sum+(item.itemCount??1)*(item.quantity??1),0),SHIPPING_DEADLINE_POLICY.version,
+          JSON.stringify(items),amounts.bundleDiscountCents]);
+        for (const item of items) await this.sql.query(`UPDATE listings SET quantity_available=quantity_available-$2,
+          status=CASE WHEN quantity_available=$2 THEN 'reserved' ELSE 'listed' END,
+          inventory_version=inventory_version+1 WHERE id=$1`,[item.listingId,item.quantity??1]);
       }
       await this.sql.query("COMMIT");
     } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
@@ -173,7 +184,9 @@ export class Marketplace {
           // Address is collected before rating and bound to the signed quote.
           // Do not let Checkout change the destination without re-rating.
           line_items: [
-            { price_data: { currency: "usd", unit_amount: order.item_cents, product_data: { name: order.bucket_name } }, quantity: 1 },
+            ...(order.bundle_items?.length ? order.bundle_items.map(item=>({
+              price_data:{currency:"usd",unit_amount:item.amountCents,product_data:{name:item.title}},quantity:item.quantity??1,
+            })) : [{ price_data: { currency: "usd", unit_amount: order.item_cents, product_data: { name: order.bucket_name } }, quantity: 1 }]),
             { price_data: { currency: "usd", unit_amount: order.shipping_cents, product_data: { name: order.shipping_quote?.estimated ? "Shipping (estimated)" : `Shipping · ${order.shipping_quote?.label ?? "delivery"}` } }, quantity: 1 },
           ],
           success_url: `${origin}/orders?checkout=success`, cancel_url: `${origin}/orders?checkout=canceled`,
@@ -216,7 +229,11 @@ export class Marketplace {
         await this.sql.query(`UPDATE marketplace_orders SET state='paid',payment_intent_id=$2,charge_id=$3,shipping_details=$4,paid_at=now(),
           ship_by=CASE WHEN fulfillment_policy=$5 THEN now()+make_interval(hours => $6) ELSE NULL END WHERE id=$1 AND state='listed'`,
           [id, piId, charge, JSON.stringify(shipping),SHIPPING_DEADLINE_POLICY.version,SHIPPING_DEADLINE_POLICY.hours]);
-        await this.sql.query("UPDATE listings SET status='sold' WHERE id=$1", [order.listing_id]);
+        await this.sql.query("SELECT id FROM listings WHERE id=ANY($1::int[]) ORDER BY id FOR UPDATE",[orderListingIds(order)]);
+        await this.sql.query(`UPDATE listings SET
+          status=CASE WHEN $2 AND quantity_available>0 THEN 'listed' ELSE 'sold' END,
+          quantity_available=CASE WHEN $2 THEN quantity_available ELSE 0 END,
+          inventory_version=inventory_version+1 WHERE id=ANY($1::int[])`, [orderListingIds(order),order.stock_reserved]);
         await enqueueMarketplaceEmails(this.sql, id, "paid");
         await this.sql.query("COMMIT");
       } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
@@ -226,8 +243,14 @@ export class Marketplace {
   private async cancelReservation(order: Order) {
     await this.sql.query("BEGIN");
     try {
-      await this.sql.query("UPDATE marketplace_orders SET state='canceled' WHERE id=$1 AND state='listed'", [order.id]);
-      await this.sql.query("UPDATE listings SET status='listed' WHERE id=$1 AND status='reserved'", [order.listing_id]);
+      const canceled=await this.sql.query("UPDATE marketplace_orders SET state='canceled' WHERE id=$1 AND state='listed' RETURNING id", [order.id]);
+      if (canceled.rowCount) {
+        if (order.stock_reserved) {
+          for (const item of order.bundle_items) await this.sql.query(`UPDATE listings SET quantity_available=quantity_available+$2,
+            status='listed',inventory_version=inventory_version+1 WHERE id=$1 AND status IN('listed','reserved','sold')`,
+          [item.listingId,item.quantity??1]);
+        } else await this.sql.query("UPDATE listings SET status='listed' WHERE id=ANY($1::int[]) AND status='reserved'", [orderListingIds(order)]);
+      }
       await this.sql.query("COMMIT");
     } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
   }
@@ -272,11 +295,16 @@ export class Marketplace {
             UPDATE marketplace_orders
             SET state='delivered',delivery_confirmed_by=$2,delivered_at=now()
             WHERE id=$1
-            RETURNING buyer_id,bucket_id
+            RETURNING buyer_id,bucket_id,bundle_items
+          ), acquired AS (
+            SELECT d.buyer_id,d.bucket_id FROM delivered d WHERE jsonb_array_length(d.bundle_items)=0
+            UNION ALL
+            SELECT d.buyer_id,item->>'bucketId' FROM delivered d,
+              jsonb_array_elements(d.bundle_items) item
           )
           INSERT INTO bucket_states (member_id,bucket_id,owned)
-          SELECT d.buyer_id,COALESCE(m.canonical_id,b.id),true
-          FROM delivered d JOIN buckets b ON b.id=d.bucket_id
+          SELECT DISTINCT d.buyer_id,COALESCE(m.canonical_id,b.id),true
+          FROM acquired d JOIN buckets b ON b.id=d.bucket_id
           LEFT JOIN catalog_design_members m ON m.release_id=b.id
           ON CONFLICT (member_id,bucket_id)
           DO UPDATE SET owned=true,updated_at=now()`, [id,actor]);

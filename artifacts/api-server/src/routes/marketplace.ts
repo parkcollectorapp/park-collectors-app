@@ -14,7 +14,8 @@ import { stripeReady } from "../stripeClient";
 import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse, CheckoutListingBody, QuoteListingShippingBody } from "@workspace/api-zod";
 import { calculateShipping } from "../lib/marketplaceShipping";
 import { CreateMarketplaceOfferBody, RespondMarketplaceOfferBody } from "@workspace/api-zod";
-import { effectiveOfferListing, negotiateOffer, offerRows } from "../lib/marketplaceOffers";
+import { negotiateOffer, offerRows } from "../lib/marketplaceOffers";
+import { checkoutSelection } from "../lib/marketplaceBundles";
 import { kickMemberNotifications } from "../lib/memberNotifications";
 
 const router = Router();
@@ -78,6 +79,7 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     grossCents: row.gross_cents,
     ...((viewer.admin || row.seller_id === viewer.id) ? { feeCents: row.fee_cents, netCents: row.net_cents,
       platformFeeCents: row.platform_fee_cents, processingFeeCents: row.processing_fee_cents, feeModel: row.fee_model,
+      bundleDiscountCents:row.bundle_discount_cents,
       labelState: row.label_state, labelShipmentId: row.label_shipment_id, labelRateId: row.label_rate_id,
       labelUrl: row.label_url, labelPurchasedAt: row.label_purchased_at?.toISOString() ?? null,
       postageCents: row.postage_cents, labelMessage: row.label_message,
@@ -86,7 +88,10 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
       payoutDeductionCents: row.payout_deduction_cents, actualPayoutCents: row.payout_net_cents,
       labelParcel: row.label_quote?.parcel ?? row.shipping_quote?.parcel ?? SHIPPING_CONFIG.defaultParcel } : {}),
     shippingEstimated: row.shipping_quote?.estimated ?? false, shippingLabel: row.shipping_quote?.label ?? "Shipping",
-    quantity: row.quantity,
+    quantity: row.quantity, bundleItemCount:(row.bundle_items ?? []).reduce((sum:number,item:{quantity?:number})=>sum+(item.quantity??1),0),
+    bundleItems:(row.bundle_items ?? []).map((item:{listingId:number;title:string;amountCents:number;quantity?:number})=>({
+      listingId:item.listingId,title:item.title,amountCents:item.amountCents,quantity:item.quantity??1,
+    })),
     shipBy: row.ship_by?.toISOString() ?? null, cancellationReason: row.cancellation_reason,
     createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
     shippedAt: row.shipped_at?.toISOString() ?? null, deliveredAt: row.delivered_at?.toISOString() ?? null,
@@ -173,7 +178,7 @@ router.post("/collectors/marketplace/listings/:id/checkout", run(async (req, res
   if (!seller || !(await getMembership(seller.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
   const body = CheckoutListingBody.safeParse(req.body);
   if (!body.success) throw new MarketplaceError("A shipping quote and complete delivery address are required.", 400);
-  res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req), { quoteToken: body.data.quoteToken, address: body.data.address })));
+  res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req), { quoteToken: body.data.quoteToken, address: body.data.address, listingIds:body.data.listingIds,quantities:body.data.quantities })));
 }));
 
 router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (req, res) => {
@@ -187,7 +192,10 @@ router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (re
   if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval.", 409);
   if (listing.member_id === viewer.id) throw new MarketplaceError("You cannot buy your own listing.", 400);
   if (!(await getMembership(listing.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
-  res.json(await calculateShipping(await effectiveOfferListing(pool,listing,viewer.id), viewer.id, body.data.postalCode, body.data.country));
+  const selection = await checkoutSelection(pool,id,viewer.id,body.data.listingIds,false,body.data.quantities);
+  if (selection.rows.some(row=>row.quantity_available<(body.data.quantities?.[row.id]??1)))
+    throw new MarketplaceError("The requested quantity is no longer available.",409);
+  res.json(await calculateShipping(selection.listing, viewer.id, body.data.postalCode, body.data.country));
 }));
 
 router.get("/collectors/marketplace/cancellation-balance", run(async (req, res) => {

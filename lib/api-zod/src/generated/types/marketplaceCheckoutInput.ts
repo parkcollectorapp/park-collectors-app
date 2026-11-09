@@ -4,9 +4,17 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { MarketplaceCheckoutInputQuantities } from './marketplaceCheckoutInputQuantities';
 import type { MarketplaceDeliveryAddress } from './marketplaceDeliveryAddress';
 
 export interface MarketplaceCheckoutInput {
+  quantities?: MarketplaceCheckoutInputQuantities;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     * @items.minimum 1
+     */
+  listingIds?: number[];
   /**
      * @minLength 1
      * @maxLength 5000

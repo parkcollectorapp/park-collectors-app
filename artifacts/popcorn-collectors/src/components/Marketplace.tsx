@@ -12,6 +12,7 @@ import type { Listing, MarketplaceOrder } from '@workspace/api-client-react';
 import { apiFailure } from '@/components/CollectorProfileGate';
 import { availableActions, centsLabel, quote, stateLabels, type OrderActionName } from '@/lib/marketplaceMoney';
 import './marketplace.css';
+import { orderItemLine } from '@/lib/marketplaceBundle';
 import { MarketplaceCheckout } from './MarketplaceCheckout';
 import { ShippingLabelPanel } from './ShippingLabelPanel';
 import { OrderTracking } from './OrderTracking';
@@ -68,13 +69,15 @@ export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; 
   const status = item.status ?? 'listed';
   const approved = item.reviewStatus === 'approved';
   return <div className="listing-money" data-testid={`money-listing-${item.id}`}>
-    <div className="money-row"><span>Item</span><span>{centsLabel(q.itemCents)}</span></div>
+    <div className="money-row"><span>{(item.quantityAvailable ?? 1) > 1 ? 'Unit price (each)' : 'Item'}</span><span>{centsLabel(q.itemCents)}</span></div>
+    {(item.quantityAvailable ?? 1) > 1 && <span data-testid={`text-stock-${item.id}`}>{item.quantityAvailable} available</span>}
+    {item.bundleEligible === false && <span className="order-meta" data-testid={`text-not-bundle-${item.id}`}>Not eligible for bundling</span>}
     {item.saleUnit === 'set' && <span>Set of {item.itemCount} {item.productCategory === 'pin' ? 'Pins' : 'Medallions'}</span>}
     <div className="money-row"><span>Shipping</span><span>Calculated at checkout</span></div>
     {isOwn && !item.sellerZip && <span className="market-warning">Edit this listing to add your private ship-from ZIP before buyers can check out.</span>}
     {status !== 'listed' && <span className="order-pill">{status === 'reserved' ? 'Checkout in progress' : 'Sold'}</span>}
     {status === 'listed' && !approved && <span className={`order-pill review-pill review-${item.reviewStatus ?? 'pending'}`} data-testid={`status-listing-approval-${item.id}`}>{item.reviewStatus === 'rejected' ? 'Changes needed' : 'Awaiting owner approval'}</span>}
-    {!isOwn && signedIn && status === 'listed' && approved && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
+    {!isOwn && signedIn && status === 'listed' && approved && (item.quantityAvailable ?? 1) > 0 && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
     <MakeOfferButton item={item} isOwn={isOwn} signedIn={signedIn} />
     {checkoutOpen && <MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} />}
   </div>;
@@ -142,6 +145,9 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
   return <article className="order-card surface" data-testid={`card-order-${order.id}`}>
     <div className="listing-heading"><span className={`order-pill state-${order.state}`} data-testid={`status-order-${order.id}`}>{stateLabels[order.state] ?? order.state}</span><span className="listing-date">{new Date(order.createdAt).toLocaleDateString()}</span></div>
     <h3 className="story">{order.bucketName}</h3>
+    {!!order.bundleItems?.length && <ul className="bundle-order-items" aria-label="Items in this bundle">
+      {order.bundleItems.map(item=><li key={item.listingId} data-testid={`row-order-item-${order.id}-${item.listingId}`}>{orderItemLine(item)}</li>)}
+    </ul>}
     <p className="order-parties">Buyer <strong>{order.buyerName}</strong>{role.isBuyer && ' (you)'} · Seller <strong>{order.sellerName}</strong>{role.isSeller && ' (you)'}</p>
     <div className="money-grid">
       <span>Item {centsLabel(order.itemCents)}</span><span>Shipping{order.shippingEstimated ? ' (estimated)' : ''} {centsLabel(order.shippingCents)}</span><strong>Total {centsLabel(order.grossCents)}</strong>

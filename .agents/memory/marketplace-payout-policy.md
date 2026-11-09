@@ -14,6 +14,21 @@ Round the percentage processing component to cents, then add the fixed amount.
 Buyers pay only item price plus calculated shipping; do not add seller fees
 to their checkout.
 
+Same-seller purchases of at least three purchased units in one checkout receive
+20% off the seller's total platform fees. Processing remains 2.99% of the full
+buyer total plus $0.30 once per transaction. Buyer item prices are not discounted.
+A set counts as one unit for this threshold, not as its component pieces.
+Multiple units of one eligible listing can qualify; opted-out listings are
+purchased separately, one unit per checkout.
+
+**Why:** The owner requested bundle savings and explicitly chose the seller-fee
+discount rather than a buyer-price discount, then requested multi-quantity stock
+and per-listing eligibility controls.
+
+**How to apply:** Apply the discount only within one same-seller checkout, never
+across separate orders or sellers. Snapshot the discount and item prices so
+later fee or listing edits do not alter an existing order.
+
 Confirmed delivery of a catalog popcorn bucket must automatically mark it owned
 in the buyer's collection. Payment or shipment alone must not do so.
 

@@ -551,6 +551,9 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       reviewStatus: listingsTable.reviewStatus,
       reviewNote: listingsTable.reviewNote,
       reviewVersion: listingsTable.reviewVersion,
+      quantityAvailable: listingsTable.quantityAvailable,
+      bundleEligible: listingsTable.bundleEligible,
+      inventoryVersion: listingsTable.inventoryVersion,
       condition: listingsTable.condition,
       notes: listingsTable.notes,
       createdAt: listingsTable.createdAt,
@@ -564,6 +567,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
     GetListingsResponse.parse(
       rows.map((row) => ({
         ...row,
+        quantityAvailable:row.status==="listed"?row.quantityAvailable:0,
         photoUrls: listingPhotoUrls(row, row.catalogImageUrl),
         bucketId: row.bucketId ? canonicalDesignId(row.bucketId) : `item-${row.id}`,
         id: String(row.id),
@@ -620,7 +624,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   }
   const [listing] = await db
     .insert(listingsTable)
-    .values({ ...parsed.data, ...item, reviewStatus: "pending", photoIds, bucketId: bucket?.id ?? null, price: String(parsed.data.price), shippingPrice: "0",
+    .values({ ...parsed.data, ...item, inventoryVersion:1, reviewStatus: "pending", photoIds, bucketId: bucket?.id ?? null, price: String(parsed.data.price), shippingPrice: "0",
       sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
       packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz), memberId })
     .returning();
@@ -681,7 +685,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }
-  const [editable] = await db.select({ id: listingsTable.id }).from(listingsTable)
+  const [editable] = await db.select({ id: listingsTable.id,inventoryVersion:listingsTable.inventoryVersion }).from(listingsTable)
     .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")));
   if (!editable) { res.status(404).json({ error: "Listing not found." }); return; }
   let photoIds: string[];
@@ -693,14 +697,19 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   const [row] = await db
     .update(listingsTable)
     .set({ ...parsed.data, ...item, reviewStatus: "pending", reviewNote: "", reviewedAt: null, reviewedBy: null,
+      inventoryVersion:sql`${listingsTable.inventoryVersion}+1`,
       reviewVersion: sql`${listingsTable.reviewVersion} + 1`,
       bucketId: bucket?.id ?? null, photoIds, price: String(parsed.data.price), shippingPrice: "0",
       sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
       packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz) })
-    .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
+    .where(and(eq(listingsTable.id, listingId), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed"),
+      eq(listingsTable.inventoryVersion,parsed.data.inventoryVersion??editable.inventoryVersion),
+      sql`NOT EXISTS(SELECT 1 FROM marketplace_orders o WHERE o.state NOT IN('canceled','refunded','released')
+        AND (o.listing_id=${listingsTable.id} OR EXISTS(SELECT 1 FROM jsonb_array_elements(o.bundle_items) i
+          WHERE (i->>'listingId')::int=${listingsTable.id})))`))
     .returning();
   if (!row) {
-    res.status(404).json({ error: "Listing not found." });
+    res.status(409).json({ error: "This listing's stock changed or it has an order in progress. Refresh and finish existing orders before editing." });
     return;
   }
   res.json(
@@ -772,6 +781,9 @@ router.delete("/collectors/listings/:id", async (req, res): Promise<void> => {
       .where(and(eq(listingsTable.id, id), eq(listingsTable.memberId, memberId), eq(listingsTable.status, "listed")))
       .for("update", { of: listingsTable });
     if (!row) return false;
+    const active=await tx.execute(sql`SELECT 1 FROM marketplace_orders o WHERE o.state NOT IN('canceled','refunded','released')
+      AND (o.listing_id=${id} OR EXISTS(SELECT 1 FROM jsonb_array_elements(o.bundle_items) i WHERE (i->>'listingId')::int=${id})) LIMIT 1`);
+    if (active.rows.length) return "active-order";
     await tx.insert(listingWithdrawalsTable).values({
       listingId: row.id, memberId, memberName: row.memberName, itemName: row.itemName,
       action: input.data.action, reason: input.data.reason, note,
@@ -779,6 +791,9 @@ router.delete("/collectors/listings/:id", async (req, res): Promise<void> => {
     await tx.delete(listingsTable).where(eq(listingsTable.id, row.id));
     return true;
   });
+  if (deleted==="active-order") {
+    res.status(409).json({error:"Finish this listing's existing orders before canceling or deleting its remaining stock."});return;
+  }
   if (!deleted) {
     res.status(404).json({ error: "Listing not found." });
     return;

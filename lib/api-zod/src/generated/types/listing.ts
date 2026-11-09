@@ -11,6 +11,10 @@ import type { ListingSaleUnit } from './listingSaleUnit';
 import type { ListingType } from './listingType';
 
 export interface Listing {
+  /** @minimum 0 */
+  quantityAvailable?: number;
+  bundleEligible?: boolean;
+  inventoryVersion?: number;
   saleUnit?: ListingSaleUnit;
   /**
      * @minimum 1

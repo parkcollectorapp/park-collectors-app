@@ -84,6 +84,7 @@ import { ReferenceItemDetail } from '@/components/ReferenceItemDetail';
 import { ReferenceWishlistPage, WishlistNav } from '@/components/ReferenceWishlist';
 import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
 import { MarketplaceOffersPanel } from '@/components/MarketplaceOffers';
+import { MarketplaceBundle } from '@/components/MarketplaceBundle';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -493,7 +494,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
   const ownListings = listings?.filter(l => l.memberId === profile?.id) || [];
   const split = splitForShopper(listings || [], profile?.id);
   const shown = resellerDashboard ? filterByCategory(ownListings, categoryFilter) : split.publicListings;
-  const reset = (listing?: Listing, duplicate = false) => { setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing) : blankListingInput()); setShippingAccepted(false); setError(''); setOpen(true); };
+  const reset = (listing?: Listing, duplicate = false) => { setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing, duplicate ? 'duplicate' : 'edit') : blankListingInput()); setShippingAccepted(false); setError(''); setOpen(true); };
   const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (needsShippingAcknowledgment(form.type, shippingAccepted)) { setError('Please acknowledge the 5-day shipping requirement before submitting your listing.'); return; } const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } if (isBucketCategory(form.productCategory) && form.photoSource === 'upload' && !form.photoIds?.length) { setError('Upload at least one photo, or choose the catalog photo.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => setWithdrawing(listing);
   const nonBucket = !isBucketCategory(form.productCategory);
@@ -512,6 +513,7 @@ function Listings({ resellerDashboard = false }: { resellerDashboard?: boolean }
     <div className="community-note"><LockKeyhole size={16} /><span>Connect with care. Sale payments happen only through platform Stripe checkout. No direct payments, and never share payment details in public notes.</span></div>
     <MarketplaceOffersPanel />
     <PayoutCard />
+    {!resellerDashboard && !isLoading && !isError && <MarketplaceBundle listings={split.publicListings} meId={profile?.id} />}
     {resellerDashboard && <div className="filters-row reseller-filters" role="group" aria-label="Filter by category"><span className="filter-label"><Filter size={15} /> Category</span><label className="select-wrap"><span className="sr-only">Category</span><select value={categoryFilter} data-testid="select-category-filter" onChange={e => setCategoryFilter(e.target.value as ProductCategory | '')}><option value="">All categories</option>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select><ChevronDown size={14} /></label><span className="results-meta">{shown.length} of {ownListings.length} listings</span></div>}
     {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : shown.length
       ? resellerDashboard ? <div className="listing-grid">{shown.map(card)}</div> : <MarketplaceBucketGroups listings={shown} buckets={buckets} renderListing={card} />

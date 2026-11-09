@@ -19,11 +19,11 @@ export const categoryLabel = (listing: Listing) => categoryLabels[listingCategor
 export const isBucketCategory = (c?: ProductCategory) => !c || c === 'bucket';
 
 export function blankListingInput(bucketId = ''): CategorizedInput {
-  return { bucketId, type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '', photoSource: 'catalog', photoIds: [], productCategory: 'bucket' };
+  return { bucketId, type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '', photoSource: 'catalog', photoIds: [], productCategory: 'bucket', quantityAvailable: 1, bundleEligible: true };
 }
 
 /** Builds a form from a listing. Never carries the listing/order ID, so duplicating always creates a fresh listing. */
-export function listingToInput(listing: Listing): CategorizedInput {
+export function listingToInput(listing: Listing, mode: 'edit' | 'duplicate' = 'duplicate'): CategorizedInput {
   const category = listingCategory(listing);
   const bucket = category === 'bucket';
   return {
@@ -32,11 +32,16 @@ export function listingToInput(listing: Listing): CategorizedInput {
     photoSource: bucket ? listing.photoSource ?? 'catalog' : 'upload', photoIds: [...(listing.photoIds ?? [])],
     productCategory: category, itemTitle: bucket ? undefined : (listing as CategorizedListing).itemTitle ?? listing.bucketName,
     saleUnit: listing.saleUnit ?? 'single', itemCount: listing.itemCount ?? 1,
+    quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(listing.quantityAvailable ?? 1) || 1)),
+    bundleEligible: listing.bundleEligible !== false,
+    // Edits carry the optimistic-edit token; duplicates are fresh listings and must not.
+    ...(mode === 'edit' && listing.inventoryVersion != null ? { inventoryVersion: listing.inventoryVersion } : {}),
   };
 }
 
 /** Normalises the payload: bucket listings drop itemTitle; non-bucket listings send empty bucketId and uploaded photos. */
-export function normaliseListingInput(form: CategorizedInput): CategorizedInput {
+export function normaliseListingInput(input: CategorizedInput): CategorizedInput {
+  const form: CategorizedInput = { ...input, quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(input.quantityAvailable ?? 1) || 1)), bundleEligible: input.bundleEligible !== false };
   if (isBucketCategory(form.productCategory)) { const { itemTitle: _drop, ...rest } = form; void _drop; return { ...rest, productCategory: 'bucket' }; }
   return { ...form, bucketId: '', photoSource: 'upload', itemTitle: (form.itemTitle ?? '').trim() };
 }

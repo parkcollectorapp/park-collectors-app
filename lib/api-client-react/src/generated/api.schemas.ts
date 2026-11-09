@@ -775,6 +775,10 @@ export const ListingType = {
 } as const;
 
 export interface Listing {
+  /** @minimum 0 */
+  quantityAvailable?: number;
+  bundleEligible?: boolean;
+  inventoryVersion?: number;
   saleUnit?: ListingSaleUnit;
   /**
      * @minimum 1
@@ -929,6 +933,14 @@ export const ListingInputType = {
 } as const;
 
 export interface ListingInput {
+  /**
+     * @minimum 1
+     * @maximum 1000
+     */
+  quantityAvailable?: number;
+  bundleEligible?: boolean;
+  /** @minimum 1 */
+  inventoryVersion?: number;
   saleUnit?: ListingInputSaleUnit;
   /**
      * @minimum 1
@@ -1099,6 +1111,8 @@ export interface MarketplaceDeliveryAddress {
   country: MarketplaceDeliveryAddressCountry;
 }
 
+export type ShippingQuoteInputQuantities = {[key: string]: number};
+
 export type ShippingQuoteInputCountry = typeof ShippingQuoteInputCountry[keyof typeof ShippingQuoteInputCountry];
 
 
@@ -1107,12 +1121,28 @@ export const ShippingQuoteInputCountry = {
 } as const;
 
 export interface ShippingQuoteInput {
+  quantities?: ShippingQuoteInputQuantities;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     * @items.minimum 1
+     */
+  listingIds?: number[];
   /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
   postalCode: string;
   country?: ShippingQuoteInputCountry;
 }
 
+export type MarketplaceCheckoutInputQuantities = {[key: string]: number};
+
 export interface MarketplaceCheckoutInput {
+  quantities?: MarketplaceCheckoutInputQuantities;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     * @items.minimum 1
+     */
+  listingIds?: number[];
   /**
      * @minLength 1
      * @maxLength 5000
@@ -1182,6 +1212,13 @@ export interface SellerPayoutStatus {
   ready: boolean;
   checkoutAvailable: boolean;
   message: string;
+}
+
+export interface MarketplaceBundleItem {
+  listingId: number;
+  title: string;
+  amountCents: number;
+  quantity?: number;
 }
 
 export type MarketplaceOrderActionAction = typeof MarketplaceOrderActionAction[keyof typeof MarketplaceOrderActionAction];
@@ -1295,6 +1332,9 @@ export interface MarketplaceOrder {
   /** @nullable */
   feeModel?: string | null;
   quantity?: number;
+  bundleDiscountCents?: number;
+  bundleItemCount?: number;
+  bundleItems?: MarketplaceBundleItem[];
   shippingEstimated?: boolean;
   shippingLabel?: string;
   canReview?: boolean;

@@ -10,6 +10,14 @@ import type { ListingInputSaleUnit } from './listingInputSaleUnit';
 import type { ListingInputType } from './listingInputType';
 
 export interface ListingInput {
+  /**
+     * @minimum 1
+     * @maximum 1000
+     */
+  quantityAvailable?: number;
+  bundleEligible?: boolean;
+  /** @minimum 1 */
+  inventoryVersion?: number;
   saleUnit?: ListingInputSaleUnit;
   /**
      * @minimum 1

@@ -257,6 +257,9 @@ export const bucketMarketValuesTable = pgTable(
 );
 
 export const listingsTable = pgTable("listings", {
+  quantityAvailable: integer("quantity_available").notNull().default(1),
+  bundleEligible: boolean("bundle_eligible").notNull().default(true),
+  inventoryVersion: integer("inventory_version").notNull().default(1),
   id: serial("id").primaryKey(),
   productCategory: text("product_category").notNull().default("bucket"),
   saleUnit: text("sale_unit").notNull().default("single"),
@@ -292,6 +295,12 @@ export const sellerPayoutAccountsTable = pgTable("seller_payout_accounts", {
 });
 
 export const marketplaceOrdersTable = pgTable("marketplace_orders", {
+  stockReserved: boolean("stock_reserved").notNull().default(false),
+  bundleItems: jsonb("bundle_items").$type<Array<{
+    listingId:number;bucketId:string|null;title:string;amountCents:number;
+    productCategory:string;saleUnit:string;itemCount:number;reviewVersion:number;quantity?:number;
+  }>>().notNull().default([]),
+  bundleDiscountCents: integer("bundle_discount_cents").notNull().default(0),
   id: text("id").primaryKey(),
   listingId: integer("listing_id").references(() => listingsTable.id, { onDelete: "set null" }),
   buyerId: text("buyer_id").notNull().references(() => collectorProfilesTable.id),
