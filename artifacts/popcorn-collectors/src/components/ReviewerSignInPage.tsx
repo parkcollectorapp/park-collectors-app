@@ -46,7 +46,12 @@ export function ReviewerSignInPage() {
   const { signOut } = useClerk();
   const { signIn } = useSignIn();
   const [, setLocation] = useLocation();
-  const createSession = useCreateReviewerSession({ mutation: { gcTime: 0, retry: false } });
+  const createSession = useCreateReviewerSession({ mutation: {
+    gcTime: 0, retry: false,
+    // A failed password check is not an expired member session. Override the
+    // app's default mutation handler, which redirects all 401s to normal sign-in.
+    onError: () => {},
+  } });
   const resetRef = useRef(createSession.reset);
   resetRef.current = createSession.reset;
   const [email, setEmail] = useState('');

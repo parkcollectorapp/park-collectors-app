@@ -42,7 +42,9 @@ afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); });
 describe('ReviewerSignInPage', () => {
   it('configures the mutation without caching or retries and disables invalid forms', () => {
     setup();
-    expect(useCreateReviewerSession).toHaveBeenCalledWith({ mutation: { gcTime: 0, retry: false } });
+    expect(useCreateReviewerSession).toHaveBeenCalledWith({
+      mutation: { gcTime: 0, retry: false, onError: expect.any(Function) },
+    });
     expect(submitBtn().disabled).toBe(true);
     fill('reviewer@example.com', 'short');
     expect(submitBtn().disabled).toBe(true);

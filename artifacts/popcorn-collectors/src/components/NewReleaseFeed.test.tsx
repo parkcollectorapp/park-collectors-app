@@ -7,6 +7,18 @@ vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('main New Releases feed', () => {
+  it('shows the owner-announced Santa Mickey Sipper without claiming an on-sale date or inventing a source link', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-10T17:00:00Z'));
+    expect(upcomingReferenceReleases().filter(item => item.id === 'sipper-2026-santa-mickey')).toHaveLength(1);
+    render(<NewReleaseFeed buckets={[]} renderBucket={() => null} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Sippers,/ }));
+    expect(screen.getByTestId('link-reference-sipper-2026-santa-mickey').textContent).toBe('Santa Mickey Sipper');
+    expect(screen.getByTestId('text-availability-sipper-2026-santa-mickey').textContent)
+      .toBe('Announced November 10, 2026 · Release date TBA');
+    expect(screen.queryByTestId('link-source-sipper-2026-santa-mickey')).toBeNull();
+    expect(screen.getByTestId('img-missing-sipper-2026-santa-mickey')).toBeTruthy();
+  });
   it('shows Stitch alongside bucket announcements and links to its sipper page', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-04T17:00:00Z'));

@@ -1,5 +1,22 @@
 [
   {
+    "id": "sipper-2026-santa-mickey",
+    "category": "sippers",
+    "name": "Santa Mickey Sipper",
+    "year": 2026,
+    "resorts": [],
+    "location": "",
+    "releaseDate": null,
+    "releaseStatus": "announced",
+    "reportedOn": "2026-11-10",
+    "price": null,
+    "notes": "Announced this morning, November 10, 2026, as confirmed by the app owner. The on-sale date, park locations, price, and product photo have not yet been supplied.",
+    "imageUrl": "",
+    "imageCredit": "",
+    "sourceUrl": "",
+    "sourceTitle": "Owner-confirmed announcement — November 10, 2026"
+  },
+  {
     "id": "sipper-2026-stitch-christmas-tree",
     "category": "sippers",
     "name": "Stitch Christmas Tree Sipper",

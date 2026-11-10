@@ -43,7 +43,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
         {item.resorts.length > 0 && <p className="ref-year">{item.resorts.join(', ')}</p>}
         {item.location && <p className="ref-location">{item.location}</p>}
         <dl className="ref-facts">
-          <div><dt>Availability</dt><dd data-testid="text-detail-availability">{item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : `${item.listingEvidence ? 'Listed by source' : 'Reported available'} ${formatCatalogDate(item.reportedOn)}`}</dd></div>
+          <div><dt>Availability</dt><dd data-testid="text-detail-availability">{item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : item.releaseStatus === 'announced' ? `Announced ${formatCatalogDate(item.reportedOn)} · Release date TBA` : `${item.listingEvidence ? 'Listed by source' : 'Reported available'} ${formatCatalogDate(item.reportedOn)}`}</dd></div>
           <div><dt>Reported price</dt><dd data-testid="text-detail-price">{item.price ?? 'Not supplied by source'}</dd></div>
         </dl>
         {item.notes && <p className="ref-notes">{item.notes}</p>}
@@ -66,7 +66,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
         <div className="gold-line" />
         <div className="ref-source">
           <span className="eyebrow">SOURCES</span>
-          <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid="link-detail-source">{item.sourceTitle || 'View source'} <ExternalLink size={12} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
+          {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid="link-detail-source">{item.sourceTitle || 'View source'} <ExternalLink size={12} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a> : <span>{item.sourceTitle || 'Source link not supplied'}</span>}
           {item.additionalSources?.map(s => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="text-link">{s.title} · {formatCatalogDate(s.reportedOn)} <ExternalLink size={12} aria-hidden="true" /></a>)}
         </div>
       </div>

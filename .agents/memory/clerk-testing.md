@@ -14,3 +14,13 @@ Bind backend fixture profiles to the actual synthetic identity ID returned by th
 **Why:** The helper can return a different generated identity even when passed explicit user-ID overrides. Seeding against the requested ID then leaves the actual signed-in identity without a profile.
 
 **How to apply:** Verify the returned identity has no existing collector profile, seed only that synthetic identity, and clean its fixture rows afterward. This does not require changing the app's authentication.
+
+Do not infer a test's target from `REPLIT_ENVIRONMENT` alone.
+
+**Why:** This workspace reported `production` in that general environment label
+while Clerk used test keys and the database matched the explicitly selected
+development database. A tester initially stopped before creating its fixture.
+
+**How to apply:** Independently verify the actual Clerk key classification and
+database target before fixture writes; never change the environment label or
+assume that a published URL makes workspace test keys production credentials.

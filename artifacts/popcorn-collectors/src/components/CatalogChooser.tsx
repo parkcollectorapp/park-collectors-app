@@ -100,7 +100,7 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
           <div>
             <dt>Availability</dt>
             <dd data-testid={`text-availability-${item.id}`}>
-              {item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : `${item.listingEvidence ? 'Listed by source' : 'Reported available'} ${formatCatalogDate(item.reportedOn)}`}
+              {item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : item.releaseStatus === 'announced' ? `Announced ${formatCatalogDate(item.reportedOn)} · Release date TBA` : `${item.listingEvidence ? 'Listed by source' : 'Reported available'} ${formatCatalogDate(item.reportedOn)}`}
             </dd>
           </div>
           <div>
@@ -113,9 +113,9 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
         <ReferenceItemActions itemId={item.id} />
         <div className="ref-source">
           {item.imageCredit && <span className="ref-credit">Photo: {item.imageCredit}</span>}
-          <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid={`link-source-${item.id}`}>
+          {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid={`link-source-${item.id}`}>
             {item.sourceTitle || 'View source'} <ExternalLink size={12} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          </a> : <span>{item.sourceTitle || 'Source link not supplied'}</span>}
           {!!item.additionalSources?.length && (
             <details>
               <summary>More availability reports</summary>

@@ -84,6 +84,31 @@ An initial development-tenant capability probe reached the ticket API and
 received `404 resource_not_found` for a deliberately nonexistent identity.
 No real-user token was minted; this is not a successful sign-in test.
 
+Development browser verification on 2026-11-10 subsequently used an isolated
+synthetic Clerk account and temporary workflow-only configuration:
+
+- A real backend ticket and Clerk ticket/finalize opened the ordinary collector
+  home without Google sign-in, an OTP, or phone approval.
+- The member API confirmed the fixture identity with `isAdmin: false`, and
+  reload preserved the session. Sign-out returned to the public landing page.
+- A wrong password exposed an existing global mutation handler that redirected
+  all 401 errors to normal sign-in. The reviewer form now overrides that handler;
+  a regression test with the real generated hook and React Query confirms that
+  the error stays local and the password clears. All seven frontend tests and
+  nine backend tests passed.
+- Repeated browser sign-in and post-fix browser error handling remain unverified:
+  browser automation hit deadlines, including one while filling the form before
+  submission. These timeouts are not evidence that the app crashed or that
+  repeated sign-in failed.
+- Both synthetic identities and their profile, terms, and activity fixtures were
+  removed; fixture tabs were closed first. Workflow overrides and temporary
+  files were removed. Persistent review secrets and real accounts were untouched.
+
+The configured review credentials pass validation and are not an owner email,
+but that email has no identity in Preview. This does not establish whether its
+separate production identity/profile is ready. The actual published review
+account and repeated sign-in still require verification after publishing.
+
 Before marking reviewer access ready:
 
 1. Configure the secrets and a ready dedicated account in development.
