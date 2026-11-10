@@ -56,6 +56,10 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ContactSection } from '@/components/ContactSection';
+import { AccountDeletionPage } from '@/components/AccountDeletionPage';
+import { AccountDeletionHistory } from '@/components/AccountDeletionHistory';
+import { AccountDeletionQueue } from '@/components/AccountDeletionQueue';
+import '@/components/account-deletion.css';
 import { CollectorProfileGate, apiFailure } from '@/components/CollectorProfileGate';
 import { toast } from '@/hooks/use-toast';
 import { catalogPhotoCredit } from '@/lib/catalogPhotoCredits';
@@ -167,7 +171,7 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="gold-line" /><div className="footer-row"><BrandMark compact /><div className="footer-links"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms &amp; agreements</Link><Link href="/account">Account</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></div></div><p>A community for the pieces that hold a little park-day wonder.</p></footer>;
+  return <footer className="site-footer"><div className="gold-line" /><div className="footer-row"><BrandMark compact /><div className="footer-links"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms &amp; agreements</Link><Link href="/account">Account</Link><Link href="/delete-account" data-testid="link-footer-delete-account">Delete account</Link><a href={groupUrl} target="_blank" rel="noreferrer">Facebook group</a></div></div><p>A community for the pieces that hold a little park-day wonder.</p></footer>;
 }
 
 function TitleBlock({ eyebrow, title, desc, action }: { eyebrow?: string; title: string; desc?: string; action?: ReactNode }) {
@@ -707,6 +711,7 @@ function Account() {
       {message && <p className={message.startsWith('Your') ? 'success-message' : 'form-error'} role="status">{message}</p>}
       <button className="button-gold form-submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save preferences'}</button>
     </form>
+    <AccountDeletionHistory />
     <ContactSection />
   </>;
 }
@@ -726,6 +731,7 @@ function Admin() {
     <OwnerSalesReports ownerId={me?.id} />
     <ListingWithdrawalReport ownerId={me?.id} />
     <MemberUsageReport ownerId={me?.id} />
+    <AccountDeletionQueue ownerId={me?.id} />
     <section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name} <FoundingBadge show={isFoundingFlag(m)} compact /></strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section>
     <AdminOrders meId={me?.id} />
     <ContributionModeration />
@@ -738,7 +744,7 @@ function Admin() {
 }
 
 function Privacy() {
-  return <><TitleBlock eyebrow="A PROMISE TO OUR COMMUNITY" title="Privacy Policy" desc="Your collector story belongs to you. These are the controls we put in your hands." /><div className="privacy-grid"><article className="privacy-card surface"><LockKeyhole /><h2 className="story">Your information stays yours</h2><p>We never sell or rent your personal information. If you opt in to new-release alerts, your sign-up email is processed by Resend, our transactional email provider, only to deliver those alerts. Membership is free. If you buy or sell in the marketplace, Stripe, our payment processor, processes the payment and necessary billing details; this app never stores your card number. We do not share your information with other third parties. Inside the signed-in member directory, all members can see your display name and total owned-bucket count. Collections and wishlists are shared with signed-in members by default, never with logged-out visitors. Turn on Make my wishlist private in Account &amp; privacy to hide your wishlist and its count from other members. Turn on Make my collection private to hide your individual owned buckets and remove yourself from shared rankings. Purchase details and memories remain private. Contact details remain hidden unless you opt in separately. To improve the app, we record the number of signed-in sessions, approximate active time while the app is visible and focused, and visits to broad feature areas. These usage reports are visible only to the app owner. We do not record message contents, bucket IDs, or the specific pages’ private data.</p></article><article className="privacy-card surface"><Heart /><h2 className="story">Membership is your call</h2><p>Joining the Facebook group is a community expectation for new accounts. We ask for your confirmation, but cannot verify group membership.</p><a className="text-link" href={groupUrl} target="_blank" rel="noreferrer">Visit the group <ArrowRight size={15} /></a></article><article className="privacy-card surface"><ShieldCheck /><h2 className="story">Thoughtful trading</h2><p>Keep payment information private. Use care and your own judgment when arranging a sale or trade with another collector.</p></article></div><div className="privacy-cta"><p>Want to review your sharing choices?</p><Link href="/account" className="button-gold">Visit account settings</Link></div></>;
+  return <><TitleBlock eyebrow="A PROMISE TO OUR COMMUNITY" title="Privacy Policy" desc="Your collector story belongs to you. These are the controls we put in your hands." /><div className="privacy-grid"><article className="privacy-card surface"><LockKeyhole /><h2 className="story">Your information stays yours</h2><p>We never sell or rent your personal information. If you opt in to new-release alerts, your sign-up email is processed by Resend, our transactional email provider, only to deliver those alerts. Membership is free. If you buy or sell in the marketplace, Stripe, our payment processor, processes the payment and necessary billing details; this app never stores your card number. We do not share your information with other third parties. Inside the signed-in member directory, all members can see your display name and total owned-bucket count. Collections and wishlists are shared with signed-in members by default, never with logged-out visitors. Turn on Make my wishlist private in Account &amp; privacy to hide your wishlist and its count from other members. Turn on Make my collection private to hide your individual owned buckets and remove yourself from shared rankings. Purchase details and memories remain private. Contact details remain hidden unless you opt in separately. To improve the app, we record the number of signed-in sessions, approximate active time while the app is visible and focused, and visits to broad feature areas. These usage reports are visible only to the app owner. We do not record message contents, bucket IDs, or the specific pages’ private data.</p></article><article className="privacy-card surface"><Heart /><h2 className="story">Membership is your call</h2><p>Joining the Facebook group is a community expectation for new accounts. We ask for your confirmation, but cannot verify group membership.</p><a className="text-link" href={groupUrl} target="_blank" rel="noreferrer">Visit the group <ArrowRight size={15} /></a></article><article className="privacy-card surface"><ShieldCheck /><h2 className="story">Thoughtful trading</h2><p>Keep payment information private. Use care and your own judgment when arranging a sale or trade with another collector.</p></article></div><section className="privacy-deletion surface" id="account-deletion" data-testid="section-privacy-deletion"><h2 className="story">Account deletion</h2><p>You can request deletion of your account and associated data, with or without signing in, including after uninstalling the app. Nothing is deleted immediately: the owner contacts the email you supply to verify ownership, then deletes your profile and sign-in account, collections, wishlists, uploaded personal photos, private notes, and usage data manually. Messages are removed subject to copies held by recipients and legal obligations. Order, payment, tax, security, and dispute records are retained only as required, and the response explains anything kept. A minimal record of the request is kept only to fulfill and document it. Target completion is within 30 days after identity verification; timing may vary for unresolved orders or legal obligations.</p><Link href="/delete-account" className="text-link" data-testid="link-privacy-delete-account">Request account deletion <ArrowRight size={15} /></Link></section><div className="privacy-cta"><p>Want to review your sharing choices?</p><Link href="/account" className="button-gold">Visit account settings</Link></div></>;
 }
 
 function SignupGate() {
@@ -855,6 +861,7 @@ function Router() {
     <Route path="/members/:id"><Page><MemberDetailPage /></Page></Route>
     <Route path="/members"><Page><Members /></Page></Route>
     <Route path="/leaderboard"><Page><ProtectedAccount><Members initialView="rankings"/></ProtectedAccount></Page></Route>
+    <Route path="/delete-account"><Shell><RoutedErrorBoundary><AccountDeletionPage /></RoutedErrorBoundary></Shell></Route>
     <Route path="/privacy"><Page><Privacy /></Page></Route>
     <Route path="/terms"><Page><MembershipTermsPage /></Page></Route>
     <Route path="/welcome"><Page><WelcomeGuidePage /></Page></Route>

@@ -4,6 +4,72 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface AccountDeletionInput {
+  /** @maxLength 254 */
+  email: string;
+  /** @maxLength 1000 */
+  note?: string;
+  confirmed: true;
+}
+
+export interface AccountDeletionReceipt {
+  message: string;
+}
+
+export type AccountDeletionRequestSource = typeof AccountDeletionRequestSource[keyof typeof AccountDeletionRequestSource];
+
+
+export const AccountDeletionRequestSource = {
+  account: 'account',
+  public: 'public',
+} as const;
+
+export type AccountDeletionRequestStatus = typeof AccountDeletionRequestStatus[keyof typeof AccountDeletionRequestStatus];
+
+
+export const AccountDeletionRequestStatus = {
+  received: 'received',
+  in_review: 'in_review',
+  completed: 'completed',
+  unable_to_verify: 'unable_to_verify',
+} as const;
+
+export interface AccountDeletionRequest {
+  id: string;
+  /** @nullable */
+  memberId: string | null;
+  email: string;
+  note: string;
+  source: AccountDeletionRequestSource;
+  status: AccountDeletionRequestStatus;
+  identityVerified: boolean;
+  reviewNote: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AccountDeletionReviewStatus = typeof AccountDeletionReviewStatus[keyof typeof AccountDeletionReviewStatus];
+
+
+export const AccountDeletionReviewStatus = {
+  received: 'received',
+  in_review: 'in_review',
+  completed: 'completed',
+  unable_to_verify: 'unable_to_verify',
+} as const;
+
+export interface AccountDeletionReview {
+  status: AccountDeletionReviewStatus;
+  identityVerified: boolean;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  reviewNote: string;
+  expectedUpdatedAt: string;
+  fulfillmentConfirmed: boolean;
+}
+
 export type ReleaseResearchReviewStatus = typeof ReleaseResearchReviewStatus[keyof typeof ReleaseResearchReviewStatus];
 
 

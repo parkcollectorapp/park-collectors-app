@@ -1,0 +1,44 @@
+.deletion-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start; }
+.deletion-notice { display:flex; gap:10px; align-items:flex-start; padding:14px 16px; border-radius:14px; margin-bottom:14px; color:#e7dcbc; font-size:12px; line-height:1.6; }
+.deletion-notice svg { color:#e8cd79; flex:none; margin-top:2px; } .deletion-notice p { margin:0; }
+.deletion-form { display:flex; flex-direction:column; gap:10px; padding:clamp(18px,4vw,26px); border-radius:20px; }
+.deletion-form>label:not(.confirm-check) { display:flex; flex-direction:column; gap:7px; color:#ddd4b9; font-size:12px; font-weight:600; }
+.deletion-form textarea { resize:vertical; }
+.deletion-form .form-submit:disabled { cursor:not-allowed; opacity:.55; }
+.deletion-help { color:#aaa5bd; font-size:11px; line-height:1.55; margin:0; } .deletion-help a { color:#e9cd79; }
+.deletion-after { margin-top:12px; }
+.deletion-spin { animation:deletion-spin 1s linear infinite; } @keyframes deletion-spin { to { transform:rotate(360deg); } }
+.deletion-receipt { padding:26px; border-radius:20px; color:#cfc9da; font-size:13px; line-height:1.65; } .deletion-receipt>svg { color:#e8cd79; }
+.deletion-receipt h2 { color:#f3e2b8; font-size:25px; font-weight:400; margin:10px 0 6px; }
+.deletion-policy-grid { display:flex; flex-direction:column; gap:12px; }
+.deletion-policy-card { border-radius:18px; padding:20px 22px; color:#bcb6ca; font-size:12px; line-height:1.7; }
+.deletion-policy-card h2 { color:#f3e4bd; font-size:21px; font-weight:400; margin:0 0 6px; } .deletion-policy-card p { margin:6px 0; }
+.deletion-policy-card ul { margin:6px 0 0; padding-left:18px; } .deletion-policy-card li::marker { color:#d9bc71; }
+.deletion-account-section { max-width:650px; border-radius:20px; padding:clamp(18px,4vw,28px); margin:22px 0; display:flex; flex-direction:column; gap:12px; }
+.deletion-entry { align-self:flex-start; } .deletion-subhead { color:#d9bc71; font-size:10px; letter-spacing:.14em; text-transform:uppercase; margin:6px 0 0; }
+.deletion-history { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.deletion-history li { border:1px solid rgba(203,174,101,.2); border-radius:13px; padding:12px 14px; background:rgba(21,21,47,.6); color:#cfc9da; font-size:12px; }
+.deletion-history p { margin:8px 0 4px; } .deletion-history small { color:#9d97b2; font-size:10px; }
+.deletion-history blockquote,.deletion-requester-note { margin:8px 0 0; padding:8px 11px; border-left:2px solid #b9954c; color:#e3dac0; background:rgba(207,175,93,.06); font-size:12px; white-space:pre-wrap; }
+.deletion-row-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; color:#aaa4bd; font-size:11px; }
+.deletion-status { display:inline-flex; border-radius:999px; padding:4px 10px; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; border:1px solid; }
+.deletion-status-received { color:#e8cd79; border-color:rgba(232,205,121,.45); background:rgba(232,205,121,.08); }
+.deletion-status-in_review { color:#b9b0f2; border-color:rgba(185,176,242,.45); background:rgba(185,176,242,.08); }
+.deletion-status-completed { color:#bdd9bd; border-color:rgba(189,217,189,.45); background:rgba(189,217,189,.08); }
+.deletion-status-unable_to_verify { color:#eaa9a0; border-color:rgba(234,169,160,.45); background:rgba(234,169,160,.08); }
+.deletion-inline-error { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.deletion-queue { margin-top:36px; } .deletion-queue-title { font-size:clamp(27px,4vw,38px); font-weight:400; color:#f9e9b7; margin:7px 0; }
+.deletion-queue-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.deletion-queue-card { border-radius:17px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+.deletion-source { font-size:10px; } .deletion-source-public { color:#eaa9a0; } .deletion-source-account { color:#bdd9bd; }
+.deletion-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; }
+.deletion-facts dt { color:#a9a2bb; font-size:10px; } .deletion-facts dd { margin:2px 0 0; color:#f1e3be; font-size:12px; overflow-wrap:anywhere; }
+.deletion-warning { display:flex; gap:9px; padding:11px 13px; border-radius:12px; border:1px solid rgba(225,140,110,.45); background:rgba(120,50,40,.2); color:#f0cdbf; font-size:11px; line-height:1.55; }
+.deletion-warning svg { flex:none; color:#eaa98f; } .deletion-warning p { margin:0; }
+.deletion-review-form button:disabled { opacity:.55; cursor:not-allowed; }
+.deletion-terminal { display:flex; gap:9px; color:#cfc9da; font-size:12px; } .deletion-terminal svg { color:#bdd9bd; flex:none; margin-top:2px; }
+.deletion-terminal strong { color:#bdd9bd; } .deletion-terminal p { margin:4px 0 0; white-space:pre-wrap; }
+.deletion-done { margin-top:16px; } .deletion-done summary { color:#e2cc8b; cursor:pointer; font-size:12px; margin-bottom:12px; }
+.privacy-deletion { margin-top:18px; border-radius:18px; padding:23px; color:#bcb6ca; font-size:12px; line-height:1.7; }
+.privacy-deletion h2 { color:#f3e4bd; font-size:22px; font-weight:400; margin:0 0 8px; }
+@media (max-width:768px) { .deletion-layout,.deletion-queue-list { grid-template-columns:1fr; } }

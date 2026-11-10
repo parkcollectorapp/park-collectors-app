@@ -10,6 +10,33 @@
     }
   ],
   "paths": {
+    "/account-deletion/requests": {
+      "post": {
+        "operationId": "requestAccountDeletion",
+        "requestBody": {"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AccountDeletionInput"}}}},
+        "responses":{"202":{"description":"Request received; ownership is verified before any deletion","content":{"application/json":{"schema":{"$ref":"#/components/schemas/AccountDeletionReceipt"}}}},"400":{"description":"Invalid request"},"429":{"description":"Request limit reached"}}
+      }
+    },
+    "/account-deletion/mine": {
+      "get": {
+        "operationId":"getMyAccountDeletionRequests",
+        "responses":{"200":{"description":"Authenticated member's requests","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/AccountDeletionRequest"}}}}},"401":{"description":"Sign in required"}}
+      }
+    },
+    "/account-deletion/admin/requests": {
+      "get": {
+        "operationId":"getAccountDeletionQueue",
+        "responses":{"200":{"description":"Owner-only deletion request queue","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/AccountDeletionRequest"}}}}},"403":{"description":"Owner access required"}}
+      }
+    },
+    "/account-deletion/admin/requests/{id}": {
+      "patch": {
+        "operationId":"reviewAccountDeletionRequest",
+        "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/AccountDeletionReview"}}}},
+        "responses":{"200":{"description":"Review recorded, no automatic data deletion","content":{"application/json":{"schema":{"$ref":"#/components/schemas/AccountDeletionRequest"}}}},"400":{"description":"Invalid review"},"403":{"description":"Owner access required"},"409":{"description":"Request was updated; reload it"}}
+      }
+    },
     "/collectors/admin/release-research": {
       "get": {
         "operationId": "getReleaseResearchInbox",
@@ -919,6 +946,29 @@
   },
   "components": {
     "schemas": {
+      "AccountDeletionInput": {
+        "type":"object","additionalProperties":false,"required":["email","confirmed"],
+        "properties":{"email":{"type":"string","format":"email","maxLength":254},"note":{"type":"string","maxLength":1000},"confirmed":{"type":"boolean","enum":[true]}}
+      },
+      "AccountDeletionReceipt": {
+        "type":"object","required":["message"],"properties":{"message":{"type":"string"}}
+      },
+      "AccountDeletionRequest": {
+        "type":"object","required":["id","memberId","email","note","source","status","identityVerified","reviewNote","createdAt","updatedAt"],
+        "properties":{
+          "id":{"type":"string"},"memberId":{"type":["string","null"]},"email":{"type":"string"},"note":{"type":"string"},
+          "source":{"type":"string","enum":["account","public"]},"status":{"type":"string","enum":["received","in_review","completed","unable_to_verify"]},
+          "identityVerified":{"type":"boolean"},"reviewNote":{"type":"string"},"createdAt":{"type":"string"},"updatedAt":{"type":"string"}
+        }
+      },
+      "AccountDeletionReview": {
+        "type":"object","additionalProperties":false,"required":["status","identityVerified","reviewNote","expectedUpdatedAt","fulfillmentConfirmed"],
+        "properties":{
+          "status":{"type":"string","enum":["received","in_review","completed","unable_to_verify"]},
+          "identityVerified":{"type":"boolean"},"reviewNote":{"type":"string","minLength":1,"maxLength":2000},
+          "expectedUpdatedAt":{"type":"string"},"fulfillmentConfirmed":{"type":"boolean"}
+        }
+      },
       "ReleaseResearchReview":{"type":"object","required":["status"],"properties":{"status":{"type":"string","enum":["pending","approved","rejected"]}}},
       "ReleaseResearchRun":{"type":"object","required":["day","status","startedAt","finishedAt","queriesCompleted","queriesTotal","findingsAdded","errors"],"properties":{
         "day":{"type":"string"},"status":{"type":"string","enum":["running","completed","partial","failed"]},"startedAt":{"type":"string"},"finishedAt":{"type":["string","null"]},

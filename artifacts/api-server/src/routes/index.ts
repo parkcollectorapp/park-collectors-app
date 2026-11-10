@@ -15,10 +15,12 @@ import notificationsRouter from "./notifications";
 import memberUsageRouter from "./memberUsage";
 import referenceCollectionsRouter from "./referenceCollections";
 import releaseResearchRouter from "./releaseResearch";
+import accountDeletionRouter from "./accountDeletion";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(accountDeletionRouter);
 router.use(releaseResearchRouter);
 router.use(memberTermsRouter);
 router.use(ownerSalesRouter);

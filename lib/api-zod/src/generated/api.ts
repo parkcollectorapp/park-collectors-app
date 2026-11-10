@@ -7,6 +7,83 @@
 import * as zod from 'zod';
 
 
+export const requestAccountDeletionBodyEmailMax = 254;
+
+export const requestAccountDeletionBodyNoteMax = 1000;
+
+
+
+export const RequestAccountDeletionBody = zod.object({
+  "email": zod.email().max(requestAccountDeletionBodyEmailMax),
+  "note": zod.string().max(requestAccountDeletionBodyNoteMax).optional(),
+  "confirmed": zod.literal(true)
+})
+
+export const RequestAccountDeletionResponse = zod.object({
+  "message": zod.string()
+})
+
+
+export const GetMyAccountDeletionRequestsResponseItem = zod.object({
+  "id": zod.string(),
+  "memberId": zod.string().nullable(),
+  "email": zod.string(),
+  "note": zod.string(),
+  "source": zod.enum(['account', 'public']),
+  "status": zod.enum(['received', 'in_review', 'completed', 'unable_to_verify']),
+  "identityVerified": zod.boolean(),
+  "reviewNote": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const GetMyAccountDeletionRequestsResponse = zod.array(GetMyAccountDeletionRequestsResponseItem)
+
+
+export const GetAccountDeletionQueueResponseItem = zod.object({
+  "id": zod.string(),
+  "memberId": zod.string().nullable(),
+  "email": zod.string(),
+  "note": zod.string(),
+  "source": zod.enum(['account', 'public']),
+  "status": zod.enum(['received', 'in_review', 'completed', 'unable_to_verify']),
+  "identityVerified": zod.boolean(),
+  "reviewNote": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const GetAccountDeletionQueueResponse = zod.array(GetAccountDeletionQueueResponseItem)
+
+
+export const ReviewAccountDeletionRequestParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const reviewAccountDeletionRequestBodyReviewNoteMax = 2000;
+
+
+
+export const ReviewAccountDeletionRequestBody = zod.object({
+  "status": zod.enum(['received', 'in_review', 'completed', 'unable_to_verify']),
+  "identityVerified": zod.boolean(),
+  "reviewNote": zod.string().min(1).max(reviewAccountDeletionRequestBodyReviewNoteMax),
+  "expectedUpdatedAt": zod.string(),
+  "fulfillmentConfirmed": zod.boolean()
+})
+
+export const ReviewAccountDeletionRequestResponse = zod.object({
+  "id": zod.string(),
+  "memberId": zod.string().nullable(),
+  "email": zod.string(),
+  "note": zod.string(),
+  "source": zod.enum(['account', 'public']),
+  "status": zod.enum(['received', 'in_review', 'completed', 'unable_to_verify']),
+  "identityVerified": zod.boolean(),
+  "reviewNote": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
 export const getReleaseResearchInboxQueryStatusDefault = `pending`;
 export const getReleaseResearchInboxQueryOffsetDefault = 0;
 export const getReleaseResearchInboxQueryOffsetMin = 0;

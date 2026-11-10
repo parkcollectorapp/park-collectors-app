@@ -5,6 +5,13 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './accountDeletionInput';
+export * from './accountDeletionReceipt';
+export * from './accountDeletionRequest';
+export * from './accountDeletionRequestSource';
+export * from './accountDeletionRequestStatus';
+export * from './accountDeletionReview';
+export * from './accountDeletionReviewStatus';
 export * from './adminStats';
 export * from './aiRatingScores';
 export * from './arbitrationOptOutInput';

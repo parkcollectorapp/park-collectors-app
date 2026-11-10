@@ -35,3 +35,4 @@
 - [Membership pricing](membership-pricing-policy.md) — app membership is free for everyone; existing marketplace seller fees still apply.
 - [Membership consent](membership-consent-policy.md) — one explicit checkbox links to full terms; preserve arbitration notice, versioned evidence, and opt-out.
 - [Android release approach](android-release-policy.md) — reuse the website through a TWA; packaging alone does not complete signing, Play billing, or device verification.
+- [Account deletion requests](account-deletion-policy.md) — public and member requests require verified manual fulfillment; queue completion is not automatic erasure.
