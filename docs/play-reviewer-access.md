@@ -96,7 +96,7 @@ synthetic Clerk account and temporary workflow-only configuration:
   a regression test with the real generated hook and React Query confirms that
   the error stays local and the password clears. All seven frontend tests and
   nine backend tests passed.
-- Repeated browser sign-in and post-fix browser error handling remain unverified:
+- Repeated automated browser sign-in and post-fix browser error handling were not verified:
   browser automation hit deadlines, including one while filling the form before
   submission. These timeouts are not evidence that the app crashed or that
   repeated sign-in failed.
@@ -104,10 +104,16 @@ synthetic Clerk account and temporary workflow-only configuration:
   removed; fixture tabs were closed first. Workflow overrides and temporary
   files were removed. Persistent review secrets and real accounts were untouched.
 
-The configured review credentials pass validation and are not an owner email,
-but that email has no identity in Preview. This does not establish whether its
-separate production identity/profile is ready. The actual published review
-account and repeated sign-in still require verification after publishing.
+After publishing, the live endpoint accepted the configured review credentials
+and issued a 60-second ticket. The owner then confirmed that the actual
+published review account signed in without a code, signed out, and signed in
+again successfully with the same review credentials. This production repeat
+check was owner-performed, not an automated browser test. Ordinary sign-in still
+requested a code, as expected; Play instructions must use the dedicated route.
+
+The configured review email has no identity in Preview, which remains separate
+from production. Do not recreate or alter the real account to make Preview
+match, and do not claim the remaining automated browser error checks passed.
 
 Before marking reviewer access ready:
 
@@ -122,7 +128,9 @@ Before marking reviewer access ready:
 5. Repeat the fresh-browser check against the published account and site.
 6. Only then save the reusable credentials and instructions in Play Console.
 
-Keep the Play submission as draft until real production access is verified.
+Reviewer production access and repeatability are now owner-confirmed. Save the
+dedicated credentials and instructions in Play Console, and complete any other
+outstanding store requirements before submitting.
 Do not promise Google approval or a subscription-price outcome based on mocked
 tests or a working development session alone.
 

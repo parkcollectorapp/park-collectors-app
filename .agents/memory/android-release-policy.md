@@ -44,12 +44,13 @@ access as unverified until the actual designated account works in a fresh
 browser against the published app; local fixtures alone are insufficient.
 
 The owner confirmed that the published reviewer link with the separate review
-password signed in without a code, while regular sign-in still requested one.
+password signed in without a code, including after signing out and signing in
+again. Regular sign-in still requested a code.
 
 **Why:** This confirms the dedicated access approach without changing security
 for ordinary members.
 
 **How to apply:** Google Play access instructions must explicitly use the
 reviewer link and separate review password, not regular Google sign-in.
-One successful login does not establish repeatability; confirm signing out
-and signing in again before claiming reusable access has been verified.
+Keep those credentials available for future Google reviews; after changing
+them, update Play Console and repeat the fresh-browser sign-in checks.
