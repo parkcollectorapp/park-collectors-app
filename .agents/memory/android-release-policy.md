@@ -14,3 +14,17 @@ Validate browser-helper component requirements in the **packaged manifest**, not
 **Why:** A signed bundle passed lint and bundle validation but crashed on a real phone because the browser helper dynamically referenced an undeclared component. The owner confirmed that correcting the registration restored startup. Class presence alone does not establish Android component registration.
 
 **How to apply:** Keep startup component contract checks alongside packaging checks, and distinguish those checks from an actual device launch. Never claim a runtime crash is resolved on-device based only on a successful rebuild.
+
+Do not treat a separate Google account as verified Google Play reviewer access
+merely because its owner can sign in.
+
+**Why:** The owner tried the existing Google sign-in alternative for a dedicated
+review account and received a phone approval challenge. This does not meet
+unattended, reusable reviewer-access requirements.
+
+**How to apply:** Check current Play review-access rules and test a fresh sign-in
+without an existing Google session before calling reviewer credentials ready.
+Do not promise that approving a challenge once or disabling two-step verification
+will prevent Google's unfamiliar-device checks. A Replit subscription upgrade is
+not itself a Google Play publishing requirement; distinguish managed-auth
+dashboard access from actually working reviewer credentials.
