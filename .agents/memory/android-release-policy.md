@@ -28,3 +28,7 @@ Do not promise that approving a challenge once or disabling two-step verificatio
 will prevent Google's unfamiliar-device checks. A Replit subscription upgrade is
 not itself a Google Play publishing requirement; distinguish managed-auth
 dashboard access from actually working reviewer credentials.
+Do not conclude that restricted dashboard access makes every alternative
+impossible: check documented SDK-supported custom sign-in flows before
+recommending an upgrade. Any reviewer-specific credential flow must remain
+limited to a designated non-owner account and be verified end to end.
