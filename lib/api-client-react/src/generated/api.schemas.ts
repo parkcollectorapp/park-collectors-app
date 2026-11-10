@@ -4,6 +4,34 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface ReviewerCredentials {
+  /** @maxLength 254 */
+  email: string;
+  /**
+     * @minLength 20
+     * @maxLength 128
+     */
+  password: string;
+}
+
+export type ReviewerTicketExpiresInSeconds = typeof ReviewerTicketExpiresInSeconds[keyof typeof ReviewerTicketExpiresInSeconds];
+
+
+export const ReviewerTicketExpiresInSeconds = {
+  NUMBER_60: 60,
+} as const;
+
+export interface ReviewerTicket {
+  /** @minLength 1 */
+  ticket: string;
+  expiresInSeconds: ReviewerTicketExpiresInSeconds;
+  reviewerUserId: string;
+}
+
+export interface ReviewerAccessError {
+  error: string;
+}
+
 export interface AccountDeletionInput {
   /** @maxLength 254 */
   email: string;

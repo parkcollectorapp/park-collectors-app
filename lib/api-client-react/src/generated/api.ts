@@ -103,6 +103,9 @@ import type {
   ReleaseResearchReview,
   ReleaseResearchRun,
   ResellerRankings,
+  ReviewerAccessError,
+  ReviewerCredentials,
+  ReviewerTicket,
   SearchChatMembersParams,
   SellerPayoutStatus,
   SellerReview,
@@ -144,6 +147,91 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getCreateReviewerSessionUrl = () => {
+
+
+
+
+  return `/api/review-access/session`
+}
+
+/**
+ * Authenticate only the server-designated non-owner reviewer account. Credentials never select an arbitrary user. The returned single-use ticket expires in 60 seconds.
+ */
+export const createReviewerSession = async (reviewerCredentials: ReviewerCredentials, options?: Parameters<typeof customFetch>[1]): Promise<ReviewerTicket> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReviewerTicket>(getCreateReviewerSessionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewerCredentials)
+  }
+);}
+
+
+
+
+
+export const getCreateReviewerSessionMutationKey = () => ['createReviewerSession'] as const;
+
+export const getCreateReviewerSessionMutationOptions = <TError = ErrorType<ReviewerAccessError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReviewerSession>>, TError,CreateReviewerSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createReviewerSession>>, TError,CreateReviewerSessionMutationVariables, TContext> => {
+
+const mutationKey = getCreateReviewerSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createReviewerSession>>, CreateReviewerSessionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createReviewerSession(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateReviewerSessionMutationResult = NonNullable<Awaited<ReturnType<typeof createReviewerSession>>>
+    export type CreateReviewerSessionMutationBody = BodyType<ReviewerCredentials>
+    export type CreateReviewerSessionMutationError = ErrorType<ReviewerAccessError>
+    export type CreateReviewerSessionMutationVariables = {data: BodyType<ReviewerCredentials>}
+
+    export const useCreateReviewerSession = <TError = ErrorType<ReviewerAccessError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReviewerSession>>, TError,CreateReviewerSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createReviewerSession>>,
+        TError,
+        CreateReviewerSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateReviewerSessionMutationOptions(options));
+    }
 
 export const getRequestAccountDeletionUrl = () => {
 

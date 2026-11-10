@@ -32,3 +32,13 @@ Do not conclude that restricted dashboard access makes every alternative
 impossible: check documented SDK-supported custom sign-in flows before
 recommending an upgrade. Any reviewer-specific credential flow must remain
 limited to a designated non-owner account and be verified end to end.
+
+The owner approved pursuing a dedicated reviewer sign-in instead of requiring
+a paid dashboard upgrade solely to expose password settings.
+
+**Why:** Google-account access requested phone approval, and the owner requested
+an alternative while preserving the existing app.
+
+**How to apply:** Keep regular member authentication unchanged. Treat reviewer
+access as unverified until the actual designated account works in a fresh
+browser against the published app; local fixtures alone are insufficient.

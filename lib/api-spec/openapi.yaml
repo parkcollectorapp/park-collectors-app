@@ -10,6 +10,22 @@
     }
   ],
   "paths": {
+    "/review-access/session": {
+      "post": {
+        "operationId":"createReviewerSession",
+        "description":"Authenticate only the server-designated non-owner reviewer account. Credentials never select an arbitrary user. The returned single-use ticket expires in 60 seconds.",
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewerCredentials"}}}},
+        "responses":{
+          "200":{"description":"Redeem this ticket immediately with Clerk; never store it or put it in a URL","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewerTicket"}}}},
+          "400":{"description":"Invalid input","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewerAccessError"}}}},
+          "401":{"description":"Invalid reviewer credentials","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewerAccessError"}}}},
+          "403":{"description":"Cross-origin sign-in is not permitted","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewerAccessError"}}}},
+          "409":{"description":"Already signed in","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewerAccessError"}}}},
+          "429":{"description":"Too many attempts","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewerAccessError"}}}},
+          "503":{"description":"Reviewer access is not configured or the designated account is not ready","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReviewerAccessError"}}}}
+        }
+      }
+    },
     "/account-deletion/requests": {
       "post": {
         "operationId": "requestAccountDeletion",
@@ -946,6 +962,17 @@
   },
   "components": {
     "schemas": {
+      "ReviewerCredentials": {
+        "type":"object","additionalProperties":false,"required":["email","password"],
+        "properties":{"email":{"type":"string","format":"email","maxLength":254},"password":{"type":"string","minLength":20,"maxLength":128}}
+      },
+      "ReviewerTicket": {
+        "type":"object","required":["ticket","expiresInSeconds","reviewerUserId"],
+        "properties":{"ticket":{"type":"string","minLength":1},"expiresInSeconds":{"type":"integer","enum":[60]},"reviewerUserId":{"type":"string"}}
+      },
+      "ReviewerAccessError": {
+        "type":"object","required":["error"],"properties":{"error":{"type":"string"}}
+      },
       "AccountDeletionInput": {
         "type":"object","additionalProperties":false,"required":["email","confirmed"],
         "properties":{"email":{"type":"string","format":"email","maxLength":254},"note":{"type":"string","maxLength":1000},"confirmed":{"type":"boolean","enum":[true]}}

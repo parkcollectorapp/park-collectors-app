@@ -7,6 +7,31 @@
 import * as zod from 'zod';
 
 
+/**
+ * Authenticate only the server-designated non-owner reviewer account. Credentials never select an arbitrary user. The returned single-use ticket expires in 60 seconds.
+ */
+export const createReviewerSessionBodyEmailMax = 254;
+
+export const createReviewerSessionBodyPasswordMin = 20;
+export const createReviewerSessionBodyPasswordMax = 128;
+
+
+
+export const CreateReviewerSessionBody = zod.object({
+  "email": zod.email().max(createReviewerSessionBodyEmailMax),
+  "password": zod.string().min(createReviewerSessionBodyPasswordMin).max(createReviewerSessionBodyPasswordMax)
+})
+
+
+
+
+export const CreateReviewerSessionResponse = zod.object({
+  "ticket": zod.string().min(1),
+  "expiresInSeconds": zod.literal(60),
+  "reviewerUserId": zod.string()
+})
+
+
 export const requestAccountDeletionBodyEmailMax = 254;
 
 export const requestAccountDeletionBodyNoteMax = 1000;

@@ -16,6 +16,7 @@ import {
 export * from "./listingWithdrawals";
 export * from "./memberUsage";
 export * from "./accountDeletion";
+export * from "./reviewerAccess";
 export * from "./referenceCollections";
 export * from "./releaseResearch";
 export * from "./marketplaceOffers";

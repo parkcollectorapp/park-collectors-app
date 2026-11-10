@@ -16,11 +16,13 @@ import memberUsageRouter from "./memberUsage";
 import referenceCollectionsRouter from "./referenceCollections";
 import releaseResearchRouter from "./releaseResearch";
 import accountDeletionRouter from "./accountDeletion";
+import reviewerAccessRouter from "./reviewerAccess";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(accountDeletionRouter);
+router.use(reviewerAccessRouter);
 router.use(releaseResearchRouter);
 router.use(memberTermsRouter);
 router.use(ownerSalesRouter);

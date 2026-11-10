@@ -57,6 +57,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ContactSection } from '@/components/ContactSection';
 import { AccountDeletionPage } from '@/components/AccountDeletionPage';
+import { ReviewerSignInPage } from '@/components/ReviewerSignInPage';
 import { AccountDeletionHistory } from '@/components/AccountDeletionHistory';
 import { AccountDeletionQueue } from '@/components/AccountDeletionQueue';
 import '@/components/account-deletion.css';
@@ -798,7 +799,7 @@ function SignupGate() {
 }
 
 function SignInPage() {
-  return <><TitleBlock eyebrow="WELCOME BACK" title="Your memories are waiting" desc="Sign in to return to your cabinet and your collector community." /><div className="clerk-auth-panel surface"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div></>;
+  return <><TitleBlock eyebrow="WELCOME BACK" title="Your memories are waiting" desc="Sign in to return to your cabinet and your collector community." /><div className="clerk-auth-panel surface"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div><p className="reviewer-entry">App store reviewer? <Link href="/review-sign-in" data-testid="link-review-sign-in">Use the review account sign-in</Link></p></>;
 }
 
 function HomeRedirect() {
@@ -861,6 +862,7 @@ function Router() {
     <Route path="/members/:id"><Page><MemberDetailPage /></Page></Route>
     <Route path="/members"><Page><Members /></Page></Route>
     <Route path="/leaderboard"><Page><ProtectedAccount><Members initialView="rankings"/></ProtectedAccount></Page></Route>
+    <Route path="/review-sign-in"><Shell><RoutedErrorBoundary><ReviewerSignInPage /></RoutedErrorBoundary></Shell></Route>
     <Route path="/delete-account"><Shell><RoutedErrorBoundary><AccountDeletionPage /></RoutedErrorBoundary></Shell></Route>
     <Route path="/privacy"><Page><Privacy /></Page></Route>
     <Route path="/terms"><Page><MembershipTermsPage /></Page></Route>
