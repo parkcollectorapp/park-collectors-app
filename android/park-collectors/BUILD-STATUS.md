@@ -75,3 +75,38 @@ The owner-supplied Play signing SHA-256 fingerprint is now configured in the
 website's `public/.well-known/assetlinks.json` for the release package. This
 does not trust the upload-key-signed sideload APK or the `.test` package.
 Publishing the website and checking the live JSON endpoint are still required.
+
+## Startup crash correction — November 10, 2026
+
+The owner's Play-installed release crashed before loading the home page.
+The supplied phone crash report identified an `IllegalArgumentException`:
+Browser Helper attempted to enable `ManageDataLauncherActivity`, but that
+component had not been declared in the Android manifest.
+
+The component is now declared with its management URL and manage-space
+association, following the Browser Helper sample. Package identity and the
+existing upload signing certificate are unchanged.
+
+| Check | Result |
+| --- | --- |
+| Release version | `0.1.1`, version code `2` |
+| Release bundle / APK / lint build | PASS |
+| Lint | 0 errors, 4 warnings |
+| Bundletool validation | PASS |
+| AAB signature verification | PASS; same upload certificate as the previous release |
+| Startup manifest regression checks | 4 passed against source, packaged AAB, and packaged APK |
+| Regression sensitivity | Previous release APK fails the 4 component contract checks |
+| Package / release flags | Expected release package; not debuggable |
+| Launch on the owner's device | NOT VERIFIED; requires internal-test update |
+| Google Play upload / rollout | NOT PERFORMED by this work |
+
+New deliverables:
+
+- `generated-artifacts/android/park-collectors-release-0.1.1.aab` — upload this
+  version to the existing internal testing track.
+- `generated-artifacts/android/park-collectors-release-0.1.1.apk` — upload-key
+  signed package for diagnostics, not the Google Play app-signing identity.
+
+The unversioned `park-collectors-release.aab` is the older `0.1.0` bundle.
+Do not upload it again to fix this crash. No web deployment or member data
+changes are part of this Android correction.

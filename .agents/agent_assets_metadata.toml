@@ -140,3 +140,17 @@ mtime_ms = 1794202524503
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/242c3b92-043e-44c1-bd8c-08d3997db524/6951f25e-c80b-4088-9747-0f6b46365c71"
 storage_version_token = "1794202588257601"
 content_type = "text/html"
+
+[[outputs]]
+id = "2cQFHTFqauS8oQNl8MlmM"
+uri = "file://generated-artifacts/android/park-collectors-release-0.1.1.aab"
+type = "unspecified"
+title = "Android startup fix — version 0.1.1"
+description = "Signed Google Play upload bundle, version code 2. Corrects the missing Android component identified in the startup crash report. Upload to the existing internal testing track."
+logical_id = "aec72d9f-3f58-4725-8dc3-1f5d1dac24f4"
+content_hash = "sha256:c6064b5bb484854b1867e88af603d9223e280695f4624ae37d5667da5ce4b72c"
+size = 3947293
+mtime_ms = 1794334518439
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/aec72d9f-3f58-4725-8dc3-1f5d1dac24f4/7ec49211-4bb6-4929-ada1-b949e5146314"
+storage_version_token = "1794334539709616"
+content_type = "application/octet-stream"

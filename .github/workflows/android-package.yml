@@ -19,6 +19,8 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Install required SDK
         run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Verify Android startup component declarations
+        run: python3 -m unittest discover -s android/park-collectors/tests -v
       - name: Build signed test bundle and installable APK
         working-directory: android/park-collectors
         run: bash gradlew --no-daemon :app:bundleDebug :app:assembleDebug :app:lintDebug

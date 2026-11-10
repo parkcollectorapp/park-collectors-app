@@ -57,6 +57,18 @@ Keep a secure backup of the upload key and enroll in Play App Signing.
 The release output is `app/build/outputs/bundle/release/app-release.aab`.
 Increase `versionCode` for every subsequent Play upload.
 
+Run the startup component contract checks before packaging:
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+They can also check XML dumped from a built APK or AAB by setting
+`ANDROID_MANIFEST_UNDER_TEST` to that XML path. This is important because
+Browser Helper references Android components dynamically; a successful build
+and bundle validation do not establish that every required component was
+registered. These checks do not replace a real-device launch.
+
 The upload keystore created for this project is kept at
 `.local/android-signing/park-collectors-upload.jks` (relative to the workspace
 root), with alias `park-collectors-upload`. It is excluded from Git and web
