@@ -154,3 +154,31 @@ mtime_ms = 1794334518439
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/aec72d9f-3f58-4725-8dc3-1f5d1dac24f4/7ec49211-4bb6-4929-ada1-b949e5146314"
 storage_version_token = "1794334539709616"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "ErxvQbUlhm5dyB4ngiahT"
+uri = "file://generated-artifacts/google-play/google-play-store-listing.txt"
+type = "text"
+title = "Google Play store descriptions"
+description = "Copy-and-paste app name, short description, full description, and store fields. All three text fields fit Google Play character limits."
+logical_id = "d0c7fbe0-f13e-4934-ae5d-7b0407be8e05"
+content_hash = "sha256:c2de6e40a13990d0ed7af391b4de6bf65373af04d4d8070ec58406a74b46ab38"
+size = 2828
+mtime_ms = 1794335008630
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/d0c7fbe0-f13e-4934-ae5d-7b0407be8e05/975d8193-b61c-4e40-a715-52863ef9fc88"
+storage_version_token = "1794335074413867"
+content_type = "text/plain"
+
+[[outputs]]
+id = "g7tqOpFo--MaPQUmfIqDp"
+uri = "file://generated-artifacts/google-play/google-play-submission-checklist.txt"
+type = "text"
+title = "Google Play submission checklist"
+description = "Current evidence, store assets, real-device checks, privacy and account-deletion gaps, reviewer access, testing, and public-release steps."
+logical_id = "cbbbb201-a47b-4dea-9038-4c3e5e43c1af"
+content_hash = "sha256:2de0a4dd8c1c926eb088442c7f18718dc735e163861b8dd7568a6778843d1ed9"
+size = 10844
+mtime_ms = 1794335053286
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/cbbbb201-a47b-4dea-9038-4c3e5e43c1af/59993d46-4fab-4495-a827-9ada12a11a18"
+storage_version_token = "1794335074887312"
+content_type = "text/plain"
