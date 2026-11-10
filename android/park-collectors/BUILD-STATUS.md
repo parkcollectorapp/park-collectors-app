@@ -97,7 +97,7 @@ existing upload signing certificate are unchanged.
 | Startup manifest regression checks | 4 passed against source, packaged AAB, and packaged APK |
 | Regression sensitivity | Previous release APK fails the 4 component contract checks |
 | Package / release flags | Expected release package; not debuggable |
-| Launch on the owner's device | NOT VERIFIED; requires internal-test update |
+| Launch on the owner's device | Owner confirmed the update worked on November 10, 2026; not independently observed |
 | Google Play upload / rollout | NOT PERFORMED by this work |
 
 New deliverables:

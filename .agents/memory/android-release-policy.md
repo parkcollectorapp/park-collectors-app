@@ -11,6 +11,6 @@ Prepare Android as a Trusted Web Activity first, preserving the existing web app
 
 Validate browser-helper component requirements in the **packaged manifest**, not just the source or build result.
 
-**Why:** A signed bundle passed lint and bundle validation but crashed on a real phone because the browser helper dynamically referenced an undeclared component. Class presence alone does not establish Android component registration.
+**Why:** A signed bundle passed lint and bundle validation but crashed on a real phone because the browser helper dynamically referenced an undeclared component. The owner confirmed that correcting the registration restored startup. Class presence alone does not establish Android component registration.
 
 **How to apply:** Keep startup component contract checks alongside packaging checks, and distinguish those checks from an actual device launch. Never claim a runtime crash is resolved on-device based only on a successful rebuild.
