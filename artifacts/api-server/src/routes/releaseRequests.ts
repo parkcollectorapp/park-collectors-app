@@ -37,13 +37,13 @@ export async function releaseRequestRows(sql:Pick<typeof pool,'query'>,user:{id:
     LEFT JOIN collector_profiles s ON s.id=r.seller_id
     WHERE ($4::text IS NULL OR r.id=$4) AND (
       r.buyer_id=$1 OR r.seller_id=$1 OR $2 OR
-      ($3 AND r.buyer_id<>$1 AND r.state='open' AND r.expires_at>now()))
+      ($3 AND r.buyer_id<>$1 AND r.state='open'))
     ORDER BY r.created_at DESC LIMIT 200`,[user.id,user.admin,user.shopper,id??null]);
   return rows.map(row=>({
     id:row.id,title:row.title,category:row.category,itemId:row.item_id,state:row.state,
     itemCents:row.item_cents,shippingCents:row.shipping_cents,grossCents:row.gross_cents,
     sellerNetCents:user.admin||user.shopper?row.net_cents:null,isMine:row.buyer_id===user.id,
-    createdAt:row.created_at.toISOString(),paidAt:row.paid_at?.toISOString()??null,expiresAt:row.expires_at?.toISOString()??null,
+    createdAt:row.created_at.toISOString(),paidAt:row.paid_at?.toISOString()??null,expiresAt:null,
     orderId:row.order_id,sellerName:row.seller_name??null,
   }));
 }

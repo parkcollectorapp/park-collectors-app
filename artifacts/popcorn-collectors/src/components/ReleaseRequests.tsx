@@ -19,7 +19,7 @@ export const offerCategoryLabels: Record<OfferCategory, string> = {
 export const centsText = (c: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(c / 100);
 export const stateLabels: Record<string, string> = {
   checkout: 'Awaiting payment', open: 'Paid · waiting for a shopper', accepted: 'Accepted · in fulfillment',
-  refunding: 'Refund in progress', refund_failed: 'Refund needs attention', refunded: 'Refunded',
+  refunding: 'Canceled · refund in progress', refund_failed: 'Canceled · refund needs attention', refunded: 'Canceled · refunded',
   disputed: 'Disputed', canceled: 'Canceled',
 };
 const errMessage = (e: unknown, fallback: string) => {
@@ -120,14 +120,14 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
     </div>
     <ul className="rr-policy">
       <li><ShieldCheck size={15} aria-hidden="true" />You pay now. Your request then goes to every Disney Shopper and Reseller; the first to accept fulfills it.</li>
-      <li><Clock size={15} aria-hidden="true" />If no shopper accepts within 7 days, you are refunded automatically.</li>
+      <li><Clock size={15} aria-hidden="true" />Requests stay open until a shopper accepts or the owner cancels and refunds you. There is no automatic seven-day refund.</li>
       <li><PackageSearch size={15} aria-hidden="true" />Sourcing is not guaranteed. Release quantities are limited and shoppers may not find it.</li>
     </ul>
     <form className="form-stack" onSubmit={submit}>
       <fieldset disabled={busy} className="form-stack rr-fieldset">
         <legend className="eyebrow">US DELIVERY ADDRESS · shared only with the accepting shopper</legend>
         <AddressFields address={address} update={(k, v) => setAddress(c => ({ ...c, [k]: v }))} />
-        <label className="confirm-check"><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} data-testid="checkbox-request-terms" />I understand sourcing is not guaranteed and unaccepted requests are refunded after 7 days.</label>
+        <label className="confirm-check"><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} data-testid="checkbox-request-terms" />I understand sourcing is not guaranteed. The owner can cancel and issue a full refund if a shopper cannot be found; there is no automatic seven-day refund.</label>
         <button className="button-gold form-submit" type="submit" disabled={!agreed || busy || blocked} data-testid="button-pay-request">{busy ? 'Opening secure checkout…' : `Pay ${centsText(total)} and request`}</button>
       </fieldset>
     </form>
@@ -173,15 +173,13 @@ function ReturnVerifier({ requestId, dashboard }: { requestId: string; dashboard
 /* ---------- Cards ---------- */
 function StateChip({ state }: { state: string }) { return <span className={`rr-chip rr-chip-${state}`} data-testid={`status-request-${state}`}>{stateLabels[state] ?? state}</span>; }
 const dateText = (s: string | null) => s ? new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-function daysLeft(expiresAt: string | null) { if (!expiresAt) return null; const d = Math.ceil((Date.parse(expiresAt) - Date.now()) / 86_400_000); return Math.max(0, d); }
 
 function RequestRow({ r, children }: { r: ReleaseRequest; children?: ReactNode }) {
-  const left = r.state === 'open' ? daysLeft(r.expiresAt) : null;
   return <article className="rr-ticket surface" data-testid={`card-request-${r.id}`}>
     <div className="rr-ticket-stub"><span>{offerCategoryLabels[r.category as OfferCategory] ?? r.category}</span><strong>{centsText(r.grossCents)}</strong><small>all-in</small></div>
     <div className="rr-ticket-body">
       <div className="rr-ticket-top"><h3 className="story">{r.title}</h3><StateChip state={r.state} /></div>
-      <p className="rr-meta">Item {centsText(r.itemCents)} · Shipping {centsText(r.shippingCents)}{r.paidAt ? ` · Paid ${dateText(r.paidAt)}` : ` · Started ${dateText(r.createdAt)}`}{left !== null ? ` · ${left} ${left === 1 ? 'day' : 'days'} until auto-refund` : ''}{r.sellerName ? ` · Shopper ${r.sellerName}` : ''}</p>
+      <p className="rr-meta">Item {centsText(r.itemCents)} · Shipping {centsText(r.shippingCents)}{r.paidAt ? ` · Paid ${dateText(r.paidAt)}` : ` · Started ${dateText(r.createdAt)}`}{r.sellerName ? ` · Shopper ${r.sellerName}` : ''}</p>
       {children && <div className="rr-ticket-actions">{children}</div>}
     </div>
   </article>;
@@ -226,13 +224,13 @@ function RefundButton({ r }: { r: ReleaseRequest }) {
   const refund = useRefundReleaseRequest();
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState('');
-  if (!confirm) return <button type="button" className="small-action danger-action" onClick={() => setConfirm(true)} data-testid={`button-refund-request-${r.id}`}><Undo2 size={13} aria-hidden="true" /> Refund buyer</button>;
-  return <span className="rr-inline-confirm">Refund {centsText(r.grossCents)}?
+  if (!confirm) return <button type="button" className="small-action danger-action" onClick={() => setConfirm(true)} data-testid={`button-refund-request-${r.id}`}><Undo2 size={13} aria-hidden="true" /> Cancel order &amp; refund</button>;
+  return <span className="rr-inline-confirm">Cancel this unassigned order and refund the full {centsText(r.grossCents)}? Shoppers will no longer be able to accept it.
     <button type="button" className="small-action danger-action" disabled={refund.isPending} onClick={() => refund.mutate({ id: r.id }, {
       onSuccess: u => { qc.setQueryData<ReleaseRequestDashboard>(getGetReleaseRequestsQueryKey(), old => old ? { ...old, requests: old.requests.map(x => x.id === u.id ? u : x) } : old); void qc.invalidateQueries({ queryKey: getGetReleaseRequestsQueryKey() }); setConfirm(false); },
       onError: e => { setError(errMessage(e, 'Refund failed.')); void qc.invalidateQueries({ queryKey: getGetReleaseRequestsQueryKey() }); },
-    })} data-testid={`button-confirm-refund-${r.id}`}>{refund.isPending ? 'Refunding…' : 'Yes, refund'}</button>
-    <button type="button" className="small-action" disabled={refund.isPending} onClick={() => setConfirm(false)}>Keep</button>
+    })} data-testid={`button-confirm-refund-${r.id}`}>{refund.isPending ? 'Canceling & refunding…' : 'Yes, cancel and refund'}</button>
+    <button type="button" className="small-action" disabled={refund.isPending} onClick={() => setConfirm(false)}>Keep order</button>
     {error && <span className="form-error" role="alert">{error}</span>}
   </span>;
 }
@@ -274,7 +272,7 @@ function OwnerPricing({ offers }: { offers: ReleaseRequestOffer[] }) {
     });
   };
   return <section className="rr-section" aria-labelledby="rr-owner-title">
-    <p className="form-error" role="note">Before enabling prepaid requests, connect scheduled deadline checks. This app uses Autoscale: refund timers pause while the app is asleep and resume when it wakes. Without a scheduled wake-up, seven-day refunds can be delayed. You can also refund unassigned requests here.</p>
+    <p className="rr-foot">Unassigned paid requests do not expire automatically. Cancel and refund them in the owner order ledger below if you cannot find a shopper or reseller.</p>
     <div className="rr-section-head"><div className="eyebrow">OWNER · PRICE BOARD</div><h2 className="story" id="rr-owner-title">Set all-in request prices</h2><p>Choose any current New Release. Buyers pay item plus fixed shipping up front.</p></div>
     <form className="rr-panel surface form-stack" onSubmit={submit} data-testid="form-owner-offer">
       <label>New Release<select className="input-night" value={key} onChange={e => pick(e.target.value)} disabled={loading} data-testid="select-offer-release">
@@ -356,7 +354,7 @@ export function ReleaseRequestsPage() {
     {d.isOwner && <>
       <OwnerPricing offers={d.offers} />
       <section className="rr-section" aria-labelledby="rr-all-title">
-        <div className="rr-section-head"><div className="eyebrow">OWNER · ALL REQUESTS</div><h2 className="story" id="rr-all-title">Request ledger</h2></div>
+        <div className="rr-section-head"><div className="eyebrow">OWNER · RELEASE ORDERS &amp; REFUNDS</div><h2 className="story" id="rr-all-title">Owner order ledger</h2><p>Cancel any unassigned paid order and refund the full amount if you cannot find a shopper or reseller. Orders do not expire automatically. Accepted orders continue through My orders.</p></div>
         {d.requests.length ? <div className="rr-list">{d.requests.map(r => <RequestRow key={r.id} r={r}>{(r.state === 'open' || r.state === 'refund_failed') && <RefundButton r={r} />}</RequestRow>)}</div>
           : <div className="empty-panel"><p>No requests have been placed.</p></div>}
       </section>

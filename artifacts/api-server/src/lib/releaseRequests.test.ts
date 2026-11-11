@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { RELEASE_REQUEST_RECOVERY_QUERY } from './releaseRequestWorker';
 import { test, after, before } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import type Stripe from 'stripe';
@@ -110,7 +111,7 @@ test('unpaid redirects cannot fan out requests; only verified Stripe payment not
   const {rows}=await a.query("SELECT member_id FROM member_notification_events WHERE source_id=$1 AND kind='release_request' ORDER BY member_id",[f.input.requestId]);
   assert.deepEqual(rows.map(r=>r.member_id),['shopper-a','shopper-b']);
   const {rows:[r]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[f.input.requestId]);
-  assert.equal(r.state,'open');assert.equal(r.expires_at-r.paid_at,7*86400_000);
+  assert.equal(r.state,'open');assert.equal(r.expires_at,null);
 });
 test('first concurrent eligible acceptance wins exactly one fulfillment order and preserves fees/shipping/payout protection',async()=>{
   const f=await paid(),id=f.input.requestId;
@@ -138,16 +139,37 @@ test('ordinary members, self purchases and unavailable payout accounts cannot cl
   const p=provider();(p.api.v2.core.accounts as any).retrieve=async()=>({configuration:{}});
   await assert.rejects(new ReleaseRequests(a,p.api).accept(id,'shopper-a'),/payout setup/);
 });
-test('unaccepted requests refund in full after seven days, never early, and cannot then be accepted',async()=>{
+test('only owner cancellation initiates a full refund, at any age, and canceled requests cannot be accepted',async()=>{
   const f=await paid(),id=f.input.requestId;
-  await f.service.refund(id);assert.equal(f.p.count().refundWrites,0);
-  await a.query("UPDATE release_requests SET expires_at=now()-interval '1 minute' WHERE id=$1",[id]);
-  await assert.rejects(f.service.accept(id,'shopper-a'),/expired/);
-  await f.service.refund(id);await f.service.refund(id);
+  await assert.rejects(f.service.refund(id),/Only the owner/);assert.equal(f.p.count().refundWrites,0);
+  await f.service.refund(id,true);await f.service.refund(id,true);
+  await assert.rejects(f.service.accept(id,'shopper-a'),/canceled/);
   const {rows:[r]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[id]);
   assert.equal(r.state,'refunded');assert.equal(f.p.count().refundWrites,1);
   assert.equal(f.p.charges.get(r.charge_id).amount_refunded,10000);
   assert.equal((await a.query('SELECT count(*)::int AS n FROM marketplace_orders WHERE id=$1',[id])).rows[0].n,0);
+});
+test('old requests and legacy expiry timestamps never trigger refunds or prevent shopper acceptance',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  await a.query("UPDATE release_requests SET paid_at=now()-interval '30 days',expires_at=now()-interval '23 days' WHERE id=$1",[id]);
+  const work=await a.query(RELEASE_REQUEST_RECOVERY_QUERY);
+  assert.equal(work.rows.some(row=>row.id===id),false);
+  await assert.rejects(f.service.refund(id),/Only the owner/);
+  const visible=await releaseRequestRows(a,{id:'shopper-a',admin:false,shopper:true},id);
+  assert.equal(visible.length,1);assert.equal(visible[0].expiresAt,null);
+  const {rows:[event]}=await a.query("SELECT * FROM member_notification_events WHERE source_id=$1 AND member_id='shopper-a'",[id]);
+  assert.equal(await notificationStillRelevant(a,event),true);
+  await f.service.accept(id,'shopper-a');
+  assert.equal(f.p.count().refundWrites,0);
+});
+test('owner cancellation racing shopper acceptance produces either one refund or one order, never both',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  const result=await Promise.allSettled([f.service.refund(id,true),new ReleaseRequests(b,f.p.api).accept(id,'shopper-b')]);
+  assert.equal(result.filter(r=>r.status==='fulfilled').length,1);
+  const {rows:[row]}=await a.query('SELECT state FROM release_requests WHERE id=$1',[id]);
+  const {rows:[orders]}=await a.query('SELECT count(*)::int AS n FROM marketplace_orders WHERE id=$1',[id]);
+  assert.equal(orders.n+f.p.count().refundWrites,1);
+  assert.equal(row.state,orders.n===1?'accepted':'refunded');
 });
 test('lost checkout responses retain a durable attempt and retries do not create another payment session',async()=>{
   const p=provider(),service=new ReleaseRequests(a,p.api);
@@ -165,7 +187,7 @@ test('a lost refund response leaves an acceptance barrier and retry recovers the
   const f=await paid(),id=f.input.requestId;
   f.p.loseRefund();await assert.rejects(f.service.refund(id,true),/lost refund/);
   assert.equal((await a.query('SELECT state FROM release_requests WHERE id=$1',[id])).rows[0].state,'refunding');
-  await assert.rejects(f.service.accept(id,'shopper-a'),/accepted.*expired/);
+  await assert.rejects(f.service.accept(id,'shopper-a'),/canceled/);
   await f.service.refund(id,true);
   assert.equal(f.p.count().refundWrites,1);
   assert.equal((await a.query('SELECT state FROM release_requests WHERE id=$1',[id])).rows[0].state,'refunded');
@@ -206,7 +228,7 @@ test('incorrect payment amounts and external disputes never become claimable',as
   const {rows:[r]}=await a.query('SELECT charge_id FROM release_requests WHERE id=$1',[id]);
   f.p.charges.get(r.charge_id).disputed=true;
   await f.service.processChargeEvent(r.charge_id);
-  await assert.rejects(f.service.accept(id,'shopper-a'),/expired/);
+  await assert.rejects(f.service.accept(id,'shopper-a'),/canceled/);
 });
 test('existing quotes stay manageable after leaving New Releases without allowing new historical offers',async()=>{
   const f=await fixture();

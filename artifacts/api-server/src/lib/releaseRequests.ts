@@ -137,7 +137,7 @@ export class ReleaseRequests {
           metadata:{releaseRequestId:row.id},
           success_url:`${origin}/release-requests?request=${row.id}`,
           cancel_url:`${origin}/release-requests?request=${row.id}`,
-          custom_text:{submit:{message:'Prepaid sourcing request. First shopper to accept fulfills it; full refund if unaccepted after 7 days. Price includes shipping. Availability is not guaranteed.'}},
+          custom_text:{submit:{message:'Prepaid sourcing request. First shopper to accept fulfills it. If sourcing cannot be arranged, the owner can cancel and issue a full refund. Price includes shipping. No automatic seven-day cancellation.'}},
         },{idempotencyKey:`release-checkout:${row.id}`});
         await this.sql.query('UPDATE release_requests SET checkout_session_id=$2 WHERE id=$1',[row.id,session.id]);
       }
@@ -167,14 +167,11 @@ export class ReleaseRequests {
         pi.metadata.releaseRequestId!==id||!chargeId) throw new MarketplaceError('Payment is not verified.');
       const charge=await this.stripe.charges.retrieve(chargeId);
       if(charge.amount!==row.gross_cents||charge.currency!=='usd'||!charge.paid) throw new MarketplaceError('Charge is not verified.');
-      const paidAt=new Date(charge.created*1000),expiresAt=new Date(paidAt.getTime()+7*86400_000);
+      const paidAt=new Date(charge.created*1000);
       const state=charge.disputed?'disputed':charge.refunded?'refunded':charge.amount_refunded>0?'disputed':'open';
-      await this.sql.query(`UPDATE release_requests SET state=$2,payment_intent_id=$3,charge_id=$4,paid_at=$5,expires_at=$6 WHERE id=$1`,
-        [id,state,piId,charge.id,paidAt,expiresAt]);
-      if(state==='open') {
-        const {rows:[due]}=await this.sql.query('SELECT $1::timestamptz>now() AS valid',[expiresAt]);
-        if(due.valid) await notifyReleaseRequest(this.sql,id,'available');
-      }
+      await this.sql.query(`UPDATE release_requests SET state=$2,payment_intent_id=$3,charge_id=$4,paid_at=$5,expires_at=NULL WHERE id=$1`,
+        [id,state,piId,charge.id,paidAt]);
+      if(state==='open') await notifyReleaseRequest(this.sql,id,'available');
     });
   }
   async processCheckoutEvent(sessionId:string,id:string) {
@@ -208,8 +205,8 @@ export class ReleaseRequests {
       const {rows:[profile]}=await this.sql.query("SELECT 1 FROM collector_profiles WHERE id=$1 AND member_type='Disney Shopper' AND group_confirmed=true",[seller]);
       if(!profile) throw new MarketplaceError('Only reseller/shopper accounts can accept requests.',403);
       if(row.buyer_id===seller) throw new MarketplaceError('You cannot fulfill your own request.',409);
-      const {rows:[ready]}=await this.sql.query("SELECT 1 FROM release_requests WHERE id=$1 AND state='open' AND expires_at>now()",[id]);
-      if(!ready) throw new MarketplaceError('Another shopper has already accepted this request, or it has expired.',409);
+      const {rows:[ready]}=await this.sql.query("SELECT 1 FROM release_requests WHERE id=$1 AND state='open'",[id]);
+      if(!ready) throw new MarketplaceError('Another shopper has already accepted this request, or the owner has canceled it.',409);
       if(!row.charge_id||!row.paid_at) throw new MarketplaceError('Verified payment is required.');
       const payout=await new Marketplace(this.sql,this.stripe).payoutStatus(seller);
       if(!payout.ready) throw new MarketplaceError('Finish your Stripe payout setup in the reseller dashboard before accepting.',409);
@@ -221,8 +218,8 @@ export class ReleaseRequests {
       if(refunds.data.some(refund=>['pending','requires_action','succeeded'].includes(refund.status??'')))
         throw new MarketplaceError('A payment with a pending or completed refund cannot be accepted.',409);
       const {rows:[claimed]}=await this.sql.query(`UPDATE release_requests SET state='accepted',seller_id=$2,order_id=$1
-        WHERE id=$1 AND state='open' AND expires_at>now() RETURNING id`,[id,seller]);
-      if(!claimed) throw new MarketplaceError('This request has expired.',409);
+        WHERE id=$1 AND state='open' RETURNING id`,[id,seller]);
+      if(!claimed) throw new MarketplaceError('This request is no longer available.',409);
       // Lock held through insertion: exactly one paid fulfillment order is made.
       // Reuse the request ID as transfer_group so Stripe transfers are recoverable.
       await this.sql.query(`INSERT INTO marketplace_orders(id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,state,
@@ -236,16 +233,14 @@ export class ReleaseRequests {
       await enqueueMarketplaceEmails(this.sql,id,'paid');
     });
   }
-  async refund(id:string,force=false) {
+  async refund(id:string,ownerRequested=false) {
     const proceed=await this.locked(id,async()=>{
       const row=await this.row(id);
       if(row.state==='refunded') return false;
       if(row.order_id||!row.charge_id||!['open','refunding','refund_failed'].includes(row.state))
         throw new MarketplaceError('Only unassigned paid requests can be refunded here.',409);
-      if(!force) {
-        const {rows:[due]}=await this.sql.query('SELECT expires_at<=now() AS due FROM release_requests WHERE id=$1',[id]);
-        if(!due.due) return false;
-      }
+      if(!ownerRequested&&row.state==='open')
+        throw new MarketplaceError('Only the owner can initiate cancellation and refund.',403);
       await this.sql.query("UPDATE release_requests SET state='refunding' WHERE id=$1",[id]);
       return true;
     });

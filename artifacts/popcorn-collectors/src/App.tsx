@@ -733,7 +733,7 @@ function Admin() {
   return <>
     <TitleBlock eyebrow="OWNER'S DESK" title="Owner dashboard" desc="The community at a glance. Admin access is confirmed by the server, never the browser." />
     <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
-    <p className="community-note"><Link href="/release-requests" className="text-link" data-testid="link-owner-release-requests">Release request prices &amp; refunds</Link></p>
+    <p className="community-note"><Link href="/release-requests" className="text-link" data-testid="link-owner-release-requests">Release orders: pricing, cancellations &amp; refunds</Link></p>
     <ListingModeration />
     <OwnerReleaseResearch ownerId={me?.id} />
     <OwnerSalesReports ownerId={me?.id} />

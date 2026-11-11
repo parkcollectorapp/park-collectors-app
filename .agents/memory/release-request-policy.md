@@ -1,29 +1,29 @@
 ---
 name: Prepaid new release requests
-description: Owner-approved request pricing, first-shopper assignment, payment and refund rules.
+description: Owner-approved pricing, first-shopper assignment and owner-controlled cancellations.
 ---
 
-New Release sourcing requests are paid when submitted. The owner sets the
-all-in amount, including item/shopper costs and shipping. Notify all eligible
-reseller/Disney Shopper accounts only after payment is verified. The first
-eligible acceptance wins; never assign the same paid request to two shoppers.
+New Release sourcing requests are paid upfront at an owner-set all-in price,
+including shipping. Notify eligible reseller/Disney Shopper accounts only after
+payment is verified. First acceptance wins; never assign two shoppers.
 
-**Why:** The owner explicitly chose upfront payment, owner-set totals and full
-refunds after seven days without acceptance.
+Unassigned requests remain open indefinitely. Do not automatically expire,
+cancel or initiate refunds after seven days or any other elapsed period.
+The owner decides when sourcing is unsuccessful and uses the Owner Dashboard
+to cancel the unassigned order and issue a full refund.
 
-**How to apply:** Preserve normal specific-seller Buy now purchases separately.
-An accepted request follows existing marketplace fulfillment and post-delivery
-payout protections. Checkout retries must preserve the same purchase identity,
-including after response loss; a genuinely new purchase needs explicit buyer
-intent. Never infer payment from a redirect or notify shoppers about an unpaid
-request.
+**Why:** The owner explicitly replaced the earlier seven-day automatic refund
+choice: “I want to have the option in Owner Dashboard to cancel order and refund
+if I cant find a shopper/reseller to fulfill the order.”
 
-The app stays on Autoscale. In-process refund timers resume on application wake;
-traffic-independent deadline execution needs an external scheduled wake/job.
+**How to apply:** Remove age-based queue/acceptance restrictions and countdowns,
+including for older records with legacy expiry timestamps. Only the owner can
+initiate cancellation; background recovery may finish an already initiated
+refund, never start one merely because an order is old. Preserve cancellation
+and refund history. Keep buyer disclosures consistent. A scheduled deadline
+job is not a prerequisite for these requests.
 
-**Why:** Autoscale stops idle instances, and the owner previously chose to retain
-Autoscale rather than switch to continuous hosting.
-
-**How to apply:** Be explicit about this operational limitation until a scheduled
-deadline job is configured. Do not change hosting or promise precise idle-time
-refund execution without completing that setup.
+Normal specific-seller Buy now purchases remain separate. Accepted requests
+use existing marketplace fulfillment and post-delivery payout protections;
+this policy does not change accepted-order shipping obligations. Preserve
+purchase identity on retries and never infer payment from a redirect.

@@ -20,7 +20,7 @@
 - [Marketplace payout policy](marketplace-payout-policy.md) — seller pays $5/bucket plus 2.99% + $0.30; calculated shipping; Stripe release only after delivery.
 - [Marketplace display](marketplace-display-policy.md) — one entry per bucket design, with separate seller listings underneath; never merge listing records.
 - [Marketplace offers](marketplace-offers-policy.md) — private item-price negotiations; acceptance uses platform checkout, not payment or a reservation.
-- [Prepaid release requests](release-request-policy.md) — owner-set all-in price, payment upfront, first shopper acceptance wins; refund after seven days unclaimed.
+- [Prepaid release requests](release-request-policy.md) — owner-set price and upfront payment; first shopper wins; no auto-expiry or timed refund, owner cancels/refunds unassigned orders.
 - [Reseller inventory](reseller-marketplace-policy.md) — separate dashboard; buckets, sippers, pins, Loungefly, medallions and ears; non-bucket items stay outside the catalog.
 - [Stripe Checkout compatibility](stripe-checkout-compatibility.md) — Dashboard-controlled wallets in both flows; SDK types may accept options the actual API rejects.
 - [Owner financial reports](owner-financial-reports.md) — monthly membership receipts and released marketplace fees are separate; buyer totals include seller money, not platform income.

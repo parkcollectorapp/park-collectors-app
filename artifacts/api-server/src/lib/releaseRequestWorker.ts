@@ -5,14 +5,15 @@ import { logger } from './logger';
 import { sendReleaseRequestEmail } from './memberNotificationTransport';
 import { notificationStillRelevant,kickMemberNotifications } from './memberNotifications';
 
+export const RELEASE_REQUEST_RECOVERY_QUERY = `SELECT id,state FROM release_requests WHERE
+    (state='checkout' AND checkout_session_id IS NOT NULL OR state IN ('refunding','refund_failed'))
+      AND (retry_at IS NULL OR retry_at<=now())
+    ORDER BY retry_at NULLS FIRST,created_at LIMIT 50`;
 export async function processReleaseRequests() {
   if(!stripeReady()) return;
   // Resolve missed webhooks and initiated/pending refunds on every wake.
-  const {rows}=await pool.query(`SELECT id,state FROM release_requests WHERE
-    ((state='checkout' AND checkout_session_id IS NOT NULL)
-    OR (state='open' AND expires_at<=now() OR state IN ('refunding','refund_failed')))
-      AND (retry_at IS NULL OR retry_at<=now())
-    ORDER BY retry_at NULLS FIRST,created_at LIMIT 50`);
+  // Never initiate cancellation based on age. Only recover owner-initiated refunds.
+  const {rows}=await pool.query(RELEASE_REQUEST_RECOVERY_QUERY);
   for(const row of rows){
     const sql=await pool.connect();
     try{
