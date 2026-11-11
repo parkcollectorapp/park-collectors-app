@@ -182,3 +182,17 @@ mtime_ms = 1794335053286
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/cbbbb201-a47b-4dea-9038-4c3e5e43c1af/59993d46-4fab-4495-a827-9ada12a11a18"
 storage_version_token = "1794335074887312"
 content_type = "text/plain"
+
+[[outputs]]
+id = "MPToTFjicD7m4yhude0MV"
+uri = "file://generated-artifacts/pin-board-cutouts/2026-pins-090-epcot-owner.png"
+type = "image"
+title = "Epcot Digitize Disney Pin"
+description = "Transparent pin-board cutout from your selected photo, with the display box removed."
+logical_id = "e4317765-7f99-4edd-85cf-44095dba355b"
+content_hash = "sha256:bc9b03991cb36f5464e821e16407069fab8d8484b5be3bc6d1849cc07064eebc"
+size = 1258849
+mtime_ms = 1794369567298
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/e4317765-7f99-4edd-85cf-44095dba355b/486a89c3-4c5e-4915-aa15-f7e8a1a66394"
+storage_version_token = "1794369615851797"
+content_type = "image/png"

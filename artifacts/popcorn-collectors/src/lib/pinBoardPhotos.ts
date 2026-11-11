@@ -21,6 +21,6 @@ export function pinBoardPhoto(item: ReferenceCatalogItem): ReferenceCatalogItem 
   if (item.category !== 'pins' || !preparedPins.has(item.id)) return item;
   return {
     ...item,
-    imageUrl: `/api/storage/public-objects/reference-photos/pin-board-cutouts/${item.id}.png`,
+    imageUrl: `/api/storage/public-objects/reference-photos/pin-board-cutouts/${item.id === '2026-pins-090' ? '2026-pins-090-epcot-owner' : item.id}.png`,
   };
 }

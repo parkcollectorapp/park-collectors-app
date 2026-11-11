@@ -41,3 +41,11 @@ it('does not substitute a missing cutout or change unrelated categories', () => 
   const sipper = { ...pin, category: 'sippers' as const };
   expect(pinBoardPhoto(sipper)).toBe(sipper);
 });
+
+it('uses the owner-selected Epcot cutout only on the board', () => {
+  const pin = referenceItemById.get('2026-pins-090')!;
+  const original = pin.imageUrl;
+  expect(pinBoardPhoto(pin).imageUrl).toBe('/api/storage/public-objects/reference-photos/pin-board-cutouts/2026-pins-090-epcot-owner.png');
+  expect(pin.imageUrl).toBe(original);
+  expect(original).toContain('IMG_9365');
+});
