@@ -42,10 +42,13 @@ it('does not substitute a missing cutout or change unrelated categories', () => 
   expect(pinBoardPhoto(sipper)).toBe(sipper);
 });
 
-it('uses the owner-selected Epcot cutout only on the board', () => {
-  const pin = referenceItemById.get('2026-pins-090')!;
-  const original = pin.imageUrl;
-  expect(pinBoardPhoto(pin).imageUrl).toBe('/api/storage/public-objects/reference-photos/pin-board-cutouts/2026-pins-090-epcot-owner.png');
-  expect(pin.imageUrl).toBe(original);
-  expect(original).toContain('IMG_9365');
+it.each(['2026-pins-066', '2026-pins-090', '2026-pins-105'])('uses a separate catalog close-up and transparent board photo for %s', id => {
+  const pin = referenceItemById.get(id)!;
+  const catalogPhoto = `/api/storage/public-objects/reference-photos/digitize-parks-owner/${id}-catalog.jpg`;
+  expect(pin.imageUrl).toBe(catalogPhoto);
+  render(<PinBoard items={[pin]} />);
+  expect(screen.getByRole('img').getAttribute('src')).toBe(`/api/storage/public-objects/reference-photos/digitize-parks-owner/${id}-board.png`);
+  expect(screen.getByRole('link').getAttribute('href')).toBe(`/catalog/pins/${id}`);
+  expect(pin.imageUrl).toBe(catalogPhoto);
+  expect(pinBoardPhoto(pin).sourceUrl).toBe(pin.sourceUrl);
 });
