@@ -16,13 +16,13 @@
 .pb-plaque { display: flex; justify-content: center; margin: -6px 0 18px; }
 .pb-plaque span { font-family: var(--app-font-serif); color: #3a2410; font-size: 15px; padding: 5px 18px; border-radius: 4px;
   background: linear-gradient(180deg, #f4dc93, #c59b47); box-shadow: 0 2px 4px rgba(40,20,6,.5), inset 0 1px rgba(255,255,255,.5); }
-.pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: clamp(18px, 3vw, 30px) clamp(14px, 2.4vw, 24px); list-style: none; margin: 0; padding: 0; }
+.pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: clamp(18px, 3vw, 30px) clamp(14px, 2.4vw, 24px); list-style: none; margin: 0; padding: 0; }
 .pb-pin { position: relative; display: flex; flex-direction: column; align-items: center; transform: rotate(var(--tilt, 0deg)); transition: transform .25s ease; animation: rise-in .45s both; }
 .pb-pin:hover, .pb-pin:focus-within { transform: rotate(0deg) translateY(-3px); }
 .pb-tack { position: absolute; top: -7px; left: 50%; z-index: 2; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff1c2, #e7c56f 35%, #8a6526 90%); box-shadow: 0 3px 3px rgba(30,14,4,.55); }
 .pb-tack.alt { background: radial-gradient(circle at 35% 30%, #d9cff8, #6e5aa8 40%, #2b2152 90%); }
-.pb-photo-link { display: block; width: 100%; text-decoration: none; border-radius: 4px; }
+.pb-photo-link { display: block; width: 100%; max-width: 120px; text-decoration: none; border-radius: 4px; }
 .pb-photo-link:focus-visible, .pb-name:focus-visible { outline: 2px solid #f2d47f; outline-offset: 3px; }
 .pb-pin .ref-photo { aspect-ratio: 1; padding: 8px; background: transparent; }
 .pb-pin .ref-photo img { border-radius: 2px; filter: drop-shadow(0 6px 6px rgba(40,20,6,.55)) drop-shadow(0 1px 1px rgba(40,20,6,.4)); }
@@ -33,5 +33,5 @@
 .pb-name { color: #231c3d; font-family: var(--app-font-serif); font-size: 15px; line-height: 1.2; text-decoration: none; }
 .pb-name:hover { color: #6e4a12; }
 .pb-meta { font-size: 10px; letter-spacing: .06em; color: #6a5a48; }
-@media (max-width: 480px) { .pb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pb-name { font-size: 13px; } }
+@media (max-width: 480px) { .pb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pb-name { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .pb-pin, .pb-pin:hover, .pb-pin:focus-within { transform: none; animation: none; transition: none; } }
