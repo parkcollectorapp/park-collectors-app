@@ -30,23 +30,20 @@ that separate owner action clear.
 
 Keep order tracking visible to buyers, sellers, and the owner, including after
 delivery. The owner wants tracking progress inside the app, not an outbound
-carrier website link. Do not use EasyPost or a paid tracking aggregator to
-retrieve status or register trackers.
+carrier website link. EasyPost tracking is authorized, including standalone
+trackers for labels purchased elsewhere.
 
-**Why:** The owner explicitly requested in-app progress and rejected EasyPost
-tracking because of its additional charges. This does not cancel the approved
-EasyPost shipping-label purchase feature.
+**Why:** After reviewing direct-carrier limitations and tracking fees, the owner
+explicitly reversed the earlier rejection and requested EasyPost tracking.
 
 The owner identified USPS, FedEx, and UPS as the carriers sellers use.
 
-**Why:** These are the three carriers the owner selected for direct tracking.
+**Why:** These are the three carriers the owner selected for order tracking.
 
-**How to apply:** Scope carrier-access research and setup to these carriers;
-do not add another aggregator or carrier without a concrete need.
-
-**How to apply:** Use an authorized direct carrier connection only after checking
-its access terms and costs. Do not assume arbitrary USPS tracking is free.
-Until direct access is available, clearly show that live tracking is not
-connected; never fabricate carrier scans or fall back to a paid provider.
+**How to apply:** Reuse purchased-label trackers and retrieve existing standalone
+trackers before creating any. Do not repeatedly register trackers on refresh or
+re-register old/completed shipments outside provider deduplication protection.
+Tracking fees are platform EasyPost costs, not a newly authorized buyer charge
+or seller deduction. Clearly identify test-mode responses and provider failures.
 Preserve the distinction between tracking/label creation, confirmed shipment,
 and confirmed delivery. Carrier status alone must not release seller funds.
