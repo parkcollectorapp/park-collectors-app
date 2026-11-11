@@ -54,3 +54,18 @@ for ordinary members.
 reviewer link and separate review password, not regular Google sign-in.
 Keep those credentials available for future Google reviews; after changing
 them, update Play Console and repeat the fresh-browser sign-in checks.
+
+Assess Google Play financial-feature declarations against the payment methods
+actually offered, including the live Stripe configuration, not just explicit
+method names in application code.
+
+**Why:** Dashboard-controlled checkout can expose buy-now-pay-later options
+without naming them in a checkout request. Ordinary merchandise checkout alone
+does not establish that the app offers a digital-wallet service, but financing
+options need a separate declaration assessment.
+
+**How to apply:** Distinguish Financial features from Data safety. Inspect the
+applicable live payment configuration before recommending that no financial
+features are offered. Obtain owner approval before removing payment options,
+and prefer app-specific restrictions over changing account-wide Stripe settings.
+Do not promise that a declaration change alone guarantees Play approval.
