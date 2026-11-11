@@ -1,0 +1,238 @@
+import assert from 'node:assert/strict';
+import { test, after, before } from 'node:test';
+import { randomUUID } from 'node:crypto';
+import type Stripe from 'stripe';
+import { pool, type PoolClient } from '@workspace/db';
+import type { ReleaseRequestCheckoutInput } from '@workspace/api-zod';
+import { ReleaseRequests } from './releaseRequests';
+import { releaseRequestRows } from '../routes/releaseRequests';
+import { notificationStillRelevant } from './memberNotifications';
+import { processReleaseRequestEmails } from './releaseRequestWorker';
+
+// A private, empty test schema is shared by two real PostgreSQL connections so
+// race tests exercise real locks. Never create public member/order fixtures.
+const schema=`release_request_test_${randomUUID().replaceAll('-','')}`;
+let a:PoolClient,b:PoolClient;
+before(async()=>{
+  a=await pool.connect();b=await pool.connect();
+  await a.query(`CREATE SCHEMA ${schema}`);
+  for(const table of ['release_request_offers','release_requests','marketplace_orders','collector_profiles',
+    'seller_payout_accounts','member_notification_events','marketplace_email_deliveries','buckets'])
+    await a.query(`CREATE TABLE ${schema}.${table} (LIKE public.${table} INCLUDING ALL)`);
+  await a.query(`SET search_path TO ${schema},public`);await b.query(`SET search_path TO ${schema},public`);
+  for(const [id,type,confirmed] of [['buyer','Collector',true],['other-buyer','Collector',true],
+    ['shopper-a','Disney Shopper',true],['shopper-b','Disney Shopper',true],['incomplete','Disney Shopper',false]]){
+    await a.query(`INSERT INTO collector_profiles(id,name,email,phone,member_type,group_confirmed)
+      VALUES($1,$1,$2,'test',$3,$4)`,[id,`${id}@example.com`,type,confirmed]);
+  }
+  for(const id of ['shopper-a','shopper-b']) await a.query(
+    'INSERT INTO seller_payout_accounts(member_id,stripe_account_id) VALUES($1,$2)',[id,`acct_${id}`]);
+});
+after(async()=>{
+  if(a){
+    await a.query('ROLLBACK');await b?.query('ROLLBACK');
+    await a.query('SET search_path TO public');await b?.query('SET search_path TO public');
+    // schema name consists exclusively of the hardcoded prefix and UUID hex.
+    await a.query(`DROP SCHEMA ${schema} CASCADE`);
+    a.release();b?.release();
+  }
+  await pool.end();
+});
+
+function provider(){
+  const prefix=randomUUID();
+  const sessions=new Map<string,any>(), prices=new Map<string,number>(),charges=new Map<string,any>();
+  const checkoutKeys=new Map<string,any>(),refunds:any[]=[];
+  let checkoutWrites=0,refundWrites=0,loseCheckout=false,loseRefund=false;
+  const api={
+    products:{create:async()=>({id:'prod_fixture'})},
+    prices:{create:async(input:any)=>{const id=`price_${prices.size}`;prices.set(id,input.unit_amount);return{id};}},
+    checkout:{sessions:{
+      create:async(input:any,options:any)=>{
+        if(checkoutKeys.has(options.idempotencyKey)) return checkoutKeys.get(options.idempotencyKey);
+        checkoutWrites++;
+        const session={id:`cs_${prefix}_${sessions.size}`,url:'https://checkout.stripe.com/test-fixture',status:'open',payment_status:'unpaid',
+          metadata:input.metadata,client_reference_id:input.client_reference_id,currency:'usd',
+          amount_total:prices.get(input.line_items[0].price),payment_intent:`pi_${prefix}_${sessions.size}`};
+        sessions.set(session.id,session);checkoutKeys.set(options.idempotencyKey,session);
+        if(loseCheckout){loseCheckout=false;throw new Error('Simulated lost checkout response');}
+        return session;
+      },
+      retrieve:async(id:string)=>sessions.get(id),
+    }},
+    paymentIntents:{retrieve:async(id:string)=>{
+      const s=[...sessions.values()].find(s=>s.payment_intent===id);
+      return{status:s.payment_status==='paid'?'succeeded':'processing',currency:'usd',amount_received:s.amount_total,
+        metadata:s.metadata,latest_charge:`ch_${id}`};
+    }},
+    charges:{retrieve:async(id:string)=>charges.get(id)},
+    v2:{core:{accounts:{retrieve:async()=>({configuration:{recipient:{capabilities:{stripe_balance:{
+      stripe_transfers:{status:'active'},payouts:{status:'active'},
+    }}}}})}}},
+    refunds:{
+      list:async({charge}:any)=>({data:refunds.filter(r=>r.charge===charge)}),
+      create:async(input:any)=>{
+        refundWrites++;const r={id:`re_${prefix}_${refunds.length}`,charge:input.charge,amount:input.amount,status:'succeeded'};
+        refunds.push(r);const c=charges.get(input.charge);c.refunded=true;c.amount_refunded=input.amount;
+        if(loseRefund){loseRefund=false;throw new Error('Simulated lost refund response');}
+        return r;
+      },
+    },
+  };
+  return{api:api as unknown as Stripe,sessions,charges,
+    loseCheckout:()=>{loseCheckout=true;},loseRefund:()=>{loseRefund=true;},
+    count:()=>({checkoutWrites,refundWrites}),
+    pay:(sessionId:string)=>{
+      const s=sessions.get(sessionId);s.status='complete';s.payment_status='paid';
+      const id=`ch_${s.payment_intent}`;
+      charges.set(id,{id,paid:true,amount:s.amount_total,currency:'usd',created:Math.floor(Date.now()/1000),
+        refunded:false,amount_refunded:0,disputed:false});
+    },
+  };
+}
+async function fixture(p=provider()){
+  const service=new ReleaseRequests(a,p.api);
+  const offer=await service.saveOffer({category:'loungefly',itemId:'2026-loungefly-mickeys-very-merry-christmas-party',itemCents:9000,shippingCents:1000,active:true});
+  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
+    address:{name:'Test Buyer',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32801',country:'US'}};
+  await service.checkout('buyer','buyer@example.com',input,'https://app.example');
+  const {rows:[row]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[input.requestId]);
+  return{p,service,input,row};
+}
+async function paid(){
+  const f=await fixture();f.p.pay(f.row.checkout_session_id);await f.service.sync(f.input.requestId,'buyer');return f;
+}
+test('unpaid redirects cannot fan out requests; only verified Stripe payment notifies every eligible shopper',async()=>{
+  const f=await fixture();
+  await f.service.sync(f.input.requestId,'buyer');
+  assert.equal((await a.query('SELECT count(*)::int AS n FROM member_notification_events WHERE source_id=$1',[f.input.requestId])).rows[0].n,0);
+  f.p.pay(f.row.checkout_session_id);await f.service.sync(f.input.requestId,'buyer');await f.service.sync(f.input.requestId,'buyer');
+  const {rows}=await a.query("SELECT member_id FROM member_notification_events WHERE source_id=$1 AND kind='release_request' ORDER BY member_id",[f.input.requestId]);
+  assert.deepEqual(rows.map(r=>r.member_id),['shopper-a','shopper-b']);
+  const {rows:[r]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[f.input.requestId]);
+  assert.equal(r.state,'open');assert.equal(r.expires_at-r.paid_at,7*86400_000);
+});
+test('first concurrent eligible acceptance wins exactly one fulfillment order and preserves fees/shipping/payout protection',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  const outcomes=await Promise.allSettled([f.service.accept(id,'shopper-a'),new ReleaseRequests(b,f.p.api).accept(id,'shopper-b')]);
+  assert.equal(outcomes.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(outcomes.filter(r=>r.status==='rejected').length,1);
+  const {rows:[r]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[id]);
+  const {rows:orders}=await a.query('SELECT * FROM marketplace_orders WHERE id=$1',[id]);
+  assert.equal(orders.length,1);assert.equal(orders[0].seller_id,r.seller_id);
+  assert.equal(orders[0].state,'paid');assert.equal(orders[0].transfer_id,null);
+  assert.equal(orders[0].gross_cents,10000);assert.equal(orders[0].net_cents,r.net_cents);
+  assert.equal(orders[0].shipping_details.address.postal_code,'32801');
+  assert.ok(new Date(orders[0].ship_by).getTime()>Date.now()+119*3600_000);
+  await f.service.accept(id,r.seller_id);
+  assert.equal((await a.query('SELECT count(*)::int AS n FROM marketplace_email_deliveries WHERE order_id=$1',[id])).rows[0].n,2);
+  await assert.rejects(f.service.refund(id,true),/unassigned/);
+});
+test('ordinary members, self purchases and unavailable payout accounts cannot claim a sale',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  await assert.rejects(f.service.accept(id,'other-buyer'),/Only reseller/);
+  await a.query("UPDATE collector_profiles SET member_type='Disney Shopper' WHERE id='buyer'");
+  try{await assert.rejects(f.service.accept(id,'buyer'),/own request/);}
+  finally{await a.query("UPDATE collector_profiles SET member_type='Collector' WHERE id='buyer'");}
+  await assert.rejects(f.service.accept(id,'incomplete'),/Only reseller/);
+  const p=provider();(p.api.v2.core.accounts as any).retrieve=async()=>({configuration:{}});
+  await assert.rejects(new ReleaseRequests(a,p.api).accept(id,'shopper-a'),/payout setup/);
+});
+test('unaccepted requests refund in full after seven days, never early, and cannot then be accepted',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  await f.service.refund(id);assert.equal(f.p.count().refundWrites,0);
+  await a.query("UPDATE release_requests SET expires_at=now()-interval '1 minute' WHERE id=$1",[id]);
+  await assert.rejects(f.service.accept(id,'shopper-a'),/expired/);
+  await f.service.refund(id);await f.service.refund(id);
+  const {rows:[r]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[id]);
+  assert.equal(r.state,'refunded');assert.equal(f.p.count().refundWrites,1);
+  assert.equal(f.p.charges.get(r.charge_id).amount_refunded,10000);
+  assert.equal((await a.query('SELECT count(*)::int AS n FROM marketplace_orders WHERE id=$1',[id])).rows[0].n,0);
+});
+test('lost checkout responses retain a durable attempt and retries do not create another payment session',async()=>{
+  const p=provider(),service=new ReleaseRequests(a,p.api);
+  const offer=await service.saveOffer({category:'loungefly',itemId:'2026-loungefly-mickeys-very-merry-christmas-party',itemCents:9000,shippingCents:1000,active:true});
+  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
+    address:{name:'Test',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32801',country:'US'}};
+  p.loseCheckout();await assert.rejects(service.checkout('buyer','buyer@example.com',input,'https://app.example'),/lost checkout/);
+  assert.equal((await a.query('SELECT state FROM release_requests WHERE id=$1',[input.requestId])).rows[0].state,'checkout');
+  await service.checkout('buyer','buyer@example.com',input,'https://app.example');
+  assert.equal(p.count().checkoutWrites,1);
+  await assert.rejects(service.checkout('other-buyer','other-buyer@example.com',input,'https://app.example'),/not found/);
+  await assert.rejects(service.sync(input.requestId,'other-buyer'),/not found/);
+});
+test('a lost refund response leaves an acceptance barrier and retry recovers the existing refund without a second refund',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  f.p.loseRefund();await assert.rejects(f.service.refund(id,true),/lost refund/);
+  assert.equal((await a.query('SELECT state FROM release_requests WHERE id=$1',[id])).rows[0].state,'refunding');
+  await assert.rejects(f.service.accept(id,'shopper-a'),/accepted.*expired/);
+  await f.service.refund(id,true);
+  assert.equal(f.p.count().refundWrites,1);
+  assert.equal((await a.query('SELECT state FROM release_requests WHERE id=$1',[id])).rows[0].state,'refunded');
+});
+test('stale owner pricing is rejected while existing paid snapshots stay unchanged',async()=>{
+  const f=await paid();
+  await f.service.saveOffer({category:'loungefly',itemId:'2026-loungefly-mickeys-very-merry-christmas-party',itemCents:12000,shippingCents:1000,active:true});
+  await assert.rejects(f.service.checkout('buyer','buyer@example.com',{...f.input,requestId:randomUUID()},'https://app.example'),/changed/);
+  assert.equal((await a.query('SELECT gross_cents FROM release_requests WHERE id=$1',[f.input.requestId])).rows[0].gross_cents,10000);
+});
+test('private dashboards never expose a different buyer history or shipping details to shoppers',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  assert.equal((await releaseRequestRows(a,{id:'other-buyer',admin:false,shopper:false},id)).length,0);
+  const shopper=(await releaseRequestRows(a,{id:'shopper-a',admin:false,shopper:true},id))[0];
+  assert.equal(shopper.isMine,false);assert.equal((shopper as any).shippingDetails,undefined);
+  assert.equal((shopper as any).buyerId,undefined);
+  await f.service.accept(id,'shopper-a');
+  assert.equal((await releaseRequestRows(a,{id:'shopper-b',admin:false,shopper:true},id)).length,0);
+  assert.equal((await releaseRequestRows(a,{id:'shopper-a',admin:false,shopper:true},id)).length,1);
+});
+test('unclaimed-opportunity alerts become irrelevant once accepted; email transport uses independent recipients',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  const event={id:'test-event',source_id:id,member_id:'shopper-b',kind:'release_request',thread_id:null};
+  assert.equal(await notificationStillRelevant(a,event),true);
+  const recipients:string[]=[];
+  await processReleaseRequestEmails(a,async(email)=>{recipients.push(email);return`email-${recipients.length}`;});
+  assert.ok(recipients.includes('shopper-a@example.com'));assert.ok(recipients.includes('shopper-b@example.com'));
+  await f.service.accept(id,'shopper-a');
+  assert.equal(await notificationStillRelevant(a,event),false);
+});
+test('incorrect payment amounts and external disputes never become claimable',async()=>{
+  const f=await fixture(),id=f.input.requestId;
+  f.p.pay(f.row.checkout_session_id);f.p.sessions.get(f.row.checkout_session_id).amount_total++;
+  await assert.rejects(f.service.sync(id,'buyer'),/amount/);
+  assert.equal((await a.query('SELECT state FROM release_requests WHERE id=$1',[id])).rows[0].state,'checkout');
+  f.p.sessions.get(f.row.checkout_session_id).amount_total--;
+  await f.service.sync(id,'buyer');
+  const {rows:[r]}=await a.query('SELECT charge_id FROM release_requests WHERE id=$1',[id]);
+  f.p.charges.get(r.charge_id).disputed=true;
+  await f.service.processChargeEvent(r.charge_id);
+  await assert.rejects(f.service.accept(id,'shopper-a'),/expired/);
+});
+test('existing quotes stay manageable after leaving New Releases without allowing new historical offers',async()=>{
+  const f=await fixture();
+  const historical='2026-loungefly-041';
+  await assert.rejects(f.service.saveOffer({category:'loungefly',itemId:historical,itemCents:9000,shippingCents:1000,active:true}),/currently shown/);
+  await a.query('UPDATE release_request_offers SET item_id=$2 WHERE id=$1',[f.row.offer_id,historical]);
+  const offer=await f.service.saveOffer({category:'loungefly',itemId:historical,itemCents:9000,shippingCents:1000,active:true});
+  const input={...f.input,requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version};
+  await f.service.checkout('buyer','buyer@example.com',input,'https://app.example');
+  await f.service.saveOffer({category:'loungefly',itemId:historical,itemCents:9000,shippingCents:1000,active:false});
+  await assert.rejects(f.service.checkout('buyer','buyer@example.com',{...input,requestId:randomUUID()},'https://app.example'),/disabled/);
+});
+test('a manually pending Stripe refund blocks acceptance before the charge refund amount changes',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  (f.p.api.refunds as any).list=async()=>({data:[{status:'pending',amount:10000,id:'re_pending'}]});
+  await assert.rejects(f.service.accept(id,'shopper-a'),/pending.*refund/);
+  assert.equal((await a.query('SELECT count(*)::int AS n FROM marketplace_orders WHERE id=$1',[id])).rows[0].n,0);
+});
+test('retailer-only releases cannot receive new quotes or checkout, while old offers can be paused without deleting history',async()=>{
+  const f=await fixture(),itemId='2026-loungefly-november-retail-wall-e-eve';
+  await assert.rejects(f.service.saveOffer({category:'loungefly',itemId,itemCents:9000,shippingCents:1000,active:true}));
+  await a.query('UPDATE release_request_offers SET item_id=$2 WHERE id=$1',[f.row.offer_id,itemId]);
+  await assert.rejects(f.service.checkout('buyer','buyer@example.com',{...f.input,requestId:randomUUID()},'https://app.example'));
+  await a.query('UPDATE release_requests SET item_id=$2 WHERE id=$1',[f.input.requestId,itemId]);
+  await assert.rejects(f.service.checkout('buyer','buyer@example.com',f.input,'https://app.example'));
+  const paused=await f.service.saveOffer({category:'loungefly',itemId,itemCents:9000,shippingCents:1000,active:false});
+  assert.equal(paused.active,false);
+  assert.equal((await a.query('SELECT count(*)::int AS n FROM release_requests WHERE id=$1',[f.input.requestId])).rows[0].n,1);
+});

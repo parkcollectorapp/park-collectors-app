@@ -1,3 +1,5 @@
+import { CatalogBuyNow } from './CatalogBuyNow';
+import { RequestReleaseButton } from './ReleaseRequests';
 import { useMemo } from 'react';
 import { Link } from 'wouter';
 import { ArrowLeft, Check, ExternalLink, Heart, Plus } from 'lucide-react';
@@ -63,6 +65,8 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
           {wishToggle.error && <p className="form-error" role="alert">{wishToggle.error}</p>}
           <Link href={`/wishlist/${category}`} className="text-link">View my {category === 'pins' ? 'pin' : catalog.label.toLowerCase()} wish list</Link>
         </div>
+        <CatalogBuyNow category={item.category} itemId={item.id} name={item.name}/>
+        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name}/>
         <div className="gold-line" />
         <div className="ref-source">
           <span className="eyebrow">SOURCES</span>

@@ -52,6 +52,46 @@ test("notification settings enforce ownership, retain keys, protect private keys
   assert.equal((await client.query("SELECT email_messages FROM collector_profiles WHERE id='alice'")).rows[0].email_messages,false);
   assert.equal((await client.query("SELECT email_messages FROM collector_profiles WHERE id='bob'")).rows[0].email_messages,true);
 });
+test("read state persists, counts stay private, and no recipient can mark another recipient's alerts",async()=>{
+  await client.query(`INSERT INTO member_notification_events(id,member_id,kind,source_id)
+    VALUES('read-alice-1','alice','message','private-message'),
+    ('read-alice-2','alice','sale','private-order'),('read-bob','bob','message','private-bob')`);
+  const unread=async(user:string)=>{
+    const response=await request("/unread-count?memberId=bob",user);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get("cache-control"),"private, no-store");
+    return await response.json() as {unreadCount:number};
+  };
+  assert.deepEqual(await unread("alice"),{unreadCount:2});
+  assert.deepEqual(await unread("bob"),{unreadCount:1});
+  for(const user of [null,"missing"]) {
+    const expected=user?403:401;
+    assert.equal((await request("/unread-count",user)).status,expected);
+    assert.equal((await request("/inbox/read-alice-1/read",user,{},"PUT")).status,expected);
+    assert.equal((await request("/inbox/read-all",user,{})).status,expected);
+  }
+  assert.equal((await request("/inbox/read-bob/read","alice",{memberId:"bob"},"PUT")).status,404);
+  assert.equal((await request("/inbox/missing/read","alice",{},"PUT")).status,404);
+  const first=await request("/inbox/read-alice-1/read","alice",{},"PUT");
+  assert.equal(first.status,200);
+  const saved=await first.json() as {id:string;readAt:string};
+  assert.equal(saved.id,"read-alice-1");assert.ok(Date.parse(saved.readAt));
+  const again=await request("/inbox/read-alice-1/read","alice",{},"PUT");
+  assert.deepEqual(await again.json(),saved,"idempotent read preserves timestamp");
+  assert.deepEqual(await unread("alice"),{unreadCount:1});
+  assert.deepEqual(await unread("bob"),{unreadCount:1});
+  const history=await (await request("/inbox","alice")).json() as {total:number;items:{id:string;readAt:string|null;body:string}[]};
+  assert.equal(history.total,2);
+  assert.equal(history.items.find(e=>e.id===saved.id)?.readAt,saved.readAt);
+  assert.ok(!JSON.stringify(history).includes("private-message"),"generic summaries exclude message content and source IDs");
+  assert.equal((await request("/inbox/read-all","alice",{memberId:"bob"})).status,200);
+  assert.deepEqual(await unread("alice"),{unreadCount:0});
+  assert.deepEqual(await unread("bob"),{unreadCount:1});
+  assert.equal((await client.query("SELECT count(*)::int AS n FROM member_notification_events WHERE id LIKE 'read-%'")).rows[0].n,3,"read actions never delete history");
+  await client.query("INSERT INTO member_notification_events(id,member_id,kind,source_id) VALUES('read-new','alice','message','new')");
+  assert.deepEqual(await unread("alice"),{unreadCount:1},"new arrivals stay unread");
+  assert.equal((await client.query("SELECT read_at FROM member_notification_events WHERE id='read-bob'")).rows[0].read_at,null);
+});
 test("device endpoints are validated and a member cannot unsubscribe another account's device",async()=>{
   const keys={p256dh:webPush.generateVAPIDKeys().publicKey,auth:Buffer.alloc(16,1).toString("base64url")};
   const device={endpoint:"https://fcm.googleapis.com/fcm/send/fixture-device",keys};

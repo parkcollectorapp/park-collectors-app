@@ -9,9 +9,13 @@ vi.mock('@workspace/api-client-react', () => ({
 }));
 const hook = (api as unknown as Record<string, ReturnType<typeof vi.fn>>).useGetMemberNotificationInbox;
 const refetch = vi.fn();
-const item = (id: string, url = '/messages') => ({ id, kind: 'message', title: 'Title ' + id, body: 'Body', url, createdAt: '2025-03-04T10:00:00Z' });
+const readActions = vi.hoisted(() => ({ markRead: vi.fn(), markAllRead: vi.fn(), pending: false }));
+vi.mock('../lib/notificationReadState', () => ({
+  useNotificationUnread: () => 2, useNotificationReadActions: () => readActions,
+}));
+const item = (id: string, url = '/messages') => ({ id, kind: 'message', title: 'Title ' + id, body: 'Body', url, createdAt: '2025-03-04T10:00:00Z', readAt: null });
 
-beforeEach(() => { refetch.mockReset(); hook.mockReset(); });
+beforeEach(() => { refetch.mockReset(); hook.mockReset(); readActions.markRead.mockReset(); readActions.markAllRead.mockReset(); readActions.pending=false; });
 afterEach(cleanup);
 
 describe('NotificationsPage', () => {
@@ -53,5 +57,37 @@ describe('NotificationsPage', () => {
   it('safeInternalPath', () => {
     expect(safeInternalPath('/listings/5?x=1')).toBe('/listings/5?x=1');
     for (const u of ['//evil.com', 'javascript:alert(1)', 'https://x.com', '/\\evil.com', 'rel']) expect(safeInternalPath(u)).toBeNull();
+  });
+  it('does not mark the list read merely by loading; offers individual and all-read controls', async () => {
+    hook.mockReturnValue({ data: { items: [item('a'), { ...item('b'), readAt: '2026-11-11T12:00:00Z' }], total: 2 }, refetch });
+    render(<NotificationsPage memberId="m1" />);
+    expect(readActions.markRead).not.toHaveBeenCalled();
+    expect(screen.getByText('Unread')).toBeTruthy();
+    expect(screen.getByText('Read')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mark Title a read' }));
+    expect(readActions.markRead).toHaveBeenCalledWith('a');
+    expect(screen.queryByRole('button', { name: 'Mark Title b read' })).toBeNull();
+    fireEvent.click(screen.getByTestId('button-mark-all-read'));
+    expect(readActions.markAllRead).toHaveBeenCalledOnce();
+  });
+  it('marks an opened alert read and shows failures without deleting history', async () => {
+    readActions.markRead.mockRejectedValue(new Error('outage'));
+    hook.mockReturnValue({ data: { items: [item('a')], total: 1 }, refetch });
+    render(<NotificationsPage memberId="m1" />);
+    fireEvent.click(screen.getByTestId('link-notification-a'));
+    expect(readActions.markRead).toHaveBeenCalledWith('a');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByTestId('card-notification-a')).toBeTruthy();
+  });
+  it('shows bulk failures and disables duplicate actions while saving', async () => {
+    readActions.markAllRead.mockRejectedValue(new Error('outage'));
+    hook.mockReturnValue({ data: { items: [item('a')], total: 1 }, refetch });
+    const view=render(<NotificationsPage memberId="m1" />);
+    fireEvent.click(screen.getByTestId('button-mark-all-read'));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    readActions.pending=true;
+    view.rerender(<NotificationsPage memberId="m1" />);
+    expect((screen.getByTestId('button-mark-all-read') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', {name:'Mark Title a read'}) as HTMLButtonElement).disabled).toBe(true);
   });
 });

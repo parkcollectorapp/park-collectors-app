@@ -9,6 +9,19 @@ it('offers a top-bar notification shortcut independently of the collapsed menu',
   expect(link.textContent).toBe('Notifications');
   expect(link.closest('.mobile-account-menu')).toBeNull();
 });
+it('shows notification counts on both links independently of message counts and caps large badges',()=>{
+  render(<><MobileNotificationLink unreadNotifications={120}/><MobileAccountMenu unread={3} unreadNotifications={120} close={vi.fn()} signOut={vi.fn()}/></>);
+  expect(screen.getAllByLabelText('120 unread notifications')).toHaveLength(2);
+  expect(screen.getAllByText('99+')).toHaveLength(2);
+  expect(screen.getByLabelText('3 unread messages')).toBeTruthy();
+  expect(screen.getByRole('link',{name:'Notifications, 120 unread'})).toBeTruthy();
+});
+it('does not show a notification badge for zero or an unavailable count',()=>{
+  const view=render(<MobileNotificationLink unreadNotifications={0}/>);
+  expect(screen.queryByTestId('badge-unread-notifications')).toBeNull();
+  view.rerender(<MobileNotificationLink/>);
+  expect(screen.queryByTestId('badge-unread-notifications')).toBeNull();
+});
 it('places messages and notifications between profile and sign out, closes on navigation and shows unread count',()=>{
   const close=vi.fn(),signOut=vi.fn();
   render(<MobileAccountMenu unread={3} close={close} signOut={signOut} />);

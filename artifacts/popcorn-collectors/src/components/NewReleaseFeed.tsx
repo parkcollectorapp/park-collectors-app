@@ -1,17 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import type { Bucket } from '@workspace/api-client-react';
-import { referenceCatalogItems } from '@/lib/referenceCatalog';
+import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
+export { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 import { countBy, collectorCategoryLabel, type CollectorCategory } from '@/lib/collectorCategories';
 import { CategorySelector } from './CategorySelector';
 import { ReferenceCard } from './CatalogChooser';
-
-export function upcomingReferenceReleases(now = new Date()) {
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(now);
-  return referenceCatalogItems.filter(item =>
-    item.releaseStatus === 'announced' && (!item.releaseDate || item.releaseDate >= `${today.slice(0, 7)}-01`));
-}
 
 export function releaseEntries(buckets: Bucket[], now = new Date()) {
   return [

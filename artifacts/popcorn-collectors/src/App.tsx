@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
 import { MobileAccountMenu, MobileNotificationLink } from './components/MobileAccountMenu';
+import { useNotificationUnread } from './lib/notificationReadState';
 import { NewReleaseFeed, upcomingReferenceReleases } from './components/NewReleaseFeed';
 import { referenceSaleInput } from './lib/catalogSale';
 import { useGetMemberReferenceWishlist, getGetMemberReferenceWishlistQueryKey } from '@workspace/api-client-react';
@@ -14,6 +15,8 @@ import { CatalogQuickBrowse } from './components/CatalogQuickBrowse';
 import { RareFact } from './components/RareFact';
 import { BehindBucket } from './components/BehindBucket';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
+import { CatalogBuyNow, CatalogMarketplaceProvider } from './components/CatalogBuyNow';
+import { ReleaseRequestProvider, ReleaseRequestsPage, RequestReleaseButton } from './components/ReleaseRequests';
 import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
 import { CollectorGuideListing } from './components/CollectorGuideListing';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './components/MemberTypeField';
@@ -155,20 +158,21 @@ function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(()=>setMenuOpen(false),[loc]);
-  const { isSignedIn } = useUser();
+  const { isSignedIn, user } = useUser();
   const { signOut } = useClerk();
   const { data: summary } = useGetCollectorSummary({ query: { queryKey: getGetCollectorSummaryQueryKey(), enabled: Boolean(isSignedIn), refetchInterval: 60_000 } });
   const newReleaseCount = (summary?.newCount ?? 0) + upcomingReferenceReleases().length;
   const unreadMessages = useChatUnread(Boolean(isSignedIn));
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn), retry: false } });
-  return <div className="app-shell"><Ribbon /><header className={`topbar ${isSignedIn ? 'topbar-member' : ''}`}>
+  const unreadNotifications = useNotificationUnread(isSignedIn && me?.id === user?.id ? user?.id : undefined);
+  return <CatalogMarketplaceProvider memberId={isSignedIn && me?.id === user?.id ? user?.id : undefined}><ReleaseRequestProvider memberId={isSignedIn && me?.id === user?.id ? user?.id : undefined}><div className="app-shell"><Ribbon /><header className={`topbar ${isSignedIn ? 'topbar-member' : ''}`}>
     {isSignedIn && <button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>}
     {isSignedIn && <Link href="/" className="mobile-home-link button-quiet" onClick={()=>setMenuOpen(false)} aria-current={loc==='/'?'page':undefined}><House size={18} aria-hidden="true"/>Home</Link>}
     {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${href==='/messages'?'desktop-messages-link':''} ${loc === href || (href === '/catalog' && loc.startsWith('/catalog/')) || (href==='/members'&&loc==='/leaderboard') || (href === '/messages' && loc.startsWith('/messages/')) || (href === '/collection' && loc.startsWith('/collection/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}
-      <MobileAccountMenu unread={unreadMessages} close={()=>setMenuOpen(false)} signOut={()=>{void signOut({redirectUrl:basePath||'/'});}} />
+      <MobileAccountMenu unread={unreadMessages} unreadNotifications={unreadNotifications} close={()=>setMenuOpen(false)} signOut={()=>{void signOut({redirectUrl:basePath||'/'});}} />
     </nav>}
-    <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="founding-badge founding-badge-compact" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<MobileNotificationLink /><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
-  </header><main className="page-content">{children}</main><Footer /></div>;
+    <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="founding-badge founding-badge-compact" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<MobileNotificationLink unreadNotifications={unreadNotifications} /><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
+  </header><main className="page-content">{children}</main><Footer /></div></ReleaseRequestProvider></CatalogMarketplaceProvider>;
 }
 
 function Footer() {
@@ -213,6 +217,8 @@ function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }
         {onOwn && <button type="button" className={`icon-action ${owned ? 'selected' : ''}`} onClick={onOwn} aria-label={owned ? 'Remove from collection' : 'Add to collection'} title={owned ? 'In your collection' : 'Add to collection'}><Check size={16} /> <span>{owned ? 'Collected' : 'I have this'}</span></button>}
         {onWish && <button type="button" className={`icon-action ${wishlisted ? 'selected' : ''}`} onClick={onWish} aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}><Heart size={16} fill={wishlisted ? 'currentColor' : 'none'} /><span>{wishlisted ? 'Wished' : 'Wish'}</span></button>}
       </div>
+      <CatalogBuyNow category="bucket" itemId={bucket.id} name={bucket.name}/>
+      <RequestReleaseButton category="bucket" itemId={bucket.id} name={bucket.name}/>
       {onOwn && <BucketMarketplaceEntry bucketId={bucket.id} signedIn />}
     </div>
   </article>;
@@ -474,7 +480,7 @@ function Releases() {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
     update.mutate({ id: bucketId, data: { [field]: value } }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }) });
   };
-  return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced Buckets, Sippers, Pins, Loungefly, Ears, and Medallions that have not been released yet, with the nearest release dates first." /><div className="releases-note surface"><Sparkles size={18} /><span>Upcoming announcements appear here, including those with a release date still to be announced. Dated releases leave this feed on release day (Eastern time), but remain in the catalog. Availability and dates may be unconfirmed where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : <NewReleaseFeed buckets={data ?? []} renderBucket={b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />} />}</>;
+  return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced Buckets, Sippers, Pins, Loungefly, Ears, and Medallions that have not been released yet, with the nearest release dates first." action={isSignedIn ? <Link href="/release-requests" className="button-quiet" data-testid="link-release-requests">Shopper requests</Link> : undefined} /><div className="releases-note surface"><Sparkles size={18} /><span>Upcoming announcements appear here, including those with a release date still to be announced. Dated releases leave this feed on release day (Eastern time), but remain in the catalog. Availability and dates may be unconfirmed where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : <NewReleaseFeed buckets={data ?? []} renderBucket={b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />} />}</>;
 }
 
 function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOnly=false, sharedListingId }: { resellerDashboard?: boolean; ownOnly?:boolean; sharedListingId?: string }) {
@@ -560,7 +566,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   }
   return <>
     {ownOnly ? <TitleBlock eyebrow="YOUR MARKETPLACE ITEMS" title="My listings" desc="Check and manage your listings across all six categories, including items awaiting approval." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet">Browse marketplace</Link><Link href="/orders" className="button-quiet">My orders</Link><button className="button-gold" onClick={()=>reset()}><Plus size={17}/>New listing</button></div>}/> : resellerDashboard
-      ? <TitleBlock eyebrow="RESELLER DASHBOARD" title="Your reseller shelf" desc="Every piece you have listed, in one place. Popcorn Bucket, Sippers, Pins, Loungefly, Medallions, and Ears listings each stay separate." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet" data-testid="link-public-marketplace">Public marketplace</Link><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> New listing</button></div>} />
+      ? <TitleBlock eyebrow="RESELLER DASHBOARD" title="Your reseller shelf" desc="Every piece you have listed, in one place. Popcorn Bucket, Sippers, Pins, Loungefly, Medallions, and Ears listings each stay separate." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet" data-testid="link-public-marketplace">Public marketplace</Link><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/release-requests" className="button-quiet" data-testid="link-reseller-release-requests">Paid requests</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> New listing</button></div>} />
       : <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Trade a little magic" desc="A respectful place for collectors to find a new home for a piece or meet a trade." action={<div className="collection-header-actions">{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />}
     {!resellerDashboard && <CategorySelector label="Marketplace categories" testPrefix="marketplace" active={marketCategory} counts={isLoading || isError ? undefined : marketCounts} status={isLoading ? 'loading' : isError ? 'error' : 'ready'} onSelect={selectMarketCategory} onRetry={() => void refetch()} />}
     <section ref={marketplaceResults} tabIndex={-1} aria-label="Marketplace results" style={{ scrollMarginTop: 160 }}>
@@ -727,6 +733,7 @@ function Admin() {
   return <>
     <TitleBlock eyebrow="OWNER'S DESK" title="Owner dashboard" desc="The community at a glance. Admin access is confirmed by the server, never the browser." />
     <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+    <p className="community-note"><Link href="/release-requests" className="text-link" data-testid="link-owner-release-requests">Release request prices &amp; refunds</Link></p>
     <ListingModeration />
     <OwnerReleaseResearch ownerId={me?.id} />
     <OwnerSalesReports ownerId={me?.id} />
@@ -822,7 +829,12 @@ function Page({ children }: { children: ReactNode }) { return <Shell><RoutedErro
 function BrandedNotFound() { return <Page><div className="signed-out-panel surface"><Sparkles /><h1 className="story">A page not found</h1><p>That memory may have moved. The collector cabinet is still right here.</p><Link className="button-gold" href="/">Return to the catalog</Link></div></Page>; }
 
 function OrdersRoute() { const { data: me } = useGetMyProfile(); return <OrdersPage meId={me?.id} isOwner={Boolean(me?.isAdmin)} />; }
-function NotificationsRoute() { const { data: me } = useGetMyProfile(); return <NotificationsPage memberId={me?.id} />; }
+function NotificationsRoute() {
+  const { data: me } = useGetMyProfile();
+  const { user } = useUser();
+  const memberId = me?.id === user?.id ? user?.id : undefined;
+  return <NotificationsPage key={memberId ?? 'signed-out'} memberId={memberId} />;
+}
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -868,6 +880,7 @@ function Router() {
     <Route path="/terms"><Page><MembershipTermsPage /></Page></Route>
     <Route path="/welcome"><Page><WelcomeGuidePage /></Page></Route>
     <Route path="/contact"><Redirect to="/account" /></Route>
+    <Route path="/release-requests"><Page><ProtectedAccount><ReleaseRequestsPage /></ProtectedAccount></Page></Route>
     <Route path="/orders"><Page><ProtectedAccount><OrdersRoute /></ProtectedAccount></Page></Route>
     <Route path="/notifications"><Page><ProtectedAccount><NotificationsRoute /></ProtectedAccount></Page></Route>
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>

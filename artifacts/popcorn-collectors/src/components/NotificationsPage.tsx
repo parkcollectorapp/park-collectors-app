@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { AlertTriangle, Bell, ChevronLeft, ChevronRight, Inbox, RefreshCw, Settings } from 'lucide-react';
 import { getGetMemberNotificationInboxQueryKey, useGetMemberNotificationInbox } from '@workspace/api-client-react';
 import type { MemberInboxNotification } from '@workspace/api-client-react';
 import './notifications-page.css';
+import { useNotificationReadActions, useNotificationUnread } from '../lib/notificationReadState';
 
 export const NOTIFICATIONS_PAGE_SIZE = 30;
 
@@ -23,7 +24,7 @@ function fmtDate(d: string) {
   return isNaN(t.getTime()) ? null : t.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function Entry({ n }: { n: MemberInboxNotification }) {
+function Entry({ n, markRead, pending }: { n: MemberInboxNotification; markRead: (id: string, href?: string) => Promise<void>; pending: boolean }) {
   const href = safeInternalPath(n.url);
   const when = fmtDate(n.createdAt);
   const inner = <>
@@ -35,14 +36,27 @@ function Entry({ n }: { n: MemberInboxNotification }) {
     </span>
     {href && <ChevronRight className="np-chev" size={16} aria-hidden="true" />}
   </>;
-  return <li className="np-item" data-testid={`card-notification-${n.id}`}>
+  return <li className={`np-item ${n.readAt ? 'np-read' : 'np-unread'}`} data-testid={`card-notification-${n.id}`}>
+    <span className="np-read-status">{n.readAt ? 'Read' : 'Unread'}</span>
     {href
-      ? <Link href={href} className="np-link" data-testid={`link-notification-${n.id}`}>{inner}</Link>
+      ? <Link href={href} className="np-link" data-testid={`link-notification-${n.id}`} onClick={event => {
+        // Keep modified clicks' normal browser behavior; a standalone Mark read
+        // control is always available. Normal opens persist before navigating.
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (!pending) void markRead(n.id, href);
+      }}>{inner}</Link>
       : <div className="np-link np-nolink">{inner}<span className="sr-only">Link unavailable</span></div>}
+    {!n.readAt && <button type="button" className="button-quiet np-mark" disabled={pending}
+      aria-label={`Mark ${n.title} read`} onClick={() => void markRead(n.id)}>Mark read</button>}
   </li>;
 }
 
 export function NotificationsPage({ memberId }: { memberId?: string }) {
+  const [, navigate] = useLocation();
+  const actions = useNotificationReadActions(memberId);
+  const unread = useNotificationUnread(memberId);
+  const [saveError, setSaveError] = useState('');
   const [page, setPage] = useState(0);
   const params = { offset: page * NOTIFICATIONS_PAGE_SIZE };
   const { data, isLoading, isError, refetch, isFetching } = useGetMemberNotificationInbox(params, {
@@ -50,15 +64,29 @@ export function NotificationsPage({ memberId }: { memberId?: string }) {
   });
   const total = data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / NOTIFICATIONS_PAGE_SIZE));
+  async function markRead(id: string, href?: string) {
+    setSaveError('');
+    try {
+      await actions.markRead(id);
+      if (href) navigate(href);
+    } catch { setSaveError('Read status could not be saved. Please try again. Your alert history has not been deleted.'); }
+  }
+  async function markAllRead() {
+    setSaveError('');
+    try { await actions.markAllRead(); }
+    catch { setSaveError('Read status could not be saved. Please try again. Your alert history has not been deleted.'); }
+  }
 
   return <section className="np" aria-label="Notifications" data-testid="page-notifications">
     <header className="np-head">
       <div>
         <div className="eyebrow">PRIVATE TO YOU</div>
         <h1 className="story" id="np-title">Notifications</h1>
-        <p className="np-sub">Alerts saved to your account, newest first.</p>
+        <p className="np-sub">Alerts saved to your account, newest first.{unread !== undefined && <> {unread} unread.</>}</p>
       </div>
       <div className="np-controls">
+        <button type="button" className="button-quiet np-btn" onClick={() => void markAllRead()}
+          disabled={!memberId || actions.pending || !total} data-testid="button-mark-all-read">Mark all read</button>
         <button type="button" className="button-quiet np-btn" onClick={() => void refetch()} disabled={!memberId || isFetching} data-testid="button-refresh-notifications">
           <RefreshCw size={14} className={isFetching ? 'np-spin' : ''} aria-hidden="true" /> Refresh
         </button>
@@ -67,6 +95,7 @@ export function NotificationsPage({ memberId }: { memberId?: string }) {
         </Link>
       </div>
     </header>
+    {saveError && <p role="alert" className="np-alert">{saveError}</p>}
 
     <section className="np-panel surface" aria-labelledby="np-list-title">
       <h2 id="np-list-title" className="sr-only">Saved alerts</h2>
@@ -76,7 +105,7 @@ export function NotificationsPage({ memberId }: { memberId?: string }) {
           ? <div className="np-alert" role="alert" data-testid="error-notifications"><AlertTriangle size={16} aria-hidden="true" /><div><strong>Your notifications could not be loaded.</strong><p>Nothing was changed.</p><button type="button" className="button-quiet" onClick={() => void refetch()} data-testid="button-retry-notifications">Try again</button></div></div>
           : data.items.length === 0
             ? <div className="np-empty" data-testid="empty-notifications"><Inbox size={28} aria-hidden="true" /><strong>{page === 0 ? 'No notifications yet.' : 'No older notifications.'}</strong><p>Message, sale, and wishlist match alerts will collect here.</p>{page > 0 && <button type="button" className="button-quiet" onClick={() => setPage(0)} data-testid="button-first-page">Back to newest</button>}</div>
-            : <ul className="np-list" aria-label="Notifications, newest first">{data.items.map(n => <Entry key={n.id} n={n} />)}</ul>}
+            : <ul className="np-list" aria-label="Notifications, newest first">{data.items.map(n => <Entry key={n.id} n={n} markRead={markRead} pending={actions.pending} />)}</ul>}
       {data && total > NOTIFICATIONS_PAGE_SIZE && <nav className="np-pager" aria-label="Notification pages">
         <button type="button" className="button-quiet" disabled={page === 0 || isFetching} onClick={() => setPage(p => p - 1)} data-testid="button-newer-page"><ChevronLeft size={14} aria-hidden="true" /> Newer</button>
         <span data-testid="text-page">Page {page + 1} of {pages}</span>

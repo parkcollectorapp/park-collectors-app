@@ -1,3 +1,4 @@
+export * from './releaseRequests';
 import {
   boolean,
   check,
@@ -425,6 +426,7 @@ export const memberNotificationEventsTable = pgTable("member_notification_events
   sourceId: text("source_id").notNull(),
   threadId: text("thread_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  readAt: timestamp("read_at", { withTimezone: true }),
   emailStatus: text("email_status").notNull().default("pending"),
   emailFirstAttempt: timestamp("email_first_attempt", { withTimezone: true }),
   emailNextAttempt: timestamp("email_next_attempt", { withTimezone: true }).notNull().defaultNow(),
@@ -432,7 +434,10 @@ export const memberNotificationEventsTable = pgTable("member_notification_events
   emailProviderId: text("email_provider_id"),
   emailError: text("email_error"),
   pushQueued: boolean("push_queued").notNull().default(false),
-}, t => [index("member_notification_email_idx").on(t.emailStatus,t.emailNextAttempt)]);
+}, t => [
+  index("member_notification_email_idx").on(t.emailStatus,t.emailNextAttempt),
+  index("member_notification_owner_read_idx").on(t.memberId,t.readAt),
+]);
 export const memberPushDeliveriesTable = pgTable("member_push_deliveries", {
   id: text("id").primaryKey(),
   eventId: text("event_id").notNull().references(() => memberNotificationEventsTable.id, { onDelete: "cascade" }),

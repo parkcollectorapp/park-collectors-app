@@ -18,6 +18,13 @@ export async function enqueueSaleNotification(sql: NotificationSql, memberId: st
 }
 
 export async function notificationStillRelevant(sql: NotificationSql, event: Event) {
+  if(event.kind==='release_request'||event.kind==='release_request_update'){
+    const {rows:[request]}=await sql.query(`SELECT 1 FROM release_requests r
+      JOIN collector_profiles p ON p.id=$2 WHERE r.id=$1 AND p.group_confirmed=true AND
+      (($3='release_request' AND p.member_type='Disney Shopper' AND p.id<>r.buyer_id AND r.state='open' AND r.expires_at>now())
+      OR ($3='release_request_update' AND r.buyer_id=p.id))`,[event.source_id,event.member_id,event.kind]);
+    return !!request;
+  }
   if (event.kind === "wishlist") return wishlistListingStillRelevant(sql,event.source_id,event.member_id);
   if (event.kind === "offer") {
     const {rows:[offer]} = await sql.query(`SELECT 1 FROM marketplace_offers o WHERE o.id=$1

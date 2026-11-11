@@ -2,11 +2,79 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Bucket } from '@workspace/api-client-react';
 import { NewReleaseFeed, upcomingReferenceReleases } from './NewReleaseFeed';
+import { referenceCatalogItems } from '@/lib/referenceCatalog';
 vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('main New Releases feed', () => {
+  it('excludes retailer-only November Loungefly releases from the catalog and New Releases', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-11T17:00:00Z'));
+    const source='https://www.disneyfoodblog.com/2026/11/05/every-new-disney-loungefly-releasing-in-november-full-list-prices/';
+    const additions=referenceCatalogItems.filter(item=>item.sourceUrl===source);
+    expect(additions).toHaveLength(0);
+    expect(upcomingReferenceReleases().filter(item=>item.sourceUrl===source)).toHaveLength(0);
+    render(<NewReleaseFeed buckets={[]} renderBucket={()=>null}/>);
+    fireEvent.click(screen.getByRole('button',{name:/^Loungefly,/}));
+    expect(screen.queryByTestId('link-reference-2026-loungefly-november-retail-wall-e-eve')).toBeNull();
+    expect(referenceCatalogItems.some(item=>/box[\s-]*lunch|hot[\s-]*topic/i.test(`${item.name} ${item.location} ${item.sourceUrl}`))).toBe(false);
+    expect(referenceCatalogItems.every(item=>item.resorts.length>0||item.id==='sipper-2026-santa-mickey')).toBe(true);
+    expect(referenceCatalogItems.some(item=>item.location==='GameStop')).toBe(false);
+    expect(referenceCatalogItems.some(item=>item.id==='sipper-2026-santa-mickey')).toBe(true);
+    expect(upcomingReferenceReleases(new Date('2026-12-01T05:00:00Z')).filter(item=>item.sourceUrl===source)).toHaveLength(0);
+    // The existing, different park castle design retains its stable identity.
+    expect(referenceCatalogItems.find(item=>item.id==='2026-loungefly-041')?.name).toBe('Cinderella Castle Light-Up Loungefly Mini Backpack');
+  });
+  it('includes all eight sourced Disneyland medallions without inventing debut dates or duplicate IDs', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-11T17:00:00Z'));
+    const source = 'https://wdwnt.com/2026/11/new-villains-and-pirates-of-the-caribbean-medallions-arrive-at-disneyland-resort/';
+    const additions = referenceCatalogItems.filter(item => item.sourceUrl === source);
+    expect(additions).toHaveLength(8);
+    expect(new Set(additions.map(item => item.id)).size).toBe(8);
+    for (const item of additions) {
+      expect(referenceCatalogItems.filter(record => record.id === item.id)).toHaveLength(1);
+      expect(item.category).toBe('medallions');
+      expect(item.releaseDate).toBeNull();
+      expect(item.releaseStatus).toBe('available');
+      expect(item.reportedOn).toBe('2026-11-09');
+      expect(item.price).toBe('$10');
+      expect(item.notes).toContain('$35 for all four');
+      expect(item.notes).toContain('source photos show all four designs');
+      expect(upcomingReferenceReleases().some(record => record.id === item.id)).toBe(true);
+    }
+    expect(additions.filter(item => item.location.includes('Main Street Opera House'))).toHaveLength(4);
+    expect(additions.filter(item => item.location.includes('Pieces of Eight'))).toHaveLength(4);
+    render(<NewReleaseFeed buckets={[]} renderBucket={() => null} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Medallions,/ }));
+    for (const item of additions) {
+      expect(screen.getByTestId(`link-reference-${item.id}`).getAttribute('href')).toBe(`/catalog/medallions/${item.id}`);
+      expect(screen.getByTestId(`text-availability-${item.id}`).textContent).toBe('Reported available November 9, 2026');
+      expect(screen.getByTestId(`link-source-${item.id}`).getAttribute('href')).toBe(source);
+    }
+    const nextMonth = upcomingReferenceReleases(new Date('2026-12-01T05:00:00Z'));
+    expect(nextMonth.filter(item => item.sourceUrl === source)).toHaveLength(0);
+  });
+  it('shows both owner-requested 2026 Christmas party items in the correct categories without inventing bag details', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-11T17:00:00Z'));
+    const ears = '2026-ears-mickeys-very-merry-christmas-party';
+    const bag = '2026-loungefly-mickeys-very-merry-christmas-party';
+    for (const id of [ears, bag]) expect(upcomingReferenceReleases().filter(item => item.id === id)).toHaveLength(1);
+    render(<NewReleaseFeed buckets={[]} renderBucket={() => null} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Ears,/ }));
+    expect(screen.getByTestId(`text-availability-${ears}`).textContent).toBe('Released November 8, 2026');
+    expect(screen.getByTestId(`text-price-${ears}`).textContent).toBe('$46.99');
+    expect(screen.getByTestId(`img-reference-${ears}`).getAttribute('src')).toContain('2026-WDW-MVMCP-Merch-6');
+    expect(screen.queryByTestId(`card-reference-${bag}`)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Loungefly,/ }));
+    expect(screen.getByTestId(`link-reference-${bag}`).getAttribute('href')).toBe(`/catalog/loungefly/${bag}`);
+    expect(screen.getByTestId(`text-availability-${bag}`).textContent).toContain('Release date TBA');
+    expect(screen.getByTestId(`text-price-${bag}`).textContent).toBe('Not supplied by source');
+    expect(screen.getByTestId(`img-missing-${bag}`)).toBeTruthy();
+    expect(screen.queryByTestId(`link-source-${bag}`)).toBeNull();
+  });
   it('shows the owner-announced Santa Mickey Sipper without claiming an on-sale date or inventing a source link', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-10T17:00:00Z'));

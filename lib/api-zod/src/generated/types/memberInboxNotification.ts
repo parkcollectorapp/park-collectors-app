@@ -12,4 +12,6 @@ export interface MemberInboxNotification {
   body: string;
   url: string;
   createdAt: string;
+  /** @nullable */
+  readAt: string | null;
 }

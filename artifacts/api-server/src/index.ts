@@ -9,6 +9,7 @@ import { startMarketplaceEmailWorker } from "./lib/marketplaceEmails";
 import { startShippingDeadlineWorker } from "./lib/shippingDeadlineWorker";
 import { startReferralWorker } from "./lib/referrals";
 import { startMemberNotificationWorker } from "./lib/memberNotifications";
+import { startReleaseRequestWorker } from "./lib/releaseRequestWorker";
 import { initializeResellerListings } from "./lib/resellerListings";
 
 const rawPort = process.env["PORT"];
@@ -42,6 +43,7 @@ async function start() {
   startShippingDeadlineWorker();
   startReferralWorker();
   startMemberNotificationWorker();
+  startReleaseRequestWorker();
   app.listen(port, (err) => {
   if (err) {
     logger.error({ err }, "Error listening on port");

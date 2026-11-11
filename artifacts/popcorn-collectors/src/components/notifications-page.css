@@ -12,6 +12,9 @@
 a.np-link:hover,a.np-link:focus-visible{background:rgba(212,175,55,.1)}
 a.np-link:focus-visible{outline:2px solid #d4af37;outline-offset:2px}
 .np-item+.np-item{border-top:1px solid rgba(212,175,55,.15)}
+.np-unread{background:rgba(212,175,55,.07);border-left:3px solid #d4af37}
+.np-read-status{display:block;font-size:.8rem;padding:8px 12px 0;color:#e7c56f}
+.np-mark{margin:0 12px 12px;min-height:44px}
 .np-icon{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(212,175,55,.15);color:#d4af37}
 .np-copy{display:grid;gap:3px;min-width:0;flex:1}
 .np-title{font-weight:600;overflow-wrap:anywhere}

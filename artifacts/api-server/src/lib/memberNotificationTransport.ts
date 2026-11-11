@@ -76,6 +76,24 @@ export async function sendOfferEmail(email: string, key: string) {
   return data.id;
 }
 
+export async function sendReleaseRequestEmail(email:string,key:string,opportunity:boolean) {
+  const from=process.env.POPCORN_RELEASES_FROM?.trim();
+  if(!from) throw new Error('Member email sender is not configured.');
+  const link='https://buckets.herewegovacations.com/release-requests';
+  const text=opportunity
+    ? 'A buyer has paid for a new-release sourcing request. The first eligible shopper to accept gets the order. Review the item, included shipping and seller proceeds before accepting. Only accept if you can fulfill it and ship within 5 days of acceptance.'
+    : 'Your prepaid release request has an update. Sign in to view its acceptance or refund status.';
+  const response=await connectors.proxy('resend','/emails',{
+    method:'POST',headers:{'Idempotency-Key':key},
+    body:{from,to:email,subject:opportunity?'Paid release request available — The Park Collectors App':'Release request update — The Park Collectors App',
+      text:`${text}\n\n${link}`,html:`<p>${text}</p><p><a href="${link}">View release requests</a></p>`},
+  });
+  if(!response.ok) throw new Error(`Release request email rejected (HTTP ${response.status}).`);
+  const data=await response.json() as {id?:string};
+  if(!data.id) throw new Error('Email provider did not confirm acceptance.');
+  return data.id;
+}
+
 export async function sendWishlistEmail(email: string, listingId: string, key: string) {
   const from=process.env.POPCORN_RELEASES_FROM?.trim();
   if(!from) throw new Error("Member email sender is not configured.");

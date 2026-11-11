@@ -84,8 +84,10 @@ import type {
   MemberFeatureVisitInput,
   MemberNotificationInbox,
   MemberNotificationPreferences,
+  MemberNotificationReadResult,
   MemberNotificationResult,
   MemberNotificationSettings,
+  MemberNotificationUnreadCount,
   MemberPushRemoval,
   MemberPushSubscription,
   MemberUsageReport,
@@ -99,6 +101,13 @@ import type {
   ReferenceCollectionInput,
   ReferenceWishlistEntry,
   ReferenceWishlistInput,
+  ReleaseRequest,
+  ReleaseRequestCheckout,
+  ReleaseRequestCheckoutInput,
+  ReleaseRequestDashboard,
+  ReleaseRequestFailureResponse,
+  ReleaseRequestOffer,
+  ReleaseRequestOfferInput,
   ReleaseResearchFinding,
   ReleaseResearchInbox,
   ReleaseResearchReview,
@@ -148,6 +157,445 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetReleaseRequestsUrl = () => {
+
+
+
+
+  return `/api/collectors/release-requests`
+}
+
+export const getReleaseRequests = async ( options?: Parameters<typeof customFetch>[1]): Promise<ReleaseRequestDashboard> => {
+
+  return customFetch<ReleaseRequestDashboard>(getGetReleaseRequestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReleaseRequestsQueryKey = () => {
+    return [
+    `/api/collectors/release-requests`
+    ] as const;
+    }
+
+
+export const getGetReleaseRequestsQueryOptions = <TData = Awaited<ReturnType<typeof getReleaseRequests>>, TError = ErrorType<ReleaseRequestFailureResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReleaseRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReleaseRequestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReleaseRequests>>> = ({ signal }) => getReleaseRequests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReleaseRequests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetReleaseRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof getReleaseRequests>>>
+export type GetReleaseRequestsQueryError = ErrorType<ReleaseRequestFailureResponse>
+
+
+
+export function useGetReleaseRequests<TData = Awaited<ReturnType<typeof getReleaseRequests>>, TError = ErrorType<ReleaseRequestFailureResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReleaseRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetReleaseRequestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveReleaseRequestOfferUrl = () => {
+
+
+
+
+  return `/api/collectors/release-requests/offers`
+}
+
+export const saveReleaseRequestOffer = async (releaseRequestOfferInput: ReleaseRequestOfferInput, options?: Parameters<typeof customFetch>[1]): Promise<ReleaseRequestOffer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReleaseRequestOffer>(getSaveReleaseRequestOfferUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(releaseRequestOfferInput)
+  }
+);}
+
+
+
+
+
+export const getSaveReleaseRequestOfferMutationKey = () => ['saveReleaseRequestOffer'] as const;
+
+export const getSaveReleaseRequestOfferMutationOptions = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveReleaseRequestOffer>>, TError,SaveReleaseRequestOfferMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveReleaseRequestOffer>>, TError,SaveReleaseRequestOfferMutationVariables, TContext> => {
+
+const mutationKey = getSaveReleaseRequestOfferMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveReleaseRequestOffer>>, SaveReleaseRequestOfferMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveReleaseRequestOffer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveReleaseRequestOfferMutationResult = NonNullable<Awaited<ReturnType<typeof saveReleaseRequestOffer>>>
+    export type SaveReleaseRequestOfferMutationBody = BodyType<ReleaseRequestOfferInput>
+    export type SaveReleaseRequestOfferMutationError = ErrorType<ReleaseRequestFailureResponse>
+    export type SaveReleaseRequestOfferMutationVariables = {data: BodyType<ReleaseRequestOfferInput>}
+
+    export const useSaveReleaseRequestOffer = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveReleaseRequestOffer>>, TError,SaveReleaseRequestOfferMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveReleaseRequestOffer>>,
+        TError,
+        SaveReleaseRequestOfferMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveReleaseRequestOfferMutationOptions(options));
+    }
+
+export const getCheckoutReleaseRequestUrl = () => {
+
+
+
+
+  return `/api/collectors/release-requests/checkout`
+}
+
+export const checkoutReleaseRequest = async (releaseRequestCheckoutInput: ReleaseRequestCheckoutInput, options?: Parameters<typeof customFetch>[1]): Promise<ReleaseRequestCheckout> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReleaseRequestCheckout>(getCheckoutReleaseRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(releaseRequestCheckoutInput)
+  }
+);}
+
+
+
+
+
+export const getCheckoutReleaseRequestMutationKey = () => ['checkoutReleaseRequest'] as const;
+
+export const getCheckoutReleaseRequestMutationOptions = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkoutReleaseRequest>>, TError,CheckoutReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkoutReleaseRequest>>, TError,CheckoutReleaseRequestMutationVariables, TContext> => {
+
+const mutationKey = getCheckoutReleaseRequestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkoutReleaseRequest>>, CheckoutReleaseRequestMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkoutReleaseRequest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckoutReleaseRequestMutationResult = NonNullable<Awaited<ReturnType<typeof checkoutReleaseRequest>>>
+    export type CheckoutReleaseRequestMutationBody = BodyType<ReleaseRequestCheckoutInput>
+    export type CheckoutReleaseRequestMutationError = ErrorType<ReleaseRequestFailureResponse>
+    export type CheckoutReleaseRequestMutationVariables = {data: BodyType<ReleaseRequestCheckoutInput>}
+
+    export const useCheckoutReleaseRequest = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkoutReleaseRequest>>, TError,CheckoutReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkoutReleaseRequest>>,
+        TError,
+        CheckoutReleaseRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckoutReleaseRequestMutationOptions(options));
+    }
+
+export const getSyncReleaseRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/release-requests/${id}/sync`
+}
+
+export const syncReleaseRequest = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ReleaseRequest> => {
+
+  return customFetch<ReleaseRequest>(getSyncReleaseRequestUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSyncReleaseRequestMutationKey = () => ['syncReleaseRequest'] as const;
+
+export const getSyncReleaseRequestMutationOptions = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncReleaseRequest>>, TError,SyncReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncReleaseRequest>>, TError,SyncReleaseRequestMutationVariables, TContext> => {
+
+const mutationKey = getSyncReleaseRequestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncReleaseRequest>>, SyncReleaseRequestMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  syncReleaseRequest(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncReleaseRequestMutationResult = NonNullable<Awaited<ReturnType<typeof syncReleaseRequest>>>
+
+    export type SyncReleaseRequestMutationError = ErrorType<ReleaseRequestFailureResponse>
+    export type SyncReleaseRequestMutationVariables = {id: string}
+
+    export const useSyncReleaseRequest = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncReleaseRequest>>, TError,SyncReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof syncReleaseRequest>>,
+        TError,
+        SyncReleaseRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSyncReleaseRequestMutationOptions(options));
+    }
+
+export const getAcceptReleaseRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/release-requests/${id}/accept`
+}
+
+export const acceptReleaseRequest = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ReleaseRequest> => {
+
+  return customFetch<ReleaseRequest>(getAcceptReleaseRequestUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getAcceptReleaseRequestMutationKey = () => ['acceptReleaseRequest'] as const;
+
+export const getAcceptReleaseRequestMutationOptions = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptReleaseRequest>>, TError,AcceptReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acceptReleaseRequest>>, TError,AcceptReleaseRequestMutationVariables, TContext> => {
+
+const mutationKey = getAcceptReleaseRequestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptReleaseRequest>>, AcceptReleaseRequestMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  acceptReleaseRequest(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptReleaseRequestMutationResult = NonNullable<Awaited<ReturnType<typeof acceptReleaseRequest>>>
+
+    export type AcceptReleaseRequestMutationError = ErrorType<ReleaseRequestFailureResponse>
+    export type AcceptReleaseRequestMutationVariables = {id: string}
+
+    export const useAcceptReleaseRequest = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptReleaseRequest>>, TError,AcceptReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof acceptReleaseRequest>>,
+        TError,
+        AcceptReleaseRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAcceptReleaseRequestMutationOptions(options));
+    }
+
+export const getRefundReleaseRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/release-requests/${id}/refund`
+}
+
+export const refundReleaseRequest = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ReleaseRequest> => {
+
+  return customFetch<ReleaseRequest>(getRefundReleaseRequestUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRefundReleaseRequestMutationKey = () => ['refundReleaseRequest'] as const;
+
+export const getRefundReleaseRequestMutationOptions = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refundReleaseRequest>>, TError,RefundReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refundReleaseRequest>>, TError,RefundReleaseRequestMutationVariables, TContext> => {
+
+const mutationKey = getRefundReleaseRequestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refundReleaseRequest>>, RefundReleaseRequestMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  refundReleaseRequest(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefundReleaseRequestMutationResult = NonNullable<Awaited<ReturnType<typeof refundReleaseRequest>>>
+
+    export type RefundReleaseRequestMutationError = ErrorType<ReleaseRequestFailureResponse>
+    export type RefundReleaseRequestMutationVariables = {id: string}
+
+    export const useRefundReleaseRequest = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refundReleaseRequest>>, TError,RefundReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof refundReleaseRequest>>,
+        TError,
+        RefundReleaseRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRefundReleaseRequestMutationOptions(options));
+    }
 
 export const getCreateReviewerSessionUrl = () => {
 
@@ -2238,6 +2686,213 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getSubscribeMemberPushMutationOptions(options));
+    }
+
+export const getGetMemberNotificationUnreadCountUrl = () => {
+
+
+
+
+  return `/api/collectors/notifications/unread-count`
+}
+
+export const getMemberNotificationUnreadCount = async ( options?: Parameters<typeof customFetch>[1]): Promise<MemberNotificationUnreadCount> => {
+
+  return customFetch<MemberNotificationUnreadCount>(getGetMemberNotificationUnreadCountUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMemberNotificationUnreadCountQueryKey = () => {
+    return [
+    `/api/collectors/notifications/unread-count`
+    ] as const;
+    }
+
+
+export const getGetMemberNotificationUnreadCountQueryOptions = <TData = Awaited<ReturnType<typeof getMemberNotificationUnreadCount>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberNotificationUnreadCount>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMemberNotificationUnreadCountQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMemberNotificationUnreadCount>>> = ({ signal }) => getMemberNotificationUnreadCount({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberNotificationUnreadCount>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMemberNotificationUnreadCountQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberNotificationUnreadCount>>>
+export type GetMemberNotificationUnreadCountQueryError = ErrorType<void>
+
+
+
+export function useGetMemberNotificationUnreadCount<TData = Awaited<ReturnType<typeof getMemberNotificationUnreadCount>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberNotificationUnreadCount>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMemberNotificationUnreadCountQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getMarkMemberNotificationReadUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/notifications/inbox/${id}/read`
+}
+
+export const markMemberNotificationRead = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<MemberNotificationReadResult> => {
+
+  return customFetch<MemberNotificationReadResult>(getMarkMemberNotificationReadUrl(id),
+  {
+    ...options,
+    method: 'PUT'
+
+
+  }
+);}
+
+
+
+
+
+export const getMarkMemberNotificationReadMutationKey = () => ['markMemberNotificationRead'] as const;
+
+export const getMarkMemberNotificationReadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markMemberNotificationRead>>, TError,MarkMemberNotificationReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof markMemberNotificationRead>>, TError,MarkMemberNotificationReadMutationVariables, TContext> => {
+
+const mutationKey = getMarkMemberNotificationReadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markMemberNotificationRead>>, MarkMemberNotificationReadMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  markMemberNotificationRead(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkMemberNotificationReadMutationResult = NonNullable<Awaited<ReturnType<typeof markMemberNotificationRead>>>
+
+    export type MarkMemberNotificationReadMutationError = ErrorType<void>
+    export type MarkMemberNotificationReadMutationVariables = {id: string}
+
+    export const useMarkMemberNotificationRead = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markMemberNotificationRead>>, TError,MarkMemberNotificationReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof markMemberNotificationRead>>,
+        TError,
+        MarkMemberNotificationReadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarkMemberNotificationReadMutationOptions(options));
+    }
+
+export const getMarkAllMemberNotificationsReadUrl = () => {
+
+
+
+
+  return `/api/collectors/notifications/inbox/read-all`
+}
+
+export const markAllMemberNotificationsRead = async ( options?: Parameters<typeof customFetch>[1]): Promise<MemberNotificationResult> => {
+
+  return customFetch<MemberNotificationResult>(getMarkAllMemberNotificationsReadUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getMarkAllMemberNotificationsReadMutationKey = () => ['markAllMemberNotificationsRead'] as const;
+
+export const getMarkAllMemberNotificationsReadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllMemberNotificationsRead>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof markAllMemberNotificationsRead>>, TError,void, TContext> => {
+
+const mutationKey = getMarkAllMemberNotificationsReadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markAllMemberNotificationsRead>>, void> = () => {
+
+
+          return  markAllMemberNotificationsRead(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkAllMemberNotificationsReadMutationResult = NonNullable<Awaited<ReturnType<typeof markAllMemberNotificationsRead>>>
+
+    export type MarkAllMemberNotificationsReadMutationError = ErrorType<void>
+
+
+    export const useMarkAllMemberNotificationsRead = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllMemberNotificationsRead>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof markAllMemberNotificationsRead>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getMarkAllMemberNotificationsReadMutationOptions(options));
     }
 
 export const getUnsubscribeMemberPushUrl = () => {

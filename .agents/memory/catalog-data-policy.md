@@ -224,3 +224,19 @@ Match photos by the exact stored URL across all image formats, including shared 
 **Why:** Owner-approved corrections can share one custom-named photo across releases. A JPG-only or bucket-ID-only comparison falsely reports missing images, and grouped catalog totals are not release-record totals.
 
 **How to apply:** Check actual object existence and signed-in image decoding before calling a photo working. Distinguish draft verification from published-app verification; a nonempty URL alone is not proof of a rendering photo.
+
+## Disney parks only
+
+The owner states: “Do not include any from boxLunch or Hot Topic. This app is
+only for items sold at Disney parks.”
+
+**Why:** The owner corrected the interpretation of a supplied Loungefly roundup.
+An article containing Disney merchandise does not authorize importing every
+retailer product in it.
+
+**How to apply:** Catalogs, New Releases and sourcing quotes must exclude
+retailer-only merchandise, including BoxLunch, Hot Topic and GameStop items.
+Require established Disney-park availability rather than a Disney license or
+reseller listing alone. Keep owner-confirmed park announcements when precise
+park locations are still pending; do not invent locations. Preserve historical
+member and paid-order records when hiding out-of-scope products.

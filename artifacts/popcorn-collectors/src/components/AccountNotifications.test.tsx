@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '@workspace/api-client-react';
 import { AccountNotifications } from './AccountNotifications';
 import { urlBase64ToUint8Array } from '@/lib/memberPush';
+vi.mock('../lib/notificationReadState', () => ({ useNotificationUnread: () => 3 }));
 
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ setQueryData: vi.fn() }) }));
 vi.mock('@workspace/api-client-react', () => ({

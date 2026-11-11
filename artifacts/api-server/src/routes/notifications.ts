@@ -7,7 +7,11 @@ import {
 } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
 import { notificationPayload } from "../lib/notificationPresentation";
-import { GetMemberNotificationInboxResponse } from "@workspace/api-zod";
+import {
+  GetMemberNotificationInboxResponse, GetMemberNotificationUnreadCountResponse,
+  MarkMemberNotificationReadParams, MarkMemberNotificationReadResponse,
+  MarkAllMemberNotificationsReadResponse,
+} from "@workspace/api-zod";
 
 const router=Router();
 router.use("/collectors/notifications",async(req,res,next)=>{
@@ -37,17 +41,43 @@ router.get("/collectors/notifications/inbox",async(req,res)=>{
   const member=currentUserId(req)!;
   try{
     const [events,count]=await Promise.all([
-      pool.query<{id:string;member_id:string;kind:string;source_id:string;thread_id:string|null;created_at:Date}>(
-        `SELECT id,member_id,kind,source_id,thread_id,created_at FROM member_notification_events
+      pool.query<{id:string;member_id:string;kind:string;source_id:string;thread_id:string|null;created_at:Date;read_at:Date|null}>(
+        `SELECT id,member_id,kind,source_id,thread_id,created_at,read_at FROM member_notification_events
          WHERE member_id=$1 ORDER BY created_at DESC,id DESC LIMIT 30 OFFSET $2`,[member,offset]),
       pool.query<{total:number}>("SELECT count(*)::int AS total FROM member_notification_events WHERE member_id=$1",[member]),
     ]);
     const items=events.rows.map(event=>{
       const {title,body,url}=notificationPayload(event);
-      return{id:event.id,kind:event.kind,title,body,url,createdAt:event.created_at.toISOString()};
+      return{id:event.id,kind:event.kind,title,body,url,createdAt:event.created_at.toISOString(),readAt:event.read_at?.toISOString()??null};
     });
     res.json(GetMemberNotificationInboxResponse.parse({items,total:count.rows[0].total}));
   }catch{res.status(503).json({error:"Your notifications could not be loaded. Please try again."});}
+});
+router.get("/collectors/notifications/unread-count",async(req,res)=>{
+  try{
+    const {rows:[count]}=await pool.query<{unread_count:number}>(
+      "SELECT count(*)::int AS unread_count FROM member_notification_events WHERE member_id=$1 AND read_at IS NULL",
+      [currentUserId(req)!]);
+    res.json(GetMemberNotificationUnreadCountResponse.parse({unreadCount:count.unread_count}));
+  }catch{res.status(503).json({error:"Your unread notification count could not be loaded."});}
+});
+router.put("/collectors/notifications/inbox/:id/read",async(req,res)=>{
+  const params=MarkMemberNotificationReadParams.safeParse(req.params);
+  if(!params.success){res.status(400).json({error:"Choose a valid notification."});return;}
+  try{
+    const {rows:[event]}=await pool.query<{id:string;read_at:Date}>(
+      `UPDATE member_notification_events SET read_at=COALESCE(read_at,now())
+       WHERE member_id=$1 AND id=$2 RETURNING id,read_at`,[currentUserId(req)!,params.data.id]);
+    if(!event){res.status(404).json({error:"Notification not found."});return;}
+    res.json(MarkMemberNotificationReadResponse.parse({id:event.id,readAt:event.read_at.toISOString()}));
+  }catch{res.status(503).json({error:"Read status could not be saved. Please try again."});}
+});
+router.post("/collectors/notifications/inbox/read-all",async(req,res)=>{
+  try{
+    await pool.query(`UPDATE member_notification_events SET read_at=now()
+      WHERE member_id=$1 AND read_at IS NULL`,[currentUserId(req)!]);
+    res.json(MarkAllMemberNotificationsReadResponse.parse({success:true}));
+  }catch{res.status(503).json({error:"Read status could not be saved. Please try again."});}
 });
 router.put("/collectors/notifications",async(req,res)=>{
   const parsed=UpdateMemberNotificationSettingsBody.safeParse(req.body);

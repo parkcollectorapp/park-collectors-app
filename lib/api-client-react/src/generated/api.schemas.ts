@@ -4,6 +4,118 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export type ReleaseRequestOfferInputCategory = typeof ReleaseRequestOfferInputCategory[keyof typeof ReleaseRequestOfferInputCategory];
+
+
+export const ReleaseRequestOfferInputCategory = {
+  bucket: 'bucket',
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  medallions: 'medallions',
+  ears: 'ears',
+} as const;
+
+export interface ReleaseRequestOfferInput {
+  category: ReleaseRequestOfferInputCategory;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  itemId: string;
+  /**
+     * @minimum 50
+     * @maximum 9999999
+     */
+  itemCents: number;
+  /**
+     * @minimum 0
+     * @maximum 9999999
+     */
+  shippingCents: number;
+  active: boolean;
+}
+
+export type ReleaseRequestOffer = ReleaseRequestOfferInput & {
+  id: string;
+  title: string;
+  version: string;
+};
+
+export type MarketplaceDeliveryAddressCountry = typeof MarketplaceDeliveryAddressCountry[keyof typeof MarketplaceDeliveryAddressCountry];
+
+
+export const MarketplaceDeliveryAddressCountry = {
+  US: 'US',
+} as const;
+
+export interface MarketplaceDeliveryAddress {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  line1: string;
+  /** @maxLength 200 */
+  line2?: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  city: string;
+  /** @pattern ^[A-Za-z]{2}$ */
+  state: string;
+  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  postalCode: string;
+  country: MarketplaceDeliveryAddressCountry;
+}
+
+export interface ReleaseRequestCheckoutInput {
+  requestId: string;
+  offerId: string;
+  offerVersion: string;
+  address: MarketplaceDeliveryAddress;
+}
+
+export interface ReleaseRequestCheckout {
+  requestId: string;
+  url: string;
+}
+
+export interface ReleaseRequest {
+  id: string;
+  title: string;
+  category: string;
+  itemId: string;
+  state: string;
+  itemCents: number;
+  shippingCents: number;
+  grossCents: number;
+  isMine: boolean;
+  /** @nullable */
+  sellerNetCents?: number | null;
+  createdAt: string;
+  /** @nullable */
+  paidAt: string | null;
+  /** @nullable */
+  expiresAt: string | null;
+  /** @nullable */
+  orderId: string | null;
+  /** @nullable */
+  sellerName: string | null;
+}
+
+export interface ReleaseRequestDashboard {
+  isOwner: boolean;
+  isShopper: boolean;
+  offers: ReleaseRequestOffer[];
+  requests: ReleaseRequest[];
+}
+
 export type OrderTrackingProgressEventsItem = {
   status: string;
   message: string;
@@ -384,11 +496,23 @@ export interface MemberInboxNotification {
   body: string;
   url: string;
   createdAt: string;
+  /** @nullable */
+  readAt: string | null;
 }
 
 export interface MemberNotificationInbox {
   items: MemberInboxNotification[];
   total: number;
+}
+
+export interface MemberNotificationUnreadCount {
+  /** @minimum 0 */
+  unreadCount: number;
+}
+
+export interface MemberNotificationReadResult {
+  id: string;
+  readAt: string;
 }
 
 export interface MemberNotificationPreferences {
@@ -1303,38 +1427,6 @@ export interface MarketplaceLink {
   url: string;
 }
 
-export type MarketplaceDeliveryAddressCountry = typeof MarketplaceDeliveryAddressCountry[keyof typeof MarketplaceDeliveryAddressCountry];
-
-
-export const MarketplaceDeliveryAddressCountry = {
-  US: 'US',
-} as const;
-
-export interface MarketplaceDeliveryAddress {
-  /**
-     * @minLength 1
-     * @maxLength 200
-     */
-  name: string;
-  /**
-     * @minLength 1
-     * @maxLength 200
-     */
-  line1: string;
-  /** @maxLength 200 */
-  line2?: string;
-  /**
-     * @minLength 1
-     * @maxLength 200
-     */
-  city: string;
-  /** @pattern ^[A-Za-z]{2}$ */
-  state: string;
-  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
-  postalCode: string;
-  country: MarketplaceDeliveryAddressCountry;
-}
-
 export type ShippingQuoteInputQuantities = {[key: string]: number};
 
 export type ShippingQuoteInputCountry = typeof ShippingQuoteInputCountry[keyof typeof ShippingQuoteInputCountry];
@@ -1718,6 +1810,10 @@ export interface CatalogImport {
   confirmedNewDesignReleaseIds?: string[];
   buckets: CatalogBucketInput[];
 }
+
+export type ReleaseRequestFailureResponse = {
+  error: string;
+};
 
 export type GetReleaseResearchInboxParams = {
 status?: GetReleaseResearchInboxStatus;

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReferenceCatalogItem } from '@/lib/referenceCatalog';
 
 const mocks = vi.hoisted(() => ({ items: [] as ReferenceCatalogItem[], buckets: { data: [{ id: '367' }, { id: '368' }] as { id: string }[] | undefined, isLoading: false, isError: false, refetch: vi.fn() } }));
@@ -29,9 +29,21 @@ const second: ReferenceCatalogItem = {
   price: null, imageUrl: 'https://img.test/b.jpg', sourceUrl: 'https://src.test/b', sourceTitle: 'Test Source B', notes: '',
 };
 
-afterEach(() => { cleanup(); mocks.items = []; mocks.buckets.data = [{ id: '367' }, { id: '368' }]; mocks.buckets.isLoading = false; mocks.buckets.isError = false; });
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-01T17:00:00Z')); });
+afterEach(() => { cleanup(); vi.useRealTimers(); mocks.items = []; mocks.buckets.data = [{ id: '367' }, { id: '368' }]; mocks.buckets.isLoading = false; mocks.buckets.isError = false; });
 
 describe('catalog chooser', () => {
+  it('includes reported-available medallions in the category New releases filter without claiming a debut date', () => {
+    mocks.items = [
+      { ...base, id: 'old-medallion', category: 'medallions' },
+      { ...base, id: 'new-medallion', category: 'medallions', releaseStatus: 'available', releaseDate: null, reportedOn: '2026-11-09' },
+    ];
+    render(<CatalogCategoryPage category="medallions" />);
+    fireEvent.click(screen.getByRole('button', { name: 'New releases' }));
+    expect(screen.queryByTestId('card-reference-old-medallion')).toBeNull();
+    expect(screen.getByTestId('card-reference-new-medallion')).toBeTruthy();
+    expect(screen.getByTestId('text-availability-new-medallion').textContent).toBe('Reported available November 9, 2026');
+  });
   it('shows the live grouped bucket catalog count', () => {
     render(<CatalogChooser />);
     expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('2 items');

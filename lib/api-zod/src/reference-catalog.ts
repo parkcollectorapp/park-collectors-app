@@ -6,6 +6,9 @@ import { gamestopPins } from './gamestop-pins';
 import { gamestopVillainsPins } from './gamestop-villains-pins';
 import { loungeflyParkReleases2026 } from './loungefly-park-releases-2026';
 import { earsParkReleases2026 } from './ears-park-releases-2026';
+import { christmasPartyReleases2026 } from './christmas-party-releases-2026';
+import { disneylandMedallionReleases2026 } from './disneyland-medallion-releases-2026';
+import { novemberLoungeflyRetailReleases2026 } from './november-loungefly-retail-releases-2026';
 
 export type ReferenceCategory = 'sippers' | 'pins' | 'loungefly' | 'ears' | 'medallions';
 export interface ReferenceCatalogItem {
@@ -16,7 +19,7 @@ export interface ReferenceCatalogItem {
   resorts: string[];
   location: string;
   releaseDate: string | null;
-  releaseStatus?: 'announced';
+  releaseStatus?: 'announced' | 'available';
   reportedOn: string;
   listingEvidence?: boolean;
   price: string | null;
@@ -28,7 +31,13 @@ export interface ReferenceCatalogItem {
   sourceTitle: string;
   additionalSources?: { title: string; url: string; reportedOn: string }[];
 }
-export const referenceCatalogItems = [...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[];
-export const referenceCatalogAsOf = '2026-11-10';
+// Park availability is required, not merely a Disney license or reseller listing.
+// Keep source records intact so historical member/order identifiers are not erased.
+const excludedRetailer = /box[\s-]*lunch|hot[\s-]*topic|gamestop/i;
+export const isDisneyParkItem = (item: ReferenceCatalogItem) =>
+  !excludedRetailer.test([item.name, item.location, item.sourceUrl, item.sourceTitle, item.notes].join(' ')) &&
+  (item.resorts.length > 0 || item.id === 'sipper-2026-santa-mickey');
+export const referenceCatalogItems = ([...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(isDisneyParkItem);
+export const referenceCatalogAsOf = '2026-11-11';
 export const referenceItemsFor = (category: string) => referenceCatalogItems.filter(item => item.category === category);
 export const referenceItemById = new Map(referenceCatalogItems.map(item => [item.id, item]));

@@ -10,6 +10,8 @@ import {
   existingSubscription, pushSupport, registerPushWorker, setWorkerOwner, subscriptionBody, urlBase64ToUint8Array,
 } from '@/lib/memberPush';
 import './account-notifications.css';
+import { useNotificationUnread } from '../lib/notificationReadState';
+import { NotificationCountBadge } from './NotificationCountBadge';
 
 type DeviceState = 'checking' | 'unsupported' | 'needs-home-screen' | 'denied' | 'off' | 'on' | 'working';
 
@@ -31,6 +33,7 @@ export function AccountNotifications() {
   const [emailError, setEmailError] = useState('');
 
   const memberId = profile.data?.id;
+  const unreadNotifications = useNotificationUnread(memberId);
   const subscribeRef = useRef(subscribe.mutateAsync);
   subscribeRef.current = subscribe.mutateAsync;
   // Privacy guard: async work must stop if the page unmounts or the member changes mid-flight.
@@ -132,7 +135,7 @@ export function AccountNotifications() {
   };
 
   return <section ref={panelRef} className="notify-panel surface" style={{scrollMarginTop:160}} aria-labelledby="notify-title" data-testid="panel-notifications">
-    <div className="form-section-title"><BellRing size={20} /><div><h2 id="notify-title" className="story">Notification settings</h2><p>Alerts cover messages, sales, and wishlist matches. Message text and contact details are never included.</p><Link href="/notifications" className="button-quiet">View all notifications</Link></div></div>
+    <div className="form-section-title"><BellRing size={20} /><div><h2 id="notify-title" className="story">Notification settings</h2><p>Alerts cover messages, sales, and wishlist matches. Message text and contact details are never included.</p><Link href="/notifications" className="button-quiet">View all notifications <NotificationCountBadge count={unreadNotifications}/></Link></div></div>
     {settings.isLoading ? <div className="loading-grid" aria-label="Loading notification settings"><div className="skeleton skeleton-wide" /><div className="skeleton" /></div>
       : settings.isError || !settings.data ? <div className="notify-note" role="alert"><p>Your notification settings could not be loaded. Nothing has changed.</p><button type="button" className="button-quiet" data-testid="button-retry-notifications" onClick={() => void settings.refetch()}>Try again</button></div>
       : <>

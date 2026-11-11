@@ -21,3 +21,14 @@ Editing an approved listing must not bypass that review.
 the approved owners. Show sellers review feedback and a resubmission path.
 Only approved, available listings contribute to marketplace counts. Approval
 must apply to the exact version reviewed, not newer seller edits.
+
+Catalog entries and New Releases should offer “Buy now” when a matching
+marketplace item is available, across all six collectible categories.
+
+**Why:** The owner explicitly requested a purchase link on these browsing
+surfaces so collectors do not have to search the marketplace separately.
+
+**How to apply:** Match catalog identity, not display names. Show only approved,
+active, in-stock sale offers from other sellers; never link private review
+records or trade-only offers as purchases. Open the existing marketplace listing
+first, preserving normal price, shipping, and checkout confirmation.

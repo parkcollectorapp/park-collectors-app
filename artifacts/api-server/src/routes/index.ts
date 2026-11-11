@@ -17,10 +17,12 @@ import referenceCollectionsRouter from "./referenceCollections";
 import releaseResearchRouter from "./releaseResearch";
 import accountDeletionRouter from "./accountDeletion";
 import reviewerAccessRouter from "./reviewerAccess";
+import releaseRequestsRouter from "./releaseRequests";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(releaseRequestsRouter);
 router.use(accountDeletionRouter);
 router.use(reviewerAccessRouter);
 router.use(releaseResearchRouter);

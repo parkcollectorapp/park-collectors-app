@@ -7,6 +7,193 @@
 import * as zod from 'zod';
 
 
+export const getReleaseRequestsResponseOffersItemOneItemIdMax = 200;
+
+export const getReleaseRequestsResponseOffersItemOneItemCentsMin = 50;
+export const getReleaseRequestsResponseOffersItemOneItemCentsMax = 9999999;
+
+export const getReleaseRequestsResponseOffersItemOneShippingCentsMin = 0;
+export const getReleaseRequestsResponseOffersItemOneShippingCentsMax = 9999999;
+
+
+
+export const GetReleaseRequestsResponse = zod.object({
+  "isOwner": zod.boolean(),
+  "isShopper": zod.boolean(),
+  "offers": zod.array(zod.object({
+  "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears']),
+  "itemId": zod.string().min(1).max(getReleaseRequestsResponseOffersItemOneItemIdMax),
+  "itemCents": zod.int().min(getReleaseRequestsResponseOffersItemOneItemCentsMin).max(getReleaseRequestsResponseOffersItemOneItemCentsMax),
+  "shippingCents": zod.int().min(getReleaseRequestsResponseOffersItemOneShippingCentsMin).max(getReleaseRequestsResponseOffersItemOneShippingCentsMax),
+  "active": zod.boolean()
+}).and(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "version": zod.string()
+}))),
+  "requests": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "itemId": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "isMine": zod.boolean(),
+  "sellerNetCents": zod.int().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullable(),
+  "expiresAt": zod.string().nullable(),
+  "orderId": zod.string().nullable(),
+  "sellerName": zod.string().nullable()
+}))
+})
+
+
+export const saveReleaseRequestOfferBodyItemIdMax = 200;
+
+export const saveReleaseRequestOfferBodyItemCentsMin = 50;
+export const saveReleaseRequestOfferBodyItemCentsMax = 9999999;
+
+export const saveReleaseRequestOfferBodyShippingCentsMin = 0;
+export const saveReleaseRequestOfferBodyShippingCentsMax = 9999999;
+
+
+
+export const SaveReleaseRequestOfferBody = zod.object({
+  "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears']),
+  "itemId": zod.string().min(1).max(saveReleaseRequestOfferBodyItemIdMax),
+  "itemCents": zod.int().min(saveReleaseRequestOfferBodyItemCentsMin).max(saveReleaseRequestOfferBodyItemCentsMax),
+  "shippingCents": zod.int().min(saveReleaseRequestOfferBodyShippingCentsMin).max(saveReleaseRequestOfferBodyShippingCentsMax),
+  "active": zod.boolean()
+})
+
+export const saveReleaseRequestOfferResponseOneItemIdMax = 200;
+
+export const saveReleaseRequestOfferResponseOneItemCentsMin = 50;
+export const saveReleaseRequestOfferResponseOneItemCentsMax = 9999999;
+
+export const saveReleaseRequestOfferResponseOneShippingCentsMin = 0;
+export const saveReleaseRequestOfferResponseOneShippingCentsMax = 9999999;
+
+
+
+export const SaveReleaseRequestOfferResponse = zod.object({
+  "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears']),
+  "itemId": zod.string().min(1).max(saveReleaseRequestOfferResponseOneItemIdMax),
+  "itemCents": zod.int().min(saveReleaseRequestOfferResponseOneItemCentsMin).max(saveReleaseRequestOfferResponseOneItemCentsMax),
+  "shippingCents": zod.int().min(saveReleaseRequestOfferResponseOneShippingCentsMin).max(saveReleaseRequestOfferResponseOneShippingCentsMax),
+  "active": zod.boolean()
+}).and(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "version": zod.string()
+}))
+
+
+export const checkoutReleaseRequestBodyAddressNameMax = 200;
+
+export const checkoutReleaseRequestBodyAddressLine1Max = 200;
+
+export const checkoutReleaseRequestBodyAddressLine2Max = 200;
+
+export const checkoutReleaseRequestBodyAddressCityMax = 200;
+
+export const checkoutReleaseRequestBodyAddressStateRegExp = new RegExp('^[A-Za-z]{2}$');
+export const checkoutReleaseRequestBodyAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+
+
+export const CheckoutReleaseRequestBody = zod.object({
+  "requestId": zod.uuid(),
+  "offerId": zod.uuid(),
+  "offerVersion": zod.uuid(),
+  "address": zod.object({
+  "name": zod.string().min(1).max(checkoutReleaseRequestBodyAddressNameMax),
+  "line1": zod.string().min(1).max(checkoutReleaseRequestBodyAddressLine1Max),
+  "line2": zod.string().max(checkoutReleaseRequestBodyAddressLine2Max).optional(),
+  "city": zod.string().min(1).max(checkoutReleaseRequestBodyAddressCityMax),
+  "state": zod.string().regex(checkoutReleaseRequestBodyAddressStateRegExp),
+  "postalCode": zod.string().regex(checkoutReleaseRequestBodyAddressPostalCodeRegExp),
+  "country": zod.enum(['US'])
+})
+})
+
+export const CheckoutReleaseRequestResponse = zod.object({
+  "requestId": zod.string(),
+  "url": zod.string()
+})
+
+
+export const SyncReleaseRequestParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const SyncReleaseRequestResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "itemId": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "isMine": zod.boolean(),
+  "sellerNetCents": zod.int().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullable(),
+  "expiresAt": zod.string().nullable(),
+  "orderId": zod.string().nullable(),
+  "sellerName": zod.string().nullable()
+})
+
+
+export const AcceptReleaseRequestParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const AcceptReleaseRequestResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "itemId": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "isMine": zod.boolean(),
+  "sellerNetCents": zod.int().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullable(),
+  "expiresAt": zod.string().nullable(),
+  "orderId": zod.string().nullable(),
+  "sellerName": zod.string().nullable()
+})
+
+
+export const RefundReleaseRequestParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const RefundReleaseRequestResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "category": zod.string(),
+  "itemId": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "isMine": zod.boolean(),
+  "sellerNetCents": zod.int().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullable(),
+  "expiresAt": zod.string().nullable(),
+  "orderId": zod.string().nullable(),
+  "sellerName": zod.string().nullable()
+})
+
+
 /**
  * Authenticate only the server-designated non-owner reviewer account. Credentials never select an arbitrary user. The returned single-use ticket expires in 60 seconds.
  */
@@ -463,7 +650,8 @@ export const GetMemberNotificationInboxResponse = zod.object({
   "title": zod.string(),
   "body": zod.string(),
   "url": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "readAt": zod.string().nullable()
 })),
   "total": zod.int()
 })
@@ -486,6 +674,34 @@ export const SubscribeMemberPushBody = zod.object({
 })
 
 export const SubscribeMemberPushResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const getMemberNotificationUnreadCountResponseUnreadCountMin = 0;
+
+
+
+export const GetMemberNotificationUnreadCountResponse = zod.object({
+  "unreadCount": zod.int().min(getMemberNotificationUnreadCountResponseUnreadCountMin)
+})
+
+
+export const markMemberNotificationReadPathIdMax = 300;
+
+
+
+export const MarkMemberNotificationReadParams = zod.object({
+  "id": zod.coerce.string().min(1).max(markMemberNotificationReadPathIdMax)
+})
+
+export const MarkMemberNotificationReadResponse = zod.object({
+  "id": zod.string(),
+  "readAt": zod.string()
+})
+
+
+export const MarkAllMemberNotificationsReadResponse = zod.object({
   "success": zod.boolean()
 })
 

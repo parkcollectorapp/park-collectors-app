@@ -1,0 +1,60 @@
+.rr-request-button { width:100%; margin-top:9px; font-size:12px; padding:10px 14px; }
+.rr-page { display:flex; flex-direction:column; gap:30px; }
+.rr-section-head h2 { color:#f6e6ba; font-size:28px; font-weight:400; margin:6px 0 4px; }
+.rr-section-head p,.rr-sub,.rr-foot { color:#bdb6cc; font-size:12px; line-height:1.6; margin:0 0 14px; }
+.rr-panel { border-radius:20px; padding:clamp(18px,3vw,28px); }
+.rr-panel-head { display:flex; justify-content:space-between; align-items:start; gap:14px; }
+.rr-panel-head h2 { color:#f6e6ba; font-size:30px; font-weight:400; margin:6px 0 2px; }
+.rr-receipt { margin:18px 0 14px; padding:14px 16px; border-radius:14px; border:1px dashed rgba(221,190,105,.45); background:rgba(15,15,38,.55); }
+.rr-receipt .money-row,.rr-panel .money-row,.rr-confirm .money-row { display:flex; justify-content:space-between; color:#d6cfe0; font-size:13px; padding:4px 0; }
+.money-total strong { color:#f3d77f; font-size:18px; }
+.rr-policy { list-style:none; padding:0; margin:0 0 18px; display:grid; gap:8px; }
+.rr-policy li { display:flex; gap:9px; align-items:flex-start; color:#d0c9dc; font-size:12px; line-height:1.5; }
+.rr-policy svg { color:#e6c86f; flex:none; margin-top:2px; }
+.rr-fieldset { border:0; padding:0; margin:0; }
+.rr-fieldset legend { margin-bottom:10px; }
+.rr-row { display:grid; grid-template-columns:2fr 1fr 1fr; gap:10px; }
+.rr-panel form .rr-row:has(> :nth-child(2):last-child) { grid-template-columns:1fr 1fr; }
+.rr-row label { display:flex; flex-direction:column; gap:7px; color:#ddd4b9; font-size:12px; font-weight:600; }
+.rr-verify { display:flex; align-items:center; gap:10px; padding:13px 16px; border-radius:14px; color:#e5dcc2; font-size:13px; }
+.rr-verify svg { color:#e8cd79; flex:none; }
+.rr-verify-done { border-color:rgba(160,205,150,.55); }
+.rr-spin { animation:rr-spin 1.2s linear infinite; }
+@keyframes rr-spin { to { transform:rotate(360deg); } }
+.rr-offer-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+.rr-offer { border-radius:17px; padding:18px; display:flex; flex-direction:column; gap:6px; }
+.rr-offer h3 { color:#f3e4bd; font-size:20px; font-weight:400; margin:2px 0; }
+.rr-offer-price { color:#f3d77f; font-weight:700; font-size:18px; margin:0 0 8px; }
+.rr-offer-price small { color:#aaa4bd; font-weight:500; font-size:11px; }
+.rr-small { padding:9px 14px; font-size:12px; }
+.rr-list { display:flex; flex-direction:column; gap:11px; }
+.rr-ticket { display:grid; grid-template-columns:118px 1fr; border-radius:16px; overflow:hidden; }
+.rr-ticket-stub { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; padding:14px 8px; background:linear-gradient(160deg,#2c2654,#1c1a3c); border-right:2px dashed rgba(221,190,105,.4); text-align:center; }
+.rr-ticket-stub span { color:#d9bc71; font-size:9px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; }
+.rr-ticket-stub strong { color:#f6dc8c; font-size:20px; }
+.rr-ticket-stub small { color:#aaa4bd; font-size:10px; }
+.rr-ticket-body { padding:14px 16px; min-width:0; }
+.rr-ticket-top { display:flex; justify-content:space-between; gap:10px; align-items:start; flex-wrap:wrap; }
+.rr-ticket-top h3 { color:#f3e4bd; font-size:19px; font-weight:400; margin:0; }
+.rr-meta { color:#aaa4bd; font-size:11px; margin:6px 0 0; line-height:1.55; }
+.rr-ticket-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+.rr-chip { border-radius:999px; font-size:10px; font-weight:700; padding:4px 9px; border:1px solid rgba(221,190,105,.4); color:#e9d69c; background:rgba(221,190,105,.08); white-space:nowrap; }
+.rr-chip-open { color:#1c1934; background:#e6c86f; }
+.rr-chip-accepted { color:#cfe6c2; border-color:rgba(160,205,150,.5); background:rgba(120,170,110,.1); }
+.rr-chip-refunded,.rr-chip-canceled { color:#bdb6cc; border-color:rgba(190,180,210,.3); background:transparent; }
+.rr-chip-refund_failed,.rr-chip-disputed { color:#f1b3b3; border-color:rgba(220,110,110,.5); background:rgba(200,90,90,.1); }
+.rr-confirm { width:100%; margin-top:6px; padding:13px; border-radius:13px; border:1px solid rgba(221,190,105,.4); background:rgba(15,15,38,.6); }
+.rr-confirm p { color:#d6cfe0; font-size:12px; line-height:1.55; margin:0 0 8px; }
+.rr-inline-confirm { display:inline-flex; flex-wrap:wrap; gap:7px; align-items:center; color:#e9d6a8; font-size:12px; }
+.rr-offer-list { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
+.rr-offer-list li { display:grid; grid-template-columns:1fr auto auto; gap:12px; align-items:center; padding:11px 14px; border-radius:12px; border:1px solid rgba(207,171,83,.25); background:rgba(31,29,63,.6); }
+.rr-offer-list li strong { display:block; color:#f1e3be; font-size:13px; }
+.rr-offer-list li small { color:#aaa4bd; font-size:11px; }
+.rr-offer-list .rr-offer-price { margin:0; font-size:14px; }
+.rr-paused { opacity:.65; }
+@media (max-width:640px) {
+  .rr-row,.rr-panel form .rr-row:has(> :nth-child(2):last-child) { grid-template-columns:1fr; }
+  .rr-ticket { grid-template-columns:1fr; }
+  .rr-ticket-stub { flex-direction:row; justify-content:flex-start; gap:10px; border-right:0; border-bottom:2px dashed rgba(221,190,105,.4); }
+  .rr-panel-head { flex-direction:column; }
+}

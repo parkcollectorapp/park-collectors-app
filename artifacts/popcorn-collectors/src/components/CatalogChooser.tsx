@@ -1,3 +1,5 @@
+import { CatalogBuyNow } from './CatalogBuyNow';
+import { RequestReleaseButton } from './ReleaseRequests';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, ImageOff, Search, Sparkles, X } from 'lucide-react';
 import { Link } from 'wouter';
@@ -86,6 +88,10 @@ export function ItemPhoto({ item }: { item: ReferenceCatalogItem }) {
 }
 
 export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; index: number }) {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date());
+  const upcoming = item.releaseStatus === 'announced' && (!item.releaseDate || item.releaseDate > today);
   return (
     <article className="ref-card surface" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }} data-testid={`card-reference-${item.id}`}>
       <Link href={`/catalog/${item.category}/${item.id}`} className="ref-photo-link" aria-label={`View details for ${item.name}`} data-testid={`link-reference-photo-${item.id}`}>
@@ -93,14 +99,14 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
       </Link>
       <div className="ref-body">
         <div className="ref-year">{referenceCatalogs[item.category].label}{item.year ? ` · ${item.year}` : ''}{item.resorts.length ? ` · ${item.resorts.join(', ')}` : ''}</div>
-        {item.releaseStatus === 'announced' && <span className="eyebrow">NEW RELEASE · ANNOUNCED</span>}
+        {item.releaseStatus && <span className="eyebrow">{upcoming ? 'NEW RELEASE · ANNOUNCED' : 'NEW RELEASE'}</span>}
         <h2 className="story"><Link href={`/catalog/${item.category}/${item.id}`} className="ref-title-link" data-testid={`link-reference-${item.id}`}>{item.name}</Link></h2>
         {item.location && <p className="ref-location">{item.location}</p>}
         <dl className="ref-facts">
           <div>
             <dt>Availability</dt>
             <dd data-testid={`text-availability-${item.id}`}>
-              {item.releaseDate ? `${item.releaseStatus === 'announced' ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : item.releaseStatus === 'announced' ? `Announced ${formatCatalogDate(item.reportedOn)} · Release date TBA` : `${item.listingEvidence ? 'Listed by source' : 'Reported available'} ${formatCatalogDate(item.reportedOn)}`}
+              {item.releaseDate ? `${upcoming ? 'Expected release' : 'Released'} ${formatCatalogDate(item.releaseDate)}` : item.releaseStatus === 'announced' ? `Announced ${formatCatalogDate(item.reportedOn)} · Release date TBA` : `${item.listingEvidence ? 'Listed by source' : 'Reported available'} ${formatCatalogDate(item.reportedOn)}`}
             </dd>
           </div>
           <div>
@@ -111,6 +117,8 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
         {item.notes && <p className="ref-notes">{item.notes}</p>}
         <Link href={`/catalog/${item.category}/${item.id}`} className="ref-detail-link" data-testid={`link-reference-detail-${item.id}`}>View details <ArrowRight size={13} aria-hidden="true" /></Link>
         <ReferenceItemActions itemId={item.id} />
+        <CatalogBuyNow category={item.category} itemId={item.id} name={item.name}/>
+        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name}/>
         <div className="ref-source">
           {item.imageCredit && <span className="ref-credit">Photo: {item.imageCredit}</span>}
           {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid={`link-source-${item.id}`}>
@@ -144,7 +152,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
   const resorts = useMemo(() => [...new Set(items.flatMap(i => i.resorts))].sort(), [items]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter(item => (!announcedOnly || item.releaseStatus === 'announced') && (!resort || item.resorts.includes(resort)) && (!q ||
+    return items.filter(item => (!announcedOnly || Boolean(item.releaseStatus)) && (!resort || item.resorts.includes(resort)) && (!q ||
       [item.name, item.location, item.notes, item.sourceTitle, ...item.resorts].join(' ').toLowerCase().includes(q)));
   }, [items, query, resort, announcedOnly]);
 
@@ -205,7 +213,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
       </div>
       <div className="results-meta" aria-live="polite">
         <span data-testid="text-reference-count">{filtered.length} of {items.length} {items.length === 1 ? 'record' : 'records'}</span>
-        {(category === 'pins' || items.some(item => item.releaseStatus === 'announced')) && <button type="button" className={`ref-chip ${announcedOnly ? 'active' : ''}`} aria-pressed={announcedOnly} onClick={() => setAnnouncedOnly(!announcedOnly)}>New releases</button>}
+        {(category === 'pins' || items.some(item => item.releaseStatus)) && <button type="button" className={`ref-chip ${announcedOnly ? 'active' : ''}`} aria-pressed={announcedOnly} onClick={() => setAnnouncedOnly(!announcedOnly)}>New releases</button>}
         {(query || resort || announcedOnly) && <button type="button" className="clear-button" onClick={clear}><X size={12} aria-hidden="true" /> Clear</button>}
       </div>
       {filtered.length ? (
