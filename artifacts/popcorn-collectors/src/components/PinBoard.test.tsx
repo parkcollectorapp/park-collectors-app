@@ -20,6 +20,8 @@ it('uses a transparent board photo and links the pin directly to its own page', 
   expect(screen.getByRole('link').getAttribute('aria-label')).toContain(pin.name);
   expect(document.querySelector('.pb-tag')).toBeNull();
   expect(document.querySelector('.pb-tack')).toBeNull();
+  expect(document.querySelector('.pb-controls')).toBeNull();
+  expect(screen.queryByRole('button')).toBeNull();
   expect(pin.imageUrl).toContain('/gamestop-villains-floral/yzma.jpg');
 });
 

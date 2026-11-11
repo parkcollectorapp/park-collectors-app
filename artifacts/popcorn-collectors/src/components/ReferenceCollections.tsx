@@ -90,11 +90,7 @@ export function ReferenceCollectionPage({ category }: { category: string }) {
     {isLoading ? <Skeletons /> : isError ? <div className="empty-panel"><h3 className="story">We hit a small snag</h3><p>Your {section.label.toLowerCase()} could not be loaded.</p><button type="button" className="button-quiet" onClick={() => void refetch()} data-testid="button-retry-collection">Try again</button></div>
       : items.length ? <>
         <p className="rc-count" data-testid="text-collection-count">{items.length} {items.length === 1 ? 'piece' : 'pieces'} collected</p>
-        {category === 'pins' ? <PinBoard items={items} title="My Pin Board" renderControls={item => <>
-          <button type="button" className="pb-remove" disabled={toggle.pendingId !== null} onClick={() => toggle.set(item.id, false)} data-testid={`button-remove-${item.id}`} aria-label={`Remove ${item.name} from your pin board`}>
-            <Check size={13} /> {toggle.pendingId === item.id ? 'Removing…' : 'Remove'}</button>
-          {toggle.errors[item.id] && <p className="pb-error" role="alert">{toggle.errors[item.id]}</p>}
-        </>} /> : <div className="rc-grid">{items.map(item => <MiniCard key={item.id} item={item}>
+        {category === 'pins' ? <PinBoard items={items} title="My Pin Board" /> : <div className="rc-grid">{items.map(item => <MiniCard key={item.id} item={item}>
           <button type="button" className="icon-action selected" disabled={toggle.pendingId !== null} onClick={() => toggle.set(item.id, false)} data-testid={`button-remove-${item.id}`}>
             <Check size={15} /> {toggle.pendingId === item.id ? 'Removing…' : 'Remove'}</button>
           {toggle.errors[item.id] && <p className="form-error" role="alert">{toggle.errors[item.id]}</p>}
