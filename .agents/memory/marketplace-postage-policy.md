@@ -37,6 +37,13 @@ retrieve status or register trackers.
 tracking because of its additional charges. This does not cancel the approved
 EasyPost shipping-label purchase feature.
 
+The owner identified USPS, FedEx, and UPS as the carriers sellers use.
+
+**Why:** These are the three carriers the owner selected for direct tracking.
+
+**How to apply:** Scope carrier-access research and setup to these carriers;
+do not add another aggregator or carrier without a concrete need.
+
 **How to apply:** Use an authorized direct carrier connection only after checking
 its access terms and costs. Do not assume arbitrary USPS tracking is free.
 Until direct access is available, clearly show that live tracking is not
