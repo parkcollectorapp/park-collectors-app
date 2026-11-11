@@ -9,6 +9,7 @@ import { mayAct, saleAmounts } from "./marketplacePolicy";
 import { calculateShipping } from "./marketplaceShipping";
 import { sellerFees } from "@workspace/api-zod/marketplace-policy";
 import { enqueueMarketplaceEmails, processMarketplaceEmailQueue } from "./marketplaceEmails";
+import { MARKETPLACE_CHECKOUT_OPTIONS } from "./checkoutPaymentMethods";
 
 after(async () => { await pool.end(); });
 
@@ -63,11 +64,11 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     accounts: { retrieve: async (id: string | null) => id ? { details_submitted: true, payouts_enabled: payoutReady, capabilities: { transfers: payoutReady ? "active" : "pending" } }
       : { country: "US", settings: { payouts: { schedule: { interval: "manual" } } } } },
     checkout: { sessions: {
-      create: async (params: { ui_mode?: string; client_reference_id: string; metadata: { marketplaceOrderId: string }; payment_intent_data: { transfer_group: string; shipping: unknown }; line_items: Array<{ quantity?:number; price_data: { unit_amount: number; product_data: { name: string } } }> }) => {
+      create: async (params: { ui_mode?: string; excluded_payment_method_types?: string[]; client_reference_id: string; metadata: { marketplaceOrderId: string }; payment_intent_data: { transfer_group: string; shipping: unknown }; line_items: Array<{ quantity?:number; price_data: { unit_amount: number; product_data: { name: string } } }> }) => {
         assert.equal(params.ui_mode, "hosted_page");
         assert.equal("allowed_payment_method_types" in params, false, "Dashboard methods must not be restricted to cards");
         assert.equal("payment_method_types" in params, false);
-        assert.equal("excluded_payment_method_types" in params, false);
+        assert.deepEqual(params.excluded_payment_method_types, MARKETPLACE_CHECKOUT_OPTIONS.excluded_payment_method_types);
         assert.equal(params.payment_intent_data.transfer_group, params.metadata.marketplaceOrderId);
         assert.ok(params.line_items.length>=2, "buyer sees items and shipping, never seller fees");
         assert.ok(params.line_items.at(-1)!.price_data.product_data.name.startsWith("Shipping"));

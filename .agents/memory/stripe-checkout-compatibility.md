@@ -15,16 +15,16 @@ which methods appear. Hosted Checkout does not require an Apple Pay domain file
 on this app's custom domain. Do not claim wallet transactions were tested based
 only on session creation or enabled Dashboard preferences.
 
-BNPL is allowed only for one-time marketplace purchases, never recurring
-membership checkout. Marketplace should allow eligible Afterpay/Clearpay,
-Klarna, and Zip through Stripe's dynamic method selection.
+Do not offer buy-now-pay-later payment plans in this app's marketplace or
+membership checkout. Preserve ordinary cards and eligible wallets.
 
-**Why:** The owner explicitly requires membership to remain card/wallet-only.
-Klarna can appear on subscription Checkout, so subscription mode alone does
-not enforce this rule.
+**Why:** On 2026-11-10, the owner chose to remove payment plans while addressing
+a Google Play financial-feature/account-type rejection. This supersedes the
+earlier approval of financing for one-time marketplace purchases.
 
-**How to apply:** Explicitly exclude BNPL providers on membership sessions,
-including previously open checkout sessions when applying a new policy.
+**How to apply:** Explicitly exclude BNPL providers on both checkout flows,
+without changing account-wide Stripe settings. Check previously open app
+checkout sessions when applying a new policy.
 Do not claim a provider is active just because the integration permits it:
 Stripe account eligibility and Dashboard activation still control availability.
 

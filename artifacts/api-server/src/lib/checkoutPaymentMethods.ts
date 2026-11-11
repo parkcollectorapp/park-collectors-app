@@ -12,18 +12,17 @@ export const HOSTED_CHECKOUT_OPTIONS = {
   ui_mode: "hosted_page",
 } as const satisfies Pick<Stripe.Checkout.SessionCreateParams, "ui_mode">;
 
-// One-time purchases may use Afterpay/Clearpay (afterpay_clearpay), Klarna
-// (klarna), and Zip (zip), alongside the existing cards/wallets. With no
-// whitelist, Stripe includes them dynamically once enabled and eligible.
-export const MARKETPLACE_CHECKOUT_OPTIONS = { ...HOSTED_CHECKOUT_OPTIONS };
-
-export const MEMBERSHIP_PAYMENT_METHOD_POLICY = "membership-wallets-only";
-export const MEMBERSHIP_CHECKOUT_OPTIONS = {
+// App-specific exclusions override Dashboard-enabled financing without changing
+// the Stripe account or restricting ordinary cards and eligible wallets.
+const CHECKOUT_WITHOUT_PAYMENT_PLANS = {
   ...HOSTED_CHECKOUT_OPTIONS,
-  // Exclude all currently supported BNPL providers, not just those requested
-  // for the marketplace. Klarna can otherwise appear on subscription Checkout.
   excluded_payment_method_types: [
     "affirm", "afterpay_clearpay", "alma", "billie", "klarna",
     "scalapay", "sequra", "sunbit", "zip",
   ],
 } satisfies Pick<Stripe.Checkout.SessionCreateParams, "ui_mode" | "excluded_payment_method_types">;
+
+export const MARKETPLACE_CHECKOUT_OPTIONS = { ...CHECKOUT_WITHOUT_PAYMENT_PLANS };
+
+export const MEMBERSHIP_PAYMENT_METHOD_POLICY = "membership-wallets-only";
+export const MEMBERSHIP_CHECKOUT_OPTIONS = { ...CHECKOUT_WITHOUT_PAYMENT_PLANS };
