@@ -4,6 +4,12 @@
 .order-tracking p{margin:0;overflow-wrap:anywhere}
 .order-tracking-number{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
 .order-tracking-link{justify-self:start;display:inline-flex;gap:.45rem;align-items:center}
+.order-tracking-progress{min-width:0;display:grid;gap:.65rem}
+.order-tracking-status{color:#f2dfa3}
+.order-tracking-history summary{cursor:pointer;font-weight:600}
+.order-tracking-history ol{list-style:none;padding:0 0 0 .65rem;margin:.8rem 0 0;border-left:2px solid #b99b5066;display:grid;gap:1rem;max-height:24rem;overflow:auto}
+.order-tracking-history li{display:grid;gap:.25rem;overflow-wrap:anywhere;padding-left:.6rem}
+.order-tracking-history time,.order-tracking-history li>span{font-size:.85rem;color:#d2c8e2}
 .payout-head{display:flex;gap:.7rem;align-items:center;color:#e7c56f}
 .market-warning{display:flex;gap:.45rem;align-items:flex-start;color:#f2d47f;background:rgba(231,197,111,.1);border:1px solid #8e6a57;padding:.6rem .8rem;border-radius:.7rem;font-size:.9rem}
 .listing-money{display:grid;gap:.3rem;margin-top:.6rem;font-size:.9rem}

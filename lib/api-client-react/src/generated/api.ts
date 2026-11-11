@@ -90,6 +90,7 @@ import type {
   MemberPushSubscription,
   MemberUsageReport,
   MemberWelcome,
+  OrderTrackingProgress,
   OwnerSalesReport,
   Profile,
   ProfileInput,
@@ -5827,6 +5828,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getActOnMarketplaceOrderMutationOptions(options));
     }
+
+export const getGetOrderTrackingUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/marketplace/orders/${id}/tracking`
+}
+
+export const getOrderTracking = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<OrderTrackingProgress> => {
+
+  return customFetch<OrderTrackingProgress>(getGetOrderTrackingUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOrderTrackingQueryKey = (id: string,) => {
+    return [
+    `/api/collectors/marketplace/orders/${id}/tracking`
+    ] as const;
+    }
+
+
+export const getGetOrderTrackingQueryOptions = <TData = Awaited<ReturnType<typeof getOrderTracking>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrderTracking>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOrderTrackingQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrderTracking>>> = ({ signal }) => getOrderTracking(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrderTracking>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOrderTrackingQueryResult = NonNullable<Awaited<ReturnType<typeof getOrderTracking>>>
+export type GetOrderTrackingQueryError = ErrorType<void>
+
+
+
+export function useGetOrderTracking<TData = Awaited<ReturnType<typeof getOrderTracking>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrderTracking>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOrderTrackingQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getQuoteOrderLabelUrl = (id: string,) => {
 

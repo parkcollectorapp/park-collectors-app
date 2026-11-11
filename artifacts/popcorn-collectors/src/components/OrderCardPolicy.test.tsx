@@ -11,6 +11,7 @@ vi.mock('@workspace/api-client-react', async importOriginal => ({
   useBuyOrderLabel: () => ({ isPending: false, mutate: vi.fn() }),
   useSubmitSellerReview: () => ({ isPending: false, mutate: vi.fn() }),
   useGetCancellationBalance: () => balance.value,
+  useGetOrderTracking: () => ({ isLoading: false, isFetching: false, data: undefined, refetch: vi.fn() }),
 }));
 import { OrderCard } from './Marketplace';
 import { CancellationBalance } from './CancellationBalance';
@@ -29,7 +30,8 @@ describe('OrderCard shipping policy', () => {
     show(o({state:'shipped',carrier:'USPS',trackingNumber:'9400111122223333'}),member,owner);
     expect(screen.getByTestId('tracking-order-o1')).toBeTruthy();
     expect(screen.getByText('9400111122223333')).toBeTruthy();
-    expect(screen.getByRole('link',{name:'Track package'}).getAttribute('href')).toContain('9400111122223333');
+    expect(screen.getByRole('button',{name:'Refresh tracking'})).toBeTruthy();
+    expect(screen.queryByRole('link',{name:'Track package'})).toBeNull();
   });
   it('legacy order shows no deadline and keeps ship action', () => {
     show(base, 'seller');

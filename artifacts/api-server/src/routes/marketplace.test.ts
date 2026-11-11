@@ -17,6 +17,7 @@ mock.module("@workspace/db", { namedExports: { ...actualDb, pool: {
   query: async (sql: string, params: unknown[]) => {
     if (sql.includes("FROM collector_profiles WHERE")) return { rows: params[0] === "missing" ? [] : [{ id: params[0], email: `${params[0]}@example.invalid`, group_confirmed: true }] };
     if (sql.includes("JOIN collector_profiles")) return { rows: params[1] || ["buyer", "seller"].includes(String(params[0])) ? [storedOrder] : [] };
+    if (sql.includes("SELECT id,carrier,tracking_number")) return { rows: params[2] || ["buyer", "seller"].includes(String(params[1])) ? [storedOrder] : [] };
     return { rows: [] };
   },
 } } });
@@ -45,6 +46,19 @@ test("orders and shipping details are private to buyer/seller/owner; lapsed memb
   });
   try {
     assert.equal((await request()).status, 401);
+    const trackingPath = `/orders/${orderId}/tracking`;
+    assert.equal((await request(undefined, trackingPath)).status, 401);
+    assert.equal((await request("lapsed", trackingPath)).status, 402);
+    assert.equal((await request("outsider", trackingPath)).status, 404);
+    assert.equal((await request("buyer", "/orders/not-valid/tracking")).status, 400);
+    for (const user of ["buyer", "seller", "owner"]) {
+      const response = await request(user, trackingPath);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("cache-control"), "private, no-store");
+      const progress = await response.json() as { status: string; events: unknown[] };
+      assert.equal(progress.status, "unknown");
+      assert.deepEqual(progress.events, []);
+    }
     assert.equal((await request(undefined, "/reseller-rankings")).status, 401);
     assert.equal((await request("missing")).status, 403);
     for (const path of ["/orders", "/payouts", "/reseller-rankings", "/onboard", "/listings/1/checkout", `/orders/${orderId}/action`]) {

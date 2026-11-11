@@ -17,6 +17,8 @@ import { CreateMarketplaceOfferBody, RespondMarketplaceOfferBody } from "@worksp
 import { negotiateOffer, offerRows } from "../lib/marketplaceOffers";
 import { checkoutSelection } from "../lib/marketplaceBundles";
 import { kickMemberNotifications } from "../lib/memberNotifications";
+import { orderTracking } from "../lib/orderTracking";
+import { GetOrderTrackingParams, GetOrderTrackingResponse } from "@workspace/api-zod";
 
 const router = Router();
 
@@ -206,6 +208,13 @@ router.get("/collectors/marketplace/cancellation-balance", run(async (req, res) 
 router.get("/collectors/marketplace/orders", run(async (req, res) => {
   res.json(GetMarketplaceOrdersResponse.parse(await orderRows(await member(req))));
 }));
+
+router.get("/collectors/marketplace/orders/:id/tracking", run(async (req, res) => {
+  const viewer = await member(req);
+  const params = GetOrderTrackingParams.safeParse(req.params);
+  if (!params.success) throw new MarketplaceError("Invalid order.", 400);
+  res.json(GetOrderTrackingResponse.parse(await orderTracking.forViewer(pool, params.data.id, viewer)));
+}, "Carrier tracking could not be loaded. Please try again shortly."));
 
 router.post("/collectors/marketplace/orders/:id/action", run(async (req, res) => {
   const viewer = await member(req);

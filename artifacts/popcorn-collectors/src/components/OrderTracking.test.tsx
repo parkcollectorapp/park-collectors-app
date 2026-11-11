@@ -1,44 +1,88 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
-import { carrierTrackingUrl, OrderTracking } from './OrderTracking';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
-afterEach(cleanup);
-describe('order tracking details', () => {
-  it('shows the carrier, full number and a safe carrier link', () => {
-    render(<OrderTracking order={{ id:'test', state:'shipped', carrier:'USPS', trackingNumber:'9400 1111 2222 3333 4444 55' }} />);
+const hook = vi.hoisted(() => ({
+  result: {} as Record<string, unknown>,
+  refetch: vi.fn(),
+  use: vi.fn(),
+}));
+vi.mock('@workspace/api-client-react', async original => ({
+  ...await original<object>(),
+  useGetOrderTracking: (...args: unknown[]) => { hook.use(...args); return { refetch: hook.refetch, ...hook.result }; },
+}));
+import { OrderTracking } from './OrderTracking';
+
+afterEach(() => { cleanup(); hook.result = {}; hook.use.mockClear(); });
+const order = { id: 'test', state: 'shipped', carrier: 'USPS', trackingNumber: '9400 1111 2222' };
+const progress = {
+  status: 'in_transit', estimatedDelivery: '2026-11-15T20:00:00Z',
+  updatedAt: '2026-11-12T10:00:00Z', checkedAt: '2026-11-12T10:05:00Z',
+  message: null, testMode: false, events: [
+    { status: 'in_transit', message: 'Arrived at facility', location: 'Orlando, FL, US', occurredAt: '2026-11-12T10:00:00Z' },
+    { status: 'pre_transit', message: 'Shipping label created', location: null, occurredAt: null },
+  ],
+};
+describe('in-app order tracking', () => {
+  it('shows status, estimated arrival and history without any outbound link', () => {
+    hook.result = { data: progress };
+    render(<OrderTracking order={order} />);
     expect(screen.getByText('USPS')).toBeTruthy();
-    expect(screen.getByText('9400 1111 2222 3333 4444 55')).toBeTruthy();
-    const link=screen.getByRole('link',{name:'Track package'});
-    expect(link.getAttribute('href')).toBe('https://tools.usps.com/go/TrackConfirmAction?tLabels=9400%201111%202222%203333%204444%2055');
-    expect(link.getAttribute('rel')).toContain('noopener');
-    expect(link.getAttribute('target')).toBe('_blank');
-    expect(screen.getByText(/Shipment confirmed/)).toBeTruthy();
+    expect(screen.getByText(order.trackingNumber)).toBeTruthy();
+    expect(screen.getByText('In transit')).toBeTruthy();
+    expect(screen.getByText('Estimated arrival:')).toBeTruthy();
+    expect(screen.getByText('Arrived at facility')).toBeTruthy();
+    expect(screen.getByText('Orlando, FL, US')).toBeTruthy();
+    expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh tracking' }));
+    expect(hook.refetch).toHaveBeenCalled();
+    expect(hook.use.mock.calls[0][1].query).toMatchObject({ enabled: true, refetchInterval: 300_000, retry: false });
   });
-  it.each(['UPS Ground','FedEx Ground','DHL Express'])('links %s tracking to the carrier', carrier => {
-    const url=carrierTrackingUrl(carrier,'TEST-123');
-    expect(url).toContain('https://');
-    expect(url).toContain('TEST-123');
-  });
-  it('does not mistake a purchased label for a shipment', () => {
-    render(<OrderTracking order={{id:'test',state:'paid',carrier:'USPS',trackingNumber:'123'}} />);
+  it('does not mistake a label or carrier status for receipt confirmation', () => {
+    hook.result = { data: { ...progress, status: 'delivered' } };
+    render(<OrderTracking order={{ ...order, state: 'paid' }} />);
     expect(screen.getByText(/awaiting shipment confirmation/)).toBeTruthy();
-    expect(screen.queryByText(/^Shipment confirmed/)).toBeNull();
+    expect(screen.getByText('Delivered')).toBeTruthy();
+    expect(screen.getByText(/do not confirm receipt or release seller funds/)).toBeTruthy();
+    expect(screen.queryByText('Receipt confirmed for this order.')).toBeNull();
   });
-  it('retains unknown carriers and numbers without inventing a link', () => {
-    render(<OrderTracking order={{id:'test',state:'shipped',carrier:'Other Carrier',trackingNumber:'ABC-123'}} />);
-    expect(screen.getByText('ABC-123')).toBeTruthy();
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(carrierTrackingUrl('javascript:alert(1)','123')).toBeNull();
-  });
-  it('shows a clear waiting state when tracking is absent', () => {
-    render(<OrderTracking order={{id:'test',state:'paid',carrier:null,trackingNumber:null}} />);
+  it('disables lookups without tracking and explains the waiting state', () => {
+    render(<OrderTracking order={{ ...order, carrier: null, trackingNumber: null }} />);
+    expect(hook.use.mock.calls[0][1].query.enabled).toBe(false);
     expect(screen.getByText(/Tracking hasn’t been added yet/)).toBeTruthy();
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.queryByText('null')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
-  it('keeps tracking visible after delivery', () => {
-    render(<OrderTracking order={{id:'test',state:'released',carrier:'UPS',trackingNumber:'1Z123'}} />);
-    expect(screen.getByRole('link',{name:'Track package'})).toBeTruthy();
-    expect(screen.getByText('Delivery confirmed.')).toBeTruthy();
+  it('shows a useful loading state', () => {
+    hook.result = { isLoading: true, isFetching: true };
+    render(<OrderTracking order={order} />);
+    expect(screen.getByRole('status').textContent).toMatch(/Loading carrier/);
+    expect(screen.getByRole('button').hasAttribute('disabled')).toBe(true);
+  });
+  it('keeps existing progress while explaining a failed refresh', () => {
+    hook.result = { isError: true, data: progress };
+    render(<OrderTracking order={order} />);
+    expect(screen.getByRole('alert').textContent).toMatch(/temporarily unavailable/);
+    expect(screen.getByText('In transit')).toBeTruthy();
+  });
+  it('clearly distinguishes simulated tracking and missing carrier scans', () => {
+    hook.result = { data: { ...progress, testMode: true, events: [], message: 'No scans yet' } };
+    render(<OrderTracking order={{ ...order, state: 'released' }} />);
+    expect(screen.getByText(/simulated carrier updates/)).toBeTruthy();
+    expect(screen.getByText('No scans yet')).toBeTruthy();
+    expect(screen.getByText('Receipt confirmed for this order.')).toBeTruthy();
+  });
+  it('uses a fresh cache identity after a tracking number changes', () => {
+    const { rerender } = render(<OrderTracking order={order} />);
+    const first = hook.use.mock.calls[0][1].query.queryKey;
+    rerender(<OrderTracking order={{ ...order, trackingNumber: 'NEW123' }} />);
+    expect(hook.use.mock.calls.at(-1)![1].query.queryKey).not.toEqual(first);
+  });
+  it('explains missing direct carrier access without claiming to have checked live tracking', () => {
+    hook.result = { data: { ...progress, status: 'not_connected', events: [], estimatedDelivery: null,
+      updatedAt: null, message: 'Your tracking number is saved. No paid tracking lookup was made.' } };
+    render(<OrderTracking order={order} />);
+    expect(screen.getByText('Live tracking not connected')).toBeTruthy();
+    expect(screen.getByText(/No paid tracking lookup was made/)).toBeTruthy();
+    expect(screen.queryByText('Estimated arrival:')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

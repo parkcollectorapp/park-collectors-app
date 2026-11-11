@@ -4,6 +4,28 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export type OrderTrackingProgressEventsItem = {
+  status: string;
+  message: string;
+  /** @nullable */
+  occurredAt: string | null;
+  /** @nullable */
+  location: string | null;
+};
+
+export interface OrderTrackingProgress {
+  status: string;
+  /** @nullable */
+  estimatedDelivery: string | null;
+  /** @nullable */
+  updatedAt: string | null;
+  checkedAt: string;
+  testMode: boolean;
+  /** @nullable */
+  message: string | null;
+  events: OrderTrackingProgressEventsItem[];
+}
+
 export interface ReviewerCredentials {
   /** @maxLength 254 */
   email: string;

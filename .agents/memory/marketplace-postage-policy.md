@@ -29,10 +29,17 @@ Buyer order refunds do not automatically refund unused EasyPost postage; make
 that separate owner action clear.
 
 Keep order tracking visible to buyers, sellers, and the owner, including after
-delivery. Show the carrier and full tracking number, with an official carrier
-tracking link when supported.
+delivery. The owner wants tracking progress inside the app, not an outbound
+carrier website link. Do not use EasyPost or a paid tracking aggregator to
+retrieve status or register trackers.
 
-**Why:** The owner explicitly requested tracking information on orders.
+**Why:** The owner explicitly requested in-app progress and rejected EasyPost
+tracking because of its additional charges. This does not cancel the approved
+EasyPost shipping-label purchase feature.
 
-**How to apply:** Preserve the distinction between tracking/label creation,
-confirmed shipment, and confirmed delivery in the order display.
+**How to apply:** Use an authorized direct carrier connection only after checking
+its access terms and costs. Do not assume arbitrary USPS tracking is free.
+Until direct access is available, clearly show that live tracking is not
+connected; never fabricate carrier scans or fall back to a paid provider.
+Preserve the distinction between tracking/label creation, confirmed shipment,
+and confirmed delivery. Carrier status alone must not release seller funds.

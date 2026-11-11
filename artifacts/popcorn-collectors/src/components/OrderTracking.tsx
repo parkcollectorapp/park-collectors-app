@@ -1,41 +1,57 @@
-import { ExternalLink, Truck } from 'lucide-react';
-import type { MarketplaceOrder } from '@workspace/api-client-react';
+import { RefreshCw, Truck } from 'lucide-react';
+import { getGetOrderTrackingQueryKey, useGetOrderTracking, type MarketplaceOrder } from '@workspace/api-client-react';
 
-export function carrierTrackingUrl(carrier: string | null, tracking: string | null): string | null {
-  if (!carrier?.trim() || !tracking?.trim()) return null;
-  const name = carrier.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const number = encodeURIComponent(tracking.trim());
-  if (name.startsWith('usps') || name === 'unitedstatespostalservice') {
-    return `https://tools.usps.com/go/TrackConfirmAction?tLabels=${number}`;
-  }
-  if (name.startsWith('ups') || name === 'unitedparcelservice') {
-    return `https://www.ups.com/track?loc=en_US&tracknum=${number}`;
-  }
-  if (name.startsWith('fedex') || name === 'federalexpress') {
-    return `https://www.fedex.com/fedextrack/?trknbr=${number}`;
-  }
-  if (name.startsWith('dhl')) {
-    return `https://www.dhl.com/us-en/home/tracking.html?tracking-id=${number}`;
-  }
-  return null;
+const STATUS: Record<string, string> = {
+  not_connected: 'Live tracking not connected',
+  unknown: 'Awaiting carrier update', pre_transit: 'Label created — awaiting carrier',
+  in_transit: 'In transit', out_for_delivery: 'Out for delivery', delivered: 'Delivered',
+  available_for_pickup: 'Available for pickup', return_to_sender: 'Returning to sender',
+  failure: 'Delivery exception', cancelled: 'Tracking cancelled', error: 'Carrier update unavailable',
+};
+function displayDate(value: string | null) {
+  if (!value || !Number.isFinite(Date.parse(value))) return null;
+  return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export function OrderTracking({ order }: { order: Pick<MarketplaceOrder, 'id' | 'state' | 'carrier' | 'trackingNumber'> }) {
   const number = order.trackingNumber?.trim();
-  const carrier = order.carrier?.trim();
-  const url = carrierTrackingUrl(carrier ?? null, number ?? null);
+  const tracking = useGetOrderTracking(order.id, { query: {
+    queryKey: [...getGetOrderTrackingQueryKey(order.id), order.carrier, number],
+    enabled: Boolean(number), staleTime: 60_000, refetchInterval: 300_000,
+    refetchIntervalInBackground: false, retry: false,
+  } });
+  const progress = tracking.data;
   return <section className="order-tracking" aria-label="Shipment tracking" data-testid={`tracking-order-${order.id}`}>
     <h4><Truck size={18} aria-hidden="true" /> Shipment tracking</h4>
-    {carrier && <p><strong>Carrier:</strong> {carrier}</p>}
+    {order.carrier && <p><strong>Carrier:</strong> {order.carrier}</p>}
     {number ? <>
       <p><strong>Tracking number:</strong> <span className="order-tracking-number">{number}</span></p>
-      {url && <a className="button-quiet order-tracking-link" href={url} target="_blank" rel="noopener noreferrer">
-        Track package <ExternalLink size={14} aria-hidden="true" />
-      </a>}
       {order.state === 'paid' && <p className="order-meta">Label or tracking added — awaiting shipment confirmation. A shipping label alone does not mean the package has shipped.</p>}
-      {order.state === 'shipped' && <p className="order-meta">Shipment confirmed.{url ? ' Open carrier tracking for the latest delivery updates.' : ' Use this number on the carrier’s website for delivery updates.'}</p>}
-      {(order.state === 'delivered' || order.state === 'released') && <p className="order-meta">Delivery confirmed.</p>}
-      {!url && order.state !== 'shipped' && <p className="order-meta">Use this tracking number on the carrier’s website.</p>}
+      {(order.state === 'delivered' || order.state === 'released') && <p className="order-meta">Receipt confirmed for this order.</p>}
+      {tracking.isLoading && <p role="status">Loading carrier updates…</p>}
+      {tracking.isError && <p role="alert">Carrier updates are temporarily unavailable. Please try again shortly.</p>}
+      {progress && <div className="order-tracking-progress" aria-live="polite">
+        {progress.testMode && <p className="market-warning">Test tracking — these are simulated carrier updates, not a live shipment.</p>}
+        <p className="order-tracking-status"><strong>{STATUS[progress.status] ?? 'Carrier update'}</strong></p>
+        {progress.estimatedDelivery && <p><strong>Estimated arrival:</strong> {displayDate(progress.estimatedDelivery)} (carrier estimate)</p>}
+        {progress.message && <p className="order-meta">{progress.message}</p>}
+        {progress.events.length > 0 && <details className="order-tracking-history" open>
+          <summary>Tracking history ({progress.events.length})</summary>
+          <ol>{progress.events.map((event, index) => <li key={`${event.occurredAt}-${index}`}>
+            <strong>{event.message}</strong>
+            {event.location && <span>{event.location}</span>}
+            {event.occurredAt && <time dateTime={event.occurredAt}>{displayDate(event.occurredAt)}</time>}
+          </li>)}</ol>
+        </details>}
+        <p className="order-meta">
+          {progress.updatedAt && <>Carrier updated: {displayDate(progress.updatedAt)}. </>}
+          Checked: {displayDate(progress.checkedAt)}. Updates may take a few minutes to appear.
+        </p>
+      </div>}
+      <button type="button" className="button-quiet order-tracking-link" onClick={() => { void tracking.refetch(); }} disabled={tracking.isFetching}>
+        <RefreshCw size={14} aria-hidden="true" /> {tracking.isFetching ? 'Checking tracking…' : 'Refresh tracking'}
+      </button>
+      <p className="order-meta">Carrier updates do not confirm receipt or release seller funds. The buyer still confirms receipt in the order.</p>
     </> : <p className="order-meta">Tracking hasn’t been added yet. It will appear here when the seller adds tracking or purchases a shipping label.</p>}
   </section>;
 }

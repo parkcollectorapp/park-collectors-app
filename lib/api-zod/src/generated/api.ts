@@ -2262,6 +2262,26 @@ export const ActOnMarketplaceOrderResponse = zod.object({
 })
 
 
+export const GetOrderTrackingParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetOrderTrackingResponse = zod.object({
+  "status": zod.string(),
+  "estimatedDelivery": zod.string().nullable(),
+  "updatedAt": zod.string().nullable(),
+  "checkedAt": zod.string(),
+  "testMode": zod.boolean(),
+  "message": zod.string().nullable(),
+  "events": zod.array(zod.object({
+  "status": zod.string(),
+  "message": zod.string(),
+  "occurredAt": zod.string().nullable(),
+  "location": zod.string().nullable()
+}))
+})
+
+
 export const QuoteOrderLabelParams = zod.object({
   "id": zod.coerce.string()
 })
