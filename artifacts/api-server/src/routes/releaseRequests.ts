@@ -34,16 +34,17 @@ function origin(req:Request) {
   return value;
 }
 export async function releaseRequestRows(sql:Pick<typeof pool,'query'>,user:{id:string;admin:boolean;shopper:boolean},id?:string) {
-  const {rows}=await sql.query(`SELECT r.*,s.name AS seller_name FROM release_requests r
+  const {rows}=await sql.query(`SELECT r.*,s.name AS seller_name,($1=ANY(r.declined_by)) AS declined FROM release_requests r
     LEFT JOIN collector_profiles s ON s.id=r.seller_id
     WHERE ($4::text IS NULL OR r.id=$4) AND (
       r.buyer_id=$1 OR r.seller_id=$1 OR $2 OR
-      ($3 AND r.buyer_id<>$1 AND r.state='open'))
+      ($3 AND r.buyer_id<>$1 AND r.state='open' AND NOT ($1=ANY(r.declined_by))))
     ORDER BY r.created_at DESC LIMIT 200`,[user.id,user.admin,user.shopper,id??null]);
   return rows.map(row=>({
     id:row.id,title:row.title,category:row.category,itemId:row.item_id,state:row.state,
     itemCents:row.item_cents,shippingCents:row.shipping_cents,grossCents:row.gross_cents,
     sellerNetCents:user.admin||user.shopper?row.net_cents:null,isMine:row.buyer_id===user.id,
+    declined:!!row.declined,
     createdAt:row.created_at.toISOString(),paidAt:row.paid_at?.toISOString()??null,expiresAt:null,
     orderId:row.order_id,sellerName:row.seller_name??null,
   }));
@@ -96,7 +97,7 @@ router.post('/collectors/release-requests/shipping-quote',run(async(req,res)=>{
   if(!input.success) throw new MarketplaceError('Choose the current preorder and enter a valid US ZIP code.',400);
   res.json(QuoteReleaseRequestShippingResponse.parse(await service(s=>s.quoteShipping(user.id,input.data))));
 }));
-for(const action of ['sync','accept','refund'] as const){
+for(const action of ['sync','accept','decline','refund'] as const){
   router.post(`/collectors/release-requests/:id/${action}`,run(async(req,res)=>{
     const user=await viewer(req);
     const params=SyncReleaseRequestParams.safeParse(req.params);
@@ -104,6 +105,12 @@ for(const action of ['sync','accept','refund'] as const){
     const {id}=params.data;
     if(action==='refund'&&!user.admin) throw new MarketplaceError('Only the owner can refund unassigned requests.',403);
     if(action==='accept'&&!user.shopper) throw new MarketplaceError('Only reseller/shopper accounts can accept.',403);
+    if(action==='decline'){
+      if(!user.shopper) throw new MarketplaceError('Only reseller/shopper accounts can decline.',403);
+      await service(s=>s.decline(id,user.id));
+      res.status(204).end();
+      return;
+    }
     await service(s=>action==='sync'?s.sync(id,user.id):action==='accept'?s.accept(id,user.id):s.refund(id,true));
     const [row]=await releaseRequestRows(pool,user,id);
     if(!row) throw new MarketplaceError('Request not found.',404);

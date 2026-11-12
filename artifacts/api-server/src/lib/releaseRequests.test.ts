@@ -101,13 +101,56 @@ function provider(){
 }
 async function fixture(p=provider()){
   const service=new ReleaseRequests(a,p.api);
-  const offer=await service.saveOffer({category:'loungefly',itemId:'2026-loungefly-mickeys-very-merry-christmas-party',itemCents:9000,shippingCents:1000,active:true});
+  const offer=await service.saveOffer({category:'loungefly',itemId:'2026-loungefly-jollywood-gertie',itemCents:9000,shippingCents:1000,active:true});
   const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
     address:{name:'Test Buyer',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32801',country:'US'}};
   await service.checkout('buyer','buyer@example.com',input,'https://app.example');
   const {rows:[row]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[input.requestId]);
   return{p,service,input,row};
 }
+
+test('declining dismisses only that shopper, preserves the paid order and lets another shopper accept',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  const event={id:`release-request:${id}:shopper-a`,member_id:'shopper-a',kind:'release_request',source_id:id,thread_id:null};
+  assert.equal(await notificationStillRelevant(a,event),true);
+  await f.service.decline(id,'shopper-a');
+  await f.service.decline(id,'shopper-a');
+  const {rows:[row]}=await a.query('SELECT state,declined_by,refund_id,order_id FROM release_requests WHERE id=$1',[id]);
+  assert.equal(row.state,'open');
+  assert.deepEqual(row.declined_by,['shopper-a']);
+  assert.equal(row.refund_id,null);assert.equal(row.order_id,null);
+  assert.equal(await notificationStillRelevant(a,event),false);
+  assert.equal((await releaseRequestRows(a,{id:'shopper-a',admin:false,shopper:true},id)).length,0);
+  assert.equal((await releaseRequestRows(a,{id:'shopper-b',admin:false,shopper:true},id)).length,1);
+  const [ownerView]=await releaseRequestRows(a,{id:'shopper-a',admin:true,shopper:true},id);
+  assert.equal(ownerView.declined,true);
+  assert.equal('declined_by' in ownerView,false);
+  assert.equal((await a.query('SELECT read_at FROM member_notification_events WHERE id=$1',[event.id])).rows[0].read_at instanceof Date,true);
+  await assert.rejects(f.service.accept(id,'shopper-a'),/canceled|accepted/);
+  await f.service.accept(id,'shopper-b');
+  await assert.rejects(f.service.decline(id,'shopper-a'),/no longer/);
+  assert.equal((await a.query('SELECT seller_id FROM marketplace_orders WHERE id=$1',[id])).rows[0].seller_id,'shopper-b');
+});
+
+test('unpaid, own, incomplete and non-shopper purchases cannot be declined',async()=>{
+  const unpaid=await fixture();
+  await assert.rejects(unpaid.service.decline(unpaid.input.requestId,'shopper-a'),/no longer/);
+  const f=await paid();
+  await assert.rejects(f.service.decline(f.input.requestId,'buyer'),/Only reseller/);
+  await assert.rejects(f.service.decline(f.input.requestId,'incomplete'),/Only reseller/);
+  await a.query("UPDATE collector_profiles SET member_type='Disney Shopper' WHERE id='buyer'");
+  try { await assert.rejects(f.service.decline(f.input.requestId,'buyer'),/own purchase/); }
+  finally { await a.query("UPDATE collector_profiles SET member_type='Collector' WHERE id='buyer'"); }
+});
+
+test('simultaneous decline and acceptance never creates two fulfillment orders or cancels payment',async()=>{
+  const f=await paid(),id=f.input.requestId;
+  const other=new ReleaseRequests(b,f.p.api);
+  await Promise.allSettled([f.service.decline(id,'shopper-a'),other.accept(id,'shopper-b')]);
+  const {rows:[row]}=await a.query('SELECT state,seller_id,refund_id FROM release_requests WHERE id=$1',[id]);
+  assert.equal(row.state,'accepted');assert.equal(row.seller_id,'shopper-b');assert.equal(row.refund_id,null);
+  assert.equal((await a.query('SELECT count(*)::int AS count FROM marketplace_orders WHERE id=$1',[id])).rows[0].count,1);
+});
 async function paid(){
   const f=await fixture();f.p.pay(f.row.checkout_session_id);await f.service.sync(f.input.requestId,'buyer');return f;
 }
@@ -268,7 +311,7 @@ test('owner cancellation racing shopper acceptance produces either one refund or
 });
 test('lost checkout responses retain a durable attempt and retries do not create another payment session',async()=>{
   const p=provider(),service=new ReleaseRequests(a,p.api);
-  const offer=await service.saveOffer({category:'loungefly',itemId:'2026-loungefly-mickeys-very-merry-christmas-party',itemCents:9000,shippingCents:1000,active:true});
+  const offer=await service.saveOffer({category:'loungefly',itemId:'2026-loungefly-jollywood-gertie',itemCents:9000,shippingCents:1000,active:true});
   const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
     address:{name:'Test',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32801',country:'US'}};
   p.loseCheckout();await assert.rejects(service.checkout('buyer','buyer@example.com',input,'https://app.example'),/lost checkout/);
@@ -289,7 +332,7 @@ test('a lost refund response leaves an acceptance barrier and retry recovers the
 });
 test('stale owner pricing is rejected while existing paid snapshots stay unchanged',async()=>{
   const f=await paid();
-  await f.service.saveOffer({category:'loungefly',itemId:'2026-loungefly-mickeys-very-merry-christmas-party',itemCents:12000,shippingCents:1000,active:true});
+  await f.service.saveOffer({category:'loungefly',itemId:'2026-loungefly-jollywood-gertie',itemCents:12000,shippingCents:1000,active:true});
   await assert.rejects(f.service.checkout('buyer','buyer@example.com',{...f.input,requestId:randomUUID()},'https://app.example'),/changed/);
   assert.equal((await a.query('SELECT gross_cents FROM release_requests WHERE id=$1',[f.input.requestId])).rows[0].gross_cents,10000);
 });

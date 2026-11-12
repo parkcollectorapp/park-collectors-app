@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Clock, HandCoins, PackageSearch, RefreshCw, ShieldCheck, Sparkles, Undo2 } from 'lucide-react';
 import {
   getGetMarketplaceOrdersQueryKey, getGetMyProfileQueryKey, useGetMyProfile, getGetReleaseRequestsQueryKey, getGetReleasesQueryKey,
-  useAcceptReleaseRequest, useCheckoutReleaseRequest, useGetReleaseRequests, useGetReleases,
+  useAcceptReleaseRequest, useDeclineReleaseRequest, useCheckoutReleaseRequest, useGetReleaseRequests, useGetReleases,
   useRefundReleaseRequest, useSaveReleaseRequestOffer, useSyncReleaseRequest,
   useQuoteReleaseRequestShipping, type MarketplaceShippingQuote,
   type MarketplaceDeliveryAddress, type ReleaseRequest, type ReleaseRequestDashboard, type ReleaseRequestOffer,
@@ -45,7 +45,10 @@ export function ReleaseRequestProvider({ memberId, children }: { memberId?: stri
 }
 export function RequestReleaseButton({ category, itemId, name, buyNow = false }: { category: OfferCategory; itemId: string; name: string; buyNow?: boolean }) {
   const offer = useContext(Offers).get(`${category}:${itemId}`);
-  if (!offer) return null;
+  if (!offer) return buyNow ? <Link href={`/release-requests?category=${encodeURIComponent(category)}&item=${encodeURIComponent(itemId)}`}
+    className="button-quiet rr-request-button" aria-label={`Buy now, ${name}, awaiting owner pricing`} data-testid={`button-request-release-${category}-${itemId}`}>
+    <PackageSearch size={15} aria-hidden="true" />Buy now <small> · Price pending</small>
+  </Link> : null;
   const calculated=isCalculatedRelease(category,itemId);
   const label = buyNow ? 'Buy now' : releaseShippingNotBefore(category,itemId) ? 'Preorder' : 'Request this release';
   return <Link href={`/release-requests?offer=${encodeURIComponent(offer.id)}`} className="button-quiet rr-request-button"
@@ -215,6 +218,26 @@ function RequestRow({ r, children }: { r: ReleaseRequest; children?: ReactNode }
   </article>;
 }
 
+export function DeclineRequestButton({ r }: { r: ReleaseRequest }) {
+  const qc = useQueryClient();
+  const decline = useDeclineReleaseRequest();
+  const [error, setError] = useState('');
+  return <div>
+    <button type="button" className="button-quiet rr-small" disabled={decline.isPending}
+      data-testid={`button-decline-request-${r.id}`} onClick={() => {
+        setError('');
+        decline.mutate({id:r.id},{
+          onSuccess:()=>{
+            qc.setQueryData<ReleaseRequestDashboard>(getGetReleaseRequestsQueryKey(),old=>old?{...old,requests:old.requests.map(request=>request.id===r.id?{...request,declined:true}:request)}:old);
+            void qc.invalidateQueries({queryKey:getGetReleaseRequestsQueryKey()});
+          },
+          onError:e=>{setError(errMessage(e,'Could not decline. Please try again.'));void qc.invalidateQueries({queryKey:getGetReleaseRequestsQueryKey()});},
+        });
+      }}>{decline.isPending?'Declining…':'Decline request'}</button>
+    {error&&<p role="alert" className="form-error">{error}</p>}
+  </div>;
+}
+
 function AcceptButton({ r }: { r: ReleaseRequest }) {
   const qc = useQueryClient();
   const accept = useAcceptReleaseRequest();
@@ -277,7 +300,7 @@ function useReleaseChoices(offers: ReleaseRequestOffer[]): { choices: ReleaseCho
   return { choices, loading: isLoading };
 }
 const toCents = (v: string) => Math.round(Number(v) * 100);
-function OwnerPricing({ offers }: { offers: ReleaseRequestOffer[] }) {
+function OwnerPricing({ offers, initialKey = '' }: { offers: ReleaseRequestOffer[]; initialKey?: string }) {
   const qc = useQueryClient();
   const save = useSaveReleaseRequestOffer();
   const { choices, loading } = useReleaseChoices(offers);
@@ -291,6 +314,13 @@ function OwnerPricing({ offers }: { offers: ReleaseRequestOffer[] }) {
     const o = offers.find(x => `${x.category}:${x.itemId}` === k);
     setItem(o ? (o.itemCents / 100).toFixed(2) : ''); setShip(o ? (o.shippingCents / 100).toFixed(2) : ''); setActive(o ? o.active : true);
   };
+  const initialized = useRef('');
+  useEffect(() => {
+    if (initialKey && initialized.current !== initialKey && choices.some(c => c.key === initialKey)) {
+      initialized.current = initialKey;
+      pick(initialKey);
+    }
+  }, [initialKey, choices, offers]);
   const choice = choices.find(c => c.key === key);
   const calculated=!!choice&&isCalculatedRelease(choice.category,choice.itemId);
   const itemCents = toCents(item), shipCents = toCents(ship);
@@ -333,6 +363,9 @@ export function ReleaseRequestsPage() {
   const [, setLocation] = useLocation();
   const params = new URLSearchParams(search);
   const offerId = params.get('offer');
+  const targetCategory = params.get('category');
+  const targetItem = params.get('item');
+  const targetKey = targetCategory && targetItem ? `${targetCategory}:${targetItem}` : '';
   const returned = params.get('request');
   const q = useGetReleaseRequests({ query: { queryKey: getGetReleaseRequestsQueryKey(), ...POLL } });
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey() } });
@@ -346,9 +379,9 @@ export function ReleaseRequestsPage() {
   if (q.isLoading) return <>{header}<div className="loading-grid" aria-label="Loading"><div className="skeleton skeleton-wide" /><div className="skeleton" /><div className="skeleton" /></div></>;
   if (q.isError || !d) return <>{header}<div className="empty-panel"><ShieldCheck size={26} /><h3 className="story">Requests are taking a moment</h3><p>{errMessage(q.error, 'We could not load release requests.')}</p><button className="button-quiet" type="button" onClick={() => void q.refetch()} data-testid="button-retry-requests">Try again</button></div></>;
 
-  const offer = offerId ? d.offers.find(o => o.id === offerId && o.active) : undefined;
+  const offer = d.offers.find(o => o.active && (offerId ? o.id === offerId : targetKey && `${o.category}:${o.itemId}` === targetKey));
   const mine = d.requests.filter(r => r.isMine);
-  const opportunities = d.requests.filter(r => !r.isMine && r.state === 'open');
+  const opportunities = d.requests.filter(r => !r.isMine && !r.declined && r.state === 'open');
   const myAccepted = d.isShopper ? d.requests.filter(r => !r.isMine && r.state === 'accepted') : [];
   const activeOffers = d.offers.filter(o => o.active);
   const closeOffer = () => setLocation('/release-requests');
@@ -357,6 +390,11 @@ export function ReleaseRequestsPage() {
     {header}
     {returned && <ReturnVerifier requestId={returned} dashboard={d} />}
     {offerId && !offer && <p className="community-note" role="status" data-testid="text-offer-unavailable">That request offer is no longer available. Choose another active release below.</p>}
+    {targetKey && !offer && <div className="rr-panel surface" role="status" data-testid="text-price-pending">
+      <h2 className="story">Waiting for the owner’s price</h2>
+      <p>The owner must set and enable a selling price for this release before you can place a prepaid order. No order or payment has been created.</p>
+      {d.isOwner && <a href="#rr-owner-title" className="button-gold rr-small">Set this release’s price</a>}
+    </div>}
     {offer && me?.id && <RequestCheckout key={`${me.id}:${offer.id}`} offer={offer} memberId={me.id} requests={mine} close={closeOffer} />}
 
     <section className="rr-section" aria-labelledby="rr-avail-title">
@@ -364,7 +402,7 @@ export function ReleaseRequestsPage() {
       {activeOffers.length ? <div className="rr-offer-grid">{activeOffers.map(o => <article key={o.id} className="rr-offer surface" data-testid={`card-offer-${o.id}`}>
         <span className="eyebrow">{offerCategoryLabels[o.category]}</span><h3 className="story">{o.title}</h3>
         <p className="rr-offer-price">{centsText(o.itemCents + o.shippingCents)}<small>{isCalculatedRelease(o.category,o.itemId)?' + shipping calculated before payment':' all-in, shipping included'}</small></p>
-        <Link href={`/release-requests?offer=${encodeURIComponent(o.id)}`} className="button-gold rr-small" data-testid={`link-request-offer-${o.id}`}><PackageSearch size={15} aria-hidden="true" />{isCalculatedRelease(o.category,o.itemId)?'Preorder':'Request this release'}</Link>
+        <Link href={`/release-requests?offer=${encodeURIComponent(o.id)}`} className="button-gold rr-small" data-testid={`link-request-offer-${o.id}`}><PackageSearch size={15} aria-hidden="true" />Buy now</Link>
       </article>)}</div> : <div className="empty-panel"><div className="empty-icon"><Sparkles size={22} /></div><h3 className="story">No releases open for requests</h3><p>When the owner prices a new release, it appears here and on its catalog card.</p></div>}
     </section>
 
@@ -375,15 +413,15 @@ export function ReleaseRequestsPage() {
     </section>
 
     {d.isShopper && <section className="rr-section" aria-labelledby="rr-shop-title">
-      <div className="rr-section-head"><div className="eyebrow">FOR DISNEY SHOPPERS &amp; RESELLERS</div><h2 className="story" id="rr-shop-title">Paid requests waiting</h2><p>The buyer has already paid. The first shopper to accept wins the order. Buyer details are shared only after you accept.</p></div>
-      {opportunities.length ? <div className="rr-list">{opportunities.map(r => <RequestRow key={r.id} r={r}><AcceptButton r={r} /></RequestRow>)}</div>
+      <div className="rr-section-head"><div className="eyebrow">FOR DISNEY SHOPPERS &amp; RESELLERS</div><h2 className="story" id="rr-shop-title">Paid requests waiting</h2><p>The buyer has already paid. The first shopper to accept wins the order. Declining dismisses a request only for you; other shoppers can still accept. Buyer details are shared only after you accept.</p></div>
+      {opportunities.length ? <div className="rr-list">{opportunities.map(r => <RequestRow key={r.id} r={r}><AcceptButton r={r} /><DeclineRequestButton r={r} /></RequestRow>)}</div>
         : <div className="empty-panel"><p>No open requests right now. This list refreshes on its own.</p></div>}
       {myAccepted.length > 0 && <div className="rr-list">{myAccepted.map(r => <RequestRow key={r.id} r={r}><Link href="/orders" className="text-link">Fulfill in My orders</Link></RequestRow>)}</div>}
       <p className="rr-foot">Payouts require completed Stripe payout setup on your <Link href="/reseller" className="text-link">reseller dashboard</Link>.</p>
     </section>}
 
     {d.isOwner && <>
-      <OwnerPricing offers={d.offers} />
+      <OwnerPricing offers={d.offers} initialKey={targetKey} />
       <section className="rr-section" aria-labelledby="rr-all-title">
         <div className="rr-section-head"><div className="eyebrow">OWNER · RELEASE ORDERS &amp; REFUNDS</div><h2 className="story" id="rr-all-title">Owner order ledger</h2><p>Cancel any unassigned paid order and refund the full amount if you cannot find a shopper or reseller. Orders do not expire automatically. Accepted orders continue through My orders.</p></div>
         {d.requests.length ? <div className="rr-list">{d.requests.map(r => <RequestRow key={r.id} r={r}>{(r.state === 'open' || r.state === 'refund_failed') && <RefundButton r={r} />}</RequestRow>)}</div>

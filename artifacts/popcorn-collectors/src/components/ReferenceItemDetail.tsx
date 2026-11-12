@@ -1,5 +1,6 @@
 import { CatalogBuyNow } from './CatalogBuyNow';
 import { RequestReleaseButton } from './ReleaseRequests';
+import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 import { useMemo } from 'react';
 import { Link } from 'wouter';
 import { ArrowLeft, Check, ExternalLink, Heart, Plus } from 'lucide-react';
@@ -31,6 +32,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
     </section>;
   }
   const section = sectionFor(category)!;
+  const newRelease = upcomingReferenceReleases().some(release => release.id === item.id);
   const pending = toggle.pendingId === item.id;
   return <section className="rc-detail" data-testid={`page-reference-${item.id}`}>
     <div className="rc-backs">
@@ -65,8 +67,8 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
           {wishToggle.error && <p className="form-error" role="alert">{wishToggle.error}</p>}
           <Link href={`/wishlist/${category}`} className="text-link">View my {category === 'pins' ? 'pin' : catalog.label.toLowerCase()} wish list</Link>
         </div>
-        <CatalogBuyNow category={item.category} itemId={item.id} name={item.name}/>
-        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name}/>
+        {!newRelease && <CatalogBuyNow category={item.category} itemId={item.id} name={item.name}/>}
+        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name} buyNow={newRelease}/>
         <div className="gold-line" />
         <div className="ref-source">
           <span className="eyebrow">SOURCES</span>

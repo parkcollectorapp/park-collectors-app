@@ -108,6 +108,8 @@ export interface ReleaseRequest {
   shippingCents: number;
   grossCents: number;
   isMine: boolean;
+  /** Whether the current viewer declined; never reveals other shoppers */
+  declined?: boolean;
   /** @nullable */
   sellerNetCents?: number | null;
   createdAt: string;

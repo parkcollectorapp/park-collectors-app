@@ -26,7 +26,7 @@ export async function notificationStillRelevant(sql: NotificationSql, event: Eve
   if(event.kind==='release_request'||event.kind==='release_request_update'){
     const {rows:[request]}=await sql.query(`SELECT 1 FROM release_requests r
       JOIN collector_profiles p ON p.id=$2 WHERE r.id=$1 AND p.group_confirmed=true AND
-      (($3='release_request' AND p.member_type='Disney Shopper' AND p.id<>r.buyer_id AND r.state='open')
+      (($3='release_request' AND p.member_type='Disney Shopper' AND p.id<>r.buyer_id AND r.state='open' AND NOT (p.id=ANY(r.declined_by)))
       OR ($3='release_request_update' AND r.buyer_id=p.id))`,[event.source_id,event.member_id,event.kind]);
     return !!request;
   }

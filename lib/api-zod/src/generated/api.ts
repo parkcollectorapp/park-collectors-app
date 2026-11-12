@@ -41,6 +41,7 @@ export const GetReleaseRequestsResponse = zod.object({
   "shippingCents": zod.int(),
   "grossCents": zod.int(),
   "isMine": zod.boolean(),
+  "declined": zod.boolean().optional().describe('Whether the current viewer declined; never reveals other shoppers'),
   "sellerNetCents": zod.int().nullish(),
   "createdAt": zod.string(),
   "paidAt": zod.string().nullable(),
@@ -165,6 +166,7 @@ export const SyncReleaseRequestResponse = zod.object({
   "shippingCents": zod.int(),
   "grossCents": zod.int(),
   "isMine": zod.boolean(),
+  "declined": zod.boolean().optional().describe('Whether the current viewer declined; never reveals other shoppers'),
   "sellerNetCents": zod.int().nullish(),
   "createdAt": zod.string(),
   "paidAt": zod.string().nullable(),
@@ -188,6 +190,7 @@ export const AcceptReleaseRequestResponse = zod.object({
   "shippingCents": zod.int(),
   "grossCents": zod.int(),
   "isMine": zod.boolean(),
+  "declined": zod.boolean().optional().describe('Whether the current viewer declined; never reveals other shoppers'),
   "sellerNetCents": zod.int().nullish(),
   "createdAt": zod.string(),
   "paidAt": zod.string().nullable(),
@@ -195,6 +198,13 @@ export const AcceptReleaseRequestResponse = zod.object({
   "orderId": zod.string().nullable(),
   "sellerName": zod.string().nullable()
 })
+
+
+export const DeclineReleaseRequestParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeclineReleaseRequestResponse = zod.void()
 
 
 export const RefundReleaseRequestParams = zod.object({
@@ -211,6 +221,7 @@ export const RefundReleaseRequestResponse = zod.object({
   "shippingCents": zod.int(),
   "grossCents": zod.int(),
   "isMine": zod.boolean(),
+  "declined": zod.boolean().optional().describe('Whether the current viewer declined; never reveals other shoppers'),
   "sellerNetCents": zod.int().nullish(),
   "createdAt": zod.string(),
   "paidAt": zod.string().nullable(),

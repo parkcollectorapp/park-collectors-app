@@ -31,6 +31,13 @@ export interface ReferenceCatalogItem {
   sourceTitle: string;
   additionalSources?: { title: string; url: string; reportedOn: string }[];
 }
+
+/** Legacy park-availability reports omit status; they are not TBA announcements. */
+export function isReferenceNewRelease(item: ReferenceCatalogItem, monthStart: string) {
+  return item.releaseStatus === 'announced'
+    ? !item.releaseDate || item.releaseDate >= monthStart
+    : (item.releaseDate ?? item.reportedOn) >= monthStart;
+}
 // Park availability is required, not merely a Disney license or reseller listing.
 // Keep source records intact so historical member/order identifiers are not erased.
 const excludedRetailer = /box[\s-]*lunch|hot[\s-]*topic|gamestop/i;

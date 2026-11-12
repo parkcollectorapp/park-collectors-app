@@ -7,6 +7,32 @@ New Release sourcing requests are paid upfront at an owner-set all-in price,
 including shipping. Notify eligible reseller/Disney Shopper accounts only after
 payment is verified. First acceptance wins; never assign two shoppers.
 
+Every New Releases item, across all six categories, must have **Buy now** for
+the prepaid shopper flow rather than a specific marketplace seller. The owner
+sets each selling price individually; never assume every release is $55.
+An unpriced or paused release must explain that owner pricing is needed and
+must not create a paid order or notify shoppers.
+
+**Why:** The owner requested Buy now on all new releases, with accept/decline
+for shopper accounts, and chose “Set each price myself.”
+
+**How to apply:** Keep price entry available from the targeted release and
+notify eligible shoppers only after verified payment. Decline belongs to that
+shopper only: dismiss their opportunity and alert, leave the buyer's order
+open for everyone else, and do not refund or cancel it. First acceptance
+still wins atomically.
+
+Use the same eligibility rules for the feed and owner pricing. Historical
+source formats that report park availability without an explicit status are
+not automatically ineligible.
+
+**Why:** Legitimate November park releases were excluded solely because older
+source records omitted the newer status field. Missing metadata is not
+evidence that an otherwise sourced item was never released.
+
+**How to apply:** Use sourced release/report dates for available legacy records,
+preserve explicit TBA announcements, and retain all park-only/retailer exclusions.
+
 For Figment Holiday Sweater, the owner replaced cost-plus pricing with a **$55
 bucket price**, with shipping calculated for the buyer before payment. Keep the
 existing seller-paid processing deduction; do not add it again to the buyer total.

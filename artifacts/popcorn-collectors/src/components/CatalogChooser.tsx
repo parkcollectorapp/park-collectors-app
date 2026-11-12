@@ -1,5 +1,6 @@
 import { CatalogBuyNow } from './CatalogBuyNow';
 import { RequestReleaseButton } from './ReleaseRequests';
+import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, ImageOff, Search, Sparkles, X } from 'lucide-react';
 import { Link } from 'wouter';
@@ -88,6 +89,7 @@ export function ItemPhoto({ item }: { item: ReferenceCatalogItem }) {
 }
 
 export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; index: number }) {
+  const newRelease = upcomingReferenceReleases().some(release => release.id === item.id);
   const today = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(new Date());
@@ -117,8 +119,8 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
         {item.notes && <p className="ref-notes">{item.notes}</p>}
         <Link href={`/catalog/${item.category}/${item.id}`} className="ref-detail-link" data-testid={`link-reference-detail-${item.id}`}>View details <ArrowRight size={13} aria-hidden="true" /></Link>
         <ReferenceItemActions itemId={item.id} />
-        <CatalogBuyNow category={item.category} itemId={item.id} name={item.name}/>
-        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name}/>
+        {!newRelease && <CatalogBuyNow category={item.category} itemId={item.id} name={item.name}/>}
+        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name} buyNow={newRelease}/>
         <div className="ref-source">
           {item.imageCredit && <span className="ref-credit">Photo: {item.imageCredit}</span>}
           {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid={`link-source-${item.id}`}>

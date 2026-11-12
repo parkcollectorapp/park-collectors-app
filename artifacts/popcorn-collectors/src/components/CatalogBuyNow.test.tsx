@@ -108,18 +108,18 @@ describe('catalog marketplace purchase links', () => {
     expect(screen.queryByRole('link')).toBeNull();
     expect(mocks.listings.mock.calls.at(-1)![0].query.enabled).toBe(false);
   });
-  it('renders the button in real catalog cards and New Releases, using one shared lookup', () => {
+  it('routes new-release cards to prepaid owner pricing instead of a marketplace seller', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-11T17:00:00Z'));
     const item=referenceCatalogItems.find(item=>item.id==='2026-medallions-dlr-pirates-stitch')!;
     mocks.listings.mockReturnValue({data:[sale({id:'77',productCategory:'medallion',referenceItemId:item.id})],isError:false});
     const view=render(wrap(<ReferenceCard item={item} index={0}/>));
-    expect(screen.getByRole('link',{name:`Buy now — ${item.name}`}).getAttribute('href')).toBe('/listings/77');
+    expect(screen.getByRole('link',{name:`Buy now, ${item.name}, awaiting owner pricing`}).getAttribute('href')).toBe(`/release-requests?category=medallions&item=${item.id}`);
     view.unmount();
     mocks.listings.mockClear();
     render(wrap(<NewReleaseFeed buckets={[]} renderBucket={()=>null}/>));
     fireEvent.click(screen.getByRole('button',{name:/^Medallions,/}));
-    expect(screen.getByRole('link',{name:`Buy now — ${item.name}`}).getAttribute('href')).toBe('/listings/77');
+    expect(screen.getByRole('link',{name:`Buy now, ${item.name}, awaiting owner pricing`}).getAttribute('href')).toBe(`/release-requests?category=medallions&item=${item.id}`);
     expect(mocks.listings).toHaveBeenCalledTimes(1);
   });
 });

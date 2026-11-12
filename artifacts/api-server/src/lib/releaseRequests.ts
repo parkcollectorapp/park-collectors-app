@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type Stripe from 'stripe';
 import { db, bucketsTable, type PoolClient } from '@workspace/db';
-import { referenceCatalogItems, type ReferenceCategory } from '@workspace/api-zod/reference-catalog';
+import { referenceCatalogItems, isReferenceNewRelease, type ReferenceCategory } from '@workspace/api-zod/reference-catalog';
 import { MARKETPLACE_FEES, SHIPPING_DEADLINE_POLICY, FIGMENT_HOLIDAY_PREORDER, isCalculatedRelease, releaseShippingNotBefore } from '@workspace/api-zod/marketplace-policy';
 import type { ReleaseRequestCheckoutInput, ReleaseRequestOfferInput } from '@workspace/api-zod';
 import { loadCatalogDesigns } from './catalogDesignStore';
@@ -39,8 +39,7 @@ async function catalogTitle(category:string,id:string,requireNew:boolean) {
   }else{
     const item=referenceCatalogItems.find(item=>item.id===id&&item.category===category as ReferenceCategory);
     const monthStart=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).slice(0,7)+'-01';
-    if(item && (!requireNew || item.releaseStatus==='announced' && (!item.releaseDate||item.releaseDate>=monthStart) ||
-      item.releaseStatus==='available' && (item.releaseDate??item.reportedOn)>=monthStart)) return item.name;
+    if(item && (!requireNew || isReferenceNewRelease(item,monthStart))) return item.name;
   }
   throw new MarketplaceError('Choose an item currently shown in New Releases.',400);
 }
@@ -234,6 +233,19 @@ export class ReleaseRequests {
       }
     });
   }
+  async decline(id:string,seller:string) {
+    return this.locked(id,async()=>{
+      const row=await this.row(id);
+      const {rows:[profile]}=await this.sql.query("SELECT 1 FROM collector_profiles WHERE id=$1 AND member_type='Disney Shopper' AND group_confirmed=true",[seller]);
+      if(!profile) throw new MarketplaceError('Only reseller/shopper accounts can decline requests.',403);
+      if(row.buyer_id===seller) throw new MarketplaceError('You cannot decline your own purchase.',409);
+      if(row.state!=='open') throw new MarketplaceError('This request is no longer available.',409);
+      await this.sql.query(`UPDATE release_requests SET declined_by=array_append(declined_by,$2)
+        WHERE id=$1 AND NOT ($2=ANY(declined_by))`,[id,seller]);
+      await this.sql.query(`UPDATE member_notification_events SET read_at=coalesce(read_at,now())
+        WHERE source_id=$1 AND member_id=$2 AND kind='release_request'`,[id,seller]);
+    });
+  }
   async accept(id:string,seller:string) {
     return this.locked(id,async()=>{
       const row=await this.row(id);
@@ -241,7 +253,7 @@ export class ReleaseRequests {
       const {rows:[profile]}=await this.sql.query("SELECT 1 FROM collector_profiles WHERE id=$1 AND member_type='Disney Shopper' AND group_confirmed=true",[seller]);
       if(!profile) throw new MarketplaceError('Only reseller/shopper accounts can accept requests.',403);
       if(row.buyer_id===seller) throw new MarketplaceError('You cannot fulfill your own request.',409);
-      const {rows:[ready]}=await this.sql.query("SELECT 1 FROM release_requests WHERE id=$1 AND state='open'",[id]);
+      const {rows:[ready]}=await this.sql.query("SELECT 1 FROM release_requests WHERE id=$1 AND state='open' AND NOT ($2=ANY(declined_by))",[id,seller]);
       if(!ready) throw new MarketplaceError('Another shopper has already accepted this request, or the owner has canceled it.',409);
       if(!row.charge_id||!row.paid_at) throw new MarketplaceError('Verified payment is required.');
       const payout=await new Marketplace(this.sql,this.stripe).payoutStatus(seller);

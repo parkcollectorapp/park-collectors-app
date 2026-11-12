@@ -1,5 +1,6 @@
 import { pgTable, text, integer, boolean, timestamp, jsonb, index, uniqueIndex } from 'drizzle-orm/pg-core';
 import { createInsertSchema } from 'drizzle-zod';
+import { sql } from 'drizzle-orm';
 import { collectorProfilesTable } from './index';
 
 // Application procurement quotes and order snapshots, not a duplicate Stripe catalog.
@@ -35,6 +36,7 @@ export const releaseRequestsTable = pgTable('release_requests', {
   shippingDetails: jsonb('shipping_details').notNull(),
   shippingQuote: jsonb('shipping_quote'),
   state: text('state').notNull().default('checkout'),
+  declinedBy: text('declined_by').array().notNull().default(sql`'{}'::text[]`),
   checkoutSessionId: text('checkout_session_id').unique(),
   paymentIntentId: text('payment_intent_id').unique(),
   chargeId: text('charge_id').unique(),

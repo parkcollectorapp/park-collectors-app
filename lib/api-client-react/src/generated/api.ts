@@ -616,6 +616,74 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getAcceptReleaseRequestMutationOptions(options));
     }
 
+export const getDeclineReleaseRequestUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/release-requests/${id}/decline`
+}
+
+export const declineReleaseRequest = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeclineReleaseRequestUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeclineReleaseRequestMutationKey = () => ['declineReleaseRequest'] as const;
+
+export const getDeclineReleaseRequestMutationOptions = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declineReleaseRequest>>, TError,DeclineReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof declineReleaseRequest>>, TError,DeclineReleaseRequestMutationVariables, TContext> => {
+
+const mutationKey = getDeclineReleaseRequestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof declineReleaseRequest>>, DeclineReleaseRequestMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  declineReleaseRequest(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeclineReleaseRequestMutationResult = NonNullable<Awaited<ReturnType<typeof declineReleaseRequest>>>
+
+    export type DeclineReleaseRequestMutationError = ErrorType<ReleaseRequestFailureResponse>
+    export type DeclineReleaseRequestMutationVariables = {id: string}
+
+    export const useDeclineReleaseRequest = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declineReleaseRequest>>, TError,DeclineReleaseRequestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof declineReleaseRequest>>,
+        TError,
+        DeclineReleaseRequestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeclineReleaseRequestMutationOptions(options));
+    }
+
 export const getRefundReleaseRequestUrl = (id: string,) => {
 
 

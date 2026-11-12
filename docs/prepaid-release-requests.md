@@ -1,3 +1,26 @@
+# Buy now on every New Release
+
+All six release categories use the prepaid shopper **Buy now** flow on release
+cards and their catalog views. Existing non-new catalog merchandise keeps its
+separate marketplace purchase flow.
+
+The owner sets each release's item and shipping price in the price board.
+Figment and the Christmas Tree Truck retain their calculated-shipping rules.
+Unpriced or paused releases still show Buy now, but open a price-pending notice,
+not checkout. Owner links preselect the exact release in the price board.
+No payment, purchase, or shopper notification is created until a valid owner
+offer is checked out and payment is verified.
+
+Each eligible shopper receives their own notification and can accept or decline.
+A decline is private to that shopper, marks their alert read, suppresses pending
+opportunity notifications, and leaves the paid request open for others.
+First acceptance still creates only one fulfillment order. Buyer/owner history
+is retained; declines never initiate refunds.
+
+The additive `declined_by` column stores shopper dismissals internally. Responses
+expose only whether the viewer declined, not the other shoppers' identities.
+Apply the database schema update when publishing, without replacing member data.
+
 # Christmas Tree Truck prepaid request
 
 The owner approved the returning 2025 red **Holiday Christmas Tree Truck**
