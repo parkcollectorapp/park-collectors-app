@@ -13,6 +13,8 @@ import { calculateShipping } from './marketplaceShipping';
 import { preorderShippingListing } from './releaseRequests';
 import { FIGMENT_HOLIDAY_PREORDER } from '@workspace/api-zod/marketplace-policy';
 import { seedFigmentHolidayRelease } from './figmentHolidayRelease';
+import { seedChristmasTruckRequest } from './christmasTruckRequest';
+import { CHRISTMAS_TRUCK_REQUEST, releaseShippingNotBefore } from '@workspace/api-zod/marketplace-policy';
 import { notificationPayload } from './notificationPresentation';
 
 // A private, empty test schema is shared by two real PostgreSQL connections so
@@ -109,6 +111,38 @@ async function fixture(p=provider()){
 async function paid(){
   const f=await fixture();f.p.pay(f.row.checkout_session_id);await f.service.sync(f.input.requestId,'buyer');return f;
 }
+test('Christmas truck offer seeds $55 once and never overwrites later owner edits',async()=>{
+  assert.equal((await seedChristmasTruckRequest(a)).created,true);
+  const {rows:[offer]}=await a.query('SELECT * FROM release_request_offers WHERE item_id=$1',[CHRISTMAS_TRUCK_REQUEST.itemId]);
+  assert.equal(offer.item_cents,5500); assert.equal(offer.shipping_cents,0); assert.equal(offer.active,true);
+  await a.query('UPDATE release_request_offers SET active=false,item_cents=6000 WHERE id=$1',[offer.id]);
+  assert.equal((await seedChristmasTruckRequest(a)).created,false);
+  const {rows:[edited]}=await a.query('SELECT * FROM release_request_offers WHERE id=$1',[offer.id]);
+  assert.equal(edited.active,false); assert.equal(edited.item_cents,6000);
+  assert.equal((await a.query('SELECT count(*)::int n FROM release_alert_deliveries WHERE bucket_id=$1',[CHRISTMAS_TRUCK_REQUEST.itemId])).rows[0].n,0);
+});
+
+test('Christmas truck Buy now charges $55 plus signed shipping and uses acceptance, not Figment release day, for fulfillment',async()=>{
+  const p=provider(),service=new ReleaseRequests(a,p.api);
+  const offer=await service.saveOffer({category:'bucket',itemId:'310',itemCents:5500,shippingCents:9999,active:true});
+  assert.equal(offer.shipping_cents,0);
+  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
+    address:{name:'Fixture Buyer',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32830',country:'US'}};
+  await assert.rejects(service.checkout('buyer','buyer@example.com',input,'https://app.example'),/Calculate shipping/);
+  const quote=await calculateShipping(preorderShippingListing(offer),'buyer','32830','US',{apiKey:''});
+  await service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken},'https://app.example');
+  const {rows:[row]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[input.requestId]);
+  assert.equal(p.sessions.get(row.checkout_session_id).amount_total,5500+quote.shippingCents);
+  assert.equal(releaseShippingNotBefore('bucket','310'),null);
+  p.pay(row.checkout_session_id); await service.sync(row.id,'buyer');
+  await service.accept(row.id,'shopper-a');
+  const {rows:[order]}=await a.query('SELECT * FROM marketplace_orders WHERE id=$1',[row.id]);
+  assert.equal(order.gross_cents,5500+quote.shippingCents);
+  const hours=(new Date(order.ship_by).getTime()-Date.now())/3_600_000;
+  assert.ok(hours>119&&hours<=120,'already available truck ships within five days after acceptance');
+  assert.equal(order.shipping_quote.shippingCents,quote.shippingCents);
+});
+
 test('Figment preorder requires signed shipping and charges $55 plus the buyer-specific rate without adding processing twice',async()=>{
   const p=provider(),service=new ReleaseRequests(a,p.api);
   const offer=await service.saveOffer({category:'bucket',itemId:FIGMENT_HOLIDAY_PREORDER.itemId,itemCents:5500,shippingCents:9999,active:true});

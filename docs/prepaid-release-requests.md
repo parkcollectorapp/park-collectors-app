@@ -1,3 +1,22 @@
+# Christmas Tree Truck prepaid request
+
+The owner approved the returning 2025 red **Holiday Christmas Tree Truck**
+for the 2026 Animal Kingdom release at **$55 plus calculated shipping**.
+Its catalog/New Releases **Buy now** button opens the active prepaid shopper
+offer, not a made-up seller listing.
+
+The buyer sees the signed shipping rate and full total before consenting and
+paying. Existing processing fees are deducted from seller proceeds, not charged
+again to the buyer. Paid requests notify eligible shoppers; the first acceptance
+wins. Unlike the future Figment release, the truck's five-day shipping window
+starts on acceptance. Unassigned requests have no automatic refund deadline;
+the owner can cancel and refund them.
+
+An additive, idempotent startup seed creates this explicitly approved offer in
+each environment. It preserves subsequent owner price changes or pauses and
+never queues a new-design announcement for this re-release. Publish to make the
+offer available on the live app; development does not mutate production orders.
+
 # Prepaid release requests
 
 ## Owner setup and publishing

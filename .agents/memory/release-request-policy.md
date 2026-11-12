@@ -41,3 +41,14 @@ Normal specific-seller Buy now purchases remain separate. Accepted requests
 use existing marketplace fulfillment and post-delivery payout protections;
 this policy does not change accepted-order shipping obligations. Preserve
 purchase identity on retries and never infer payment from a redirect.
+
+The owner also authorized a prepaid shopper request for the returning red
+Holiday Christmas Tree Truck at **$55 before calculated shipping**.
+
+**Why:** The owner chose prepaid shopper requests rather than waiting for a
+marketplace seller, then explicitly supplied the $55 bucket selling price.
+
+**How to apply:** Treat this as an already-available Animal Kingdom re-release,
+not a future Figment preorder. Its shipping obligation starts at shopper
+acceptance. Do not reuse Figment's November 27 not-before date or trigger a
+new-design announcement campaign.

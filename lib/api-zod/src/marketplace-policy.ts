@@ -32,8 +32,22 @@ export const FIGMENT_HOLIDAY_PREORDER = {
   shipFromPostalCode: "32830",
 } as const;
 
+export const CHRISTMAS_TRUCK_REQUEST = {
+  itemId: "310",
+  offerId: "267db160-15f7-46e7-92e4-654f9b270310",
+  version: "20b8c36e-7853-49ef-9ee9-8e6260270310",
+  title: "Holiday Christmas Tree Truck",
+  itemCents: 5500,
+  shipFromPostalCode: "32830",
+} as const;
+
 export function isCalculatedRelease(category: string, itemId: string) {
-  return category === "bucket" && itemId === FIGMENT_HOLIDAY_PREORDER.itemId;
+  return category === "bucket" && [FIGMENT_HOLIDAY_PREORDER.itemId, CHRISTMAS_TRUCK_REQUEST.itemId].some(id => id === itemId);
+}
+
+// Shipping-rate calculation does not imply a future release date.
+export function releaseShippingNotBefore(category: string, itemId: string): string | null {
+  return category === "bucket" && itemId === FIGMENT_HOLIDAY_PREORDER.itemId ? FIGMENT_HOLIDAY_PREORDER.releaseDate : null;
 }
 
 export const BUNDLE_SAVINGS = { minimumItems: 3, platformDiscountPercent: 20, maximumItems: 20 } as const;

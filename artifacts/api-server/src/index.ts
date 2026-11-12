@@ -12,6 +12,7 @@ import { startMemberNotificationWorker } from "./lib/memberNotifications";
 import { startReleaseRequestWorker } from "./lib/releaseRequestWorker";
 import { initializeResellerListings } from "./lib/resellerListings";
 import { initializeFigmentHolidayRelease } from "./lib/figmentHolidayRelease";
+import { initializeChristmasTruckRequest } from "./lib/christmasTruckRequest";
 
 const rawPort = process.env["PORT"];
 
@@ -34,6 +35,8 @@ async function start() {
   await initializeMembership();
   const figmentRelease=await initializeFigmentHolidayRelease();
   logger.info({figmentRelease},"Owner-approved Figment preorder initialized");
+  const christmasTruckRequest = await initializeChristmasTruckRequest();
+  logger.info({ christmasTruckRequest }, "Owner-approved Christmas truck request initialized");
   const collectionTransfers = await applyApprovedCollectionTransfers();
   logger.info({ collectionTransfers }, "Approved owner collection transfers checked");
   const accountCleanups = await applyApprovedAccountCleanups();

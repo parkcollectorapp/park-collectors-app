@@ -11,7 +11,7 @@ import {
   type ReleaseRequestOfferInputCategory,
 } from '@workspace/api-client-react';
 import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
-import { isCalculatedRelease } from '@workspace/api-zod/marketplace-policy';
+import { isCalculatedRelease, releaseShippingNotBefore } from '@workspace/api-zod/marketplace-policy';
 import './release-requests.css';
 
 export type OfferCategory = ReleaseRequestOfferInputCategory;
@@ -43,13 +43,14 @@ export function ReleaseRequestProvider({ memberId, children }: { memberId?: stri
   const map = useMemo(() => memberId && !q.isError ? activeOfferMap(q.data) : new Map<string, ReleaseRequestOffer>(), [memberId, q.data, q.isError]);
   return <Offers.Provider value={map}>{children}</Offers.Provider>;
 }
-export function RequestReleaseButton({ category, itemId, name }: { category: OfferCategory; itemId: string; name: string }) {
+export function RequestReleaseButton({ category, itemId, name, buyNow = false }: { category: OfferCategory; itemId: string; name: string; buyNow?: boolean }) {
   const offer = useContext(Offers).get(`${category}:${itemId}`);
   if (!offer) return null;
   const calculated=isCalculatedRelease(category,itemId);
+  const label = buyNow ? 'Buy now' : releaseShippingNotBefore(category,itemId) ? 'Preorder' : 'Request this release';
   return <Link href={`/release-requests?offer=${encodeURIComponent(offer.id)}`} className="button-quiet rr-request-button"
-    aria-label={`${calculated?'Preorder':'Request this release'}, ${name}, ${centsText(offer.itemCents + offer.shippingCents)} ${calculated?'plus calculated shipping':'all-in'}`} data-testid={`button-request-release-${category}-${itemId}`}>
-    <PackageSearch size={15} aria-hidden="true" />{calculated?'Preorder':'Request this release'} · {centsText(offer.itemCents + offer.shippingCents)}{calculated?' + shipping':''}
+    aria-label={`${label}, ${name}, ${centsText(offer.itemCents + offer.shippingCents)} ${calculated?'plus calculated shipping':'all-in'}`} data-testid={`button-request-release-${category}-${itemId}`}>
+    <PackageSearch size={15} aria-hidden="true" />{label} · {centsText(offer.itemCents + offer.shippingCents)}{calculated?' + shipping':''}
   </Link>;
 }
 
@@ -142,7 +143,8 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
       {calculated&&currentQuote&&!resumed&&<p className="rr-foot" role="status">{currentQuote.label}{currentQuote.estimated?' · Estimated using the app’s package defaults.':''} · Shipping calculated from EPCOT; final total shown before payment.</p>}
     </div>
     <ul className="rr-policy">
-      {calculated&&<li><Clock size={15} aria-hidden="true" />Preorder: expected release November 27, 2026. Shopper ships within 5 days after release or acceptance, whichever is later. Availability is not guaranteed.</li>}
+      {releaseShippingNotBefore(offer.category,offer.itemId)&&<li><Clock size={15} aria-hidden="true" />Preorder: expected release November 27, 2026. Shopper ships within 5 days after release or acceptance, whichever is later. Availability is not guaranteed.</li>}
+      {offer.category==='bucket'&&offer.itemId==='310'&&<li><Clock size={15} aria-hidden="true" />2026 Animal Kingdom re-release. Shopper ships within 5 days of acceptance. Availability is not guaranteed.</li>}
       <li><ShieldCheck size={15} aria-hidden="true" />You pay now. Your request then goes to every Disney Shopper and Reseller; the first to accept fulfills it.</li>
       <li><Clock size={15} aria-hidden="true" />Requests stay open until a shopper accepts or the owner cancels and refunds you. There is no automatic seven-day refund.</li>
       <li><PackageSearch size={15} aria-hidden="true" />Sourcing is not guaranteed. Release quantities are limited and shoppers may not find it.</li>
@@ -236,7 +238,7 @@ function AcceptButton({ r }: { r: ReleaseRequest }) {
   };
   if (!open) return <button type="button" className="button-gold rr-small" onClick={() => setOpen(true)} data-testid={`button-accept-request-${r.id}`}><HandCoins size={15} aria-hidden="true" />Accept request</button>;
   return <div className="rr-confirm" role="group" aria-label={`Confirm accepting ${r.title}`}>
-    <p>Accepting is binding: you agree to buy, pack, and ship this item to the buyer {isCalculatedRelease(r.category,r.itemId)?'within 5 days after its November 27 release or acceptance, whichever is later':'within 5 days of acceptance'}. It becomes a normal order in My orders, and payout is released after delivery.</p>
+    <p>Accepting is binding: you agree to buy, pack, and ship this item to the buyer {releaseShippingNotBefore(r.category,r.itemId)?'within 5 days after its November 27 release or acceptance, whichever is later':'within 5 days of acceptance'}. It becomes a normal order in My orders, and payout is released after delivery.</p>
     <div className="money-row"><span>Your net proceeds after seller fees</span><strong data-testid={`text-net-${r.id}`}>{r.sellerNetCents != null ? centsText(r.sellerNetCents) : 'Shown after acceptance'}</strong></div>
     <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} data-testid={`checkbox-accept-${r.id}`} />I commit to the shipping deadline stated above and accept the net proceeds above.</label>
     <div className="rr-ticket-actions">
