@@ -59,8 +59,8 @@ test("isolated paid order: quote, label purchase, print link, automatic tracking
     const seed = async (id: string) => {
       await client.query(`INSERT INTO marketplace_orders
         (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,state,item_cents,shipping_cents,
-        gross_cents,fee_cents,platform_fee_cents,processing_fee_cents,net_cents,charge_id,shipping_details,shipping_quote)
-        VALUES ($1,1,'buyer','seller','fixture','Fixture','acct_fixture','paid',6000,1500,7500,754,500,254,6746,$2,$3,$4)`,
+        gross_cents,fee_cents,platform_fee_cents,processing_fee_cents,net_cents,charge_id,shipping_details,shipping_quote,paid_at)
+        VALUES ($1,1,'buyer','seller','fixture','Fixture','acct_fixture','paid',6000,1500,7500,754,500,254,6746,$2,$3,$4,now())`,
       [id, `ch_${id}`, JSON.stringify(to), JSON.stringify({ parcel, postalCode: "90210" })]);
     };
     const market = new Marketplace(client, stripe, provider);

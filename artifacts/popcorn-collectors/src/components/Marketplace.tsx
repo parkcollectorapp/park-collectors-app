@@ -10,7 +10,7 @@ import {
 } from '@workspace/api-client-react';
 import type { Listing, MarketplaceOrder } from '@workspace/api-client-react';
 import { apiFailure } from '@/components/CollectorProfileGate';
-import { availableActions, centsLabel, quote, stateLabels, type OrderActionName } from '@/lib/marketplaceMoney';
+import { availableActions, FINANCIAL_ACTIONS, centsLabel, quote, stateLabels, type OrderActionName } from '@/lib/marketplaceMoney';
 import './marketplace.css';
 import { orderItemLine } from '@/lib/marketplaceBundle';
 import { MarketplaceCheckout } from './MarketplaceCheckout';
@@ -20,6 +20,7 @@ import { CancellationBalance } from './CancellationBalance';
 import { cancellationStatus, cancellationStatusCopy, deadlineInfo, formatTimeLeft, payoutNote, sellerMoneyLines, shipmentBlocked } from '@/lib/shippingPolicy';
 import { BuyerSellerReview } from './SellerReviews';
 import { MakeOfferButton } from './MarketplaceOffers';
+import { DeliveryDecision, DeliveryIssueNotice, ResolveIssueForm, issueOpen, type IssueExtra } from './DeliveryDecision';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
 
@@ -93,9 +94,11 @@ function Address({ details }: { details: MarketplaceOrder['shippingDetails'] }) 
 const actionLabel: Record<OrderActionName, string> = {
   verify: 'Recheck payment', ship: 'Mark shipped', receive: 'Item received', confirm_delivery: 'Confirm delivery',
   release: 'Release funds to seller', refund: 'Refund buyer', cancel: 'Cancel order',
+  report_issue: 'Escalate to admin and hold funds', resolve_issue: 'Mark issue resolved',
 };
 const confirmCopy: Partial<Record<OrderActionName, string>> = {
-  receive: 'Confirm you received this item. This releases the funds to the seller and cannot be undone.',
+  receive: 'Confirm you received this item and it is satisfactory. This releases the funds to the seller and cannot be undone.',
+  report_issue: 'Send this problem to the admin? The seller payout stays on hold until the admin resolves it.',
   confirm_delivery: 'Confirm you have checked the carrier tracking and it shows delivered. No funds are transferred until you release them separately.',
   release: 'Release the seller payout now? This transfers funds from the platform Stripe balance.',
   refund: 'Refund the buyer in full? Refunds may take several days and can show as pending.',
@@ -116,13 +119,17 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
   const deadline = deadlineInfo(order);
   const cancelStatus = cancellationStatus(order);
   const role = { isBuyer: order.buyerId === meId, isSeller: order.sellerId === meId, isOwner };
-  const actions = availableActions(order.state, role).filter(action => !['buying', 'review'].includes(order.labelState ?? '') || action === 'verify').filter(action => action !== 'ship' || !blocked);
-  const run = (action: OrderActionName, extra?: { carrier: string; trackingNumber: string }) => {
+  const [accepted, setAccepted] = useState(false);
+  const held = issueOpen(order);
+  const labelBusy = ['buying', 'review'].includes(order.labelState ?? '');
+  const allActions = availableActions(order.state, role, held).filter(action => !labelBusy || !FINANCIAL_ACTIONS.includes(action)).filter(action => action !== 'ship' || !blocked);
+  const actions = allActions.filter(a => !['receive', 'report_issue', 'resolve_issue'].includes(a));
+  const run = (action: OrderActionName, extra?: { carrier: string; trackingNumber: string } | IssueExtra) => {
     const c = confirmCopy[action];
     if (c && !window.confirm(c)) return;
     setError('');
     act.mutate({ id: order.id, data: { action, ...extra } }, {
-      onSuccess: () => { setShipOpen(false); void qc.invalidateQueries({ queryKey: getGetMarketplaceOrdersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); },
+      onSuccess: updated => { setShipOpen(false); if (action === 'receive') setAccepted(true); if (updated && typeof updated === 'object' && 'id' in updated) qc.setQueryData<MarketplaceOrder[]>(getGetMarketplaceOrdersQueryKey(), old => old?.map(x => x.id === order.id ? { ...x, ...(updated as MarketplaceOrder) } : x)); void qc.invalidateQueries({ queryKey: getGetMarketplaceOrdersQueryKey() }); void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); },
       onError: e => setError(errText(e, 'The action could not be completed. Refresh to check delivery and payout status.')),
       onSettled: () => {
         // Delivery is saved before a payout attempt; refresh even if Stripe then
@@ -164,7 +171,10 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     {isOwner && (order.transferId || order.refundId) && <p className="order-meta">{order.transferId && `Transfer ${order.transferId}`} {order.refundId && `Refund ${order.refundId}`}</p>}
     {order.state === 'refund_pending' && cancelStatus === 'none' && <p className="market-warning">Refund requested with Stripe. It may take several days to complete.</p>}
     {['refund_failed', 'partial_refund_review', 'disputed'].includes(order.state) && <p className="market-warning">Funds release is blocked. The owner must review this payment in Stripe and resolve the refund or dispute.</p>}
-    {order.state === 'shipped' && role.isBuyer && <p className="order-meta">When the bucket arrives, confirm below. Confirming receipt releases the funds to the seller.</p>}
+    <DeliveryIssueNotice order={order} />
+    {role.isBuyer && <DeliveryDecision key={order.state} order={order} canAccept={allActions.includes('receive')} canReport={allActions.includes('report_issue')} pending={act.isPending} run={run} contactSeller={['paid', 'shipped', 'delivered', 'released'].includes(order.state)} />}
+    {allActions.includes('resolve_issue') && <ResolveIssueForm order={order} pending={act.isPending} run={run} />}
+    {accepted && role.isBuyer && <p className="success-message" role="status" data-testid={`text-accepted-${order.id}`}>Delivery accepted. {order.canReview ? 'If you like, leave the seller feedback below. It is optional.' : 'Thank you.'}</p>}
     {showMoney && !blocked && <ShippingLabelPanel order={order} isOwner={isOwner} onUseTracking={role.isSeller || isOwner ? prefillLabelTracking : undefined} />}
     {shipOpen && !blocked && <form className="ship-form" onSubmit={submitShip}><label>Carrier<input className="input-night" maxLength={100} value={carrier} onChange={e => setCarrier(e.target.value)} data-testid={`input-carrier-${order.id}`} /></label><label>Tracking number<input className="input-night" maxLength={200} value={tracking} onChange={e => setTracking(e.target.value)} data-testid={`input-tracking-${order.id}`} /></label><button className="button-gold" disabled={act.isPending} data-testid={`button-submit-ship-${order.id}`}>{act.isPending ? 'Saving…' : 'Save shipment'}</button></form>}
     {actions.length > 0 && <div className="order-actions">{actions.map(a => <button key={a} className={a === 'refund' || a === 'cancel' ? 'small-action danger-action' : a === 'verify' ? 'button-quiet' : 'button-gold'} disabled={act.isPending} onClick={() => a === 'ship' ? setShipOpen(!shipOpen) : run(a)} data-testid={`button-${a}-${order.id}`}>{a === 'verify' && <RefreshCw size={14} />}{a === 'receive' && <PackageCheck size={14} />}{act.isPending && act.variables?.data.action === a ? 'Working…' : actionLabel[a]}</button>)}</div>}

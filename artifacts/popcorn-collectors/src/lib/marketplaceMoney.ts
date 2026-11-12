@@ -20,17 +20,24 @@ export function validateListingMoney(type: string, price: number, shipping: numb
   return '';
 }
 export type OrderRole = { isBuyer: boolean; isSeller: boolean; isOwner: boolean };
-export type OrderActionName = 'verify' | 'ship' | 'receive' | 'confirm_delivery' | 'release' | 'refund' | 'cancel';
-export function availableActions(state: string, role: OrderRole): OrderActionName[] {
+export type OrderActionName = 'verify' | 'ship' | 'receive' | 'confirm_delivery' | 'release' | 'refund' | 'cancel' | 'report_issue' | 'resolve_issue';
+/** Buyer can accept delivery in any of these states; delivered allows a payout retry. */
+export const BUYER_ACCEPT_STATES = ['paid', 'shipped', 'delivered'];
+export const ISSUE_REPORT_STATES = ['paid', 'shipped', 'delivered', 'released'];
+/** Actions that move money; these wait while a shipping label is being bought or reviewed. */
+export const FINANCIAL_ACTIONS: OrderActionName[] = ['ship', 'receive', 'confirm_delivery', 'release', 'refund', 'cancel'];
+export function availableActions(state: string, role: OrderRole, issueOpen = false): OrderActionName[] {
   const out: OrderActionName[] = [];
   const pending = state === 'listed' || state === 'reserved';
   if (pending && (role.isBuyer || role.isOwner)) out.push('verify');
   if (state === 'paid' && role.isSeller) out.push('ship');
-  if (state === 'shipped' && role.isBuyer) out.push('receive');
+  if (BUYER_ACCEPT_STATES.includes(state) && role.isBuyer && !issueOpen) out.push('receive');
   if (state === 'shipped' && role.isOwner) out.push('confirm_delivery');
-  if (state === 'delivered' && role.isOwner) out.push('release');
+  if (state === 'delivered' && role.isOwner && !issueOpen) out.push('release');
   if (['paid', 'shipped', 'delivered'].includes(state) && role.isOwner) out.push('refund');
   if (pending && (role.isBuyer || role.isSeller || role.isOwner)) out.push('cancel');
+  if (ISSUE_REPORT_STATES.includes(state) && role.isBuyer && !issueOpen) out.push('report_issue');
+  if (role.isOwner && issueOpen) out.push('resolve_issue');
   return out;
 }
 export const stateLabels: Record<string, string> = {

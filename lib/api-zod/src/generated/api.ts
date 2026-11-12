@@ -2389,6 +2389,13 @@ export const GetMarketplaceOrdersResponseItem = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "deliveryIssue": zod.union([zod.object({
+  "category": zod.string(),
+  "details": zod.string(),
+  "reportedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "resolution": zod.string().nullish()
+}),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
   "cancellationFeeCents": zod.int().optional(),
@@ -2428,6 +2435,8 @@ export const ActOnMarketplaceOrderParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const actOnMarketplaceOrderBodyIssueDetailsMax = 2000;
+
 export const actOnMarketplaceOrderBodyCarrierMax = 100;
 
 export const actOnMarketplaceOrderBodyTrackingNumberMax = 200;
@@ -2435,7 +2444,9 @@ export const actOnMarketplaceOrderBodyTrackingNumberMax = 200;
 
 
 export const ActOnMarketplaceOrderBody = zod.object({
-  "action": zod.enum(['verify', 'ship', 'receive', 'confirm_delivery', 'release', 'refund', 'cancel']),
+  "action": zod.enum(['verify', 'ship', 'receive', 'confirm_delivery', 'release', 'refund', 'cancel', 'report_issue', 'resolve_issue']),
+  "issueCategory": zod.enum(['description', 'packaging', 'damage', 'missing', 'other']).optional(),
+  "issueDetails": zod.string().min(1).max(actOnMarketplaceOrderBodyIssueDetailsMax).optional(),
   "carrier": zod.string().min(1).max(actOnMarketplaceOrderBodyCarrierMax).optional(),
   "trackingNumber": zod.string().min(1).max(actOnMarketplaceOrderBodyTrackingNumberMax).optional()
 })
@@ -2484,6 +2495,13 @@ export const ActOnMarketplaceOrderResponse = zod.object({
   "comment": zod.string(),
   "reviewerName": zod.string(),
   "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "deliveryIssue": zod.union([zod.object({
+  "category": zod.string(),
+  "details": zod.string(),
+  "reportedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "resolution": zod.string().nullish()
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
@@ -2671,6 +2689,13 @@ export const BuyOrderLabelResponse = zod.object({
   "comment": zod.string(),
   "reviewerName": zod.string(),
   "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "deliveryIssue": zod.union([zod.object({
+  "category": zod.string(),
+  "details": zod.string(),
+  "reportedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "resolution": zod.string().nullish()
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),

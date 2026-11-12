@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { MarketplaceBundleItem } from './marketplaceBundleItem';
+import type { MarketplaceDeliveryIssue } from './marketplaceDeliveryIssue';
 import type { MarketplaceOrderShippingDetails } from './marketplaceOrderShippingDetails';
 import type { MarketplaceParcel } from './marketplaceParcel';
 import type { SellerReview } from './sellerReview';
@@ -36,6 +37,7 @@ export interface MarketplaceOrder {
   shippingLabel?: string;
   canReview?: boolean;
   review?: SellerReview | null;
+  deliveryIssue?: MarketplaceDeliveryIssue | null;
   /** @nullable */
   shipBy?: string | null;
   /** @nullable */

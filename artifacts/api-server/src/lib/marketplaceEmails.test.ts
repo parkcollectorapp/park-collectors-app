@@ -32,6 +32,19 @@ test("transactional buyer and seller emails contain accurate totals, tracking an
   assert.match(buildMarketplaceEmail(order, "delivered", "seller", "Seller").text, /not that a payout has succeeded/);
 });
 
+test("delivery invitations ask for inspection, problem escalation and optional feedback without claiming payout", () => {
+  const message=buildMarketplaceEmail(order,"delivery_review","buyer","Buyer");
+  assert.match(message.text,/carrier reports delivery/);
+  assert.match(message.text,/description, packaging, damages and any missing items/);
+  assert.match(message.text,/contact the seller, escalate a problem to an admin/);
+  assert.match(message.text,/Delivered and accepted/);
+  assert.match(message.text,/optional seller review/);
+  assert.match(message.text,/tracking alone does not release funds/);
+  assert.doesNotMatch(message.text,/added to your collection/);
+  assert.match(buildMarketplaceEmail(order,"issue_reported","buyer","Buyer").text,/Unreleased seller funds are on hold/);
+  assert.match(buildMarketplaceEmail(order,"issue_resolved","buyer","Buyer").text,/does not itself transfer funds/);
+});
+
 test("durable queue retries with identical content and keys, skips locks and stops uncertain late retries", async () => {
   const client = await pool.connect();
   const message = buildMarketplaceEmail(order, "paid", "buyer", "Fixture Buyer");

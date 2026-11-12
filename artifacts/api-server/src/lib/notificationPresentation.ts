@@ -3,6 +3,12 @@ import { FIGMENT_HOLIDAY_PREORDER } from "@workspace/api-zod/marketplace-policy"
 
 // Safe summaries shared by push and the private inbox: no message text or contact details.
 export function notificationPayload(event:Event){
+  if(event.kind==='order_delivery')return{memberId:event.member_id,title:'Your order is ready for delivery review',
+    body:'The carrier reports delivery. Check your item, report any problems, or accept delivery to release seller funds. Then leave an optional seller review.',
+    url:`/orders?order=${encodeURIComponent(event.source_id)}`,tag:`order-delivery:${event.source_id}`};
+  if(event.kind==='order_issue')return{memberId:event.member_id,title:'A buyer reported an order problem',
+    body:'Open the order to review the delivery issue. Unreleased seller funds are on hold pending admin resolution.',
+    url:`/orders?order=${encodeURIComponent(event.source_id)}`,tag:`order-issue:${event.source_id}`};
   if(event.kind==='release_announcement'&&event.source_id===FIGMENT_HOLIDAY_PREORDER.itemId)
     return{memberId:event.member_id,title:'New Figment Holiday Sweater bucket',
       body:'Coming to EPCOT November 27! Preorder for $55 plus shipping calculated before payment. Sourcing is not guaranteed.',

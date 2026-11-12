@@ -2145,7 +2145,9 @@
       "MarketplaceOrderAction": {
         "type":"object","required":["action"],
         "properties":{
-          "action":{"type":"string","enum":["verify","ship","receive","confirm_delivery","release","refund","cancel"]},
+          "action":{"type":"string","enum":["verify","ship","receive","confirm_delivery","release","refund","cancel","report_issue","resolve_issue"]},
+          "issueCategory":{"type":"string","enum":["description","packaging","damage","missing","other"]},
+          "issueDetails":{"type":"string","minLength":1,"maxLength":2000},
           "carrier":{"type":"string","minLength":1,"maxLength":100},
           "trackingNumber":{"type":"string","minLength":1,"maxLength":200}
         }
@@ -2170,6 +2172,13 @@
         "type":"object","required":["shipmentId","rates","testMode","shippingCollectedCents","netBeforePostageCents","parcel"],
         "properties":{"shipmentId":{"type":"string"},"rates":{"type":"array","items":{"$ref":"#/components/schemas/MarketplaceLabelRate"}},"testMode":{"type":"boolean"},"shippingCollectedCents":{"type":"integer"},"netBeforePostageCents":{"type":"integer"},"parcel":{"$ref":"#/components/schemas/MarketplaceParcel"}}
       },
+      "MarketplaceDeliveryIssue": {
+        "type":"object","required":["category","details","reportedAt"],
+        "properties":{
+          "category":{"type":"string"},"details":{"type":"string"},"reportedAt":{"type":"string"},
+          "resolvedAt":{"type":["string","null"]},"resolution":{"type":["string","null"]}
+        }
+      },
       "MarketplaceOrder": {
         "type":"object",
         "required":["id","buyerId","buyerName","sellerId","sellerName","bucketName","state","itemCents","shippingCents","grossCents","createdAt","carrier","trackingNumber","transferId","refundId","shippingDetails"],
@@ -2179,6 +2188,7 @@
           "platformFeeCents":{"type":["integer","null"]},"processingFeeCents":{"type":["integer","null"]},"feeModel":{"type":["string","null"]},
           "quantity":{"type":"integer"},"bundleDiscountCents":{"type":"integer"},"bundleItemCount":{"type":"integer"},"bundleItems":{"type":"array","items":{"$ref":"#/components/schemas/MarketplaceBundleItem"}},"shippingEstimated":{"type":"boolean"},"shippingLabel":{"type":"string"},
           "canReview":{"type":"boolean"},"review":{"anyOf":[{"$ref":"#/components/schemas/SellerReview"},{"type":"null"}]},
+          "deliveryIssue":{"anyOf":[{"$ref":"#/components/schemas/MarketplaceDeliveryIssue"},{"type":"null"}]},
           "shipBy":{"type":["string","null"]},"cancellationReason":{"type":["string","null"]},
           "cancellationFeeCents":{"type":"integer"},"cancellationFeeRecoveredCents":{"type":"integer"},"payoutDeductionCents":{"type":"integer"},"actualPayoutCents":{"type":["integer","null"]},
           "cancellationError":{"type":["string","null"]},

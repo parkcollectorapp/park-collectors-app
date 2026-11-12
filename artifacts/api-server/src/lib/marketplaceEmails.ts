@@ -13,7 +13,7 @@ let busy = false;
 
 // Called inside the order's transaction: no email for unverified payments,
 // failed shipment saves, rolled-back delivery, or historical orders.
-export async function enqueueMarketplaceEmails(client: SqlClient, orderId: string, event: MarketplaceEmailEvent) {
+export async function enqueueMarketplaceEmails(client: SqlClient, orderId: string, event: MarketplaceEmailEvent, revision?: string) {
   const { rows: [order] } = await client.query(`
     SELECT o.*,b.name AS buyer_name,b.email AS buyer_email,s.name AS seller_name,s.email AS seller_email,
       EXISTS(SELECT 1 FROM buckets WHERE id=o.bucket_id) AS is_catalog_bucket
@@ -22,9 +22,10 @@ export async function enqueueMarketplaceEmails(client: SqlClient, orderId: strin
   if (!order) throw new Error("Cannot queue marketplace email for a missing order.");
   if (event === "paid") await enqueueSaleNotification(client,order.seller_id,orderId);
   for (const role of ["buyer", "seller"] as const) {
+    if (event === "delivery_review" && role !== "buyer") continue;
     const email = order[`${role}_email`]?.trim();
     if (!email) continue;
-    const id = `market-order:${orderId}:${event}:${role}`;
+    const id = `market-order:${orderId}:${event}:${role}${revision?`:${revision}`:""}`;
     const message = buildMarketplaceEmail(order, event, role, order[`${role}_name`] ?? "");
     await client.query(`INSERT INTO marketplace_email_deliveries
       (id,order_id,member_id,event,recipient_role,email,message)

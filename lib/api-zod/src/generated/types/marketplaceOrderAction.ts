@@ -5,9 +5,16 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { MarketplaceOrderActionAction } from './marketplaceOrderActionAction';
+import type { MarketplaceOrderActionIssueCategory } from './marketplaceOrderActionIssueCategory';
 
 export interface MarketplaceOrderAction {
   action: MarketplaceOrderActionAction;
+  issueCategory?: MarketplaceOrderActionIssueCategory;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  issueDetails?: string;
   /**
      * @minLength 1
      * @maxLength 100

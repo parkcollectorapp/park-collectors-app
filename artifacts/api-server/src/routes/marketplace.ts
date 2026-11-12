@@ -18,6 +18,7 @@ import { negotiateOffer, offerRows } from "../lib/marketplaceOffers";
 import { checkoutSelection } from "../lib/marketplaceBundles";
 import { kickMemberNotifications } from "../lib/memberNotifications";
 import { orderTracking } from "../lib/orderTracking";
+import { notifyCarrierDelivery } from "../lib/orderDeliveryNotifications";
 import { GetOrderTrackingParams, GetOrderTrackingResponse } from "@workspace/api-zod";
 
 const router = Router();
@@ -69,10 +70,13 @@ async function member(req: Request) {
 async function orderRows(viewer: { id: string; admin: boolean }, orderId?: string) {
   const { rows } = await pool.query(`SELECT o.*,b.name AS buyer_name,s.name AS seller_name,
     r.id AS review_id,r.rating AS review_rating,r.comment AS review_comment,r.created_at AS review_created_at,
+    i.category AS issue_category,i.details AS issue_details,i.reported_at AS issue_reported_at,
+    i.resolved_at AS issue_resolved_at,i.resolution AS issue_resolution,
     coalesce((SELECT sum(a.amount_cents) FROM cancellation_fee_allocations a WHERE a.fee_order_id=o.id AND a.settled_at IS NOT NULL AND a.voided_at IS NULL),0)::int AS cancellation_recovered
     FROM marketplace_orders o
     JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
     LEFT JOIN seller_reviews r ON r.order_id=o.id
+    LEFT JOIN order_delivery_issues i ON i.order_id=o.id
     WHERE ($2::boolean OR o.buyer_id=$1 OR o.seller_id=$1) AND ($3::text IS NULL OR o.id=$3)
     ORDER BY o.created_at DESC`, [viewer.id,viewer.admin,orderId ?? null]);
   return rows.map(row => ({
@@ -100,6 +104,8 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,
     carrier: row.carrier, trackingNumber: row.tracking_number, transferId: row.transfer_id,
     refundId: row.refund_id, shippingDetails: row.shipping_details,
+    deliveryIssue: row.issue_reported_at ? {category:row.issue_category,details:row.issue_details,
+      reportedAt:row.issue_reported_at.toISOString(),resolvedAt:row.issue_resolved_at?.toISOString()??null,resolution:row.issue_resolution} : null,
     canReview: viewer.id === row.buyer_id && row.buyer_id !== row.seller_id && !row.review_id &&
       ["delivered","released","refunding","refunded"].includes(row.state) && Boolean(row.paid_at && row.delivered_at),
     review: row.review_id ? publicSellerReview({ id: row.review_id, rating: row.review_rating,
@@ -213,7 +219,12 @@ router.get("/collectors/marketplace/orders/:id/tracking", run(async (req, res) =
   const viewer = await member(req);
   const params = GetOrderTrackingParams.safeParse(req.params);
   if (!params.success) throw new MarketplaceError("Invalid order.", 400);
-  res.json(GetOrderTrackingResponse.parse(await orderTracking.forViewer(pool, params.data.id, viewer)));
+  const sql=await pool.connect();
+  try {
+    const progress=await orderTracking.forViewer(sql,params.data.id,viewer);
+    if(await notifyCarrierDelivery(sql,params.data.id,progress)) kickMemberNotifications();
+    res.json(GetOrderTrackingResponse.parse(progress));
+  } finally { sql.release(); }
 }, "Carrier tracking could not be loaded. Please try again shortly."));
 
 router.post("/collectors/marketplace/orders/:id/action", run(async (req, res) => {
@@ -222,9 +233,10 @@ router.post("/collectors/marketplace/orders/:id/action", run(async (req, res) =>
   const id = String(req.params.id);
   const body = ActOnMarketplaceOrderBody.safeParse(req.body);
   if (!body.success || !/^[0-9a-f-]{36}$/i.test(id)) throw new MarketplaceError("Invalid order action.", 400);
-  await withMarketplace(service => service.act(id, viewer.id, viewer.admin, body.data.action, body.data.carrier, body.data.trackingNumber));
+  await withMarketplace(service => service.act(id, viewer.id, viewer.admin, body.data.action, body.data.carrier, body.data.trackingNumber,body.data));
   const [result] = await orderRows(viewer, id);
   res.json(ActOnMarketplaceOrderResponse.parse(result));
+  kickMemberNotifications();
 }));
 
 export default router;

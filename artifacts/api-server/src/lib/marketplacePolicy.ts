@@ -25,7 +25,9 @@ export function mayAct(order: { buyer_id: string; seller_id: string; state: stri
   const allowed =
     action === "verify" && (admin || buyer || seller) ||
     action === "ship" && seller && order.state === "paid" ||
-    action === "receive" && buyer && order.state === "shipped" ||
+    action === "receive" && buyer && ["paid", "shipped", "delivered"].includes(order.state) ||
+    action === "report_issue" && buyer && ["paid", "shipped", "delivered", "released"].includes(order.state) ||
+    action === "resolve_issue" && admin ||
     action === "confirm_delivery" && admin && order.state === "shipped" ||
     action === "release" && admin && order.state === "delivered" ||
     action === "refund" && admin && ["paid", "shipped", "delivered", "refund_pending"].includes(order.state) ||

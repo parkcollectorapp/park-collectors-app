@@ -10,6 +10,7 @@ import { calculateShipping } from "./marketplaceShipping";
 import { sellerFees } from "@workspace/api-zod/marketplace-policy";
 import { enqueueMarketplaceEmails, processMarketplaceEmailQueue } from "./marketplaceEmails";
 import { MARKETPLACE_CHECKOUT_OPTIONS } from "./checkoutPaymentMethods";
+import { notifyCarrierDelivery } from "./orderDeliveryNotifications";
 
 after(async () => { await pool.end(); });
 
@@ -45,11 +46,16 @@ test("order actions reject outsiders, early release, seller delivery confirmatio
   assert.throws(() => mayAct({ ...order, state: "shipped" }, "seller", false, "receive"));
   assert.throws(() => mayAct(order, "buyer", false, "refund"));
   mayAct(order, "seller", false, "ship");
+  mayAct(order, "buyer", false, "receive");
+  mayAct({...order,state:"delivered"}, "buyer", false, "receive");
+  mayAct(order, "buyer", false, "report_issue");
+  assert.throws(() => mayAct(order,"seller",false,"report_issue"));
+  assert.throws(() => mayAct(order,"buyer",false,"resolve_issue"));
 });
 
 test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipment, delivery, one transfer, refunds and cancellation", async () => {
   const client = await pool.connect();
-  const tables = ["collector_profiles", "buckets", "listings", "marketplace_offers", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events"];
+  const tables = ["collector_profiles", "buckets", "listings", "marketplace_offers", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events", "order_delivery_issues"];
   const { rows: [before] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
   const sessions = new Map<string, Record<string, unknown>>();
   const transfers: { id: string; amount: number; destination: string; reversed: boolean; metadata: { marketplaceOrderId: string } }[] = [];
@@ -166,6 +172,21 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(order.fulfillment_policy, "ship-five-days-v1");
     assert.equal(order.ship_by!.getTime() - order.paid_at!.getTime(), 120 * 3600000);
     assert.equal(transfers.length, 0);
+    assert.equal(await notifyCarrierDelivery(client,order.id,{status:"in_transit",testMode:false}),false);
+    assert.equal(await notifyCarrierDelivery(client,order.id,{status:"delivered",testMode:true}),false);
+    assert.equal(await notifyCarrierDelivery(client,order.id,{status:"delivered",testMode:false}),true);
+    assert.equal(await notifyCarrierDelivery(client,order.id,{status:"delivered",testMode:false}),false);
+    assert.equal((await market.order(order.id)).state,"paid","carrier scans never change acceptance or transfer funds");
+    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1 AND event='delivery_review'",[order.id])).rowCount,1);
+    assert.equal((await client.query("SELECT * FROM member_notification_events WHERE kind='order_delivery' AND source_id=$1",[order.id])).rowCount,1);
+    await assert.rejects(market.act(order.id,"seller",false,"report_issue",undefined,undefined,{issueCategory:"damage",issueDetails:"Damaged"}),/not allowed/);
+    await assert.rejects(market.act(order.id,"buyer",false,"report_issue",undefined,undefined,{issueCategory:"damage",issueDetails:" "}),/Describe/);
+    await market.act(order.id,"buyer",false,"report_issue",undefined,undefined,{issueCategory:"damage",issueDetails:"Item arrived damaged"});
+    await assert.rejects(market.act(order.id,"buyer",false,"receive"),/on hold/);
+    assert.equal(transfers.length,0);
+    await assert.rejects(market.act(order.id,"buyer",false,"resolve_issue",undefined,undefined,{issueDetails:"No longer damaged"}),/not allowed/);
+    await market.act(order.id,"owner",true,"resolve_issue",undefined,undefined,{issueDetails:"Buyer and seller agreed a resolution"});
+    assert.equal(transfers.length,0,"resolution is not acceptance or a transfer");
     await assert.rejects(market.act(order.id, "owner", true, "release"), /not allowed/);
     await assert.rejects(market.act(order.id, "seller", false, "ship", "", ""), /required/);
     await market.act(order.id, "seller", false, "ship", "USPS", "TEST-TRACKING");
@@ -216,6 +237,12 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await market.act(catalogOrder.id, "seller", false, "ship", "USPS", "TEST-CATALOG");
     assert.equal((await client.query("SELECT * FROM bucket_states")).rowCount, 0, "shipment alone is not ownership");
     await market.act(catalogOrder.id, "owner", true, "confirm_delivery");
+    await market.act(catalogOrder.id,"buyer",false,"report_issue",undefined,undefined,{issueCategory:"description",issueDetails:"Not as described"});
+    const transfersBeforeHold=transfers.length;
+    await assert.rejects(market.act(catalogOrder.id,"owner",true,"release"),/on hold/);
+    await assert.rejects(market.act(catalogOrder.id,"buyer",false,"receive"),/on hold/);
+    assert.equal(transfers.length,transfersBeforeHold);
+    await market.act(catalogOrder.id,"owner",true,"resolve_issue",undefined,undefined,{issueDetails:"Resolved with buyer"});
     const added = (await client.query("SELECT * FROM bucket_states")).rows;
     assert.equal(added.length, 1);
     assert.equal(added[0].member_id, "buyer");
@@ -230,13 +257,15 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     const { rows: [repeat] } = await client.query("SELECT * FROM marketplace_orders WHERE listing_id=6");
     const paid6 = sessions.get(repeat.checkout_session_id)!; paid6.status = "complete"; paid6.payment_status = "paid";
     await market.act(repeat.id, "buyer", false, "verify");
-    await market.act(repeat.id, "seller", false, "ship", "USPS", "TEST-REPEAT");
-    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1", [repeat.id])).rowCount, 4);
+    // Reproduce the live bug: label/tracking exists, seller forgot Mark shipped.
+    await client.query("UPDATE marketplace_orders SET carrier='USPS',tracking_number='TEST-REPEAT',label_state='purchased' WHERE id=$1",[repeat.id]);
+    assert.equal((await market.order(repeat.id)).state,"paid");
+    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1", [repeat.id])).rowCount, 2);
 
     // Failure writing the collection must roll back delivery as well.
     await client.query("ALTER TABLE bucket_states ADD CONSTRAINT fixture_ownership_failure CHECK (owned=false) NOT VALID");
     await assert.rejects(market.act(repeat.id, "buyer", false, "receive"), /fixture_ownership_failure/);
-    assert.equal((await market.order(repeat.id)).state, "shipped");
+    assert.equal((await market.order(repeat.id)).state, "paid");
     assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1 AND event='delivered'", [repeat.id])).rowCount, 0);
     assert.equal((await client.query("SELECT owned FROM bucket_states")).rows[0].owned, false);
     await client.query("ALTER TABLE bucket_states DROP CONSTRAINT fixture_ownership_failure");
@@ -254,14 +283,16 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(preserved[0].purchase_location, "Saved location");
     assert.equal(preserved[0].memory, "Saved memory");
     payoutReady = true;
-    await market.act(repeat.id, "owner", true, "release");
+    const originalDeliveredAt=(await market.order(repeat.id)).delivered_at;
+    await market.act(repeat.id, "buyer", false, "receive");
+    assert.equal((await market.order(repeat.id)).delivered_at?.getTime(),originalDeliveredAt?.getTime(),"buyer payout retry preserves receipt date");
     assert.equal((await client.query("SELECT * FROM bucket_states")).rowCount, 1);
 
     // Repeated provider callbacks and queue attempts cannot duplicate messages.
     await market.act(order.id, "buyer", false, "verify");
     for (const event of ["paid", "shipped", "delivered"] as const) await enqueueMarketplaceEmails(client, order.id, event);
     const firstOrderMail = (await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1", [order.id])).rows;
-    assert.equal(firstOrderMail.length, 6);
+    assert.equal(firstOrderMail.length, 11, "six lifecycle emails, one delivery-review invitation and four issue updates");
     assert.match(firstOrderMail.find(row => row.event === "paid" && row.recipient_role === "seller").message.subject, /You made a sale!/);
     assert.match(firstOrderMail.find(row => row.event === "shipped" && row.recipient_role === "buyer").message.text, /USPS[\s\S]*TEST-TRACKING/);
     assert.doesNotMatch(firstOrderMail.find(row => row.event === "delivered" && row.recipient_role === "buyer").message.text, /added to your collection/, "non-catalog merchandise must not claim collection ownership");

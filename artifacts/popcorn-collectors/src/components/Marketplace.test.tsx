@@ -39,8 +39,12 @@ describe('marketplace money', () => {
     const seller = { isBuyer: false, isSeller: true, isOwner: false };
     const owner = { isBuyer: false, isSeller: false, isOwner: true };
     expect(availableActions('paid', seller)).toEqual(['ship']);
-    expect(availableActions('paid', buyer)).toEqual([]);
-    expect(availableActions('shipped', buyer)).toEqual(['receive']);
+    expect(availableActions('paid', buyer)).toEqual(['receive', 'report_issue']);
+    expect(availableActions('shipped', buyer)).toEqual(['receive', 'report_issue']);
+    expect(availableActions('delivered', buyer)).toEqual(['receive', 'report_issue']);
+    expect(availableActions('released', buyer)).toEqual(['report_issue']);
+    expect(availableActions('shipped', buyer, true)).toEqual([]);
+    expect(availableActions('delivered', owner, true)).toEqual(['refund', 'resolve_issue']);
     expect(availableActions('shipped', owner)).toEqual(['confirm_delivery', 'refund']);
     expect(availableActions('delivered', owner)).toEqual(['release', 'refund']);
     expect(availableActions('released', owner)).toEqual([]);

@@ -16,4 +16,6 @@ export const MarketplaceOrderActionAction = {
   release: 'release',
   refund: 'refund',
   cancel: 'cancel',
+  report_issue: 'report_issue',
+  resolve_issue: 'resolve_issue',
 } as const;

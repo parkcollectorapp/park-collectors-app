@@ -1,4 +1,4 @@
-export type MarketplaceEmailEvent = "paid" | "shipped" | "delivered" | "canceled";
+export type MarketplaceEmailEvent = "paid" | "shipped" | "delivered" | "canceled" | "delivery_review" | "issue_reported" | "issue_resolved";
 export type MarketplaceEmailRole = "buyer" | "seller";
 export type MarketplaceEmailMessage = { subject: string; text: string; html: string };
 export interface MarketplaceEmailOrder {
@@ -23,10 +23,19 @@ export function buildMarketplaceEmail(
   order: MarketplaceEmailOrder, event: MarketplaceEmailEvent, role: MarketplaceEmailRole, name: string,
 ): MarketplaceEmailMessage {
   const buyer = role === "buyer";
-  const subject = event === "canceled" ? `Sale canceled and refunded: ${order.bucket_name}` : event === "paid"
+  const subject = event === "delivery_review" ? `Delivery reported — please check your order: ${order.bucket_name}`
+    : event === "issue_reported" ? `Delivery problem reported: ${order.bucket_name}`
+    : event === "issue_resolved" ? `Delivery problem reviewed: ${order.bucket_name}`
+    : event === "canceled" ? `Sale canceled and refunded: ${order.bucket_name}` : event === "paid"
     ? buyer ? `Purchase confirmed: ${order.bucket_name}` : `You made a sale! ${order.bucket_name}`
     : event === "shipped" ? `Shipping update: ${order.bucket_name}` : `Delivery confirmed: ${order.bucket_name}`;
-  const intro = event === "canceled"
+  const intro = event === "delivery_review"
+    ? "The carrier reports delivery. Have you received the item, and is everything satisfactory? Check the description, packaging, damages and any missing items. Open My orders to contact the seller, escalate a problem to an admin, or mark Delivered and accepted to release the seller funds. You can then leave an optional seller review. Carrier tracking alone does not release funds."
+    : event === "issue_reported"
+    ? "The buyer reported a problem and requested admin review. Open My orders to see the details and contact the other member. Unreleased seller funds are on hold until an admin records a resolution. A transfer already made cannot be automatically recalled."
+    : event === "issue_resolved"
+    ? "An admin recorded a resolution to the delivery problem. Open My orders to review it. Resolving a problem does not itself transfer funds or confirm the buyer accepted the item."
+    : event === "canceled"
     ? buyer ? "This unshipped sale has been canceled. Stripe has confirmed your full refund. Your bank determines when it appears in your account."
       : "This unshipped sale has been canceled and the buyer fully refunded. Do not ship this order. Your cancellation fee is owed and will be deducted from future seller payouts; any unpaid remainder carries forward."
     : event === "paid"
@@ -35,7 +44,7 @@ export function buildMarketplaceEmail(
     : event === "shipped"
       ? buyer ? "Your seller has marked your order as shipped. When it arrives, open My orders and tap Item received to confirm delivery."
         : "Your shipment details have been saved. The carrier and tracking number are shown below. Open My orders to check order status."
-      : buyer ? `Delivery of your order has been confirmed.${order.is_catalog_bucket ? " This bucket has been added to your collection; any existing purchase details and memories are preserved." : ""}`
+      : buyer ? `Delivery of your order has been confirmed. Please leave an optional seller review in My orders; a review is never required for payout.${order.is_catalog_bucket ? " This bucket has been added to your collection; any existing purchase details and memories are preserved." : ""}`
         : "Delivery of your sale has been confirmed. Open My orders to check the seller payout status. This email confirms delivery, not that a payout has succeeded.";
   // The published origin was verified through deployment information. Never use
   // request Host headers or development domains in transactional member emails.

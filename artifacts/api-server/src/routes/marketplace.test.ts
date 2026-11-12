@@ -14,6 +14,13 @@ const storedOrder = {
   shipping_details: { name: "Private recipient", address: { line1: "Private address" } },
 };
 mock.module("@workspace/db", { namedExports: { ...actualDb, pool: {
+  connect: async () => ({
+    query: async (sql: string, params: unknown[]) => {
+      if (sql.includes("SELECT id,carrier,tracking_number")) return { rows: params[2] || ["buyer", "seller"].includes(String(params[1])) ? [storedOrder] : [] };
+      return {rows:[]};
+    },
+    release: () => {},
+  }),
   query: async (sql: string, params: unknown[]) => {
     if (sql.includes("FROM collector_profiles WHERE")) return { rows: params[0] === "missing" ? [] : [{ id: params[0], email: `${params[0]}@example.invalid`, group_confirmed: true }] };
     if (sql.includes("JOIN collector_profiles")) return { rows: params[1] || ["buyer", "seller"].includes(String(params[0])) ? [storedOrder] : [] };

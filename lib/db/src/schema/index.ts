@@ -300,6 +300,8 @@ export const sellerPayoutAccountsTable = pgTable("seller_payout_accounts", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export * from "./orderDeliveryIssues";
+
 export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   stockReserved: boolean("stock_reserved").notNull().default(false),
   bundleItems: jsonb("bundle_items").$type<Array<{

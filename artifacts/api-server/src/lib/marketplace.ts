@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { assertNoDeliveryIssue, recordDeliveryIssue } from "./orderDeliveryIssues";
 import { checkoutSelection, bundleAmounts, orderListingIds, type BundleItem } from "./marketplaceBundles";
 import type Stripe from "stripe";
 import { enqueueMarketplaceEmails } from "./marketplaceEmails";
@@ -255,10 +256,16 @@ export class Marketplace {
     } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
   }
 
-  async act(id: string, actor: string, admin: boolean, action: string, carrier?: string, tracking?: string) {
+  async act(id: string, actor: string, admin: boolean, action: string, carrier?: string, tracking?: string,
+    issue?: { issueCategory?: string; issueDetails?: string }) {
     await this.withOrderLock(id, async () => {
       let order = await this.order(id);
       mayAct(order, actor, admin, action);
+      if (action === "report_issue" || action === "resolve_issue") {
+        if (!order.paid_at || !order.charge_id) throw new MarketplaceError("A verified paid order is required.",409);
+        await recordDeliveryIssue(this.sql,id,actor,action,issue);
+        return;
+      }
       if (["buying", "review"].includes(order.label_state ?? "") && action !== "verify")
         throw new MarketplaceError("Check the uncertain shipping-label purchase before changing this order or releasing funds.", 409);
       if (action === "verify") { await this.reconcile(id); return; }
@@ -284,6 +291,11 @@ export class Marketplace {
         return;
       }
       if (action === "receive" || action === "confirm_delivery") {
+        await assertNoDeliveryIssue(this.sql,id);
+        if (!order.paid_at || !order.charge_id) throw new MarketplaceError("A verified paid order is required before accepting delivery.",409);
+        // A payout failure must not strand a buyer behind an owner-only retry.
+        // Preserve the original delivery timestamp/collection/email on retry.
+        if (order.state === "delivered" && action === "receive") { await this.release(order); return; }
         // One atomic statement: a catalog purchase cannot become delivered
         // without updating its buyer's collection. Non-catalog reseller items
         // have no buckets row and deliberately do not enter the bucket catalog.
@@ -348,6 +360,7 @@ export class Marketplace {
   }
 
   private async releaseWithSellerLock(order: Order) {
+    await assertNoDeliveryIssue(this.sql,order.id);
     if (order.state !== "delivered" || !order.charge_id || order.transfer_id) throw new MarketplaceError("Delivery confirmation is required before releasing funds.");
     const charge = await this.stripe.charges.retrieve(order.charge_id);
     if (!charge.paid || charge.refunded || charge.amount_refunded > 0 || charge.disputed || charge.amount !== order.gross_cents) {

@@ -1563,10 +1563,29 @@ export const MarketplaceOrderActionAction = {
   release: 'release',
   refund: 'refund',
   cancel: 'cancel',
+  report_issue: 'report_issue',
+  resolve_issue: 'resolve_issue',
+} as const;
+
+export type MarketplaceOrderActionIssueCategory = typeof MarketplaceOrderActionIssueCategory[keyof typeof MarketplaceOrderActionIssueCategory];
+
+
+export const MarketplaceOrderActionIssueCategory = {
+  description: 'description',
+  packaging: 'packaging',
+  damage: 'damage',
+  missing: 'missing',
+  other: 'other',
 } as const;
 
 export interface MarketplaceOrderAction {
   action: MarketplaceOrderActionAction;
+  issueCategory?: MarketplaceOrderActionIssueCategory;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  issueDetails?: string;
   /**
      * @minLength 1
      * @maxLength 100
@@ -1638,6 +1657,16 @@ export interface MarketplaceLabelQuote {
   parcel: MarketplaceParcel;
 }
 
+export interface MarketplaceDeliveryIssue {
+  category: string;
+  details: string;
+  reportedAt: string;
+  /** @nullable */
+  resolvedAt?: string | null;
+  /** @nullable */
+  resolution?: string | null;
+}
+
 /**
  * @nullable
  */
@@ -1670,6 +1699,7 @@ export interface MarketplaceOrder {
   shippingLabel?: string;
   canReview?: boolean;
   review?: SellerReview | null;
+  deliveryIssue?: MarketplaceDeliveryIssue | null;
   /** @nullable */
   shipBy?: string | null;
   /** @nullable */

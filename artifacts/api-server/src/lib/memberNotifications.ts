@@ -1,4 +1,5 @@
 import { pool, type PoolClient } from "@workspace/db";
+import { isAdminEmail } from "./collectorAccess";
 import { logger } from "./logger";
 import { sendMemberPush, sendMessageEmail, sendOfferEmail, sendWishlistEmail, type NotificationSql } from "./memberNotificationTransport";
 import { wishlistListingStillRelevant } from "./wishlistListingAlerts";
@@ -18,6 +19,13 @@ export async function enqueueSaleNotification(sql: NotificationSql, memberId: st
 }
 
 export async function notificationStillRelevant(sql: NotificationSql, event: Event) {
+  if (event.kind === "order_delivery" || event.kind === "order_issue") {
+    const {rows:[order]}=await sql.query(`SELECT buyer_id,seller_id,state,paid_at FROM marketplace_orders WHERE id=$1`,[event.source_id]);
+    if (!order?.paid_at) return false;
+    if (event.kind === "order_delivery") return order.buyer_id===event.member_id && ["paid","shipped","delivered"].includes(order.state);
+    const {rows:[profile]}=await sql.query("SELECT email FROM collector_profiles WHERE id=$1",[event.member_id]);
+    return order.seller_id===event.member_id || (!!profile && isAdminEmail(profile.email));
+  }
   if(event.kind==='release_announcement'){
     const {rows}=await sql.query(`SELECT 1 FROM buckets b JOIN collector_profiles p ON p.id=$2
       WHERE b.id=$1 AND p.group_confirmed=true`,[event.source_id,event.member_id]);

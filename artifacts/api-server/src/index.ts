@@ -6,6 +6,7 @@ import { applyApprovedCollectionTransfers } from "./lib/ownerCollectionTransfer"
 import { applyApprovedAccountCleanups } from "./lib/approvedAccountCleanup";
 import { startWelcomeWorker } from "./lib/memberWelcomes";
 import { startMarketplaceEmailWorker } from "./lib/marketplaceEmails";
+import { startOrderDeliveryWorker } from "./lib/orderDeliveryNotifications";
 import { startShippingDeadlineWorker } from "./lib/shippingDeadlineWorker";
 import { startReferralWorker } from "./lib/referrals";
 import { startMemberNotificationWorker } from "./lib/memberNotifications";
@@ -49,6 +50,7 @@ async function start() {
   const { default: app } = await import("./app");
   startWelcomeWorker();
   startMarketplaceEmailWorker();
+  startOrderDeliveryWorker();
   startShippingDeadlineWorker();
   startReferralWorker();
   startMemberNotificationWorker();
