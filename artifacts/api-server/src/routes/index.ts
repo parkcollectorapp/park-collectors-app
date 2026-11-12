@@ -18,10 +18,12 @@ import releaseResearchRouter from "./releaseResearch";
 import accountDeletionRouter from "./accountDeletion";
 import reviewerAccessRouter from "./reviewerAccess";
 import releaseRequestsRouter from "./releaseRequests";
+import memberAccountsRouter from "./memberAccounts";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(memberAccountsRouter);
 router.use(releaseRequestsRouter);
 router.use(accountDeletionRouter);
 router.use(reviewerAccessRouter);

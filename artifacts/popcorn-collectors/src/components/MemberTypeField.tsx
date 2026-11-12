@@ -12,8 +12,8 @@ export function MemberTypeField({ value, onChange, required = false }: {
     <select className="input-night" value={value} required={required} onChange={event => onChange(memberTypeChoice(event.target.value))}>
       <option value="" disabled>Choose your member type</option>
       <option value="Collector">Collector</option>
-      <option value="Admirer">Admirer</option>
-      <option value="Disney Shopper">Reseller</option>
+      {value === 'Admirer' && <option value="Admirer" disabled>Admirer (previous selection)</option>}
+      <option value="Disney Shopper">Shopper/Reseller</option>
     </select>
   </label>;
 }

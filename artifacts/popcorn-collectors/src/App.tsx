@@ -1,3 +1,4 @@
+import { OwnerMembers, AccountSecurity } from './components/OwnerMembers';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
 import { MobileAccountMenu, MobileNotificationLink } from './components/MobileAccountMenu';
@@ -718,6 +719,7 @@ function Account() {
       {message && <p className={message.startsWith('Your') ? 'success-message' : 'form-error'} role="status">{message}</p>}
       <button className="button-gold form-submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save preferences'}</button>
     </form>
+    <AccountSecurity />
     <AccountDeletionHistory />
     <ContactSection />
   </>;
@@ -740,7 +742,7 @@ function Admin() {
     <ListingWithdrawalReport ownerId={me?.id} />
     <MemberUsageReport ownerId={me?.id} />
     <AccountDeletionQueue ownerId={me?.id} />
-    <section className="admin-members"><TitleBlock eyebrow="RECENT ACCOUNTS" title="Collector roster" />{data.members.length ? <div className="admin-table"><div className="admin-row admin-head"><span>Name</span><span>Email</span><span>Phone</span><span>Joined</span><span>Access</span></div>{data.members.map(m => <div className="admin-row" key={m.id}><strong>{m.name} <FoundingBadge show={isFoundingFlag(m)} compact /></strong><span>{m.email}</span><span>{m.phone}</span><span>{new Date(m.joinedAt).toLocaleDateString()}</span><span>{m.isAdmin ? 'Admin' : 'Collector'}</span></div>)}</div> : <EmptyState title="No member records yet" detail="New accounts will appear here when the server has them." icon={CircleUserRound} />}</section>
+    <OwnerMembers ownerId={me?.id} />
     <AdminOrders meId={me?.id} />
     <ContributionModeration />
     <section>

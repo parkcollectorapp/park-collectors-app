@@ -862,6 +862,52 @@
         }
       }
     },
+    "/collectors/me/sign-in-email": {
+      "post": {
+        "operationId": "syncMySignInEmail",
+        "responses": {
+          "200": {"description": "Member's verified primary sign-in email synchronized", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MemberSignInEmail"}}}},
+          "400": {"description": "Verified primary email required"},
+          "401": {"description": "Sign in required"},
+          "404": {"description": "Member profile not found"},
+          "409": {"description": "Email already belongs to a different member"},
+          "503": {"description": "Sign-in provider unavailable"}
+        }
+      }
+    },
+    "/collectors/admin/members": {
+      "get": {
+        "operationId": "getOwnerMembers",
+        "responses": {
+          "200": {"description": "Owner-only member roster", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/OwnerMember"}}}}}
+        }
+      }
+    },
+    "/collectors/admin/members/{id}": {
+      "patch": {
+        "operationId": "updateOwnerMember",
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OwnerMemberUpdate"}}}},
+        "responses": {
+          "200": {"description": "Updated member", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OwnerMember"}}}},
+          "400": {"description": "Invalid changes"},
+          "403": {"description": "Owner access required or protected owner account"},
+          "404": {"description": "Member not found"},
+          "409": {"description": "Member changed since opening"}
+        }
+      }
+    },
+    "/collectors/admin/members/{id}/sign-in-help": {
+      "get": {
+        "operationId": "getMemberSignInHelp",
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}],
+        "responses": {
+          "200": {"description": "Verified sign-in information and safe self-service instructions", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MemberSignInHelp"}}}},
+          "404": {"description": "Member not found"},
+          "503": {"description": "Sign-in provider unavailable"}
+        }
+      }
+    },
     "/collectors/admin": {
       "get": {
         "operationId": "getAdminStats",
@@ -2203,6 +2249,49 @@
           "membershipError":{"type":["string","null"]},
           "stripeMode":{"type":"string","enum":["live","test","unavailable"]},
           "months":{"type":"array","items":{"$ref":"#/components/schemas/OwnerSalesMonth"}}
+        }
+      },
+      "OwnerMember": {
+        "type": "object",
+        "required": ["id", "name", "email", "phone", "memberType", "joinedAt", "isAdmin", "suspended", "suspensionReason", "version"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "email": {"type": "string"},
+          "phone": {"type": "string"},
+          "memberType": {"type": ["string", "null"], "enum": ["Collector", "Admirer", "Disney Shopper", null]},
+          "joinedAt": {"type": "string"},
+          "isAdmin": {"type": "boolean"},
+          "suspended": {"type": "boolean"},
+          "suspensionReason": {"type": "string"},
+          "version": {"type": "string"}
+        }
+      },
+      "OwnerMemberUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "phone", "memberType", "suspended", "suspensionReason", "version"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "maxLength": 120},
+          "phone": {"type": "string", "maxLength": 40},
+          "memberType": {"type": ["string", "null"], "enum": ["Collector", "Admirer", "Disney Shopper", null]},
+          "suspended": {"type": "boolean"},
+          "suspensionReason": {"type": "string", "maxLength": 500},
+          "version": {"type": "string", "minLength": 1}
+        }
+      },
+      "MemberSignInEmail": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {"email": {"type": "string"}}
+      },
+      "MemberSignInHelp": {
+        "type": "object",
+        "required": ["email", "passwordEnabled", "instructions"],
+        "properties": {
+          "email": {"type": "string"},
+          "passwordEnabled": {"type": "boolean"},
+          "instructions": {"type": "string"}
         }
       },
       "AdminStats": {

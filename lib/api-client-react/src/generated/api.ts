@@ -90,9 +90,13 @@ import type {
   MemberNotificationUnreadCount,
   MemberPushRemoval,
   MemberPushSubscription,
+  MemberSignInEmail,
+  MemberSignInHelp,
   MemberUsageReport,
   MemberWelcome,
   OrderTrackingProgress,
+  OwnerMember,
+  OwnerMemberUpdate,
   OwnerSalesReport,
   Profile,
   ProfileInput,
@@ -7242,6 +7246,299 @@ export function useGetMember<TData = Awaited<ReturnType<typeof getMember>>, TErr
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetMemberQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSyncMySignInEmailUrl = () => {
+
+
+
+
+  return `/api/collectors/me/sign-in-email`
+}
+
+export const syncMySignInEmail = async ( options?: Parameters<typeof customFetch>[1]): Promise<MemberSignInEmail> => {
+
+  return customFetch<MemberSignInEmail>(getSyncMySignInEmailUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSyncMySignInEmailMutationKey = () => ['syncMySignInEmail'] as const;
+
+export const getSyncMySignInEmailMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncMySignInEmail>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncMySignInEmail>>, TError,void, TContext> => {
+
+const mutationKey = getSyncMySignInEmailMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncMySignInEmail>>, void> = () => {
+
+
+          return  syncMySignInEmail(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncMySignInEmailMutationResult = NonNullable<Awaited<ReturnType<typeof syncMySignInEmail>>>
+
+    export type SyncMySignInEmailMutationError = ErrorType<void>
+
+
+    export const useSyncMySignInEmail = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncMySignInEmail>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof syncMySignInEmail>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getSyncMySignInEmailMutationOptions(options));
+    }
+
+export const getGetOwnerMembersUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/members`
+}
+
+export const getOwnerMembers = async ( options?: Parameters<typeof customFetch>[1]): Promise<OwnerMember[]> => {
+
+  return customFetch<OwnerMember[]>(getGetOwnerMembersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOwnerMembersQueryKey = () => {
+    return [
+    `/api/collectors/admin/members`
+    ] as const;
+    }
+
+
+export const getGetOwnerMembersQueryOptions = <TData = Awaited<ReturnType<typeof getOwnerMembers>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerMembers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOwnerMembersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnerMembers>>> = ({ signal }) => getOwnerMembers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnerMembers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOwnerMembersQueryResult = NonNullable<Awaited<ReturnType<typeof getOwnerMembers>>>
+export type GetOwnerMembersQueryError = ErrorType<unknown>
+
+
+
+export function useGetOwnerMembers<TData = Awaited<ReturnType<typeof getOwnerMembers>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerMembers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOwnerMembersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateOwnerMemberUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/admin/members/${id}`
+}
+
+export const updateOwnerMember = async (id: string,
+    ownerMemberUpdate: OwnerMemberUpdate, options?: Parameters<typeof customFetch>[1]): Promise<OwnerMember> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<OwnerMember>(getUpdateOwnerMemberUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(ownerMemberUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateOwnerMemberMutationKey = () => ['updateOwnerMember'] as const;
+
+export const getUpdateOwnerMemberMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOwnerMember>>, TError,UpdateOwnerMemberMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateOwnerMember>>, TError,UpdateOwnerMemberMutationVariables, TContext> => {
+
+const mutationKey = getUpdateOwnerMemberMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateOwnerMember>>, UpdateOwnerMemberMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateOwnerMember(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateOwnerMemberMutationResult = NonNullable<Awaited<ReturnType<typeof updateOwnerMember>>>
+    export type UpdateOwnerMemberMutationBody = BodyType<OwnerMemberUpdate>
+    export type UpdateOwnerMemberMutationError = ErrorType<void>
+    export type UpdateOwnerMemberMutationVariables = {id: string;data: BodyType<OwnerMemberUpdate>}
+
+    export const useUpdateOwnerMember = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOwnerMember>>, TError,UpdateOwnerMemberMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateOwnerMember>>,
+        TError,
+        UpdateOwnerMemberMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateOwnerMemberMutationOptions(options));
+    }
+
+export const getGetMemberSignInHelpUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/admin/members/${id}/sign-in-help`
+}
+
+export const getMemberSignInHelp = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<MemberSignInHelp> => {
+
+  return customFetch<MemberSignInHelp>(getGetMemberSignInHelpUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMemberSignInHelpQueryKey = (id: string,) => {
+    return [
+    `/api/collectors/admin/members/${id}/sign-in-help`
+    ] as const;
+    }
+
+
+export const getGetMemberSignInHelpQueryOptions = <TData = Awaited<ReturnType<typeof getMemberSignInHelp>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberSignInHelp>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMemberSignInHelpQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMemberSignInHelp>>> = ({ signal }) => getMemberSignInHelp(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberSignInHelp>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMemberSignInHelpQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberSignInHelp>>>
+export type GetMemberSignInHelpQueryError = ErrorType<void>
+
+
+
+export function useGetMemberSignInHelp<TData = Awaited<ReturnType<typeof getMemberSignInHelp>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMemberSignInHelp>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMemberSignInHelpQueryOptions(id,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

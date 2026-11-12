@@ -95,6 +95,18 @@ describe('CollectorProfileGate profile recovery', () => {
     }));
   });
 
+  it('blocks a suspended member even if a previous profile response is cached', () => {
+    mocks.profileResult = {
+      ...mocks.profileResult,
+      data: { id: 'user_123', name: 'Cached member' },
+      error: { status: 403, data: { code: 'ACCOUNT_SUSPENDED' } },
+    } as typeof mocks.profileResult;
+    render(<CollectorProfileGate><p>Collector cabinet</p></CollectorProfileGate>);
+    expect(screen.getByRole('heading', { name: 'Your account is suspended' })).toBeTruthy();
+    expect(screen.queryByText('Collector cabinet')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Contact the owner' }).getAttribute('href')).toBe('/contact');
+  });
+
   it('shows profile completion to a signed-in collector with the missing-profile 404', () => {
     render(
       <CollectorProfileGate>
@@ -223,7 +235,7 @@ describe('CollectorProfileGate profile recovery', () => {
     fireEvent.change(screen.getByLabelText('Phone number'), {
       target: { value: '555-0100' },
     });
-    fireEvent.change(screen.getByLabelText('Member type'), { target: { value: 'Admirer' } });
+    fireEvent.change(screen.getByLabelText('Member type'), { target: { value: 'Collector' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /I agree to the Terms & Conditions/ }));
     fireEvent.click(
       screen.getByRole('checkbox', {

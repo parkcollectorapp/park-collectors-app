@@ -3085,6 +3085,79 @@ export const GetMemberResponse = zod.object({
 })
 
 
+export const SyncMySignInEmailResponse = zod.object({
+  "email": zod.string()
+})
+
+
+export const GetOwnerMembersResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "memberType": zod.union([zod.literal('Collector'),zod.literal('Admirer'),zod.literal('Disney Shopper'),zod.literal(null)]).nullable(),
+  "joinedAt": zod.string(),
+  "isAdmin": zod.boolean(),
+  "suspended": zod.boolean(),
+  "suspensionReason": zod.string(),
+  "version": zod.string()
+})
+export const GetOwnerMembersResponse = zod.array(GetOwnerMembersResponseItem)
+
+
+
+
+
+export const UpdateOwnerMemberParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const updateOwnerMemberBodyNameMax = 120;
+
+export const updateOwnerMemberBodyPhoneMax = 40;
+
+export const updateOwnerMemberBodySuspensionReasonMax = 500;
+
+
+
+
+export const UpdateOwnerMemberBody = zod.object({
+  "name": zod.string().min(1).max(updateOwnerMemberBodyNameMax),
+  "phone": zod.string().max(updateOwnerMemberBodyPhoneMax),
+  "memberType": zod.union([zod.literal('Collector'),zod.literal('Admirer'),zod.literal('Disney Shopper'),zod.literal(null)]).nullable(),
+  "suspended": zod.boolean(),
+  "suspensionReason": zod.string().max(updateOwnerMemberBodySuspensionReasonMax),
+  "version": zod.string().min(1)
+})
+
+export const UpdateOwnerMemberResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "memberType": zod.union([zod.literal('Collector'),zod.literal('Admirer'),zod.literal('Disney Shopper'),zod.literal(null)]).nullable(),
+  "joinedAt": zod.string(),
+  "isAdmin": zod.boolean(),
+  "suspended": zod.boolean(),
+  "suspensionReason": zod.string(),
+  "version": zod.string()
+})
+
+
+
+
+
+export const GetMemberSignInHelpParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const GetMemberSignInHelpResponse = zod.object({
+  "email": zod.string(),
+  "passwordEnabled": zod.boolean(),
+  "instructions": zod.string()
+})
+
+
 export const GetAdminStatsResponse = zod.object({
   "signups": zod.int(),
   "ownedCount": zod.int(),

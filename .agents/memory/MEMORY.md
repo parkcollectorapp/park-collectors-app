@@ -25,6 +25,7 @@
 - [Stripe Checkout compatibility](stripe-checkout-compatibility.md) — Dashboard-controlled wallets in both flows; SDK types may accept options the actual API rejects.
 - [Owner financial reports](owner-financial-reports.md) — monthly membership receipts and released marketplace fees are separate; buyer totals include seller money, not platform income.
 - [Owner access](owner-access-policy.md) — dashboard access is restricted to two explicitly approved accounts; lifetime membership does not grant admin rights.
+- [Member account management](member-account-management-policy.md) — owner profile/type edits and reversible suspension; sign-in help preserves verification, consent, and order history.
 - [Marketplace notifications](marketplace-notification-policy.md) — buyer/seller order emails follow verified payment, shipment tracking, and delivery, not marketing preferences.
 - [Wishlist match alerts](wishlist-match-alert-policy.md) — notify at listing approval across all categories, including private wishlists; keep recipients private and avoid duplicate alerts.
 - [Marketplace postage](marketplace-postage-policy.md) — platform-paid EasyPost labels reduce seller proceeds once; label creation is not shipment or delivery.

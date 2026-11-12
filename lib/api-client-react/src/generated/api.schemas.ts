@@ -1769,6 +1769,71 @@ export interface OwnerSalesReport {
   months: OwnerSalesMonth[];
 }
 
+/**
+ * @nullable
+ */
+export type OwnerMemberMemberType = typeof OwnerMemberMemberType[keyof typeof OwnerMemberMemberType] | null;
+
+
+export const OwnerMemberMemberType = {
+  Collector: 'Collector',
+  Admirer: 'Admirer',
+  Disney_Shopper: 'Disney Shopper',
+} as const;
+
+export interface OwnerMember {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  /** @nullable */
+  memberType: OwnerMemberMemberType;
+  joinedAt: string;
+  isAdmin: boolean;
+  suspended: boolean;
+  suspensionReason: string;
+  version: string;
+}
+
+/**
+ * @nullable
+ */
+export type OwnerMemberUpdateMemberType = typeof OwnerMemberUpdateMemberType[keyof typeof OwnerMemberUpdateMemberType] | null;
+
+
+export const OwnerMemberUpdateMemberType = {
+  Collector: 'Collector',
+  Admirer: 'Admirer',
+  Disney_Shopper: 'Disney Shopper',
+} as const;
+
+export interface OwnerMemberUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  name: string;
+  /** @maxLength 40 */
+  phone: string;
+  /** @nullable */
+  memberType: OwnerMemberUpdateMemberType;
+  suspended: boolean;
+  /** @maxLength 500 */
+  suspensionReason: string;
+  /** @minLength 1 */
+  version: string;
+}
+
+export interface MemberSignInEmail {
+  email: string;
+}
+
+export interface MemberSignInHelp {
+  email: string;
+  passwordEnabled: boolean;
+  instructions: string;
+}
+
 export interface AdminStats {
   signups: number;
   ownedCount: number;

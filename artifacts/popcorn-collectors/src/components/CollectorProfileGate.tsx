@@ -72,6 +72,8 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
     query: {
       queryKey: getGetMyProfileQueryKey(),
       enabled,
+      refetchInterval: 15_000,
+      refetchOnWindowFocus: true,
       retry: (attempt, error) => (apiFailure(error).status ?? 500) >= 500 && attempt < 1,
     },
   });
@@ -86,10 +88,18 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
   if (!isSignedIn && /^\/listings\/[^/]+$/.test(location)) return <>{children}</>;
   if (!isSignedIn) return <SignInRequired />;
   if (profile.isLoading) return <div className="empty-panel" role="status"><LoaderCircle className="animate-spin" /><p>Opening your collector profile…</p></div>;
+  const failure = apiFailure(profile.error);
+  if (failure.data?.code === 'ACCOUNT_SUSPENDED') return <section className="empty-panel surface" role="alert">
+    <h1 className="story">Your account is suspended</h1>
+    <p>Contact the app owner for help. Your collection and order history have not been deleted.</p>
+    <Link href="/contact" className="button-gold">Contact the owner</Link>
+    <Link href="/delete-account" className="button-quiet">Request account deletion</Link>
+    <button type="button" className="button-quiet" onClick={() => void profile.refetch()}>Check access again</button>
+    <button type="button" className="button-quiet" onClick={() => void signOut({ redirectUrl: `${window.location.origin}${basePath}/sign-in` })}>Sign out</button>
+  </section>;
   if (profile.data) return <MembershipTermsGate>{user
     ? <MemberWelcome key={user.id} memberId={user.id}><MembershipCheck>{(location === '/' || location === '/catalog') && <HomeScreenInstall key={user.id} memberId={user.id} />}{children}</MembershipCheck></MemberWelcome>
     : <MembershipCheck>{children}</MembershipCheck>}</MembershipTermsGate>;
-  const failure = apiFailure(profile.error);
   if (failure.status === 404 && failure.data?.error === 'Collector profile not found.') {
     return <CompleteCollectorProfile />;
   }
