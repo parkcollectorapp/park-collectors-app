@@ -67,6 +67,9 @@ it('requires calculated shipping for a new pin preorder even after accepting the
   expect(pay.textContent).toBe('Calculate shipping to continue');
   expect(screen.getByTestId('text-request-total').textContent).toBe('$30.00');
   expect(screen.getByTestId('button-calculate-rr-shipping')).toBeDefined();
+  expect(screen.queryByText(/sourcing is not guaranteed/i)).toBeNull();
+  expect(screen.queryByText(/Release quantities are limited/i)).toBeNull();
+  expect(screen.getByTestId('checkbox-request-terms').parentElement?.textContent).toContain('owner can cancel and issue a full refund');
 });
 
 it('preserves a legacy checkout’s saved shipping instead of silently recalculating it',()=>{
