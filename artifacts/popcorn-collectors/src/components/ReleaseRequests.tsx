@@ -149,7 +149,7 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
       {releaseShippingNotBefore(offer.category,offer.itemId)&&<li><Clock size={15} aria-hidden="true" />Preorder: expected release November 27, 2026. Shopper ships within 5 days after release or acceptance, whichever is later. Availability is not guaranteed.</li>}
       {offer.category==='bucket'&&offer.itemId==='310'&&<li><Clock size={15} aria-hidden="true" />2026 Animal Kingdom re-release. Shopper ships within 5 days of acceptance. Availability is not guaranteed.</li>}
       <li><ShieldCheck size={15} aria-hidden="true" />You pay now. Your request then goes to every Disney Shopper and Reseller; the first to accept fulfills it.</li>
-      <li><Clock size={15} aria-hidden="true" />Requests stay open until a shopper accepts or the owner cancels and refunds you. There is no automatic seven-day refund.</li>
+      <li><Clock size={15} aria-hidden="true" />Requests stay open until a shopper accepts or the owner cancels and refunds you.</li>
     </ul>
     <form className="form-stack" onSubmit={submit}>
       <fieldset disabled={busy} className="form-stack rr-fieldset">
@@ -159,7 +159,7 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
           if(k==='postalCode'){quoteSequence.current++;setQuote(null);setAgreed(false);}
         }} />
         {needsQuote&&<button type="button" className="button-quiet" disabled={busy||quoteMutation.isPending||!/^\d{5}(-\d{4})?$/.test(address.postalCode)} onClick={calculate} data-testid="button-calculate-rr-shipping">{quoteMutation.isPending?'Calculating…':'Calculate shipping'}</button>}
-        <label className="confirm-check"><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} data-testid="checkbox-request-terms" />I understand the owner can cancel and issue a full refund if a shopper cannot be found; there is no automatic seven-day refund.</label>
+        <label className="confirm-check"><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} data-testid="checkbox-request-terms" />I understand the owner can cancel and issue a full refund if a shopper cannot be found.</label>
         <button className="button-gold form-submit" type="submit" disabled={!agreed || busy || blocked || needsQuote&&!currentQuote} data-testid="button-pay-request">{busy ? 'Opening secure checkout…' : needsQuote&&!currentQuote?'Calculate shipping to continue':`Pay ${centsText(total)} and preorder`}</button>
       </fieldset>
     </form>

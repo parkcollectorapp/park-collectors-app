@@ -69,6 +69,7 @@ it('requires calculated shipping for a new pin preorder even after accepting the
   expect(screen.getByTestId('button-calculate-rr-shipping')).toBeDefined();
   expect(screen.queryByText(/sourcing is not guaranteed/i)).toBeNull();
   expect(screen.queryByText(/Release quantities are limited/i)).toBeNull();
+  expect(screen.queryByText(/automatic seven-day refund/i)).toBeNull();
   expect(screen.getByTestId('checkbox-request-terms').parentElement?.textContent).toContain('owner can cancel and issue a full refund');
 });
 
