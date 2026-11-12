@@ -283,9 +283,9 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(preserved[0].purchase_location, "Saved location");
     assert.equal(preserved[0].memory, "Saved memory");
     payoutReady = true;
-    const originalDeliveredAt=(await market.order(repeat.id)).delivered_at;
+    const originalDeliveredAt=(await client.query("SELECT delivered_at FROM marketplace_orders WHERE id=$1",[repeat.id])).rows[0].delivered_at as Date;
     await market.act(repeat.id, "buyer", false, "receive");
-    assert.equal((await market.order(repeat.id)).delivered_at?.getTime(),originalDeliveredAt?.getTime(),"buyer payout retry preserves receipt date");
+    assert.equal(((await client.query("SELECT delivered_at FROM marketplace_orders WHERE id=$1",[repeat.id])).rows[0].delivered_at as Date).getTime(),originalDeliveredAt.getTime(),"buyer payout retry preserves receipt date");
     assert.equal((await client.query("SELECT * FROM bucket_states")).rowCount, 1);
 
     // Repeated provider callbacks and queue attempts cannot duplicate messages.
