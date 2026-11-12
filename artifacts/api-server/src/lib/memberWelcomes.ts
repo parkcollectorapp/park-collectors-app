@@ -1,4 +1,5 @@
 import { ReplitConnectors } from "@replit/connectors-sdk";
+import { appEmailSender } from "./emailSender";
 import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
 import { welcomeEmail, welcomeSubject } from "./welcomeContent";
@@ -10,7 +11,7 @@ let started = false;
 type WelcomeSender = (email: string, message: string, key: string) => Promise<void>;
 
 async function sendWelcome(email: string, message: string, key: string) {
-  const from = process.env.POPCORN_RELEASES_FROM?.trim();
+  const from = appEmailSender();
   if (!from) throw new Error("POPCORN_RELEASES_FROM is not configured.");
   const response = await connectors.proxy("resend", "/emails", {
     method: "POST", headers: { "Idempotency-Key": key },

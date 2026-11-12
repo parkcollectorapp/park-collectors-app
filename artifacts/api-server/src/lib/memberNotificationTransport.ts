@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import webPush from "web-push";
 import { ReplitConnectors } from "@replit/connectors-sdk";
+import { appEmailSender } from "./emailSender";
 import type { PoolClient } from "@workspace/db";
 
 export type NotificationSql = Pick<PoolClient, "query">;
@@ -45,7 +46,7 @@ export async function sendMemberPush(sql: NotificationSql, device: any, payload:
 }
 
 export async function sendMessageEmail(email: string, threadId: string, key: string) {
-  const from = process.env.POPCORN_RELEASES_FROM?.trim();
+  const from = appEmailSender();
   if (!from) throw new Error("Member email sender is not configured.");
   // Same public app destination as the existing marketplace transactional emails.
   const link = `https://buckets.herewegovacations.com/messages/${encodeURIComponent(threadId)}`;
@@ -62,7 +63,7 @@ export async function sendMessageEmail(email: string, threadId: string, key: str
 }
 
 export async function sendOfferEmail(email: string, key: string) {
-  const from = process.env.POPCORN_RELEASES_FROM?.trim();
+  const from = appEmailSender();
   if (!from) throw new Error("Member email sender is not configured.");
   const response = await connectors.proxy("resend", "/emails", {
     method:"POST", headers:{"Idempotency-Key":key},
@@ -77,7 +78,7 @@ export async function sendOfferEmail(email: string, key: string) {
 }
 
 export async function sendReleaseRequestEmail(email:string,key:string,opportunity:boolean) {
-  const from=process.env.POPCORN_RELEASES_FROM?.trim();
+  const from=appEmailSender();
   if(!from) throw new Error('Member email sender is not configured.');
   const link='https://buckets.herewegovacations.com/release-requests';
   const text=opportunity
@@ -95,7 +96,7 @@ export async function sendReleaseRequestEmail(email:string,key:string,opportunit
 }
 
 export async function sendWishlistEmail(email: string, listingId: string, key: string) {
-  const from=process.env.POPCORN_RELEASES_FROM?.trim();
+  const from=appEmailSender();
   if(!from) throw new Error("Member email sender is not configured.");
   const link=`https://buckets.herewegovacations.com/listings/${encodeURIComponent(listingId)}`;
   const response=await connectors.proxy("resend","/emails",{

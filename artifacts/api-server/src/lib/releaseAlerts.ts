@@ -1,4 +1,5 @@
 import { ReplitConnectors } from "@replit/connectors-sdk";
+import { appEmailSender } from "./emailSender";
 import { and, asc, eq, lte, lt, or } from "drizzle-orm";
 import {
   bucketsTable,
@@ -33,7 +34,7 @@ async function sendAlertEmail(delivery: {
   attempts: number;
   status: string;
 }): Promise<void> {
-  const from = process.env.POPCORN_RELEASES_FROM?.trim();
+  const from = appEmailSender();
   if (!from) throw new Error("POPCORN_RELEASES_FROM is not configured.");
 
   const response = await connectors.proxy("resend", "/emails", {

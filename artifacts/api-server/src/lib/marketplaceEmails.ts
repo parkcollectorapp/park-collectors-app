@@ -1,4 +1,5 @@
 import { ReplitConnectors } from "@replit/connectors-sdk";
+import { appEmailSender } from "./emailSender";
 import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
 import { buildMarketplaceEmail, type MarketplaceEmailEvent, type MarketplaceEmailMessage } from "./marketplaceEmailContent";
@@ -33,7 +34,7 @@ export async function enqueueMarketplaceEmails(client: SqlClient, orderId: strin
 }
 
 async function sendMarketplaceEmail(email: string, message: MarketplaceEmailMessage, key: string) {
-  const from = process.env.POPCORN_RELEASES_FROM?.trim();
+  const from = appEmailSender();
   if (!from) throw new Error("Marketplace email sender is not configured.");
   const response = await connectors.proxy("resend", "/emails", {
     method: "POST", headers: { "Idempotency-Key": key },

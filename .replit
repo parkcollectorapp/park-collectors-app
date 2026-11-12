@@ -27,7 +27,7 @@ packages = ["freetype", "lcms2", "libimagequant", "libjpeg", "libtiff", "libwebp
 
 [userenv.shared]
 POPCORN_ADMIN_EMAIL = "herewegotravel23@gmail.com"
-POPCORN_RELEASES_FROM = "Disney Popcorn Bucket Collectors <alerts@updates.herewegovacations.com>"
+POPCORN_RELEASES_FROM = "The Park Collectors App <alerts@updates.herewegovacations.com>"
 POPCORN_APP_URL = "https://burdensome-scratchy-ellipse--herewegotravel2.replit.app"
 POPCORN_RELEASES_REPLY_TO = "herewegotravel23@gmail.com"
 ANDROID_KEYSTORE_PATH = "/home/runner/workspace/.local/android-signing/park-collectors-upload.jks"

@@ -3,6 +3,16 @@ name: Email integration constraints
 description: Resend connection permissions and the distinction between demo delivery and launch-ready sending.
 ---
 
+All app-sent emails must show **The Park Collectors App** as the sender display
+name, not Disney Popcorn Bucket Collectors.
+
+**Why:** The owner explicitly requested the app name on every outgoing email.
+
+**How to apply:** Preserve the verified sending address and reply-to address;
+apply this display name consistently across release, welcome, owner, order,
+and member notification emails. The Facebook group's name is separate and
+should not be renamed as part of email branding.
+
 The project's Resend connection permits sending, but not reading domains or delivery records.
 
 **Why:** A domain-list request returned `restricted_api_key`, while a send using the Resend test sender was accepted. Reconnecting is not necessary for this expected permission boundary.
