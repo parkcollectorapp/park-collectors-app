@@ -92,6 +92,8 @@ export const SaveReleaseRequestOfferResponse = zod.object({
 }))
 
 
+export const checkoutReleaseRequestBodyQuoteTokenMax = 5000;
+
 export const checkoutReleaseRequestBodyAddressNameMax = 200;
 
 export const checkoutReleaseRequestBodyAddressLine1Max = 200;
@@ -108,6 +110,7 @@ export const CheckoutReleaseRequestBody = zod.object({
   "requestId": zod.uuid(),
   "offerId": zod.uuid(),
   "offerVersion": zod.uuid(),
+  "quoteToken": zod.string().max(checkoutReleaseRequestBodyQuoteTokenMax).optional(),
   "address": zod.object({
   "name": zod.string().min(1).max(checkoutReleaseRequestBodyAddressNameMax),
   "line1": zod.string().min(1).max(checkoutReleaseRequestBodyAddressLine1Max),
@@ -122,6 +125,29 @@ export const CheckoutReleaseRequestBody = zod.object({
 export const CheckoutReleaseRequestResponse = zod.object({
   "requestId": zod.string(),
   "url": zod.string()
+})
+
+
+export const quoteReleaseRequestShippingBodyPostalCodeMin = 5;
+export const quoteReleaseRequestShippingBodyPostalCodeMax = 10;
+
+
+
+export const QuoteReleaseRequestShippingBody = zod.object({
+  "offerId": zod.uuid(),
+  "offerVersion": zod.uuid(),
+  "postalCode": zod.string().min(quoteReleaseRequestShippingBodyPostalCodeMin).max(quoteReleaseRequestShippingBodyPostalCodeMax)
+})
+
+export const QuoteReleaseRequestShippingResponse = zod.object({
+  "quoteToken": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "estimated": zod.boolean(),
+  "testRate": zod.boolean(),
+  "label": zod.string(),
+  "expiresAt": zod.string()
 })
 
 

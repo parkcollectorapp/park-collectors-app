@@ -6,10 +6,12 @@ import {
   getGetMarketplaceOrdersQueryKey, getGetMyProfileQueryKey, useGetMyProfile, getGetReleaseRequestsQueryKey, getGetReleasesQueryKey,
   useAcceptReleaseRequest, useCheckoutReleaseRequest, useGetReleaseRequests, useGetReleases,
   useRefundReleaseRequest, useSaveReleaseRequestOffer, useSyncReleaseRequest,
+  useQuoteReleaseRequestShipping, type MarketplaceShippingQuote,
   type MarketplaceDeliveryAddress, type ReleaseRequest, type ReleaseRequestDashboard, type ReleaseRequestOffer,
   type ReleaseRequestOfferInputCategory,
 } from '@workspace/api-client-react';
 import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
+import { isCalculatedRelease } from '@workspace/api-zod/marketplace-policy';
 import './release-requests.css';
 
 export type OfferCategory = ReleaseRequestOfferInputCategory;
@@ -44,9 +46,10 @@ export function ReleaseRequestProvider({ memberId, children }: { memberId?: stri
 export function RequestReleaseButton({ category, itemId, name }: { category: OfferCategory; itemId: string; name: string }) {
   const offer = useContext(Offers).get(`${category}:${itemId}`);
   if (!offer) return null;
+  const calculated=isCalculatedRelease(category,itemId);
   return <Link href={`/release-requests?offer=${encodeURIComponent(offer.id)}`} className="button-quiet rr-request-button"
-    aria-label={`Request this release, ${name}, ${centsText(offer.itemCents + offer.shippingCents)} all-in`} data-testid={`button-request-release-${category}-${itemId}`}>
-    <PackageSearch size={15} aria-hidden="true" />Request this release · {centsText(offer.itemCents + offer.shippingCents)}
+    aria-label={`${calculated?'Preorder':'Request this release'}, ${name}, ${centsText(offer.itemCents + offer.shippingCents)} ${calculated?'plus calculated shipping':'all-in'}`} data-testid={`button-request-release-${category}-${itemId}`}>
+    <PackageSearch size={15} aria-hidden="true" />{calculated?'Preorder':'Request this release'} · {centsText(offer.itemCents + offer.shippingCents)}{calculated?' + shipping':''}
   </Link>;
 }
 
@@ -96,11 +99,28 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
   const blocked = priorDone || stale || conflict;
   const startAnother = () => { setAttempt(startAttempt(memberId, offer)); setConflict(false); setConfirmNew(false); setError(''); setAgreed(false); };
   const checkout = useCheckoutReleaseRequest();
-  const total = offer.itemCents + offer.shippingCents;
+  const calculated=isCalculatedRelease(offer.category,offer.itemId);
+  const quoteMutation=useQuoteReleaseRequestShipping();
+  const [quote,setQuote]=useState<MarketplaceShippingQuote|null>(null);
+  const quoteSequence=useRef(0);
+  const [clock,setClock]=useState(Date.now);
+  useEffect(()=>{if(!calculated)return;const timer=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(timer);},[calculated]);
+  const currentQuote=quote&&Date.parse(quote.expiresAt)>clock?quote:null;
+  const resumed=known?.state==='checkout'?known:undefined;
+  const total = resumed?.grossCents??offer.itemCents + (calculated?(currentQuote?.shippingCents??0):offer.shippingCents);
   const busy = checkout.isPending;
+  const calculate=()=>{
+    const sequence=++quoteSequence.current;
+    setQuote(null);setError('');setAgreed(false);
+    quoteMutation.mutate({data:{offerId:offer.id,offerVersion:offer.version,postalCode:address.postalCode}},{
+      onSuccess:value=>{if(sequence===quoteSequence.current){setClock(Date.now());setQuote(value);}},
+      onError:err=>{if(sequence===quoteSequence.current)setError(errMessage(err,'Shipping could not be calculated. No payment was started.'));},
+    });
+  };
   const submit = (e: FormEvent) => {
-    e.preventDefault(); if (busy || blocked) return; setError('');
-    checkout.mutate({ data: { requestId: attempt.requestId, offerId: attempt.offerId, offerVersion: attempt.offerVersion, address: { ...address, state: address.state.toUpperCase() } } }, {
+    e.preventDefault(); if (busy || blocked || calculated&&!currentQuote) return; setError('');
+    checkout.mutate({ data: { requestId: attempt.requestId, offerId: attempt.offerId, offerVersion: attempt.offerVersion,
+      ...(calculated&&currentQuote?{quoteToken:currentQuote.quoteToken}:{}),address: { ...address, state: address.state.toUpperCase() } } }, {
       onSuccess: r => window.location.assign(r.url),
       onError: err => {
         // A 409 may mean this exact request was already paid (lost response). Keep the same id.
@@ -114,11 +134,15 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
       <button type="button" className="button-quiet" onClick={close} disabled={busy} data-testid="button-close-checkout">Close</button></div>
     {known?.state === 'checkout' && !blocked && <p className="community-note" data-testid="text-resume-attempt">You already started this request. Continuing uses the same request, so you will not be charged twice.</p>}
     <div className="rr-receipt" data-testid="receipt-request-total">
-      <div className="money-row"><span>Item and shopper sourcing</span><strong>{centsText(offer.itemCents)}</strong></div>
-      <div className="money-row"><span>Shipping (fixed)</span><strong>{centsText(offer.shippingCents)}</strong></div>
-      <div className="money-row money-total"><span>Total today, shipping included</span><strong data-testid="text-request-total">{centsText(total)}</strong></div>
+      <div className="money-row"><span>Item and shopper sourcing</span><strong>{centsText(resumed?.itemCents??offer.itemCents)}</strong></div>
+      <div className="money-row"><span>Shipping {calculated?'(calculated)':'(fixed)'}</span><strong>{resumed?centsText(resumed.shippingCents):calculated?(currentQuote?centsText(currentQuote.shippingCents):'Calculate below'):centsText(offer.shippingCents)}</strong></div>
+      <div className="money-row money-total"><span>{calculated&&!currentQuote&&!resumed?'Bucket price before shipping':'Total today, shipping included'}</span><strong data-testid="text-request-total">{centsText(total)}</strong></div>
+      {resumed&&calculated&&<p className="rr-foot">Your earlier checkout keeps its saved shipping rate, total and address. Enter the same address to continue; no second charge or silent repricing.</p>}
+      {calculated&&<p className="rr-foot">Processing is already handled by the app and deducted from seller proceeds. No extra buyer processing fee.</p>}
+      {calculated&&currentQuote&&!resumed&&<p className="rr-foot" role="status">{currentQuote.label}{currentQuote.estimated?' · Estimated using the app’s package defaults.':''} · Shipping calculated from EPCOT; final total shown before payment.</p>}
     </div>
     <ul className="rr-policy">
+      {calculated&&<li><Clock size={15} aria-hidden="true" />Preorder: expected release November 27, 2026. Shopper ships within 5 days after release or acceptance, whichever is later. Availability is not guaranteed.</li>}
       <li><ShieldCheck size={15} aria-hidden="true" />You pay now. Your request then goes to every Disney Shopper and Reseller; the first to accept fulfills it.</li>
       <li><Clock size={15} aria-hidden="true" />Requests stay open until a shopper accepts or the owner cancels and refunds you. There is no automatic seven-day refund.</li>
       <li><PackageSearch size={15} aria-hidden="true" />Sourcing is not guaranteed. Release quantities are limited and shoppers may not find it.</li>
@@ -126,9 +150,13 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
     <form className="form-stack" onSubmit={submit}>
       <fieldset disabled={busy} className="form-stack rr-fieldset">
         <legend className="eyebrow">US DELIVERY ADDRESS · shared only with the accepting shopper</legend>
-        <AddressFields address={address} update={(k, v) => setAddress(c => ({ ...c, [k]: v }))} />
+        <AddressFields address={address} update={(k, v) => {
+          setAddress(c => ({ ...c, [k]: v }));
+          if(k==='postalCode'){quoteSequence.current++;setQuote(null);setAgreed(false);}
+        }} />
+        {calculated&&<button type="button" className="button-quiet" disabled={busy||quoteMutation.isPending||!/^\d{5}(-\d{4})?$/.test(address.postalCode)} onClick={calculate} data-testid="button-calculate-rr-shipping">{quoteMutation.isPending?'Calculating…':'Calculate shipping'}</button>}
         <label className="confirm-check"><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} data-testid="checkbox-request-terms" />I understand sourcing is not guaranteed. The owner can cancel and issue a full refund if a shopper cannot be found; there is no automatic seven-day refund.</label>
-        <button className="button-gold form-submit" type="submit" disabled={!agreed || busy || blocked} data-testid="button-pay-request">{busy ? 'Opening secure checkout…' : `Pay ${centsText(total)} and request`}</button>
+        <button className="button-gold form-submit" type="submit" disabled={!agreed || busy || blocked || calculated&&!currentQuote} data-testid="button-pay-request">{busy ? 'Opening secure checkout…' : calculated&&!currentQuote?'Calculate shipping to continue':`Pay ${centsText(total)} and ${calculated?'preorder':'request'}`}</button>
       </fieldset>
     </form>
     {error && <p className="form-error" role="alert" data-testid="error-request-checkout">{error}</p>}
@@ -208,9 +236,9 @@ function AcceptButton({ r }: { r: ReleaseRequest }) {
   };
   if (!open) return <button type="button" className="button-gold rr-small" onClick={() => setOpen(true)} data-testid={`button-accept-request-${r.id}`}><HandCoins size={15} aria-hidden="true" />Accept request</button>;
   return <div className="rr-confirm" role="group" aria-label={`Confirm accepting ${r.title}`}>
-    <p>Accepting is binding: you agree to buy, pack, and ship this item to the buyer within 5 days of acceptance. It becomes a normal order in My orders, and payout is released after delivery.</p>
+    <p>Accepting is binding: you agree to buy, pack, and ship this item to the buyer {isCalculatedRelease(r.category,r.itemId)?'within 5 days after its November 27 release or acceptance, whichever is later':'within 5 days of acceptance'}. It becomes a normal order in My orders, and payout is released after delivery.</p>
     <div className="money-row"><span>Your net proceeds after seller fees</span><strong data-testid={`text-net-${r.id}`}>{r.sellerNetCents != null ? centsText(r.sellerNetCents) : 'Shown after acceptance'}</strong></div>
-    <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} data-testid={`checkbox-accept-${r.id}`} />I commit to shipping this request within 5 days of acceptance and accept the net proceeds above.</label>
+    <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} data-testid={`checkbox-accept-${r.id}`} />I commit to the shipping deadline stated above and accept the net proceeds above.</label>
     <div className="rr-ticket-actions">
       <button type="button" className="button-gold rr-small" disabled={!confirmed || accept.isPending} onClick={go} data-testid={`button-confirm-accept-${r.id}`}>{accept.isPending ? 'Accepting…' : 'Confirm and accept'}</button>
       <button type="button" className="button-quiet rr-small" disabled={accept.isPending} onClick={() => { setOpen(false); setConfirmed(false); setProblem(null); }}>Cancel</button>
@@ -262,18 +290,19 @@ function OwnerPricing({ offers }: { offers: ReleaseRequestOffer[] }) {
     setItem(o ? (o.itemCents / 100).toFixed(2) : ''); setShip(o ? (o.shippingCents / 100).toFixed(2) : ''); setActive(o ? o.active : true);
   };
   const choice = choices.find(c => c.key === key);
+  const calculated=!!choice&&isCalculatedRelease(choice.category,choice.itemId);
   const itemCents = toCents(item), shipCents = toCents(ship);
-  const valid = choice && Number.isFinite(itemCents) && itemCents >= 50 && Number.isFinite(shipCents) && shipCents >= 0 && item !== '' && ship !== '';
+  const valid = choice && Number.isFinite(itemCents) && itemCents >= 50 && (calculated||Number.isFinite(shipCents) && shipCents >= 0 && ship !== '') && item !== '';
   const submit = (e: FormEvent) => {
     e.preventDefault(); if (!valid || !choice || save.isPending) return;
-    save.mutate({ data: { category: choice.category, itemId: choice.itemId, itemCents, shippingCents: shipCents, active } }, {
+    save.mutate({ data: { category: choice.category, itemId: choice.itemId, itemCents, shippingCents: calculated?0:shipCents, active } }, {
       onSuccess: () => { setMsg({ ok: true, text: `Saved. ${active ? 'Buyers can request it now.' : 'Requests are paused.'}` }); void qc.invalidateQueries({ queryKey: getGetReleaseRequestsQueryKey() }); },
       onError: e2 => setMsg({ ok: false, text: errMessage(e2, 'Could not save this price.') }),
     });
   };
   return <section className="rr-section" aria-labelledby="rr-owner-title">
     <p className="rr-foot">Unassigned paid requests do not expire automatically. Cancel and refund them in the owner order ledger below if you cannot find a shopper or reseller.</p>
-    <div className="rr-section-head"><div className="eyebrow">OWNER · PRICE BOARD</div><h2 className="story" id="rr-owner-title">Set all-in request prices</h2><p>Choose any current New Release. Buyers pay item plus fixed shipping up front.</p></div>
+    <div className="rr-section-head"><div className="eyebrow">OWNER · PRICE BOARD</div><h2 className="story" id="rr-owner-title">Set request prices</h2><p>Choose any current New Release. Buyers pay item and shipping up front. Figment Holiday Sweater shipping is calculated for the buyer’s ZIP before payment.</p></div>
     <form className="rr-panel surface form-stack" onSubmit={submit} data-testid="form-owner-offer">
       <label>New Release<select className="input-night" value={key} onChange={e => pick(e.target.value)} disabled={loading} data-testid="select-offer-release">
         <option value="">{loading ? 'Loading releases…' : 'Choose a release'}</option>
@@ -281,16 +310,16 @@ function OwnerPricing({ offers }: { offers: ReleaseRequestOffer[] }) {
       </select></label>
       <div className="rr-row">
         <label>Item + shopper amount (USD)<input className="input-night" type="number" min="0.50" step="0.01" value={item} onChange={e => setItem(e.target.value)} required data-testid="input-offer-item" /></label>
-        <label>Fixed shipping (USD)<input className="input-night" type="number" min="0" step="0.01" value={ship} onChange={e => setShip(e.target.value)} required data-testid="input-offer-shipping" /></label>
+        {calculated?<p className="rr-foot">Shipping is calculated at checkout from EPCOT using the app’s package defaults. No fixed shipping charge is added.</p>:<label>Fixed shipping (USD)<input className="input-night" type="number" min="0" step="0.01" value={ship} onChange={e => setShip(e.target.value)} required data-testid="input-offer-shipping" /></label>}
       </div>
       <label className="confirm-check"><input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} data-testid="checkbox-offer-active" />Active — show "Request this release" to members</label>
-      {valid && <div className="money-row money-total"><span>Buyer pays</span><strong data-testid="text-offer-total">{centsText(itemCents + shipCents)}</strong></div>}
+      {valid && <div className="money-row money-total"><span>Buyer pays</span><strong data-testid="text-offer-total">{centsText(itemCents + (calculated?0:shipCents))}{calculated?' + calculated shipping':''}</strong></div>}
       <button className="button-gold form-submit" type="submit" disabled={!valid || save.isPending} data-testid="button-save-offer">{save.isPending ? 'Saving…' : 'Save price'}</button>
       {msg && <p className={msg.ok ? 'success-message' : 'form-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
     </form>
     {offers.length > 0 && <ul className="rr-offer-list" data-testid="list-offers">{offers.map(o => <li key={o.id} className={o.active ? '' : 'rr-paused'}>
       <span><strong>{o.title}</strong><small>{offerCategoryLabels[o.category]} · {o.active ? 'Active' : 'Paused'}</small></span>
-      <span className="rr-offer-price">{centsText(o.itemCents + o.shippingCents)}</span>
+      <span className="rr-offer-price">{centsText(o.itemCents + o.shippingCents)}{isCalculatedRelease(o.category,o.itemId)?' + shipping':''}</span>
       <button type="button" className="small-action" onClick={() => pick(`${o.category}:${o.itemId}`)} data-testid={`button-edit-offer-${o.id}`}>Edit</button>
     </li>)}</ul>}
   </section>;
@@ -332,8 +361,8 @@ export function ReleaseRequestsPage() {
       <div className="rr-section-head"><div className="eyebrow">OPEN FOR REQUESTS</div><h2 className="story" id="rr-avail-title">Releases you can request</h2></div>
       {activeOffers.length ? <div className="rr-offer-grid">{activeOffers.map(o => <article key={o.id} className="rr-offer surface" data-testid={`card-offer-${o.id}`}>
         <span className="eyebrow">{offerCategoryLabels[o.category]}</span><h3 className="story">{o.title}</h3>
-        <p className="rr-offer-price">{centsText(o.itemCents + o.shippingCents)}<small> all-in, shipping included</small></p>
-        <Link href={`/release-requests?offer=${encodeURIComponent(o.id)}`} className="button-gold rr-small" data-testid={`link-request-offer-${o.id}`}><PackageSearch size={15} aria-hidden="true" />Request this release</Link>
+        <p className="rr-offer-price">{centsText(o.itemCents + o.shippingCents)}<small>{isCalculatedRelease(o.category,o.itemId)?' + shipping calculated before payment':' all-in, shipping included'}</small></p>
+        <Link href={`/release-requests?offer=${encodeURIComponent(o.id)}`} className="button-gold rr-small" data-testid={`link-request-offer-${o.id}`}><PackageSearch size={15} aria-hidden="true" />{isCalculatedRelease(o.category,o.itemId)?'Preorder':'Request this release'}</Link>
       </article>)}</div> : <div className="empty-panel"><div className="empty-icon"><Sparkles size={22} /></div><h3 className="story">No releases open for requests</h3><p>When the owner prices a new release, it appears here and on its catalog card.</p></div>}
     </section>
 

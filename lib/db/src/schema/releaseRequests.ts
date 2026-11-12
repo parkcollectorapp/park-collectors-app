@@ -33,6 +33,7 @@ export const releaseRequestsTable = pgTable('release_requests', {
   feeModel: text('fee_model').notNull(),
   netCents: integer('net_cents').notNull(),
   shippingDetails: jsonb('shipping_details').notNull(),
+  shippingQuote: jsonb('shipping_quote'),
   state: text('state').notNull().default('checkout'),
   checkoutSessionId: text('checkout_session_id').unique(),
   paymentIntentId: text('payment_intent_id').unique(),

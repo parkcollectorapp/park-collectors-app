@@ -160,6 +160,7 @@ export * from './releaseResearchReview';
 export * from './releaseResearchReviewStatus';
 export * from './releaseResearchRun';
 export * from './releaseResearchRunStatus';
+export * from './releaseShippingInput';
 export * from './resellerRank';
 export * from './resellerRankings';
 export * from './reviewerAccessError';

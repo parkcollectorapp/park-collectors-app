@@ -9,6 +9,11 @@ import { ReleaseRequests } from './releaseRequests';
 import { releaseRequestRows } from '../routes/releaseRequests';
 import { notificationStillRelevant } from './memberNotifications';
 import { processReleaseRequestEmails } from './releaseRequestWorker';
+import { calculateShipping } from './marketplaceShipping';
+import { preorderShippingListing } from './releaseRequests';
+import { FIGMENT_HOLIDAY_PREORDER } from '@workspace/api-zod/marketplace-policy';
+import { seedFigmentHolidayRelease } from './figmentHolidayRelease';
+import { notificationPayload } from './notificationPresentation';
 
 // A private, empty test schema is shared by two real PostgreSQL connections so
 // race tests exercise real locks. Never create public member/order fixtures.
@@ -18,7 +23,7 @@ before(async()=>{
   a=await pool.connect();b=await pool.connect();
   await a.query(`CREATE SCHEMA ${schema}`);
   for(const table of ['release_request_offers','release_requests','marketplace_orders','collector_profiles',
-    'seller_payout_accounts','member_notification_events','marketplace_email_deliveries','buckets'])
+    'seller_payout_accounts','member_notification_events','marketplace_email_deliveries','buckets','release_alert_deliveries'])
     await a.query(`CREATE TABLE ${schema}.${table} (LIKE public.${table} INCLUDING ALL)`);
   await a.query(`SET search_path TO ${schema},public`);await b.query(`SET search_path TO ${schema},public`);
   for(const [id,type,confirmed] of [['buyer','Collector',true],['other-buyer','Collector',true],
@@ -46,6 +51,7 @@ function provider(){
   const checkoutKeys=new Map<string,any>(),refunds:any[]=[];
   let checkoutWrites=0,refundWrites=0,loseCheckout=false,loseRefund=false;
   const api={
+    getApiField:()=> 'sk_test_fixture',
     products:{create:async()=>({id:'prod_fixture'})},
     prices:{create:async(input:any)=>{const id=`price_${prices.size}`;prices.set(id,input.unit_amount);return{id};}},
     checkout:{sessions:{
@@ -103,6 +109,61 @@ async function fixture(p=provider()){
 async function paid(){
   const f=await fixture();f.p.pay(f.row.checkout_session_id);await f.service.sync(f.input.requestId,'buyer');return f;
 }
+test('Figment preorder requires signed shipping and charges $55 plus the buyer-specific rate without adding processing twice',async()=>{
+  const p=provider(),service=new ReleaseRequests(a,p.api);
+  const offer=await service.saveOffer({category:'bucket',itemId:FIGMENT_HOLIDAY_PREORDER.itemId,itemCents:5500,shippingCents:9999,active:true});
+  assert.equal(offer.shipping_cents,0,'no fixed shipping is added to calculated shipping');
+  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
+    address:{name:'Fixture Buyer',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32830',country:'US'}};
+  await assert.rejects(service.checkout('buyer','buyer@example.com',input,'https://app.example'),/Calculate shipping/);
+  assert.equal(p.count().checkoutWrites,0);
+  const quote=await calculateShipping(preorderShippingListing(offer),'buyer','32830','US',{apiKey:''});
+  await assert.rejects(service.checkout('other-buyer','other@example.com',{...input,quoteToken:quote.quoteToken},'https://app.example'),/expired|changed/);
+  await assert.rejects(service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken+'x'},'https://app.example'),/expired|changed/);
+  await assert.rejects(service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken,address:{...input.address,postalCode:'90210'}},'https://app.example'),/ZIP/);
+  await service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken},'https://app.example');
+  const {rows:[row]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[input.requestId]);
+  assert.equal(row.item_cents,5500);
+  assert.equal(row.shipping_cents,quote.shippingCents);
+  assert.equal(row.gross_cents,5500+quote.shippingCents);
+  assert.equal(row.processing_fee_cents,Math.round(row.gross_cents*0.0299)+30);
+  assert.equal(row.net_cents,row.gross_cents-500-row.processing_fee_cents);
+  assert.equal(p.sessions.get(row.checkout_session_id).amount_total,row.gross_cents);
+  await service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken},'https://app.example');
+  assert.equal(p.count().checkoutWrites,1,'retry reuses the exact checkout');
+  await assert.rejects(service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken,address:{...input.address,line1:'2 Different Way'}},'https://app.example'),/saved delivery address/);
+  const far=await calculateShipping(preorderShippingListing(offer),'other-buyer','90210','US',{apiKey:''});
+  const otherId=randomUUID();
+  await service.checkout('other-buyer','other@example.com',{...input,requestId:otherId,quoteToken:far.quoteToken,address:{...input.address,city:'Beverly Hills',state:'CA',postalCode:'90210'}},'https://app.example');
+  const {rows:[other]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[otherId]);
+  assert.equal(p.sessions.get(other.checkout_session_id).amount_total,5500+far.shippingCents,'other ZIP gets its own price, not a cached buyer total');
+  p.pay(row.checkout_session_id);await service.sync(row.id,'buyer');
+  await service.accept(row.id,'shopper-a');
+  const {rows:[order]}=await a.query('SELECT * FROM marketplace_orders WHERE id=$1',[row.id]);
+  assert.equal(order.shipping_quote.shippingCents,quote.shippingCents);
+  assert.ok(new Date(order.ship_by).getTime()>=new Date('2026-12-02T23:59:59-05:00').getTime(),'preorder cannot expire before release');
+});
+
+test('owner-approved Figment announcement queues once across concurrent starts, respects opt-outs and preserves owner edits',async()=>{
+  await a.query("DELETE FROM release_request_offers WHERE category='bucket' AND item_id=$1",[FIGMENT_HOLIDAY_PREORDER.itemId]);
+  await a.query("UPDATE collector_profiles SET release_emails=false WHERE id='other-buyer'");
+  const result=await Promise.all([seedFigmentHolidayRelease(a,true),seedFigmentHolidayRelease(b,true)]);
+  assert.equal(result.filter(r=>r.announced).length,1);
+  const {rows:emails}=await a.query('SELECT * FROM release_alert_deliveries WHERE bucket_id=$1',[FIGMENT_HOLIDAY_PREORDER.itemId]);
+  assert.ok(emails.length>0);
+  assert.ok(emails.every(r=>r.member_id!=='other-buyer'&&r.member_id!=='incomplete'));
+  assert.ok(emails.every(r=>r.new_design_confirmed_at&&r.confirmed_design_release_ids[0]===FIGMENT_HOLIDAY_PREORDER.itemId));
+  const {rows:events}=await a.query("SELECT * FROM member_notification_events WHERE kind='release_announcement' AND source_id=$1",[FIGMENT_HOLIDAY_PREORDER.itemId]);
+  assert.ok(events.some(r=>r.member_id==='other-buyer'),'email opt-outs still get an inbox alert');
+  assert.ok(events.every(r=>r.email_status==='skipped'),'no duplicate email through inbox worker');
+  assert.ok(notificationPayload(events[0]).body.includes('$55'));
+  await a.query('UPDATE release_request_offers SET item_cents=6000,active=false WHERE item_id=$1',[FIGMENT_HOLIDAY_PREORDER.itemId]);
+  await seedFigmentHolidayRelease(a,true);
+  const {rows:[offer]}=await a.query('SELECT * FROM release_request_offers WHERE item_id=$1',[FIGMENT_HOLIDAY_PREORDER.itemId]);
+  assert.equal(offer.item_cents,6000);assert.equal(offer.active,false);
+  assert.equal((await a.query('SELECT count(*)::int n FROM release_alert_deliveries WHERE bucket_id=$1',[FIGMENT_HOLIDAY_PREORDER.itemId])).rows[0].n,emails.length);
+  await a.query("UPDATE collector_profiles SET release_emails=true WHERE id='other-buyer'");
+});
 test('unpaid redirects cannot fan out requests; only verified Stripe payment notifies every eligible shopper',async()=>{
   const f=await fixture();
   await f.service.sync(f.input.requestId,'buyer');

@@ -21,6 +21,21 @@ export const MARKETPLACE_FEES = {
   processingFixedCents: 30,
 } as const;
 
+// Owner-approved preorder; $55 is the selling price, not Disney's unannounced retail cost.
+export const FIGMENT_HOLIDAY_PREORDER = {
+  itemId: "369",
+  offerId: "405d1f27-5d1d-4df4-8549-0a608a9d7369",
+  version: "8e613aed-6681-49a4-afb7-22460b6a7369",
+  title: "Figment Holiday Sweater",
+  itemCents: 5500,
+  releaseDate: "2026-11-27",
+  shipFromPostalCode: "32830",
+} as const;
+
+export function isCalculatedRelease(category: string, itemId: string) {
+  return category === "bucket" && itemId === FIGMENT_HOLIDAY_PREORDER.itemId;
+}
+
 export const BUNDLE_SAVINGS = { minimumItems: 3, platformDiscountPercent: 20, maximumItems: 20 } as const;
 
 // A listing/set is one purchase unit. A set of pins is not three purchases.

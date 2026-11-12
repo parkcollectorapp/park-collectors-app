@@ -112,6 +112,7 @@ import type {
   ReleaseResearchInbox,
   ReleaseResearchReview,
   ReleaseResearchRun,
+  ReleaseShippingInput,
   ResellerRankings,
   ReviewerAccessError,
   ReviewerCredentials,
@@ -391,6 +392,88 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCheckoutReleaseRequestMutationOptions(options));
+    }
+
+export const getQuoteReleaseRequestShippingUrl = () => {
+
+
+
+
+  return `/api/collectors/release-requests/shipping-quote`
+}
+
+export const quoteReleaseRequestShipping = async (releaseShippingInput: ReleaseShippingInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceShippingQuote> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceShippingQuote>(getQuoteReleaseRequestShippingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(releaseShippingInput)
+  }
+);}
+
+
+
+
+
+export const getQuoteReleaseRequestShippingMutationKey = () => ['quoteReleaseRequestShipping'] as const;
+
+export const getQuoteReleaseRequestShippingMutationOptions = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteReleaseRequestShipping>>, TError,QuoteReleaseRequestShippingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof quoteReleaseRequestShipping>>, TError,QuoteReleaseRequestShippingMutationVariables, TContext> => {
+
+const mutationKey = getQuoteReleaseRequestShippingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof quoteReleaseRequestShipping>>, QuoteReleaseRequestShippingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  quoteReleaseRequestShipping(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QuoteReleaseRequestShippingMutationResult = NonNullable<Awaited<ReturnType<typeof quoteReleaseRequestShipping>>>
+    export type QuoteReleaseRequestShippingMutationBody = BodyType<ReleaseShippingInput>
+    export type QuoteReleaseRequestShippingMutationError = ErrorType<ReleaseRequestFailureResponse>
+    export type QuoteReleaseRequestShippingMutationVariables = {data: BodyType<ReleaseShippingInput>}
+
+    export const useQuoteReleaseRequestShipping = <TError = ErrorType<ReleaseRequestFailureResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteReleaseRequestShipping>>, TError,QuoteReleaseRequestShippingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof quoteReleaseRequestShipping>>,
+        TError,
+        QuoteReleaseRequestShippingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQuoteReleaseRequestShippingMutationOptions(options));
     }
 
 export const getSyncReleaseRequestUrl = (id: string,) => {

@@ -7158,5 +7158,22 @@
         "notes": "Previewed for the 2026 holiday season in the owner-supplied September 4 announcement; exact regional release date unconfirmed."
       }
     ]
+  },
+  {
+    "id": "369",
+    "name": "Figment Holiday Sweater",
+    "year": 2026,
+    "releaseDate": "2026-11-27",
+    "datePrecision": "Announced festival opening",
+    "destination": "Walt Disney World",
+    "park": "EPCOT — Holiday Hearth Desserts",
+    "notes": "Announced November 12, 2026 for EPCOT International Festival of the Holidays, November 27–December 30, 2026. Includes jelly doughnut popcorn. Limit two per person, per transaction, while supplies last. Disney retail price has not been announced. Owner preorder price: $55 plus shipping calculated before payment; availability is not guaranteed. Source: https://wdwnt.com/2026/11/figment-holiday-sweater-popcorn-bucket-coming-to-epcot-international-festival-of-the-holidays/",
+    "verification": "WDW News Today announcement supplied and approved by owner November 12, 2026",
+    "characters": ["Figment"],
+    "seasons": ["Christmas"],
+    "festivals": ["EPCOT International Festival of the Holidays"],
+    "owned": false,
+    "imageUrl": "https://r2-media.wdwnt.com/2026/11/2026-WDW-FOTH-Foodie-Guide-FigmentBucket-1619x1080-1.png",
+    "releaseHistory": []
   }
 ]

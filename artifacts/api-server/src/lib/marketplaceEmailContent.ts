@@ -49,7 +49,7 @@ export function buildMarketplaceEmail(
       ...(!buyer ? [`Seller cancellation fee: ${money(order.cancellation_fee_cents ?? 0)} ($5 + 2.99% of the original buyer total + $0.30).`] : [])]
       : !buyer ? [`Expected seller payout after fees: ${money(order.net_cents)}`,
       ...(event === "paid" ? ["Any shipping label bought inside the app and outstanding cancellation fees are deducted from this payout separately."] : [])] : []),
-    ...(event === "paid" && order.ship_by ? [`Ship by: ${new Date(order.ship_by).toISOString()} (five days after confirmed payment).`,
+    ...(event === "paid" && order.ship_by ? [`Ship by: ${new Date(order.ship_by).toISOString()} (the shipping deadline accepted with this order).`,
       "If not shipped by this deadline, the sale will be canceled and the buyer fully refunded.",
       ...(!buyer ? ["Seller cancellation charge: $5 + 2.99% of the original order total + $0.30, deducted from future payouts. Creating a label alone is not shipment."] : [])] : []),
     ...(event !== "paid" && order.carrier ? [`Carrier: ${order.carrier}`] : []),

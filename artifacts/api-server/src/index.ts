@@ -11,6 +11,7 @@ import { startReferralWorker } from "./lib/referrals";
 import { startMemberNotificationWorker } from "./lib/memberNotifications";
 import { startReleaseRequestWorker } from "./lib/releaseRequestWorker";
 import { initializeResellerListings } from "./lib/resellerListings";
+import { initializeFigmentHolidayRelease } from "./lib/figmentHolidayRelease";
 
 const rawPort = process.env["PORT"];
 
@@ -31,6 +32,8 @@ async function start() {
   const catalog = await syncAuthoritativeCatalog();
   logger.info({ catalog }, "Authoritative catalog synchronized");
   await initializeMembership();
+  const figmentRelease=await initializeFigmentHolidayRelease();
+  logger.info({figmentRelease},"Owner-approved Figment preorder initialized");
   const collectionTransfers = await applyApprovedCollectionTransfers();
   logger.info({ collectionTransfers }, "Approved owner collection transfers checked");
   const accountCleanups = await applyApprovedAccountCleanups();

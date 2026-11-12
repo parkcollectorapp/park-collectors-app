@@ -10,5 +10,7 @@ export interface ReleaseRequestCheckoutInput {
   requestId: string;
   offerId: string;
   offerVersion: string;
+  /** @maxLength 5000 */
+  quoteToken?: string;
   address: MarketplaceDeliveryAddress;
 }

@@ -1,3 +1,5 @@
+import { FIGMENT_HOLIDAY_PREORDER } from "@workspace/api-zod/marketplace-policy";
+
 export interface ReleaseEmailBucket {
   id: string;
   name: string;
@@ -42,15 +44,20 @@ export function buildReleaseEmail(bucket: ReleaseEmailBucket, test = false) {
     }
   }
   const testNotice = test ? '<p style="padding:12px;background:#342651;color:#f4db91">TEST EMAIL ONLY — this uses an existing catalog entry to check email delivery. It is not a new-release announcement.</p>' : "";
+  const preorderText=bucket.id===FIGMENT_HOLIDAY_PREORDER.itemId
+    ? 'Preorder for $55 plus shipping calculated before payment. Existing processing fees are deducted from seller proceeds, not added again to the buyer total. This is a prepaid sourcing request, not a guarantee of availability. If a shopper cannot be found, the owner can cancel and issue a full refund. There is no automatic cancellation deadline.'
+    : '';
+  const preorderHtml=preorderText?`<p style="line-height:1.6;color:#e2dced">${escapeHtml(preorderText)}</p>`:'';
   return {
     ...(replyTo ? { reply_to: replyTo } : {}),
     subject: `${test ? "[TEST] " : ""}New bucket release: ${bucket.name}`,
-    html: `<!doctype html><html><body style="margin:0;background:#111027;color:#f8f5ff;font-family:Arial,sans-serif;padding:28px"><main style="max-width:600px;margin:0 auto;border:1px solid #b99b50;border-radius:18px;background:#191832;padding:28px">${testNotice}<p style="margin:0;color:#e6ca79;letter-spacing:.12em;text-transform:uppercase;font-size:12px">New popcorn bucket release</p><h1 style="font-family:Georgia,serif;font-size:32px;color:#f2dfa3;font-weight:normal">${escapeHtml(bucket.name)}</h1>${photo}<p style="line-height:1.6;color:#e2dced"><strong>Destination:</strong> ${escapeHtml(bucket.destination)}<br /><strong>Park:</strong> ${escapeHtml(bucket.park)}<br /><strong>Release date:</strong> ${escapeHtml(bucket.releaseDate ?? "Date not listed")}</p><p><a href="${escapeHtml(link)}" style="display:inline-block;background:#d7b85f;color:#201b31;padding:13px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View this bucket</a></p><p style="margin-top:26px;color:#b8b2c5;font-size:12px">You receive release alerts at your sign-up email when they are enabled in your collector account. <a href="${escapeHtml(account)}" style="color:#e6ca79">Manage email preferences or opt out</a>.</p></main></body></html>`,
+    html: `<!doctype html><html><body style="margin:0;background:#111027;color:#f8f5ff;font-family:Arial,sans-serif;padding:28px"><main style="max-width:600px;margin:0 auto;border:1px solid #b99b50;border-radius:18px;background:#191832;padding:28px">${testNotice}<p style="margin:0;color:#e6ca79;letter-spacing:.12em;text-transform:uppercase;font-size:12px">New popcorn bucket release</p><h1 style="font-family:Georgia,serif;font-size:32px;color:#f2dfa3;font-weight:normal">${escapeHtml(bucket.name)}</h1>${photo}<p style="line-height:1.6;color:#e2dced"><strong>Destination:</strong> ${escapeHtml(bucket.destination)}<br /><strong>Park:</strong> ${escapeHtml(bucket.park)}<br /><strong>Release date:</strong> ${escapeHtml(bucket.releaseDate ?? "Date not listed")}</p>${preorderHtml}<p><a href="${escapeHtml(link)}" style="display:inline-block;background:#d7b85f;color:#201b31;padding:13px 20px;border-radius:999px;text-decoration:none;font-weight:bold">View this bucket</a></p><p style="margin-top:26px;color:#b8b2c5;font-size:12px">You receive release alerts at your sign-up email when they are enabled in your collector account. <a href="${escapeHtml(account)}" style="color:#e6ca79">Manage email preferences or opt out</a>.</p></main></body></html>`,
     text: [
       ...(test ? ["TEST EMAIL ONLY — existing catalog entry, not a new announcement."] : []),
       `New popcorn bucket release: ${bucket.name}`,
       `Destination: ${bucket.destination}`, `Park: ${bucket.park}`,
       `Release date: ${bucket.releaseDate ?? "Date not listed"}`,
+      ...(preorderText ? [preorderText] : []),
       `View it: ${link}`, `Manage email preferences or opt out: ${account}`,
     ].join("\n"),
   };

@@ -42,6 +42,16 @@ export type ReleaseRequestOffer = ReleaseRequestOfferInput & {
   version: string;
 };
 
+export interface ReleaseShippingInput {
+  offerId: string;
+  offerVersion: string;
+  /**
+     * @minLength 5
+     * @maxLength 10
+     */
+  postalCode: string;
+}
+
 export type MarketplaceDeliveryAddressCountry = typeof MarketplaceDeliveryAddressCountry[keyof typeof MarketplaceDeliveryAddressCountry];
 
 
@@ -78,6 +88,8 @@ export interface ReleaseRequestCheckoutInput {
   requestId: string;
   offerId: string;
   offerVersion: string;
+  /** @maxLength 5000 */
+  quoteToken?: string;
   address: MarketplaceDeliveryAddress;
 }
 

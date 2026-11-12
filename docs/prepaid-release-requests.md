@@ -8,6 +8,17 @@
 - Existing **Buy now** listings are unchanged. They still belong to the seller the buyer chose.
 - New quote creation is limited to New Releases. Existing quotes remain editable and requestable after the release month until the owner pauses them; previously paid prices never change.
 
+## Figment Holiday Sweater preorder
+
+- Owner approved November 12, 2026: **$55 for the bucket**, plus shipping calculated before payment. This replaces the earlier cost-plus-$15 proposal. The $55 is the app selling price, not an invented Disney retail price.
+- This offer is initialized once with the bundled catalog. Later owner price edits or pausing the offer are preserved.
+- Existing processing (2.99% + $0.30) and the $5 bucket platform fee remain seller deductions. Do not add another processing fee to the buyer total.
+- Shipping uses the existing shipping calculator, EPCOT origin ZIP 32830, and protective-package defaults. The buyer requests a signed, expiring rate for their US ZIP and sees the item/shipping total before agreeing and paying. Changing ZIP invalidates the displayed quote. When live EasyPost rating is configured, failures are explicit and test rates cannot be used for live payments.
+- Preserve the shipping quote and immutable total on the request and accepted order. Buyer-specific shipping totals must never share an offer-wide Stripe Price. A saved attempt keeps its original address/total and cannot silently change destination or create another payment.
+- Expected festival release is November 27, 2026. Set the accepted preorder shipping deadline five days after release or acceptance, whichever is later, so it cannot be automatically overdue before the bucket exists.
+- On the **first production publish/start** that creates this offer, queue one release email per opted-in, group-confirmed member and one private in-app alert per group-confirmed member. Concurrent starts/restarts must not duplicate the campaign. Development restarts never queue this campaign or contact members.
+- Email includes the announcement, price, shipping calculation and sourcing/refund disclosures. The existing release-email opt-out and current-design confirmation checks remain enforced.
+
 ## Payment and acceptance
 
 - A request starts awaiting payment. Only a server-verified paid Stripe Checkout session becomes an open opportunity.

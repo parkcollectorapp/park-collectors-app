@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import type Stripe from 'stripe';
 import { db, bucketsTable, type PoolClient } from '@workspace/db';
 import { referenceCatalogItems, type ReferenceCategory } from '@workspace/api-zod/reference-catalog';
-import { MARKETPLACE_FEES, SHIPPING_DEADLINE_POLICY } from '@workspace/api-zod/marketplace-policy';
+import { MARKETPLACE_FEES, SHIPPING_DEADLINE_POLICY, FIGMENT_HOLIDAY_PREORDER, isCalculatedRelease } from '@workspace/api-zod/marketplace-policy';
 import type { ReleaseRequestCheckoutInput, ReleaseRequestOfferInput } from '@workspace/api-zod';
 import { loadCatalogDesigns } from './catalogDesignStore';
 import { Marketplace, } from './marketplace';
 import { MarketplaceError, saleAmounts } from './marketplacePolicy';
-import { validateDeliveryAddress, type ShippingQuote } from './marketplaceShipping';
+import { validateDeliveryAddress, calculateShipping, verifyShippingQuote, assertShippingPaymentMode, type ShippingQuote } from './marketplaceShipping';
 import { MARKETPLACE_CHECKOUT_OPTIONS } from './checkoutPaymentMethods';
 import { enqueueMarketplaceEmails } from './marketplaceEmails';
 
@@ -18,8 +19,15 @@ type Row = {
   platform_fee_cents:number;processing_fee_cents:number;fee_model:string;shipping_details:ReturnType<typeof validateDeliveryAddress>;
   state:string;checkout_session_id:string|null;payment_intent_id:string|null;charge_id:string|null;
   paid_at:Date|null;expires_at:Date|null;seller_id:string|null;order_id:string|null;refund_id:string|null;
+  shipping_quote:ShippingQuote|null;
 };
 export const releaseCategory = (category:string) => ({sippers:'sipper',pins:'pin',medallions:'medallion'}[category] ?? category) as 'bucket'|'sipper'|'pin'|'loungefly'|'medallion'|'ears';
+
+export function preorderShippingListing(offer:{id:string;version:string;item_cents:number}) {
+  // The identity binds the signed rate to this exact offer/version and price.
+  return {id:0,bucket_id:`release:${offer.id}:${offer.version}`,price:offer.item_cents/100,
+    seller_zip:FIGMENT_HOLIDAY_PREORDER.shipFromPostalCode,package_weight_oz:null};
+}
 
 async function catalogTitle(category:string,id:string,requireNew:boolean) {
   if(category==='bucket'){
@@ -69,16 +77,26 @@ export class ReleaseRequests {
     if(!row) throw new MarketplaceError('Request not found.',404);
     return row;
   }
+  async quoteShipping(buyer:string,input:{offerId:string;offerVersion:string;postalCode:string}) {
+    const {rows:[offer]}=await this.sql.query('SELECT * FROM release_request_offers WHERE id=$1',[input.offerId]);
+    if(!offer?.active||offer.version!==input.offerVersion) throw new MarketplaceError('The owner changed or disabled this price. Refresh before paying.',409);
+    if(!isCalculatedRelease(offer.category,offer.item_id)) throw new MarketplaceError('This offer uses fixed shipping.',400);
+    await catalogTitle(offer.category,offer.item_id,false);
+    const quote=await calculateShipping(preorderShippingListing(offer),buyer,input.postalCode);
+    assertShippingPaymentMode(quote, this.stripe.getApiField('apiKey')?.startsWith('sk_test_')??false);
+    return quote;
+  }
   async saveOffer(input:ReleaseRequestOfferInput) {
     const {rows:[existing]}=await this.sql.query('SELECT id,title FROM release_request_offers WHERE category=$1 AND item_id=$2',[input.category,input.itemId]);
     const title=!input.active&&existing ? existing.title : await catalogTitle(input.category,input.itemId,input.active&&!existing);
-    saleAmounts(input.itemCents/100,input.shippingCents/100,{productCategory:releaseCategory(input.category)});
+    const shippingCents=isCalculatedRelease(input.category,input.itemId)?0:input.shippingCents;
+    saleAmounts(input.itemCents/100,shippingCents/100,{productCategory:releaseCategory(input.category)});
     const {rows:[offer]}=await this.sql.query(`INSERT INTO release_request_offers
       (id,category,item_id,title,item_cents,shipping_cents,active,version)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(category,item_id) DO UPDATE SET
       title=excluded.title,item_cents=excluded.item_cents,shipping_cents=excluded.shipping_cents,
       active=excluded.active,version=excluded.version,stripe_price_id=NULL,updated_at=now() RETURNING *`,
-    [randomUUID(),input.category,input.itemId,title,input.itemCents,input.shippingCents,input.active,randomUUID()]);
+    [randomUUID(),input.category,input.itemId,title,input.itemCents,shippingCents,input.active,randomUUID()]);
     return offer;
   }
   async checkout(buyer:string,email:string,input:ReleaseRequestCheckoutInput,origin:string) {
@@ -100,16 +118,32 @@ export class ReleaseRequests {
         // An owner-enabled quote can remain open after its release month ends;
         // it stays manageable until the owner explicitly pauses it.
         await catalogTitle(offer.category,offer.item_id,false);
-        const amounts=saleAmounts(offer.item_cents/100,offer.shipping_cents/100,{productCategory:releaseCategory(offer.category)});
-        const address=validateDeliveryAddress(input.address,{postalCode:input.address.postalCode} as ShippingQuote);
+        let quote:ShippingQuote|null=null;
+        if(isCalculatedRelease(offer.category,offer.item_id)){
+          if(!input.quoteToken) throw new MarketplaceError('Calculate shipping before paying.',400);
+          quote=verifyShippingQuote(input.quoteToken,preorderShippingListing(offer),buyer);
+          assertShippingPaymentMode(quote,this.stripe.getApiField('apiKey')?.startsWith('sk_test_')??false);
+        }
+        const amounts=saleAmounts(offer.item_cents/100,(quote?.shippingCents??offer.shipping_cents)/100,{productCategory:releaseCategory(offer.category)});
+        const address=validateDeliveryAddress(input.address,quote??{postalCode:input.address.postalCode} as ShippingQuote);
         // Immutable quote/payment snapshot: later owner edits cannot reprice this purchase.
         const result=await this.sql.query<Row>(`INSERT INTO release_requests
           (id,offer_id,offer_version,buyer_id,category,item_id,title,item_cents,shipping_cents,gross_cents,
-          fee_cents,platform_fee_cents,processing_fee_cents,fee_model,net_cents,shipping_details)
-          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
+          fee_cents,platform_fee_cents,processing_fee_cents,fee_model,net_cents,shipping_details,shipping_quote)
+          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING *`,
         [input.requestId,offer.id,offer.version,buyer,offer.category,offer.item_id,offer.title,amounts.itemCents,amounts.shippingCents,
-          amounts.grossCents,amounts.feeCents,amounts.platformFeeCents,amounts.processingFeeCents,MARKETPLACE_FEES.model,amounts.netCents,address]);
+          amounts.grossCents,amounts.feeCents,amounts.platformFeeCents,amounts.processingFeeCents,MARKETPLACE_FEES.model,amounts.netCents,address,quote]);
         row=result.rows[0];
+      }
+      // A resumed attempt keeps its original quote and total. A different
+      // destination must be a deliberately new attempt, never a silent reprice.
+      if(row.shipping_quote){
+        const delivery=validateDeliveryAddress(input.address,row.shipping_quote);
+        // JSONB normalizes object-key order; compare values, not serialized order.
+        const saved=structuredClone(row.shipping_details);
+        if(saved.address.line2===undefined) delete delivery.address.line2;
+        if(!isDeepStrictEqual(delivery,saved))
+          throw new MarketplaceError('This checkout already has a saved delivery address. Check the existing request or explicitly start another purchase for a different address.',409);
       }
       // Commit before any provider writes. The session-level lock remains held
       // across this commit, so concurrent checkout/webhook/sync cannot race it.
@@ -121,14 +155,16 @@ export class ReleaseRequests {
       else{
         const {rows:[offer]}=await this.sql.query('SELECT * FROM release_request_offers WHERE id=$1 FOR UPDATE',[row.offer_id]);
         // Pricing identity comes from the request snapshot, never the current offer.
-        let priceId=offer.version===row.offer_version?offer.stripe_price_id:null;
+        const calculated=!!row.shipping_quote;
+        const priceIdentity=calculated?row.id:`${row.offer_id}:${row.offer_version}`;
+        let priceId=!calculated&&offer.version===row.offer_version?offer.stripe_price_id:null;
         if(!priceId){
           const product=await this.stripe.products.create({name:row.title,metadata:{releaseOfferId:row.offer_id}},
-            {idempotencyKey:`release-product:${row.offer_id}:${row.offer_version}`});
+            {idempotencyKey:`release-product:${priceIdentity}`});
           const price=await this.stripe.prices.create({product:product.id,currency:'usd',unit_amount:row.gross_cents},
-            {idempotencyKey:`release-price:${row.offer_id}:${row.offer_version}`});
+            {idempotencyKey:`release-price:${priceIdentity}`});
           priceId=price.id;
-          await this.sql.query('UPDATE release_request_offers SET stripe_price_id=$2 WHERE id=$1 AND version=$3',[row.offer_id,priceId,row.offer_version]);
+          if(!calculated) await this.sql.query('UPDATE release_request_offers SET stripe_price_id=$2 WHERE id=$1 AND version=$3',[row.offer_id,priceId,row.offer_version]);
         }
         session=await this.stripe.checkout.sessions.create({
           ...MARKETPLACE_CHECKOUT_OPTIONS,mode:'payment',customer_email:email,client_reference_id:row.id,
@@ -137,7 +173,7 @@ export class ReleaseRequests {
           metadata:{releaseRequestId:row.id},
           success_url:`${origin}/release-requests?request=${row.id}`,
           cancel_url:`${origin}/release-requests?request=${row.id}`,
-          custom_text:{submit:{message:'Prepaid sourcing request. First shopper to accept fulfills it. If sourcing cannot be arranged, the owner can cancel and issue a full refund. Price includes shipping. No automatic seven-day cancellation.'}},
+          custom_text:{submit:{message:`Prepaid sourcing request. ${isCalculatedRelease(row.category,row.item_id)?'Figment releases November 27, 2026; shipping is due within 5 days after release or acceptance, whichever is later. ':''}First shopper to accept fulfills it. Owner can cancel and fully refund unassigned orders. Total includes shipping; existing processing is deducted from seller proceeds. No automatic cancellation.`}},
         },{idempotencyKey:`release-checkout:${row.id}`});
         await this.sql.query('UPDATE release_requests SET checkout_session_id=$2 WHERE id=$1',[row.id,session.id]);
       }
@@ -224,11 +260,13 @@ export class ReleaseRequests {
       // Reuse the request ID as transfer_group so Stripe transfers are recoverable.
       await this.sql.query(`INSERT INTO marketplace_orders(id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,state,
         item_cents,shipping_cents,gross_cents,fee_cents,platform_fee_cents,processing_fee_cents,fee_model,net_cents,
-        checkout_session_id,payment_intent_id,charge_id,shipping_details,paid_at,fulfillment_policy,ship_by)
-        VALUES($1,$2,$3,$4,$5,$6,'paid',$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,now()+interval '120 hours')`,
+        checkout_session_id,payment_intent_id,charge_id,shipping_details,paid_at,fulfillment_policy,ship_by,shipping_quote)
+        VALUES($1,$2,$3,$4,$5,$6,'paid',$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,
+        GREATEST(now(),$21::timestamptz)+interval '120 hours',$22)`,
       [id,row.buyer_id,seller,row.item_id,row.title,account.stripe_account_id,row.item_cents,row.shipping_cents,row.gross_cents,
         row.fee_cents,row.platform_fee_cents,row.processing_fee_cents,row.fee_model,row.net_cents,
-        row.checkout_session_id,row.payment_intent_id,row.charge_id,row.shipping_details,row.paid_at,SHIPPING_DEADLINE_POLICY.version]);
+        row.checkout_session_id,row.payment_intent_id,row.charge_id,row.shipping_details,row.paid_at,SHIPPING_DEADLINE_POLICY.version,
+        isCalculatedRelease(row.category,row.item_id)?`${FIGMENT_HOLIDAY_PREORDER.releaseDate}T23:59:59-05:00`:null,row.shipping_quote]);
       await notifyReleaseRequest(this.sql,id,'accepted');
       await enqueueMarketplaceEmails(this.sql,id,'paid');
     });

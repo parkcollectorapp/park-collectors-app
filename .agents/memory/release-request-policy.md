@@ -7,6 +7,20 @@ New Release sourcing requests are paid upfront at an owner-set all-in price,
 including shipping. Notify eligible reseller/Disney Shopper accounts only after
 payment is verified. First acceptance wins; never assign two shoppers.
 
+For Figment Holiday Sweater, the owner replaced cost-plus pricing with a **$55
+bucket price**, with shipping calculated for the buyer before payment. Keep the
+existing seller-paid processing deduction; do not add it again to the buyer total.
+
+**Why:** The owner said “Actually just make the price for the bucket $55,”
+“shipping is calculated once they buy,” and expected existing processing setup.
+
+**How to apply:** Show the complete item-plus-shipping total before consent/payment.
+The preorder is for the November 27, 2026 festival release. Accepted preorders
+must not trigger an overdue-shipping refund before release: count the five-day
+shipping window from release or acceptance, whichever is later. Shipping is
+calculated from EPCOT using the existing protective-package defaults; seller
+acceptance includes agreement to that shipping amount.
+
 Unassigned requests remain open indefinitely. Do not automatically expire,
 cancel or initiate refunds after seven days or any other elapsed period.
 The owner decides when sourcing is unsuccessful and uses the Owner Dashboard

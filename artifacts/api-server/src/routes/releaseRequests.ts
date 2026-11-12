@@ -3,6 +3,7 @@ import { pool } from '@workspace/db';
 import {
   SaveReleaseRequestOfferBody,SaveReleaseRequestOfferResponse,CheckoutReleaseRequestBody,CheckoutReleaseRequestResponse,
   GetReleaseRequestsResponse,SyncReleaseRequestParams,SyncReleaseRequestResponse,
+  QuoteReleaseRequestShippingBody,QuoteReleaseRequestShippingResponse,
 } from '@workspace/api-zod';
 import { currentUserId,isAdminEmail } from '../lib/collectorAccess';
 import { getMembership } from '../lib/membershipAccess';
@@ -88,6 +89,12 @@ router.post('/collectors/release-requests/checkout',run(async(req,res)=>{
   const input=CheckoutReleaseRequestBody.safeParse(req.body);
   if(!input.success) throw new MarketplaceError('Enter a complete delivery address and select the current owner price.',400);
   res.json(CheckoutReleaseRequestResponse.parse(await service(s=>s.checkout(user.id,user.email,input.data,origin(req)))));
+}));
+router.post('/collectors/release-requests/shipping-quote',run(async(req,res)=>{
+  const user=await viewer(req);
+  const input=QuoteReleaseRequestShippingBody.safeParse(req.body);
+  if(!input.success) throw new MarketplaceError('Choose the current preorder and enter a valid US ZIP code.',400);
+  res.json(QuoteReleaseRequestShippingResponse.parse(await service(s=>s.quoteShipping(user.id,input.data))));
 }));
 for(const action of ['sync','accept','refund'] as const){
   router.post(`/collectors/release-requests/:id/${action}`,run(async(req,res)=>{
