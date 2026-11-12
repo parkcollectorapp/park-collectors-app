@@ -79,7 +79,7 @@ export class ReleaseRequests {
   async quoteShipping(buyer:string,input:{offerId:string;offerVersion:string;postalCode:string}) {
     const {rows:[offer]}=await this.sql.query('SELECT * FROM release_request_offers WHERE id=$1',[input.offerId]);
     if(!offer?.active||offer.version!==input.offerVersion) throw new MarketplaceError('The owner changed or disabled this price. Refresh before paying.',409);
-    if(!isCalculatedRelease(offer.category,offer.item_id)) throw new MarketplaceError('This offer uses fixed shipping.',400);
+    if(!isCalculatedRelease(offer.category,offer.item_id)) throw new MarketplaceError('Choose a valid release request.',400);
     await catalogTitle(offer.category,offer.item_id,false);
     const quote=await calculateShipping(preorderShippingListing(offer),buyer,input.postalCode);
     assertShippingPaymentMode(quote, this.stripe.getApiField('apiKey')?.startsWith('sk_test_')??false);
@@ -88,7 +88,7 @@ export class ReleaseRequests {
   async saveOffer(input:ReleaseRequestOfferInput) {
     const {rows:[existing]}=await this.sql.query('SELECT id,title FROM release_request_offers WHERE category=$1 AND item_id=$2',[input.category,input.itemId]);
     const title=!input.active&&existing ? existing.title : await catalogTitle(input.category,input.itemId,input.active&&!existing);
-    const shippingCents=isCalculatedRelease(input.category,input.itemId)?0:input.shippingCents;
+    const shippingCents=0;
     saleAmounts(input.itemCents/100,shippingCents/100,{productCategory:releaseCategory(input.category)});
     const {rows:[offer]}=await this.sql.query(`INSERT INTO release_request_offers
       (id,category,item_id,title,item_cents,shipping_cents,active,version)

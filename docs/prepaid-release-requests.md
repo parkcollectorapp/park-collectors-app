@@ -4,8 +4,11 @@ All six release categories use the prepaid shopper **Buy now** flow on release
 cards and their catalog views. Existing non-new catalog merchandise keeps its
 separate marketplace purchase flow.
 
-The owner sets each release's item and shipping price in the price board.
-Figment and the Christmas Tree Truck retain their calculated-shipping rules.
+The owner sets only each release's item/shopper price in the price board.
+All six categories require calculated shipping before a new checkout: EasyPost
+supplies the rate, and Stripe collects the complete item-plus-shipping total.
+There is no fixed-shipping input. Legacy fixed amounts on offers are ignored;
+existing checkout and paid-order snapshots retain their saved totals.
 Unpriced or paused releases still show Buy now, but open a price-pending notice,
 not checkout. Owner links preselect the exact release in the price board.
 No payment, purchase, or shopper notification is created until a valid owner
@@ -45,7 +48,7 @@ offer available on the live app; development does not mutate production orders.
 ## Owner setup and publishing
 
 - Publish the app to apply the two additive application tables through Replit's managed schema diff. Never copy the development database over member data.
-- Open **Owner dashboard → Release request pricing**, choose a current New Release, and configure its item/shopper amount plus fixed shipping. The buyer's total includes shipping. Prices are USD and each request is for one item, not a multi-unit cart.
+- Open **Owner dashboard → Release request pricing**, choose a current New Release, and configure its item/shopper amount only. Shipping is calculated for the buyer before payment and added to the Stripe checkout total. Prices are USD and each request is for one item, not a multi-unit cart.
 - No retail article price is automatically enabled as a prepaid quote. The owner must price sourcing costs, applicable tax, packaging and shopper compensation before enabling a quote.
 - Existing **Buy now** listings are unchanged. They still belong to the seller the buyer chose.
 - New quote creation is limited to New Releases. Existing quotes remain editable and requestable after the release month until the owner pauses them; previously paid prices never change.

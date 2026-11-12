@@ -51,7 +51,8 @@ export const MICKEY_TRAIN_REQUEST = {
 } as const;
 
 export function isCalculatedRelease(category: string, itemId: string) {
-  return category === "bucket" && [FIGMENT_HOLIDAY_PREORDER.itemId, CHRISTMAS_TRUCK_REQUEST.itemId, MICKEY_TRAIN_REQUEST.itemId].some(id => id === itemId);
+  // Every release request uses a buyer-specific rate, never owner-set shipping.
+  return !!itemId && ["bucket", "sippers", "pins", "loungefly", "medallions", "ears"].includes(category);
 }
 
 // Shipping-rate calculation does not imply a future release date.

@@ -3,9 +3,22 @@ name: Prepaid new release requests
 description: Owner-approved pricing, first-shopper assignment and owner-controlled cancellations.
 ---
 
-New Release sourcing requests are paid upfront at an owner-set all-in price,
-including shipping. Notify eligible reseller/Disney Shopper accounts only after
-payment is verified. First acceptance wins; never assign two shoppers.
+New Release sourcing requests are paid upfront at an owner-set item price plus
+buyer-specific calculated shipping. Notify eligible reseller/Disney Shopper
+accounts only after payment is verified. First acceptance wins; never assign
+two shoppers.
+
+There must be **no fixed shipping option** in Set request prices, for any
+release category. The owner enters only the item/shopper amount. EasyPost
+supplies the shipping quote and Stripe collects the complete total.
+
+**Why:** The owner explicitly corrected the fixed-shipping form: “there should
+not be a fixed shipping option. Shipping is calculated by stripe and easypost.”
+
+**How to apply:** Require a signed buyer/destination-specific quote for each new
+checkout, ignore legacy fixed amounts on offers, and display item price plus
+calculated shipping. Keep already-started checkout and paid-order snapshots
+unchanged; never silently reprice them or add seller-paid processing a second time.
 
 Every New Releases item, across all six categories, must have **Buy now** for
 the prepaid shopper flow rather than a specific marketplace seller. The owner

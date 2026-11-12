@@ -12,8 +12,9 @@ export const getReleaseRequestsResponseOffersItemOneItemIdMax = 200;
 export const getReleaseRequestsResponseOffersItemOneItemCentsMin = 50;
 export const getReleaseRequestsResponseOffersItemOneItemCentsMax = 9999999;
 
+export const getReleaseRequestsResponseOffersItemOneShippingCentsDefault = 0;
 export const getReleaseRequestsResponseOffersItemOneShippingCentsMin = 0;
-export const getReleaseRequestsResponseOffersItemOneShippingCentsMax = 9999999;
+export const getReleaseRequestsResponseOffersItemOneShippingCentsMax = 0;
 
 
 
@@ -24,7 +25,7 @@ export const GetReleaseRequestsResponse = zod.object({
   "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears']),
   "itemId": zod.string().min(1).max(getReleaseRequestsResponseOffersItemOneItemIdMax),
   "itemCents": zod.int().min(getReleaseRequestsResponseOffersItemOneItemCentsMin).max(getReleaseRequestsResponseOffersItemOneItemCentsMax),
-  "shippingCents": zod.int().min(getReleaseRequestsResponseOffersItemOneShippingCentsMin).max(getReleaseRequestsResponseOffersItemOneShippingCentsMax),
+  "shippingCents": zod.int().min(getReleaseRequestsResponseOffersItemOneShippingCentsMin).max(getReleaseRequestsResponseOffersItemOneShippingCentsMax).default(getReleaseRequestsResponseOffersItemOneShippingCentsDefault).describe('Always zero on an offer; actual shipping is calculated per buyer before payment.'),
   "active": zod.boolean()
 }).and(zod.object({
   "id": zod.string(),
@@ -57,8 +58,9 @@ export const saveReleaseRequestOfferBodyItemIdMax = 200;
 export const saveReleaseRequestOfferBodyItemCentsMin = 50;
 export const saveReleaseRequestOfferBodyItemCentsMax = 9999999;
 
+export const saveReleaseRequestOfferBodyShippingCentsDefault = 0;
 export const saveReleaseRequestOfferBodyShippingCentsMin = 0;
-export const saveReleaseRequestOfferBodyShippingCentsMax = 9999999;
+export const saveReleaseRequestOfferBodyShippingCentsMax = 0;
 
 
 
@@ -66,7 +68,7 @@ export const SaveReleaseRequestOfferBody = zod.object({
   "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears']),
   "itemId": zod.string().min(1).max(saveReleaseRequestOfferBodyItemIdMax),
   "itemCents": zod.int().min(saveReleaseRequestOfferBodyItemCentsMin).max(saveReleaseRequestOfferBodyItemCentsMax),
-  "shippingCents": zod.int().min(saveReleaseRequestOfferBodyShippingCentsMin).max(saveReleaseRequestOfferBodyShippingCentsMax),
+  "shippingCents": zod.int().min(saveReleaseRequestOfferBodyShippingCentsMin).max(saveReleaseRequestOfferBodyShippingCentsMax).default(saveReleaseRequestOfferBodyShippingCentsDefault).describe('Always zero on an offer; actual shipping is calculated per buyer before payment.'),
   "active": zod.boolean()
 })
 
@@ -75,8 +77,9 @@ export const saveReleaseRequestOfferResponseOneItemIdMax = 200;
 export const saveReleaseRequestOfferResponseOneItemCentsMin = 50;
 export const saveReleaseRequestOfferResponseOneItemCentsMax = 9999999;
 
+export const saveReleaseRequestOfferResponseOneShippingCentsDefault = 0;
 export const saveReleaseRequestOfferResponseOneShippingCentsMin = 0;
-export const saveReleaseRequestOfferResponseOneShippingCentsMax = 9999999;
+export const saveReleaseRequestOfferResponseOneShippingCentsMax = 0;
 
 
 
@@ -84,7 +87,7 @@ export const SaveReleaseRequestOfferResponse = zod.object({
   "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears']),
   "itemId": zod.string().min(1).max(saveReleaseRequestOfferResponseOneItemIdMax),
   "itemCents": zod.int().min(saveReleaseRequestOfferResponseOneItemCentsMin).max(saveReleaseRequestOfferResponseOneItemCentsMax),
-  "shippingCents": zod.int().min(saveReleaseRequestOfferResponseOneShippingCentsMin).max(saveReleaseRequestOfferResponseOneShippingCentsMax),
+  "shippingCents": zod.int().min(saveReleaseRequestOfferResponseOneShippingCentsMin).max(saveReleaseRequestOfferResponseOneShippingCentsMax).default(saveReleaseRequestOfferResponseOneShippingCentsDefault).describe('Always zero on an offer; actual shipping is calculated per buyer before payment.'),
   "active": zod.boolean()
 }).and(zod.object({
   "id": zod.string(),

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ReleaseRequestDashboard, ReleaseRequest } from '@workspace/api-client-react';
-import { ReleaseRequestProvider, RequestReleaseButton, ReleaseRequestsPage, DeclineRequestButton } from './ReleaseRequests';
+import { ReleaseRequestProvider, RequestReleaseButton, ReleaseRequestsPage, DeclineRequestButton, startAttempt } from './ReleaseRequests';
 import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 
 const mocks=vi.hoisted(()=>({
@@ -23,6 +23,7 @@ const wrap=(ui:React.ReactNode,client=new QueryClient({defaultOptions:{queries:{
 beforeEach(()=>{
   mocks.dashboard={isOwner:false,isShopper:false,offers:[],requests:[]};
   vi.clearAllMocks();
+  sessionStorage.clear();
   window.history.replaceState(null,'','/release-requests');
 });
 afterEach(cleanup);
@@ -43,9 +44,9 @@ it('shows Buy now for unpriced new releases in every category without inventing 
 it('opens an active owner-set price instead of a seller listing',()=>{
   mocks.dashboard.offers=[{id:'offer-pin',version:'v1',category:'pins',itemId:'pin',title:'Pin',itemCents:3000,shippingCents:800,active:true}];
   render(wrap(<ReleaseRequestProvider memberId="buyer"><RequestReleaseButton category="pins" itemId="pin" name="Pin" buyNow /></ReleaseRequestProvider>));
-  const link=screen.getByRole('link',{name:'Buy now, Pin, $38.00 all-in'});
+  const link=screen.getByRole('link',{name:'Buy now, Pin, $30.00 plus calculated shipping'});
   expect(link.getAttribute('href')).toBe('/release-requests?offer=offer-pin');
-  expect(link.textContent).toContain('Buy now · $38.00');
+  expect(link.textContent).toContain('Buy now · $30.00 + shipping');
 });
 
 it('does not expose a checkout or create a purchase while an owner price is missing',()=>{
@@ -54,6 +55,32 @@ it('does not expose a checkout or create a purchase while an owner price is miss
   expect(screen.getByTestId('text-price-pending').textContent).toContain('No order or payment has been created');
   expect(mocks.checkout).not.toHaveBeenCalled();
   expect(screen.queryByTestId('button-pay-request')).toBeNull();
+});
+
+it('requires calculated shipping for a new pin preorder even after accepting the terms',()=>{
+  mocks.dashboard.offers=[{id:'priced-pin',version:'v1',category:'pins',itemId:'pin',title:'Pin',itemCents:3000,shippingCents:800,active:true}];
+  window.history.replaceState(null,'','/release-requests?offer=priced-pin');
+  render(wrap(<ReleaseRequestsPage/>));
+  fireEvent.click(screen.getByTestId('checkbox-request-terms'));
+  const pay=screen.getByTestId('button-pay-request') as HTMLButtonElement;
+  expect(pay.disabled).toBe(true);
+  expect(pay.textContent).toBe('Calculate shipping to continue');
+  expect(screen.getByTestId('text-request-total').textContent).toBe('$30.00');
+  expect(screen.getByTestId('button-calculate-rr-shipping')).toBeDefined();
+});
+
+it('preserves a legacy checkout’s saved shipping instead of silently recalculating it',()=>{
+  const offer={id:'legacy-pin',version:'v1',category:'pins' as const,itemId:'pin',title:'Pin',itemCents:3000,shippingCents:0,active:true};
+  const attempt=startAttempt('buyer',offer);
+  mocks.dashboard.offers=[offer];
+  mocks.dashboard.requests=[{id:attempt.requestId,title:'Pin',category:'pins',itemId:'pin',state:'checkout',itemCents:3000,shippingCents:800,grossCents:3800,
+    isMine:true,createdAt:'2026-11-12T12:00:00Z',paidAt:null,expiresAt:null,orderId:null,sellerName:null}];
+  window.history.replaceState(null,'','/release-requests?offer=legacy-pin');
+  render(wrap(<ReleaseRequestsPage/>));
+  expect(screen.getByTestId('text-request-total').textContent).toBe('$38.00');
+  expect(screen.queryByTestId('button-calculate-rr-shipping')).toBeNull();
+  fireEvent.click(screen.getByTestId('checkbox-request-terms'));
+  expect((screen.getByTestId('button-pay-request') as HTMLButtonElement).disabled).toBe(false);
 });
 
 it('preselects the exact release for owner pricing without automatically saving a price',()=>{
@@ -66,6 +93,11 @@ it('preselects the exact release for owner pricing without automatically saving 
   expect((form.querySelector('select') as HTMLSelectElement).value).toBe(`${item.category}:${item.id}`);
   expect(mocks.save).not.toHaveBeenCalled();
   expect(mocks.checkout).not.toHaveBeenCalled();
+  expect(screen.queryByTestId('input-offer-shipping')).toBeNull();
+  fireEvent.change(screen.getByTestId('input-offer-item'),{target:{value:'55'}});
+  expect(screen.getByTestId('text-offer-total').textContent).toBe('$55.00 + calculated shipping');
+  fireEvent.submit(form);
+  expect(mocks.save.mock.calls[0][0].data).toEqual({category:item.category,itemId:item.id,itemCents:5500,shippingCents:0,active:true});
 });
 
 it('updates only the declined request after a shopper dismisses it',()=>{

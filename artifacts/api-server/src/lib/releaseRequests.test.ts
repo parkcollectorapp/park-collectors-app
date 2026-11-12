@@ -4,9 +4,10 @@ import { test, after, before } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import type Stripe from 'stripe';
 import { pool, type PoolClient } from '@workspace/db';
-import type { ReleaseRequestCheckoutInput } from '@workspace/api-zod';
+import { SaveReleaseRequestOfferBody, type ReleaseRequestCheckoutInput } from '@workspace/api-zod';
 import { ReleaseRequests } from './releaseRequests';
-import { releaseRequestRows } from '../routes/releaseRequests';
+import { releaseRequestRows, offerResponse } from '../routes/releaseRequests';
+import { referenceCatalogItems, isReferenceNewRelease } from '@workspace/api-zod/reference-catalog';
 import { notificationStillRelevant } from './memberNotifications';
 import { processReleaseRequestEmails } from './releaseRequestWorker';
 import { calculateShipping } from './marketplaceShipping';
@@ -100,10 +101,42 @@ function provider(){
     },
   };
 }
+async function fixtureQuote(offer:Parameters<typeof preorderShippingListing>[0],buyer='buyer',postalCode='32801'){
+  return calculateShipping(preorderShippingListing(offer),buyer,postalCode,'US',{
+    apiKey:'test_fixture',
+    fetch:async()=>new Response(JSON.stringify({rates:[{rate:'10.00',currency:'USD',carrier:'USPS',service:'GroundAdvantage',mode:'test'}]}),{status:200}),
+  });
+}
+
+test('owner pricing rejects fixed shipping and every release category requires its own signed rate',async()=>{
+  const month=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).slice(0,7)+'-01';
+  for(const category of ['bucket','sippers','pins','loungefly','medallions','ears'] as const){
+    const itemId=category==='bucket'?'369':referenceCatalogItems.find(item=>item.category===category&&isReferenceNewRelease(item,month))!.id;
+    const base={category,itemId,itemCents:5500,active:true};
+    assert.equal(SaveReleaseRequestOfferBody.safeParse({...base,shippingCents:1000}).success,false);
+    assert.equal(SaveReleaseRequestOfferBody.parse(base).shippingCents,0);
+    const p=provider(),service=new ReleaseRequests(a,p.api);
+    const offer=await service.saveOffer({...base,shippingCents:0});
+    assert.equal(offer.shipping_cents,0);
+    assert.equal(offerResponse({...offer,shipping_cents:9999}).shippingCents,0,'old fixed amounts never appear in current owner offers');
+    await a.query('UPDATE release_request_offers SET shipping_cents=9999 WHERE id=$1',[offer.id]);
+    const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
+      address:{name:'Fixture Buyer',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32801',country:'US'}};
+    await assert.rejects(service.checkout('buyer','buyer@example.com',input,'https://app.example'),/Calculate shipping/);
+    const quote=await fixtureQuote(offer);
+    await service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken},'https://app.example');
+    const {rows:[row]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[input.requestId]);
+    assert.equal(row.shipping_cents,1000);assert.equal(row.gross_cents,6500);
+    assert.equal(p.sessions.get(row.checkout_session_id).amount_total,6500,category);
+    await a.query('DELETE FROM release_requests WHERE id=$1',[row.id]);
+    await a.query('DELETE FROM release_request_offers WHERE id=$1',[offer.id]);
+  }
+});
 async function fixture(p=provider()){
   const service=new ReleaseRequests(a,p.api);
   const offer=await service.saveOffer({category:'loungefly',itemId:'2026-loungefly-jollywood-gertie',itemCents:9000,shippingCents:1000,active:true});
-  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
+  const quote=await fixtureQuote(offer);
+  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,quoteToken:quote.quoteToken,
     address:{name:'Test Buyer',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32801',country:'US'}};
   await service.checkout('buyer','buyer@example.com',input,'https://app.example');
   const {rows:[row]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[input.requestId]);
@@ -333,7 +366,8 @@ test('owner cancellation racing shopper acceptance produces either one refund or
 test('lost checkout responses retain a durable attempt and retries do not create another payment session',async()=>{
   const p=provider(),service=new ReleaseRequests(a,p.api);
   const offer=await service.saveOffer({category:'loungefly',itemId:'2026-loungefly-jollywood-gertie',itemCents:9000,shippingCents:1000,active:true});
-  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
+  const quote=await fixtureQuote(offer);
+  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,quoteToken:quote.quoteToken,
     address:{name:'Test',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32801',country:'US'}};
   p.loseCheckout();await assert.rejects(service.checkout('buyer','buyer@example.com',input,'https://app.example'),/lost checkout/);
   assert.equal((await a.query('SELECT state FROM release_requests WHERE id=$1',[input.requestId])).rows[0].state,'checkout');
@@ -395,7 +429,8 @@ test('existing quotes stay manageable after leaving New Releases without allowin
   await assert.rejects(f.service.saveOffer({category:'loungefly',itemId:historical,itemCents:9000,shippingCents:1000,active:true}),/currently shown/);
   await a.query('UPDATE release_request_offers SET item_id=$2 WHERE id=$1',[f.row.offer_id,historical]);
   const offer=await f.service.saveOffer({category:'loungefly',itemId:historical,itemCents:9000,shippingCents:1000,active:true});
-  const input={...f.input,requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version};
+  const quote=await fixtureQuote(offer);
+  const input={...f.input,requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,quoteToken:quote.quoteToken};
   await f.service.checkout('buyer','buyer@example.com',input,'https://app.example');
   await f.service.saveOffer({category:'loungefly',itemId:historical,itemCents:9000,shippingCents:1000,active:false});
   await assert.rejects(f.service.checkout('buyer','buyer@example.com',{...input,requestId:randomUUID()},'https://app.example'),/disabled/);

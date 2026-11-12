@@ -16,7 +16,7 @@ import { referenceItemById } from '@workspace/api-zod/reference-catalog';
 const router=Router();
 export const offerResponse=(row:any)=>({
   id:row.id,category:row.category,itemId:row.item_id,title:row.title,itemCents:row.item_cents,
-  shippingCents:row.shipping_cents,active:row.active&&(row.category==='bucket'||referenceItemById.get(row.item_id)?.category===row.category),version:row.version,
+  shippingCents:0,active:row.active&&(row.category==='bucket'||referenceItemById.get(row.item_id)?.category===row.category),version:row.version,
 });
 async function viewer(req:Request) {
   const id=currentUserId(req);
@@ -82,7 +82,7 @@ router.put('/collectors/release-requests/offers',run(async(req,res)=>{
   const user=await viewer(req);
   if(!user.admin) throw new MarketplaceError('Only the owner can set request prices.',403);
   const input=SaveReleaseRequestOfferBody.safeParse(req.body);
-  if(!input.success) throw new MarketplaceError('Enter a valid item price, shipping amount and catalog item.',400);
+  if(!input.success) throw new MarketplaceError('Enter a valid item price and catalog item. Shipping is calculated at checkout.',400);
   res.json(SaveReleaseRequestOfferResponse.parse(offerResponse(await service(s=>s.saveOffer(input.data)))));
 }));
 router.post('/collectors/release-requests/checkout',run(async(req,res)=>{

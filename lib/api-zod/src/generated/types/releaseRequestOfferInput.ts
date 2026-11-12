@@ -19,9 +19,10 @@ export interface ReleaseRequestOfferInput {
      */
   itemCents: number;
   /**
+     * Always zero on an offer; actual shipping is calculated per buyer before payment.
      * @minimum 0
-     * @maximum 9999999
+     * @maximum 0
      */
-  shippingCents: number;
+  shippingCents?: number;
   active: boolean;
 }
