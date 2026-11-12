@@ -41,8 +41,17 @@ export const CHRISTMAS_TRUCK_REQUEST = {
   shipFromPostalCode: "32830",
 } as const;
 
+export const MICKEY_TRAIN_REQUEST = {
+  itemId: "367",
+  offerId: "8169985a-84ae-4c3d-88ab-30f153f00367",
+  version: "1b07d6b5-1226-47a4-aa6f-eaa955490367",
+  title: "Mickey Train Light-Up",
+  itemCents: 5500,
+  shipFromPostalCode: "32830",
+} as const;
+
 export function isCalculatedRelease(category: string, itemId: string) {
-  return category === "bucket" && [FIGMENT_HOLIDAY_PREORDER.itemId, CHRISTMAS_TRUCK_REQUEST.itemId].some(id => id === itemId);
+  return category === "bucket" && [FIGMENT_HOLIDAY_PREORDER.itemId, CHRISTMAS_TRUCK_REQUEST.itemId, MICKEY_TRAIN_REQUEST.itemId].some(id => id === itemId);
 }
 
 // Shipping-rate calculation does not imply a future release date.

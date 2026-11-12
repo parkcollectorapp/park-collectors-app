@@ -71,6 +71,9 @@ purchase identity on retries and never infer payment from a redirect.
 The owner also authorized a prepaid shopper request for the returning red
 Holiday Christmas Tree Truck at **$55 before calculated shipping**.
 
+The owner separately set the **Mickey Train Light-Up** bucket selling price
+to **$55**. This is a selling price, not a change to Disney's sourced retail cost.
+
 **Why:** The owner chose prepaid shopper requests rather than waiting for a
 marketplace seller, then explicitly supplied the $55 bucket selling price.
 
