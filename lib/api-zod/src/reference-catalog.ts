@@ -34,10 +34,12 @@ export interface ReferenceCatalogItem {
 // Park availability is required, not merely a Disney license or reseller listing.
 // Keep source records intact so historical member/order identifiers are not erased.
 const excludedRetailer = /box[\s-]*lunch|hot[\s-]*topic|gamestop/i;
+// Owner removed this bag only; retain its source record for historical identifiers.
+const ownerRemovedItems = new Set(['2026-loungefly-mickeys-very-merry-christmas-party']);
 export const isDisneyParkItem = (item: ReferenceCatalogItem) =>
   !excludedRetailer.test([item.name, item.location, item.sourceUrl, item.sourceTitle, item.notes].join(' ')) &&
   (item.resorts.length > 0 || item.id === 'sipper-2026-santa-mickey');
-export const referenceCatalogItems = ([...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(isDisneyParkItem);
+export const referenceCatalogItems = ([...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(item => isDisneyParkItem(item) && !ownerRemovedItems.has(item.id));
 export const referenceCatalogAsOf = '2026-11-11';
 export const referenceItemsFor = (category: string) => referenceCatalogItems.filter(item => item.category === category);
 export const referenceItemById = new Map(referenceCatalogItems.map(item => [item.id, item]));

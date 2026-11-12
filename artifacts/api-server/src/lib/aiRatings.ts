@@ -29,7 +29,7 @@ export function getAiRatingsForDesign(designId: string, releaseIds: string[] = [
     const source = ownerGuide.provisionalOverallRatings.includes(ownerId)
       ? `${ownerGuide.source} — Overall rating provisional` : ownerGuide.source;
     return { ...scores, source, model: "Owner's collector guide",
-      generatedAt: `${ownerGuide.asOf}T00:00:00.000Z`, photoUsed: false };
+      generatedAt: `${(ownerGuide.ratingsAsOf as Record<string, string>)[ownerId] ?? ownerGuide.asOf}T00:00:00.000Z`, photoUsed: false };
   }
   const scores = dataset.scores[designId];
   if (!scores || !dataset.generatedAt) return null;

@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor } from './referenceCatalog';
+import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, referenceItemById } from './referenceCatalog';
+import { upcomingReferenceReleases } from './newReleaseReferences';
 
 describe('researched reference catalog data', () => {
+  it('removes the owner-excluded Christmas party bag from catalog and new releases, not the ears', () => {
+    const removedId = '2026-loungefly-mickeys-very-merry-christmas-party';
+    expect(referenceCatalogItems.some(item => item.id === removedId)).toBe(false);
+    expect(referenceItemsFor('loungefly').some(item => item.id === removedId)).toBe(false);
+    expect(referenceItemById.has(removedId)).toBe(false);
+    expect(upcomingReferenceReleases().some(item => item.id === removedId)).toBe(false);
+    expect(referenceItemById.has('2026-ears-mickeys-very-merry-christmas-party')).toBe(true);
+  });
   it('provides sourced, pictured records without inventing dates or park availability for retailer observations', () => {
     for (const category of ['sippers', 'pins', 'loungefly', 'ears', 'medallions']) {
       expect(referenceItemsFor(category).length).toBeGreaterThan(0);

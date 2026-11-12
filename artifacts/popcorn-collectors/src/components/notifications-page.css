@@ -4,6 +4,7 @@
 .np-sub{opacity:.75;margin:0}
 .np-controls{display:flex;gap:8px;flex-wrap:wrap}
 .np-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none}
+.np-btn[aria-pressed="true"]{background:rgba(212,175,55,.18);border-color:#d4af37;color:#f2d47f}
 .np-spin{animation:np-spin 1s linear infinite}
 @keyframes np-spin{to{transform:rotate(360deg)}}
 .np-panel{padding:8px}

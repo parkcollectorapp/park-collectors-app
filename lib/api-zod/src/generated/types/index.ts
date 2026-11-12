@@ -54,6 +54,7 @@ export * from './designSeparationPreview';
 export * from './getDesignHistoryParams';
 export * from './getListingWithdrawalReportParams';
 export * from './getMemberNotificationInboxParams';
+export * from './getMemberNotificationInboxStatus';
 export * from './getMemberUsageReportParams';
 export * from './getMemberUsageReportWeeks';
 export * from './getMyReferrals200';

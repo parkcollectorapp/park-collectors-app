@@ -1,9 +1,9 @@
 .mobile-account-menu { display:none; }
-.mobile-notification-link { display:none; }
+.mobile-notification-link { display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px; padding:8px; color:#f2d47f; text-decoration:none; flex-shrink:0; font-size:13px; }
+.mobile-notification-link:focus-visible { outline:2px solid #e7c56f; outline-offset:2px; border-radius:8px; }
 @media (max-width:640px) {
   .mobile-notification-link { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:62px; min-height:48px; color:#f2d47f; text-decoration:none; flex-shrink:0; }
   .mobile-notification-link span { font-size:9px; }
-  .mobile-notification-link:focus-visible { outline:2px solid #e7c56f; outline-offset:2px; border-radius:8px; }
   .topbar-member .user-nav { min-width:0; gap:5px; }
   .topbar-member .header-identity { min-width:0; }
   .topbar-member .header-name { max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

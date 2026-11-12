@@ -56,12 +56,13 @@ describe('main New Releases feed', () => {
     const nextMonth = upcomingReferenceReleases(new Date('2026-12-01T05:00:00Z'));
     expect(nextMonth.filter(item => item.sourceUrl === source)).toHaveLength(0);
   });
-  it('shows both owner-requested 2026 Christmas party items in the correct categories without inventing bag details', () => {
+  it('keeps the Christmas party ears but removes the owner-excluded Loungefly bag', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-11T17:00:00Z'));
     const ears = '2026-ears-mickeys-very-merry-christmas-party';
     const bag = '2026-loungefly-mickeys-very-merry-christmas-party';
-    for (const id of [ears, bag]) expect(upcomingReferenceReleases().filter(item => item.id === id)).toHaveLength(1);
+    expect(upcomingReferenceReleases().filter(item => item.id === ears)).toHaveLength(1);
+    expect(upcomingReferenceReleases().filter(item => item.id === bag)).toHaveLength(0);
     render(<NewReleaseFeed buckets={[]} renderBucket={() => null} />);
     fireEvent.click(screen.getByRole('button', { name: /^Ears,/ }));
     expect(screen.getByTestId(`text-availability-${ears}`).textContent).toBe('Released November 8, 2026');
@@ -69,10 +70,8 @@ describe('main New Releases feed', () => {
     expect(screen.getByTestId(`img-reference-${ears}`).getAttribute('src')).toContain('2026-WDW-MVMCP-Merch-6');
     expect(screen.queryByTestId(`card-reference-${bag}`)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Loungefly,/ }));
-    expect(screen.getByTestId(`link-reference-${bag}`).getAttribute('href')).toBe(`/catalog/loungefly/${bag}`);
-    expect(screen.getByTestId(`text-availability-${bag}`).textContent).toContain('Release date TBA');
-    expect(screen.getByTestId(`text-price-${bag}`).textContent).toBe('Not supplied by source');
-    expect(screen.getByTestId(`img-missing-${bag}`)).toBeTruthy();
+    expect(screen.queryByTestId(`link-reference-${bag}`)).toBeNull();
+    expect(screen.queryByTestId(`card-reference-${bag}`)).toBeNull();
     expect(screen.queryByTestId(`link-source-${bag}`)).toBeNull();
   });
   it('shows the owner-announced Santa Mickey Sipper without claiming an on-sale date or inventing a source link', () => {

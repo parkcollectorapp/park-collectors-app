@@ -29,7 +29,7 @@ describe('NotificationsPage', () => {
     hook.mockReturnValue({ isLoading: false, data: { items: [item('a'), item('b', 'https://evil.com')], total: 2 }, refetch });
     render(<NotificationsPage memberId="m1" />);
     const [params, opts] = hook.mock.calls[0];
-    expect(params).toEqual({ offset: 0 });
+    expect(params).toEqual({ offset: 0, status: 'unread' });
     expect(opts.query.queryKey).toContain('m1');
     expect(opts.query.enabled).toBe(true);
     expect(screen.getByTestId('link-notification-a').getAttribute('href')).toBe('/messages');
@@ -52,11 +52,32 @@ describe('NotificationsPage', () => {
     hook.mockReturnValue({ isLoading: false, data: { items: [item('a')], total: 45 }, refetch });
     render(<NotificationsPage memberId="m1" />);
     fireEvent.click(screen.getByTestId('button-older-page'));
-    expect(hook.mock.calls.at(-1)![0]).toEqual({ offset: 30 });
+    expect(hook.mock.calls.at(-1)![0]).toEqual({ offset: 30, status: 'unread' });
   });
   it('safeInternalPath', () => {
     expect(safeInternalPath('/listings/5?x=1')).toBe('/listings/5?x=1');
     for (const u of ['//evil.com', 'javascript:alert(1)', 'https://x.com', '/\\evil.com', 'rel']) expect(safeInternalPath(u)).toBeNull();
+  });
+  it('moves a successfully read alert into the read box and preserves it after remount', async () => {
+    let savedRead = false;
+    hook.mockImplementation((params) => ({
+      data: { items: (params.status === 'read') === savedRead ? [{...item('a'), readAt: savedRead ? '2026-11-12T12:00:00Z' : null}] : [], total: (params.status === 'read') === savedRead ? 1 : 0 },
+      refetch,
+    }));
+    readActions.markRead.mockImplementation(async () => { savedRead = true; });
+    const view = render(<NotificationsPage memberId="m1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Mark Title a read' }));
+    await vi.waitFor(() => expect(savedRead).toBe(true));
+    view.rerender(<NotificationsPage memberId="m1" />);
+    expect(screen.queryByTestId('card-notification-a')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Read box' }));
+    expect(screen.getByTestId('card-notification-a')).toBeTruthy();
+    expect(screen.queryByRole('button', {name: 'Mark Title a read'})).toBeNull();
+    view.unmount();
+    render(<NotificationsPage memberId="m1" />);
+    expect(screen.queryByTestId('card-notification-a')).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: 'Read box'}));
+    expect(screen.getByTestId('card-notification-a')).toBeTruthy();
   });
   it('does not mark the list read merely by loading; offers individual and all-read controls', async () => {
     hook.mockReturnValue({ data: { items: [item('a'), { ...item('b'), readAt: '2026-11-11T12:00:00Z' }], total: 2 }, refetch });

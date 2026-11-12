@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { GetMemberNotificationInboxStatus } from './getMemberNotificationInboxStatus';
 
 export type GetMemberNotificationInboxParams = {
 /**
@@ -11,4 +12,5 @@ export type GetMemberNotificationInboxParams = {
  * @maximum 100000
  */
 offset?: number;
+status?: GetMemberNotificationInboxStatus;
 };

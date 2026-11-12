@@ -5,6 +5,15 @@ description: The source-of-truth rule for Disney popcorn bucket catalog records.
 
 Only import exact bucket records supplied by the user. Do not invent bucket names, alter names without explicit owner corrections, or fabricate catalog data.
 
+The owner removed “2026 Mickey's Very Merry Christmas Party Loungefly” from
+the catalog and New Releases. This exclusion applies to the bag, not the
+separate party Loungefly ear headband.
+
+**Why:** The owner explicitly requested removal of that named Loungefly entry.
+
+**How to apply:** Do not re-add it from earlier release requests or source
+bundles. Preserve existing transactions and member history.
+
 The catalog's scope is premium character-inspired popcorn buckets, not standard souvenir buckets or non-bucket merchandise such as thermoses.
 
 **Why:** The owner explicitly excluded standard commemorative/parade buckets and the Woody's Roundup thermos on that basis.

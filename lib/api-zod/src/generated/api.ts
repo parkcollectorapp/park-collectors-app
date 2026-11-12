@@ -663,10 +663,11 @@ export const getMemberNotificationInboxQueryOffsetDefault = 0;
 export const getMemberNotificationInboxQueryOffsetMin = 0;
 export const getMemberNotificationInboxQueryOffsetMax = 100000;
 
-
+export const getMemberNotificationInboxQueryStatusDefault = `all`;
 
 export const GetMemberNotificationInboxQueryParams = zod.object({
-  "offset": zod.coerce.number().int().min(getMemberNotificationInboxQueryOffsetMin).max(getMemberNotificationInboxQueryOffsetMax).default(getMemberNotificationInboxQueryOffsetDefault)
+  "offset": zod.coerce.number().int().min(getMemberNotificationInboxQueryOffsetMin).max(getMemberNotificationInboxQueryOffsetMax).default(getMemberNotificationInboxQueryOffsetDefault),
+  "status": zod.enum(['all', 'unread', 'read']).default(getMemberNotificationInboxQueryStatusDefault)
 })
 
 export const GetMemberNotificationInboxResponse = zod.object({

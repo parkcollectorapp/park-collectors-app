@@ -252,7 +252,7 @@
     },
     "/collectors/notifications/inbox": {
       "get":{"operationId":"getMemberNotificationInbox","tags":["collectors"],
-        "parameters":[{"name":"offset","in":"query","schema":{"type":"integer","minimum":0,"maximum":100000,"default":0}}],
+        "parameters":[{"name":"offset","in":"query","schema":{"type":"integer","minimum":0,"maximum":100000,"default":0}},{"name":"status","in":"query","schema":{"type":"string","enum":["all","unread","read"],"default":"all"}}],
         "responses":{"200":{"description":"All stored alerts belonging to the signed-in member, newest first","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationInbox"}}}},"401":{"description":"Sign in required"},"403":{"description":"Member profile required"}}
       }
     },

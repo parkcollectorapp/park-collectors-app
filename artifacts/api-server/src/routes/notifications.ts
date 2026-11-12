@@ -8,7 +8,7 @@ import {
 import { logger } from "../lib/logger";
 import { notificationPayload } from "../lib/notificationPresentation";
 import {
-  GetMemberNotificationInboxResponse, GetMemberNotificationUnreadCountResponse,
+  GetMemberNotificationInboxQueryParams, GetMemberNotificationInboxResponse, GetMemberNotificationUnreadCountResponse,
   MarkMemberNotificationReadParams, MarkMemberNotificationReadResponse,
   MarkAllMemberNotificationsReadResponse,
 } from "@workspace/api-zod";
@@ -36,15 +36,18 @@ router.get("/collectors/notifications",async(req,res)=>{
   catch {res.status(503).json({error:"Could not load notification settings. Please try again."});}
 });
 router.get("/collectors/notifications/inbox",async(req,res)=>{
-  const offset=Number(req.query.offset??0);
-  if(!Number.isInteger(offset)||offset<0||offset>100000){res.status(400).json({error:"Choose a valid notifications page."});return;}
+  const parsed=GetMemberNotificationInboxQueryParams.safeParse(req.query);
+  if(!parsed.success){res.status(400).json({error:"Choose a valid notifications page or box."});return;}
+  const offset=parsed.data.offset??0;
+  const status=parsed.data.status??"all";
+  const readFilter=status==="unread"?" AND read_at IS NULL":status==="read"?" AND read_at IS NOT NULL":"";
   const member=currentUserId(req)!;
   try{
     const [events,count]=await Promise.all([
       pool.query<{id:string;member_id:string;kind:string;source_id:string;thread_id:string|null;created_at:Date;read_at:Date|null}>(
         `SELECT id,member_id,kind,source_id,thread_id,created_at,read_at FROM member_notification_events
-         WHERE member_id=$1 ORDER BY created_at DESC,id DESC LIMIT 30 OFFSET $2`,[member,offset]),
-      pool.query<{total:number}>("SELECT count(*)::int AS total FROM member_notification_events WHERE member_id=$1",[member]),
+         WHERE member_id=$1${readFilter} ORDER BY created_at DESC,id DESC LIMIT 30 OFFSET $2`,[member,offset]),
+      pool.query<{total:number}>(`SELECT count(*)::int AS total FROM member_notification_events WHERE member_id=$1${readFilter}`,[member]),
     ]);
     const items=events.rows.map(event=>{
       const {title,body,url}=notificationPayload(event);

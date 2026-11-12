@@ -58,7 +58,7 @@ test("owner guide overrides only specified releases, including grouped design pa
 });
 
 test("release-specific guide scores preserve the earlier tin guide and decimal categories", () => {
-  assert.equal(Object.keys(ownerGuide.ratings).length, 21);
+  assert.equal(Object.keys(ownerGuide.ratings).length, 22);
   assert.equal(Object.keys(ownerGuide.marketValues).length, 18);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "219")?.overallRating, 4.5);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "309")?.overallRating, 4.9);
@@ -99,4 +99,18 @@ test("owner-supplied Holiday Train ratings include the provisional five-star ove
   assert.ok("source" in train);
   assert.equal(train.source, "Owner's collector guide data — Overall rating provisional");
   assert.equal(Object.hasOwn(ownerGuide.marketValues, "367"), false);
+});
+
+test("Figment uses the supplied provisional score without inventing interactive features or market prices", () => {
+  const figment = getAiRatingsForDesign("369");
+  assert.ok(figment);
+  assert.equal(figment.overallRating, 4.8);
+  assert.equal(figment.designAppeal, 5);
+  assert.equal(figment.overallAssessment, 5);
+  assert.equal(figment.rarityLimitedProduction, 4);
+  assert.equal(figment.collectorValuePotential, 4);
+  assert.equal(figment.interactiveFeatures, null);
+  assert.match(figment.source, /provisional/);
+  assert.equal(figment.generatedAt, "2026-11-12T00:00:00.000Z");
+  assert.equal(Object.hasOwn(ownerGuide.marketValues, "369"), false);
 });

@@ -5,6 +5,27 @@ import { BehindBucket } from "./BehindBucket";
 import stories from "../../../api-server/src/data/behindBucketStories.json";
 
 describe("BehindBucket", () => {
+  it("formats Figment like Toy Story with a full guide and separate care and award sidebar", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, { story: stories["369"], placement: "story" }));
+    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["369"], placement: "sidebar" }));
+    for (const heading of ["Collector's Snapshot", "The Story", "Design Highlights", "Buying Checklist", "Why This Bucket Matters", "Did You Know?", "Why Collectors Love It", "Quick Facts", "Estimated Market Value", "Collector's Verdict"]) {
+      expect(story).toContain(`<h3>${heading.replace(/'/g, "&#x27;")}</h3>`);
+    }
+    expect(story).toContain("4.8 / 5");
+    expect(story).toContain("Provisional Collector");
+    expect(story).toContain("Electronics: Not yet confirmed");
+    expect(story).toContain("Mint / New: To be determined");
+    expect(story).toContain("Holiday Hearth Desserts");
+    for (const heading of ["Preservation Tips", "Display Tips", "Award Recommendation"]) {
+      expect(sidebar).toContain(`<h3>${heading}</h3>`);
+      expect(story).not.toContain(`<h3>${heading}</h3>`);
+    }
+    expect(sidebar.match(/<li>/g)).toHaveLength(17);
+    expect(sidebar).toContain("2026 Best EPCOT Holiday Popcorn Bucket");
+    expect(sidebar).toContain("Preliminary Collector&#x27;s Choice Award");
+    expect(sidebar).not.toContain("Mint / New");
+    expect(story).not.toContain("images.openai.com");
+  });
   it("uses the train layout for the Gingerbread House with its own text and 18 care/display tips", () => {
     const story = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "story" }));
     const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "sidebar" }));

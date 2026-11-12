@@ -1,7 +1,14 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MobileAccountMenu, MobileNotificationLink } from './MobileAccountMenu';
+import { readFileSync } from 'node:fs';
+const menuStyles = readFileSync('src/components/mobile-account-menu.css', 'utf8');
 afterEach(cleanup);
+it('keeps the header notification shortcut visible by default, not just on phones', () => {
+  const desktopStyles = menuStyles.split('@media')[0];
+  expect(desktopStyles).toMatch(/\.mobile-notification-link\s*\{[^}]*display:\s*flex/);
+  expect(menuStyles).not.toMatch(/\.mobile-notification-link\s*\{[^}]*display:\s*none/);
+});
 it('offers a top-bar notification shortcut independently of the collapsed menu', () => {
   render(<MobileNotificationLink />);
   const link = screen.getByRole('link', { name: 'Notifications' });

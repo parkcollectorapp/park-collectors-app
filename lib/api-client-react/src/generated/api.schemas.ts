@@ -1878,7 +1878,17 @@ export type GetMemberNotificationInboxParams = {
  * @maximum 100000
  */
 offset?: number;
+status?: GetMemberNotificationInboxStatus;
 };
+
+export type GetMemberNotificationInboxStatus = typeof GetMemberNotificationInboxStatus[keyof typeof GetMemberNotificationInboxStatus];
+
+
+export const GetMemberNotificationInboxStatus = {
+  all: 'all',
+  unread: 'unread',
+  read: 'read',
+} as const;
 
 export type GetMyReferrals200 = {
   eligible: boolean;
