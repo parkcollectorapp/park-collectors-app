@@ -5956,7 +5956,7 @@
     "datePrecision": "Exact",
     "destination": "Walt Disney World",
     "park": "Magic Kingdom",
-    "notes": "Mickey's Very Merry Christmas Party release",
+    "notes": "Red Mickey Mouse Christmas tree truck. Originally released in 2025 for Mickey's Very Merry Christmas Party at Magic Kingdom. Re-released in 2026 and available at Disney's Animal Kingdom, as confirmed by the owner in November 2026. The exact 2026 re-release date is unconfirmed; this is the returning 2025 design, not a new physical design.",
     "verification": "Strong",
     "characters": [
       "Mickey Mouse"
@@ -5969,7 +5969,28 @@
     ],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/310.jpg",
-    "releaseHistory": []
+    "releaseHistory": [
+      {
+        "id": "310",
+        "name": "Holiday Christmas Tree Truck",
+        "year": 2025,
+        "releaseDate": "2025-11-07",
+        "datePrecision": "Exact",
+        "destination": "Walt Disney World",
+        "park": "Magic Kingdom",
+        "notes": "Original 2025 Mickey's Very Merry Christmas Party release."
+      },
+      {
+        "id": "310-ak-2026",
+        "name": "Holiday Christmas Tree Truck",
+        "year": 2026,
+        "releaseDate": null,
+        "datePrecision": "Available (reported 2026-11; exact release date unconfirmed)",
+        "destination": "Walt Disney World",
+        "park": "Disney's Animal Kingdom",
+        "notes": "Owner-confirmed November 2026 availability: re-release of the red Mickey Mouse Christmas tree truck from 2025. Available at Disney's Animal Kingdom. Exact re-release date unconfirmed; not a new physical design."
+      }
+    ]
   },
   {
     "id": "311",

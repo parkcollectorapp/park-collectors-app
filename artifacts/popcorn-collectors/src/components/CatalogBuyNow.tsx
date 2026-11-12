@@ -45,9 +45,14 @@ export function CatalogMarketplaceProvider({ memberId, children }: { memberId?: 
   return <Availability.Provider value={links}>{children}</Availability.Provider>;
 }
 
-export function CatalogBuyNow({ category, itemId, name }: { category: Category; itemId: string; name: string }) {
+export function CatalogBuyNow({ category, itemId, name, showUnavailable = false }: { category: Category; itemId: string; name: string; showUnavailable?: boolean }) {
   const listingId = useContext(Availability).get(`${listingCategories[category]}:${itemId}`);
-  if (!listingId) return null;
+  if (!listingId) return showUnavailable ? <div>
+    <button type="button" className="button-gold catalog-buy-now" disabled aria-label={`Buy now unavailable — ${name}`}>
+      <ShoppingBag size={16} aria-hidden="true"/>Buy now
+    </button>
+    <p className="bucket-meta">No marketplace listing available yet.</p>
+  </div> : null;
   return <Link href={`/listings/${encodeURIComponent(listingId)}`} className="button-gold catalog-buy-now"
     aria-label={`Buy now — ${name}`} data-testid={`buy-now-${category}-${itemId}`}>
     <ShoppingBag size={16} aria-hidden="true"/>Buy now

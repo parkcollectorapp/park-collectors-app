@@ -24,6 +24,10 @@ export function isNewReleaseForMonth(
   today = releaseDay(),
   datePrecision?: string | null,
 ): boolean {
+  // An owner-confirmed availability report is not an exact release date or a
+  // future announcement. Show it only in the month reported, never in emails.
+  const reportedMonth = /^Available \(reported (\d{4}-\d{2}); exact release date unconfirmed\)$/.exec(datePrecision ?? "")?.[1];
+  if (!releaseDate && reportedMonth) return reportedMonth === today.slice(0, 7);
   return releaseDate
     ? releaseDate >= `${today.slice(0, 7)}-01`
     : datePrecision === ANNOUNCED_DATE_TBA;

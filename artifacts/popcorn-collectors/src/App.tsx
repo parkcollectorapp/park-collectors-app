@@ -218,7 +218,8 @@ function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }
         {onOwn && <button type="button" className={`icon-action ${owned ? 'selected' : ''}`} onClick={onOwn} aria-label={owned ? 'Remove from collection' : 'Add to collection'} title={owned ? 'In your collection' : 'Add to collection'}><Check size={16} /> <span>{owned ? 'Collected' : 'I have this'}</span></button>}
         {onWish && <button type="button" className={`icon-action ${wishlisted ? 'selected' : ''}`} onClick={onWish} aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}><Heart size={16} fill={wishlisted ? 'currentColor' : 'none'} /><span>{wishlisted ? 'Wished' : 'Wish'}</span></button>}
       </div>
-      <CatalogBuyNow category="bucket" itemId={bucket.id} name={bucket.name}/>
+      {bucket.id === '310' && bucket.isNew && <p className="bucket-meta">2026 re-release · Available at Disney’s Animal Kingdom</p>}
+      <CatalogBuyNow category="bucket" itemId={bucket.id} name={bucket.name} showUnavailable={bucket.id === '310'}/>
       <RequestReleaseButton category="bucket" itemId={bucket.id} name={bucket.name}/>
       {onOwn && <BucketMarketplaceEntry bucketId={bucket.id} signedIn />}
     </div>

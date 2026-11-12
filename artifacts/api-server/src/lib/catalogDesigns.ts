@@ -83,7 +83,7 @@ export function catalogDesigns(members: readonly DesignMembership[]) {
       .filter((design) => design.isNew)
       .map((design) => {
         const next = design.releases.find((release) => isNewReleaseForMonth(release.releaseDate, today, release.datePrecision))!;
-        return { ...design, releaseDate: next.releaseDate, year: next.year, destination: next.destination, park: next.park };
+        return { ...design, releaseDate: next.releaseDate, datePrecision: next.datePrecision, year: next.year, destination: next.destination, park: next.park };
       })
       .sort((a, b) => (a.releaseDate ?? "9999").localeCompare(b.releaseDate ?? "9999") || a.id.localeCompare(b.id));
   }

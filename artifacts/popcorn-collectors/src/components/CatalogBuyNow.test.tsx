@@ -1,3 +1,17 @@
+it('shows an honest unavailable Buy now option for the returning truck until an approved sale exists', () => {
+  mocks.listings.mockReturnValue({ data: [], isLoading: false, isError: false });
+  const view = render(<CatalogMarketplaceProvider memberId="buyer"><CatalogBuyNow category="bucket" itemId="310" name="Holiday Christmas Tree Truck" showUnavailable /></CatalogMarketplaceProvider>);
+  expect((screen.getByRole('button', { name: 'Buy now unavailable — Holiday Christmas Tree Truck' }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByText('No marketplace listing available yet.')).toBeTruthy();
+  view.unmount();
+  mocks.listings.mockReturnValue({ data: [{
+    id: 900, bucketId: '310', productCategory: 'bucket', memberId: 'seller', type: 'sale',
+    status: 'listed', reviewStatus: 'approved', price: 55, quantityAvailable: 1,
+  }], isLoading: false, isError: false });
+  render(<CatalogMarketplaceProvider memberId="buyer"><CatalogBuyNow category="bucket" itemId="310" name="Holiday Christmas Tree Truck" showUnavailable /></CatalogMarketplaceProvider>);
+  expect(screen.getByRole('link', { name: 'Buy now — Holiday Christmas Tree Truck' }).getAttribute('href')).toBe('/listings/900');
+  expect(screen.queryByText('No marketplace listing available yet.')).toBeNull();
+});
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Listing } from '@workspace/api-client-react';

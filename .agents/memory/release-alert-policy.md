@@ -8,3 +8,9 @@ Only email members about an upcoming design when the owner explicitly confirms t
 **Why:** the owner specifically requires new-release alerts to exclude re-releases; names cannot reliably distinguish a renamed re-release from a new physical design. A missed announcement is safer than automatically emailing an unreviewed re-release.
 
 **How to apply:** require a deliberate owner decision separate from uploaded catalog data, then evaluate existing-name/group safeguards. Preserve the reviewed group identity so later regrouping invalidates the email authorization. Legacy queued deliveries without confirmation must not send. Never guess identity with fuzzy name matching or alter the catalog to justify an email.
+
+Owner-confirmed re-releases may appear in the in-app New Releases feed while remaining in the original design's release history. This is not authorization to send new-design email alerts.
+
+**Why:** The owner requested the red Mickey Christmas tree truck's 2026 Animal Kingdom return in New Releases while identifying it as the returning 2025 bucket.
+
+**How to apply:** Preserve the original design and saved member selections. Treat an availability report as an observation, not evidence of an exact release day; label unknown dates honestly.

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ANNOUNCED_DATE_TBA, isUpcomingRelease, releaseDay } from "./upcomingReleases";
+import { ANNOUNCED_DATE_TBA, isUpcomingRelease, isNewReleaseForMonth, releaseDay } from "./upcomingReleases";
+test("available re-releases with unknown exact dates appear only in their reported month, never upcoming emails", () => {
+  const precision = "Available (reported 2026-11; exact release date unconfirmed)";
+  assert.equal(isNewReleaseForMonth(null, "2026-11-12", precision), true);
+  assert.equal(isNewReleaseForMonth(null, "2026-12-01", precision), false);
+  assert.equal(isNewReleaseForMonth(null, "2027-11-12", precision), false);
+  assert.equal(isUpcomingRelease(null, "2026-11-12", precision), false);
+});
 
 test("only dates strictly after today qualify", () => {
   const today = "2026-10-17";

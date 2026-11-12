@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogDesigns, type CatalogRecord } from "./catalogDesigns";
+import catalog from "../data/authoritativeCatalog.json";
+test("red Christmas truck retains its 2025 identity and adds the Animal Kingdom 2026 re-release", () => {
+  const truckDesign = catalogDesigns([
+    { releaseId: "310", canonicalId: "310" }, { releaseId: "314", canonicalId: "310" },
+  ]);
+  const trucks = catalog.filter(row => row.id === "310" || row.id === "314") as CatalogRecord[];
+  const [design] = truckDesign.groupCatalogRecords(trucks, "2026-11-12");
+  assert.equal(design.id, "310");
+  assert.equal(design.year, 2025);
+  assert.equal(design.releases.length, 3);
+  assert.deepEqual(design.releases.map(row => row.year), [2025, 2025, 2026]);
+  const [release] = truckDesign.upcomingDesigns(trucks, "2026-11-12");
+  assert.equal(release.id, "310");
+  assert.equal(release.year, 2026);
+  assert.equal(release.park, "Disney's Animal Kingdom");
+  assert.equal(release.releaseDate, null);
+  assert.match(release.datePrecision, /Available \(reported 2026-11/);
+  assert.equal(truckDesign.upcomingDesigns(trucks, "2026-12-01").length, 0);
+});
 
 const { canonicalDesignId, groupCatalogRecords, selectedDesignIds, upcomingDesigns } = catalogDesigns([
   { releaseId: "24", canonicalId: "24" }, { releaseId: "28", canonicalId: "24" },
