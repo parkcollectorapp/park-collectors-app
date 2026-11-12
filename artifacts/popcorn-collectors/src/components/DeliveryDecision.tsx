@@ -17,8 +17,9 @@ export function DeliveryIssueNotice({ order }: { order: MarketplaceOrder }) {
   const i = order.deliveryIssue;
   if (!i) return null;
   const label = issueCategoryLabels[i.category as MarketplaceOrderActionIssueCategory] ?? i.category;
+  const released=order.state==='released';
   return <div className={i.resolvedAt ? 'delivery-issue resolved' : 'delivery-issue'} data-testid={`status-delivery-issue-${order.id}`}>
-    <strong><ShieldAlert size={15} /> {i.resolvedAt ? 'Delivery problem resolved by admin' : 'Delivery problem reported. Payout is on hold for admin review.'}</strong>
+    <strong><ShieldAlert size={15} /> {i.resolvedAt ? 'Delivery problem resolved by admin' : released ? 'Problem reported after seller payout. Admin review is available, but the transfer cannot be undone.' : 'Delivery problem reported. Payout is on hold for admin review.'}</strong>
     <span className="order-meta">{label} · reported {new Date(i.reportedAt).toLocaleString()}</span>
     <p className="issue-details" data-testid={`text-issue-details-${order.id}`}>{i.details}</p>
     {i.resolvedAt && <p className="order-meta" data-testid={`text-issue-resolution-${order.id}`}>Resolution ({new Date(i.resolvedAt).toLocaleDateString()}): {i.resolution}</p>}
@@ -49,7 +50,7 @@ export function DeliveryDecision({ order, canAccept, canReport, pending, run, co
     : order.state === 'delivered' ? 'Delivery is recorded. If the seller payout has not gone through, accepting again retries it.' : '';
   return <section className="delivery-decision" data-testid={`panel-delivery-decision-${order.id}`}>
     <div className="eyebrow"><ClipboardCheck size={12} /> {released ? 'AFTER PAYOUT' : 'YOUR DELIVERY DECISION'}</div>
-    {open && <p className="market-warning" data-testid={`text-issue-hold-${order.id}`}><AlertTriangle size={15} /> Accepting and releasing are paused while the admin reviews your report. You can still message the seller.</p>}
+    {open && !released && <p className="market-warning" data-testid={`text-issue-hold-${order.id}`}><AlertTriangle size={15} /> Accepting and releasing are paused while the admin reviews your report. You can still message the seller.</p>}
     {canAccept && <>
       {intro && <p className="order-meta" data-testid={`text-decision-intro-${order.id}`}>{intro}</p>}
       <ul className="inspect-list" aria-label="Inspection checklist">{INSPECT.map(t => <li key={t}>{t}</li>)}</ul>

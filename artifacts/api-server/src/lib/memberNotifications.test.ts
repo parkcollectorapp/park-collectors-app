@@ -4,6 +4,7 @@ import { pool } from "@workspace/db";
 import {
   enqueueMessageNotification, enqueueSaleNotification, fanOutMemberPush,
   processMemberEmails, processMemberPush, notificationPayload,
+  notificationStillRelevant,
 } from "./memberNotifications";
 import { validPushSubscription, type NotificationSql } from "./memberNotificationTransport";
 
@@ -98,4 +99,18 @@ test("push data contains no message contents and subscriptions reject arbitrary 
   }
   assert(!validPushSubscription({endpoint:"https://web.push.apple.com/a",keys:{...keys,auth:"bad"}}));
   assert.equal(notificationPayload({id:"x",member_id:"bob",kind:"message",source_id:"1",thread_id:"thread"}).url,"/messages/thread");
+  const delivery=notificationPayload({id:"delivery",member_id:"bob",kind:"order_delivery",source_id:"order-1",thread_id:null});
+  assert.match(delivery.body,/description|problems/i);
+  assert.equal(delivery.url,"/orders?order=order-1");
+  const issue=notificationPayload({id:"issue",member_id:"seller",kind:"order_issue",source_id:"order-1",thread_id:null});
+  assert.equal(issue.url,"/orders?order=order-1");
+  assert.doesNotMatch(issue.body,/funds are on hold/i,"must not claim a payout can be held after release");
+});
+
+test("delivery reminder is suppressed if the buyer already accepted the item",async()=>{
+  const delivered={buyer_id:"buyer",seller_id:"seller",state:"delivered",paid_at:new Date(),delivery_confirmed_by:"buyer"};
+  const sql={query:async()=>({rows:[delivered]})} as unknown as NotificationSql;
+  assert.equal(await notificationStillRelevant(sql,{id:"delivery",member_id:"buyer",kind:"order_delivery",source_id:"order-1",thread_id:null}),false);
+  delivered.delivery_confirmed_by="owner";
+  assert.equal(await notificationStillRelevant(sql,{id:"delivery",member_id:"buyer",kind:"order_delivery",source_id:"order-1",thread_id:null}),true);
 });

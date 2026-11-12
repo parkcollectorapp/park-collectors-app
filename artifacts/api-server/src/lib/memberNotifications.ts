@@ -20,9 +20,10 @@ export async function enqueueSaleNotification(sql: NotificationSql, memberId: st
 
 export async function notificationStillRelevant(sql: NotificationSql, event: Event) {
   if (event.kind === "order_delivery" || event.kind === "order_issue") {
-    const {rows:[order]}=await sql.query(`SELECT buyer_id,seller_id,state,paid_at FROM marketplace_orders WHERE id=$1`,[event.source_id]);
+    const {rows:[order]}=await sql.query(`SELECT buyer_id,seller_id,state,paid_at,delivery_confirmed_by FROM marketplace_orders WHERE id=$1`,[event.source_id]);
     if (!order?.paid_at) return false;
-    if (event.kind === "order_delivery") return order.buyer_id===event.member_id && ["paid","shipped","delivered"].includes(order.state);
+    if (event.kind === "order_delivery") return order.buyer_id===event.member_id &&
+      order.delivery_confirmed_by!==order.buyer_id && ["paid","shipped","delivered"].includes(order.state);
     const {rows:[profile]}=await sql.query("SELECT email FROM collector_profiles WHERE id=$1",[event.member_id]);
     return order.seller_id===event.member_id || (!!profile && isAdminEmail(profile.email));
   }

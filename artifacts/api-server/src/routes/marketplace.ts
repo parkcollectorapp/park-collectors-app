@@ -18,7 +18,7 @@ import { negotiateOffer, offerRows } from "../lib/marketplaceOffers";
 import { checkoutSelection } from "../lib/marketplaceBundles";
 import { kickMemberNotifications } from "../lib/memberNotifications";
 import { orderTracking } from "../lib/orderTracking";
-import { notifyCarrierDelivery } from "../lib/orderDeliveryNotifications";
+import { notifyCarrierDelivery, withOrderTrackingLock } from "../lib/orderDeliveryNotifications";
 import { GetOrderTrackingParams, GetOrderTrackingResponse } from "@workspace/api-zod";
 
 const router = Router();
@@ -221,8 +221,13 @@ router.get("/collectors/marketplace/orders/:id/tracking", run(async (req, res) =
   if (!params.success) throw new MarketplaceError("Invalid order.", 400);
   const sql=await pool.connect();
   try {
-    const progress=await orderTracking.forViewer(sql,params.data.id,viewer);
-    if(await notifyCarrierDelivery(sql,params.data.id,progress)) kickMemberNotifications();
+    const progress=await withOrderTrackingLock(sql,params.data.id,async()=>{
+      const value=await orderTracking.forViewer(sql,params.data.id,viewer);
+      if(await notifyCarrierDelivery(sql,params.data.id,value)) kickMemberNotifications();
+      await sql.query("UPDATE marketplace_orders SET tracking_checked_at=now() WHERE id=$1",[params.data.id]);
+      return value;
+    });
+    if(!progress) throw new MarketplaceError("Tracking is being checked. Refresh in a moment.",409);
     res.json(GetOrderTrackingResponse.parse(progress));
   } finally { sql.release(); }
 }, "Carrier tracking could not be loaded. Please try again shortly."));

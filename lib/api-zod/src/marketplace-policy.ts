@@ -50,6 +50,15 @@ export const MICKEY_TRAIN_REQUEST = {
   shipFromPostalCode: "32830",
 } as const;
 
+export const SANTA_MICKEY_SIPPER_REQUEST = {
+  itemId: "sipper-2026-santa-mickey",
+  offerId: "82e0211a-7011-442c-b84f-066f04e11a3d",
+  version: "72d18183-82ef-4d98-9915-8f1cda527237",
+  title: "Santa Mickey Sipper",
+  itemCents: 3999,
+  shipFromPostalCode: "32830",
+} as const;
+
 export function isCalculatedRelease(category: string, itemId: string) {
   // Every release request uses a buyer-specific rate, never owner-set shipping.
   return !!itemId && ["bucket", "sippers", "pins", "loungefly", "medallions", "ears"].includes(category);

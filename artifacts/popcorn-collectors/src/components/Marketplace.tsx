@@ -149,7 +149,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
   const submitShip = (e: FormEvent) => { e.preventDefault(); if (!carrier.trim() || !tracking.trim()) { setError('Carrier and tracking number are both required.'); return; } run('ship', { carrier: carrier.trim(), trackingNumber: tracking.trim() }); };
   const showMoney = role.isSeller || isOwner;
   const prefillLabelTracking = () => { setCarrier(order.carrier ?? 'USPS'); setTracking(order.trackingNumber ?? ''); setShipOpen(true); };
-  return <article className="order-card surface" data-testid={`card-order-${order.id}`}>
+  return <article className="order-card surface" id={`order-${order.id}`} tabIndex={-1} data-testid={`card-order-${order.id}`}>
     <div className="listing-heading"><span className={`order-pill state-${order.state}`} data-testid={`status-order-${order.id}`}>{stateLabels[order.state] ?? order.state}</span><span className="listing-date">{new Date(order.createdAt).toLocaleDateString()}</span></div>
     <h3 className="story">{order.bucketName}</h3>
     {!!order.bundleItems?.length && <ul className="bundle-order-items" aria-label="Items in this bundle">
@@ -188,7 +188,9 @@ function OrdersList({ meId, isOwner, empty }: { meId?: string; isOwner: boolean;
   if (isLoading) return <div className="loading-grid" aria-label="Loading"><div className="skeleton skeleton-wide" /><div className="skeleton" /></div>;
   if (isError) return <div className="empty-panel"><p>Orders could not be loaded.</p><button className="button-quiet" onClick={() => void refetch()}>Try again</button></div>;
   if (!data?.length) return <div className="empty-panel"><ShieldCheck size={24} /><p>{empty}</p></div>;
-  return <div className="order-grid">{data.map(o => <OrderCard key={o.id} order={o} meId={meId} isOwner={isOwner} />)}</div>;
+  const target = new URLSearchParams(window.location.search).get('order');
+  const ordered = target ? [...data].sort((a,b) => Number(b.id === target)-Number(a.id === target)) : data;
+  return <div className="order-grid">{ordered.map(o => <OrderCard key={o.id} order={o} meId={meId} isOwner={isOwner} />)}</div>;
 }
 
 export function OrdersPage({ meId, isOwner }: { meId?: string; isOwner: boolean }) {

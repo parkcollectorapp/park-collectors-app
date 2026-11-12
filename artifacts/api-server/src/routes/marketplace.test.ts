@@ -16,6 +16,7 @@ const storedOrder = {
 mock.module("@workspace/db", { namedExports: { ...actualDb, pool: {
   connect: async () => ({
     query: async (sql: string, params: unknown[]) => {
+      if (sql.includes("pg_try_advisory_lock")) return {rows:[{locked:true}]};
       if (sql.includes("SELECT id,carrier,tracking_number")) return { rows: params[2] || ["buyer", "seller"].includes(String(params[1])) ? [storedOrder] : [] };
       return {rows:[]};
     },

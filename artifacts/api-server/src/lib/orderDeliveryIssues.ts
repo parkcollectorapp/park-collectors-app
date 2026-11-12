@@ -24,15 +24,16 @@ export async function recordDeliveryIssue(sql: Sql, id: string, actor: string, a
       if(current && !current.resolved_at && current.category===input!.issueCategory && current.details===details) {
         await sql.query("COMMIT"); return;
       }
-      await sql.query(`INSERT INTO order_delivery_issues(order_id,category,details,reported_at)
-        VALUES($1,$2,$3,$4) ON CONFLICT(order_id) DO UPDATE SET
+      await sql.query(`INSERT INTO order_delivery_issues(order_id,category,details,reported_at,reported_by)
+        VALUES($1,$2,$3,$4,$5) ON CONFLICT(order_id) DO UPDATE SET
           history=order_delivery_issues.history || jsonb_build_array(jsonb_build_object(
             'category',order_delivery_issues.category,'details',order_delivery_issues.details,
-            'reportedAt',order_delivery_issues.reported_at,'resolvedAt',order_delivery_issues.resolved_at,
+            'reportedAt',order_delivery_issues.reported_at,'reportedBy',order_delivery_issues.reported_by,
+            'resolvedAt',order_delivery_issues.resolved_at,
             'resolution',order_delivery_issues.resolution,'resolvedBy',order_delivery_issues.resolved_by)),
-          category=excluded.category,details=excluded.details,reported_at=excluded.reported_at,
+          category=excluded.category,details=excluded.details,reported_at=excluded.reported_at,reported_by=excluded.reported_by,
           resolved_at=NULL,resolution=NULL,resolved_by=NULL`,
-      [id,input!.issueCategory,details,revision]);
+      [id,input!.issueCategory,details,revision,actor]);
       const { rows: members } = await sql.query("SELECT id,email FROM collector_profiles WHERE group_confirmed=true");
       // Use the existing exact owner allowlist, never membership type/lifetime flags.
       const { rows: [order] } = await sql.query("SELECT buyer_id,seller_id FROM marketplace_orders WHERE id=$1",[id]);

@@ -94,4 +94,9 @@ describe('delivery decision', () => {
     expect(screen.getByTestId('button-report-problem-o1')).toBeTruthy();
     expect(screen.queryByTestId('button-receive-o1')).toBeNull();
   });
+  it('makes clear an admin cannot recall a payout after it was sent', () => {
+    show(o({ state: 'released', deliveryIssue: openIssue }), 'buyer');
+    expect(screen.getByTestId('status-delivery-issue-o1').textContent).toMatch(/transfer cannot be undone/i);
+    expect(screen.queryByTestId('text-issue-hold-o1')).toBeNull();
+  });
 });

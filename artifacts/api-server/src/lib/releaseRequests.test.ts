@@ -15,8 +15,9 @@ import { preorderShippingListing } from './releaseRequests';
 import { FIGMENT_HOLIDAY_PREORDER } from '@workspace/api-zod/marketplace-policy';
 import { seedFigmentHolidayRelease } from './figmentHolidayRelease';
 import { seedChristmasTruckRequest } from './christmasTruckRequest';
+import { seedSantaMickeySipperRequest } from './santaMickeySipperRequest';
 import { seedMickeyTrainRequest } from './mickeyTrainRequest';
-import { CHRISTMAS_TRUCK_REQUEST, MICKEY_TRAIN_REQUEST, releaseShippingNotBefore } from '@workspace/api-zod/marketplace-policy';
+import { CHRISTMAS_TRUCK_REQUEST, MICKEY_TRAIN_REQUEST, SANTA_MICKEY_SIPPER_REQUEST, releaseShippingNotBefore } from '@workspace/api-zod/marketplace-policy';
 import { notificationPayload } from './notificationPresentation';
 
 // A private, empty test schema is shared by two real PostgreSQL connections so
@@ -217,6 +218,16 @@ test('Christmas truck offer seeds $55 once and never overwrites later owner edit
   const {rows:[edited]}=await a.query('SELECT * FROM release_request_offers WHERE id=$1',[offer.id]);
   assert.equal(edited.active,false); assert.equal(edited.item_cents,6000);
   assert.equal((await a.query('SELECT count(*)::int n FROM release_alert_deliveries WHERE bucket_id=$1',[CHRISTMAS_TRUCK_REQUEST.itemId])).rows[0].n,0);
+});
+
+test('Santa Mickey Sipper offer seeds $39.99 once and preserves later owner edits',async()=>{
+  assert.equal((await seedSantaMickeySipperRequest(a)).created,true);
+  const {rows:[offer]}=await a.query('SELECT * FROM release_request_offers WHERE category=$1 AND item_id=$2',['sippers',SANTA_MICKEY_SIPPER_REQUEST.itemId]);
+  assert.equal(offer.item_cents,3999); assert.equal(offer.shipping_cents,0); assert.equal(offer.active,true);
+  await a.query('UPDATE release_request_offers SET item_cents=4500,active=false WHERE id=$1',[offer.id]);
+  assert.equal((await seedSantaMickeySipperRequest(a)).created,false);
+  const {rows:[edited]}=await a.query('SELECT * FROM release_request_offers WHERE id=$1',[offer.id]);
+  assert.equal(edited.item_cents,4500); assert.equal(edited.active,false);
 });
 
 test('Christmas truck Buy now charges $55 plus signed shipping and uses acceptance, not Figment release day, for fulfillment',async()=>{

@@ -334,6 +334,7 @@ export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   refundId: text("refund_id").unique(),
   carrier: text("carrier"),
   trackingNumber: text("tracking_number"),
+  trackingCheckedAt: timestamp("tracking_checked_at", { withTimezone: true }),
   labelState: text("label_state"),
   labelShipmentId: text("label_shipment_id"),
   labelQuote: jsonb("label_quote"),

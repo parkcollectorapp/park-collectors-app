@@ -84,7 +84,9 @@ describe('main New Releases feed', () => {
     expect(screen.getByTestId('text-availability-sipper-2026-santa-mickey').textContent)
       .toBe('Announced November 10, 2026 · Release date TBA');
     expect(screen.queryByTestId('link-source-sipper-2026-santa-mickey')).toBeNull();
-    expect(screen.getByTestId('img-missing-sipper-2026-santa-mickey')).toBeTruthy();
+    expect(screen.getByTestId('img-reference-sipper-2026-santa-mickey').getAttribute('src'))
+      .toBe('/api/storage/public-objects/release-photos/santa-mickey-sipper-2026.jpg');
+    expect(screen.getByTestId('text-price-sipper-2026-santa-mickey').textContent).toBe('$24.99');
   });
   it('shows Stitch alongside bucket announcements and links to its sipper page', () => {
     vi.useFakeTimers();
