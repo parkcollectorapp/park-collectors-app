@@ -311,7 +311,8 @@ export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   bundleDiscountCents: integer("bundle_discount_cents").notNull().default(0),
   id: text("id").primaryKey(),
   listingId: integer("listing_id").references(() => listingsTable.id, { onDelete: "set null" }),
-  buyerId: text("buyer_id").notNull().references(() => collectorProfilesTable.id),
+  buyerId: text("buyer_id").references(() => collectorProfilesTable.id),
+  buyerEmail: text("buyer_email"),
   sellerId: text("seller_id").notNull().references(() => collectorProfilesTable.id),
   bucketId: text("bucket_id").notNull(),
   bucketName: text("bucket_name").notNull(),
@@ -361,6 +362,13 @@ export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   payoutNetCents: integer("payout_net_cents"),
 });
 
+export const marketplaceGuestAccessTable = pgTable("marketplace_guest_access", {
+  tokenHash: text("token_hash").primaryKey(),
+  orderId: text("order_id").notNull().references(() => marketplaceOrdersTable.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [index("marketplace_guest_access_order_idx").on(table.orderId)]);
+
 export const cancellationFeeAllocationsTable = pgTable("cancellation_fee_allocations", {
   feeOrderId: text("fee_order_id").notNull().references(() => marketplaceOrdersTable.id),
   payoutOrderId: text("payout_order_id").notNull().references(() => marketplaceOrdersTable.id),
@@ -393,7 +401,7 @@ export const sellerReviewsTable = pgTable("seller_reviews", {
 export const marketplaceEmailDeliveriesTable = pgTable("marketplace_email_deliveries", {
   id: text("id").primaryKey(),
   orderId: text("order_id").notNull().references(() => marketplaceOrdersTable.id, { onDelete: "cascade" }),
-  memberId: text("member_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  memberId: text("member_id").references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
   event: text("event").notNull(),
   recipientRole: text("recipient_role").notNull(),
   email: text("email").notNull(),

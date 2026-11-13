@@ -22,10 +22,14 @@ export async function notifyCarrierDelivery(sql: Pick<PoolClient,"query">, id:st
     const {rows:[order]}=await sql.query(`SELECT buyer_id FROM marketplace_orders WHERE id=$1
       AND state IN('paid','shipped') AND paid_at IS NOT NULL AND charge_id IS NOT NULL FOR UPDATE`,[id]);
     if (!order) { await sql.query("COMMIT"); return false; }
-    const {rowCount}=await sql.query(`INSERT INTO member_notification_events(id,member_id,kind,source_id,email_status)
-      VALUES($1,$2,'order_delivery',$3,'skipped') ON CONFLICT(id) DO NOTHING`,
-    [`order-delivery:${id}`,order.buyer_id,id]);
-    if (rowCount) await enqueueMarketplaceEmails(sql,id,"delivery_review");
+    let rowCount = 0;
+    if (order.buyer_id) {
+      const inserted=await sql.query(`INSERT INTO member_notification_events(id,member_id,kind,source_id,email_status)
+        VALUES($1,$2,'order_delivery',$3,'skipped') ON CONFLICT(id) DO NOTHING`,
+      [`order-delivery:${id}`,order.buyer_id,id]);
+      rowCount=inserted.rowCount ?? 0;
+    }
+    await enqueueMarketplaceEmails(sql,id,"delivery_review");
     await sql.query("COMMIT");
     return !!rowCount;
   } catch(error) { await sql.query("ROLLBACK"); throw error; }
@@ -54,7 +58,7 @@ export function startOrderDeliveryWorker() {
         try {
           await withOrderTrackingLock(sql,order.id,async()=>{
             try {
-              const progress=await orderTracking.forViewer(sql!,order.id,{id:order.buyer_id,admin:false});
+              const progress=await orderTracking.forViewer(sql!,order.id,{id:order.buyer_id ?? "",admin:false,guestOrder:!order.buyer_id});
               if(await notifyCarrierDelivery(sql!,order.id,progress)) kickMemberNotifications();
             } finally {
               await sql!.query("UPDATE marketplace_orders SET tracking_checked_at=now() WHERE id=$1",[order.id]);

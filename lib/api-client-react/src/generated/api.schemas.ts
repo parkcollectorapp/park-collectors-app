@@ -1177,6 +1177,73 @@ export interface Shelf {
   listings: Listing[];
 }
 
+export type PublicMarketplaceListingProductCategory = typeof PublicMarketplaceListingProductCategory[keyof typeof PublicMarketplaceListingProductCategory];
+
+
+export const PublicMarketplaceListingProductCategory = {
+  bucket: 'bucket',
+  sipper: 'sipper',
+  pin: 'pin',
+  loungefly: 'loungefly',
+  medallion: 'medallion',
+  ears: 'ears',
+} as const;
+
+export type PublicMarketplaceListingSaleUnit = typeof PublicMarketplaceListingSaleUnit[keyof typeof PublicMarketplaceListingSaleUnit];
+
+
+export const PublicMarketplaceListingSaleUnit = {
+  single: 'single',
+  set: 'set',
+} as const;
+
+export type PublicMarketplaceListingType = typeof PublicMarketplaceListingType[keyof typeof PublicMarketplaceListingType];
+
+
+export const PublicMarketplaceListingType = {
+  sale: 'sale',
+} as const;
+
+export type PublicMarketplaceListingStatus = typeof PublicMarketplaceListingStatus[keyof typeof PublicMarketplaceListingStatus];
+
+
+export const PublicMarketplaceListingStatus = {
+  listed: 'listed',
+} as const;
+
+export type PublicMarketplaceListingReviewStatus = typeof PublicMarketplaceListingReviewStatus[keyof typeof PublicMarketplaceListingReviewStatus];
+
+
+export const PublicMarketplaceListingReviewStatus = {
+  approved: 'approved',
+} as const;
+
+export interface PublicMarketplaceListing {
+  id: string;
+  bucketId: string;
+  bucketName: string;
+  productCategory: PublicMarketplaceListingProductCategory;
+  saleUnit: PublicMarketplaceListingSaleUnit;
+  /** @minimum 1 */
+  itemCount: number;
+  /** @nullable */
+  itemTitle: string | null;
+  /** @nullable */
+  referenceItemId: string | null;
+  photoUrls: string[];
+  sellerName: string;
+  type: PublicMarketplaceListingType;
+  price: number;
+  /** @minimum 1 */
+  quantityAvailable: number;
+  bundleEligible: boolean;
+  status: PublicMarketplaceListingStatus;
+  reviewStatus: PublicMarketplaceListingReviewStatus;
+  condition: string;
+  notes: string;
+  createdAt: string;
+}
+
 export interface CancellationFee {
   orderId: string;
   itemName: string;
@@ -1464,6 +1531,30 @@ export interface ShippingQuoteInput {
   country?: ShippingQuoteInputCountry;
 }
 
+export type GuestShippingQuoteInputQuantities = {[key: string]: number};
+
+export type GuestShippingQuoteInputCountry = typeof GuestShippingQuoteInputCountry[keyof typeof GuestShippingQuoteInputCountry];
+
+
+export const GuestShippingQuoteInputCountry = {
+  US: 'US',
+} as const;
+
+export interface GuestShippingQuoteInput {
+  /** @maxLength 320 */
+  email: string;
+  quantities?: GuestShippingQuoteInputQuantities;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     * @items.minimum 1
+     */
+  listingIds?: number[];
+  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  postalCode: string;
+  country?: GuestShippingQuoteInputCountry;
+}
+
 export type MarketplaceCheckoutInputQuantities = {[key: string]: number};
 
 export interface MarketplaceCheckoutInput {
@@ -1480,6 +1571,35 @@ export interface MarketplaceCheckoutInput {
      */
   quoteToken: string;
   address: MarketplaceDeliveryAddress;
+}
+
+export type GuestMarketplaceCheckoutInputQuantities = {[key: string]: number};
+
+export interface GuestMarketplaceCheckoutInput {
+  /** @maxLength 320 */
+  email: string;
+  quantities?: GuestMarketplaceCheckoutInputQuantities;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     * @items.minimum 1
+     */
+  listingIds?: number[];
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  quoteToken: string;
+  address: MarketplaceDeliveryAddress;
+}
+
+export interface GuestOrderAccessInput {
+  orderId: string;
+  /**
+     * @minLength 32
+     * @maxLength 256
+     */
+  token: string;
 }
 
 export interface MarketplaceOfferInput {
@@ -1674,7 +1794,8 @@ export type MarketplaceOrderShippingDetails = { [key: string]: unknown } | null;
 
 export interface MarketplaceOrder {
   id: string;
-  buyerId: string;
+  /** @nullable */
+  buyerId: string | null;
   buyerName: string;
   sellerId: string;
   sellerName: string;

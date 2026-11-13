@@ -63,7 +63,7 @@ export function PayoutArea() {
   return <><PayoutCard /><CancellationBalance /></>;
 }
 
-export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; isOwn: boolean; signedIn?: boolean }) {
+export function ListingMoney({ item, isOwn, signedIn = true, guestCheckout = false, marketplaceListings }: { item: Listing; isOwn: boolean; signedIn?: boolean; guestCheckout?: boolean; marketplaceListings?: Listing[] }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   if (item.type === 'trade') return <div className="listing-money"><strong>Trade only</strong></div>;
   const q = quote(item.price, 15, item);
@@ -78,9 +78,9 @@ export function ListingMoney({ item, isOwn, signedIn = true }: { item: Listing; 
     {isOwn && !item.sellerZip && <span className="market-warning">Edit this listing to add your private ship-from ZIP before buyers can check out.</span>}
     {status !== 'listed' && <span className="order-pill">{status === 'reserved' ? 'Checkout in progress' : 'Sold'}</span>}
     {status === 'listed' && !approved && <span className={`order-pill review-pill review-${item.reviewStatus ?? 'pending'}`} data-testid={`status-listing-approval-${item.id}`}>{item.reviewStatus === 'rejected' ? 'Changes needed' : 'Awaiting owner approval'}</span>}
-    {!isOwn && signedIn && status === 'listed' && approved && (item.quantityAvailable ?? 1) > 0 && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
+    {!isOwn && (signedIn || guestCheckout) && status === 'listed' && approved && (item.quantityAvailable ?? 1) > 0 && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
     <MakeOfferButton item={item} isOwn={isOwn} signedIn={signedIn} />
-    {checkoutOpen && <MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} />}
+    {checkoutOpen && <MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} guest={guestCheckout} marketplaceListings={marketplaceListings} />}
   </div>;
 }
 
@@ -137,10 +137,11 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
         void qc.invalidateQueries({ queryKey: getGetMarketplaceOrdersQueryKey() });
         if (action === 'receive' || action === 'confirm_delivery') {
           for (const queryKey of [getGetBucketsQueryKey(), getGetCollectorSummaryQueryKey(),
-            getGetMembersQueryKey(), getGetMemberQueryKey(order.buyerId),
+            getGetMembersQueryKey(),
             getGetCollectorRankingsQueryKey(), getGetAdminStatsQueryKey()]) {
             void qc.invalidateQueries({ queryKey });
           }
+          if (order.buyerId) void qc.invalidateQueries({ queryKey: getGetMemberQueryKey(order.buyerId) });
           void qc.invalidateQueries({ predicate: query => String(query.queryKey[0]).startsWith('/api/collectors/buckets/') });
         }
       },

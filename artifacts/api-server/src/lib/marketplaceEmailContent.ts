@@ -13,6 +13,7 @@ export interface MarketplaceEmailOrder {
   is_catalog_bucket: boolean;
   ship_by?: Date | string | null;
   cancellation_fee_cents?: number;
+  guest_access_url?: string | null;
 }
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
@@ -48,7 +49,9 @@ export function buildMarketplaceEmail(
         : "Delivery of your sale has been confirmed. Open My orders to check the seller payout status. This email confirms delivery, not that a payout has succeeded.";
   // The published origin was verified through deployment information. Never use
   // request Host headers or development domains in transactional member emails.
-  const link = `https://buckets.herewegovacations.com/orders?order=${encodeURIComponent(order.id)}`;
+  const link = buyer && order.guest_access_url
+    ? order.guest_access_url
+    : `https://buckets.herewegovacations.com/orders?order=${encodeURIComponent(order.id)}`;
   const lines = [
     `Hi ${name.trim().split(/\s+/)[0] || "collector"},`,
     "", intro, "", `Item: ${order.bucket_name}`, `Order: ${order.id}`,

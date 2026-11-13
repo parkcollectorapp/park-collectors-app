@@ -4,6 +4,7 @@ import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
 import { buildMarketplaceEmail, type MarketplaceEmailEvent, type MarketplaceEmailMessage } from "./marketplaceEmailContent";
 import { enqueueSaleNotification } from "./memberNotifications";
+import { issueGuestOrderToken } from "./marketplaceGuestAccess";
 
 type SqlClient = Pick<PoolClient, "query">;
 type Sender = (email: string, message: MarketplaceEmailMessage, key: string) => Promise<string>;
@@ -15,9 +16,10 @@ let busy = false;
 // failed shipment saves, rolled-back delivery, or historical orders.
 export async function enqueueMarketplaceEmails(client: SqlClient, orderId: string, event: MarketplaceEmailEvent, revision?: string) {
   const { rows: [order] } = await client.query(`
-    SELECT o.*,b.name AS buyer_name,b.email AS buyer_email,s.name AS seller_name,s.email AS seller_email,
+    SELECT o.*,coalesce(b.name,o.shipping_details->>'name','Guest buyer') AS buyer_name,
+      coalesce(b.email,o.buyer_email) AS buyer_email,s.name AS seller_name,s.email AS seller_email,
       EXISTS(SELECT 1 FROM buckets WHERE id=o.bucket_id) AS is_catalog_bucket
-    FROM marketplace_orders o JOIN collector_profiles b ON b.id=o.buyer_id
+    FROM marketplace_orders o LEFT JOIN collector_profiles b ON b.id=o.buyer_id
       JOIN collector_profiles s ON s.id=o.seller_id WHERE o.id=$1`, [orderId]);
   if (!order) throw new Error("Cannot queue marketplace email for a missing order.");
   if (event === "paid") await enqueueSaleNotification(client,order.seller_id,orderId);
@@ -26,7 +28,10 @@ export async function enqueueMarketplaceEmails(client: SqlClient, orderId: strin
     const email = order[`${role}_email`]?.trim();
     if (!email) continue;
     const id = `market-order:${orderId}:${event}:${role}${revision?`:${revision}`:""}`;
-    const message = buildMarketplaceEmail(order, event, role, order[`${role}_name`] ?? "");
+    const guestAccessUrl = role === "buyer" && !order.buyer_id
+      ? `https://buckets.herewegovacations.com/guest-order?order=${encodeURIComponent(orderId)}&token=${encodeURIComponent(await issueGuestOrderToken(client, orderId))}`
+      : null;
+    const message = buildMarketplaceEmail({ ...order, guest_access_url: guestAccessUrl }, event, role, order[`${role}_name`] ?? "");
     await client.query(`INSERT INTO marketplace_email_deliveries
       (id,order_id,member_id,event,recipient_role,email,message)
       VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING`,

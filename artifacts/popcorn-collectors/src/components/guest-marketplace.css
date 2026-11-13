@@ -1,0 +1,48 @@
+.guest-order-card {
+  width: min(100%, 820px);
+  margin: 2rem auto;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+}
+
+.guest-order-card .money-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .65rem 1rem;
+  margin: 1.4rem 0;
+}
+
+.guest-tracking,
+.guest-accept-checks,
+.guest-issue-form {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+
+.guest-accept-checks {
+  display: grid;
+  gap: .9rem;
+}
+
+.guest-accept-checks .check-line {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  line-height: 1.5;
+}
+
+.tracking-events {
+  display: grid;
+  gap: .75rem;
+  padding-left: 1.3rem;
+}
+
+.guest-issue-form textarea {
+  min-height: 6rem;
+}
+
+@media (max-width: 600px) {
+  .guest-order-card {
+    margin: 1rem auto;
+  }
+}

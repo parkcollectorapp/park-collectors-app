@@ -44,5 +44,16 @@ export async function initializeResellerListings() {
   await pool.query(`ALTER TABLE marketplace_orders
     ADD COLUMN IF NOT EXISTS bundle_items jsonb NOT NULL DEFAULT '[]'::jsonb,
     ADD COLUMN IF NOT EXISTS bundle_discount_cents integer NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS stock_reserved boolean NOT NULL DEFAULT false`);
+    ADD COLUMN IF NOT EXISTS stock_reserved boolean NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS buyer_email text,
+    ALTER COLUMN buyer_id DROP NOT NULL`);
+  await pool.query(`ALTER TABLE marketplace_email_deliveries ALTER COLUMN member_id DROP NOT NULL`);
+  await pool.query(`ALTER TABLE order_delivery_issues ALTER COLUMN reported_by DROP NOT NULL`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS marketplace_guest_access (
+    token_hash text PRIMARY KEY,
+    order_id text NOT NULL REFERENCES marketplace_orders(id) ON DELETE CASCADE,
+    expires_at timestamptz NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS marketplace_guest_access_order_idx ON marketplace_guest_access(order_id)`);
 }

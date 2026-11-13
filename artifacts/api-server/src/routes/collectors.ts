@@ -42,6 +42,7 @@ import { InvalidReferral } from "../lib/referrals";
 import { collectorRankings } from "../lib/collectorRankings";
 import { saleAmounts } from "../lib/marketplacePolicy";
 import { listingPhotoUrls, prepareListingPhotos } from "../lib/listingPhotos";
+import { claimGuestOrders } from "../lib/marketplaceGuestAccess";
 import { withdrawalPeriod } from "../lib/listingWithdrawals";
 import { enqueueWishlistListingAlerts, wishlistTransactionSql } from "../lib/wishlistListingAlerts";
 import { kickMemberNotifications } from "../lib/memberNotifications";
@@ -479,6 +480,9 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       tradingPolicySignature: parsed.data.tradingPolicySignature,
       acceptedPolicyIds: parsed.data.acceptedPolicyIds,
     });
+    if (user.primaryEmailAddress?.verification?.status === "verified") {
+      await claimGuestOrders(id, email);
+    }
   } catch (error) {
     if (error instanceof TradingAgreementRequired || error instanceof InvalidReferral) {
       res.status(400).json({ error: error.message });

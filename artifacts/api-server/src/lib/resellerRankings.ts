@@ -15,7 +15,7 @@ export async function resellerRankings(sql: Pick<typeof pool, "query">, viewerId
     LEFT JOIN marketplace_orders o ON o.seller_id=p.id
       AND o.state='released' AND o.paid_at IS NOT NULL AND o.delivered_at IS NOT NULL
       AND o.released_at IS NOT NULL AND o.refund_id IS NULL AND o.refunded_at IS NULL
-      AND o.buyer_id<>o.seller_id
+      AND o.buyer_id IS DISTINCT FROM o.seller_id
     LEFT JOIN listings l ON l.id=o.listing_id
     WHERE p.member_type='reseller' AND p.group_confirmed=true
     GROUP BY p.id,p.name

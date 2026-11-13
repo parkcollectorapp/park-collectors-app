@@ -9,7 +9,7 @@ export const orderDeliveryIssuesTable = pgTable("order_delivery_issues", {
   category: text("category").notNull(),
   details: text("details").notNull(),
   reportedAt: timestamp("reported_at", { withTimezone: true }).notNull(),
-  reportedBy: text("reported_by").notNull(),
+  reportedBy: text("reported_by"),
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   resolution: text("resolution"),
   resolvedBy: text("resolved_by"),

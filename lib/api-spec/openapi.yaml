@@ -10,6 +10,30 @@
     }
   ],
   "paths": {
+    "/marketplace/listings": {
+      "get":{"operationId":"getPublicMarketplaceListings","responses":{"200":{"description":"Owner-approved, available sale listings with no private seller contact details","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/PublicMarketplaceListing"}}}}}}}
+    },
+    "/marketplace/listings/{id}/shipping-quote": {
+      "post":{"operationId":"quoteGuestListingShipping","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/GuestShippingQuoteInput"}}}},"responses":{"200":{"description":"Signed shipping quote bound to the guest email","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceShippingQuote"}}}}}}
+    },
+    "/marketplace/listings/{id}/checkout": {
+      "post":{"operationId":"checkoutGuestListing","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/GuestMarketplaceCheckoutInput"}}}},"responses":{"200":{"description":"Guest Stripe Checkout URL","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
+    },
+    "/marketplace/listing-photos/{id}": {
+      "get":{"operationId":"getPublicListingPhoto","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"Photo attached to a public approved listing"}}}
+    },
+    "/marketplace/guest-access": {
+      "post":{"operationId":"exchangeGuestMarketplaceAccess","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/GuestOrderAccessInput"}}}},"responses":{"200":{"description":"Guest order access established","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
+    },
+    "/marketplace/guest-order": {
+      "get":{"operationId":"getGuestMarketplaceOrder","responses":{"200":{"description":"Private order associated with the secure guest session","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
+    },
+    "/marketplace/guest-order/{id}/tracking": {
+      "get":{"operationId":"getGuestMarketplaceOrderTracking","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"Carrier tracking for the guest's order","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OrderTrackingProgress"}}}}}}
+    },
+    "/marketplace/guest-order/{id}/action": {
+      "post":{"operationId":"actOnGuestMarketplaceOrder","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrderAction"}}}},"responses":{"200":{"description":"Updated guest order","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
+    },
     "/collectors/release-requests": {
       "get":{"operationId":"getReleaseRequests","responses":{"default":{"$ref":"#/components/responses/ReleaseRequestFailure"},"200":{"description":"Private buyer requests, eligible shopper opportunities and owner pricing","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReleaseRequestDashboard"}}}}}}
     },
@@ -1888,6 +1912,21 @@
           "createdAt"
         ]
       },
+      "PublicMarketplaceListing": {
+        "type":"object",
+        "required":["id","bucketId","bucketName","productCategory","saleUnit","itemCount","itemTitle","referenceItemId","photoUrls","sellerName","type","price","quantityAvailable","bundleEligible","status","reviewStatus","condition","notes","createdAt"],
+        "properties":{
+          "id":{"type":"string"},"bucketId":{"type":"string"},"bucketName":{"type":"string"},
+          "productCategory":{"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears"]},
+          "saleUnit":{"type":"string","enum":["single","set"]},"itemCount":{"type":"integer","minimum":1},
+          "itemTitle":{"type":["string","null"]},"referenceItemId":{"type":["string","null"]},
+          "photoUrls":{"type":"array","items":{"type":"string"}},"sellerName":{"type":"string"},
+          "type":{"type":"string","enum":["sale"]},"price":{"type":"number"},
+          "quantityAvailable":{"type":"integer","minimum":1},"bundleEligible":{"type":"boolean"},
+          "status":{"type":"string","enum":["listed"]},"reviewStatus":{"type":"string","enum":["approved"]},
+          "condition":{"type":"string"},"notes":{"type":"string"},"createdAt":{"type":"string"}
+        }
+      },
       "CancellationBalance": {"type":"object","required":["outstandingCents","reservedCents","fees"],"properties":{"outstandingCents":{"type":"integer"},"reservedCents":{"type":"integer"},"fees":{"type":"array","items":{"$ref":"#/components/schemas/CancellationFee"}}}},
       "CancellationFee": {"type":"object","required":["orderId","itemName","feeCents","recoveredCents","reservedCents","createdAt"],"properties":{"orderId":{"type":"string"},"itemName":{"type":"string"},"feeCents":{"type":"integer"},"recoveredCents":{"type":"integer"},"reservedCents":{"type":"integer"},"createdAt":{"type":"string"}}},
       "SubmitSellerReviewInput": {"type":"object","required":["rating"],"properties":{"rating":{"type":"integer","minimum":1,"maximum":5},"comment":{"type":"string","maxLength":2000,"default":""}}},
@@ -2114,9 +2153,21 @@
         "type":"object","required":["postalCode"],
         "properties":{"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"postalCode":{"type":"string","pattern":"^[0-9]{5}(-[0-9]{4})?$"},"country":{"type":"string","enum":["US"],"default":"US"}}
       },
+      "GuestShippingQuoteInput": {
+        "type":"object","required":["email","postalCode"],
+        "properties":{"email":{"type":"string","format":"email","maxLength":320},"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"postalCode":{"type":"string","pattern":"^[0-9]{5}(-[0-9]{4})?$"},"country":{"type":"string","enum":["US"],"default":"US"}}
+      },
       "MarketplaceCheckoutInput": {
         "type":"object","required":["quoteToken","address"],
         "properties":{"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"quoteToken":{"type":"string","minLength":1,"maxLength":5000},"address":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"}}
+      },
+      "GuestMarketplaceCheckoutInput": {
+        "type":"object","required":["email","quoteToken","address"],
+        "properties":{"email":{"type":"string","format":"email","maxLength":320},"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"quoteToken":{"type":"string","minLength":1,"maxLength":5000},"address":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"}}
+      },
+      "GuestOrderAccessInput": {
+        "type":"object","required":["orderId","token"],
+        "properties":{"orderId":{"type":"string","format":"uuid"},"token":{"type":"string","minLength":32,"maxLength":256}}
       },
       "MarketplaceOfferInput": {
         "type":"object","required":["listingId","amountCents"],
@@ -2183,7 +2234,7 @@
         "type":"object",
         "required":["id","buyerId","buyerName","sellerId","sellerName","bucketName","state","itemCents","shippingCents","grossCents","createdAt","carrier","trackingNumber","transferId","refundId","shippingDetails"],
         "properties":{
-          "id":{"type":"string"},"buyerId":{"type":"string"},"buyerName":{"type":"string"},"sellerId":{"type":"string"},"sellerName":{"type":"string"},"bucketName":{"type":"string"},
+          "id":{"type":"string"},"buyerId":{"type":["string","null"]},"buyerName":{"type":"string"},"sellerId":{"type":"string"},"sellerName":{"type":"string"},"bucketName":{"type":"string"},
           "state":{"type":"string"},"itemCents":{"type":"integer"},"shippingCents":{"type":"integer"},"grossCents":{"type":"integer"},"feeCents":{"type":"integer"},"netCents":{"type":"integer"},
           "platformFeeCents":{"type":["integer","null"]},"processingFeeCents":{"type":["integer","null"]},"feeModel":{"type":["string","null"]},
           "quantity":{"type":"integer"},"bundleDiscountCents":{"type":"integer"},"bundleItemCount":{"type":"integer"},"bundleItems":{"type":"array","items":{"$ref":"#/components/schemas/MarketplaceBundleItem"}},"shippingEstimated":{"type":"boolean"},"shippingLabel":{"type":"string"},

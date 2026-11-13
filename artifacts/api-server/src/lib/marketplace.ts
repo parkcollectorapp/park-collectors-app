@@ -20,7 +20,7 @@ type SqlClient = Pick<PoolClient, "query">;
 type Order = {
   stock_reserved:boolean;
   bundle_items: BundleItem[]; bundle_discount_cents:number;
-  id: string; listing_id: number | null; buyer_id: string; seller_id: string;
+  id: string; listing_id: number | null; buyer_id: string | null; buyer_email: string | null; seller_id: string;
   seller_account_id: string; bucket_id: string; bucket_name: string; state: string;
   item_cents: number; shipping_cents: number; gross_cents: number; fee_cents: number; net_cents: number;
   platform_fee_cents: number | null; processing_fee_cents: number | null; fee_model: string | null;
@@ -108,7 +108,7 @@ export class Marketplace {
     }
   }
 
-  async checkout(listingId: number, buyerId: string, origin: string, shipping: { quoteToken: string; address: DeliveryAddress; listingIds?:number[]; quantities?:Record<string,number> }) {
+  async checkout(listingId: number, buyerId: string, origin: string, shipping: { quoteToken: string; address: DeliveryAddress; listingIds?:number[]; quantities?:Record<string,number> }, guestEmail?: string) {
     // Never allow live platform funds to be automatically paid into the owner's
     // bank while an order is waiting for delivery. Do not change global settings.
     const platform = await this.stripe.accounts.retrieve(null);
@@ -129,7 +129,11 @@ export class Marketplace {
       const shippingQuote = verifyShippingQuote(shipping.quoteToken, listing, buyerId);
       assertShippingPaymentMode(shippingQuote, testMode);
       const shippingDetails = validateDeliveryAddress(shipping.address, shippingQuote);
-      const { rows: [existing] } = await this.sql.query("SELECT id FROM marketplace_orders WHERE listing_id=$1 AND buyer_id=$2 AND state='listed'", [ids[0], buyerId]);
+      const buyerProfileId = guestEmail ? null : buyerId;
+      const normalizedGuestEmail = guestEmail?.trim().toLowerCase() ?? null;
+      const { rows: [existing] } = guestEmail
+        ? await this.sql.query("SELECT id FROM marketplace_orders WHERE listing_id=$1 AND buyer_id IS NULL AND lower(buyer_email)=lower($2) AND state='listed'", [ids[0], normalizedGuestEmail])
+        : await this.sql.query("SELECT id FROM marketplace_orders WHERE listing_id=$1 AND buyer_id=$2 AND state='listed'", [ids[0], buyerId]);
       if (existing) {
           const oldOrder = await this.order(existing.id);
           // jsonb key order is not stable; compare address fields explicitly.
@@ -156,10 +160,10 @@ export class Marketplace {
         }),bundleDiscountCents:0};
         orderId = randomUUID();
         await this.sql.query(`INSERT INTO marketplace_orders
-          (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,item_cents,shipping_cents,gross_cents,fee_cents,net_cents,
+          (id,listing_id,buyer_id,buyer_email,seller_id,bucket_id,bucket_name,seller_account_id,item_cents,shipping_cents,gross_cents,fee_cents,net_cents,
            platform_fee_cents,processing_fee_cents,fee_model,shipping_quote,shipping_details,quantity,fulfillment_policy,bundle_items,bundle_discount_cents,stock_reserved)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18,$19,$20::jsonb,$21,true)`,
-        [orderId,ids[0],buyerId,listing.member_id,listing.bucket_id ?? `item-${listingId}`,listing.bucket_name,seller.stripe_account_id,
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb,$19,$20,$21::jsonb,$22,true)`,
+        [orderId,ids[0],buyerProfileId,normalizedGuestEmail,listing.member_id,listing.bucket_id ?? `item-${listingId}`,listing.bucket_name,seller.stripe_account_id,
           amounts.itemCents,amounts.shippingCents,amounts.grossCents,amounts.feeCents,amounts.netCents,
           amounts.platformFeeCents,amounts.processingFeeCents,feeModel,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails),
           items.reduce((sum,item)=>sum+(item.itemCount??1)*(item.quantity??1),0),SHIPPING_DEADLINE_POLICY.version,
@@ -179,7 +183,8 @@ export class Marketplace {
         ? await this.stripe.checkout.sessions.retrieve(order.checkout_session_id)
         : await this.stripe.checkout.sessions.create({
           ...MARKETPLACE_CHECKOUT_OPTIONS,
-          mode: "payment", client_reference_id: buyerId,
+          mode: "payment", client_reference_id: order.buyer_id ?? `guest:${order.id}`,
+          ...(order.buyer_id ? {} : { customer_email: order.buyer_email ?? undefined, customer_creation: "always" as const }),
           metadata: { marketplaceOrderId: order.id },
           payment_intent_data: { transfer_group: order.id, metadata: { marketplaceOrderId: order.id }, shipping: order.shipping_details! },
           // Address is collected before rating and bound to the signed quote.
@@ -190,7 +195,8 @@ export class Marketplace {
             })) : [{ price_data: { currency: "usd", unit_amount: order.item_cents, product_data: { name: order.bucket_name } }, quantity: 1 }]),
             { price_data: { currency: "usd", unit_amount: order.shipping_cents, product_data: { name: order.shipping_quote?.estimated ? "Shipping (estimated)" : `Shipping · ${order.shipping_quote?.label ?? "delivery"}` } }, quantity: 1 },
           ],
-          success_url: `${origin}/orders?checkout=success`, cancel_url: `${origin}/orders?checkout=canceled`,
+          success_url: `${origin}${order.buyer_id ? "/orders?checkout=success" : "/guest-order?checkout=success"}`,
+          cancel_url: `${origin}${order.buyer_id ? "/orders?checkout=canceled" : "/listings?checkout=canceled"}`,
         }, { idempotencyKey: `market-checkout:${order.id}` });
       await this.sql.query("UPDATE marketplace_orders SET checkout_session_id=$2 WHERE id=$1", [order.id, session.id]);
       if (!session.url || session.status !== "open") throw new MarketplaceError("Checkout is no longer open. Check your orders to verify or cancel it.");
@@ -208,10 +214,16 @@ export class Marketplace {
     const order = await this.order(id);
     if (!order.checkout_session_id || order.state !== "listed") return;
     const session = await this.stripe.checkout.sessions.retrieve(order.checkout_session_id);
-    if (session.metadata?.marketplaceOrderId !== id || session.client_reference_id !== order.buyer_id) {
+    if (session.metadata?.marketplaceOrderId !== id ||
+        session.client_reference_id !== (order.buyer_id ?? `guest:${order.id}`)) {
       throw new MarketplaceError("Checkout does not match this order.");
     }
     if (session.payment_status === "paid" && session.status === "complete") {
+      const guestEmail = order.buyer_id === null
+        ? (session.customer_details?.email ?? session.customer_email ?? order.buyer_email)
+        : null;
+      if (order.buyer_id === null && !guestEmail?.trim())
+        throw new MarketplaceError("The checkout email was not returned. Contact the app owner before changing this order.");
       if (session.amount_total !== order.gross_cents || session.currency !== "usd" || session.mode !== "payment") throw new MarketplaceError("Checkout amount or currency does not match.");
       const piId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
       if (!piId) throw new MarketplaceError("Payment has not settled.");
@@ -228,8 +240,9 @@ export class Marketplace {
       await this.sql.query("BEGIN");
       try {
         await this.sql.query(`UPDATE marketplace_orders SET state='paid',payment_intent_id=$2,charge_id=$3,shipping_details=$4,paid_at=now(),
+          buyer_email=CASE WHEN buyer_id IS NULL THEN lower($7) ELSE buyer_email END,
           ship_by=CASE WHEN fulfillment_policy=$5 THEN now()+make_interval(hours => $6) ELSE NULL END WHERE id=$1 AND state='listed'`,
-          [id, piId, charge, JSON.stringify(shipping),SHIPPING_DEADLINE_POLICY.version,SHIPPING_DEADLINE_POLICY.hours]);
+          [id, piId, charge, JSON.stringify(shipping),SHIPPING_DEADLINE_POLICY.version,SHIPPING_DEADLINE_POLICY.hours,guestEmail?.trim().toLowerCase() ?? null]);
         await this.sql.query("SELECT id FROM listings WHERE id=ANY($1::int[]) ORDER BY id FOR UPDATE",[orderListingIds(order)]);
         await this.sql.query(`UPDATE listings SET
           status=CASE WHEN $2 AND quantity_available>0 THEN 'listed' ELSE 'sold' END,
@@ -257,13 +270,22 @@ export class Marketplace {
   }
 
   async act(id: string, actor: string, admin: boolean, action: string, carrier?: string, tracking?: string,
-    issue?: { issueCategory?: string; issueDetails?: string }) {
+    issue?: { issueCategory?: string; issueDetails?: string }, guestBuyer = false) {
     await this.withOrderLock(id, async () => {
       let order = await this.order(id);
-      mayAct(order, actor, admin, action);
+      if (guestBuyer) {
+        if (order.buyer_id !== null || !["receive", "confirm_delivery", "report_issue"].includes(action))
+          throw new MarketplaceError("This guest order action is not available.", 403);
+        if (!order.paid_at || !order.charge_id || !["paid", "shipped", "delivered"].includes(order.state))
+          throw new MarketplaceError("A verified paid guest order is required before accepting delivery.", 409);
+      } else {
+        const buyerId = order.buyer_id;
+        if (!buyerId) throw new MarketplaceError("This order is not available to a signed-in buyer.", 403);
+        mayAct({ buyer_id: buyerId, seller_id: order.seller_id, state: order.state }, actor, admin, action);
+      }
       if (action === "report_issue" || action === "resolve_issue") {
         if (!order.paid_at || !order.charge_id) throw new MarketplaceError("A verified paid order is required.",409);
-        await recordDeliveryIssue(this.sql,id,actor,action,issue);
+        await recordDeliveryIssue(this.sql,id,guestBuyer ? null : actor,action,issue);
         return;
       }
       if (["buying", "review"].includes(order.label_state ?? "") && action !== "verify")
@@ -309,10 +331,11 @@ export class Marketplace {
             WHERE id=$1
             RETURNING buyer_id,bucket_id,bundle_items
           ), acquired AS (
-            SELECT d.buyer_id,d.bucket_id FROM delivered d WHERE jsonb_array_length(d.bundle_items)=0
+            SELECT d.buyer_id,d.bucket_id FROM delivered d WHERE d.buyer_id IS NOT NULL AND jsonb_array_length(d.bundle_items)=0
             UNION ALL
             SELECT d.buyer_id,item->>'bucketId' FROM delivered d,
               jsonb_array_elements(d.bundle_items) item
+              WHERE d.buyer_id IS NOT NULL
           )
           INSERT INTO bucket_states (member_id,bucket_id,owned)
           SELECT DISTINCT d.buyer_id,COALESCE(m.canonical_id,b.id),true

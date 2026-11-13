@@ -8,7 +8,7 @@ import './marketplace-bundle.css';
 
 const cents = (price: number) => Math.round(price * 100);
 
-export function MarketplaceBundle({ listings, meId }: { listings: Listing[]; meId?: string }) {
+export function MarketplaceBundle({ listings, meId, guest = false }: { listings: Listing[]; meId?: string; guest?: boolean }) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Listing[]>([]);
   const [checkout, setCheckout] = useState(false);
@@ -46,6 +46,6 @@ export function MarketplaceBundle({ listings, meId }: { listings: Listing[]; meI
         </button>
       </aside>
     </div>}
-    {checkout && validBundle(selected) && <MarketplaceCheckout listing={selected[0]} bundleListings={selected} close={() => setCheckout(false)} />}
+    {checkout && validBundle(selected) && <MarketplaceCheckout listing={selected[0]} bundleListings={selected} close={() => setCheckout(false)} guest={guest} marketplaceListings={listings} />}
   </section>;
 }

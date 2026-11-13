@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Listing } from '@workspace/api-client-react';
 import { MarketplaceCheckout } from './MarketplaceCheckout';
 
@@ -11,7 +11,7 @@ vi.mock('@workspace/api-client-react', () => ({
   useQuoteListingShipping: () => ({ isPending: false, mutate: calls.rate }),
 }));
 vi.mock('./CollectorProfileGate', () => ({ apiFailure: () => ({ data: {} }) }));
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 const listing = { id:'1', bucketName:'Fixture bucket', price:60 } as Listing;
 describe('marketplace checkout shipping review', () => {
   it('shows only buyer item, estimated shipping and total, binds address to checkout, and invalidates changed ZIP', () => {
@@ -48,5 +48,28 @@ describe('marketplace checkout shipping review', () => {
     expect(screen.getByText(/sandbox rate for testing only, not a live postage quote/)).toBeTruthy();
     expect(screen.getByText('$21.92')).toBeTruthy();
     expect(screen.queryByText('Shipping (estimated)')).toBeNull();
+  });
+
+  it('uses the public quote endpoint and checkout email for a guest buyer', async () => {
+    const guestListing = { ...listing, type: 'sale', status: 'listed', reviewStatus: 'approved', quantityAvailable: 2 } as Listing;
+    const quote = {
+      quoteToken: 'guest-quote', itemCents: 6000, shippingCents: 1500, grossCents: 7500,
+      estimated: true, label: 'Estimated shipping', expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    const guestFetch = vi.fn().mockResolvedValue({ ok: true, json: async () => quote });
+    vi.stubGlobal('fetch', guestFetch);
+    render(<MarketplaceCheckout listing={guestListing} close={() => {}} guest marketplaceListings={[guestListing]} />);
+    for (const [label, value] of [
+      ['Email for receipt and order updates', 'guest@example.com'],
+      ['Recipient name', 'Guest Buyer'], ['Street address', '1 Test St'], ['City', 'Beverly Hills'],
+      ['State (two-letter code)', 'CA'], ['Delivery ZIP / postal code', '90210'],
+    ]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fireEvent.submit(screen.getByRole('button', { name: 'Calculate shipping' }).closest('form')!);
+    await waitFor(() => expect(guestFetch).toHaveBeenCalledTimes(1));
+    expect(guestFetch.mock.calls[0][0]).toBe('/api/marketplace/listings/1/shipping-quote');
+    expect(JSON.parse(guestFetch.mock.calls[0][1].body as string)).toMatchObject({
+      email: 'guest@example.com', postalCode: '90210', country: 'US',
+    });
+    expect(screen.getByText('Shipping is calculated before you pay.')).toBeTruthy();
   });
 });

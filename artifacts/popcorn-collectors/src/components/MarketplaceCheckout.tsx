@@ -12,13 +12,17 @@ import {
 export const CROSS_SELL_PROMPT = 'Select more items to save on shipping';
 const cents = (price: number) => Math.round(price * 100);
 
-export function MarketplaceCheckout({ listing, close, bundleListings, meId }: { listing: Listing; close: () => void; bundleListings?: Listing[]; meId?: string }) {
+export function MarketplaceCheckout({ listing, close, bundleListings, meId, guest = false, marketplaceListings }: { listing: Listing; close: () => void; bundleListings?: Listing[]; meId?: string; guest?: boolean; marketplaceListings?: Listing[] }) {
   const [lines, setLines] = useState<CheckoutLine[]>(() => (bundleListings?.length ? bundleListings : [listing]).map(l => ({ listing: l, quantity: 1 })));
   const [address, setAddress] = useState<MarketplaceDeliveryAddress>({ name: '', line1: '', line2: '', city: '', state: '', postalCode: '', country: 'US' });
+  const [email, setEmail] = useState('');
   const [shipping, setShipping] = useState<MarketplaceShippingQuote | null>(null);
   const [error, setError] = useState('');
+  const [guestBusy, setGuestBusy] = useState(false);
   const rate = useQuoteListingShipping(), checkout = useCheckoutListing();
-  const { data: all, isSuccess:listingsLoaded } = useGetListings({ query: { queryKey: getGetListingsQueryKey(), refetchInterval: 10_000 } });
+  const memberListings = useGetListings({ query: { queryKey: getGetListingsQueryKey(), enabled: !guest && !marketplaceListings, refetchInterval: 10_000 } });
+  const all = marketplaceListings ?? memberListings.data;
+  const listingsLoaded = marketplaceListings ? true : Boolean(memberListings.isSuccess);
   useEffect(()=>{
     if (!listingsLoaded || !all) return;
     let changed=false;
@@ -35,7 +39,7 @@ export function MarketplaceCheckout({ listing, close, bundleListings, meId }: { 
       setError('Availability or listing details changed. Review your items and calculate shipping again.');
     }
   },[all,listingsLoaded,lines]);
-  const busy = rate.isPending || checkout.isPending;
+  const busy = rate.isPending || checkout.isPending || guestBusy;
   const primary = lines[0]?.listing ?? listing;
   const selectedIds = new Set(lines.map(l => l.listing.id));
   const locked = lines.some(l => !sellerAllowsBundling(l.listing));
@@ -49,12 +53,25 @@ export function MarketplaceCheckout({ listing, close, bundleListings, meId }: { 
   const add = (l: Listing) => { if (units >= MAX_CHECKOUT_UNITS) return; setLines(cur => [...cur, { listing: l, quantity: 1 }]); invalidate(); };
   const remove = (id: string) => { setLines(cur => cur.length > 1 ? cur.filter(l => l.listing.id !== id) : cur); invalidate(); };
   const update = (key: keyof MarketplaceDeliveryAddress, value: string) => { setAddress(current => ({ ...current, [key]: value })); invalidate(); };
-  const failure = (e: unknown) => setError(apiFailure(e).data?.error ?? 'Could not complete this step. Please try again.');
+  const failure = (e: unknown) => setError(e instanceof Error ? e.message : apiFailure(e).data?.error ?? 'Could not complete this step. Please try again.');
   const calculate = (e: FormEvent) => {
     e.preventDefault(); setError('');
+    if (guest && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Enter a valid email for your receipt and private order link.'); return; }
     const problem = validateCheckoutLines(lines); if (problem) { setError(problem); return; }
     const { routeId, extra } = checkoutRequest(lines);
-    rate.mutate({ id: routeId, data: { postalCode: address.postalCode, country: 'US', ...extra } }, { onSuccess: setShipping, onError: failure });
+    if (guest) {
+      setGuestBusy(true);
+      void fetch(`/api/marketplace/listings/${routeId}/shipping-quote`, {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), postalCode: address.postalCode, country: 'US', ...extra }),
+      }).then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Shipping could not be calculated.');
+        setShipping(data as MarketplaceShippingQuote);
+      }).catch(failure).finally(() => setGuestBusy(false));
+    } else {
+      rate.mutate({ id: routeId, data: { postalCode: address.postalCode, country: 'US', ...extra } }, { onSuccess: setShipping, onError: failure });
+    }
   };
   const pay = () => {
     if (!shipping) return;
@@ -62,7 +79,19 @@ export function MarketplaceCheckout({ listing, close, bundleListings, meId }: { 
     const problem = validateCheckoutLines(lines); if (problem) { setError(problem); return; }
     setError('');
     const { routeId, extra } = checkoutRequest(lines);
-    checkout.mutate({ id: routeId, data: { quoteToken: shipping.quoteToken, address, ...extra } }, { onSuccess: result => window.location.assign(result.url), onError: failure });
+    if (guest) {
+      setGuestBusy(true);
+      void fetch(`/api/marketplace/listings/${routeId}/checkout`, {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), quoteToken: shipping.quoteToken, address, ...extra }),
+      }).then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Checkout could not be opened.');
+        window.location.assign(data.url);
+      }).catch(failure).finally(() => setGuestBusy(false));
+    } else {
+      checkout.mutate({ id: routeId, data: { quoteToken: shipping.quoteToken, address, ...extra } }, { onSuccess: result => window.location.assign(result.url), onError: failure });
+    }
   };
   return <div className="modal-backdrop" role="presentation">
     <section className="modal surface checkout-modal" role="dialog" aria-modal="true" aria-labelledby="shipping-title">
@@ -92,6 +121,8 @@ export function MarketplaceCheckout({ listing, close, bundleListings, meId }: { 
         </li>)}</ul>
       </section>}
       <p className="order-meta" data-testid="text-buyer-ship-policy">{BUYER_SHIPPING_POLICY}</p>
+      <p className="order-meta">Shipping is calculated before you pay.</p>
+      {guest && <><label>Email for receipt and order updates<input className="input-night" type="email" required maxLength={320} autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setShipping(null); }} data-testid="input-guest-email" /></label><p className="order-meta">We’ll email a private link to manage delivery and tracking. You can create an app account after purchase instead.</p></>}
       <form className="form-stack" onSubmit={calculate}>
         <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }} className="form-stack">
           <label>Recipient name<input className="input-night" required maxLength={200} autoComplete="shipping name" value={address.name} onChange={e => update('name', e.target.value)} /></label>

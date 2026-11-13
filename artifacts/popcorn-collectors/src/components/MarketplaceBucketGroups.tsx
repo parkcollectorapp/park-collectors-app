@@ -20,10 +20,11 @@ export function groupMarketplaceListings(listings: Listing[]) {
   return [...groups].map(([key, offers]) => ({ key, bucketId: offers[0].bucketId, category: listingCategory(offers[0]), offers }));
 }
 
-export function MarketplaceBucketGroups({ listings, buckets, renderListing }: {
+export function MarketplaceBucketGroups({ listings, buckets, renderListing, showCatalogLink = true }: {
   listings: Listing[];
   buckets?: Bucket[];
   renderListing: (listing: Listing) => ReactNode;
+  showCatalogLink?: boolean;
 }) {
   const catalog = new Map(buckets?.map(bucket => [bucket.id, bucket]));
   return <div className="marketplace-bucket-groups">
@@ -46,7 +47,7 @@ export function MarketplaceBucketGroups({ listings, buckets, renderListing }: {
           <ChevronDown className="marketplace-offer-chevron" size={24} aria-hidden="true" />
         </summary>
         <div className="marketplace-bucket-offers">
-          {isBucket && <Link href={`/bucket/${bucketId}`} className="text-link">View catalog bucket</Link>}
+          {isBucket && showCatalogLink && <Link href={`/bucket/${bucketId}`} className="text-link">View catalog bucket</Link>}
           <div className="listing-grid">{offers.map(renderListing)}</div>
         </div>
       </details>;

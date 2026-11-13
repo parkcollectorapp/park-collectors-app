@@ -14,7 +14,7 @@ type Props = {
 } & ({ onSelect: (key: CollectorCategory) => void; hrefFor?: never } | { hrefFor: (key: CollectorCategory) => string; onSelect?: never });
 
 const contextDetail: Record<string, string> = {
-  marketplace: 'Member offers for {x}, grouped by design.',
+  marketplace: 'Available {x} listings, grouped by design.',
   wishlist: 'The {x} you are hoping to add to your cabinet.',
   releases: 'Newly announced and upcoming {x}.',
 };

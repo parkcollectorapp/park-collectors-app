@@ -6,6 +6,7 @@ import { publishableKeyFromHost } from "@clerk/shared/keys";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { WebhookHandlers } from "./webhookHandlers";
+import publicMarketplaceRouter from "./routes/publicMarketplace";
 import { stripeReady } from "./stripeClient";
 import { membershipAccess } from "./lib/membershipAccess";
 import { termsAccess } from "./middlewares/termsAccess";
@@ -63,6 +64,8 @@ app.use(
   })),
 );
 
+// Guest browsing and checkout must remain outside signed-in member gates.
+app.use("/api/marketplace", publicMarketplaceRouter);
 app.use("/api", memberSuspension, termsAccess, membershipAccess, router);
 
 export default app;

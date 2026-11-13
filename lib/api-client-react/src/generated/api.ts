@@ -59,6 +59,9 @@ import type {
   GetOwnerSalesReportParams,
   GetReleaseResearchInboxParams,
   GetSellerReviewsParams,
+  GuestMarketplaceCheckoutInput,
+  GuestOrderAccessInput,
+  GuestShippingQuoteInput,
   HealthStatus,
   Listing,
   ListingInput,
@@ -101,6 +104,7 @@ import type {
   Profile,
   ProfileInput,
   PublicContribution,
+  PublicMarketplaceListing,
   ReferenceCollectionEntry,
   ReferenceCollectionInput,
   ReferenceWishlistEntry,
@@ -162,6 +166,621 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetPublicMarketplaceListingsUrl = () => {
+
+
+
+
+  return `/api/marketplace/listings`
+}
+
+export const getPublicMarketplaceListings = async ( options?: Parameters<typeof customFetch>[1]): Promise<PublicMarketplaceListing[]> => {
+
+  return customFetch<PublicMarketplaceListing[]>(getGetPublicMarketplaceListingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicMarketplaceListingsQueryKey = () => {
+    return [
+    `/api/marketplace/listings`
+    ] as const;
+    }
+
+
+export const getGetPublicMarketplaceListingsQueryOptions = <TData = Awaited<ReturnType<typeof getPublicMarketplaceListings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicMarketplaceListings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicMarketplaceListingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicMarketplaceListings>>> = ({ signal }) => getPublicMarketplaceListings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicMarketplaceListings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicMarketplaceListingsQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicMarketplaceListings>>>
+export type GetPublicMarketplaceListingsQueryError = ErrorType<unknown>
+
+
+
+export function useGetPublicMarketplaceListings<TData = Awaited<ReturnType<typeof getPublicMarketplaceListings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicMarketplaceListings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicMarketplaceListingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getQuoteGuestListingShippingUrl = (id: string,) => {
+
+
+
+
+  return `/api/marketplace/listings/${id}/shipping-quote`
+}
+
+export const quoteGuestListingShipping = async (id: string,
+    guestShippingQuoteInput: GuestShippingQuoteInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceShippingQuote> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceShippingQuote>(getQuoteGuestListingShippingUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(guestShippingQuoteInput)
+  }
+);}
+
+
+
+
+
+export const getQuoteGuestListingShippingMutationKey = () => ['quoteGuestListingShipping'] as const;
+
+export const getQuoteGuestListingShippingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteGuestListingShipping>>, TError,QuoteGuestListingShippingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof quoteGuestListingShipping>>, TError,QuoteGuestListingShippingMutationVariables, TContext> => {
+
+const mutationKey = getQuoteGuestListingShippingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof quoteGuestListingShipping>>, QuoteGuestListingShippingMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  quoteGuestListingShipping(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QuoteGuestListingShippingMutationResult = NonNullable<Awaited<ReturnType<typeof quoteGuestListingShipping>>>
+    export type QuoteGuestListingShippingMutationBody = BodyType<GuestShippingQuoteInput>
+    export type QuoteGuestListingShippingMutationError = ErrorType<unknown>
+    export type QuoteGuestListingShippingMutationVariables = {id: string;data: BodyType<GuestShippingQuoteInput>}
+
+    export const useQuoteGuestListingShipping = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof quoteGuestListingShipping>>, TError,QuoteGuestListingShippingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof quoteGuestListingShipping>>,
+        TError,
+        QuoteGuestListingShippingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQuoteGuestListingShippingMutationOptions(options));
+    }
+
+export const getCheckoutGuestListingUrl = (id: string,) => {
+
+
+
+
+  return `/api/marketplace/listings/${id}/checkout`
+}
+
+export const checkoutGuestListing = async (id: string,
+    guestMarketplaceCheckoutInput: GuestMarketplaceCheckoutInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceLink> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceLink>(getCheckoutGuestListingUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(guestMarketplaceCheckoutInput)
+  }
+);}
+
+
+
+
+
+export const getCheckoutGuestListingMutationKey = () => ['checkoutGuestListing'] as const;
+
+export const getCheckoutGuestListingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkoutGuestListing>>, TError,CheckoutGuestListingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkoutGuestListing>>, TError,CheckoutGuestListingMutationVariables, TContext> => {
+
+const mutationKey = getCheckoutGuestListingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkoutGuestListing>>, CheckoutGuestListingMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  checkoutGuestListing(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckoutGuestListingMutationResult = NonNullable<Awaited<ReturnType<typeof checkoutGuestListing>>>
+    export type CheckoutGuestListingMutationBody = BodyType<GuestMarketplaceCheckoutInput>
+    export type CheckoutGuestListingMutationError = ErrorType<unknown>
+    export type CheckoutGuestListingMutationVariables = {id: string;data: BodyType<GuestMarketplaceCheckoutInput>}
+
+    export const useCheckoutGuestListing = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkoutGuestListing>>, TError,CheckoutGuestListingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkoutGuestListing>>,
+        TError,
+        CheckoutGuestListingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckoutGuestListingMutationOptions(options));
+    }
+
+export const getGetPublicListingPhotoUrl = (id: string,) => {
+
+
+
+
+  return `/api/marketplace/listing-photos/${id}`
+}
+
+export const getPublicListingPhoto = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getGetPublicListingPhotoUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicListingPhotoQueryKey = (id: string,) => {
+    return [
+    `/api/marketplace/listing-photos/${id}`
+    ] as const;
+    }
+
+
+export const getGetPublicListingPhotoQueryOptions = <TData = Awaited<ReturnType<typeof getPublicListingPhoto>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicListingPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicListingPhotoQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicListingPhoto>>> = ({ signal }) => getPublicListingPhoto(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicListingPhoto>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicListingPhotoQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicListingPhoto>>>
+export type GetPublicListingPhotoQueryError = ErrorType<unknown>
+
+
+
+export function useGetPublicListingPhoto<TData = Awaited<ReturnType<typeof getPublicListingPhoto>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicListingPhoto>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicListingPhotoQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getExchangeGuestMarketplaceAccessUrl = () => {
+
+
+
+
+  return `/api/marketplace/guest-access`
+}
+
+export const exchangeGuestMarketplaceAccess = async (guestOrderAccessInput: GuestOrderAccessInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getExchangeGuestMarketplaceAccessUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(guestOrderAccessInput)
+  }
+);}
+
+
+
+
+
+export const getExchangeGuestMarketplaceAccessMutationKey = () => ['exchangeGuestMarketplaceAccess'] as const;
+
+export const getExchangeGuestMarketplaceAccessMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof exchangeGuestMarketplaceAccess>>, TError,ExchangeGuestMarketplaceAccessMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof exchangeGuestMarketplaceAccess>>, TError,ExchangeGuestMarketplaceAccessMutationVariables, TContext> => {
+
+const mutationKey = getExchangeGuestMarketplaceAccessMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof exchangeGuestMarketplaceAccess>>, ExchangeGuestMarketplaceAccessMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  exchangeGuestMarketplaceAccess(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExchangeGuestMarketplaceAccessMutationResult = NonNullable<Awaited<ReturnType<typeof exchangeGuestMarketplaceAccess>>>
+    export type ExchangeGuestMarketplaceAccessMutationBody = BodyType<GuestOrderAccessInput>
+    export type ExchangeGuestMarketplaceAccessMutationError = ErrorType<unknown>
+    export type ExchangeGuestMarketplaceAccessMutationVariables = {data: BodyType<GuestOrderAccessInput>}
+
+    export const useExchangeGuestMarketplaceAccess = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof exchangeGuestMarketplaceAccess>>, TError,ExchangeGuestMarketplaceAccessMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof exchangeGuestMarketplaceAccess>>,
+        TError,
+        ExchangeGuestMarketplaceAccessMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExchangeGuestMarketplaceAccessMutationOptions(options));
+    }
+
+export const getGetGuestMarketplaceOrderUrl = () => {
+
+
+
+
+  return `/api/marketplace/guest-order`
+}
+
+export const getGuestMarketplaceOrder = async ( options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+  return customFetch<MarketplaceOrder>(getGetGuestMarketplaceOrderUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGuestMarketplaceOrderQueryKey = () => {
+    return [
+    `/api/marketplace/guest-order`
+    ] as const;
+    }
+
+
+export const getGetGuestMarketplaceOrderQueryOptions = <TData = Awaited<ReturnType<typeof getGuestMarketplaceOrder>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestMarketplaceOrder>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGuestMarketplaceOrderQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGuestMarketplaceOrder>>> = ({ signal }) => getGuestMarketplaceOrder({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuestMarketplaceOrder>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGuestMarketplaceOrderQueryResult = NonNullable<Awaited<ReturnType<typeof getGuestMarketplaceOrder>>>
+export type GetGuestMarketplaceOrderQueryError = ErrorType<unknown>
+
+
+
+export function useGetGuestMarketplaceOrder<TData = Awaited<ReturnType<typeof getGuestMarketplaceOrder>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestMarketplaceOrder>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGuestMarketplaceOrderQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetGuestMarketplaceOrderTrackingUrl = (id: string,) => {
+
+
+
+
+  return `/api/marketplace/guest-order/${id}/tracking`
+}
+
+export const getGuestMarketplaceOrderTracking = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<OrderTrackingProgress> => {
+
+  return customFetch<OrderTrackingProgress>(getGetGuestMarketplaceOrderTrackingUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGuestMarketplaceOrderTrackingQueryKey = (id: string,) => {
+    return [
+    `/api/marketplace/guest-order/${id}/tracking`
+    ] as const;
+    }
+
+
+export const getGetGuestMarketplaceOrderTrackingQueryOptions = <TData = Awaited<ReturnType<typeof getGuestMarketplaceOrderTracking>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestMarketplaceOrderTracking>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGuestMarketplaceOrderTrackingQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGuestMarketplaceOrderTracking>>> = ({ signal }) => getGuestMarketplaceOrderTracking(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuestMarketplaceOrderTracking>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGuestMarketplaceOrderTrackingQueryResult = NonNullable<Awaited<ReturnType<typeof getGuestMarketplaceOrderTracking>>>
+export type GetGuestMarketplaceOrderTrackingQueryError = ErrorType<unknown>
+
+
+
+export function useGetGuestMarketplaceOrderTracking<TData = Awaited<ReturnType<typeof getGuestMarketplaceOrderTracking>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestMarketplaceOrderTracking>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGuestMarketplaceOrderTrackingQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getActOnGuestMarketplaceOrderUrl = (id: string,) => {
+
+
+
+
+  return `/api/marketplace/guest-order/${id}/action`
+}
+
+export const actOnGuestMarketplaceOrder = async (id: string,
+    marketplaceOrderAction: MarketplaceOrderAction, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getActOnGuestMarketplaceOrderUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(marketplaceOrderAction)
+  }
+);}
+
+
+
+
+
+export const getActOnGuestMarketplaceOrderMutationKey = () => ['actOnGuestMarketplaceOrder'] as const;
+
+export const getActOnGuestMarketplaceOrderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnGuestMarketplaceOrder>>, TError,ActOnGuestMarketplaceOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actOnGuestMarketplaceOrder>>, TError,ActOnGuestMarketplaceOrderMutationVariables, TContext> => {
+
+const mutationKey = getActOnGuestMarketplaceOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actOnGuestMarketplaceOrder>>, ActOnGuestMarketplaceOrderMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  actOnGuestMarketplaceOrder(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActOnGuestMarketplaceOrderMutationResult = NonNullable<Awaited<ReturnType<typeof actOnGuestMarketplaceOrder>>>
+    export type ActOnGuestMarketplaceOrderMutationBody = BodyType<MarketplaceOrderAction>
+    export type ActOnGuestMarketplaceOrderMutationError = ErrorType<unknown>
+    export type ActOnGuestMarketplaceOrderMutationVariables = {id: string;data: BodyType<MarketplaceOrderAction>}
+
+    export const useActOnGuestMarketplaceOrder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnGuestMarketplaceOrder>>, TError,ActOnGuestMarketplaceOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof actOnGuestMarketplaceOrder>>,
+        TError,
+        ActOnGuestMarketplaceOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActOnGuestMarketplaceOrderMutationOptions(options));
+    }
 
 export const getGetReleaseRequestsUrl = () => {
 

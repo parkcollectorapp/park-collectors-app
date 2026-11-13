@@ -10,7 +10,7 @@ export async function assertNoDeliveryIssue(sql: Sql, id: string) {
 }
 
 /** Caller must hold the same order advisory lock used for receive and release. */
-export async function recordDeliveryIssue(sql: Sql, id: string, actor: string, action: string,
+export async function recordDeliveryIssue(sql: Sql, id: string, actor: string | null, action: string,
   input?: { issueCategory?: string; issueDetails?: string }) {
   const details = input?.issueDetails?.trim();
   if (!details || details.length > 2000) throw new MarketplaceError("Describe the problem or resolution in 1–2,000 characters.", 400);

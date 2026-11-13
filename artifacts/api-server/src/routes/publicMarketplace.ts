@@ -1,0 +1,202 @@
+import { Router, type Request, type Response } from "express";
+import { pool } from "@workspace/db";
+import {
+  ActOnGuestMarketplaceOrderBody, ActOnGuestMarketplaceOrderResponse,
+  CheckoutGuestListingBody, ExchangeGuestMarketplaceAccessBody,
+  GetGuestMarketplaceOrderResponse, GetGuestMarketplaceOrderTrackingResponse,
+  GetPublicMarketplaceListingsResponse, QuoteGuestListingShippingBody,
+} from "@workspace/api-zod";
+import { MarketplaceError } from "../lib/marketplacePolicy";
+import { getMembership } from "../lib/membershipAccess";
+import { checkoutSelection } from "../lib/marketplaceBundles";
+import { calculateShipping } from "../lib/marketplaceShipping";
+import { guestBuyerScope, guestOrderForRequest, guestTokenMatchesOrder, setGuestOrderCookie } from "../lib/marketplaceGuestAccess";
+import { withMarketplace } from "../lib/marketplace";
+import { stripeReady } from "../stripeClient";
+import { loadCatalogDesigns } from "../lib/catalogDesignStore";
+import { ObjectStorageService } from "../lib/objectStorage";
+import { orderTracking } from "../lib/orderTracking";
+
+const router = Router();
+const storage = new ObjectStorageService();
+
+function routeFailure(handler: (req: Request, res: Response) => Promise<void>) {
+  return async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "private, no-store");
+    try { await handler(req, res); }
+    catch (error) {
+      if (error instanceof MarketplaceError) { res.status(error.status).json({ error: error.message }); return; }
+      req.log?.error({ err: error }, "Public marketplace request failed");
+      res.status(502).json({ error: "This marketplace request could not be completed. Please refresh and try again." });
+    }
+  };
+}
+
+function originFor(req: Request) {
+  const allowed = [process.env.REPLIT_DOMAINS, process.env.REPLIT_DEV_DOMAIN]
+    .filter(Boolean).flatMap(value => value!.split(",").map(domain => `https://${domain.trim()}`));
+  if (process.env.POPCORN_APP_URL) allowed.push(new URL(process.env.POPCORN_APP_URL).origin);
+  const origin = req.get("origin");
+  if (!origin || !allowed.includes(origin)) throw new MarketplaceError("Open payments from the app's configured URL.", 400);
+  return origin;
+}
+
+function publicNotes(value: unknown) {
+  return String(value ?? "")
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[email hidden]")
+    .replace(/\b(?:https?:\/\/|www\.)[^\s]+/gi, "[link hidden]")
+    .replace(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/g, "[phone hidden]");
+}
+
+router.get("/listings", routeFailure(async (_req, res) => {
+  const { canonicalDesignId } = await loadCatalogDesigns();
+  const { rows } = await pool.query(`
+    SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name,b.image_url AS catalog_image_url,p.name AS seller_name
+    FROM listings l LEFT JOIN buckets b ON b.id=l.bucket_id
+    JOIN collector_profiles p ON p.id=l.member_id
+    WHERE l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both')
+      AND l.quantity_available>0 AND p.group_confirmed=true
+      AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)
+    ORDER BY l.created_at DESC`);
+  const response = rows.map(row => {
+    const id = String(row.id);
+    return {
+      id, bucketId: row.bucket_id ? canonicalDesignId(row.bucket_id) : `item-${id}`,
+      bucketName: row.bucket_name, productCategory: row.product_category ?? "bucket",
+      saleUnit: row.sale_unit ?? "single", itemCount: row.item_count ?? 1,
+      itemTitle: row.item_title, referenceItemId: row.reference_item_id,
+      photoUrls: row.photo_source === "upload"
+        ? (row.photo_ids ?? []).map((photoId: string) => `/api/marketplace/listing-photos/${encodeURIComponent(photoId)}`)
+        : row.catalog_image_url ? [row.catalog_image_url] : [],
+      sellerName: row.seller_name, type: "sale", price: Number(row.price),
+      quantityAvailable: row.quantity_available, bundleEligible: row.bundle_eligible,
+      status: "listed", reviewStatus: "approved",
+      condition: row.condition, notes: publicNotes(row.notes), createdAt: row.created_at.toISOString(),
+    };
+  });
+  res.json(GetPublicMarketplaceListingsResponse.parse(response));
+}));
+
+router.get("/listing-photos/:id", routeFailure(async (req, res) => {
+  const id = String(req.params.id);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) { res.status(404).end(); return; }
+  const { rows: [upload] } = await pool.query(`
+    SELECT u.object_path,u.content_type FROM contribution_uploads u
+    WHERE u.id=$1 AND u.consumed_at IS NOT NULL AND u.object_path LIKE '/objects/listing-photos/%'
+      AND EXISTS(SELECT 1 FROM listings l WHERE l.photo_source='upload' AND l.photo_ids @> $2::jsonb
+        AND l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both') AND l.quantity_available>0)`,
+  [id, JSON.stringify([id])]);
+  if (!upload) { res.status(404).end(); return; }
+  try {
+    const file = await storage.getObjectEntityFile(upload.object_path);
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.setHeader("Content-Type", upload.content_type);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    const stream = file.createReadStream();
+    stream.on("error", () => { if (res.headersSent) res.destroy(); else res.status(404).end(); });
+    stream.pipe(res);
+  } catch { res.status(404).end(); }
+}));
+
+router.post("/listings/:id/shipping-quote", routeFailure(async (req, res) => {
+  originFor(req);
+  const body = QuoteGuestListingShippingBody.safeParse(req.body);
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1 || !body.success) throw new MarketplaceError("Enter a valid listing, email and delivery ZIP.", 400);
+  const { rows: [listing] } = await pool.query("SELECT * FROM listings WHERE id=$1", [id]);
+  if (!listing || listing.type === "trade" || listing.status !== "listed" || listing.quantity_available < 1)
+    throw new MarketplaceError("Listing unavailable.", 404);
+  if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval.", 409);
+  if (!(await getMembership(listing.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
+  const selection = await checkoutSelection(pool, id, guestBuyerScope(body.data.email), body.data.listingIds, false, body.data.quantities);
+  if (selection.rows.some(row => row.quantity_available < (body.data.quantities?.[row.id] ?? 1)))
+    throw new MarketplaceError("The requested quantity is no longer available.", 409);
+  res.json(await calculateShipping(selection.listing, guestBuyerScope(body.data.email), body.data.postalCode, body.data.country));
+}));
+
+router.post("/listings/:id/checkout", routeFailure(async (req, res) => {
+  const origin = originFor(req);
+  if (!stripeReady()) throw new MarketplaceError("Marketplace payments are not configured yet.", 503);
+  const body = CheckoutGuestListingBody.safeParse(req.body);
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1 || !body.success)
+    throw new MarketplaceError("A valid email, shipping quote and delivery address are required.", 400);
+  const { rows: [seller] } = await pool.query("SELECT member_id FROM listings WHERE id=$1", [id]);
+  if (!seller || !(await getMembership(seller.member_id))?.hasAccess)
+    throw new MarketplaceError("This seller is not currently eligible to sell.");
+  const { rows: [listing] } = await pool.query("SELECT * FROM listings WHERE id=$1", [id]);
+  if (!listing || listing.status !== "listed" || listing.quantity_available < 1 || listing.review_status !== "approved")
+    throw new MarketplaceError("This listing is no longer available.", 409);
+  res.json(await withMarketplace(service => service.checkout(
+    id, guestBuyerScope(body.data.email), origin,
+    { quoteToken: body.data.quoteToken, address: body.data.address, listingIds: body.data.listingIds, quantities: body.data.quantities },
+    body.data.email,
+  )));
+}));
+
+async function guestOrderRow(id: string) {
+  const { rows: [row] } = await pool.query(`
+    SELECT o.*,s.name AS seller_name,
+      i.category AS issue_category,i.details AS issue_details,i.reported_at AS issue_reported_at,
+      i.resolved_at AS issue_resolved_at,i.resolution AS issue_resolution
+    FROM marketplace_orders o JOIN collector_profiles s ON s.id=o.seller_id
+    LEFT JOIN order_delivery_issues i ON i.order_id=o.id
+    WHERE o.id=$1 AND o.buyer_id IS NULL`, [id]);
+  if (!row) throw new MarketplaceError("Guest order not found.", 404);
+  return GetGuestMarketplaceOrderResponse.parse({
+    id: row.id, buyerId: null, buyerName: "Guest buyer", sellerId: row.seller_id, sellerName: row.seller_name,
+    bucketName: row.bucket_name, state: row.state, itemCents: row.item_cents, shippingCents: row.shipping_cents,
+    grossCents: row.gross_cents, quantity: row.quantity, bundleDiscountCents: row.bundle_discount_cents,
+    bundleItemCount: (row.bundle_items ?? []).reduce((sum: number, item: { quantity?: number }) => sum + (item.quantity ?? 1), 0),
+    bundleItems: (row.bundle_items ?? []).map((item: { listingId: number; title: string; amountCents: number; quantity?: number }) =>
+      ({ listingId: item.listingId, title: item.title, amountCents: item.amountCents, quantity: item.quantity ?? 1 })),
+    shippingEstimated: row.shipping_quote?.estimated ?? false, shippingLabel: row.shipping_quote?.label ?? "Shipping",
+    shipBy: row.ship_by?.toISOString() ?? null, cancellationReason: row.cancellation_reason,
+    createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
+    shippedAt: row.shipped_at?.toISOString() ?? null, deliveredAt: row.delivered_at?.toISOString() ?? null,
+    releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,
+    carrier: row.carrier, trackingNumber: row.tracking_number, transferId: row.transfer_id, refundId: row.refund_id,
+    shippingDetails: row.shipping_details,
+    deliveryIssue: row.issue_reported_at ? { category: row.issue_category, details: row.issue_details,
+      reportedAt: row.issue_reported_at.toISOString(), resolvedAt: row.issue_resolved_at?.toISOString() ?? null,
+      resolution: row.issue_resolution } : null,
+    canReview: false, review: null,
+  });
+}
+
+router.post("/guest-access", routeFailure(async (req, res) => {
+  originFor(req);
+  const body = ExchangeGuestMarketplaceAccessBody.safeParse(req.body);
+  if (!body.success || !await guestTokenMatchesOrder(body.data.orderId, body.data.token))
+    throw new MarketplaceError("This order link is invalid or expired. Use the latest link from your order email.", 404);
+  setGuestOrderCookie(res, body.data.token);
+  res.json(await guestOrderRow(body.data.orderId));
+}));
+
+router.get("/guest-order", routeFailure(async (req, res) => {
+  const id = await guestOrderForRequest(req);
+  if (!id) throw new MarketplaceError("Open the secure order link from your email to view this order.", 401);
+  res.json(await guestOrderRow(id));
+}));
+
+router.get("/guest-order/:id/tracking", routeFailure(async (req, res) => {
+  const id = String(req.params.id);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || await guestOrderForRequest(req) !== id)
+    throw new MarketplaceError("Guest order not found.", 404);
+  res.json(GetGuestMarketplaceOrderTrackingResponse.parse(await orderTracking.forViewer(pool, id, { id: "", admin: false, guestOrder: true })));
+}));
+
+router.post("/guest-order/:id/action", routeFailure(async (req, res) => {
+  originFor(req);
+  const id = String(req.params.id);
+  const body = ActOnGuestMarketplaceOrderBody.safeParse(req.body);
+  if (!/^[0-9a-f-]{36}$/i.test(id) || await guestOrderForRequest(req) !== id)
+    throw new MarketplaceError("Guest order not found.", 404);
+  if (!body.success || !["receive", "confirm_delivery", "report_issue"].includes(body.data.action))
+    throw new MarketplaceError("This action is not available for guest orders.", 400);
+  await withMarketplace(service => service.act(id, `guest:${id}`, false, body.data.action,
+    body.data.carrier, body.data.trackingNumber, body.data, true));
+  res.json(ActOnGuestMarketplaceOrderResponse.parse(await guestOrderRow(id)));
+}));
+
+export default router;

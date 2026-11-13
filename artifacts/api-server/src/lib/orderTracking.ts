@@ -17,11 +17,11 @@ export class OrderTrackingService {
   private readonly cache = new Map<string, { expires: number; value: Progress }>();
   constructor(private readonly provider = new EasyPostTracking(), private readonly now = () => Date.now()) {}
 
-  async forViewer(sql: Sql, id: string, viewer: { id: string; admin: boolean }) {
+  async forViewer(sql: Sql, id: string, viewer: { id: string; admin: boolean; guestOrder?: boolean }) {
     const { rows: [order] } = await sql.query<Order>(
       `SELECT id,carrier,tracking_number,label_shipment_id,created_at,state
-       FROM marketplace_orders WHERE id=$1 AND ($3::boolean OR buyer_id=$2 OR seller_id=$2)`,
-      [id, viewer.id, viewer.admin],
+       FROM marketplace_orders WHERE id=$1 AND ($3::boolean OR ($4::boolean AND buyer_id IS NULL) OR buyer_id=$2 OR seller_id=$2)`,
+      [id, viewer.id, viewer.admin, viewer.guestOrder ?? false],
     );
     if (!order) throw new MarketplaceError("Order not found.", 404);
     const code = order.tracking_number?.trim();

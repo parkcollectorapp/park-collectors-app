@@ -12,7 +12,8 @@ import type { SellerReview } from './sellerReview';
 
 export interface MarketplaceOrder {
   id: string;
-  buyerId: string;
+  /** @nullable */
+  buyerId: string | null;
   buyerName: string;
   sellerId: string;
   sellerName: string;

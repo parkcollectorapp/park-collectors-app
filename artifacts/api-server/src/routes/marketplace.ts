@@ -74,13 +74,13 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     i.resolved_at AS issue_resolved_at,i.resolution AS issue_resolution,
     coalesce((SELECT sum(a.amount_cents) FROM cancellation_fee_allocations a WHERE a.fee_order_id=o.id AND a.settled_at IS NOT NULL AND a.voided_at IS NULL),0)::int AS cancellation_recovered
     FROM marketplace_orders o
-    JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
+    LEFT JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
     LEFT JOIN seller_reviews r ON r.order_id=o.id
     LEFT JOIN order_delivery_issues i ON i.order_id=o.id
     WHERE ($2::boolean OR o.buyer_id=$1 OR o.seller_id=$1) AND ($3::text IS NULL OR o.id=$3)
     ORDER BY o.created_at DESC`, [viewer.id,viewer.admin,orderId ?? null]);
   return rows.map(row => ({
-    id: row.id, buyerId: row.buyer_id, buyerName: row.buyer_name, sellerId: row.seller_id, sellerName: row.seller_name,
+    id: row.id, buyerId: row.buyer_id, buyerName: row.buyer_name ?? "Guest buyer", sellerId: row.seller_id, sellerName: row.seller_name,
     bucketName: row.bucket_name, state: row.state, itemCents: row.item_cents, shippingCents: row.shipping_cents,
     grossCents: row.gross_cents,
     ...((viewer.admin || row.seller_id === viewer.id) ? { feeCents: row.fee_cents, netCents: row.net_cents,

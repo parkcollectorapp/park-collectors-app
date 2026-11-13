@@ -7,6 +7,431 @@
 import * as zod from 'zod';
 
 
+
+
+
+
+export const GetPublicMarketplaceListingsResponseItem = zod.object({
+  "id": zod.string(),
+  "bucketId": zod.string(),
+  "bucketName": zod.string(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']),
+  "saleUnit": zod.enum(['single', 'set']),
+  "itemCount": zod.int().min(1),
+  "itemTitle": zod.string().nullable(),
+  "referenceItemId": zod.string().nullable(),
+  "photoUrls": zod.array(zod.string()),
+  "sellerName": zod.string(),
+  "type": zod.enum(['sale']),
+  "price": zod.number(),
+  "quantityAvailable": zod.int().min(1),
+  "bundleEligible": zod.boolean(),
+  "status": zod.enum(['listed']),
+  "reviewStatus": zod.enum(['approved']),
+  "condition": zod.string(),
+  "notes": zod.string(),
+  "createdAt": zod.string()
+})
+export const GetPublicMarketplaceListingsResponse = zod.array(GetPublicMarketplaceListingsResponseItem)
+
+
+export const QuoteGuestListingShippingParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const quoteGuestListingShippingBodyEmailMax = 320;
+
+export const quoteGuestListingShippingBodyQuantitiesMaxOne = 1000;
+
+
+export const quoteGuestListingShippingBodyListingIdsMin = 2;
+export const quoteGuestListingShippingBodyListingIdsMax = 20;
+
+export const quoteGuestListingShippingBodyPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const quoteGuestListingShippingBodyCountryDefault = `US`;
+
+export const QuoteGuestListingShippingBody = zod.object({
+  "email": zod.email().max(quoteGuestListingShippingBodyEmailMax),
+  "quantities": zod.record(zod.string(), zod.int().min(1).max(quoteGuestListingShippingBodyQuantitiesMaxOne)).optional(),
+  "listingIds": zod.array(zod.int().min(1)).min(quoteGuestListingShippingBodyListingIdsMin).max(quoteGuestListingShippingBodyListingIdsMax).optional(),
+  "postalCode": zod.string().regex(quoteGuestListingShippingBodyPostalCodeRegExp),
+  "country": zod.enum(['US']).default(quoteGuestListingShippingBodyCountryDefault)
+})
+
+export const QuoteGuestListingShippingResponse = zod.object({
+  "quoteToken": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "estimated": zod.boolean(),
+  "testRate": zod.boolean(),
+  "label": zod.string(),
+  "expiresAt": zod.string()
+})
+
+
+export const CheckoutGuestListingParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const checkoutGuestListingBodyEmailMax = 320;
+
+export const checkoutGuestListingBodyQuantitiesMaxOne = 1000;
+
+
+export const checkoutGuestListingBodyListingIdsMin = 2;
+export const checkoutGuestListingBodyListingIdsMax = 20;
+
+export const checkoutGuestListingBodyQuoteTokenMax = 5000;
+
+export const checkoutGuestListingBodyAddressNameMax = 200;
+
+export const checkoutGuestListingBodyAddressLine1Max = 200;
+
+export const checkoutGuestListingBodyAddressLine2Max = 200;
+
+export const checkoutGuestListingBodyAddressCityMax = 200;
+
+export const checkoutGuestListingBodyAddressStateRegExp = new RegExp('^[A-Za-z]{2}$');
+export const checkoutGuestListingBodyAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+
+
+export const CheckoutGuestListingBody = zod.object({
+  "email": zod.email().max(checkoutGuestListingBodyEmailMax),
+  "quantities": zod.record(zod.string(), zod.int().min(1).max(checkoutGuestListingBodyQuantitiesMaxOne)).optional(),
+  "listingIds": zod.array(zod.int().min(1)).min(checkoutGuestListingBodyListingIdsMin).max(checkoutGuestListingBodyListingIdsMax).optional(),
+  "quoteToken": zod.string().min(1).max(checkoutGuestListingBodyQuoteTokenMax),
+  "address": zod.object({
+  "name": zod.string().min(1).max(checkoutGuestListingBodyAddressNameMax),
+  "line1": zod.string().min(1).max(checkoutGuestListingBodyAddressLine1Max),
+  "line2": zod.string().max(checkoutGuestListingBodyAddressLine2Max).optional(),
+  "city": zod.string().min(1).max(checkoutGuestListingBodyAddressCityMax),
+  "state": zod.string().regex(checkoutGuestListingBodyAddressStateRegExp),
+  "postalCode": zod.string().regex(checkoutGuestListingBodyAddressPostalCodeRegExp),
+  "country": zod.enum(['US'])
+})
+})
+
+export const CheckoutGuestListingResponse = zod.object({
+  "url": zod.string()
+})
+
+
+export const GetPublicListingPhotoParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetPublicListingPhotoResponse = zod.unknown()
+
+
+export const exchangeGuestMarketplaceAccessBodyTokenMin = 32;
+export const exchangeGuestMarketplaceAccessBodyTokenMax = 256;
+
+
+
+export const ExchangeGuestMarketplaceAccessBody = zod.object({
+  "orderId": zod.uuid(),
+  "token": zod.string().min(exchangeGuestMarketplaceAccessBodyTokenMin).max(exchangeGuestMarketplaceAccessBodyTokenMax)
+})
+
+export const exchangeGuestMarketplaceAccessResponseLabelParcelWeightOzMax = 1120;
+
+export const exchangeGuestMarketplaceAccessResponseLabelParcelLengthMax = 48;
+
+export const exchangeGuestMarketplaceAccessResponseLabelParcelWidthMax = 48;
+
+export const exchangeGuestMarketplaceAccessResponseLabelParcelHeightMax = 48;
+
+
+
+export const ExchangeGuestMarketplaceAccessResponse = zod.object({
+  "id": zod.string(),
+  "buyerId": zod.string().nullable(),
+  "buyerName": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "bucketName": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "feeCents": zod.int().optional(),
+  "netCents": zod.int().optional(),
+  "platformFeeCents": zod.int().nullish(),
+  "processingFeeCents": zod.int().nullish(),
+  "feeModel": zod.string().nullish(),
+  "quantity": zod.int().optional(),
+  "bundleDiscountCents": zod.int().optional(),
+  "bundleItemCount": zod.int().optional(),
+  "bundleItems": zod.array(zod.object({
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "amountCents": zod.int(),
+  "quantity": zod.int().optional()
+})).optional(),
+  "shippingEstimated": zod.boolean().optional(),
+  "shippingLabel": zod.string().optional(),
+  "canReview": zod.boolean().optional(),
+  "review": zod.union([zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "deliveryIssue": zod.union([zod.object({
+  "category": zod.string(),
+  "details": zod.string(),
+  "reportedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "resolution": zod.string().nullish()
+}),zod.null()]).optional(),
+  "shipBy": zod.string().nullish(),
+  "cancellationReason": zod.string().nullish(),
+  "cancellationFeeCents": zod.int().optional(),
+  "cancellationFeeRecoveredCents": zod.int().optional(),
+  "payoutDeductionCents": zod.int().optional(),
+  "actualPayoutCents": zod.int().nullish(),
+  "cancellationError": zod.string().nullish(),
+  "labelState": zod.string().nullish(),
+  "postageCents": zod.int().optional(),
+  "labelUrl": zod.string().nullish(),
+  "labelPurchasedAt": zod.string().nullish(),
+  "labelShipmentId": zod.string().nullish(),
+  "labelRateId": zod.string().nullish(),
+  "labelParcel": zod.object({
+  "weightOz": zod.number().min(1).max(exchangeGuestMarketplaceAccessResponseLabelParcelWeightOzMax),
+  "length": zod.number().min(1).max(exchangeGuestMarketplaceAccessResponseLabelParcelLengthMax),
+  "width": zod.number().min(1).max(exchangeGuestMarketplaceAccessResponseLabelParcelWidthMax),
+  "height": zod.number().min(1).max(exchangeGuestMarketplaceAccessResponseLabelParcelHeightMax)
+}).optional(),
+  "labelMessage": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "shippedAt": zod.string().nullish(),
+  "deliveredAt": zod.string().nullish(),
+  "releasedAt": zod.string().nullish(),
+  "refundedAt": zod.string().nullish(),
+  "carrier": zod.string().nullable(),
+  "trackingNumber": zod.string().nullable(),
+  "transferId": zod.string().nullable(),
+  "refundId": zod.string().nullable(),
+  "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
+export const getGuestMarketplaceOrderResponseLabelParcelWeightOzMax = 1120;
+
+export const getGuestMarketplaceOrderResponseLabelParcelLengthMax = 48;
+
+export const getGuestMarketplaceOrderResponseLabelParcelWidthMax = 48;
+
+export const getGuestMarketplaceOrderResponseLabelParcelHeightMax = 48;
+
+
+
+export const GetGuestMarketplaceOrderResponse = zod.object({
+  "id": zod.string(),
+  "buyerId": zod.string().nullable(),
+  "buyerName": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "bucketName": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "feeCents": zod.int().optional(),
+  "netCents": zod.int().optional(),
+  "platformFeeCents": zod.int().nullish(),
+  "processingFeeCents": zod.int().nullish(),
+  "feeModel": zod.string().nullish(),
+  "quantity": zod.int().optional(),
+  "bundleDiscountCents": zod.int().optional(),
+  "bundleItemCount": zod.int().optional(),
+  "bundleItems": zod.array(zod.object({
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "amountCents": zod.int(),
+  "quantity": zod.int().optional()
+})).optional(),
+  "shippingEstimated": zod.boolean().optional(),
+  "shippingLabel": zod.string().optional(),
+  "canReview": zod.boolean().optional(),
+  "review": zod.union([zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "deliveryIssue": zod.union([zod.object({
+  "category": zod.string(),
+  "details": zod.string(),
+  "reportedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "resolution": zod.string().nullish()
+}),zod.null()]).optional(),
+  "shipBy": zod.string().nullish(),
+  "cancellationReason": zod.string().nullish(),
+  "cancellationFeeCents": zod.int().optional(),
+  "cancellationFeeRecoveredCents": zod.int().optional(),
+  "payoutDeductionCents": zod.int().optional(),
+  "actualPayoutCents": zod.int().nullish(),
+  "cancellationError": zod.string().nullish(),
+  "labelState": zod.string().nullish(),
+  "postageCents": zod.int().optional(),
+  "labelUrl": zod.string().nullish(),
+  "labelPurchasedAt": zod.string().nullish(),
+  "labelShipmentId": zod.string().nullish(),
+  "labelRateId": zod.string().nullish(),
+  "labelParcel": zod.object({
+  "weightOz": zod.number().min(1).max(getGuestMarketplaceOrderResponseLabelParcelWeightOzMax),
+  "length": zod.number().min(1).max(getGuestMarketplaceOrderResponseLabelParcelLengthMax),
+  "width": zod.number().min(1).max(getGuestMarketplaceOrderResponseLabelParcelWidthMax),
+  "height": zod.number().min(1).max(getGuestMarketplaceOrderResponseLabelParcelHeightMax)
+}).optional(),
+  "labelMessage": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "shippedAt": zod.string().nullish(),
+  "deliveredAt": zod.string().nullish(),
+  "releasedAt": zod.string().nullish(),
+  "refundedAt": zod.string().nullish(),
+  "carrier": zod.string().nullable(),
+  "trackingNumber": zod.string().nullable(),
+  "transferId": zod.string().nullable(),
+  "refundId": zod.string().nullable(),
+  "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
+export const GetGuestMarketplaceOrderTrackingParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetGuestMarketplaceOrderTrackingResponse = zod.object({
+  "status": zod.string(),
+  "estimatedDelivery": zod.string().nullable(),
+  "updatedAt": zod.string().nullable(),
+  "checkedAt": zod.string(),
+  "testMode": zod.boolean(),
+  "message": zod.string().nullable(),
+  "events": zod.array(zod.object({
+  "status": zod.string(),
+  "message": zod.string(),
+  "occurredAt": zod.string().nullable(),
+  "location": zod.string().nullable()
+}))
+})
+
+
+export const ActOnGuestMarketplaceOrderParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const actOnGuestMarketplaceOrderBodyIssueDetailsMax = 2000;
+
+export const actOnGuestMarketplaceOrderBodyCarrierMax = 100;
+
+export const actOnGuestMarketplaceOrderBodyTrackingNumberMax = 200;
+
+
+
+export const ActOnGuestMarketplaceOrderBody = zod.object({
+  "action": zod.enum(['verify', 'ship', 'receive', 'confirm_delivery', 'release', 'refund', 'cancel', 'report_issue', 'resolve_issue']),
+  "issueCategory": zod.enum(['description', 'packaging', 'damage', 'missing', 'other']).optional(),
+  "issueDetails": zod.string().min(1).max(actOnGuestMarketplaceOrderBodyIssueDetailsMax).optional(),
+  "carrier": zod.string().min(1).max(actOnGuestMarketplaceOrderBodyCarrierMax).optional(),
+  "trackingNumber": zod.string().min(1).max(actOnGuestMarketplaceOrderBodyTrackingNumberMax).optional()
+})
+
+export const actOnGuestMarketplaceOrderResponseLabelParcelWeightOzMax = 1120;
+
+export const actOnGuestMarketplaceOrderResponseLabelParcelLengthMax = 48;
+
+export const actOnGuestMarketplaceOrderResponseLabelParcelWidthMax = 48;
+
+export const actOnGuestMarketplaceOrderResponseLabelParcelHeightMax = 48;
+
+
+
+export const ActOnGuestMarketplaceOrderResponse = zod.object({
+  "id": zod.string(),
+  "buyerId": zod.string().nullable(),
+  "buyerName": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "bucketName": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "feeCents": zod.int().optional(),
+  "netCents": zod.int().optional(),
+  "platformFeeCents": zod.int().nullish(),
+  "processingFeeCents": zod.int().nullish(),
+  "feeModel": zod.string().nullish(),
+  "quantity": zod.int().optional(),
+  "bundleDiscountCents": zod.int().optional(),
+  "bundleItemCount": zod.int().optional(),
+  "bundleItems": zod.array(zod.object({
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "amountCents": zod.int(),
+  "quantity": zod.int().optional()
+})).optional(),
+  "shippingEstimated": zod.boolean().optional(),
+  "shippingLabel": zod.string().optional(),
+  "canReview": zod.boolean().optional(),
+  "review": zod.union([zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "deliveryIssue": zod.union([zod.object({
+  "category": zod.string(),
+  "details": zod.string(),
+  "reportedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "resolution": zod.string().nullish()
+}),zod.null()]).optional(),
+  "shipBy": zod.string().nullish(),
+  "cancellationReason": zod.string().nullish(),
+  "cancellationFeeCents": zod.int().optional(),
+  "cancellationFeeRecoveredCents": zod.int().optional(),
+  "payoutDeductionCents": zod.int().optional(),
+  "actualPayoutCents": zod.int().nullish(),
+  "cancellationError": zod.string().nullish(),
+  "labelState": zod.string().nullish(),
+  "postageCents": zod.int().optional(),
+  "labelUrl": zod.string().nullish(),
+  "labelPurchasedAt": zod.string().nullish(),
+  "labelShipmentId": zod.string().nullish(),
+  "labelRateId": zod.string().nullish(),
+  "labelParcel": zod.object({
+  "weightOz": zod.number().min(1).max(actOnGuestMarketplaceOrderResponseLabelParcelWeightOzMax),
+  "length": zod.number().min(1).max(actOnGuestMarketplaceOrderResponseLabelParcelLengthMax),
+  "width": zod.number().min(1).max(actOnGuestMarketplaceOrderResponseLabelParcelWidthMax),
+  "height": zod.number().min(1).max(actOnGuestMarketplaceOrderResponseLabelParcelHeightMax)
+}).optional(),
+  "labelMessage": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "shippedAt": zod.string().nullish(),
+  "deliveredAt": zod.string().nullish(),
+  "releasedAt": zod.string().nullish(),
+  "refundedAt": zod.string().nullish(),
+  "carrier": zod.string().nullable(),
+  "trackingNumber": zod.string().nullable(),
+  "transferId": zod.string().nullable(),
+  "refundId": zod.string().nullable(),
+  "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
 export const getReleaseRequestsResponseOffersItemOneItemIdMax = 200;
 
 export const getReleaseRequestsResponseOffersItemOneItemCentsMin = 50;
@@ -2356,7 +2781,7 @@ export const getMarketplaceOrdersResponseLabelParcelHeightMax = 48;
 
 export const GetMarketplaceOrdersResponseItem = zod.object({
   "id": zod.string(),
-  "buyerId": zod.string(),
+  "buyerId": zod.string().nullable(),
   "buyerName": zod.string(),
   "sellerId": zod.string(),
   "sellerName": zod.string(),
@@ -2463,7 +2888,7 @@ export const actOnMarketplaceOrderResponseLabelParcelHeightMax = 48;
 
 export const ActOnMarketplaceOrderResponse = zod.object({
   "id": zod.string(),
-  "buyerId": zod.string(),
+  "buyerId": zod.string().nullable(),
   "buyerName": zod.string(),
   "sellerId": zod.string(),
   "sellerName": zod.string(),
@@ -2657,7 +3082,7 @@ export const buyOrderLabelResponseLabelParcelHeightMax = 48;
 
 export const BuyOrderLabelResponse = zod.object({
   "id": zod.string(),
-  "buyerId": zod.string(),
+  "buyerId": zod.string().nullable(),
   "buyerName": zod.string(),
   "sellerId": zod.string(),
   "sellerName": zod.string(),
