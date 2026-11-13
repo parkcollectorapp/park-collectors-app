@@ -196,3 +196,17 @@ mtime_ms = 1794369567298
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/e4317765-7f99-4edd-85cf-44095dba355b/486a89c3-4c5e-4915-aa15-f7e8a1a66394"
 storage_version_token = "1794369615851797"
 content_type = "image/png"
+
+[[outputs]]
+id = "OS1laBmWbLMaHfLj9x-h7"
+uri = "file://attached_assets/stripe-transfer-permission-guide.png"
+type = "image"
+title = "Where to click in Stripe"
+description = "The red box marks Limited on the Popcorn Bucket App row. No secret key values are shown."
+logical_id = "a40818dd-310f-4867-b830-42d99718fc7f"
+content_hash = "sha256:90a2988e7ed41d8b27155b6d63b5c31430643ac79345b72c56d906540d1d4cb2"
+size = 24130
+mtime_ms = 1794598792816
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/a40818dd-310f-4867-b830-42d99718fc7f/398d6951-d9d3-402f-952f-05750270e6fb"
+storage_version_token = "1794598799513465"
+content_type = "image/png"
