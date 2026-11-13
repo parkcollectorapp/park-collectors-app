@@ -49,6 +49,8 @@ export function BuyerSellerReview({ order, meId }: { order: MarketplaceOrder; me
     submit.mutate({ id: order.id, data: trimmed ? { rating, comment: trimmed } : { rating } }, {
       onSuccess: r => {
         setLocal(r);
+        qc.setQueryData<MarketplaceOrder[]>(getGetMarketplaceOrdersQueryKey(),
+          old => old?.map(item => item.id === order.id ? { ...item, review: r, canReview: false } : item));
         void qc.invalidateQueries({ queryKey: getGetMarketplaceOrdersQueryKey() });
         void qc.invalidateQueries({ predicate: q => q.queryKey[0] === reviewsKeyRoot(order.sellerId) });
       },

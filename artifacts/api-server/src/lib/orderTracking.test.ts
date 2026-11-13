@@ -19,7 +19,7 @@ function sql(overrides: Record<string, unknown> = {}, authorized = true) {
     // Tracking cannot modify orders, seller payouts, collections or postage.
     assert.match(query, /^\s*SELECT /);
     assert.match(query, /buyer_id=\$2 OR seller_id=\$2/);
-    assert.deepEqual(params, ["fixture", "buyer", false]);
+    assert.deepEqual(params, ["fixture", "buyer", false, false]);
     return { rows: authorized ? [{
       tracking_number: "94001111", carrier: "USPS", label_shipment_id: null,
       created_at: new Date(now - 86_400_000), state: "shipped", ...overrides,
@@ -74,6 +74,18 @@ test("purchased labels reuse their included tracker without listing or registrat
   }), () => now);
   const result = await service.forViewer(sql({ label_shipment_id: "shp_fixture" }), "fixture", viewer);
   assert.equal(result.status, "delivered");
+});
+
+test("legacy tracking numbers with spaces reuse the label tracker without registration", async () => {
+  const service = new OrderTrackingService(provider((url, init) => {
+    assert.equal(init.method, "GET");
+    assert.match(url, /\/shipments\/shp_fixture$/);
+    return { tracker };
+  }), () => now);
+  const result = await service.forViewer(sql({
+    tracking_number: " 9400\t1111 ", label_shipment_id: "shp_fixture",
+  }), "fixture", viewer);
+  assert.equal(result.status, "in_transit");
 });
 
 test("changed tracking numbers never show the previous label's shipment", async () => {

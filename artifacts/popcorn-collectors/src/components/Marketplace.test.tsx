@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { availableActions, quote, validateListingMoney } from '@/lib/marketplaceMoney';
-import { FEE_COPY, FUNDS_COPY, ListingMoney } from './Marketplace';
+import { FEE_COPY, FUNDS_COPY, ListingMoney, OrdersPage } from './Marketplace';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Listing } from '@workspace/api-client-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 describe('marketplace money', () => {
+  it('removes the requested My Orders boilerplate and shows order folders', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { enabled: false, retry: false } } });
+    const html = renderToStaticMarkup(<QueryClientProvider client={client}><OrdersPage meId="buyer" isOwner={false} /></QueryClientProvider>);
+    expect(html).not.toContain(FUNDS_COPY);
+    expect(html).not.toContain('Requested a new release or accepted a paid request?');
+    expect(html).not.toContain('Open release requests');
+    expect(html).not.toContain('Purchase confirmations, shipping details, and confirmed-delivery updates');
+    expect(html).toContain('Current orders');
+    expect(html).toContain('Past orders');
+    expect(html).toContain('Cancelled orders');
+    client.clear();
+  });
   it.each([false, true])('keeps seller fee details off marketplace cards, isOwn=%s', isOwn => {
     const item = { id: 'privacy-test', type: 'sale', price: 60, status: 'listed', reviewStatus: 'approved', sellerZip: '30014' } as Listing;
     const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><ListingMoney item={item} isOwn={isOwn} /></QueryClientProvider>);

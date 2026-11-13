@@ -179,6 +179,7 @@ export const ExchangeGuestMarketplaceAccessResponse = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
   "category": zod.string(),
   "details": zod.string(),
@@ -265,6 +266,7 @@ export const GetGuestMarketplaceOrderResponse = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
   "category": zod.string(),
   "details": zod.string(),
@@ -391,6 +393,7 @@ export const ActOnGuestMarketplaceOrderResponse = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
   "category": zod.string(),
   "details": zod.string(),
@@ -2810,6 +2813,7 @@ export const GetMarketplaceOrdersResponseItem = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
   "category": zod.string(),
   "details": zod.string(),
@@ -2917,6 +2921,7 @@ export const ActOnMarketplaceOrderResponse = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
   "category": zod.string(),
   "details": zod.string(),
@@ -2942,6 +2947,107 @@ export const ActOnMarketplaceOrderResponse = zod.object({
   "length": zod.number().min(1).max(actOnMarketplaceOrderResponseLabelParcelLengthMax),
   "width": zod.number().min(1).max(actOnMarketplaceOrderResponseLabelParcelWidthMax),
   "height": zod.number().min(1).max(actOnMarketplaceOrderResponseLabelParcelHeightMax)
+}).optional(),
+  "labelMessage": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "shippedAt": zod.string().nullish(),
+  "deliveredAt": zod.string().nullish(),
+  "releasedAt": zod.string().nullish(),
+  "refundedAt": zod.string().nullish(),
+  "carrier": zod.string().nullable(),
+  "trackingNumber": zod.string().nullable(),
+  "transferId": zod.string().nullable(),
+  "refundId": zod.string().nullable(),
+  "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
+export const UpdateOrderTrackingParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateOrderTrackingBodyTrackingNumberMin = 5;
+export const updateOrderTrackingBodyTrackingNumberMax = 100;
+
+
+
+export const UpdateOrderTrackingBody = zod.object({
+  "carrier": zod.enum(['USPS', 'UPS', 'FedEx']),
+  "trackingNumber": zod.string().min(updateOrderTrackingBodyTrackingNumberMin).max(updateOrderTrackingBodyTrackingNumberMax).describe('All whitespace is removed before validation and storage.')
+})
+
+export const updateOrderTrackingResponseLabelParcelWeightOzMax = 1120;
+
+export const updateOrderTrackingResponseLabelParcelLengthMax = 48;
+
+export const updateOrderTrackingResponseLabelParcelWidthMax = 48;
+
+export const updateOrderTrackingResponseLabelParcelHeightMax = 48;
+
+
+
+export const UpdateOrderTrackingResponse = zod.object({
+  "id": zod.string(),
+  "buyerId": zod.string().nullable(),
+  "buyerName": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "bucketName": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "feeCents": zod.int().optional(),
+  "netCents": zod.int().optional(),
+  "platformFeeCents": zod.int().nullish(),
+  "processingFeeCents": zod.int().nullish(),
+  "feeModel": zod.string().nullish(),
+  "quantity": zod.int().optional(),
+  "bundleDiscountCents": zod.int().optional(),
+  "bundleItemCount": zod.int().optional(),
+  "bundleItems": zod.array(zod.object({
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "amountCents": zod.int(),
+  "quantity": zod.int().optional()
+})).optional(),
+  "shippingEstimated": zod.boolean().optional(),
+  "shippingLabel": zod.string().optional(),
+  "canReview": zod.boolean().optional(),
+  "review": zod.union([zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
+  "deliveryIssue": zod.union([zod.object({
+  "category": zod.string(),
+  "details": zod.string(),
+  "reportedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "resolution": zod.string().nullish()
+}),zod.null()]).optional(),
+  "shipBy": zod.string().nullish(),
+  "cancellationReason": zod.string().nullish(),
+  "cancellationFeeCents": zod.int().optional(),
+  "cancellationFeeRecoveredCents": zod.int().optional(),
+  "payoutDeductionCents": zod.int().optional(),
+  "actualPayoutCents": zod.int().nullish(),
+  "cancellationError": zod.string().nullish(),
+  "labelState": zod.string().nullish(),
+  "postageCents": zod.int().optional(),
+  "labelUrl": zod.string().nullish(),
+  "labelPurchasedAt": zod.string().nullish(),
+  "labelShipmentId": zod.string().nullish(),
+  "labelRateId": zod.string().nullish(),
+  "labelParcel": zod.object({
+  "weightOz": zod.number().min(1).max(updateOrderTrackingResponseLabelParcelWeightOzMax),
+  "length": zod.number().min(1).max(updateOrderTrackingResponseLabelParcelLengthMax),
+  "width": zod.number().min(1).max(updateOrderTrackingResponseLabelParcelWidthMax),
+  "height": zod.number().min(1).max(updateOrderTrackingResponseLabelParcelHeightMax)
 }).optional(),
   "labelMessage": zod.string().nullish(),
   "createdAt": zod.string(),
@@ -3111,6 +3217,7 @@ export const BuyOrderLabelResponse = zod.object({
   "reviewerName": zod.string(),
   "createdAt": zod.string()
 }),zod.null()]).optional(),
+  "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
   "category": zod.string(),
   "details": zod.string(),

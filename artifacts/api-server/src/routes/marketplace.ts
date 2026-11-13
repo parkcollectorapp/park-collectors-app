@@ -20,6 +20,9 @@ import { kickMemberNotifications } from "../lib/memberNotifications";
 import { orderTracking } from "../lib/orderTracking";
 import { notifyCarrierDelivery, withOrderTrackingLock } from "../lib/orderDeliveryNotifications";
 import { GetOrderTrackingParams, GetOrderTrackingResponse } from "@workspace/api-zod";
+import { UpdateOrderTrackingBody, UpdateOrderTrackingResponse } from "@workspace/api-zod";
+import { correctOrderTracking } from "../lib/orderTrackingCorrection";
+import { guestBuyerScope } from "../lib/marketplaceGuestAccess";
 
 const router = Router();
 
@@ -102,6 +105,9 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
     shippedAt: row.shipped_at?.toISOString() ?? null, deliveredAt: row.delivered_at?.toISOString() ?? null,
     releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,
+    buyerAcceptedDelivery: Boolean(row.delivered_at && row.delivery_confirmed_by &&
+      (row.delivery_confirmed_by === row.buyer_id ||
+        (row.buyer_email && row.delivery_confirmed_by === guestBuyerScope(row.buyer_email)))),
     carrier: row.carrier, trackingNumber: row.tracking_number, transferId: row.transfer_id,
     refundId: row.refund_id, shippingDetails: row.shipping_details,
     deliveryIssue: row.issue_reported_at ? {category:row.issue_category,details:row.issue_details,
@@ -214,6 +220,25 @@ router.get("/collectors/marketplace/cancellation-balance", run(async (req, res) 
 router.get("/collectors/marketplace/orders", run(async (req, res) => {
   res.json(GetMarketplaceOrdersResponse.parse(await orderRows(await member(req))));
 }));
+
+router.patch("/collectors/marketplace/orders/:id/tracking", run(async (req, res) => {
+  const viewer = await member(req);
+  if (!viewer.admin) throw new MarketplaceError("Owner access is required to edit tracking.", 403);
+  originFor(req);
+  const params = GetOrderTrackingParams.safeParse(req.params);
+  const body = UpdateOrderTrackingBody.safeParse(req.body);
+  if (!params.success || !body.success) throw new MarketplaceError("Enter a valid carrier and tracking number.", 400);
+  const sql = await pool.connect();
+  try {
+    const saved = await withOrderTrackingLock(sql, params.data.id, async () => {
+      await correctOrderTracking(sql, params.data.id, viewer.admin, body.data);
+      return true;
+    });
+    if (!saved) throw new MarketplaceError("Tracking is being checked. Please try saving again in a moment.", 409);
+  } finally { sql.release(); }
+  const [updated] = await orderRows(viewer, params.data.id);
+  res.json(UpdateOrderTrackingResponse.parse(updated));
+}, "The tracking correction could not be saved. Refresh the order and try again."));
 
 router.get("/collectors/marketplace/orders/:id/tracking", run(async (req, res) => {
   const viewer = await member(req);

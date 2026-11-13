@@ -136,6 +136,8 @@ export * from './memberUsageFeature';
 export * from './memberUsageReport';
 export * from './memberUsageWeek';
 export * from './memberWelcome';
+export * from './orderTrackingCorrection';
+export * from './orderTrackingCorrectionCarrier';
 export * from './orderTrackingProgress';
 export * from './orderTrackingProgressEventsItem';
 export * from './ownerMember';

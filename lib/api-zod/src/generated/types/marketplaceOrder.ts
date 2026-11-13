@@ -38,6 +38,8 @@ export interface MarketplaceOrder {
   shippingLabel?: string;
   canReview?: boolean;
   review?: SellerReview | null;
+  /** Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count. */
+  buyerAcceptedDelivery?: boolean;
   deliveryIssue?: MarketplaceDeliveryIssue | null;
   /** @nullable */
   shipBy?: string | null;

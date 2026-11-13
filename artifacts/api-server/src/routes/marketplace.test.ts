@@ -11,6 +11,7 @@ const storedOrder = {
   bucket_name: "Isolated fixture", state: "paid", item_cents: 10000, shipping_cents: 1000,
   gross_cents: 11000, fee_cents: 550, net_cents: 10450, created_at: new Date(),
   paid_at: new Date(), carrier: null, tracking_number: null, transfer_id: null, refund_id: null,
+  delivered_at: null as Date | null, delivery_confirmed_by: null as string | null, buyer_email: null as string | null,
   shipping_details: { name: "Private recipient", address: { line1: "Private address" } },
 };
 mock.module("@workspace/db", { namedExports: { ...actualDb, pool: {
@@ -81,6 +82,18 @@ test("orders and shipping details are private to buyer/seller/owner; lapsed memb
     const outsider = await request("outsider");
     assert.equal(outsider.status, 200);
     assert.deepEqual(await outsider.json(), []);
+    storedOrder.delivered_at = new Date();
+    for (const [actor, expected] of [["buyer", true], ["owner", false], [null, false]] as const) {
+      storedOrder.delivery_confirmed_by = actor;
+      const response = await request("buyer");
+      const [order] = await response.json() as Array<{ buyerAcceptedDelivery: boolean }>;
+      assert.equal(order.buyerAcceptedDelivery, expected);
+    }
+    const { guestBuyerScope } = await import("../lib/marketplaceGuestAccess");
+    storedOrder.buyer_email = "buyer@example.invalid";
+    storedOrder.delivery_confirmed_by = guestBuyerScope(storedOrder.buyer_email);
+    const [claimedGuest] = await (await request("buyer")).json() as Array<{ buyerAcceptedDelivery: boolean }>;
+    assert.equal(claimedGuest.buyerAcceptedDelivery, true);
     const payouts = await request("seller", "/payouts");
     const status = await payouts.json() as { checkoutAvailable: boolean };
     assert.equal(status.checkoutAvailable, false);

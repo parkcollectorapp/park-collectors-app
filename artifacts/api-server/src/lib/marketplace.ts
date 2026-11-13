@@ -317,7 +317,12 @@ export class Marketplace {
         if (!order.paid_at || !order.charge_id) throw new MarketplaceError("A verified paid order is required before accepting delivery.",409);
         // A payout failure must not strand a buyer behind an owner-only retry.
         // Preserve the original delivery timestamp/collection/email on retry.
-        if (order.state === "delivered" && action === "receive") { await this.release(order); return; }
+        if (order.state === "delivered" && action === "receive") {
+          // A buyer accepting an owner-confirmed delivery is a distinct fact.
+          // Preserve delivery time, ownership and emails on this retry path.
+          await this.sql.query("UPDATE marketplace_orders SET delivery_confirmed_by=$2 WHERE id=$1 AND state='delivered'", [id, actor]);
+          await this.release(order); return;
+        }
         // One atomic statement: a catalog purchase cannot become delivered
         // without updating its buyer's collection. Non-catalog reseller items
         // have no buckets row and deliberately do not enter the bucket catalog.

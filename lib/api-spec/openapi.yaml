@@ -816,6 +816,7 @@
       "post": {"operationId":"actOnMarketplaceOrder","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrderAction"}}}},"responses":{"200":{"description":"Updated order","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
     },
     "/collectors/marketplace/orders/{id}/tracking": {
+      "patch":{"operationId":"updateOrderTracking","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/OrderTrackingCorrection"}}}},"responses":{"200":{"description":"Owner-corrected tracking without changing order or payment state","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}},"400":{"description":"Invalid carrier or tracking number"},"403":{"description":"Owner access required"},"409":{"description":"Order cannot be corrected or tracking is busy"}}},
       "get":{"operationId":"getOrderTracking","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"Private EasyPost carrier progress; may register an owner-authorized tracker but never changes order or payout state","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OrderTrackingProgress"}}}},"400":{"description":"Invalid order identifier or unsupported carrier"},"401":{"description":"Sign in required"},"403":{"description":"Membership required"},"404":{"description":"Order not found"},"409":{"description":"Order date requires owner review"},"503":{"description":"Tracking temporarily unavailable"}}}
     },
     "/collectors/marketplace/orders/{id}/label/quote": {
@@ -1076,6 +1077,15 @@
       "ReleaseRequestCheckout":{"type":"object","required":["requestId","url"],"properties":{"requestId":{"type":"string"},"url":{"type":"string"}}},
       "ReleaseRequest":{"type":"object","required":["id","title","category","itemId","state","itemCents","shippingCents","grossCents","isMine","createdAt","paidAt","expiresAt","orderId","sellerName"],"properties":{"id":{"type":"string"},"title":{"type":"string"},"category":{"type":"string"},"itemId":{"type":"string"},"state":{"type":"string"},"itemCents":{"type":"integer"},"shippingCents":{"type":"integer"},"grossCents":{"type":"integer"},"isMine":{"type":"boolean"},"declined":{"type":"boolean","description":"Whether the current viewer declined; never reveals other shoppers"},"sellerNetCents":{"type":["integer","null"]},"createdAt":{"type":"string"},"paidAt":{"type":["string","null"]},"expiresAt":{"type":["string","null"]},"orderId":{"type":["string","null"]},"sellerName":{"type":["string","null"]}}},
       "ReleaseRequestDashboard":{"type":"object","required":["isOwner","isShopper","offers","requests"],"properties":{"isOwner":{"type":"boolean"},"isShopper":{"type":"boolean"},"offers":{"type":"array","items":{"$ref":"#/components/schemas/ReleaseRequestOffer"}},"requests":{"type":"array","items":{"$ref":"#/components/schemas/ReleaseRequest"}}}},
+      "OrderTrackingCorrection": {
+        "type": "object",
+        "required": ["carrier", "trackingNumber"],
+        "additionalProperties": false,
+        "properties": {
+          "carrier": {"type": "string", "enum": ["USPS", "UPS", "FedEx"]},
+          "trackingNumber": {"type": "string", "minLength": 5, "maxLength": 100, "description": "All whitespace is removed before validation and storage."}
+        }
+      },
       "OrderTrackingProgress": {
         "type":"object",
         "required":["status","estimatedDelivery","updatedAt","checkedAt","testMode","message","events"],
@@ -2241,6 +2251,7 @@
           "platformFeeCents":{"type":["integer","null"]},"processingFeeCents":{"type":["integer","null"]},"feeModel":{"type":["string","null"]},
           "quantity":{"type":"integer"},"bundleDiscountCents":{"type":"integer"},"bundleItemCount":{"type":"integer"},"bundleItems":{"type":"array","items":{"$ref":"#/components/schemas/MarketplaceBundleItem"}},"shippingEstimated":{"type":"boolean"},"shippingLabel":{"type":"string"},
           "canReview":{"type":"boolean"},"review":{"anyOf":[{"$ref":"#/components/schemas/SellerReview"},{"type":"null"}]},
+          "buyerAcceptedDelivery":{"type":"boolean","description":"Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count."},
           "deliveryIssue":{"anyOf":[{"$ref":"#/components/schemas/MarketplaceDeliveryIssue"},{"type":"null"}]},
           "shipBy":{"type":["string","null"]},"cancellationReason":{"type":["string","null"]},
           "cancellationFeeCents":{"type":"integer"},"cancellationFeeRecoveredCents":{"type":"integer"},"payoutDeductionCents":{"type":"integer"},"actualPayoutCents":{"type":["integer","null"]},

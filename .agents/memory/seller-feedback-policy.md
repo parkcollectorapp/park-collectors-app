@@ -16,3 +16,14 @@ seller feedback separately from the volume-based leaderboard. Never delay
 delivery confirmation, collection ownership updates, or payouts for a review.
 A later refund must not erase legitimate feedback from a delivered purchase;
 otherwise a refund could be used to hide negative feedback.
+
+My Orders moves a purchase to Past orders only after buyer delivery acceptance,
+recorded seller payout, and submitted seller feedback. Until all three are saved,
+keep it in Current orders. Cancelled and fully refunded orders belong in the
+Cancelled orders folder; retain their history.
+
+**Why:** The owner requested separate past and cancelled folders, with all three
+completion conditions for past orders.
+
+**How to apply:** This is a display rule only. Feedback remains optional and must
+never block payout. Owner-only delivery confirmation is not buyer acceptance.

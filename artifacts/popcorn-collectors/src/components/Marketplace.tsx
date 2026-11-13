@@ -16,6 +16,8 @@ import { orderItemLine } from '@/lib/marketplaceBundle';
 import { MarketplaceCheckout } from './MarketplaceCheckout';
 import { ShippingLabelPanel } from './ShippingLabelPanel';
 import { OrderTracking } from './OrderTracking';
+import { OrderTrackingEditor } from './OrderTrackingEditor';
+import { OrderFolders } from './OrderFolders';
 import { CancellationBalance } from './CancellationBalance';
 import { cancellationStatus, cancellationStatusCopy, deadlineInfo, formatTimeLeft, payoutNote, sellerMoneyLines, shipmentBlocked } from '@/lib/shippingPolicy';
 import { BuyerSellerReview } from './SellerReviews';
@@ -166,6 +168,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     {showMoney && refundErrorOf(order) && <p className="form-error" role="alert" data-testid={`status-cancellation-error-${order.id}`}><AlertTriangle size={15} /> Automatic refund could not be confirmed: {refundErrorOf(order)} The buyer has not been confirmed as refunded and no cancellation fee is assessed until it is. Owner review in Stripe is required.</p>}
     {cancelStatus !== 'none' && (role.isBuyer || role.isSeller || isOwner) && <p className="market-warning" data-testid={`status-cancellation-${order.id}`}><AlertTriangle size={15} /> {cancelStatus === 'refunded' && role.isBuyer ? 'Canceled because the seller missed the shipping deadline. You were fully refunded.' : cancellationStatusCopy[cancelStatus]}</p>}
     <OrderTracking order={order} />
+    <OrderTrackingEditor order={order} isOwner={isOwner} />
     {role.isBuyer && <p className="order-meta">Purchased catalog popcorn buckets are automatically added to your collection when delivery is confirmed.</p>}
     {(role.isSeller || isOwner || role.isBuyer) && order.state !== 'listed' && <p className="order-meta">Ship to: <Address details={order.shippingDetails} /></p>}
     <p className="order-meta">{[['Paid', order.paidAt], ['Shipped', order.shippedAt], ['Delivered', order.deliveredAt], ['Released', order.releasedAt], ['Refunded', order.refundedAt]].filter(([, v]) => v).map(([k, v]) => `${k} ${new Date(v as string).toLocaleDateString()}`).join(' · ')}</p>
@@ -184,13 +187,15 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
   </article>;
 }
 
-function OrdersList({ meId, isOwner, empty }: { meId?: string; isOwner: boolean; empty: string }) {
+function OrdersList({ meId, isOwner, empty, folders = false }: { meId?: string; isOwner: boolean; empty: string; folders?: boolean }) {
   const { data, isLoading, isError, refetch } = useGetMarketplaceOrders({ query: { queryKey: getGetMarketplaceOrdersQueryKey(), refetchInterval: 30_000 } });
   if (isLoading) return <div className="loading-grid" aria-label="Loading"><div className="skeleton skeleton-wide" /><div className="skeleton" /></div>;
   if (isError) return <div className="empty-panel"><p>Orders could not be loaded.</p><button className="button-quiet" onClick={() => void refetch()}>Try again</button></div>;
-  if (!data?.length) return <div className="empty-panel"><ShieldCheck size={24} /><p>{empty}</p></div>;
+  if (!data?.length && !folders) return <div className="empty-panel"><ShieldCheck size={24} /><p>{empty}</p></div>;
   const target = new URLSearchParams(window.location.search).get('order');
-  const ordered = target ? [...data].sort((a,b) => Number(b.id === target)-Number(a.id === target)) : data;
+  const ordered = target ? [...(data ?? [])].sort((a,b) => Number(b.id === target)-Number(a.id === target)) : data ?? [];
+  if (folders) return <OrderFolders key={meId ?? 'guest'} orders={ordered} targetId={target}
+    renderOrder={o => <OrderCard key={o.id} order={o} meId={meId} isOwner={isOwner} />} />;
   return <div className="order-grid">{ordered.map(o => <OrderCard key={o.id} order={o} meId={meId} isOwner={isOwner} />)}</div>;
 }
 
@@ -201,11 +206,8 @@ export function OrdersPage({ meId, isOwner }: { meId?: string; isOwner: boolean 
     <div className="title-block reveal"><div><div className="eyebrow">THE COLLECTOR EXCHANGE</div><h1 className="story">My orders</h1><p className="intro-copy">Purchases and sales, from checkout to delivery.</p></div></div>
     {checkout === 'success' && <p className="community-note" data-testid="status-checkout">Checkout returned. Payment is confirmed only after the server verifies it with Stripe. Use Recheck payment if the order still shows awaiting checkout.</p>}
     {checkout === 'canceled' && <p className="community-note" data-testid="status-checkout">You left Checkout. Use Recheck payment below to confirm the payment status before canceling a reservation.</p>}
-    <p className="community-note">{FUNDS_COPY}</p>
     <CancellationBalance />
-    <p className="community-note">Requested a new release or accepted a paid request? <Link href="/release-requests" className="text-link" data-testid="link-orders-release-requests">Open release requests</Link></p>
-    <p className="community-note">Purchase confirmations, shipping details, and confirmed-delivery updates are emailed to the buyer and seller at their account email addresses.</p>
-    <OrdersList meId={meId} isOwner={isOwner} empty="No orders yet. Purchases and sales will appear here." />
+    <OrdersList meId={meId} isOwner={isOwner} folders empty="No orders yet. Purchases and sales will appear here." />
   </>;
 }
 

@@ -19,6 +19,11 @@
 .buy-button{margin-top:.4rem;justify-content:center}
 .order-pill{display:inline-block;padding:.2rem .6rem;border-radius:99px;border:1px solid #b9954c;color:#f2d47f;font-size:.75rem;width:fit-content}
 .order-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.order-folder-nav{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.order-folder-button{display:inline-flex;align-items:center;gap:.4rem}
+.order-folder-button.is-active{border-color:#e7c56f;background:rgba(231,197,111,.16);color:#fff4cc}
+.order-folder-button:focus-visible{outline:2px solid #e7c56f;outline-offset:3px}
+.order-folder-title{font-size:1.3rem;margin:1rem 0}
 .money-grid{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.9rem;color:#c2bdd4}
 .money-grid strong{color:#fff9e9}
 .order-meta,.order-parties{font-size:.85rem;color:#c2bdd4;display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}

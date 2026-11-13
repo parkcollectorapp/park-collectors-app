@@ -108,6 +108,9 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
   try {
     for (const table of tables) await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`);
     await client.query("SET search_path TO pg_temp,public");
+    await client.query(`ALTER TABLE pg_temp.listings
+      ALTER COLUMN photo_source SET DEFAULT 'upload',
+      ALTER COLUMN photo_ids SET DEFAULT '["11111111-1111-4111-8111-111111111111"]'::jsonb`);
     await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed) VALUES
       ('buyer','Fixture Buyer','fixture-buyer@example.invalid','fixture',true),
       ('seller','Fixture Seller','fixture-seller@example.invalid','fixture',true)`);
@@ -225,7 +228,12 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await market.act(manual.id, "owner", true, "confirm_delivery");
     assert.equal((await market.order(manual.id)).state, "delivered");
     assert.equal(transfers.length, 1);
-    await market.act(manual.id, "owner", true, "release");
+    const { rows: [ownerReceipt] } = await client.query("SELECT delivered_at,delivery_confirmed_by FROM marketplace_orders WHERE id=$1", [manual.id]);
+    assert.equal(ownerReceipt.delivery_confirmed_by, "owner");
+    await market.act(manual.id, "buyer", false, "receive");
+    const { rows: [buyerReceipt] } = await client.query("SELECT delivered_at,delivery_confirmed_by FROM marketplace_orders WHERE id=$1", [manual.id]);
+    assert.equal(buyerReceipt.delivery_confirmed_by, "buyer");
+    assert.deepEqual(buyerReceipt.delivered_at, ownerReceipt.delivered_at);
     assert.equal(transfers.length, 2);
 
     // A catalog bucket adds exactly its canonical design only on confirmed delivery.

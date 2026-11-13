@@ -24,7 +24,7 @@ export class OrderTrackingService {
       [id, viewer.id, viewer.admin, viewer.guestOrder ?? false],
     );
     if (!order) throw new MarketplaceError("Order not found.", 404);
-    const code = order.tracking_number?.trim();
+    const code = order.tracking_number?.replace(/\s/g, "");
     const empty = (message: string) => GetOrderTrackingResponse.parse({
       status: "unknown",
       estimatedDelivery: null, updatedAt: null, checkedAt: new Date().toISOString(),

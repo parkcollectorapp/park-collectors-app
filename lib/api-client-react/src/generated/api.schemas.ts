@@ -131,6 +131,25 @@ export interface ReleaseRequestDashboard {
   requests: ReleaseRequest[];
 }
 
+export type OrderTrackingCorrectionCarrier = typeof OrderTrackingCorrectionCarrier[keyof typeof OrderTrackingCorrectionCarrier];
+
+
+export const OrderTrackingCorrectionCarrier = {
+  USPS: 'USPS',
+  UPS: 'UPS',
+  FedEx: 'FedEx',
+} as const;
+
+export interface OrderTrackingCorrection {
+  carrier: OrderTrackingCorrectionCarrier;
+  /**
+     * All whitespace is removed before validation and storage.
+     * @minLength 5
+     * @maxLength 100
+     */
+  trackingNumber: string;
+}
+
 export type OrderTrackingProgressEventsItem = {
   status: string;
   message: string;
@@ -1822,6 +1841,8 @@ export interface MarketplaceOrder {
   shippingLabel?: string;
   canReview?: boolean;
   review?: SellerReview | null;
+  /** Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count. */
+  buyerAcceptedDelivery?: boolean;
   deliveryIssue?: MarketplaceDeliveryIssue | null;
   /** @nullable */
   shipBy?: string | null;
