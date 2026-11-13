@@ -55,8 +55,11 @@ after(async () => {
 
 const joinedAt = new Date("2026-01-01T12:00:00.000Z");
 const bucketId = "listing-fixture-bucket";
+const basePhotoId = "11111111-1111-4111-8111-111111111111";
 const listingInput = {
   bucketId,
+  photoSource: "upload",
+  photoIds: [basePhotoId],
   type: "sale",
   price: 29.5,
   sellerZip: "30301",
@@ -152,6 +155,10 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
       releaseHistory: [],
     });
     await tx.insert(collectorProfilesTable).values(profiles);
+    await tx.insert(contributionUploadsTable).values({
+      id: basePhotoId, memberId: ownerId, objectPath: "/objects/listing-photos/preexisting",
+      contentType: "image/jpeg", size: 100, consumedAt: joinedAt, createdAt: joinedAt,
+    });
     await tx.insert(listingsTable).values([
       {
         id: 1, memberId: ownerId, bucketId, type: "sale",
@@ -256,13 +263,17 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
         assert.deepEqual(GetListingsResponse.parse(body), body);
       });
 
-      await t.test("catalog photos are the default and are returned with listings", async () => {
+      await t.test("listings require seller photos and never fall back to catalog pictures", async () => {
         const response = await request("POST", undefined, ownerId, listingInput);
         assert.equal(response.status, 201);
         const body = await response.json() as { photoSource: string; photoIds: string[]; photoUrls: string[] };
-        assert.equal(body.photoSource, "catalog");
-        assert.deepEqual(body.photoIds, []);
-        assert.deepEqual(body.photoUrls, ["/api/storage/public-objects/bucket-photos/fixture.jpg"]);
+        assert.equal(body.photoSource, "upload");
+        assert.deepEqual(body.photoIds, [basePhotoId]);
+        assert.deepEqual(body.photoUrls, [`/api/collectors/listing-photos/${basePhotoId}`]);
+        const legacy = await (await request("GET", undefined, ownerId)).json() as Array<{ id: string; photoUrls: string[] }>;
+        assert.deepEqual(legacy.find(item => item.id === "1")?.photoUrls, []);
+        const catalogChoice = await request("POST", undefined, ownerId, { ...listingInput, photoSource: "catalog" });
+        assert.equal(catalogChoice.status, 400);
       });
 
       await t.test("own uploaded photos persist on create/edit and are returned to other members", async () => {
@@ -287,8 +298,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
         const ownVisible = await (await request("GET", undefined, ownerId)).json() as Array<{ id: string; photoUrls: string[] }>;
         assert.deepEqual(ownVisible.find(row => row.id === listing.id)?.photoUrls, listing.photoUrls);
         const changed = await request("PUT", listing.id, ownerId, { ...listingInput, photoSource: "catalog" });
-        assert.equal(changed.status, 200);
-        assert.deepEqual((await changed.json() as { photoIds: string[] }).photoIds, []);
+        assert.equal(changed.status, 400);
       });
 
       await t.test("a seller cannot use another member's photo or an empty uploaded-photo choice", async () => {

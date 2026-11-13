@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import type { Listing } from '@workspace/api-client-react';
+import type { Bucket, Listing } from '@workspace/api-client-react';
 import { groupMarketplaceListings, MarketplaceBucketGroups } from './MarketplaceBucketGroups';
 
 vi.mock('./BucketContributions', () => ({ photoSrc: (url: string) => url }));
@@ -43,6 +43,16 @@ describe('marketplace bucket grouping', () => {
       <article key={listing.id}>{listing.memberName}</article>} />);
     expect(screen.getByText('1 listing available')).toBeTruthy();
     expect(screen.queryByText('seller-1')).toBeNull();
+  });
+
+  it('uses a seller-uploaded photo for the group cover instead of the catalog image', () => {
+    const listing: Listing = { ...offer(1, '311', 35), photoSource: 'upload', photoUrls: ['/seller/item.jpg'] };
+    const bucket = { id: '311', name: 'Mickey Elf', imageUrl: '/catalog/mickey-elf.jpg' } as unknown as Bucket;
+    const { container } = render(<MarketplaceBucketGroups listings={[listing]} buckets={[bucket]} renderListing={item =>
+      <article key={item.id}>{item.memberName}</article>} />);
+    const image = container.querySelector('.marketplace-bucket-photo img') as HTMLImageElement;
+    expect(image?.getAttribute('src')).toBe('/seller/item.jpg');
+    expect(container.innerHTML).not.toContain('/catalog/mickey-elf.jpg');
   });
 
   it('groups non-bucket items by category and title without catalog links, never by title for buckets', () => {

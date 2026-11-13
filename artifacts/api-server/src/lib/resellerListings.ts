@@ -6,18 +6,21 @@ export const PRODUCT_CATEGORIES = ["bucket", "sipper", "pin", "loungefly", "meda
 export type ProductCategory = typeof PRODUCT_CATEGORIES[number];
 
 export function validateResellerItem(input: {
-  productCategory?: string; itemTitle?: string | null; referenceItemId?: string | null; bucketId: string; photoSource?: string; saleUnit?: string; itemCount?: number;
+  productCategory?: string; itemTitle?: string | null; referenceItemId?: string | null; bucketId: string; photoSource?: string; photoIds?: string[]; saleUnit?: string; itemCount?: number;
 }, _memberType?: string | null) {
   const category = input.productCategory ?? "bucket";
   platformFeePerSale(input);
   if (!(PRODUCT_CATEGORIES as readonly string[]).includes(category)) throw new Error("Choose a supported item category.");
   if (category === "bucket") {
     if (!input.bucketId) throw new Error("Choose a bucket from the catalog.");
+    if (input.photoSource !== "upload" || !input.photoIds?.length)
+      throw new Error("Upload at least one photo of the actual item for every listing.");
     return { productCategory: category as ProductCategory, itemTitle: null, referenceItemId: null };
   }
   const title = input.itemTitle?.trim();
   if (!title || title.length > 200) throw new Error("Enter an item title of 1–200 characters.");
-  if (input.photoSource !== "upload") throw new Error("Upload your own photos for non-bucket items.");
+  if (input.photoSource !== "upload" || !input.photoIds?.length)
+    throw new Error("Upload at least one photo of the actual item for every listing.");
   const categories: Record<string, string> = { pin: "pins", sipper: "sippers", medallion: "medallions", ears: "ears", loungefly: "loungefly" };
   let referenceItemId = input.referenceItemId || null;
   if (referenceItemId && referenceItemById.get(referenceItemId)?.category !== categories[category]) {

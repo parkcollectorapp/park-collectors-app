@@ -23,11 +23,14 @@ describe('listing categories', () => {
     expect(input.itemTitle).toBe('Haunted Mansion pin');
     expect(listingToInput(bucket).productCategory).toBe('bucket');
   });
-  it('requires title and uploaded photos for non-bucket items', () => {
+  it('requires seller-uploaded photos for every category', () => {
     expect(validateCategory({ ...blankListingInput(), productCategory: 'ears', itemTitle: ' ' })).toMatch(/title/);
     expect(validateCategory({ ...blankListingInput(), productCategory: 'ears', itemTitle: 'Ears' })).toMatch(/photo/);
     expect(validateCategory({ ...blankListingInput(), productCategory: 'ears', itemTitle: 'Ears', photoIds: ['x'] })).toBe('');
+    expect(validateCategory({ ...blankListingInput('293') })).toMatch(/photo/);
+    expect(validateCategory({ ...blankListingInput('293'), photoIds: ['x'] })).toBe('');
     expect(normaliseListingInput({ ...blankListingInput('9'), productCategory: 'pin', itemTitle: ' A ' })).toMatchObject({ bucketId: '', itemTitle: 'A', photoSource: 'upload' });
+    expect(blankListingInput('9').photoSource).toBe('upload');
   });
   it('filters by category', () => {
     expect(filterByCategory([pin, bucket], 'pin')).toEqual([pin]);

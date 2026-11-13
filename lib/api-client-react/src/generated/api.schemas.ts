@@ -1344,7 +1344,6 @@ export type ListingInputPhotoSource = typeof ListingInputPhotoSource[keyof typeo
 
 
 export const ListingInputPhotoSource = {
-  catalog: 'catalog',
   upload: 'upload',
 } as const;
 
@@ -1383,9 +1382,12 @@ export interface ListingInput {
      * @nullable
      */
   referenceItemId?: string | null;
-  photoSource?: ListingInputPhotoSource;
-  /** @maxItems 5 */
-  photoIds?: string[];
+  photoSource: ListingInputPhotoSource;
+  /**
+     * @minItems 1
+     * @maxItems 5
+     */
+  photoIds: string[];
   /**
      * @minimum 0
      * @maximum 999999.99

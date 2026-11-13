@@ -6,16 +6,18 @@ import { detectContributionPhotoType, MAX_CONTRIBUTION_PHOTO_BYTES } from "./con
 
 const storage = new ObjectStorageService();
 
-export function listingPhotoUrls(listing: { photoSource?: string; photoIds?: string[] }, catalogUrl?: string | null) {
+export function listingPhotoUrls(listing: { photoSource?: string; photoIds?: string[] }) {
   return listing.photoSource === "upload"
     ? (listing.photoIds ?? []).map(id => `/api/collectors/listing-photos/${id}`)
-    : catalogUrl ? [catalogUrl] : [];
+    : [];
 }
 
 // Use the existing authenticated, rate-limited upload registration. Only the
 // uploader can attach a file; immutable snapshots prevent signed-URL rewrites.
 export async function prepareListingPhotos(memberId: string, source: string, ids: string[]) {
-  if (source !== "upload") return [];
+  if (source !== "upload") {
+    throw new Error("Catalog pictures cannot be used in a listing. Upload photos of the actual item.");
+  }
   if (!ids.length || ids.length > 5 || new Set(ids).size !== ids.length) {
     throw new Error("Upload between one and five photos for your listing.");
   }

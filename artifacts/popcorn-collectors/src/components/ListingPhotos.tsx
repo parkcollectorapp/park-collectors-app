@@ -10,10 +10,10 @@ export function ListingPhotos({ listing }: { listing: Listing }) {
   const [selected, setSelected] = useState(0);
   const urls = listing.photoUrls ?? [];
   const index = selected < urls.length ? selected : 0;
-  if (!urls.length) return <div className="listing-photo-empty">No photo available</div>;
+  if (!urls.length) return <div className="listing-photo-empty">Seller photos required</div>;
   return <div className="listing-gallery">
     <img className="listing-main-photo" src={photoSrc(urls[index])} alt={listing.bucketName} loading="lazy" />
-    <span className="listing-photo-label">{listing.photoSource === 'upload' ? 'Seller photos' : 'Catalog photo · reference image, not the actual item'}</span>
+    <span className="listing-photo-label">Seller photos</span>
     {urls.length > 1 && <div className="listing-photo-thumbnails" aria-label="Listing photos">{urls.map((url, i) =>
       <button type="button" key={url} onClick={() => setSelected(i)} aria-label={`View photo ${i + 1}`} aria-pressed={index === i}>
         <img src={photoSrc(url)} alt={`Photo ${i + 1}`} loading="lazy" />
@@ -21,8 +21,8 @@ export function ListingPhotos({ listing }: { listing: Listing }) {
   </div>;
 }
 
-export function ListingPhotoPicker({ source = 'catalog', photoIds = [], catalogUrl, onChange, onBusy, uploadOnly = false }: {
-  source?: ListingInput['photoSource']; photoIds?: string[]; catalogUrl?: string | null; uploadOnly?: boolean;
+export function ListingPhotoPicker({ photoIds = [], onChange, onBusy }: {
+  photoIds?: string[];
   onChange: (patch: Pick<ListingInput, 'photoSource' | 'photoIds'>) => void;
   onBusy: (busy: boolean) => void;
 }) {
@@ -56,24 +56,15 @@ export function ListingPhotoPicker({ source = 'catalog', photoIds = [], catalogU
     } finally { setBusy(false); onBusy(false); }
   };
   return <fieldset className="listing-photo-picker" disabled={busy}>
-    <legend>Listing photos</legend>
-    <div className="listing-photo-choices">
-      {!uploadOnly && <label><input type="radio" name="listing-photo-source" checked={source === 'catalog'} onChange={() => onChange({ photoSource: 'catalog', photoIds })} /> Use catalog photo</label>}
-      <label><input type="radio" name="listing-photo-source" checked={source === 'upload'} onChange={() => onChange({ photoSource: 'upload', photoIds })} /> Upload my own photos</label>
-    </div>
-    {source === 'catalog' && !uploadOnly ? <>
-      {catalogUrl ? <img className="listing-photo-preview" src={photoSrc(catalogUrl)} alt="Selected bucket catalog photo" /> : <p>No catalog photo is available for this bucket. You can upload your own photos instead.</p>}
-      <p>Catalog photos are labeled as reference images. Describe your actual bucket’s condition below.</p>
-    </> : <>
-      <p>Add up to 5 photos of your actual item. JPEG, PNG, or WebP; up to 8 MB each.</p>
-      <input type="file" aria-label="Upload listing photos" accept="image/jpeg,image/png,image/webp" multiple disabled={busy || photoIds.length >= 5}
-        onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void upload(files); }} />
-      <div className="listing-photo-thumbnails">{photoIds.map((id, i) => <div key={id}>
-        <img src={previews[id] ?? photoSrc(`/api/collectors/listing-photos/${id}`)} alt={`Your item photo ${i + 1}`} />
-        <button type="button" className="small-action" onClick={() => onChange({ photoSource: 'upload', photoIds: photoIds.filter(value => value !== id) })} aria-label={`Remove photo ${i + 1}`}>Remove</button>
-      </div>)}</div>
-      {busy && <p role="status">Uploading photos…</p>}
-      {error && <p className="form-error" role="alert">{error}</p>}
-    </>}
+    <legend>Your item photos</legend>
+    <p>Upload 1–5 clear photos of the exact item you are listing. Catalog details can help identify it, but catalog pictures cannot be used. JPEG, PNG, or WebP; up to 8 MB each.</p>
+    <input type="file" aria-label="Upload listing photos" accept="image/jpeg,image/png,image/webp" multiple disabled={busy || photoIds.length >= 5}
+      onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void upload(files); }} />
+    <div className="listing-photo-thumbnails">{photoIds.map((id, i) => <div key={id}>
+      <img src={previews[id] ?? photoSrc(`/api/collectors/listing-photos/${id}`)} alt={`Your item photo ${i + 1}`} />
+      <button type="button" className="small-action" onClick={() => onChange({ photoSource: 'upload', photoIds: photoIds.filter(value => value !== id) })} aria-label={`Remove photo ${i + 1}`}>Remove</button>
+    </div>)}</div>
+    {busy && <p role="status">Uploading photos…</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}
   </fieldset>;
 }

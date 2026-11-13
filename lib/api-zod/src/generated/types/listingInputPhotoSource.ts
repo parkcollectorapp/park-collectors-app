@@ -9,6 +9,5 @@ export type ListingInputPhotoSource = typeof ListingInputPhotoSource[keyof typeo
 
 
 export const ListingInputPhotoSource = {
-  catalog: 'catalog',
   upload: 'upload',
 } as const;

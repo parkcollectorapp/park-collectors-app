@@ -289,7 +289,6 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         saleUnit: listingsTable.saleUnit,
         itemCount: listingsTable.itemCount,
         itemTitle: listingsTable.itemTitle,
-        catalogImageUrl: bucketsTable.imageUrl,
         photoSource: listingsTable.photoSource,
         photoIds: listingsTable.photoIds,
         memberId: listingsTable.memberId,
@@ -336,7 +335,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
     listings: listingRows.map((listing) => ({
       ...listing,
       reviewNote: includePrivateDetails ? listing.reviewNote : "",
-      photoUrls: listingPhotoUrls(listing, listing.catalogImageUrl),
+      photoUrls: listingPhotoUrls(listing),
       bucketId: listing.bucketId ? canonicalDesignId(listing.bucketId) : `item-${listing.id}`,
       id: String(listing.id),
       price: Number(listing.price),
@@ -543,7 +542,6 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       itemCount: listingsTable.itemCount,
       itemTitle: listingsTable.itemTitle,
       referenceItemId: listingsTable.referenceItemId,
-      catalogImageUrl: bucketsTable.imageUrl,
       photoSource: listingsTable.photoSource,
       photoIds: listingsTable.photoIds,
       memberId: listingsTable.memberId,
@@ -568,14 +566,22 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
     .from(listingsTable)
     .leftJoin(bucketsTable, eq(listingsTable.bucketId, bucketsTable.id))
     .innerJoin(collectorProfilesTable, eq(listingsTable.memberId, collectorProfilesTable.id))
-    .where(owner ? undefined : or(eq(listingsTable.reviewStatus, "approved"), eq(listingsTable.memberId, viewerId)))
+    .where(owner ? undefined : or(
+      eq(listingsTable.memberId, viewerId),
+      and(
+        eq(listingsTable.reviewStatus, "approved"),
+        eq(listingsTable.status, "listed"),
+        eq(listingsTable.photoSource, "upload"),
+        sql`jsonb_array_length(coalesce(${listingsTable.photoIds}, '[]'::jsonb)) > 0`,
+      ),
+    ))
     .orderBy(desc(listingsTable.createdAt));
   res.json(
     GetListingsResponse.parse(
       rows.map((row) => ({
         ...row,
         quantityAvailable:row.status==="listed"?row.quantityAvailable:0,
-        photoUrls: listingPhotoUrls(row, row.catalogImageUrl),
+        photoUrls: listingPhotoUrls(row),
         bucketId: row.bucketId ? canonicalDesignId(row.bucketId) : `item-${row.id}`,
         id: String(row.id),
         price: Number(row.price),
@@ -638,7 +644,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   res.status(201).json(
     CreateListingResponse.parse({
       ...listing,
-      photoUrls: listingPhotoUrls(listing, bucket?.imageUrl),
+      photoUrls: listingPhotoUrls(listing),
       bucketId: listing.bucketId ? canonicalDesignId(listing.bucketId) : `item-${listing.id}`,
       id: String(listing.id),
       bucketName: item.itemTitle ?? bucket?.name ?? "",
@@ -722,7 +728,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   res.json(
     EditListingResponse.parse({
       ...row,
-      photoUrls: listingPhotoUrls(row, bucket?.imageUrl),
+      photoUrls: listingPhotoUrls(row),
       bucketId: row.bucketId ? canonicalDesignId(row.bucketId) : `item-${row.id}`,
       id: String(row.id),
       bucketName: item.itemTitle ?? bucket?.name ?? "",

@@ -16,7 +16,7 @@ const features: { icon: ReactNode; title: string; items: string[]; wide?: boolea
     'Check off buckets you own and record the price you paid, where you bought it and your memories.',
     'Keep a wishlist of the designs you are still hunting.'] },
   { icon: <Store size={20} />, title: 'Member marketplace', items: [
-    'Buy, sell or trade with fellow members. Use List for Sale on a bucket page, then choose its catalog photo or upload your own.',
+    'Buy, sell or trade with fellow members. Use catalog details to identify a bucket, then upload your own photos of the item you are listing.',
     'Sellers set up payouts; shipping is calculated and delivery is confirmed.'] },
   { icon: <CalendarClock size={20} />, title: 'Upcoming designs', items: [
     'See new designs on the horizon.',

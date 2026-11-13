@@ -21,7 +21,8 @@ vi.mock('./ListingPhotos', () => ({ ListingPhotos: () => null }));
 const listing = (over: Partial<Listing>): Listing => ({
   id: 'l1', bucketId: '311', bucketName: 'Mickey Elf', memberId: 'seller', memberName: 'Rosalind Pike',
   type: 'sale', status: 'listed', price: 42.5, condition: 'Lid scuff', notes: 'Box included',
-  createdAt: '2026-10-27T12:00:00Z', reviewStatus: 'pending', reviewNote: '', reviewVersion: 3, ...over,
+  createdAt: '2026-10-27T12:00:00Z', reviewStatus: 'pending', reviewNote: '', reviewVersion: 3,
+  photoSource: 'upload', photoIds: ['photo-id'], photoUrls: ['/api/collectors/listing-photos/photo-id'], ...over,
 });
 const view = () => render(<QueryClientProvider client={new QueryClient()}><ListingModeration /></QueryClientProvider>);
 afterEach(() => { cleanup(); mocks.mutate.mockReset(); mocks.data = []; });
@@ -75,9 +76,18 @@ describe('Shopper split', () => {
       listing({ id: 'r', memberId: 'me', reviewStatus: 'rejected', reviewNote: 'Fix price' }), listing({ id: 'x' }),
       listing({ id: 'old-sale', memberId: 'me', status: 'sold', reviewStatus: 'pending' }),
       listing({ id: 'reserved', status: 'reserved', reviewStatus: 'approved' }),
+      listing({ id: 'catalog-photo', reviewStatus: 'approved', photoSource: 'catalog', photoIds: [], photoUrls: ['/catalog.jpg'] }),
+      listing({ id: 'missing-photo', reviewStatus: 'approved', photoSource: 'upload', photoIds: [], photoUrls: [] }),
     ], 'me');
     expect(r.publicListings.map(l => l.id)).toEqual(['a']);
     expect(r.awaiting.map(l => l.id)).toEqual(['p']);
     expect(r.changesNeeded.map(l => l.id)).toEqual(['r']);
+  });
+  it('does not show approved legacy listings until the seller uploads a photo', () => {
+    const result = splitForShopper([
+      listing({ reviewStatus: 'approved', photoSource: 'catalog', photoIds: [], photoUrls: ['/catalog.jpg'] }),
+      listing({ id: 'no-upload', reviewStatus: 'approved', photoSource: 'upload', photoIds: [], photoUrls: [] }),
+    ], 'buyer');
+    expect(result.publicListings).toEqual([]);
   });
 });

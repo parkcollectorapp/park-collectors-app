@@ -19,7 +19,7 @@ export const categoryLabel = (listing: Listing) => categoryLabels[listingCategor
 export const isBucketCategory = (c?: ProductCategory) => !c || c === 'bucket';
 
 export function blankListingInput(bucketId = ''): CategorizedInput {
-  return { bucketId, type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '', photoSource: 'catalog', photoIds: [], productCategory: 'bucket', quantityAvailable: 1, bundleEligible: true };
+  return { bucketId, type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '', photoSource: 'upload', photoIds: [], productCategory: 'bucket', quantityAvailable: 1, bundleEligible: true };
 }
 
 /** Builds a form from a listing. Never carries the listing/order ID, so duplicating always creates a fresh listing. */
@@ -29,7 +29,7 @@ export function listingToInput(listing: Listing, mode: 'edit' | 'duplicate' = 'd
   return {
     bucketId: bucket ? listing.bucketId : '', type: listing.type, price: listing.price, shippingPrice: 0,
     sellerZip: listing.sellerZip, packageWeightOz: listing.packageWeightOz, condition: listing.condition, notes: listing.notes,
-    photoSource: bucket ? listing.photoSource ?? 'catalog' : 'upload', photoIds: [...(listing.photoIds ?? [])],
+    photoSource: 'upload', photoIds: [...(listing.photoIds ?? [])],
     productCategory: category, itemTitle: bucket ? undefined : (listing as CategorizedListing).itemTitle ?? listing.bucketName,
     referenceItemId: bucket ? null : listing.referenceItemId ?? null,
     saleUnit: listing.saleUnit ?? 'single', itemCount: listing.itemCount ?? 1,
@@ -40,19 +40,22 @@ export function listingToInput(listing: Listing, mode: 'edit' | 'duplicate' = 'd
   };
 }
 
-/** Normalises the payload: bucket listings drop itemTitle; non-bucket listings send empty bucketId and uploaded photos. */
+/** Retains catalog identity data for buckets, but requires seller-uploaded listing photos. */
 export function normaliseListingInput(input: CategorizedInput): CategorizedInput {
-  const form: CategorizedInput = { ...input, quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(input.quantityAvailable ?? 1) || 1)), bundleEligible: input.bundleEligible !== false };
+  const form: CategorizedInput = { ...input, photoSource: 'upload', quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(input.quantityAvailable ?? 1) || 1)), bundleEligible: input.bundleEligible !== false };
   if (isBucketCategory(form.productCategory)) { const { itemTitle: _drop, ...rest } = form; void _drop; return { ...rest, productCategory: 'bucket', referenceItemId: null }; }
-  return { ...form, bucketId: '', photoSource: 'upload', itemTitle: (form.itemTitle ?? '').trim() };
+  return { ...form, bucketId: '', itemTitle: (form.itemTitle ?? '').trim() };
 }
 
 export function validateCategory(form: CategorizedInput): string {
-  if (isBucketCategory(form.productCategory)) return form.bucketId ? '' : 'Choose a bucket from the catalog.';
-  const title = (form.itemTitle ?? '').trim();
-  if (!title) return 'Give this item a title.';
-  if (title.length > 200) return 'Keep the item title to 200 characters or fewer.';
-  if (!form.photoIds?.length) return 'Upload at least one photo of this item. Non-bucket listings have no catalog photo.';
+  if (isBucketCategory(form.productCategory)) {
+    if (!form.bucketId) return 'Choose a bucket from the catalog.';
+  } else {
+    const title = (form.itemTitle ?? '').trim();
+    if (!title) return 'Give this item a title.';
+    if (title.length > 200) return 'Keep the item title to 200 characters or fewer.';
+  }
+  if (!form.photoIds?.length) return 'Upload at least one photo of the actual item.';
   return '';
 }
 

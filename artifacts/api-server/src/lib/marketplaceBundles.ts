@@ -35,6 +35,8 @@ export async function checkoutSelection(sql:Sql, primary:number, buyerId:string,
     if (row.member_id!==seller) throw new MarketplaceError("A bundle must contain listings from the same seller.",400);
     if (row.review_status!=="approved")
       throw new MarketplaceError("Every item needs owner approval before it can be purchased.",409);
+    if (row.photo_source!=="upload" || !Array.isArray(row.photo_ids) || row.photo_ids.length===0)
+      throw new MarketplaceError("Every listing needs seller-uploaded photos before it can be purchased.",409);
     if (row.type==="trade" || !["listed","reserved",...(lock?["sold"]:[])].includes(row.status))
       throw new MarketplaceError("Every bundle item must be an approved, available sale listing.",409);
     if (units>1 && row.bundle_eligible===false)

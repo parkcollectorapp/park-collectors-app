@@ -2441,8 +2441,6 @@ export const createListingBodyItemTitleMax = 200;
 
 export const createListingBodyReferenceItemIdMax = 200;
 
-export const createListingBodyPhotoSourceDefault = `catalog`;
-export const createListingBodyPhotoIdsDefault = [];
 export const createListingBodyPhotoIdsMax = 5;
 
 export const createListingBodyShippingPriceDefault = 0;
@@ -2474,8 +2472,8 @@ export const CreateListingBody = zod.object({
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).default(createListingBodyProductCategoryDefault),
   "itemTitle": zod.string().max(createListingBodyItemTitleMax).nullish(),
   "referenceItemId": zod.string().max(createListingBodyReferenceItemIdMax).nullish(),
-  "photoSource": zod.enum(['catalog', 'upload']).default(createListingBodyPhotoSourceDefault),
-  "photoIds": zod.array(zod.uuid()).max(createListingBodyPhotoIdsMax).default(createListingBodyPhotoIdsDefault),
+  "photoSource": zod.enum(['upload']),
+  "photoIds": zod.array(zod.uuid()).min(1).max(createListingBodyPhotoIdsMax),
   "shippingPrice": zod.number().min(createListingBodyShippingPriceMin).max(createListingBodyShippingPriceMax).default(createListingBodyShippingPriceDefault),
   "sellerZip": zod.string().max(createListingBodySellerZipMax).regex(createListingBodySellerZipRegExp).nullish(),
   "packageWeightOz": zod.number().min(1).max(createListingBodyPackageWeightOzMax).multipleOf(createListingBodyPackageWeightOzMultipleOf).nullish(),
@@ -2562,8 +2560,6 @@ export const editListingBodyItemTitleMax = 200;
 
 export const editListingBodyReferenceItemIdMax = 200;
 
-export const editListingBodyPhotoSourceDefault = `catalog`;
-export const editListingBodyPhotoIdsDefault = [];
 export const editListingBodyPhotoIdsMax = 5;
 
 export const editListingBodyShippingPriceDefault = 0;
@@ -2595,8 +2591,8 @@ export const EditListingBody = zod.object({
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).default(editListingBodyProductCategoryDefault),
   "itemTitle": zod.string().max(editListingBodyItemTitleMax).nullish(),
   "referenceItemId": zod.string().max(editListingBodyReferenceItemIdMax).nullish(),
-  "photoSource": zod.enum(['catalog', 'upload']).default(editListingBodyPhotoSourceDefault),
-  "photoIds": zod.array(zod.uuid()).max(editListingBodyPhotoIdsMax).default(editListingBodyPhotoIdsDefault),
+  "photoSource": zod.enum(['upload']),
+  "photoIds": zod.array(zod.uuid()).min(1).max(editListingBodyPhotoIdsMax),
   "shippingPrice": zod.number().min(editListingBodyShippingPriceMin).max(editListingBodyShippingPriceMax).default(editListingBodyShippingPriceDefault),
   "sellerZip": zod.string().max(editListingBodySellerZipMax).regex(editListingBodySellerZipRegExp).nullish(),
   "packageWeightOz": zod.number().min(1).max(editListingBodyPackageWeightOzMax).multipleOf(editListingBodyPackageWeightOzMultipleOf).nullish(),

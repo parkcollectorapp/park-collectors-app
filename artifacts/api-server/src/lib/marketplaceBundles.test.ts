@@ -40,8 +40,12 @@ test("isolated same-seller bundles bind all items/versions, enforce availability
       (2,'bundle-fixture','seller','sale',60,'30301','Good','approved'),
       (3,'bundle-fixture','seller','sale',60,'30301','Good','approved'),
       (4,'bundle-fixture','other','sale',60,'30301','Good','approved')`);
+    await sql.query(`UPDATE listings SET photo_source='upload',photo_ids='["11111111-1111-4111-8111-111111111111"]'::jsonb`);
     await assert.rejects(()=>checkoutSelection(sql,1,"buyer",[1,2,4]),/same seller/);
     await assert.rejects(()=>checkoutSelection(sql,1,"seller",[1,2,3]),/own listing/);
+    await sql.query("UPDATE listings SET photo_source='catalog',photo_ids='[]'::jsonb WHERE id=1");
+    await assert.rejects(()=>checkoutSelection(sql,1,"buyer"),/seller-uploaded photos/);
+    await sql.query(`UPDATE listings SET photo_source='upload',photo_ids='["11111111-1111-4111-8111-111111111111"]'::jsonb WHERE id=1`);
     const selection=await checkoutSelection(sql,1,"buyer",[3,2,1]);
     assert.deepEqual(selection.ids,[1,2,3]);
     const quote=await calculateShipping(selection.listing,"buyer","90210","US",{apiKey:""});

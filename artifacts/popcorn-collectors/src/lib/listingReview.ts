@@ -4,8 +4,10 @@ export type ReviewState = 'pending' | 'approved' | 'rejected';
 /** Missing review status is treated as pending: never show unconfirmed listings publicly. */
 export const reviewState = (l: Pick<Listing, 'reviewStatus'>): ReviewState => l.reviewStatus ?? 'pending';
 export const isApproved = (l: Pick<Listing, 'reviewStatus'>) => reviewState(l) === 'approved';
-/** Public marketplace: approved and still listed (sold/reserved history kept by existing views). */
-export const isPublicListing = (l: Listing) => isApproved(l) && (l.status ?? 'listed') === 'listed';
+/** Public marketplace listings require approval, active status, and seller-uploaded photos. */
+export const isPublicListing = (l: Listing) =>
+  isApproved(l) && (l.status ?? 'listed') === 'listed' &&
+  l.photoSource === 'upload' && (l.photoUrls?.length ?? 0) > 0;
 export const reviewLabel: Record<ReviewState, string> = { pending: 'Awaiting approval', approved: 'Approved', rejected: 'Changes needed' };
 
 export function splitForShopper(listings: Listing[], meId?: string) {
