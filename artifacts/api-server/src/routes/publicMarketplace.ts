@@ -16,6 +16,7 @@ import { stripeReady } from "../stripeClient";
 import { loadCatalogDesigns } from "../lib/catalogDesignStore";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { orderTracking } from "../lib/orderTracking";
+import { SELLER_PHOTO_RULE_STARTED_AT } from "../lib/listingPhotos";
 
 const router = Router();
 const storage = new ObjectStorageService();
@@ -51,14 +52,14 @@ function publicNotes(value: unknown) {
 router.get("/listings", routeFailure(async (_req, res) => {
   const { canonicalDesignId } = await loadCatalogDesigns();
   const { rows } = await pool.query(`
-    SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name,p.name AS seller_name
+    SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name,b.image_url AS catalog_image_url,p.name AS seller_name
     FROM listings l LEFT JOIN buckets b ON b.id=l.bucket_id
     JOIN collector_profiles p ON p.id=l.member_id
     WHERE l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both')
       AND l.quantity_available>0 AND p.group_confirmed=true
-      AND l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0
+      AND (l.created_at<$1::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
       AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)
-    ORDER BY l.created_at DESC`);
+    ORDER BY l.created_at DESC`, [SELLER_PHOTO_RULE_STARTED_AT]);
   const response = rows.map(row => {
     const id = String(row.id);
     return {
@@ -66,7 +67,9 @@ router.get("/listings", routeFailure(async (_req, res) => {
       bucketName: row.bucket_name, productCategory: row.product_category ?? "bucket",
       saleUnit: row.sale_unit ?? "single", itemCount: row.item_count ?? 1,
       itemTitle: row.item_title, referenceItemId: row.reference_item_id,
-      photoUrls: (row.photo_ids ?? []).map((photoId: string) => `/api/marketplace/listing-photos/${encodeURIComponent(photoId)}`),
+      photoUrls: row.photo_source === "upload" && row.photo_ids?.length
+        ? row.photo_ids.map((photoId: string) => `/api/marketplace/listing-photos/${encodeURIComponent(photoId)}`)
+        : new Date(row.created_at) < SELLER_PHOTO_RULE_STARTED_AT && row.catalog_image_url ? [row.catalog_image_url] : [],
       sellerName: row.seller_name, type: "sale", price: Number(row.price),
       quantityAvailable: row.quantity_available, bundleEligible: row.bundle_eligible,
       status: "listed", reviewStatus: "approved",

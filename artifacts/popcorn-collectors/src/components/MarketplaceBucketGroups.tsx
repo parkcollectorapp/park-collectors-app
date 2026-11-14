@@ -32,7 +32,7 @@ export function MarketplaceBucketGroups({ listings, buckets, renderListing, show
       const isBucket = category === 'bucket';
       const bucket = isBucket ? catalog.get(bucketId) : undefined;
       const name = bucket?.name ?? (isBucket ? offers[0].bucketName : offers[0].itemTitle || offers[0].bucketName);
-      const image = offers.find(offer => offer.photoSource === 'upload' && offer.photoUrls?.length)?.photoUrls?.[0];
+      const image = offers.find(offer => offer.photoUrls?.length)?.photoUrls?.[0];
       return <details key={key} className="marketplace-bucket-group surface" data-testid={`marketplace-bucket-${key}`}>
         <summary className="marketplace-bucket-summary">
           <span className="marketplace-bucket-photo">{image

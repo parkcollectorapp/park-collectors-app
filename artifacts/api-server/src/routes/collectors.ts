@@ -41,7 +41,7 @@ import { saveCollectorProfile, TradingAgreementRequired } from "../lib/membershi
 import { InvalidReferral } from "../lib/referrals";
 import { collectorRankings } from "../lib/collectorRankings";
 import { saleAmounts } from "../lib/marketplacePolicy";
-import { listingPhotoUrls, prepareListingPhotos } from "../lib/listingPhotos";
+import { listingPhotoUrls, prepareListingPhotos, SELLER_PHOTO_RULE_STARTED_AT } from "../lib/listingPhotos";
 import { claimGuestOrders } from "../lib/marketplaceGuestAccess";
 import { withdrawalPeriod } from "../lib/listingWithdrawals";
 import { enqueueWishlistListingAlerts, wishlistTransactionSql } from "../lib/wishlistListingAlerts";
@@ -289,6 +289,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         saleUnit: listingsTable.saleUnit,
         itemCount: listingsTable.itemCount,
         itemTitle: listingsTable.itemTitle,
+        catalogImageUrl: bucketsTable.imageUrl,
         photoSource: listingsTable.photoSource,
         photoIds: listingsTable.photoIds,
         memberId: listingsTable.memberId,
@@ -542,6 +543,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       itemCount: listingsTable.itemCount,
       itemTitle: listingsTable.itemTitle,
       referenceItemId: listingsTable.referenceItemId,
+      catalogImageUrl: bucketsTable.imageUrl,
       photoSource: listingsTable.photoSource,
       photoIds: listingsTable.photoIds,
       memberId: listingsTable.memberId,
@@ -571,6 +573,11 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       and(
         eq(listingsTable.reviewStatus, "approved"),
         eq(listingsTable.status, "listed"),
+        sql`${listingsTable.createdAt} < ${SELLER_PHOTO_RULE_STARTED_AT}`,
+      ),
+      and(
+        eq(listingsTable.reviewStatus, "approved"),
+        eq(listingsTable.status, "listed"),
         eq(listingsTable.photoSource, "upload"),
         sql`jsonb_array_length(coalesce(${listingsTable.photoIds}, '[]'::jsonb)) > 0`,
       ),
@@ -581,7 +588,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       rows.map((row) => ({
         ...row,
         quantityAvailable:row.status==="listed"?row.quantityAvailable:0,
-        photoUrls: listingPhotoUrls(row),
+        photoUrls: listingPhotoUrls({ ...row, createdAt: row.createdAt }),
         bucketId: row.bucketId ? canonicalDesignId(row.bucketId) : `item-${row.id}`,
         id: String(row.id),
         price: Number(row.price),

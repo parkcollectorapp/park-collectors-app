@@ -6,9 +6,22 @@ import { detectContributionPhotoType, MAX_CONTRIBUTION_PHOTO_BYTES } from "./con
 
 const storage = new ObjectStorageService();
 
-export function listingPhotoUrls(listing: { photoSource?: string; photoIds?: string[] }) {
-  return listing.photoSource === "upload"
-    ? (listing.photoIds ?? []).map(id => `/api/collectors/listing-photos/${id}`)
+// Listings created before the seller-photo rule went live keep their original
+// catalog image. New listings must use photos of the seller's actual item.
+export const SELLER_PHOTO_RULE_STARTED_AT = new Date("2026-11-13T03:42:26.000Z");
+
+export function listingPhotoUrls(listing: {
+  photoSource?: string;
+  photoIds?: string[];
+  createdAt?: Date | string;
+  catalogImageUrl?: string | null;
+}) {
+  if (listing.photoSource === "upload") {
+    return (listing.photoIds ?? []).map(id => `/api/collectors/listing-photos/${id}`);
+  }
+  const createdAt = listing.createdAt ? new Date(listing.createdAt) : null;
+  return createdAt && createdAt < SELLER_PHOTO_RULE_STARTED_AT && listing.catalogImageUrl
+    ? [listing.catalogImageUrl]
     : [];
 }
 

@@ -79,15 +79,16 @@ describe('Shopper split', () => {
       listing({ id: 'catalog-photo', reviewStatus: 'approved', photoSource: 'catalog', photoIds: [], photoUrls: ['/catalog.jpg'] }),
       listing({ id: 'missing-photo', reviewStatus: 'approved', photoSource: 'upload', photoIds: [], photoUrls: [] }),
     ], 'me');
-    expect(r.publicListings.map(l => l.id)).toEqual(['a']);
+    expect(r.publicListings.map(l => l.id)).toEqual(['a', 'catalog-photo']);
     expect(r.awaiting.map(l => l.id)).toEqual(['p']);
     expect(r.changesNeeded.map(l => l.id)).toEqual(['r']);
   });
-  it('does not show approved legacy listings until the seller uploads a photo', () => {
+  it('grandfathers catalog-photo listings from before the seller-photo rule only', () => {
     const result = splitForShopper([
-      listing({ reviewStatus: 'approved', photoSource: 'catalog', photoIds: [], photoUrls: ['/catalog.jpg'] }),
-      listing({ id: 'no-upload', reviewStatus: 'approved', photoSource: 'upload', photoIds: [], photoUrls: [] }),
+      listing({ id: 'before-rule', reviewStatus: 'approved', createdAt: '2026-11-13T03:42:25.999Z', photoSource: 'catalog', photoIds: [], photoUrls: ['/catalog.jpg'] }),
+      listing({ id: 'at-cutoff', reviewStatus: 'approved', createdAt: '2026-11-13T03:42:26.000Z', photoSource: 'catalog', photoIds: [], photoUrls: ['/catalog.jpg'] }),
+      listing({ id: 'no-upload', reviewStatus: 'approved', createdAt: '2026-11-14T00:00:00Z', photoSource: 'upload', photoIds: [], photoUrls: [] }),
     ], 'buyer');
-    expect(result.publicListings).toEqual([]);
+    expect(result.publicListings.map(l => l.id)).toEqual(['before-rule']);
   });
 });

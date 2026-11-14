@@ -45,6 +45,12 @@ test("isolated same-seller bundles bind all items/versions, enforce availability
     await assert.rejects(()=>checkoutSelection(sql,1,"seller",[1,2,3]),/own listing/);
     await sql.query("UPDATE listings SET photo_source='catalog',photo_ids='[]'::jsonb WHERE id=1");
     await assert.rejects(()=>checkoutSelection(sql,1,"buyer"),/seller-uploaded photos/);
+    await sql.query("UPDATE listings SET created_at='2026-11-13T03:42:25.999Z' WHERE id=1");
+    assert.equal((await checkoutSelection(sql,1,"buyer")).rows[0].photo_source,"catalog",
+      "a catalog-photo listing created before the rule remains purchasable");
+    await sql.query("UPDATE listings SET created_at='2026-11-13T03:42:26.000Z' WHERE id=1");
+    await assert.rejects(()=>checkoutSelection(sql,1,"buyer"),/seller-uploaded photos/,
+      "listings created at or after the rule cutoff require seller photos");
     await sql.query(`UPDATE listings SET photo_source='upload',photo_ids='["11111111-1111-4111-8111-111111111111"]'::jsonb WHERE id=1`);
     const selection=await checkoutSelection(sql,1,"buyer",[3,2,1]);
     assert.deepEqual(selection.ids,[1,2,3]);
