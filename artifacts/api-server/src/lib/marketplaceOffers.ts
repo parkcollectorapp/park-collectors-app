@@ -28,6 +28,49 @@ export async function offerRows(sql: Sql, member: string) {
     proposerId:o.proposer_id, status:o.status, version:o.version, available:o.available }));
 }
 
+export async function adminAcceptedOfferRows(sql: Sql) {
+  const { rows } = await sql.query(`SELECT o.id,o.listing_id,coalesce(l.item_title,b.name,'Marketplace item') title,
+    s.name seller_name,buyer.name buyer_name,o.amount_cents,l.price::numeric::float8 asking_price,o.version,
+    (l.status='listed' AND l.review_status='approved') available
+    FROM marketplace_offers o JOIN listings l ON l.id=o.listing_id
+    JOIN collector_profiles buyer ON buyer.id=o.buyer_id
+    JOIN collector_profiles s ON s.id=o.seller_id
+    LEFT JOIN buckets b ON b.id=l.bucket_id
+    WHERE o.status='accepted'
+    ORDER BY o.updated_at DESC LIMIT 200`);
+  return rows.map(o => ({
+    id:o.id, listingId:o.listing_id, title:o.title, sellerName:o.seller_name, buyerName:o.buyer_name,
+    amountCents:o.amount_cents, askingPrice:Number(o.asking_price), version:o.version, available:o.available,
+  }));
+}
+
+/** Owner cleanup for test negotiations; never changes the public listing or an existing order. */
+export async function cancelAcceptedMarketplaceOffer(sql: Sql, offerId: number, version: number) {
+  await sql.query("BEGIN");
+  try {
+    const { rows:[identity] } = await sql.query("SELECT listing_id FROM marketplace_offers WHERE id=$1", [offerId]);
+    if (!identity) throw new MarketplaceError("Offer not found.", 404);
+    const { rows:[listing] } = await sql.query("SELECT id,status,review_status FROM listings WHERE id=$1 FOR UPDATE", [identity.listing_id]);
+    if (!listing) throw new MarketplaceError("Listing not found.", 404);
+    const { rows:[offer] } = await sql.query("SELECT * FROM marketplace_offers WHERE id=$1 FOR UPDATE", [offerId]);
+    if (!offer || offer.status !== "accepted") throw new MarketplaceError("Only an accepted offer can be canceled here.", 409);
+    if (offer.version !== version) throw new MarketplaceError("This offer changed. Refresh and try again.", 409);
+    const { rows:[order] } = await sql.query(`SELECT id FROM marketplace_orders
+      WHERE listing_id=$1 AND buyer_id=$2 AND state NOT IN ('canceled','refunded') LIMIT 1`,
+    [offer.listing_id, offer.buyer_id]);
+    if (order) throw new MarketplaceError("This accepted offer has an order. Manage the order instead.", 409);
+    const { rows:[saved] } = await sql.query(`UPDATE marketplace_offers SET status='canceled',
+      version=version+1,updated_at=now() WHERE id=$1 AND version=$2 AND status='accepted' RETURNING id`,
+    [offerId, version]);
+    if (!saved) throw new MarketplaceError("This offer changed. Refresh and try again.", 409);
+    await sql.query("COMMIT");
+    return { success:true, listingRemainsActive:listing.status==="listed" && listing.review_status==="approved" };
+  } catch (error) {
+    await sql.query("ROLLBACK");
+    throw error;
+  }
+}
+
 export async function negotiateOffer(sql: Sql, actor: string, input: {
   listingId?: number; id?: number; amountCents?: number; action?: string; version?: number;
 }) {

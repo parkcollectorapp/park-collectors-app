@@ -943,6 +943,40 @@ export const RespondMarketplaceOfferResponse = zod.object({
 })
 
 
+export const GetAdminMarketplaceOffersResponseItem = zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "sellerName": zod.string(),
+  "buyerName": zod.string(),
+  "amountCents": zod.int(),
+  "askingPrice": zod.number(),
+  "version": zod.int(),
+  "available": zod.boolean()
+})
+export const GetAdminMarketplaceOffersResponse = zod.array(GetAdminMarketplaceOffersResponseItem)
+
+
+
+
+
+export const CancelAdminMarketplaceOfferParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const CancelAdminMarketplaceOfferBody = zod.object({
+  "version": zod.int().min(1)
+})
+
+export const CancelAdminMarketplaceOfferResponse = zod.object({
+  "success": zod.boolean(),
+  "listingRemainsActive": zod.boolean()
+})
+
+
 export const GetMyReferenceWishlistResponseItem = zod.object({
   "itemId": zod.string(),
   "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),

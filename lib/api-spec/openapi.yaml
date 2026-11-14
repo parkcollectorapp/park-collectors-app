@@ -157,6 +157,20 @@
         "responses": {"200": {"description": "Offer updated.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MarketplaceOffer"}}}}}
       }
     },
+    "/collectors/admin/marketplace/offers": {
+      "get": {
+        "operationId": "getAdminMarketplaceOffers",
+        "responses": {"200": {"description": "Accepted marketplace offers visible to owners.", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/AdminMarketplaceOffer"}}}}}}
+      }
+    },
+    "/collectors/admin/marketplace/offers/{id}/cancel": {
+      "post": {
+        "operationId": "cancelAdminMarketplaceOffer",
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminCancelMarketplaceOfferInput"}}}},
+        "responses": {"200": {"description": "Accepted offer canceled without taking down its listing.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AdminCancelMarketplaceOfferResponse"}}}}}
+      }
+    },
     "/collectors/reference-wishlist": {
       "get": {
         "operationId": "getMyReferenceWishlist",
@@ -2192,6 +2206,18 @@
       "MarketplaceOffer": {
         "type":"object","required":["id","listingId","buyerId","sellerId","buyerName","sellerName","title","amountCents","status","proposerId","version","available"],
         "properties":{"id":{"type":"integer"},"listingId":{"type":"integer"},"buyerId":{"type":"string"},"sellerId":{"type":"string"},"buyerName":{"type":"string"},"sellerName":{"type":"string"},"title":{"type":"string"},"amountCents":{"type":"integer"},"status":{"type":"string"},"proposerId":{"type":"string"},"version":{"type":"integer"},"available":{"type":"boolean"}}
+      },
+      "AdminMarketplaceOffer": {
+        "type":"object","required":["id","listingId","title","sellerName","buyerName","amountCents","askingPrice","version","available"],
+        "properties":{"id":{"type":"integer"},"listingId":{"type":"integer"},"title":{"type":"string"},"sellerName":{"type":"string"},"buyerName":{"type":"string"},"amountCents":{"type":"integer"},"askingPrice":{"type":"number"},"version":{"type":"integer"},"available":{"type":"boolean"}}
+      },
+      "AdminCancelMarketplaceOfferInput": {
+        "type":"object","required":["version"],
+        "properties":{"version":{"type":"integer","minimum":1}}
+      },
+      "AdminCancelMarketplaceOfferResponse": {
+        "type":"object","required":["success","listingRemainsActive"],
+        "properties":{"success":{"type":"boolean"},"listingRemainsActive":{"type":"boolean"}}
       },
       "MarketplaceShippingQuote": {
         "type":"object","required":["quoteToken","itemCents","shippingCents","grossCents","estimated","testRate","label","expiresAt"],

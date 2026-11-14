@@ -13,8 +13,12 @@ import { withMarketplace } from "../lib/marketplace";
 import { stripeReady } from "../stripeClient";
 import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse, CheckoutListingBody, QuoteListingShippingBody } from "@workspace/api-zod";
 import { calculateShipping } from "../lib/marketplaceShipping";
-import { CreateMarketplaceOfferBody, RespondMarketplaceOfferBody } from "@workspace/api-zod";
-import { negotiateOffer, offerRows } from "../lib/marketplaceOffers";
+import {
+  CreateMarketplaceOfferBody, RespondMarketplaceOfferBody,
+  GetAdminMarketplaceOffersResponse, CancelAdminMarketplaceOfferParams, CancelAdminMarketplaceOfferBody,
+  CancelAdminMarketplaceOfferResponse,
+} from "@workspace/api-zod";
+import { adminAcceptedOfferRows, cancelAcceptedMarketplaceOffer, negotiateOffer, offerRows } from "../lib/marketplaceOffers";
 import { checkoutSelection } from "../lib/marketplaceBundles";
 import { kickMemberNotifications } from "../lib/memberNotifications";
 import { orderTracking } from "../lib/orderTracking";
@@ -50,6 +54,24 @@ router.post("/collectors/marketplace/offers/:id", run(async (req,res) => {
     res.json((await offerRows(sql,viewer.id)).find(o=>o.id===id));
     kickMemberNotifications();
   } finally { sql.release(); }
+}));
+router.get("/collectors/admin/marketplace/offers", run(async (req,res) => {
+  const viewer = await member(req);
+  if (!viewer.admin) throw new MarketplaceError("Owner access is required.", 403);
+  res.json(GetAdminMarketplaceOffersResponse.parse(await adminAcceptedOfferRows(pool)));
+}));
+router.post("/collectors/admin/marketplace/offers/:id/cancel", run(async (req,res) => {
+  const viewer = await member(req);
+  if (!viewer.admin) throw new MarketplaceError("Owner access is required.", 403);
+  originFor(req);
+  const params = CancelAdminMarketplaceOfferParams.safeParse(req.params);
+  const body = CancelAdminMarketplaceOfferBody.safeParse(req.body);
+  if (!params.success || !body.success) throw new MarketplaceError("Refresh and choose a current accepted offer.", 400);
+  const sql = await pool.connect();
+  let result;
+  try { result = await cancelAcceptedMarketplaceOffer(sql, params.data.id, body.data.version); }
+  finally { sql.release(); }
+  res.json(CancelAdminMarketplaceOfferResponse.parse(result));
 }));
 
 function originFor(req: Request) {

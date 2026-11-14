@@ -95,6 +95,7 @@ import { ListingPhotoPicker, ListingPhotos } from '@/components/ListingPhotos';
 import { validateListingMoney } from '@/lib/marketplaceMoney';
 import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isBucketCategory, isReseller, listingToInput, normaliseListingInput, productCategories, validateCategory, type CategorizedInput, type ProductCategory } from '@/lib/listingCategories';
 import { ListingModeration } from '@/components/ListingModeration';
+import { OwnerMarketplaceOffers } from '@/components/OwnerMarketplaceOffers';
 import { ListingReviewStatus } from '@/components/ListingReviewStatus';
 import { isApproved, splitForShopper } from '@/lib/listingReview';
 import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews';
@@ -753,6 +754,7 @@ function Admin() {
     <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
     <p className="community-note"><Link href="/release-requests" className="text-link" data-testid="link-owner-release-requests">Release orders: pricing, cancellations &amp; refunds</Link></p>
     <ListingModeration />
+    <OwnerMarketplaceOffers />
     <OwnerReleaseResearch ownerId={me?.id} />
     <OwnerSalesReports ownerId={me?.id} />
     <ListingWithdrawalReport ownerId={me?.id} />

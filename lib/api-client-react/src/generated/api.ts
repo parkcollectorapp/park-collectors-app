@@ -23,6 +23,9 @@ import type {
   AccountDeletionReceipt,
   AccountDeletionRequest,
   AccountDeletionReview,
+  AdminCancelMarketplaceOfferInput,
+  AdminCancelMarketplaceOfferResponse,
+  AdminMarketplaceOffer,
   AdminStats,
   ArbitrationOptOutInput,
   Bucket,
@@ -2381,6 +2384,160 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getRespondMarketplaceOfferMutationOptions(options));
+    }
+
+export const getGetAdminMarketplaceOffersUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/marketplace/offers`
+}
+
+export const getAdminMarketplaceOffers = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminMarketplaceOffer[]> => {
+
+  return customFetch<AdminMarketplaceOffer[]>(getGetAdminMarketplaceOffersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminMarketplaceOffersQueryKey = () => {
+    return [
+    `/api/collectors/admin/marketplace/offers`
+    ] as const;
+    }
+
+
+export const getGetAdminMarketplaceOffersQueryOptions = <TData = Awaited<ReturnType<typeof getAdminMarketplaceOffers>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminMarketplaceOffers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminMarketplaceOffersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminMarketplaceOffers>>> = ({ signal }) => getAdminMarketplaceOffers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminMarketplaceOffers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminMarketplaceOffersQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminMarketplaceOffers>>>
+export type GetAdminMarketplaceOffersQueryError = ErrorType<unknown>
+
+
+
+export function useGetAdminMarketplaceOffers<TData = Awaited<ReturnType<typeof getAdminMarketplaceOffers>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminMarketplaceOffers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminMarketplaceOffersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCancelAdminMarketplaceOfferUrl = (id: number,) => {
+
+
+
+
+  return `/api/collectors/admin/marketplace/offers/${id}/cancel`
+}
+
+export const cancelAdminMarketplaceOffer = async (id: number,
+    adminCancelMarketplaceOfferInput: AdminCancelMarketplaceOfferInput, options?: Parameters<typeof customFetch>[1]): Promise<AdminCancelMarketplaceOfferResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminCancelMarketplaceOfferResponse>(getCancelAdminMarketplaceOfferUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminCancelMarketplaceOfferInput)
+  }
+);}
+
+
+
+
+
+export const getCancelAdminMarketplaceOfferMutationKey = () => ['cancelAdminMarketplaceOffer'] as const;
+
+export const getCancelAdminMarketplaceOfferMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelAdminMarketplaceOffer>>, TError,CancelAdminMarketplaceOfferMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelAdminMarketplaceOffer>>, TError,CancelAdminMarketplaceOfferMutationVariables, TContext> => {
+
+const mutationKey = getCancelAdminMarketplaceOfferMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelAdminMarketplaceOffer>>, CancelAdminMarketplaceOfferMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  cancelAdminMarketplaceOffer(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelAdminMarketplaceOfferMutationResult = NonNullable<Awaited<ReturnType<typeof cancelAdminMarketplaceOffer>>>
+    export type CancelAdminMarketplaceOfferMutationBody = BodyType<AdminCancelMarketplaceOfferInput>
+    export type CancelAdminMarketplaceOfferMutationError = ErrorType<unknown>
+    export type CancelAdminMarketplaceOfferMutationVariables = {id: number;data: BodyType<AdminCancelMarketplaceOfferInput>}
+
+    export const useCancelAdminMarketplaceOffer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelAdminMarketplaceOffer>>, TError,CancelAdminMarketplaceOfferMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelAdminMarketplaceOffer>>,
+        TError,
+        CancelAdminMarketplaceOfferMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelAdminMarketplaceOfferMutationOptions(options));
     }
 
 export const getGetMyReferenceWishlistUrl = () => {

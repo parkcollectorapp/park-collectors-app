@@ -1,0 +1,11 @@
+.owner-marketplace-offers { margin:20px 0; padding:20px; border-radius:18px; }
+.owner-marketplace-offers-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:14px; }
+.owner-marketplace-offers-head h2 { margin:5px 0 4px; font-size:26px; font-weight:400; color:#f3e4b9; }
+.owner-marketplace-offers-head p { margin:0; max-width:620px; }
+.owner-offer-list { display:grid; gap:10px; }
+.owner-offer-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px; border:1px solid rgba(207,171,83,.25); border-radius:13px; background:#1b1a3a; }
+.owner-offer-row>div { display:grid; gap:4px; min-width:0; }
+.owner-offer-row strong { color:#f2e6c2; }
+.owner-offer-row span,.owner-offer-row small { color:#bdb6cc; font-size:12px; }
+.owner-offer-notice { padding:10px 12px; border:1px solid rgba(160,210,150,.4); border-radius:10px; color:#c8e2b8; background:rgba(90,145,75,.12); }
+@media(max-width:640px) { .owner-marketplace-offers-head,.owner-offer-row { align-items:stretch; flex-direction:column; } }

@@ -1668,6 +1668,28 @@ export interface MarketplaceOffer {
   available: boolean;
 }
 
+export interface AdminMarketplaceOffer {
+  id: number;
+  listingId: number;
+  title: string;
+  sellerName: string;
+  buyerName: string;
+  amountCents: number;
+  askingPrice: number;
+  version: number;
+  available: boolean;
+}
+
+export interface AdminCancelMarketplaceOfferInput {
+  /** @minimum 1 */
+  version: number;
+}
+
+export interface AdminCancelMarketplaceOfferResponse {
+  success: boolean;
+  listingRemainsActive: boolean;
+}
+
 export interface MarketplaceShippingQuote {
   quoteToken: string;
   itemCents: number;
