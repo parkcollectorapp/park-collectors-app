@@ -69,6 +69,7 @@ import '@/components/account-deletion.css';
 import { CollectorProfileGate, apiFailure } from '@/components/CollectorProfileGate';
 import { toast } from '@/hooks/use-toast';
 import { catalogPhotoCredit } from '@/lib/catalogPhotoCredits';
+import { catalogDisplayCharacterTags } from '@/lib/catalogBrowseCharacters';
 import { ReleaseHistory } from '@/components/ReleaseHistory';
 import { catalogOptions, matchesCatalog } from '@/lib/catalogFilters';
 import './release-history.css';
@@ -211,7 +212,7 @@ function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }
     <div className="bucket-details">
       <Link href={`/bucket/${bucket.id}`} className="bucket-title story">{bucket.name}</Link>
       <p className="bucket-meta">{releaseSummary}</p>
-      <div className="bucket-tags">{bucket.characters?.slice(0, 2).map(c => <span key={c}>{c}</span>)}</div>
+      <div className="bucket-tags">{catalogDisplayCharacterTags(bucket.characters ?? []).slice(0, 2).map(c => <span key={c}>{c}</span>)}</div>
       <div className="bucket-insights">
         <span><Star size={13} fill={bucket.aiRatings ? 'currentColor' : 'none'} />{bucket.aiRatings ? `${bucket.aiRatings.source ? 'Guide' : 'AI'} ${bucket.aiRatings.overallRating} / 5` : 'AI rating pending'}</span>
         <span>{bucket.marketValue ? `${formatMoney(bucket.marketValue.low, bucket.marketValue.currency)}–${formatMoney(bucket.marketValue.high, bucket.marketValue.currency)}` : 'Value not verified'}</span>
@@ -327,7 +328,7 @@ function BucketDetail() {
         <BehindBucket story={bucket.behindBucketStory} placement="story" />
         <div className="gold-line" />
         <p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p>
-        <TagGroup label="Characters" values={bucket.characters} />
+        <TagGroup label="Characters" values={catalogDisplayCharacterTags(bucket.characters)} />
         <TagGroup label="Season" values={bucket.seasons} />
         <TagGroup label="Festival" values={bucket.festivals} />
         <ReleaseHistory bucket={bucket} />

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Bucket } from '@workspace/api-client-react';
 import { catalogCharacterGroups } from './catalogCharacterGroups';
+import { catalogDisplayCharacterTags } from './catalogBrowseCharacters';
 import { catalogOptions, matchesCatalog, type CatalogFilters } from './catalogFilters';
 import { CatalogCharacterGroups } from '@/components/CatalogCharacterGroups';
 
@@ -29,6 +30,23 @@ describe('catalog character browsing', () => {
     expect(catalogCharacterGroups([releaseTagged])[0].character).toBe('Mickey Mouse');
     expect(catalogCharacterGroups([stitch], 'Angel')[0].character).toBe('Angel');
     expect(matchesCatalog(stitch, '', { ...filters, character: 'Angel' })).toBe(true);
+  });
+
+  it('groups Minnie and Minnie Mouse tags together without changing the catalog records', () => {
+    const minnie = makeBucket('minnie-short', 'Sweethearts Nite Minnie Balloon', ['Minnie']);
+    const minnieMouse = makeBucket('minnie-full', 'Minnie Mouse Easter Egg', ['Minnie Mouse']);
+    const groups = catalogCharacterGroups([minnie, minnieMouse]);
+
+    expect(groups.map(group => group.character)).toEqual(['Minnie Mouse']);
+    expect(groups[0].buckets.map(bucket => bucket.id).sort()).toEqual(['minnie-full', 'minnie-short']);
+    expect(catalogOptions([minnie, minnieMouse], 'character')).toEqual(['Minnie Mouse']);
+    for (const item of [minnie, minnieMouse]) {
+      expect(matchesCatalog(item, '', { ...filters, character: 'Minnie Mouse' })).toBe(true);
+      expect(matchesCatalog(item, 'Minnie Mouse', filters)).toBe(true);
+    }
+    expect(catalogDisplayCharacterTags(['Minnie', 'Minnie Mouse'])).toEqual(['Minnie Mouse']);
+    expect(minnie.characters).toEqual(['Minnie']);
+    expect(minnieMouse.characters).toEqual(['Minnie Mouse']);
   });
 
   it('retains text search and all six combinable release filters before grouping', () => {

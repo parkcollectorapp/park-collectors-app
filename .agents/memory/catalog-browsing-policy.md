@@ -20,11 +20,11 @@ and release facts. Extend relevant associations for new designs; do not invent
 movie origins for original park characters or infer park availability from a
 character's franchise.
 
-Bucket browsing must offer a Star Wars shortcut covering the franchise's characters, droids, and vehicles. Every bucket with Mickey in its title belongs under Mickey Mouse.
+Bucket browsing must offer a Star Wars shortcut covering the franchise's characters, droids, and vehicles. Every bucket with Mickey in its title belongs under Mickey Mouse. Treat “Minnie” and “Minnie Mouse” as one Minnie Mouse character group.
 
-**Why:** The owner requested quick Star Wars browsing and a single Mickey Mouse group instead of separate Mickey-name variants.
+**Why:** The owner requested quick Star Wars browsing and a single Mickey Mouse group instead of separate Mickey-name variants, then clarified that Minnie and Minnie Mouse are the same character.
 
-**How to apply:** Apply these as display/filter aliases across grouped designs and release names without merging records or changing member ownership. Preserve all six combinable release filters.
+**How to apply:** Apply these as display/filter aliases across grouped designs and release names without merging records or changing stored catalog tags or member ownership. Preserve all six combinable release filters.
 
 Jabba the Hutt, BDX-Droid, Tauntaun, TIE Fighter, AT-AT, Salvaged Protocol Droid, Salvaged Clone Trooper Helmet, MSE-6 Mouse Droid, and Han Solo must have their own character groups while also carrying the Star Wars tag.
 

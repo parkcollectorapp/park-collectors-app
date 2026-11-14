@@ -16,11 +16,12 @@ export function catalogOptions(buckets: Bucket[], key: keyof CatalogFilters): st
 export function matchesCatalog(bucket: Bucket, search: string, filters: CatalogFilters): boolean {
   const query = normalizeCatalogSearch(search);
   const releaseYearQuery = /^\d{4}$/.test(query) ? query : '';
-  const text = normalizeCatalogSearch([bucket.name, ...catalogSearchTerms(bucket.name), ...bucket.characters, ...bucket.releases.flatMap(release => [
-    release.name, release.year, release.park, release.destination, release.notes,
-    ...catalogSearchTerms(release.name),
-    ...release.characters, ...release.seasons, ...release.festivals,
-  ])].join(' '));
+  const text = normalizeCatalogSearch([bucket.name, ...catalogSearchTerms(bucket.name), ...bucket.characters,
+    ...catalogBrowseCharacters(bucket), ...bucket.releases.flatMap(release => [
+      release.name, release.year, release.park, release.destination, release.notes,
+      ...catalogSearchTerms(release.name),
+      ...release.characters, ...catalogBrowseCharacters(release), ...release.seasons, ...release.festivals,
+    ])].join(' '));
   return (Boolean(releaseYearQuery) || text.includes(query)) && bucket.releases.some(release =>
     (!releaseYearQuery || String(release.year) === releaseYearQuery) &&
     (!filters.year || String(release.year) === filters.year) &&
