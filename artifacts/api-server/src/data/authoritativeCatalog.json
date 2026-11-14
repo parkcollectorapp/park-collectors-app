@@ -6725,10 +6725,11 @@
     "datePrecision": "Exact",
     "destination": "Tokyo Disney Resort",
     "park": "Tokyo Disneyland / Tokyo DisneySea",
-    "notes": "Character design",
+    "notes": "Released July 1, 2026 at both Tokyo Disneyland and Tokyo DisneySea. Baymax's head and left hand move. Regular popcorn: ¥3,100; BB Pop at The Big Pop: ¥3,300. Original selling locations and popcorn flavors are listed in the collector guide; availability may have changed.",
     "verification": "Strong",
     "characters": [
-      "Baymax"
+      "Baymax",
+      "Mochi"
     ],
     "seasons": [],
     "festivals": [],

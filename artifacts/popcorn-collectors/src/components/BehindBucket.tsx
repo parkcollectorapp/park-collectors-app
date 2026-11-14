@@ -5,7 +5,7 @@ import "./behind-bucket.css";
 export function BehindBucket({ story, placement = "all" }: { story?: string | null; placement?: "all" | "story" | "sidebar" }) {
   const paragraphs = story?.split(/\n{2,}/).map(part => part.trim()).filter(Boolean) ?? [];
   const intro = paragraphs[0]?.replace(/:$/, "");
-  const namedHeadings = new Set(["Why This Bucket Matters", "Did You Know?", "Why Collectors Love It", "Preservation Tips", "Display Tips", "Award Recommendation", "Collector's Snapshot", "One-Liner", "The Story", "Collector Spotlight — Figment's Christmas Makeover", "Another Fun Fact", "Collector's Memory", "Design Highlights", "Buying Checklist", "Collector's Note", "Collector's Takeaway", "Collector's Score", "Quick Facts", "Estimated Market Value", "Collector's Checklist", "Editor's Assessment", "Collector's Verdict", "Publication Note"]);
+  const namedHeadings = new Set(["Why This Bucket Matters", "Did You Know?", "Why Collectors Love It", "Preservation Tips", "Display Tips", "Award Recommendation", "Collector's Snapshot", "One-Liner", "The Story", "Collector Spotlight — Figment's Christmas Makeover", "Collector Spotlight — Protecting the Popcorn", "Another Fun Fact", "Collector's Memory", "Design Highlights", "Buying Checklist", "Collector's Note", "Collector's Takeaway", "Collector's Score", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Checklist", "Editor's Assessment", "Collector's Verdict", "Publication Note", "Source Note"]);
   const sections: { heading: string; paragraphs: string[] }[] = [];
   let namedSection = false;
   for (const paragraph of paragraphs.slice(1)) {

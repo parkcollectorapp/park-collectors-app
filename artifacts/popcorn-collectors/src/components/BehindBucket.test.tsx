@@ -3,8 +3,27 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BehindBucket } from "./BehindBucket";
 import stories from "../../../api-server/src/data/behindBucketStories.json";
+import { baymaxMochiStory } from "../../../api-server/src/data/baymaxMochiStory";
 
 describe("BehindBucket", () => {
+  it("renders the Baymax & Mochi collector guide in the Mickey Train format", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "story" }));
+    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "sidebar" }));
+    for (const heading of ["Collector's Snapshot", "The Story", "Design Highlights", "Buying Checklist", "Why This Bucket Matters", "Did You Know?", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Verdict"]) {
+      expect(story).toContain(`<h3>${heading.replace(/'/g, "&#x27;")}</h3>`);
+    }
+    for (const detail of ["July 1, 2026", "¥3,100", "¥3,300", "Mochi ranks highest", "Tokyo DisneySea"]) {
+      expect(story).toContain(detail);
+    }
+    expect(story).toContain("4.7 / 5");
+    expect(story).toContain("not evidence of a completed sale");
+    for (const heading of ["Preservation Tips", "Display Tips", "Award Recommendation"]) {
+      expect(sidebar).toContain(`<h3>${heading}</h3>`);
+      expect(story).not.toContain(`<h3>${heading}</h3>`);
+    }
+    expect(story).not.toContain("images.openai.com");
+  });
+
   it("formats Figment like Toy Story with a full guide and separate care and award sidebar", () => {
     const story = renderToStaticMarkup(createElement(BehindBucket, { story: stories["369"], placement: "story" }));
     const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["369"], placement: "sidebar" }));

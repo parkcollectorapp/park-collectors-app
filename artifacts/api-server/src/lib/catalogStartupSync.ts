@@ -4,6 +4,8 @@ import ownerGuide from "../data/ownerCollectorGuide.json";
 import originalPrices from "../data/originalPrices.json";
 import rareFacts from "../data/rareFacts.json";
 import behindBucketStories from "../data/behindBucketStories.json";
+import { baymaxMochiStory } from "../data/baymaxMochiStory";
+const defaultBehindBucketStories = { ...behindBucketStories, "347": baymaxMochiStory };
 
 type Client = PoolClient;
 type Row = Record<string, any>;
@@ -32,7 +34,7 @@ export async function syncRareFacts(client: Client, facts: Record<string, string
 // so later batches can add stories without clearing previously supplied text.
 export async function syncBehindBucketStories(
   client: Client,
-  stories: Record<string, string | null> = behindBucketStories,
+  stories: Record<string, string | null> = defaultBehindBucketStories,
 ) {
   for (const [id, story] of Object.entries(stories)) {
     await client.query(
