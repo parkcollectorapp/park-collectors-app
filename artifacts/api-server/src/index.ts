@@ -1,6 +1,6 @@
 import { logger } from "./lib/logger";
 import { syncAuthoritativeCatalog } from "./lib/catalogStartupSync";
-import { initializeMembership } from "./lib/membershipEnrollment";
+import { initializeCollectorProfileDefaults } from "./lib/membershipEnrollment";
 import { initializeStripe } from "./stripeClient";
 import { applyApprovedCollectionTransfers } from "./lib/ownerCollectionTransfer";
 import { applyApprovedAccountCleanups } from "./lib/approvedAccountCleanup";
@@ -8,7 +8,6 @@ import { startWelcomeWorker } from "./lib/memberWelcomes";
 import { startMarketplaceEmailWorker } from "./lib/marketplaceEmails";
 import { startOrderDeliveryWorker } from "./lib/orderDeliveryNotifications";
 import { startShippingDeadlineWorker } from "./lib/shippingDeadlineWorker";
-import { startReferralWorker } from "./lib/referrals";
 import { startMemberNotificationWorker } from "./lib/memberNotifications";
 import { startReleaseRequestWorker } from "./lib/releaseRequestWorker";
 import { initializeResellerListings } from "./lib/resellerListings";
@@ -35,7 +34,7 @@ async function start() {
   await initializeResellerListings();
   const catalog = await syncAuthoritativeCatalog();
   logger.info({ catalog }, "Authoritative catalog synchronized");
-  await initializeMembership();
+  await initializeCollectorProfileDefaults();
   const figmentRelease=await initializeFigmentHolidayRelease();
   logger.info({figmentRelease},"Owner-approved Figment preorder initialized");
   const christmasTruckRequest = await initializeChristmasTruckRequest();
@@ -55,7 +54,6 @@ async function start() {
   startMarketplaceEmailWorker();
   startOrderDeliveryWorker();
   startShippingDeadlineWorker();
-  startReferralWorker();
   startMemberNotificationWorker();
   startReleaseRequestWorker();
   app.listen(port, (err) => {

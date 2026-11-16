@@ -60,7 +60,6 @@ export * from './getMemberNotificationInboxParams';
 export * from './getMemberNotificationInboxStatus';
 export * from './getMemberUsageReportParams';
 export * from './getMemberUsageReportWeeks';
-export * from './getMyReferrals200';
 export * from './getOwnerSalesReportParams';
 export * from './getReleaseResearchInboxParams';
 export * from './getReleaseResearchInboxStatus';

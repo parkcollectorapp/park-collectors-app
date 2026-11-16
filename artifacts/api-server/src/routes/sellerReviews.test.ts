@@ -15,8 +15,8 @@ mock.module(new URL("../lib/collectorAccess.ts", import.meta.url).href, { namedE
   currentUserId: (req: Request) => req.get("x-test-user") ?? null,
   isAdminEmail: (email: string) => email === "owner@example.invalid",
 } });
-mock.module(new URL("../lib/membershipAccess.ts", import.meta.url).href, { namedExports: {
-  getMembership: async (id: string) => ({ hasAccess: id !== "lapsed" }),
+mock.module(new URL("../lib/collectorProfileAccess.ts", import.meta.url).href, { namedExports: {
+  hasCompletedCollectorProfile: async () => true,
 } });
 mock.module(new URL("../stripeClient.ts", import.meta.url).href, { namedExports: {
   stripeReady: () => false,
@@ -59,8 +59,8 @@ test("verified-delivery feedback: buyer only, one per purchase, validated, persi
     assert.equal((await review(undefined, 1)).status, 401);
     assert.equal((await request(undefined, "/sellers/seller/reviews")).status, 401);
     assert.equal((await review("missing", 1)).status, 403);
-    assert.equal((await review("lapsed", 1)).status, 402);
-    assert.equal((await request("lapsed", "/sellers/seller/reviews")).status, 402);
+    assert.notEqual((await review("lapsed", 1)).status, 402);
+    assert.notEqual((await request("lapsed", "/sellers/seller/reviews")).status, 402);
     for (const user of ["seller", "other", "owner"]) assert.equal((await review(user, 1)).status, 404);
     assert.equal((await review("buyer", 999)).status, 404);
     for (const rating of [0, 6, 1.5, null]) assert.equal((await review("buyer", 1, { rating })).status, 400);

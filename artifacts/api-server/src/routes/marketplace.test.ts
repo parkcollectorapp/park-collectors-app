@@ -34,8 +34,8 @@ mock.module(new URL("../lib/collectorAccess.ts", import.meta.url).href, { namedE
   currentUserId: (req: Request) => req.get("x-test-user") ?? null,
   isAdminEmail: (email: string) => email === "owner@example.invalid",
 } });
-mock.module(new URL("../lib/membershipAccess.ts", import.meta.url).href, { namedExports: {
-  getMembership: async (id: string) => ({ hasAccess: id !== "lapsed" }),
+mock.module(new URL("../lib/collectorProfileAccess.ts", import.meta.url).href, { namedExports: {
+  hasCompletedCollectorProfile: async () => true,
 } });
 mock.module(new URL("../stripeClient.ts", import.meta.url).href, { namedExports: {
   stripeReady: () => false,
@@ -43,7 +43,7 @@ mock.module(new URL("../stripeClient.ts", import.meta.url).href, { namedExports:
 } });
 after(() => mock.restoreAll());
 
-test("orders and shipping details are private to buyer/seller/owner; lapsed members cannot buy or sell", async () => {
+test("orders and shipping details are private to buyer/seller/owner; expired legacy access does not block members", async () => {
   const { default: routes } = await import("./marketplace");
   const app = express(); app.use(express.json()); app.use("/api", routes);
   const server = createServer(app); server.listen(0, "127.0.0.1"); await once(server, "listening");
@@ -57,7 +57,7 @@ test("orders and shipping details are private to buyer/seller/owner; lapsed memb
     assert.equal((await request()).status, 401);
     const trackingPath = `/orders/${orderId}/tracking`;
     assert.equal((await request(undefined, trackingPath)).status, 401);
-    assert.equal((await request("lapsed", trackingPath)).status, 402);
+    assert.notEqual((await request("lapsed", trackingPath)).status, 402);
     assert.equal((await request("outsider", trackingPath)).status, 404);
     assert.equal((await request("buyer", "/orders/not-valid/tracking")).status, 400);
     for (const user of ["buyer", "seller", "owner"]) {
@@ -71,7 +71,7 @@ test("orders and shipping details are private to buyer/seller/owner; lapsed memb
     assert.equal((await request(undefined, "/reseller-rankings")).status, 401);
     assert.equal((await request("missing")).status, 403);
     for (const path of ["/orders", "/payouts", "/reseller-rankings", "/onboard", "/listings/1/checkout", `/orders/${orderId}/action`]) {
-      assert.equal((await request("lapsed", path, !["/orders", "/payouts", "/reseller-rankings"].includes(path))).status, 402);
+      assert.notEqual((await request("lapsed", path, !["/orders", "/payouts", "/reseller-rankings"].includes(path))).status, 402);
     }
     for (const user of ["buyer", "seller", "owner"]) {
       const response = await request(user);

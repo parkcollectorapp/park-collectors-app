@@ -5,7 +5,7 @@ import { SubmitSellerReviewBody } from "@workspace/api-zod";
 import { pool } from "@workspace/db";
 import { cancellationBalance } from "../lib/cancellationFees";
 import { currentUserId, isAdminEmail } from "../lib/collectorAccess";
-import { getMembership } from "../lib/membershipAccess";
+import { hasCompletedCollectorProfile } from "../lib/collectorProfileAccess";
 import { MarketplaceError } from "../lib/marketplacePolicy";
 import { QuoteOrderLabelBody, BuyOrderLabelBody } from "@workspace/api-zod";
 import { SHIPPING_CONFIG } from "../lib/shippingConfig";
@@ -88,7 +88,6 @@ async function member(req: Request) {
   if (!id) throw new MarketplaceError("Sign in is required.", 401);
   const { rows: [profile] } = await pool.query("SELECT id,email,group_confirmed FROM collector_profiles WHERE id=$1", [id]);
   if (!profile?.group_confirmed) throw new MarketplaceError("Complete your collector profile first.", 403);
-  if (!(await getMembership(id))?.hasAccess) throw new MarketplaceError("Active membership is required.", 402);
   return { id, email: profile.email as string, admin: isAdminEmail(profile.email) };
 }
 
@@ -211,7 +210,7 @@ router.post("/collectors/marketplace/listings/:id/checkout", run(async (req, res
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) throw new MarketplaceError("Invalid listing.", 400);
   const { rows: [seller] } = await pool.query("SELECT member_id FROM listings WHERE id=$1", [id]);
-  if (!seller || !(await getMembership(seller.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
+  if (!seller || !(await hasCompletedCollectorProfile(seller.member_id))) throw new MarketplaceError("This seller is not currently eligible to sell.");
   const body = CheckoutListingBody.safeParse(req.body);
   if (!body.success) throw new MarketplaceError("A shipping quote and complete delivery address are required.", 400);
   res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req), { quoteToken: body.data.quoteToken, address: body.data.address, listingIds:body.data.listingIds,quantities:body.data.quantities })));
@@ -227,7 +226,7 @@ router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (re
   if (!listing || listing.type === "trade" || !["listed", "reserved"].includes(listing.status)) throw new MarketplaceError("Listing unavailable.", 404);
   if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval.", 409);
   if (listing.member_id === viewer.id) throw new MarketplaceError("You cannot buy your own listing.", 400);
-  if (!(await getMembership(listing.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
+  if (!(await hasCompletedCollectorProfile(listing.member_id))) throw new MarketplaceError("This seller is not currently eligible to sell.");
   const selection = await checkoutSelection(pool,id,viewer.id,body.data.listingIds,false,body.data.quantities);
   if (selection.rows.some(row=>row.quantity_available<(body.data.quantities?.[row.id]??1)))
     throw new MarketplaceError("The requested quantity is no longer available.",409);

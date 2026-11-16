@@ -6,7 +6,6 @@
  */
 
 export interface Member {
-  freeYearMember?: boolean;
   id: string;
   name: string;
   ownedCount: number;

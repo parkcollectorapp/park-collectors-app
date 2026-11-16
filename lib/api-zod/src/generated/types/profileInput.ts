@@ -16,8 +16,6 @@ export interface ProfileInput {
   /** @maxLength 120 */
   tradingPolicySignature?: string;
   memberType?: ProfileInputMemberType;
-  /** @maxLength 40 */
-  referralCode?: string;
   /**
      * @minLength 1
      * @maxLength 120

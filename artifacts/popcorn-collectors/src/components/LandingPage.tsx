@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { Link } from 'wouter';
 import {
-  ArrowRight, BadgeCheck, BellRing, BookOpen, Camera, Crown, EyeOff, Gem,
+  ArrowRight, BadgeCheck, BellRing, BookOpen, Camera, EyeOff, Gem,
   ListChecks, Repeat, Star, Tag, Users,
 } from 'lucide-react';
-import { useMembershipStatus } from '@/hooks/use-membership';
+import { FreeAccessNote } from '@/components/Membership';
 import './landing-page.css';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
@@ -13,10 +13,6 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function JoinCta({ id }: { id: string }) {
   return <Link href="/sign-up" className="lp-btn lp-btn-gold" data-testid={`link-join-${id}`}>Join for free <ArrowRight size={17} aria-hidden="true" /></Link>;
-}
-
-function SpotsCounter({ id }: { id: string }) {
-  return <p className="lp-counter" data-testid={`text-spots-${id}`}>Free for everyone — no subscription or credit card required.</p>;
 }
 
 const features = [
@@ -31,9 +27,6 @@ const features = [
 ];
 
 export function LandingPage() {
-  const { data: membership } = useMembershipStatus();
-  const catalogCount = membership?.catalogCount;
-
   useEffect(() => {
     const prevTitle = document.title;
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
@@ -41,9 +34,9 @@ export function LandingPage() {
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
     const prevDesc = meta.content;
     document.title = 'The Park Collectors App — Catalog, Checklist & Trading';
-    meta.content = `The Park Collectors App helps you catalog, value, and trade park-day collectibles, including popcorn buckets, pins, Loungefly, sippers, medallions, and ears. ${catalogCount == null ? 'Explore the worldwide catalog' : `Explore all ${catalogCount} cataloged designs`}. Free membership for everyone. Marketplace seller fees apply.`;
+    meta.content = 'The Park Collectors App helps you catalog, value, and trade park-day collectibles, including popcorn buckets, pins, Loungefly, sippers, medallions, and ears. App access is free for every member; marketplace selling fees apply only when you sell.';
     return () => { document.title = prevTitle; if (created) meta?.remove(); else if (meta) meta.content = prevDesc; };
-  }, [catalogCount]);
+  }, []);
 
 
   return <div className="lp">
@@ -57,7 +50,7 @@ export function LandingPage() {
         <JoinCta id="hero" />
         <Link href="/sign-in" className="lp-btn lp-btn-quiet" data-testid="link-signin-hero">Sign in</Link>
       </div>
-      <SpotsCounter id="hero" />
+      <FreeAccessNote />
     </section>
 
     {/* 2 FEATURES */}
@@ -66,8 +59,7 @@ export function LandingPage() {
       <ul className="lp-features">
         {features.map(({ icon: Icon, title, text }, i) => <li key={title} className={`lp-feature ${i === 0 ? 'lp-feature-lead' : ''}`}>
           <span className="lp-feature-icon" aria-hidden="true">{i === 0 ? <Camera size={20} /> : <Icon size={20} />}</span>
-          <h3>{title}</h3><p>{i === 0 && catalogCount != null ? `All ${catalogCount} premium buckets released worldwide, in one place — with photos for the designs we have them for.` : text}</p>
-          {i === 0 && catalogCount != null && <span className="lp-big-num" aria-hidden="true">{catalogCount}</span>}
+          <h3>{title}</h3><p>{text}</p>
         </li>)}
       </ul>
     </section>
@@ -84,20 +76,19 @@ export function LandingPage() {
 
     {/* 4 PRICING */}
     <section className="lp-section" aria-labelledby="lp-pricing">
-      <div className="lp-head"><p className="lp-eyebrow">Membership</p><h2 id="lp-pricing" className="story">Free for every collector</h2>
-        <p className="lp-lede">Enjoy the app without a membership charge. Marketplace seller fees still apply when you sell.</p></div>
+      <div className="lp-head"><p className="lp-eyebrow">Membership</p><h2 id="lp-pricing" className="story">Free for every member</h2>
+        <p className="lp-lede">Use every member feature at no cost. The only app fees are marketplace selling fees.</p></div>
       <div className="lp-prices">
-        <article className="lp-price lp-price-founder" aria-labelledby="lp-plan-founder">
-          <span className="lp-badge"><Crown size={13} aria-hidden="true" /> All members</span>
-          <h3 id="lp-plan-founder">Free membership</h3>
-          <p className="lp-amount">$0 <small>membership fees</small></p>
-          <p>Track your collections, build wishlists, message members, and browse every catalog. No trial, card, or paid plan required.</p>
-          <SpotsCounter id="pricing" />
+        <article className="lp-price lp-price-free" aria-labelledby="lp-plan-free">
+          <span className="lp-badge"><BadgeCheck size={13} aria-hidden="true" /> All members</span>
+          <h3 id="lp-plan-free">Free app access</h3>
+          <p className="lp-amount">Free <small>for everyone</small></p>
+          <p>Browse the catalog, track your collection, build wishlists, chat with members, and get new-release alerts. No payment or expiry.</p>
         </article>
         <article className="lp-price" aria-labelledby="lp-plan-marketplace">
           <span className="lp-badge lp-badge-quiet"><BadgeCheck size={13} aria-hidden="true" /> Marketplace</span>
           <h3 id="lp-plan-marketplace">Seller fees only</h3>
-          <p>Existing marketplace platform and processing fees are deducted from seller proceeds. Review your itemized fee summary when creating a listing.</p>
+          <p>Marketplace selling fees are charged to sellers only when they sell. Review the itemized fee summary when creating a listing.</p>
         </article>
       </div>
       <div className="lp-center"><JoinCta id="pricing" /></div>
@@ -109,15 +100,15 @@ export function LandingPage() {
       <div className="lp-faq">
         <details><summary>Why do I need to be in the Facebook group?</summary><p>Trading only works when people trust each other. Tying the app to the {groupName} means the collectors you buy from, sell to and trade with are part of a community with its own history and reputation. The app cannot verify group membership for you, so we ask you to join first.</p></details>
         <details><summary>What happens to my email and data?</summary><p>We never sell, rent or share your information with anyone for their marketing. Collections and wishlists are shared with signed-in members by default; either can be made private in your account settings. Contact details stay hidden unless you opt in. To run the app we use a few service providers that process data only to do their job: Clerk for sign-in, Stripe for payments and Resend for email. Details are in the <Link href="/privacy">Privacy Policy</Link>.</p></details>
-        <details><summary>Does membership cost anything?</summary><p>No. The app is free for everyone, with no trial, expiration, or subscription.</p></details>
-        <details><summary>When do fees apply?</summary><p>Only marketplace sellers pay the existing platform and payment-processing fees. Buyers still pay their item price and shipping at checkout.</p></details>
+        <details><summary>Does app access cost anything?</summary><p>No. Every member can use the app for free, with no subscription or expiration. Marketplace selling fees apply only when you sell.</p></details>
+        <details><summary>When do fees apply?</summary><p>Only when you sell through the marketplace. The seller fees are disclosed before a listing is submitted; buyers pay the item price and shipping at checkout.</p></details>
       </div>
     </section>
 
     {/* 6 FINAL CTA */}
     <section className="lp-final" aria-labelledby="lp-final-title">
       <h2 id="lp-final-title" className="story">Your shelf is waiting.</h2>
-      <SpotsCounter id="final" />
+      <FreeAccessNote />
       <div className="lp-hero-actions"><JoinCta id="final" /><a href={groupUrl} target="_blank" rel="noreferrer" className="lp-btn lp-btn-quiet" data-testid="link-group-final">Join the Facebook group</a></div>
     </section>
     <footer id="lp-footer" className="lp-footer">

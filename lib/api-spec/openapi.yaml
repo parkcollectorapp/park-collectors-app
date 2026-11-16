@@ -312,23 +312,6 @@
     "/collectors/notifications/unsubscribe": {
       "post":{"operationId":"unsubscribeMemberPush","tags":["collectors"],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberPushRemoval"}}}},"responses":{"200":{"description":"Device unsubscribed","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationResult"}}}}}}
     },
-    "/collectors/referrals": {
-      "get": {
-        "operationId": "getMyReferrals", "tags": ["collectors"],
-        "responses": { "200": { "description": "Private referral reward totals",
-          "content": { "application/json": { "schema": {
-            "type": "object",
-            "required": ["eligible","code","totalReferrals","earnedMonths","creditedMonths","pendingCreditMonths","billingCreditCents","syncError"],
-            "properties": {
-              "eligible": {"type":"boolean"}, "code":{"type":["string","null"]},
-              "totalReferrals":{"type":"integer"}, "earnedMonths":{"type":"integer"},
-              "creditedMonths":{"type":"integer"}, "pendingCreditMonths":{"type":"integer"},
-              "billingCreditCents":{"type":["integer","null"]}, "syncError":{"type":"boolean"}
-            }
-          } } }
-        } }
-      }
-    },
     "/collectors/admin/sales-report": {
       "get": {
         "operationId": "getOwnerSalesReport",
@@ -1312,7 +1295,7 @@
           "message": { "type": ["string", "null"] }
         }
       },
-      "ChatMember":{"type":"object","required":["id","name","freeYearMember"],"properties":{"id":{"type":"string"},"name":{"type":"string"},"freeYearMember":{"type":"boolean"}}},
+      "ChatMember":{"type":"object","required":["id","name"],"properties":{"id":{"type":"string"},"name":{"type":"string"}}},
       "ChatMessage":{"type":"object","required":["id","senderId","body","createdAt"],"properties":{"id":{"type":"integer"},"senderId":{"type":"string"},"senderName":{"type":"string"},"body":{"type":"string"},"createdAt":{"type":"string","format":"date-time"}}},
       "ChatConversation":{"type":"object","required":["id","member","lastMessage","unreadCount","blockedByMe","blockedByThem","updatedAt"],"properties":{"id":{"type":"string"},"member":{"$ref":"#/components/schemas/ChatMember"},"lastMessage":{"type":["string","null"]},"unreadCount":{"type":"integer"},"blockedByMe":{"type":"boolean"},"blockedByThem":{"type":"boolean"},"updatedAt":{"type":"string","format":"date-time"}}},
       "ChatThread":{"type":"object","required":["conversation","messages","hasMore"],"properties":{"conversation":{"$ref":"#/components/schemas/ChatConversation"},"messages":{"type":"array","items":{"$ref":"#/components/schemas/ChatMessage"}},"hasMore":{"type":"boolean"}}},
@@ -1413,8 +1396,7 @@
               "status":{"type":"string","enum":["pending","approved","rejected"]},
               "reviewNote":{"type":"string"},"reviewedAt":{"type":["string","null"]},
               "bucketName":{"type":"string"},"destination":{"type":"string"},"park":{"type":"string"},
-              "memberName":{"type":"string"},"memberEmail":{"type":"string"},
-              "memberFreeYearMember":{"type":"boolean"}
+              "memberName":{"type":"string"},"memberEmail":{"type":"string"}
             }
           }
         ]
@@ -1723,7 +1705,6 @@
         "type": "object",
         "properties": {
           "memberType": { "type": ["string", "null"], "enum": ["Collector", "Admirer", "Disney Shopper", null] },
-          "freeYearMember": { "type": "boolean" },
           "id": {
             "type": "string"
           },
@@ -1774,7 +1755,6 @@
           "tradingPolicyVersion": { "type": "string", "maxLength": 40 },
           "tradingPolicySignature": { "type": "string", "maxLength": 120 },
           "memberType": { "type": "string", "enum": ["Collector", "Admirer", "Disney Shopper"] },
-          "referralCode": { "type": "string", "maxLength": 40 },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -1879,7 +1859,6 @@
           "photoSource": {"type":"string","enum":["catalog","upload"]},
           "photoIds": {"type":"array","items":{"type":"string"}},
           "photoUrls": {"type":"array","items":{"type":"string"}},
-          "sellerFreeYearMember": { "type": "boolean" },
           "shippingPrice": {"type":"number"},
           "sellerZip": {"type":["string","null"]},
           "packageWeightOz": {"type":["number","null"]},
@@ -2112,7 +2091,6 @@
       "Member": {
         "type": "object",
         "properties": {
-          "freeYearMember": { "type": "boolean" },
           "id": {
             "type": "string"
           },
@@ -2290,14 +2268,13 @@
       },
       "CollectorRankingEntry": {
         "type": "object",
-        "required": ["id", "name", "rank", "ownedCount", "percentage", "freeYearMember", "shareCollection"],
+        "required": ["id", "name", "rank", "ownedCount", "percentage", "shareCollection"],
         "properties": {
           "id": {"type": "string"},
           "name": {"type": "string"},
           "rank": {"type": "integer"},
           "ownedCount": {"type": "integer"},
           "percentage": {"type": "number"},
-          "freeYearMember": {"type": "boolean"},
           "shareCollection": {"type": "boolean"}
         }
       },

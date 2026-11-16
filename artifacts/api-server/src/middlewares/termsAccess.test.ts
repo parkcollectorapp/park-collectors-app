@@ -24,7 +24,7 @@ const origin = `http://127.0.0.1:${(server.address() as {port:number}).port}`;
 test("API blocks unsigned members including owners across member features; legal/profile/payment status routes remain reachable", async () => {
   for (const path of ["/collectors/buckets","/collectors/shelf","/collectors/messages/conversations",
     "/collectors/listings","/collectors/admin/designs","/storage/public-objects/bucket-photos/1.jpg",
-    "/marketplace/orders","/membership/checkout"]) {
+    "/marketplace/orders"]) {
     accepted = false;
     const blocked = await fetch(origin+path, {headers:{"x-test-user":"owner-fixture"}});
     assert.equal(blocked.status,403,path);
@@ -34,7 +34,7 @@ test("API blocks unsigned members including owners across member features; legal
   }
   accepted = false;
   for (const path of ["/collectors/terms","/collectors/terms/arbitration-opt-out","/collectors/me",
-    "/membership/me","/membership/status","/healthz","/stripe/webhook"]) {
+    "/healthz","/stripe/webhook"]) {
     assert.equal((await fetch(origin+path,{headers:{"x-test-user":"fixture"}})).status,200,path);
   }
 });

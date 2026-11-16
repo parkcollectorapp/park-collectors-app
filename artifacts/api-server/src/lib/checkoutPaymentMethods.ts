@@ -23,6 +23,3 @@ const CHECKOUT_WITHOUT_PAYMENT_PLANS = {
 } satisfies Pick<Stripe.Checkout.SessionCreateParams, "ui_mode" | "excluded_payment_method_types">;
 
 export const MARKETPLACE_CHECKOUT_OPTIONS = { ...CHECKOUT_WITHOUT_PAYMENT_PLANS };
-
-export const MEMBERSHIP_PAYMENT_METHOD_POLICY = "membership-wallets-only";
-export const MEMBERSHIP_CHECKOUT_OPTIONS = { ...CHECKOUT_WITHOUT_PAYMENT_PLANS };

@@ -7,7 +7,7 @@ export class ChatError extends Error {
 }
 
 const conversationSql = `
- SELECT c.id,jsonb_build_object('id',p.id,'name',p.name,'freeYearMember',coalesce(p.free_access_until > now(),false)) AS member,
+ SELECT c.id,jsonb_build_object('id',p.id,'name',p.name) AS member,
  (SELECT body FROM member_messages m WHERE m.conversation_id=c.id ORDER BY id DESC LIMIT 1) AS "lastMessage",
  (SELECT count(*)::int FROM member_messages m WHERE m.conversation_id=c.id AND m.sender_id<>$1
    AND m.id>CASE WHEN c.member_one=$1 THEN c.read_one ELSE c.read_two END) AS "unreadCount",

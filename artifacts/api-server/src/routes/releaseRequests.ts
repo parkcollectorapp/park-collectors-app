@@ -6,7 +6,6 @@ import {
   QuoteReleaseRequestShippingBody,QuoteReleaseRequestShippingResponse,
 } from '@workspace/api-zod';
 import { currentUserId,isAdminEmail } from '../lib/collectorAccess';
-import { getMembership } from '../lib/membershipAccess';
 import { getStripeClient,stripeReady } from '../stripeClient';
 import { MarketplaceError } from '../lib/marketplacePolicy';
 import { ReleaseRequests } from '../lib/releaseRequests';
@@ -22,7 +21,7 @@ async function viewer(req:Request) {
   const id=currentUserId(req);
   if(!id) throw new MarketplaceError('Sign in to use release requests.',401);
   const {rows:[profile]}=await pool.query('SELECT id,email,member_type,group_confirmed FROM collector_profiles WHERE id=$1',[id]);
-  if(!profile?.group_confirmed||!(await getMembership(id))?.hasAccess) throw new MarketplaceError('Complete your collector profile first.',403);
+  if(!profile?.group_confirmed) throw new MarketplaceError('Complete your collector profile first.',403);
   return {id,email:profile.email as string,admin:isAdminEmail(profile.email),shopper:profile.member_type==='Disney Shopper'};
 }
 function origin(req:Request) {

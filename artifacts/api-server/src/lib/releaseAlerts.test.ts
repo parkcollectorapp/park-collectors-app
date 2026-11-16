@@ -37,9 +37,9 @@ const database = {
   }),
 };
 mock.module("@workspace/db", { namedExports: { ...tables, db: database } });
-let membershipAccess = true;
-mock.module(new URL("./membershipAccess.ts", import.meta.url).href, {
-  namedExports: { getMembership: async () => ({hasAccess:membershipAccess}) },
+let profileComplete = true;
+mock.module(new URL("./collectorProfileAccess.ts", import.meta.url).href, {
+  namedExports: { hasCompletedCollectorProfile: async () => profileComplete },
 });
 mock.module("@replit/connectors-sdk", { namedExports: {
   ReplitConnectors: class { proxy = proxy; },
@@ -91,11 +91,11 @@ test("worker never emails an unconfirmed or changed design, and respects member 
   });
   await t.test("pending or paused members do not receive release emails",async () => {
     writes.length = 0;proxy.mock.resetCalls();designs=[currentDesign];due=[original];
-    membershipAccess=false;
+    profileComplete=false;
     try {
       await deliverPendingAlerts();
       assert.equal(proxy.mock.callCount(),0);
       assert.ok(writes.some(value=>value.status==="skipped"));
-    } finally {membershipAccess=true;}
+    } finally {profileComplete=true;}
   });
 });

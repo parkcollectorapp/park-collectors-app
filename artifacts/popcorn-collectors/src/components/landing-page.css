@@ -63,9 +63,7 @@
 .lp-price h3 { font-size:15px; letter-spacing:.16em; text-transform:uppercase; color:#e8cd80; margin-top:16px; }
 .lp-amount { font-family:var(--app-font-serif); font-size:52px!important; color:#fcf0ca!important; margin:4px 0 8px; line-height:1.1!important; }
 .lp-amount small { font-family:var(--app-font-sans); font-size:15px; color:#c2bdd4; }
-.lp-price-founder { border:2px solid #e2c06a; background:radial-gradient(ellipse at 50% 0,rgba(231,197,111,.2),transparent 60%),linear-gradient(160deg,#2a2558,#18173b); box-shadow:0 20px 44px rgba(4,3,26,.4); }
-.lp-price-founder .lp-counter { justify-content:flex-start; }
-.lp-price-founder.is-closed { opacity:.82; }
+.lp-price-free { border:2px solid #e2c06a; background:radial-gradient(ellipse at 50% 0,rgba(231,197,111,.2),transparent 60%),linear-gradient(160deg,#2a2558,#18173b); box-shadow:0 20px 44px rgba(4,3,26,.4); }
 .lp-badge { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; padding:6px 11px; border-radius:999px; color:#1a1730; background:#e7c56f; }
 .lp-badge-quiet { background:#2e2852; color:#e9d9a8; border:1px solid rgba(217,188,104,.4); }
 .lp-center { display:flex; justify-content:center; margin-top:26px; }

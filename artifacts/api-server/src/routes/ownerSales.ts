@@ -25,7 +25,7 @@ router.get("/collectors/admin/sales-report", async (req, res): Promise<void> => 
        OR (refunded_at >= $1 AND refunded_at < $2)`, [start, end]);
   addMarketplaceSales(months, rows);
   let membershipAvailable = false;
-  let membershipError: string | null = "Stripe membership reporting is not configured.";
+  let membershipError: string | null = "Historical membership receipt reporting is not configured.";
   let stripeMode: "live" | "test" | "unavailable" = "unavailable";
   if (process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID) {
     try {
@@ -43,7 +43,7 @@ router.get("/collectors/admin/sales-report", async (req, res): Promise<void> => 
       // A partial scan must never appear as an accurate zero or partial total.
       for (const month of months) { month.membershipPayments = 0; month.membershipCollectedCents = 0; }
       req.log?.error({ err: error }, "Owner membership sales report unavailable");
-      membershipError = "Membership receipts could not be loaded from Stripe. Retry or check Stripe permissions; marketplace figures remain available.";
+      membershipError = "Historical membership receipts could not be loaded from Stripe. Retry or check Stripe permissions; marketplace figures remain available.";
     }
   }
   const { rows: upfrontMemberships } = await pool.query<{ paid_at: Date | string; amount_cents: number }>(`

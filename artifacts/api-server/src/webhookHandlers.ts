@@ -1,7 +1,5 @@
 import { getStripeClient, getStripeSync, stripeReady } from "./stripeClient";
 import { withMarketplace } from "./lib/marketplace";
-import { processReferralEvent } from "./lib/referrals";
-import { processMembershipPaymentEvent } from "./lib/membershipPurchases";
 import { pool } from '@workspace/db';
 import { ReleaseRequests } from './lib/releaseRequests';
 
@@ -28,7 +26,5 @@ export class WebhookHandlers {
       finally{sql.release();}
     }
     await withMarketplace(service => service.processEvent(event));
-    await processReferralEvent(event);
-    await processMembershipPaymentEvent(event);
   }
 }

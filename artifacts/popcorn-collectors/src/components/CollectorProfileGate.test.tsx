@@ -26,9 +26,8 @@ vi.mock('@clerk/react', () => ({
   useClerk: () => ({ signOut: mocks.signOut }),
   useUser: mocks.useUser,
 }));
-// These tests cover the profile/FB gate; membership has its own boundary tests.
+// These tests cover sign-in, profile, and Facebook group confirmation gates.
 vi.mock('@/components/Membership', () => ({
-  MembershipCheck: ({children}: {children: import('react').ReactNode}) => children,
 }));
 vi.mock('@/components/MemberWelcome', () => ({
   MemberWelcome: ({children}: {children: import('react').ReactNode}) => children,

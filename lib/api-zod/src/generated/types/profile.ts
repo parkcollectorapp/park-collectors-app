@@ -9,7 +9,6 @@ import type { ProfileMemberType } from './profileMemberType';
 export interface Profile {
   /** @nullable */
   memberType?: ProfileMemberType;
-  freeYearMember?: boolean;
   id: string;
   name: string;
   email: string;

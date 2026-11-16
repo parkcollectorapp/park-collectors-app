@@ -9,7 +9,7 @@ import { kickMemberNotifications } from '../lib/memberNotifications';
 
 const router = Router();
 
-// The app mounts these routes behind its existing terms and membership guards.
+// The app mounts these routes behind sign-in, collector-profile, and terms checks.
 router.use(['/collectors/reference-collection', '/collectors/reference-wishlist', '/collectors/members/:memberId/reference-collection',
   '/collectors/members/:memberId/reference-wishlist','/collectors/members/:memberId/wishlist-sale'], async (req, res, next) => {
   if (res.headersSent) return;

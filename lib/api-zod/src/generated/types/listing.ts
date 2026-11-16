@@ -29,7 +29,6 @@ export interface Listing {
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
   photoUrls?: string[];
-  sellerFreeYearMember?: boolean;
   shippingPrice?: number;
   /** @nullable */
   sellerZip?: string | null;

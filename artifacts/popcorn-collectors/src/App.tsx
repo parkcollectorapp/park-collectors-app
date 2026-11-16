@@ -54,8 +54,6 @@ import type { Bucket, Listing, ListingInput, ProfileInput } from '@workspace/api
 import { AccountNotifications } from '@/components/AccountNotifications';
 import { NotificationsPage } from '@/components/NotificationsPage';
 import { PushOwnerSync } from '@/components/PushOwnerSync';
-import { ReferralCodeField } from '@/components/ReferralCodeField';
-import { captureReferralFromSearch, clearReferralCode, readReferralCode } from '@/lib/referralCapture';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useParams, useSearch } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -81,8 +79,7 @@ import { PurchaseDetailsForm } from '@/components/PurchaseDetailsForm';
 import { BucketAwardRibbon } from '@/components/BucketAwardRibbon';
 import './collection-details.css';
 import './bucket-detail.css';
-import { AccountMembership, FoundingBadge, FoundingSpotsPromo } from '@/components/Membership';
-import { isFoundingFlag, myMembershipKey } from '@/hooks/use-membership';
+import { AccountMembership, FreeAccessNote } from '@/components/Membership';
 
 import { ProfileShelfTabs } from '@/components/ProfileShelfTabs';
 import { CollectorRankingsView } from '@/components/CollectorRankings';
@@ -114,8 +111,6 @@ import { collectorCategoryLabel, listingCollectorCategory, marketplaceGroupCount
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-// Capture ?ref= before Clerk or any redirect can strip the launch URL.
-captureReferralFromSearch(window.location.search);
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 function stripBase(path: string) {
@@ -175,7 +170,7 @@ function Shell({ children }: { children: ReactNode }) {
     {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${href==='/messages'?'desktop-messages-link':''} ${loc === href || (href === '/catalog' && loc.startsWith('/catalog/')) || (href==='/members'&&loc==='/leaderboard') || (href === '/messages' && loc.startsWith('/messages/')) || (href === '/collection' && loc.startsWith('/collection/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}
       <MobileAccountMenu unread={unreadMessages} unreadNotifications={unreadNotifications} close={()=>setMenuOpen(false)} signOut={()=>{void signOut({redirectUrl:basePath||'/'});}} />
     </nav>}
-    <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="founding-badge founding-badge-compact" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<MobileNotificationLink unreadNotifications={unreadNotifications} /><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/listings" className="text-button">Marketplace</Link><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
+    <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="developer-badge" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<MobileNotificationLink unreadNotifications={unreadNotifications} /><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/listings" className="text-button">Marketplace</Link><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
   </header><main className="page-content">{children}</main><Footer /></div></ReleaseRequestProvider></CatalogMarketplaceProvider>;
 }
 
@@ -502,7 +497,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const memberListings = useGetListings({ query: { queryKey: getGetListingsQueryKey(), enabled: Boolean(isSignedIn) } });
   const publicListingsQuery = useGetPublicMarketplaceListings({ query: { queryKey: getGetPublicMarketplaceListingsQueryKey(), enabled: !isSignedIn } });
   const publicListings = publicListingsQuery.data?.map(item => ({
-    ...item, memberId: '', memberName: item.sellerName, sellerFreeYearMember: false,
+    ...item, memberId: '', memberName: item.sellerName,
     photoSource: 'upload' as const,
     photoIds: [], shippingPrice: 0, sellerZip: undefined, packageWeightOz: undefined,
     reviewNote: '', reviewVersion: 1, inventoryVersion: 1,
@@ -644,7 +639,7 @@ function Members({ initialView='directory' }: {initialView?:'directory'|'ranking
   const results = data?.filter(m => m.name.toLowerCase().includes(search.toLowerCase())) || [];
   const tabs = <div className="shelf-tablist" role="tablist" aria-label="Collectors view">{([['directory', 'Directory'], ['rankings', 'Top Collectors']] as const).map(([k, l]) => <button key={k} type="button" role="tab" id={`members-tab-${k}`} aria-selected={view === k} aria-controls="members-panel" className={`shelf-tab ${view === k ? 'shelf-tab-active' : ''}`} onClick={() => setView(k)} data-testid={`tab-members-${k}`}>{l}</button>)}</div>;
   if (view === 'rankings') return <><TitleBlock eyebrow="COLLECTOR COMMUNITY" title="Top Collectors" desc="A friendly leaderboard of collectors who share their cabinets." />{tabs}<div id="members-panel" role="tabpanel" aria-labelledby="members-tab-rankings"><RankingsPanel /></div></>;
-  return <><TitleBlock eyebrow="COLLECTOR COMMUNITY" title="Meet the collectors" desc="Open a collector's profile to browse their shared ISO / Wish List. Individual collections and contact details remain opt-in." />{tabs}<label className="search-field members-search"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a collector by name" aria-label="Search collectors" /></label>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : results.length ? <div className="members-grid">{results.map(member => <Link href={`/members/${member.id}`} key={member.id} className="member-card surface"><div className="member-avatar">{member.name.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase()}</div><div className="member-card-main"><h2 className="story">{member.name} <FoundingBadge show={isFoundingFlag(member)} compact /></h2><p>{member.ownedCount} collected{member.wishlistCount !== null ? ` · ${member.wishlistCount} wished` : ''}</p></div><ArrowRight size={16} /></Link>)}</div> : <EmptyState title={data?.length ? 'No collector found' : 'No collectors yet'} detail={data?.length ? 'Try another name.' : 'Member profiles appear here after collectors complete account setup.'} icon={CircleUserRound} />}</>;
+  return <><TitleBlock eyebrow="COLLECTOR COMMUNITY" title="Meet the collectors" desc="Open a collector's profile to browse their shared ISO / Wish List. Individual collections and contact details remain opt-in." />{tabs}<label className="search-field members-search"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a collector by name" aria-label="Search collectors" /></label>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : results.length ? <div className="members-grid">{results.map(member => <Link href={`/members/${member.id}`} key={member.id} className="member-card surface"><div className="member-avatar">{member.name.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase()}</div><div className="member-card-main"><h2 className="story">{member.name}</h2><p>{member.ownedCount} collected{member.wishlistCount !== null ? ` · ${member.wishlistCount} wished` : ''}</p></div><ArrowRight size={16} /></Link>)}</div> : <EmptyState title={data?.length ? 'No collector found' : 'No collectors yet'} detail={data?.length ? 'Try another name.' : 'Member profiles appear here after collectors complete account setup.'} icon={CircleUserRound} />}</>;
 }
 
 function RankingsPanel() {
@@ -667,7 +662,6 @@ function MemberDetailPage() {
     <section className="member-profile surface">
       <div className="member-avatar large-avatar">{data.member.name.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase()}</div>
       <div><div className="eyebrow">COLLECTOR PROFILE</div><h1 className="story">{data.member.name}</h1>
-        <FoundingBadge show={isFoundingFlag(data.member)} />
         <div className="member-message-action"><MessageButton memberId={data.member.id} memberName={data.member.name} className="button-quiet" testId="button-message-member" /></div>
         <p>{data.member.ownedCount} collected{data.member.wishlistCount !== null ? ` · ${data.member.wishlistCount} wished` : ''} · {data.member.listingCount} listings</p>
         {(data.member.email || data.member.phone) && <div className="member-contact">{data.member.email && <a href={`mailto:${data.member.email}`}>{data.member.email}</a>}{data.member.phone && <a href={`tel:${data.member.phone}`}>{data.member.phone}</a>}</div>}
@@ -708,8 +702,8 @@ function Account() {
     try {
       const submitted = JSON.parse(pending) as TradingAgreementInput & { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: string };
       if (!submitted.name || !submitted.phone || !submitted.groupConfirmed || !validTradingAgreement(submitted)) return;
-      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true, tradingPolicyAccepted: submitted.tradingPolicyAccepted, tradingPolicySignature: submitted.tradingPolicySignature, tradingPolicyVersion: submitted.tradingPolicyVersion, acceptedPolicyIds: submitted.acceptedPolicyIds, referralCode: readReferralCode() || undefined } }, {
-        onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); clearReferralCode(); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
+      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true, tradingPolicyAccepted: submitted.tradingPolicyAccepted, tradingPolicySignature: submitted.tradingPolicySignature, tradingPolicyVersion: submitted.tradingPolicyVersion, acceptedPolicyIds: submitted.acceptedPolicyIds } }, {
+        onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
       });
     } catch { sessionStorage.removeItem('collector-signup-profile'); }
   }, [saveProfileMutation, qc]);
@@ -723,7 +717,7 @@ function Account() {
     <HomeScreenInstall key={profile.id} memberId={profile.id} permanent />
     <p><Link href="/welcome" className="text-link">App guide &amp; installation instructions <ArrowRight size={15} /></Link></p>
     <form className="account-form surface" onSubmit={saveProfile}>
-      <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p><FoundingBadge show={isFoundingFlag(profile)} /></div></div>
+      <div className="form-section-title"><CircleUserRound size={20} /><div><h2 className="story">Your details</h2><p>Joined {profile.joinedAt ? new Date(profile.joinedAt).toLocaleDateString() : 'recently'}</p></div></div>
       <label>Display name<input className="input-night" required minLength={1} maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
       <label>Email address<input className="input-night" value={profile.email} readOnly /></label>
       <MemberTypeField value={form.memberType} onChange={memberType => setForm({ ...form, memberType })} />
@@ -773,7 +767,7 @@ function Admin() {
 }
 
 function Privacy() {
-  return <><TitleBlock eyebrow="A PROMISE TO OUR COMMUNITY" title="Privacy Policy" desc="Your collector story belongs to you. These are the controls we put in your hands." /><div className="privacy-grid"><article className="privacy-card surface"><LockKeyhole /><h2 className="story">Your information stays yours</h2><p>We never sell or rent your personal information. If you opt in to new-release alerts, your sign-up email is processed by Resend, our transactional email provider, only to deliver those alerts. Membership is free. If you buy or sell in the marketplace, Stripe, our payment processor, processes the payment and necessary billing details; this app never stores your card number. We do not share your information with other third parties. Inside the signed-in member directory, all members can see your display name and total owned-bucket count. Collections and wishlists are shared with signed-in members by default, never with logged-out visitors. Turn on Make my wishlist private in Account &amp; privacy to hide your wishlist and its count from other members. Turn on Make my collection private to hide your individual owned buckets and remove yourself from shared rankings. Purchase details and memories remain private. Contact details remain hidden unless you opt in separately. To improve the app, we record the number of signed-in sessions, approximate active time while the app is visible and focused, and visits to broad feature areas. These usage reports are visible only to the app owner. We do not record message contents, bucket IDs, or the specific pages’ private data.</p></article><article className="privacy-card surface"><Heart /><h2 className="story">Membership is your call</h2><p>Joining the Facebook group is a community expectation for new accounts. We ask for your confirmation, but cannot verify group membership.</p><a className="text-link" href={groupUrl} target="_blank" rel="noreferrer">Visit the group <ArrowRight size={15} /></a></article><article className="privacy-card surface"><ShieldCheck /><h2 className="story">Thoughtful trading</h2><p>Keep payment information private. Use care and your own judgment when arranging a sale or trade with another collector.</p></article></div><section className="privacy-deletion surface" id="account-deletion" data-testid="section-privacy-deletion"><h2 className="story">Account deletion</h2><p>You can request deletion of your account and associated data, with or without signing in, including after uninstalling the app. Nothing is deleted immediately: the owner contacts the email you supply to verify ownership, then deletes your profile and sign-in account, collections, wishlists, uploaded personal photos, private notes, and usage data manually. Messages are removed subject to copies held by recipients and legal obligations. Order, payment, tax, security, and dispute records are retained only as required, and the response explains anything kept. A minimal record of the request is kept only to fulfill and document it. Target completion is within 30 days after identity verification; timing may vary for unresolved orders or legal obligations.</p><Link href="/delete-account" className="text-link" data-testid="link-privacy-delete-account">Request account deletion <ArrowRight size={15} /></Link></section><div className="privacy-cta"><p>Want to review your sharing choices?</p><Link href="/account" className="button-gold">Visit account settings</Link></div></>;
+  return <><TitleBlock eyebrow="A PROMISE TO OUR COMMUNITY" title="Privacy Policy" desc="Your collector story belongs to you. These are the controls we put in your hands." /><div className="privacy-grid"><article className="privacy-card surface"><LockKeyhole /><h2 className="story">Your information stays yours</h2><p>We never sell or rent your personal information. If you opt in to new-release alerts, your sign-up email is processed by Resend, our transactional email provider, only to deliver those alerts. App access is free for every member. The only app fees are marketplace selling fees. If you buy or sell in the marketplace, Stripe, our payment processor, processes the payment and necessary billing details; this app never stores your card number. We do not share your information with other third parties. Inside the signed-in member directory, all members can see your display name and total owned-bucket count. Collections and wishlists are shared with signed-in members by default, never with logged-out visitors. Turn on Make my wishlist private in Account &amp; privacy to hide your wishlist and its count from other members. Turn on Make my collection private to hide your individual owned buckets and remove yourself from shared rankings. Purchase details and memories remain private. Contact details remain hidden unless you opt in separately. To improve the app, we record the number of signed-in sessions, approximate active time while the app is visible and focused, and visits to broad feature areas. These usage reports are visible only to the app owner. We do not record message contents, bucket IDs, or the specific pages’ private data.</p></article><article className="privacy-card surface"><Heart /><h2 className="story">Community group</h2><p>Joining the Facebook group is a community expectation for new accounts. We ask for your confirmation, but cannot verify group membership.</p><a className="text-link" href={groupUrl} target="_blank" rel="noreferrer">Visit the group <ArrowRight size={15} /></a></article><article className="privacy-card surface"><ShieldCheck /><h2 className="story">Thoughtful trading</h2><p>Keep payment information private. Use care and your own judgment when arranging a sale or trade with another collector.</p></article></div><section className="privacy-deletion surface" id="account-deletion" data-testid="section-privacy-deletion"><h2 className="story">Account deletion</h2><p>You can request deletion of your account and associated data, with or without signing in, including after uninstalling the app. Nothing is deleted immediately: the owner contacts the email you supply to verify ownership, then deletes your profile and sign-in account, collections, wishlists, uploaded personal photos, private notes, and usage data manually. Messages are removed subject to copies held by recipients and legal obligations. Order, payment, tax, security, and dispute records are retained only as required, and the response explains anything kept. A minimal record of the request is kept only to fulfill and document it. Target completion is within 30 days after identity verification; timing may vary for unresolved orders or legal obligations.</p><Link href="/delete-account" className="text-link" data-testid="link-privacy-delete-account">Request account deletion <ArrowRight size={15} /></Link></section><div className="privacy-cta"><p>Want to review your sharing choices?</p><Link href="/account" className="button-gold">Visit account settings</Link></div></>;
 }
 
 function SignupGate() {
@@ -811,13 +805,12 @@ function SignupGate() {
     }));
     setContinueToClerk(true);
   };
-  return <><TitleBlock eyebrow="COME ON IN" title="Join the cabinet" desc="A welcoming corner for people who treasure the little keepsakes and the memories behind them." /><FoundingSpotsPromo variant="signup" />{!continueToClerk ? <form className="auth-gate surface" onSubmit={validate}>
+  return <><TitleBlock eyebrow="COME ON IN" title="Join the cabinet" desc="A welcoming corner for people who treasure the little keepsakes and the memories behind them." /><FreeAccessNote />{!continueToClerk ? <form className="auth-gate surface" onSubmit={validate}>
     <div className="group-gate"><div className="group-icon"><Star size={22} /></div><div><strong>First, join our collector group</strong><p>New accounts are for people in the Facebook community. Open the group to request membership; we cannot verify membership.</p><a className="button-quiet group-open" href={groupUrl} target="_blank" rel="noreferrer">Open the Facebook group <ArrowRight size={15} /></a></div></div>
     <label>Your name<input className="input-night" required minLength={1} maxLength={120} value={values.name} onChange={e => setValues({ ...values, name: e.target.value })} autoComplete="name" /></label>
     <label>Email address<input className="input-night" type="email" required value={values.email} onChange={e => setValues({ ...values, email: e.target.value })} autoComplete="email" /></label>
     <label>Phone number<input className="input-night" type="tel" required minLength={5} maxLength={40} value={values.phone} onChange={e => setValues({ ...values, phone: e.target.value })} autoComplete="tel" /></label>
     <MemberTypeField value={values.memberType} required onChange={memberType => setValues({ ...values, memberType })} />
-    <ReferralCodeField />
     <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand The Park Collectors App cannot verify this.</span></label>
     {error && <p role="alert" className="form-error">{error}</p>}
     <TradingAgreement value={agreement} onChange={setAgreement} />
@@ -913,17 +906,16 @@ function SessionQueries() {
   // Never reuse one collector's cached profile, shelf, or admin data for another.
   const client = useMemo(() => {
     let created: QueryClient | null = null;
-    const onMembershipRequired = (error: unknown) => {
-      if (apiFailure(error).status === 402) void created?.invalidateQueries({ queryKey: myMembershipKey });
+      const onTermsAcceptanceRequired = (error: unknown) => {
       if (apiFailure(error).data?.code === 'TERMS_ACCEPTANCE_REQUIRED') void created?.invalidateQueries({ queryKey: getGetMyTermsAgreementQueryKey() });
     };
     created = new QueryClient({
-    queryCache: new QueryCache({ onError: onMembershipRequired }),
+    queryCache: new QueryCache({ onError: onTermsAcceptanceRequired }),
     defaultOptions: {
       mutations: {
         onError: error => {
           const failure = apiFailure(error);
-          onMembershipRequired(error);
+          onTermsAcceptanceRequired(error);
           toast({
             variant: 'destructive',
             title: 'Your change could not be saved',

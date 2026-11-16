@@ -38,7 +38,6 @@ import { PreviewDesignSeparationBody, PreviewDesignSeparationResponse, SeparateC
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import { getAiRatingsForDesign } from "../lib/aiRatings";
 import { saveCollectorProfile, TradingAgreementRequired } from "../lib/membershipEnrollment";
-import { InvalidReferral } from "../lib/referrals";
 import { collectorRankings } from "../lib/collectorRankings";
 import { saleAmounts } from "../lib/marketplacePolicy";
 import { listingPhotoUrls, prepareListingPhotos, SELLER_PHOTO_RULE_STARTED_AT } from "../lib/listingPhotos";
@@ -294,7 +293,6 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         photoIds: listingsTable.photoIds,
         memberId: listingsTable.memberId,
         memberName: collectorProfilesTable.name,
-        sellerFreeYearMember: sql<boolean>`coalesce(${collectorProfilesTable.freeAccessUntil} > now(), false)`,
         type: listingsTable.type,
         price: listingsTable.price,
         shippingPrice: listingsTable.shippingPrice,
@@ -360,7 +358,6 @@ async function publicMemberRows() {
     return {
       id: profile.id,
       name: profile.name,
-      freeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
       ownedCount: selectedDesignIds(memberStates, "owned").size,
       wishlistCount: !profile.wishlistPrivate
         ? selectedDesignIds(memberStates, "wishlisted").size
@@ -434,7 +431,6 @@ router.get("/collectors/me", async (req, res): Promise<void> => {
   res.json(
     GetMyProfileResponse.parse({
       ...profile,
-      freeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
       joinedAt: profile.joinedAt.toISOString(),
       isAdmin: isAdminEmail(profile.email),
     }),
@@ -470,7 +466,6 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       phone: parsed.data.phone,
       email,
       memberType: parsed.data.memberType,
-      referralCode: parsed.data.referralCode,
       shareCollection: parsed.data.shareCollection,
       wishlistPrivate: parsed.data.wishlistPrivate,
       showContact: parsed.data.showContact,
@@ -484,7 +479,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       await claimGuestOrders(id, email);
     }
   } catch (error) {
-    if (error instanceof TradingAgreementRequired || error instanceof InvalidReferral) {
+    if (error instanceof TradingAgreementRequired) {
       res.status(400).json({ error: error.message });
       return;
     }
@@ -494,7 +489,6 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
   res.json(
     SaveMyProfileResponse.parse({
       ...profile,
-      freeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
       joinedAt: profile.joinedAt.toISOString(),
       isAdmin: isAdminEmail(email),
     }),
@@ -548,7 +542,6 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       photoIds: listingsTable.photoIds,
       memberId: listingsTable.memberId,
       memberName: collectorProfilesTable.name,
-      sellerFreeYearMember: sql<boolean>`coalesce(${collectorProfilesTable.freeAccessUntil} > now(), false)`,
       type: listingsTable.type,
       price: listingsTable.price,
       shippingPrice: listingsTable.shippingPrice,
@@ -656,7 +649,6 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
       id: String(listing.id),
       bucketName: item.itemTitle ?? bucket?.name ?? "",
       memberName: profile.name,
-      sellerFreeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
       price: Number(listing.price),
       shippingPrice: Number(listing.shippingPrice ?? 0),
       packageWeightOz: listing.packageWeightOz == null ? null : Number(listing.packageWeightOz),
@@ -740,7 +732,6 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
       id: String(row.id),
       bucketName: item.itemTitle ?? bucket?.name ?? "",
       memberName: profile?.name ?? "",
-      sellerFreeYearMember: !!profile?.freeAccessUntil && profile.freeAccessUntil > new Date(),
       price: Number(row.price),
       shippingPrice: Number(row.shippingPrice ?? 0),
       packageWeightOz: row.packageWeightOz == null ? null : Number(row.packageWeightOz),
@@ -864,7 +855,6 @@ router.get("/collectors/rankings", async (req, res): Promise<void> => {
     db.select({
       id: collectorProfilesTable.id,
       name: collectorProfilesTable.name,
-      freeYearMember: sql<boolean>`coalesce(${collectorProfilesTable.freeAccessUntil} > now(), false)`,
       shareCollection: collectorProfilesTable.shareCollection,
     }).from(collectorProfilesTable).where(or(
       eq(collectorProfilesTable.shareCollection, true),
@@ -930,7 +920,6 @@ router.get("/collectors/admin", async (req, res): Promise<void> => {
       listingCount: listingCount.value,
       members: members.map((profile) => ({
         ...profile,
-        freeYearMember: !!profile.freeAccessUntil && profile.freeAccessUntil > new Date(),
         joinedAt: profile.joinedAt.toISOString(),
         isAdmin: isAdminEmail(profile.email),
       })),

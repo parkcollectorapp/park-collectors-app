@@ -57,9 +57,8 @@ const existingProfiles = [
     id: existingUserId,
     name: "Existing authenticated collector",
     memberNumber: null,
-    foundingMember: false,
-    freeAccessUntil: null,
     stripeCustomerId: null,
+    emailMessages: true,
     email: `${existingUserId}@example.invalid`,
     memberType: "Collector" as const,
     collectionVisibilityInitializedAt: null,
@@ -75,9 +74,8 @@ const existingProfiles = [
     id: unrelatedUserId,
     name: "Unrelated collector",
     memberNumber: null,
-    foundingMember: false,
-    freeAccessUntil: null,
     stripeCustomerId: null,
+    emailMessages: true,
     email: `${unrelatedUserId}@example.invalid`,
     memberType: null,
     collectionVisibilityInitializedAt: null,
@@ -191,7 +189,6 @@ test("GET and PUT /api/collectors/me enforce identity and save privacy preferenc
           showContact: false,
           releaseEmails: false,
           isAdmin: false,
-          freeYearMember: false,
         });
       });
 

@@ -1,7 +1,7 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { pool } from "@workspace/db";
 import { currentUserId, isAdminEmail } from "../lib/collectorAccess";
-import { getMembership } from "../lib/membershipAccess";
+import { hasCompletedCollectorProfile } from "../lib/collectorProfileAccess";
 import { MemberMessaging, ChatError } from "../lib/memberMessaging";
 import {
   StartChatConversationBody, SendChatMessageBody, MarkChatReadBody,
@@ -9,8 +9,7 @@ import {
 } from "@workspace/api-zod";
 
 const router=Router();
-// Mounted under /api, behind the existing membershipAccess middleware:
-// logged-out, incomplete-profile, pending and lapsed memberships are denied.
+// Mounted under /api; signed-in, completed collector profiles can use chat.
 router.use("/collectors/messages", (req,res,next) => {
   res.setHeader("Cache-Control","private, no-store");
   if (!currentUserId(req)) { res.status(401).json({error:"Sign in is required."}); return; }
@@ -28,13 +27,13 @@ function route(work:(req:Request,res:Response,chat:MemberMessaging,viewer:string
 }
 async function eligibleMember(id:string) {
   const {rows:[profile]}=await pool.query("SELECT id FROM collector_profiles WHERE id=$1 AND group_confirmed=true",[id]);
-  return !!profile && !!(await getMembership(id))?.hasAccess;
+  return !!profile && await hasCompletedCollectorProfile(id);
 }
 const idOf=(req:Request)=>String(req.params.id);
 router.get("/collectors/messages/members",route(async(req,res,_chat,viewer)=>{
   const q=typeof req.query.q==="string"?req.query.q:"";
   if(q.length>100 || q.includes("\0")) throw new ChatError("Enter a valid member name.");
-  const {rows}=await pool.query(`SELECT id,name,coalesce(free_access_until > now(),false) AS "freeYearMember" FROM collector_profiles
+  const {rows}=await pool.query(`SELECT id,name FROM collector_profiles
     WHERE id<>$1 AND group_confirmed=true AND name ILIKE '%'||$2||'%' ORDER BY name,id LIMIT 50`,[viewer,q]);
   const checks=await Promise.all(rows.map(row=>eligibleMember(row.id)));
   res.json(rows.filter((_row,index)=>checks[index]));

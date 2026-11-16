@@ -27,7 +27,7 @@ const { default: router } = await import("./memberAccounts");
 const { memberSuspension } = await import("../middlewares/memberSuspension");
 const app = express();
 app.use(express.json(), memberSuspension, router);
-for (const path of ["/collectors/me", "/collectors/notifications/inbox", "/marketplace/orders", "/storage/private", "/membership/me"]) {
+for (const path of ["/collectors/me", "/collectors/notifications/inbox", "/marketplace/orders", "/storage/private"]) {
   app.get(path, (_req, res) => res.json({ accessible: true }));
 }
 app.get("/account-deletion/mine", (_req, res) => res.json({ accessible: true }));
@@ -105,7 +105,7 @@ test("owner member-account controls and suspension enforce access without deleti
   await t.test("suspension blocks existing sessions on every member API, not deletion requests", async () => {
     const m = (await roster()).find(m => m.id === member)!;
     assert.equal((await patch(member, { ...input(m), suspended: true, suspensionReason: "Owner review" })).status, 200);
-    for (const path of ["/collectors/me", "/collectors/notifications/inbox", "/marketplace/orders", "/storage/private", "/membership/me"]) {
+    for (const path of ["/collectors/me", "/collectors/notifications/inbox", "/marketplace/orders", "/storage/private"]) {
       const res = await fetch(`${base}${path}`, { headers: headers(member) });
       assert.equal(res.status, 403, path);
       assert.equal(((await res.json()) as { code: string }).code, "ACCOUNT_SUSPENDED");

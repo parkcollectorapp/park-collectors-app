@@ -4,7 +4,7 @@ import { collectorRankings } from "./collectorRankings";
 import { catalogDesigns, type CatalogRecord } from "./catalogDesigns";
 
 const member = (id: string, ownedCount: number, shareCollection = true) => ({
-  id, name: id, ownedCount, shareCollection, freeYearMember: false,
+  id, name: id, ownedCount, shareCollection,
 });
 
 test("rankings use the catalog's grouped designs for totals and percentages, not release rows", () => {

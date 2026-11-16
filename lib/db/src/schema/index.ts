@@ -87,11 +87,8 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   memberType: text("member_type").$type<"Collector" | "Admirer" | "Disney Shopper">(),
   phone: text("phone").notNull(),
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
-  // Assigned once, in collector-profile creation order, under an enrollment lock.
+  // Retained for owner signup notices and safe duplicate-account cleanup.
   memberNumber: integer("member_number").unique(),
-  // Retired compatibility column; never used to grant access.
-  foundingMember: boolean("founding_member").notNull().default(false),
-  freeAccessUntil: timestamp("free_access_until", { withTimezone: true }),
   stripeCustomerId: text("stripe_customer_id").unique(),
   shareCollection: boolean("share_collection").notNull().default(true),
   collectionVisibilityInitializedAt: timestamp("collection_visibility_initialized_at", { withTimezone: true }),
@@ -101,9 +98,8 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   groupConfirmed: boolean("group_confirmed").notNull().default(false),
 });
 
-// One-time membership plans grant access for a fixed period after Stripe
-// confirms payment. Checkout session IDs make webhook/return processing
-// idempotent without duplicating Stripe's payment records.
+// Historical membership receipts are retained for owner reporting; the app no
+// longer creates new membership purchases.
 export const membershipAccessPurchasesTable = pgTable("membership_access_purchases", {
   checkoutSessionId: text("checkout_session_id").primaryKey(),
   memberId: text("member_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
@@ -167,7 +163,7 @@ export const memberSignupNotificationsTable = pgTable("member_signup_notificatio
   lastError: text("last_error"),
 });
 
-// A persistent high-water mark: deleting a profile never reopens a free-year spot.
+// Retained sequence for member numbers used in owner notices and account cleanup.
 export const membershipEnrollmentTable = pgTable("membership_enrollment", {
   id: text("id").primaryKey(),
   lastNumber: integer("last_number").notNull().default(0),

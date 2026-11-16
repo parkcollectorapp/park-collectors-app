@@ -15,7 +15,7 @@ function errorMessage(error: unknown) {
 
 export function MembershipTermsGate({ children }: { children: ReactNode }) {
   const status = useGetMyTermsAgreement({query: {queryKey: getGetMyTermsAgreementQueryKey(), staleTime: 0}});
-  if (status.isLoading) return <section className="empty-panel" role="status">Checking your membership agreements…</section>;
+  if (status.isLoading) return <section className="empty-panel" role="status">Checking your terms and agreements…</section>;
   if (status.isError) return <section className="empty-panel surface" role="alert">
     <h2 className="story">Your agreements could not be opened</h2>
     <p>Your account and collection have not been changed.</p>
@@ -71,7 +71,7 @@ function SignedTerms() {
     <h1 className="story">Your agreements</h1>
     <p>{record.signature === CHECKBOX_ACCEPTANCE_EVIDENCE ? 'Accepted by affirmative checkbox' : `Signed by ${record.signature}`} on {record.acceptedAt && new Date(record.acceptedAt).toLocaleString()}. Version: {record.version}.</p>
     {record.arbitrationVersion && <p>Arbitration agreement accepted: version {record.arbitrationVersion}.</p>}
-    {record.arbitrationOptedOutAt ? <p role="status">Your arbitration opt-out was recorded on {new Date(record.arbitrationOptedOutAt).toLocaleString()}. Your other agreements and membership access are unchanged.</p>
+    {record.arbitrationOptedOutAt ? <p role="status">Your arbitration opt-out was recorded on {new Date(record.arbitrationOptedOutAt).toLocaleString()}. Your other agreements and app access are unchanged.</p>
       : <section><h2 className="story">Arbitration opt-out</h2>
         {record.arbitrationOptOutDeadline && <p>Your 30-day opt-out deadline: {new Date(record.arbitrationOptOutDeadline).toLocaleString()}.</p>}
         {withinDeadline && <form onSubmit={event => {
@@ -80,7 +80,7 @@ function SignedTerms() {
           optOut.mutate({data: {confirm: true}}, {onSuccess: data => qc.setQueryData(getGetMyTermsAgreementQueryKey(), data), onError: e => setError(errorMessage(e))});
         }}>
           <label className="confirm-check"><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I elect to opt out of the Arbitration Agreement and Class Action Waiver for my account.</span></label>
-          <p>This records a written opt-out notice with your account and account email. It does not cancel your membership.</p>
+          <p>This records a written opt-out notice with your account and account email. It does not change your app access.</p>
           <button className="button-gold" disabled={!confirmed || optOut.isPending} type="submit">{optOut.isPending ? 'Recording opt-out…' : 'Record arbitration opt-out'}</button>
         </form>}
         {!withinDeadline && <p>The in-app 30-day opt-out window has ended. Contact the published legal address with any questions, including a notice you submitted earlier.</p>}

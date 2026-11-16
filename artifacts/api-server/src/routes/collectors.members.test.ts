@@ -35,7 +35,6 @@ const profiles = [false, true].flatMap((shareCollection) =>
     wishlistPrivate,
     showContact,
     releaseEmails: true,
-    foundingMember: false,
     groupConfirmed: true,
     joinedAt: new Date("2026-01-01T12:00:00.000Z"),
   }))),
@@ -60,7 +59,6 @@ function publicMember(profile: typeof profiles[number], showContact = profile.sh
   return {
     id: profile.id,
     name: profile.name,
-    freeYearMember: false,
     ownedCount: 1,
     wishlistCount: profile.wishlistPrivate ? null : 1,
     shareCollection: profile.shareCollection,
@@ -87,6 +85,8 @@ test("member directory shows all collectors while respecting collection and cont
       ));
     }
     await tx.execute(sql`SET LOCAL search_path TO pg_temp`);
+    await tx.execute(sql`ALTER TABLE pg_temp.collector_profiles ALTER COLUMN founding_member SET DEFAULT false`);
+    await tx.execute(sql`ALTER TABLE pg_temp.collector_profiles ALTER COLUMN email_messages SET DEFAULT true`);
     for (const table of tables) {
       const [location] = (await tx.execute(sql`
         SELECT to_regclass(${table})::oid =
@@ -194,7 +194,7 @@ test("member directory shows all collectors while respecting collection and cont
         assert.equal(result.yourRank.id, viewerId);
         assert.equal(result.yourRank.ownedCount, 1);
         assert.equal(result.yourRank.percentage, 100);
-        const allowed = ["id", "name", "rank", "ownedCount", "percentage", "freeYearMember", "shareCollection"].sort();
+        const allowed = ["id", "name", "rank", "ownedCount", "percentage", "shareCollection"].sort();
         for (const entry of [...result.entries, result.yourRank]) {
           assert.deepEqual(Object.keys(entry).sort(), allowed);
           assert.equal(entry.rank, 1);

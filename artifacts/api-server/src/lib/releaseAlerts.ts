@@ -7,7 +7,7 @@ import {
   db,
   releaseAlertDeliveriesTable,
 } from "@workspace/db";
-import { getMembership } from "./membershipAccess";
+import { hasCompletedCollectorProfile } from "./collectorProfileAccess";
 import { logger } from "./logger";
 import { buildReleaseEmail } from "./releaseEmailContent";
 import { loadCatalogDesigns } from "./catalogDesignStore";
@@ -141,16 +141,15 @@ export async function deliverPendingAlerts(): Promise<void> {
 
       const design = upcomingByDesignId.get(delivery.bucketId);
       const confirmed = hasCurrentNewDesignConfirmation(delivery, design);
-      const membership = await getMembership(delivery.memberId);
       if (!confirmed || !delivery.releaseEmails || !delivery.email.trim() || !design ||
-          !membership?.hasAccess) {
+          !await hasCompletedCollectorProfile(delivery.memberId)) {
         await db
           .update(releaseAlertDeliveriesTable)
           .set({
             status: "skipped", lockedAt: null,
             lastError: !confirmed
               ? "Owner confirmation is missing or the reviewed design group changed."
-              : "Member opted out, membership inactive, email missing, or design is no longer upcoming.",
+              : "Member opted out, profile incomplete, email missing, or design is no longer upcoming.",
           })
           .where(eq(releaseAlertDeliveriesTable.id, delivery.id));
         continue;

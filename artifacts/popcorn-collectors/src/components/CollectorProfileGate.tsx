@@ -7,14 +7,11 @@ import {
   getGetCollectorSummaryQueryKey, getGetMyProfileQueryKey, getGetMyShelfQueryKey,
   useGetMyProfile, useSaveMyProfile,
 } from '@workspace/api-client-react';
-import { MembershipCheck } from '@/components/Membership';
 import { MemberWelcome } from '@/components/MemberWelcome';
 import { HomeScreenInstall } from './HomeScreenInstall';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './MemberTypeField';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './TradingAgreement';
 import { MembershipTermsGate } from './MembershipTerms';
-import { ReferralCodeField } from './ReferralCodeField';
-import { clearReferralCode, readReferralCode } from '@/lib/referralCapture';
 
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const completionDraftStorageKey = (userId: string) => `collector-profile-completion-draft:${userId}`;
@@ -98,8 +95,8 @@ export function CollectorProfileGate({ children }: { children: ReactNode }) {
     <button type="button" className="button-quiet" onClick={() => void signOut({ redirectUrl: `${window.location.origin}${basePath}/sign-in` })}>Sign out</button>
   </section>;
   if (profile.data) return <MembershipTermsGate>{user
-    ? <MemberWelcome key={user.id} memberId={user.id}><MembershipCheck>{(location === '/' || location === '/catalog') && <HomeScreenInstall key={user.id} memberId={user.id} />}{children}</MembershipCheck></MemberWelcome>
-    : <MembershipCheck>{children}</MembershipCheck>}</MembershipTermsGate>;
+    ? <MemberWelcome key={user.id} memberId={user.id}>{(location === '/' || location === '/catalog') && <HomeScreenInstall key={user.id} memberId={user.id} />}{children}</MemberWelcome>
+    : children}</MembershipTermsGate>;
   if (failure.status === 404 && failure.data?.error === 'Collector profile not found.') {
     return <CompleteCollectorProfile />;
   }
@@ -158,13 +155,11 @@ function CompleteCollectorProfile() {
         tradingPolicySignature: agreement.tradingPolicySignature,
         tradingPolicyVersion: agreement.tradingPolicyVersion,
         acceptedPolicyIds: agreement.acceptedPolicyIds,
-        referralCode: readReferralCode() || undefined,
       },
     }, {
       onSuccess: profile => {
         sessionStorage.removeItem('collector-signup-profile');
         clearCompletionDraft(user?.id);
-        clearReferralCode();
         qc.setQueryData(getGetMyProfileQueryKey(), profile);
         void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() });
         void qc.invalidateQueries({ queryKey: getGetCollectorSummaryQueryKey() });
@@ -185,7 +180,6 @@ function CompleteCollectorProfile() {
       <label>Email address<input className="input-night" type="email" readOnly value={user?.primaryEmailAddress?.emailAddress ?? ''} /></label>
       <label>Phone number<input className="input-night" type="tel" autoComplete="tel" required minLength={5} maxLength={40} value={phone} onChange={e => { const nextPhone = e.target.value; setPhone(nextPhone); saveCompletionDraft(user?.id, { name, phone: nextPhone, memberType }); }} /></label>
       <MemberTypeField value={memberType} required onChange={value => { setMemberType(value); saveCompletionDraft(user?.id, { name, phone, memberType: value }); }} />
-      <ReferralCodeField />
       <label className="confirm-check"><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand this app cannot verify membership.</span></label>
       <TradingAgreement value={agreement} onChange={setAgreement} />
       <p className="auth-footnote">Your collection and wishlist are shared with signed-in members unless you make them private in Account settings. Contact information stays hidden unless you opt in. New-release email alerts start enabled; you can turn them off in Account settings. <Link href="/privacy">Privacy Policy</Link></p>

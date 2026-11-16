@@ -2,7 +2,6 @@ type RankingMember = {
   id: string;
   name: string;
   ownedCount: number;
-  freeYearMember: boolean;
   shareCollection: boolean;
 };
 

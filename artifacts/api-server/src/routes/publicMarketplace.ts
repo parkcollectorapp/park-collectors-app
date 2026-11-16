@@ -7,7 +7,7 @@ import {
   GetPublicMarketplaceListingsResponse, QuoteGuestListingShippingBody,
 } from "@workspace/api-zod";
 import { MarketplaceError } from "../lib/marketplacePolicy";
-import { getMembership } from "../lib/membershipAccess";
+import { hasCompletedCollectorProfile } from "../lib/collectorProfileAccess";
 import { checkoutSelection } from "../lib/marketplaceBundles";
 import { calculateShipping } from "../lib/marketplaceShipping";
 import { guestBuyerScope, guestOrderForRequest, guestTokenMatchesOrder, setGuestOrderCookie } from "../lib/marketplaceGuestAccess";
@@ -109,7 +109,7 @@ router.post("/listings/:id/shipping-quote", routeFailure(async (req, res) => {
   if (!listing || listing.type === "trade" || listing.status !== "listed" || listing.quantity_available < 1)
     throw new MarketplaceError("Listing unavailable.", 404);
   if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval.", 409);
-  if (!(await getMembership(listing.member_id))?.hasAccess) throw new MarketplaceError("This seller is not currently eligible to sell.");
+  if (!(await hasCompletedCollectorProfile(listing.member_id))) throw new MarketplaceError("This seller is not currently eligible to sell.");
   const selection = await checkoutSelection(pool, id, guestBuyerScope(body.data.email), body.data.listingIds, false, body.data.quantities);
   if (selection.rows.some(row => row.quantity_available < (body.data.quantities?.[row.id] ?? 1)))
     throw new MarketplaceError("The requested quantity is no longer available.", 409);
@@ -124,7 +124,7 @@ router.post("/listings/:id/checkout", routeFailure(async (req, res) => {
   if (!Number.isSafeInteger(id) || id < 1 || !body.success)
     throw new MarketplaceError("A valid email, shipping quote and delivery address are required.", 400);
   const { rows: [seller] } = await pool.query("SELECT member_id FROM listings WHERE id=$1", [id]);
-  if (!seller || !(await getMembership(seller.member_id))?.hasAccess)
+  if (!seller || !(await hasCompletedCollectorProfile(seller.member_id)))
     throw new MarketplaceError("This seller is not currently eligible to sell.");
   const { rows: [listing] } = await pool.query("SELECT * FROM listings WHERE id=$1", [id]);
   if (!listing || listing.status !== "listed" || listing.quantity_available < 1 || listing.review_status !== "approved")

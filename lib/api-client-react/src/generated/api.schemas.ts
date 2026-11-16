@@ -584,7 +584,6 @@ export interface MemberWelcome {
 export interface ChatMember {
   id: string;
   name: string;
-  freeYearMember: boolean;
 }
 
 export interface ChatMessage {
@@ -932,7 +931,6 @@ export type ContributionSubmission = PublicContribution & ({
   park: string;
   memberName: string;
   memberEmail: string;
-  memberFreeYearMember?: boolean;
 });
 
 export interface ContributionInput {
@@ -998,7 +996,6 @@ export const ProfileMemberType = {
 export interface Profile {
   /** @nullable */
   memberType?: ProfileMemberType;
-  freeYearMember?: boolean;
   id: string;
   name: string;
   email: string;
@@ -1039,8 +1036,6 @@ export interface ProfileInput {
   /** @maxLength 120 */
   tradingPolicySignature?: string;
   memberType?: ProfileInputMemberType;
-  /** @maxLength 40 */
-  referralCode?: string;
   /**
      * @minLength 1
      * @maxLength 120
@@ -1168,7 +1163,6 @@ export interface Listing {
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
   photoUrls?: string[];
-  sellerFreeYearMember?: boolean;
   shippingPrice?: number;
   /** @nullable */
   sellerZip?: string | null;
@@ -1511,7 +1505,6 @@ export interface Summary {
 }
 
 export interface Member {
-  freeYearMember?: boolean;
   id: string;
   name: string;
   ownedCount: number;
@@ -1920,7 +1913,6 @@ export interface CollectorRankingEntry {
   rank: number;
   ownedCount: number;
   percentage: number;
-  freeYearMember: boolean;
   shareCollection: boolean;
 }
 
@@ -2153,19 +2145,6 @@ export const GetMemberNotificationInboxStatus = {
   unread: 'unread',
   read: 'read',
 } as const;
-
-export type GetMyReferrals200 = {
-  eligible: boolean;
-  /** @nullable */
-  code: string | null;
-  totalReferrals: number;
-  earnedMonths: number;
-  creditedMonths: number;
-  pendingCreditMonths: number;
-  /** @nullable */
-  billingCreditCents: number | null;
-  syncError: boolean;
-};
 
 export type GetOwnerSalesReportParams = {
 /**

@@ -6,7 +6,7 @@ export async function memberSuspension(req: Request, res: Response, next: NextFu
   if (res.headersSent) return;
   // Leave public policies, account-deletion requests, carrier/Stripe webhooks and
   // unauthenticated sign-in accessible. Existing financial records are untouched.
-  if (!["/collectors", "/storage", "/marketplace", "/membership"].some(
+  if (!["/collectors", "/storage", "/marketplace"].some(
     prefix => req.path === prefix || req.path.startsWith(`${prefix}/`))) return next();
   const id = currentUserId(req);
   if (!id) return next();

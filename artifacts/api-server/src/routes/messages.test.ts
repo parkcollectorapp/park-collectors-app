@@ -15,8 +15,8 @@ await client.query("CREATE TEMP SEQUENCE chat_fixture_ids");
 for(const table of ["member_messages","member_chat_reports"])
   await client.query(`ALTER TABLE ${table} ALTER COLUMN id SET DEFAULT nextval('pg_temp.chat_fixture_ids')`);
 for(const id of ["alice","bob","outsider","owner","pending"]) {
-  await client.query(`INSERT INTO collector_profiles(id,name,email,phone,free_access_until,group_confirmed,wishlist_private)
-    VALUES($1,$1,$2,'private-phone',CASE WHEN $3 THEN now()+interval '1 year' ELSE NULL END,true,true)`,[id,`${id}@example.invalid`,id!=="pending"]);
+  await client.query(`INSERT INTO collector_profiles(id,name,email,phone,group_confirmed,wishlist_private)
+    VALUES($1,$1,$2,'private-phone',$3,true)`,[id,`${id}@example.invalid`,id!=="pending"]);
 }
 // Production methods own transactions; turn those into real savepoints inside
 // this rollback-only fixture. Never commit test data or consume member spots.
@@ -37,9 +37,9 @@ mock.module(new URL("../lib/collectorAccess.ts",import.meta.url).href,{namedExpo
   isAdminEmail:(email:string)=>email==="owner@example.invalid",
 }});
 mock.module(new URL("../stripeClient.ts",import.meta.url).href,{namedExports:{stripeReady:()=>false}});
-const {membershipAccess}=await import("../lib/membershipAccess");
+const {collectorProfileAccess}=await import("../lib/collectorProfileAccess");
 const {default:messagesRouter}=await import("./messages");
-const app=express();app.use(express.json());app.use("/api",membershipAccess,messagesRouter);
+const app=express();app.use(express.json());app.use("/api",collectorProfileAccess,messagesRouter);
 const server=app.listen(0);await once(server,"listening");
 const base=`http://127.0.0.1:${(server.address() as {port:number}).port}/api/collectors/messages`;
 const request=(path:string,user:string|null="alice",body?:unknown)=>fetch(`${base}${path}`,{
@@ -55,9 +55,9 @@ after(async()=>{
 test("private persisted chat: auth, two-party authorization, unread/history, blocks and owner reports",async()=>{
   assert.equal((await request("/conversations",null)).status,401);
   assert.equal((await request("/conversations","missing-profile")).status,403);
-  assert.equal((await request("/conversations","pending")).status,402);
+   assert.equal((await request("/conversations","pending")).status,403);
   const directory=await (await request("/members?q=bob")).json() as Record<string,unknown>[];
-  assert.deepEqual(directory,[{id:"bob",name:"bob",freeYearMember:true}]);
+   assert.deepEqual(directory,[{id:"bob",name:"bob"}]);
   assert.ok(!JSON.stringify(directory).includes("example.invalid"));
   assert.equal((await request("/conversations","alice",{memberId:"pending"})).status,403);
   assert.equal((await request("/conversations","alice",{memberId:"alice"})).status,400);

@@ -58,7 +58,6 @@ import type {
   GetListingWithdrawalReportParams,
   GetMemberNotificationInboxParams,
   GetMemberUsageReportParams,
-  GetMyReferrals200,
   GetOwnerSalesReportParams,
   GetReleaseResearchInboxParams,
   GetSellerReviewsParams,
@@ -3908,77 +3907,6 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getUnsubscribeMemberPushMutationOptions(options));
     }
-
-export const getGetMyReferralsUrl = () => {
-
-
-
-
-  return `/api/collectors/referrals`
-}
-
-export const getMyReferrals = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetMyReferrals200> => {
-
-  return customFetch<GetMyReferrals200>(getGetMyReferralsUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetMyReferralsQueryKey = () => {
-    return [
-    `/api/collectors/referrals`
-    ] as const;
-    }
-
-
-export const getGetMyReferralsQueryOptions = <TData = Awaited<ReturnType<typeof getMyReferrals>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyReferrals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetMyReferralsQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyReferrals>>> = ({ signal }) => getMyReferrals({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyReferrals>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetMyReferralsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyReferrals>>>
-export type GetMyReferralsQueryError = ErrorType<unknown>
-
-
-
-export function useGetMyReferrals<TData = Awaited<ReturnType<typeof getMyReferrals>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyReferrals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetMyReferralsQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
 
 export const getGetOwnerSalesReportUrl = (params: GetOwnerSalesReportParams,) => {
   const normalizedParams = new URLSearchParams();

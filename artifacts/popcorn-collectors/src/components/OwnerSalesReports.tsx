@@ -62,17 +62,17 @@ export function OwnerSalesReports({ ownerId }: { ownerId: string | undefined }) 
     {!ownerId || isLoading ? <div className="osr-skeleton" aria-label="Loading sales report"><div className="skeleton" /><div className="skeleton" /></div>
     : isError || !data ? <div className="osr-alert" role="alert"><AlertTriangle size={16} /><div><strong>The sales report could not be loaded.</strong><p>Nothing is shown rather than guessing at figures.</p><button className="button-quiet" type="button" onClick={() => void refetch()} data-testid="button-retry-sales">Try again</button></div></div>
     : <>
-      {data.stripeMode === 'test' && <div className="osr-alert osr-alert-test" data-testid="alert-test-mode"><AlertTriangle size={16} /><div><strong>Stripe test mode.</strong><p>Membership figures come from Stripe test payments, not real income. Marketplace figures are recorded orders from this app environment.</p></div></div>}
+      {data.stripeMode === 'test' && <div className="osr-alert osr-alert-test" data-testid="alert-test-mode"><AlertTriangle size={16} /><div><strong>Stripe test mode.</strong><p>Historical membership figures come from Stripe test payments, not real income. Marketplace figures are recorded orders from this app environment.</p></div></div>}
 
       <article className="osr-block" data-testid="report-membership">
-        <h3 className="story">Membership sales</h3>
-        <p className="osr-note">Collected amounts are totals before Stripe fees and refunds. This is not profit.</p>
-        {!data.membershipAvailable ? <div className="osr-alert" role="alert" data-testid="alert-membership-unavailable"><AlertTriangle size={16} /><div><strong>Membership figures are unavailable for {year}.</strong><p>{data.membershipError || 'Stripe could not be reached.'} This is not zero income.</p></div></div> : <>
+        <h3 className="story">Historical membership receipts</h3>
+        <p className="osr-note">These records are retained for bookkeeping. App access is free, and new membership charges are disabled.</p>
+        {!data.membershipAvailable ? <div className="osr-alert" role="alert" data-testid="alert-membership-unavailable"><AlertTriangle size={16} /><div><strong>Historical receipts are unavailable for {year}.</strong><p>{data.membershipError || 'Stripe could not be reached.'} This is not zero income.</p></div></div> : <>
           <div className="osr-totals">
             <div><span>Collected {year}</span><strong data-testid="total-membership-collected">{money(totals.membershipCollectedCents)}</strong></div>
             <div><span>Payments</span><strong data-testid="total-membership-payments">{totals.membershipPayments}</strong></div>
           </div>
-          {totals.membershipPayments === 0 && <p className="osr-empty" data-testid="empty-membership">No membership payments were recorded in {year}.</p>}
+          {totals.membershipPayments === 0 && <p className="osr-empty" data-testid="empty-membership">No historical membership receipts were recorded in {year}.</p>}
           <div className="osr-table-wrap"><table className="osr-table">
             <thead><tr><th>Month</th><th>Payments</th><th>Collected</th></tr></thead>
             <tbody>{data.months.map(m => <tr key={m.month} data-testid={`row-membership-${m.month}`} className={m.membershipPayments ? '' : 'osr-zero'}>

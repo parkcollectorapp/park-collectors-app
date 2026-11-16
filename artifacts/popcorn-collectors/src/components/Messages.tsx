@@ -11,7 +11,6 @@ import {
 } from '@workspace/api-client-react';
 import type { ChatConversation, ChatMessage, ChatThread } from '@workspace/api-client-react';
 import { apiFailure } from '@/components/CollectorProfileGate';
-import { FoundingBadge } from '@/components/Membership';
 import { blockNotice, catchUpGap, detectGap, type Gap, formatChatTime, initials, makeNonce, mergeMessages, totalUnread } from '@/lib/chat';
 import '../messages.css';
 import { ChatMessageText } from './ChatMessageText';
@@ -190,7 +189,7 @@ function ThreadView({ id, meId }: { id: string; meId: string }) {
     <header className="chat-thread-head">
       <Link href="/messages" className="chat-back" aria-label="Back to conversations"><ArrowLeft size={16} /></Link>
       <Avatar name={conv.member.name} small />
-      <div className="chat-thread-who"><strong className="story">{conv.member.name}</strong><FoundingBadge show={conv.member.freeYearMember} compact /></div>
+      <div className="chat-thread-who"><strong className="story">{conv.member.name}</strong></div>
       <div className="chat-thread-actions">
         {conv.blockedByMe ? <button type="button" className="small-action" onClick={() => setDialog('unblock')} data-testid="button-unblock">Unblock</button>
           : <button type="button" className="small-action danger-action" onClick={() => setDialog('block')} data-testid="button-block"><Ban size={13} /> Block</button>}

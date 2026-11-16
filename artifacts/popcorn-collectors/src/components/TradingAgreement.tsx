@@ -7,7 +7,7 @@ export function LegalContacts() {
   return <aside className="legal-contacts">
     <h3 className="story">Legal notices &amp; arbitration opt-outs</h3>
     <p>{LEGAL_MAILING_ADDRESS}<br /><a className="text-link" href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a></p>
-    <p>You may opt out of arbitration within 30 days after first accepting these terms. Include your account email and clearly state that you elect to opt out of the Arbitration Agreement and Class Action Waiver. You may also record a written opt-out on this app’s <a className="text-link" href={`${import.meta.env.BASE_URL}terms`}>Terms &amp; agreements page</a>. Opting out does not affect your other agreements or membership access.</p>
+    <p>You may opt out of arbitration within 30 days after first accepting these terms. Include your account email and clearly state that you elect to opt out of the Arbitration Agreement and Class Action Waiver. You may also record a written opt-out on this app’s <a className="text-link" href={`${import.meta.env.BASE_URL}terms`}>Terms &amp; agreements page</a>. Opting out does not affect your other agreements or app access.</p>
   </aside>;
 }
 

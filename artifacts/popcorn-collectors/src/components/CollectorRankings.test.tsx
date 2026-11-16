@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CollectorRankingsView } from './CollectorRankings';
 
-const e = (id: string, rank: number, share = true) => ({ id, name: `Name ${id}`, rank, ownedCount: 10 - rank, percentage: 0, freeYearMember: false, shareCollection: share });
+const e = (id: string, rank: number, share = true) => ({ id, name: `Name ${id}`, rank, ownedCount: 10 - rank, percentage: 0, shareCollection: share });
 afterEach(cleanup);
 describe('collector rankings', () => {
   it('lists entries, links profiles, highlights own row', () => {

@@ -26,9 +26,9 @@ mock.module(new URL("../lib/collectorAccess.ts",import.meta.url).href,{namedExpo
   isAdminEmail:()=>false,
 }});
 mock.module(new URL("../stripeClient.ts",import.meta.url).href,{namedExports:{stripeReady:()=>false}});
-const {membershipAccess}=await import("../lib/membershipAccess");
+const {collectorProfileAccess}=await import("../lib/collectorProfileAccess");
 const {default:notifications}=await import("./notifications");
-const app=express();app.use(express.json());app.use("/api",membershipAccess,notifications);
+const app=express();app.use(express.json());app.use("/api",collectorProfileAccess,notifications);
 const server=app.listen(0);await once(server,"listening");
 const base=`http://127.0.0.1:${(server.address() as {port:number}).port}/api/collectors/notifications`;
 const request=(path="",user:string|null="alice",body?:unknown,method="POST")=>fetch(base+path,{

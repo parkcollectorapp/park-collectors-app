@@ -17,7 +17,7 @@ const m = (fn: unknown) => ({ mutateAsync: fn, isPending: false });
 vi.mock('wouter', async orig => ({ ...(await orig<typeof import('wouter')>()), useLocation: () => ['/messages', navigate] }));
 vi.mock('@workspace/api-client-react', () => ({
   useGetMyProfile: () => q(me),
-  useGetChatConversations: () => q([{ id: 'c1', member: { id: 'b', name: 'Belle Rivera', foundingMember: false }, lastMessage: 'hi', unreadCount: 2, blockedByMe: false, blockedByThem: false, updatedAt: '2024-01-01T00:00:00Z' }]),
+  useGetChatConversations: () => q([{ id: 'c1', member: { id: 'b', name: 'Belle Rivera' }, lastMessage: 'hi', unreadCount: 2, blockedByMe: false, blockedByThem: false, updatedAt: '2024-01-01T00:00:00Z' }]),
   useGetChatThread: () => q(thread),
   useGetChatReports: () => q([{ id: 1, conversationId: 'c1', reporterName: 'Me', memberOneName: 'Me', memberTwoName: 'Belle Rivera', reason: 'rude', createdAt: '2024-01-01T00:00:00Z', messages: [] }]),
   useStartChatConversation: () => m(startConv), useLoadChatHistory: () => m(loadHistory), useSendChatMessage: () => m(send),
@@ -25,10 +25,9 @@ vi.mock('@workspace/api-client-react', () => ({
   getGetChatConversationsQueryKey: () => ['c'], getGetChatThreadQueryKey: (id: string) => ['t', id],
   getGetChatReportsQueryKey: () => ['r'], getGetMyProfileQueryKey: () => ['me'],
 }));
-vi.mock('@/components/Membership', () => ({ FoundingBadge: () => null }));
 const { MessagesPage, MessageButton } = await import('./Messages');
 const wrap = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
-const conv = (o = {}) => ({ id: 'c1', member: { id: 'b', name: 'Belle Rivera', foundingMember: false }, lastMessage: null, unreadCount: 0, blockedByMe: false, blockedByThem: false, updatedAt: '2024-01-01T00:00:00Z', ...o });
+const conv = (o = {}) => ({ id: 'c1', member: { id: 'b', name: 'Belle Rivera' }, lastMessage: null, unreadCount: 0, blockedByMe: false, blockedByThem: false, updatedAt: '2024-01-01T00:00:00Z', ...o });
 afterEach(cleanup);
 
 describe('chat helpers', () => {

@@ -1222,18 +1222,6 @@ export const UnsubscribeMemberPushResponse = zod.object({
 })
 
 
-export const GetMyReferralsResponse = zod.object({
-  "eligible": zod.boolean(),
-  "code": zod.string().nullable(),
-  "totalReferrals": zod.int(),
-  "earnedMonths": zod.int(),
-  "creditedMonths": zod.int(),
-  "pendingCreditMonths": zod.int(),
-  "billingCreditCents": zod.int().nullable(),
-  "syncError": zod.boolean()
-})
-
-
 export const getOwnerSalesReportQueryYearMin = 2020;
 export const getOwnerSalesReportQueryYearMax = 2100;
 
@@ -1336,8 +1324,7 @@ export const SearchChatMembersQueryParams = zod.object({
 
 export const SearchChatMembersResponseItem = zod.object({
   "id": zod.string(),
-  "name": zod.string(),
-  "freeYearMember": zod.boolean()
+  "name": zod.string()
 })
 export const SearchChatMembersResponse = zod.array(SearchChatMembersResponseItem)
 
@@ -1346,8 +1333,7 @@ export const GetChatConversationsResponseItem = zod.object({
   "id": zod.string(),
   "member": zod.object({
   "id": zod.string(),
-  "name": zod.string(),
-  "freeYearMember": zod.boolean()
+  "name": zod.string()
 }),
   "lastMessage": zod.string().nullable(),
   "unreadCount": zod.int(),
@@ -1370,8 +1356,7 @@ export const StartChatConversationResponse = zod.object({
   "id": zod.string(),
   "member": zod.object({
   "id": zod.string(),
-  "name": zod.string(),
-  "freeYearMember": zod.boolean()
+  "name": zod.string()
 }),
   "lastMessage": zod.string().nullable(),
   "unreadCount": zod.int(),
@@ -1390,8 +1375,7 @@ export const GetChatThreadResponse = zod.object({
   "id": zod.string(),
   "member": zod.object({
   "id": zod.string(),
-  "name": zod.string(),
-  "freeYearMember": zod.boolean()
+  "name": zod.string()
 }),
   "lastMessage": zod.string().nullable(),
   "unreadCount": zod.int(),
@@ -1426,8 +1410,7 @@ export const LoadChatHistoryResponse = zod.object({
   "id": zod.string(),
   "member": zod.object({
   "id": zod.string(),
-  "name": zod.string(),
-  "freeYearMember": zod.boolean()
+  "name": zod.string()
 }),
   "lastMessage": zod.string().nullable(),
   "unreadCount": zod.int(),
@@ -1580,8 +1563,7 @@ export const SubmitBucketContributionResponse = zod.object({
   "destination": zod.string(),
   "park": zod.string(),
   "memberName": zod.string(),
-  "memberEmail": zod.string(),
-  "memberFreeYearMember": zod.boolean().optional()
+  "memberEmail": zod.string()
 }))
 
 
@@ -1615,8 +1597,7 @@ export const GetMyContributionsResponseItem = zod.object({
   "destination": zod.string(),
   "park": zod.string(),
   "memberName": zod.string(),
-  "memberEmail": zod.string(),
-  "memberFreeYearMember": zod.boolean().optional()
+  "memberEmail": zod.string()
 }))
 export const GetMyContributionsResponse = zod.array(GetMyContributionsResponseItem)
 
@@ -1636,8 +1617,7 @@ export const GetContributionReviewQueueResponseItem = zod.object({
   "destination": zod.string(),
   "park": zod.string(),
   "memberName": zod.string(),
-  "memberEmail": zod.string(),
-  "memberFreeYearMember": zod.boolean().optional()
+  "memberEmail": zod.string()
 }))
 export const GetContributionReviewQueueResponse = zod.array(GetContributionReviewQueueResponseItem)
 
@@ -2053,7 +2033,6 @@ export const DismissMemberWelcomeResponse = zod.object({
 
 export const GetMyProfileResponse = zod.object({
   "memberType": zod.union([zod.literal('Collector'),zod.literal('Admirer'),zod.literal('Disney Shopper'),zod.literal(null)]).nullish(),
-  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
@@ -2073,8 +2052,6 @@ export const saveMyProfileBodyTradingPolicyVersionMax = 40;
 
 export const saveMyProfileBodyTradingPolicySignatureMax = 120;
 
-export const saveMyProfileBodyReferralCodeMax = 40;
-
 export const saveMyProfileBodyNameMax = 120;
 
 export const saveMyProfileBodyPhoneMin = 5;
@@ -2088,7 +2065,6 @@ export const SaveMyProfileBody = zod.object({
   "tradingPolicyVersion": zod.string().max(saveMyProfileBodyTradingPolicyVersionMax).optional(),
   "tradingPolicySignature": zod.string().max(saveMyProfileBodyTradingPolicySignatureMax).optional(),
   "memberType": zod.enum(['Collector', 'Admirer', 'Disney Shopper']).optional(),
-  "referralCode": zod.string().max(saveMyProfileBodyReferralCodeMax).optional(),
   "name": zod.string().min(1).max(saveMyProfileBodyNameMax),
   "phone": zod.string().min(saveMyProfileBodyPhoneMin).max(saveMyProfileBodyPhoneMax),
   "groupConfirmed": zod.literal(true),
@@ -2100,7 +2076,6 @@ export const SaveMyProfileBody = zod.object({
 
 export const SaveMyProfileResponse = zod.object({
   "memberType": zod.union([zod.literal('Collector'),zod.literal('Admirer'),zod.literal('Disney Shopper'),zod.literal(null)]).nullish(),
-  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),
@@ -2359,7 +2334,6 @@ export const GetMyShelfResponse = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
-  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
@@ -2443,7 +2417,6 @@ export const GetListingsResponseItem = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
-  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
@@ -2539,7 +2512,6 @@ export const CreateListingResponse = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
-  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
@@ -2658,7 +2630,6 @@ export const EditListingResponse = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
-  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
@@ -2699,7 +2670,6 @@ export const DeleteListingResponse = zod.object({
 
 
 export const GetMembersResponseItem = zod.object({
-  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "ownedCount": zod.int(),
@@ -3386,7 +3356,6 @@ export const GetCollectorRankingsResponse = zod.object({
   "rank": zod.int(),
   "ownedCount": zod.int(),
   "percentage": zod.number(),
-  "freeYearMember": zod.boolean(),
   "shareCollection": zod.boolean()
 })),
   "yourRank": zod.object({
@@ -3395,7 +3364,6 @@ export const GetCollectorRankingsResponse = zod.object({
   "rank": zod.int(),
   "ownedCount": zod.int(),
   "percentage": zod.number(),
-  "freeYearMember": zod.boolean(),
   "shareCollection": zod.boolean()
 })
 })
@@ -3437,7 +3405,6 @@ export const getMemberResponseShelfListingsItemItemCountMax = 1000;
 
 export const GetMemberResponse = zod.object({
   "member": zod.object({
-  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "ownedCount": zod.int(),
@@ -3663,7 +3630,6 @@ export const GetMemberResponse = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
-  "sellerFreeYearMember": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
@@ -3766,7 +3732,6 @@ export const GetAdminStatsResponse = zod.object({
   "listingCount": zod.int(),
   "members": zod.array(zod.object({
   "memberType": zod.union([zod.literal('Collector'),zod.literal('Admirer'),zod.literal('Disney Shopper'),zod.literal(null)]).nullish(),
-  "freeYearMember": zod.boolean().optional(),
   "id": zod.string(),
   "name": zod.string(),
   "email": zod.string(),

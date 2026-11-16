@@ -8,5 +8,4 @@
 export interface ChatMember {
   id: string;
   name: string;
-  freeYearMember: boolean;
 }
