@@ -60,6 +60,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ContactSection } from '@/components/ContactSection';
 import { AccountDeletionPage } from '@/components/AccountDeletionPage';
+import { TriviaTuesdayGate } from '@/components/TriviaTuesdayGate';
 import { ReviewerSignInPage } from '@/components/ReviewerSignInPage';
 import { AccountDeletionHistory } from '@/components/AccountDeletionHistory';
 import { AccountDeletionQueue } from '@/components/AccountDeletionQueue';
@@ -930,7 +931,7 @@ function SessionQueries() {
     return created;
   }, [identity, setLocation]);
   useEffect(() => () => client.clear(), [client]);
-  return <QueryClientProvider key={identity} client={client}><TooltipProvider><PushOwnerSync identity={identity} /><MemberUsageTracker /><Router /><Toaster /></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider key={identity} client={client}><TooltipProvider><PushOwnerSync identity={identity} /><MemberUsageTracker /><Router /><TriviaTuesdayGate /><Toaster /></TooltipProvider></QueryClientProvider>;
 }
 
 function ClerkProviderWithRoutes() {
