@@ -47,6 +47,13 @@
 .ref-head p { color:#c2bdd3; font-size:13px; margin:0; }
 .ref-honesty { display:flex; gap:10px; align-items:flex-start; color:#cfc9da; font-size:12px; line-height:1.6; padding:12px 15px; border-radius:13px; margin:0 0 14px; }
 .ref-honesty svg { color:#e8cd79; flex:none; margin-top:2px; }
+.pin-release-archive { display:flex; align-items:center; justify-content:space-between; gap:18px; border-radius:17px; padding:17px 18px; margin:0 0 14px; border:1px solid rgba(222,190,111,.28); background:linear-gradient(120deg,rgba(82,65,117,.72),rgba(35,32,66,.9)); }
+.pin-release-archive-copy { min-width:0; }
+.pin-release-archive h2 { color:#f5e7bf; font-size:20px; font-weight:400; margin:4px 0 6px; }
+.pin-release-archive p { color:#d0cbdb; font-size:12px; line-height:1.55; margin:0; max-width:780px; }
+.pin-release-archive small { display:block; color:#aba5bd; font-size:10px; line-height:1.5; margin-top:5px; }
+.pin-release-archive-actions { display:flex; flex:none; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:9px; }
+.pin-release-archive-actions .text-link { display:inline-flex; align-items:center; gap:5px; color:#f0d68c; font-size:12px; white-space:nowrap; }
 .ref-tools { border-radius:17px; padding:14px; margin-bottom:16px; }
 .ref-resorts { display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; }
 .ref-chip { min-height:34px; border:1px solid rgba(201,177,113,.3); background:#232143; color:#d6d1e1; border-radius:999px; padding:0 13px; font-size:11px; cursor:pointer; transition:background .18s,color .18s,border-color .18s; }
@@ -77,4 +84,8 @@
   .ref-head { gap:12px; }
   .ref-head .catalog-empty-mark { width:48px; height:48px; font-size:23px; }
   .ref-chip { min-height:40px; }
+  .pin-release-archive { align-items:stretch; flex-direction:column; gap:12px; padding:15px; }
+  .pin-release-archive h2 { font-size:18px; }
+  .pin-release-archive-actions { justify-content:flex-start; }
+  .pin-release-archive-actions .text-link { min-height:40px; }
 }

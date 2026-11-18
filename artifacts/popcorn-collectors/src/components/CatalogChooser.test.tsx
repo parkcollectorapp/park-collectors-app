@@ -87,6 +87,19 @@ describe('catalog chooser', () => {
     fireEvent.click(screen.getByRole('button', { name: 'New releases' }));
     expect(screen.getByTestId('card-reference-a')).toBeTruthy();
   });
+  it('links the 2026 release-sheet archive and filters to individual 2026 pin records', () => {
+    mocks.items = [base, { ...second, year: 2025 }];
+    render(<CatalogCategoryPage category="pins" />);
+    const archive = screen.getByTestId('link-2026-pin-release-sheets');
+    expect(archive.getAttribute('href')).toBe('https://muse.ai/s/disney-pin-release-sheets-2026-xlxv6xdpxthvchr/LbX3NKjcyLnUtsL99r8XD9vRcmto5sKe_7cMEx35Fmg');
+    expect(archive.getAttribute('target')).toBe('_blank');
+    fireEvent.click(screen.getByRole('button', { name: 'Browse 2026 pins' }));
+    expect(screen.getByTestId('card-reference-a')).toBeTruthy();
+    expect(screen.queryByTestId('card-reference-b')).toBeNull();
+    expect(screen.getByTestId('text-reference-count').textContent).toBe('1 of 2 records');
+    fireEvent.click(screen.getByRole('button', { name: 'Show all pins' }));
+    expect(screen.getByTestId('card-reference-b')).toBeTruthy();
+  });
   it('offers all six catalogs with the correct destinations', () => {
     render(<CatalogChooser />);
     expect(screen.getByRole('heading', { name: 'Choose a catalog' })).toBeTruthy();

@@ -27,6 +27,7 @@ export function formatCatalogDate(value: string) {
 }
 
 const asOfLabel = formatCatalogDate(referenceCatalogAsOf);
+const pinReleaseSheets2026Url = 'https://muse.ai/s/disney-pin-release-sheets-2026-xlxv6xdpxthvchr/LbX3NKjcyLnUtsL99r8XD9vRcmto5sKe_7cMEx35Fmg';
 
 export function CatalogChooser() {
   const { data: buckets, isLoading, isError, refetch } = useGetBuckets();
@@ -148,15 +149,16 @@ export function CatalogCategoryPage({ category }: { category: string }) {
   const [query, setQuery] = useState('');
   const [resort, setResort] = useState('');
   const [announcedOnly, setAnnouncedOnly] = useState(false);
+  const [year2026Only, setYear2026Only] = useState(false);
   const [visibleCount, setVisibleCount] = useState(60);
-  useEffect(() => { setQuery(''); setResort(''); setAnnouncedOnly(false); }, [category]);
-  useEffect(() => { setVisibleCount(60); }, [category, query, resort, announcedOnly]);
+  useEffect(() => { setQuery(''); setResort(''); setAnnouncedOnly(false); setYear2026Only(false); }, [category]);
+  useEffect(() => { setVisibleCount(60); }, [category, query, resort, announcedOnly, year2026Only]);
   const resorts = useMemo(() => [...new Set(items.flatMap(i => i.resorts))].sort(), [items]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter(item => (!announcedOnly || Boolean(item.releaseStatus)) && (!resort || item.resorts.includes(resort)) && (!q ||
+    return items.filter(item => (!year2026Only || item.year === 2026) && (!announcedOnly || Boolean(item.releaseStatus)) && (!resort || item.resorts.includes(resort)) && (!q ||
       [item.name, item.location, item.notes, item.sourceTitle, ...item.resorts].join(' ').toLowerCase().includes(q)));
-  }, [items, query, resort, announcedOnly]);
+  }, [items, query, resort, announcedOnly, year2026Only]);
 
   if (!catalog) {
     return (
@@ -183,7 +185,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
     );
   }
 
-  const clear = () => { setQuery(''); setResort(''); setAnnouncedOnly(false); };
+  const clear = () => { setQuery(''); setResort(''); setAnnouncedOnly(false); setYear2026Only(false); };
   return (
     <section className="ref-page" data-testid={`page-catalog-${category}`}>
       <Link href="/catalog" className="back-link"><ArrowLeft size={16} /> All catalogs</Link>
@@ -199,6 +201,30 @@ export function CatalogCategoryPage({ category }: { category: string }) {
         <Sparkles size={15} aria-hidden="true" />
         <span>Researched as of {asOfLabel}. Each entry links to its source; this is not an exhaustive worldwide inventory. Unknown release dates and years are not guessed. Retailer entries show when the source listing was checked, not an original release date.</span>
       </p>
+      {category === 'pins' && (
+        <aside className="pin-release-archive surface" aria-label="2026 pin release sheets" data-testid="panel-pin-release-sheets">
+          <div className="pin-release-archive-copy">
+            <div className="eyebrow">2026 PIN RELEASE SHEETS</div>
+            <h2 className="story">Browse the park pins and monthly sheets</h2>
+            <p>The catalog keeps park pins as individual records with their own source links. The shared archive lists January–November 2026 sheets for Walt Disney World, Disneyland, and Disneyland Paris. It also includes separate Disney Store material, which is not included as a park catalog item.</p>
+            <small>Muse labels the shared archive user-generated and unverified. Check each release against its cited source.</small>
+          </div>
+          <div className="pin-release-archive-actions">
+            <button
+              type="button"
+              className={`ref-chip ${year2026Only ? 'active' : ''}`}
+              aria-pressed={year2026Only}
+              onClick={() => setYear2026Only(value => !value)}
+              data-testid="button-2026-park-pins"
+            >
+              {year2026Only ? 'Show all pins' : 'Browse 2026 pins'}
+            </button>
+            <a href={pinReleaseSheets2026Url} target="_blank" rel="noreferrer" className="text-link" data-testid="link-2026-pin-release-sheets">
+              Open release-sheet archive <ExternalLink size={13} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        </aside>
+      )}
       <div className="ref-tools surface">
         <label className="search-field">
           <Search size={18} aria-hidden="true" />
@@ -216,7 +242,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
       <div className="results-meta" aria-live="polite">
         <span data-testid="text-reference-count">{filtered.length} of {items.length} {items.length === 1 ? 'record' : 'records'}</span>
         {(category === 'pins' || items.some(item => item.releaseStatus)) && <button type="button" className={`ref-chip ${announcedOnly ? 'active' : ''}`} aria-pressed={announcedOnly} onClick={() => setAnnouncedOnly(!announcedOnly)}>New releases</button>}
-        {(query || resort || announcedOnly) && <button type="button" className="clear-button" onClick={clear}><X size={12} aria-hidden="true" /> Clear</button>}
+        {(query || resort || announcedOnly || year2026Only) && <button type="button" className="clear-button" onClick={clear}><X size={12} aria-hidden="true" /> Clear</button>}
       </div>
       {filtered.length ? (
         <>
