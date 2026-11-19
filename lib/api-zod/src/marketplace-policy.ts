@@ -59,6 +59,15 @@ export const SANTA_MICKEY_SIPPER_REQUEST = {
   shipFromPostalCode: "32830",
 } as const;
 
+export const TOY_STORY_GINGERBREAD_REQUEST = {
+  itemId: "368",
+  offerId: "3a30fb5e-ae61-41d8-bc8b-1cd160e0b368",
+  version: "4a926ef7-9325-4685-9e5e-c04b45efb368",
+  title: "Toy Story Gingerbread House",
+  itemCents: 7000,
+  shipFromPostalCode: "32830",
+} as const;
+
 export function isCalculatedRelease(category: string, itemId: string) {
   // Every release request uses a buyer-specific rate, never owner-set shipping.
   return !!itemId && ["bucket", "sippers", "pins", "loungefly", "medallions", "ears"].includes(category);

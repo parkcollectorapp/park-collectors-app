@@ -15,6 +15,7 @@ import { initializeFigmentHolidayRelease } from "./lib/figmentHolidayRelease";
 import { initializeChristmasTruckRequest } from "./lib/christmasTruckRequest";
 import { initializeMickeyTrainRequest } from "./lib/mickeyTrainRequest";
 import { initializeSantaMickeySipperRequest } from "./lib/santaMickeySipperRequest";
+import { initializeToyStoryGingerbreadRequest } from "./lib/toyStoryGingerbreadRequest";
 
 const rawPort = process.env["PORT"];
 
@@ -43,6 +44,8 @@ async function start() {
   logger.info({ mickeyTrainRequest }, "Owner-approved Mickey train request initialized");
   const santaMickeySipperRequest = await initializeSantaMickeySipperRequest();
   logger.info({ santaMickeySipperRequest }, "Owner-approved Santa Mickey Sipper request initialized");
+  const toyStoryGingerbreadRequest = await initializeToyStoryGingerbreadRequest();
+  logger.info({ toyStoryGingerbreadRequest }, "Owner-approved Toy Story Gingerbread House request initialized");
   const collectionTransfers = await applyApprovedCollectionTransfers();
   logger.info({ collectionTransfers }, "Approved owner collection transfers checked");
   const accountCleanups = await applyApprovedAccountCleanups();
