@@ -44,9 +44,9 @@ export const CHRISTMAS_TRUCK_REQUEST = {
 export const MICKEY_TRAIN_REQUEST = {
   itemId: "367",
   offerId: "8169985a-84ae-4c3d-88ab-30f153f00367",
-  version: "1b07d6b5-1226-47a4-aa6f-eaa955490367",
+  version: "c94e7b3e-09f8-44dc-a2c3-c5334a6b0367",
   title: "Mickey Train Light-Up",
-  itemCents: 5500,
+  itemCents: 6500,
   shipFromPostalCode: "32830",
 } as const;
 
