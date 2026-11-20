@@ -99,6 +99,8 @@ import type {
   MemberSignInHelp,
   MemberUsageReport,
   MemberWelcome,
+  OrderReassignmentOptions,
+  OrderSellerReassignmentInput,
   OrderTrackingCorrection,
   OrderTrackingProgress,
   OwnerMember,
@@ -7342,6 +7344,160 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getActOnMarketplaceOrderMutationOptions(options));
+    }
+
+export const getGetOrderReassignmentOptionsUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/marketplace/orders/${id}/reassignment-options`
+}
+
+export const getOrderReassignmentOptions = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<OrderReassignmentOptions> => {
+
+  return customFetch<OrderReassignmentOptions>(getGetOrderReassignmentOptionsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOrderReassignmentOptionsQueryKey = (id: string,) => {
+    return [
+    `/api/collectors/marketplace/orders/${id}/reassignment-options`
+    ] as const;
+    }
+
+
+export const getGetOrderReassignmentOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getOrderReassignmentOptions>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrderReassignmentOptions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOrderReassignmentOptionsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrderReassignmentOptions>>> = ({ signal }) => getOrderReassignmentOptions(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrderReassignmentOptions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOrderReassignmentOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getOrderReassignmentOptions>>>
+export type GetOrderReassignmentOptionsQueryError = ErrorType<void>
+
+
+
+export function useGetOrderReassignmentOptions<TData = Awaited<ReturnType<typeof getOrderReassignmentOptions>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOrderReassignmentOptions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOrderReassignmentOptionsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReassignMarketplaceOrderUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/marketplace/orders/${id}/reassign`
+}
+
+export const reassignMarketplaceOrder = async (id: string,
+    orderSellerReassignmentInput: OrderSellerReassignmentInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceOrder> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceOrder>(getReassignMarketplaceOrderUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(orderSellerReassignmentInput)
+  }
+);}
+
+
+
+
+
+export const getReassignMarketplaceOrderMutationKey = () => ['reassignMarketplaceOrder'] as const;
+
+export const getReassignMarketplaceOrderMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reassignMarketplaceOrder>>, TError,ReassignMarketplaceOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reassignMarketplaceOrder>>, TError,ReassignMarketplaceOrderMutationVariables, TContext> => {
+
+const mutationKey = getReassignMarketplaceOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reassignMarketplaceOrder>>, ReassignMarketplaceOrderMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reassignMarketplaceOrder(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReassignMarketplaceOrderMutationResult = NonNullable<Awaited<ReturnType<typeof reassignMarketplaceOrder>>>
+    export type ReassignMarketplaceOrderMutationBody = BodyType<OrderSellerReassignmentInput>
+    export type ReassignMarketplaceOrderMutationError = ErrorType<void>
+    export type ReassignMarketplaceOrderMutationVariables = {id: string;data: BodyType<OrderSellerReassignmentInput>}
+
+    export const useReassignMarketplaceOrder = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reassignMarketplaceOrder>>, TError,ReassignMarketplaceOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reassignMarketplaceOrder>>,
+        TError,
+        ReassignMarketplaceOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReassignMarketplaceOrderMutationOptions(options));
     }
 
 export const getUpdateOrderTrackingUrl = (id: string,) => {

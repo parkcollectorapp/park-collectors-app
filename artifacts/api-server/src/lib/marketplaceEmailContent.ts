@@ -1,4 +1,4 @@
-export type MarketplaceEmailEvent = "paid" | "shipped" | "delivered" | "canceled" | "delivery_review" | "issue_reported" | "issue_resolved";
+export type MarketplaceEmailEvent = "paid" | "shipped" | "delivered" | "canceled" | "delivery_review" | "issue_reported" | "issue_resolved" | "reassigned";
 export type MarketplaceEmailRole = "buyer" | "seller";
 export type MarketplaceEmailMessage = { subject: string; text: string; html: string };
 export interface MarketplaceEmailOrder {
@@ -24,13 +24,18 @@ export function buildMarketplaceEmail(
   order: MarketplaceEmailOrder, event: MarketplaceEmailEvent, role: MarketplaceEmailRole, name: string,
 ): MarketplaceEmailMessage {
   const buyer = role === "buyer";
-  const subject = event === "delivery_review" ? `Delivery reported — please check your order: ${order.bucket_name}`
+  const subject = event === "reassigned" ? `Order assignment updated: ${order.bucket_name}`
+    : event === "delivery_review" ? `Delivery reported — please check your order: ${order.bucket_name}`
     : event === "issue_reported" ? `Delivery problem reported: ${order.bucket_name}`
     : event === "issue_resolved" ? `Delivery problem reviewed: ${order.bucket_name}`
     : event === "canceled" ? `Sale canceled and refunded: ${order.bucket_name}` : event === "paid"
     ? buyer ? `Purchase confirmed: ${order.bucket_name}` : `You made a sale! ${order.bucket_name}`
     : event === "shipped" ? `Shipping update: ${order.bucket_name}` : `Delivery confirmed: ${order.bucket_name}`;
-  const intro = event === "delivery_review"
+  const intro = event === "reassigned"
+    ? buyer
+      ? "The owner changed the seller assigned to your order. Your payment remains recorded and the order is still active. Open My orders to review the updated seller and follow the order."
+      : "The owner assigned this paid order to you. Please review the delivery address, shipping deadline, item and seller proceeds in My orders before arranging shipment."
+    : event === "delivery_review"
     ? "The carrier reports delivery. Have you received the item, and is everything satisfactory? Check the description, packaging, damages and any missing items. Open My orders to contact the seller, escalate a problem to an admin, or mark Delivered and accepted to release the seller funds. You can then leave an optional seller review. Carrier tracking alone does not release funds."
     : event === "issue_reported"
     ? "The buyer reported a problem and requested admin review. Open My orders to see the details and contact the other member. Unreleased seller funds are on hold until an admin records a resolution. A transfer already made cannot be automatically recalled."

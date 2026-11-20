@@ -812,6 +812,12 @@
     "/collectors/marketplace/orders/{id}/action": {
       "post": {"operationId":"actOnMarketplaceOrder","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrderAction"}}}},"responses":{"200":{"description":"Updated order","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}}}}
     },
+    "/collectors/marketplace/orders/{id}/reassignment-options": {
+      "get": {"operationId":"getOrderReassignmentOptions","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"Eligible seller choices for an owner-only order reassignment","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OrderReassignmentOptions"}}}},"403":{"description":"Owner access required"},"404":{"description":"Order not found"},"409":{"description":"Order cannot be reassigned"}}}
+    },
+    "/collectors/marketplace/orders/{id}/reassign": {
+      "post": {"operationId":"reassignMarketplaceOrder","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/OrderSellerReassignmentInput"}}}},"responses":{"200":{"description":"Updated order with a verified payout destination","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}},"403":{"description":"Owner access required"},"404":{"description":"Order or seller not found"},"409":{"description":"Order or payout account cannot be reassigned"}}}
+    },
     "/collectors/marketplace/orders/{id}/tracking": {
       "patch":{"operationId":"updateOrderTracking","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/OrderTrackingCorrection"}}}},"responses":{"200":{"description":"Owner-corrected tracking without changing order or payment state","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceOrder"}}}},"400":{"description":"Invalid carrier or tracking number"},"403":{"description":"Owner access required"},"409":{"description":"Order cannot be corrected or tracking is busy"}}},
       "get":{"operationId":"getOrderTracking","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"Private EasyPost carrier progress; may register an owner-authorized tracker but never changes order or payout state","content":{"application/json":{"schema":{"$ref":"#/components/schemas/OrderTrackingProgress"}}}},"400":{"description":"Invalid order identifier or unsupported carrier"},"401":{"description":"Sign in required"},"403":{"description":"Membership required"},"404":{"description":"Order not found"},"409":{"description":"Order date requires owner review"},"503":{"description":"Tracking temporarily unavailable"}}}
@@ -2218,6 +2224,19 @@
           "carrier":{"type":"string","minLength":1,"maxLength":100},
           "trackingNumber":{"type":"string","minLength":1,"maxLength":200}
         }
+      },
+      "OrderReassignmentCandidate": {
+        "type":"object","required":["id","name"],
+        "properties":{"id":{"type":"string"},"name":{"type":"string"}}
+      },
+      "OrderReassignmentOptions": {
+        "type":"object","required":["orderId","currentSellerId","currentSellerName","candidates"],
+        "properties":{"orderId":{"type":"string"},"currentSellerId":{"type":"string"},"currentSellerName":{"type":"string"},
+          "candidates":{"type":"array","items":{"$ref":"#/components/schemas/OrderReassignmentCandidate"}}}
+      },
+      "OrderSellerReassignmentInput": {
+        "type":"object","required":["sellerId","expectedSellerId"],
+        "properties":{"sellerId":{"type":"string","minLength":1},"expectedSellerId":{"type":"string","minLength":1}}
       },
       "MarketplaceParcel": {
         "type":"object","required":["weightOz","length","width","height"],

@@ -45,6 +45,17 @@ test("delivery invitations ask for inspection, problem escalation and optional f
   assert.match(buildMarketplaceEmail(order,"issue_resolved","buyer","Buyer").text,/does not itself transfer funds/);
 });
 
+test("reassignment email keeps guest access secure and explains the updated fulfillment assignment", () => {
+  const buyer = buildMarketplaceEmail({ ...order, guest_access_url: "https://buckets.herewegovacations.com/guest-order?token=fixture" },
+    "reassigned", "buyer", "Brenda Torres");
+  assert.match(buyer.subject, /Order assignment updated/);
+  assert.match(buyer.text, /payment remains recorded and the order is still active/);
+  assert.match(buyer.text, /guest-order\?token=fixture/);
+  const seller = buildMarketplaceEmail(order, "reassigned", "seller", "Mitch White");
+  assert.match(seller.text, /assigned this paid order to you/);
+  assert.match(seller.text, /shipping deadline/);
+});
+
 test("durable queue retries with identical content and keys, skips locks and stops uncertain late retries", async () => {
   const client = await pool.connect();
   const message = buildMarketplaceEmail(order, "paid", "buyer", "Fixture Buyer");

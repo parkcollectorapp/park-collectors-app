@@ -96,6 +96,10 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   showContact: boolean("show_contact").notNull().default(false),
   releaseEmails: boolean("release_emails").notNull().default(true),
   groupConfirmed: boolean("group_confirmed").notNull().default(false),
+  // Retired membership fields remain mapped only to preserve existing database
+  // rows during schema publishing. Do not use these for access or billing logic.
+  legacyFoundingMember: boolean("founding_member").notNull().default(false),
+  legacyFreeAccessUntil: timestamp("free_access_until", { withTimezone: true }),
 });
 
 // Historical membership receipts are retained for owner reporting; the app no
@@ -357,6 +361,23 @@ export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   payoutDeductionCents: integer("payout_deduction_cents").notNull().default(0),
   payoutNetCents: integer("payout_net_cents"),
 });
+
+// Keep an immutable record whenever an owner changes which seller fulfills and
+// receives the eventual payout for an unpaid, unshipped marketplace order.
+export const marketplaceOrderReassignmentsTable = pgTable("marketplace_order_reassignments", {
+  id: text("id").primaryKey(),
+  orderId: text("order_id").notNull().references(() => marketplaceOrdersTable.id),
+  previousSellerId: text("previous_seller_id").notNull().references(() => collectorProfilesTable.id),
+  newSellerId: text("new_seller_id").notNull().references(() => collectorProfilesTable.id),
+  previousStripeAccountId: text("previous_stripe_account_id").notNull(),
+  newStripeAccountId: text("new_stripe_account_id").notNull(),
+  changedBy: text("changed_by").notNull().references(() => collectorProfilesTable.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  index("marketplace_order_reassignments_order_idx").on(table.orderId, table.createdAt),
+  index("marketplace_order_reassignments_previous_seller_idx").on(table.previousSellerId, table.createdAt),
+  index("marketplace_order_reassignments_new_seller_idx").on(table.newSellerId, table.createdAt),
+]);
 
 export const marketplaceGuestAccessTable = pgTable("marketplace_guest_access", {
   tokenHash: text("token_hash").primaryKey(),

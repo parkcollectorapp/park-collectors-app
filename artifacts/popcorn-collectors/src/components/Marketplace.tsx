@@ -23,6 +23,7 @@ import { cancellationStatus, cancellationStatusCopy, deadlineInfo, formatTimeLef
 import { BuyerSellerReview } from './SellerReviews';
 import { MakeOfferButton } from './MarketplaceOffers';
 import { DeliveryDecision, DeliveryIssueNotice, ResolveIssueForm, issueOpen, type IssueExtra } from './DeliveryDecision';
+import { OrderReassignment } from './OrderReassignment';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
 
@@ -169,6 +170,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     {cancelStatus !== 'none' && (role.isBuyer || role.isSeller || isOwner) && <p className="market-warning" data-testid={`status-cancellation-${order.id}`}><AlertTriangle size={15} /> {cancelStatus === 'refunded' && role.isBuyer ? 'Canceled because the seller missed the shipping deadline. You were fully refunded.' : cancellationStatusCopy[cancelStatus]}</p>}
     <OrderTracking order={order} />
     <OrderTrackingEditor order={order} isOwner={isOwner} />
+    {isOwner && <OrderReassignment order={order} />}
     {role.isBuyer && <p className="order-meta">Purchased catalog popcorn buckets are automatically added to your collection when delivery is confirmed.</p>}
     {(role.isSeller || isOwner || role.isBuyer) && order.state !== 'listed' && <p className="order-meta">Ship to: <Address details={order.shippingDetails} /></p>}
     <p className="order-meta">{[['Paid', order.paidAt], ['Shipped', order.shippedAt], ['Delivered', order.deliveredAt], ['Released', order.releasedAt], ['Refunded', order.refundedAt]].filter(([, v]) => v).map(([k, v]) => `${k} ${new Date(v as string).toLocaleDateString()}`).join(' · ')}</p>

@@ -19,6 +19,16 @@ export async function enqueueSaleNotification(sql: NotificationSql, memberId: st
 }
 
 export async function notificationStillRelevant(sql: NotificationSql, event: Event) {
+  if (event.kind === "order_assignment" || event.kind === "order_assignment_buyer" ||
+      event.kind === "order_assignment_removed") {
+    const { rows } = await sql.query(`SELECT 1 FROM marketplace_order_reassignments
+      WHERE order_id=$1 AND $2 IN(previous_seller_id,new_seller_id) LIMIT 1`, [event.source_id,event.member_id]);
+    if (rows.length) return true;
+    const { rows: [buyer] } = await sql.query(`SELECT 1 FROM marketplace_order_reassignments r
+      JOIN marketplace_orders o ON o.id=r.order_id
+      WHERE r.order_id=$1 AND o.buyer_id=$2 LIMIT 1`, [event.source_id,event.member_id]);
+    return !!buyer;
+  }
   if (event.kind === "order_delivery" || event.kind === "order_issue") {
     const {rows:[order]}=await sql.query(`SELECT buyer_id,seller_id,state,paid_at,delivery_confirmed_by FROM marketplace_orders WHERE id=$1`,[event.source_id]);
     if (!order?.paid_at) return false;

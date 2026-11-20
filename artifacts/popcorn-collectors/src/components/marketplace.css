@@ -1,3 +1,6 @@
+.order-reassignment { margin:14px 0; padding:13px; border:1px solid rgba(216,185,99,.24); border-radius:14px; background:rgba(18,16,40,.45); }
+.order-reassignment-form { display:grid; gap:12px; margin-top:11px; }
+.order-reassignment-warning { color:#e8cf88; font-size:11px; line-height:1.55; margin:0; }
 .payout-card,.order-card{padding:1.25rem;border-radius:1rem;margin:1rem 0;display:grid;gap:.7rem}
 .order-tracking{min-width:0;padding:1rem;border:1px solid #b99b5066;border-radius:.8rem;background:#d7b85f0a;display:grid;gap:.6rem}
 .order-tracking h4{margin:0;color:#f2dfa3;display:flex;gap:.5rem;align-items:center;font-size:1rem}

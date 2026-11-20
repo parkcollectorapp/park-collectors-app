@@ -1754,6 +1754,25 @@ export interface MarketplaceOrderAction {
   trackingNumber?: string;
 }
 
+export interface OrderReassignmentCandidate {
+  id: string;
+  name: string;
+}
+
+export interface OrderReassignmentOptions {
+  orderId: string;
+  currentSellerId: string;
+  currentSellerName: string;
+  candidates: OrderReassignmentCandidate[];
+}
+
+export interface OrderSellerReassignmentInput {
+  /** @minLength 1 */
+  sellerId: string;
+  /** @minLength 1 */
+  expectedSellerId: string;
+}
+
 export interface MarketplaceParcel {
   /**
      * @minimum 1

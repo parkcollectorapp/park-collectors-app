@@ -2967,6 +2967,121 @@ export const ActOnMarketplaceOrderResponse = zod.object({
 })
 
 
+export const GetOrderReassignmentOptionsParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetOrderReassignmentOptionsResponse = zod.object({
+  "orderId": zod.string(),
+  "currentSellerId": zod.string(),
+  "currentSellerName": zod.string(),
+  "candidates": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+}))
+})
+
+
+export const ReassignMarketplaceOrderParams = zod.object({
+  "id": zod.uuid()
+})
+
+
+
+
+
+export const ReassignMarketplaceOrderBody = zod.object({
+  "sellerId": zod.string().min(1),
+  "expectedSellerId": zod.string().min(1)
+})
+
+export const reassignMarketplaceOrderResponseLabelParcelWeightOzMax = 1120;
+
+export const reassignMarketplaceOrderResponseLabelParcelLengthMax = 48;
+
+export const reassignMarketplaceOrderResponseLabelParcelWidthMax = 48;
+
+export const reassignMarketplaceOrderResponseLabelParcelHeightMax = 48;
+
+
+
+export const ReassignMarketplaceOrderResponse = zod.object({
+  "id": zod.string(),
+  "buyerId": zod.string().nullable(),
+  "buyerName": zod.string(),
+  "sellerId": zod.string(),
+  "sellerName": zod.string(),
+  "bucketName": zod.string(),
+  "state": zod.string(),
+  "itemCents": zod.int(),
+  "shippingCents": zod.int(),
+  "grossCents": zod.int(),
+  "feeCents": zod.int().optional(),
+  "netCents": zod.int().optional(),
+  "platformFeeCents": zod.int().nullish(),
+  "processingFeeCents": zod.int().nullish(),
+  "feeModel": zod.string().nullish(),
+  "quantity": zod.int().optional(),
+  "bundleDiscountCents": zod.int().optional(),
+  "bundleItemCount": zod.int().optional(),
+  "bundleItems": zod.array(zod.object({
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "amountCents": zod.int(),
+  "quantity": zod.int().optional()
+})).optional(),
+  "shippingEstimated": zod.boolean().optional(),
+  "shippingLabel": zod.string().optional(),
+  "canReview": zod.boolean().optional(),
+  "review": zod.union([zod.object({
+  "id": zod.string(),
+  "rating": zod.int(),
+  "comment": zod.string(),
+  "reviewerName": zod.string(),
+  "createdAt": zod.string()
+}),zod.null()]).optional(),
+  "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
+  "deliveryIssue": zod.union([zod.object({
+  "category": zod.string(),
+  "details": zod.string(),
+  "reportedAt": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "resolution": zod.string().nullish()
+}),zod.null()]).optional(),
+  "shipBy": zod.string().nullish(),
+  "cancellationReason": zod.string().nullish(),
+  "cancellationFeeCents": zod.int().optional(),
+  "cancellationFeeRecoveredCents": zod.int().optional(),
+  "payoutDeductionCents": zod.int().optional(),
+  "actualPayoutCents": zod.int().nullish(),
+  "cancellationError": zod.string().nullish(),
+  "labelState": zod.string().nullish(),
+  "postageCents": zod.int().optional(),
+  "labelUrl": zod.string().nullish(),
+  "labelPurchasedAt": zod.string().nullish(),
+  "labelShipmentId": zod.string().nullish(),
+  "labelRateId": zod.string().nullish(),
+  "labelParcel": zod.object({
+  "weightOz": zod.number().min(1).max(reassignMarketplaceOrderResponseLabelParcelWeightOzMax),
+  "length": zod.number().min(1).max(reassignMarketplaceOrderResponseLabelParcelLengthMax),
+  "width": zod.number().min(1).max(reassignMarketplaceOrderResponseLabelParcelWidthMax),
+  "height": zod.number().min(1).max(reassignMarketplaceOrderResponseLabelParcelHeightMax)
+}).optional(),
+  "labelMessage": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "paidAt": zod.string().nullish(),
+  "shippedAt": zod.string().nullish(),
+  "deliveredAt": zod.string().nullish(),
+  "releasedAt": zod.string().nullish(),
+  "refundedAt": zod.string().nullish(),
+  "carrier": zod.string().nullable(),
+  "trackingNumber": zod.string().nullable(),
+  "transferId": zod.string().nullable(),
+  "refundId": zod.string().nullable(),
+  "shippingDetails": zod.record(zod.string(), zod.unknown()).nullable()
+})
+
+
 export const UpdateOrderTrackingParams = zod.object({
   "id": zod.uuid()
 })

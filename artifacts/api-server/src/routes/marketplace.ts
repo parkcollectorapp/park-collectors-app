@@ -10,7 +10,7 @@ import { MarketplaceError } from "../lib/marketplacePolicy";
 import { QuoteOrderLabelBody, BuyOrderLabelBody } from "@workspace/api-zod";
 import { SHIPPING_CONFIG } from "../lib/shippingConfig";
 import { withMarketplace } from "../lib/marketplace";
-import { stripeReady } from "../stripeClient";
+import { getStripeClient, stripeReady } from "../stripeClient";
 import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse, CheckoutListingBody, QuoteListingShippingBody } from "@workspace/api-zod";
 import { calculateShipping } from "../lib/marketplaceShipping";
 import {
@@ -27,6 +27,11 @@ import { GetOrderTrackingParams, GetOrderTrackingResponse } from "@workspace/api
 import { UpdateOrderTrackingBody, UpdateOrderTrackingResponse } from "@workspace/api-zod";
 import { correctOrderTracking } from "../lib/orderTrackingCorrection";
 import { guestBuyerScope } from "../lib/marketplaceGuestAccess";
+import {
+  GetOrderReassignmentOptionsParams, GetOrderReassignmentOptionsResponse,
+  ReassignMarketplaceOrderParams, ReassignMarketplaceOrderBody, ReassignMarketplaceOrderResponse,
+} from "@workspace/api-zod";
+import { orderReassignmentOptions, reassignMarketplaceOrder } from "../lib/orderReassignment";
 
 const router = Router();
 
@@ -241,6 +246,33 @@ router.get("/collectors/marketplace/cancellation-balance", run(async (req, res) 
 router.get("/collectors/marketplace/orders", run(async (req, res) => {
   res.json(GetMarketplaceOrdersResponse.parse(await orderRows(await member(req))));
 }));
+
+router.get("/collectors/marketplace/orders/:id/reassignment-options", run(async (req, res) => {
+  const viewer = await member(req);
+  if (!viewer.admin) throw new MarketplaceError("Owner access is required.", 403);
+  const params = GetOrderReassignmentOptionsParams.safeParse(req.params);
+  if (!params.success) throw new MarketplaceError("Choose a valid order.", 400);
+  res.json(GetOrderReassignmentOptionsResponse.parse(await orderReassignmentOptions(pool, params.data.id)));
+}, "Reassignment options could not be loaded. Refresh the order and try again."));
+
+router.post("/collectors/marketplace/orders/:id/reassign", run(async (req, res) => {
+  const viewer = await member(req);
+  if (!viewer.admin) throw new MarketplaceError("Owner access is required.", 403);
+  originFor(req);
+  const params = ReassignMarketplaceOrderParams.safeParse(req.params);
+  const body = ReassignMarketplaceOrderBody.safeParse(req.body);
+  if (!params.success || !body.success) throw new MarketplaceError("Choose a valid seller and refresh the order.", 400);
+  if (!stripeReady()) throw new MarketplaceError("Stripe is not ready to verify the new seller’s payout account.", 503);
+  const sql = await pool.connect();
+  try {
+    await reassignMarketplaceOrder(sql, getStripeClient(), params.data.id, viewer.id,
+      body.data.expectedSellerId, body.data.sellerId);
+  } finally { sql.release(); }
+  const [updated] = await orderRows(viewer, params.data.id);
+  if (!updated) throw new MarketplaceError("The order was reassigned but could not be refreshed. Reload the order.", 502);
+  res.json(ReassignMarketplaceOrderResponse.parse(updated));
+  kickMemberNotifications();
+}, "The order assignment could not be confirmed. Refresh and review before retrying."));
 
 router.patch("/collectors/marketplace/orders/:id/tracking", run(async (req, res) => {
   const viewer = await member(req);

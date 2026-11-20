@@ -17,6 +17,15 @@ export function notificationPayload(event:Event){
     body:'A buyer has paid. The first eligible shopper to accept gets this order. Open requests to review.',url:'/release-requests',tag:`release-request:${event.source_id}`};
   if(event.kind==='release_request_update')return{memberId:event.member_id,title:'Your release request was updated',
     body:'Open requests to review acceptance or refund status.',url:'/release-requests',tag:`release-request:${event.source_id}`};
+  if(event.kind==='order_assignment')return{memberId:event.member_id,title:'A paid order was assigned to you',
+    body:'Open My orders to review fulfillment details and the shipping deadline.',
+    url:`/orders?order=${encodeURIComponent(event.source_id)}`,tag:`order-assignment:${event.source_id}`};
+  if(event.kind==='order_assignment_buyer')return{memberId:event.member_id,title:'Your order seller changed',
+    body:'The owner changed who will fulfill your order. Your payment remains recorded. Open My orders to review the new seller.',
+    url:`/orders?order=${encodeURIComponent(event.source_id)}`,tag:`order-assignment:${event.source_id}`};
+  if(event.kind==='order_assignment_removed')return{memberId:event.member_id,title:'A marketplace order was reassigned',
+    body:'The owner reassigned this order. You are no longer responsible for fulfilling it.',
+    url:'/orders',tag:`order-assignment:${event.source_id}`};
   if(event.kind==='wishlist')return{memberId:event.member_id,title:'An item on your wishlist is for sale!',
     body:'A matching Marketplace listing is now available. Tap to view it.',url:`/listings/${encodeURIComponent(event.source_id)}`,tag:`wishlist:${event.source_id}`};
   if(event.kind==='offer')return{memberId:event.member_id,title:'Marketplace offer update',
