@@ -19,7 +19,8 @@ type FormValues = z.infer<typeof formSchema>;
 function canReassign(order: MarketplaceOrder) {
   return order.state === "paid" && Boolean(order.paidAt) && !order.shippedAt &&
     !order.deliveredAt && !order.releasedAt && !order.transferId && !order.refundId &&
-    !order.trackingNumber && !order.labelPurchasedAt && !order.deliveryIssue;
+    !order.carrier && !order.trackingNumber && order.labelState !== "purchased" &&
+    !order.labelPurchasedAt && !order.deliveryIssue;
 }
 
 export function OrderReassignment({ order }: { order: MarketplaceOrder }) {

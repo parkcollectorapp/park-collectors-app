@@ -148,7 +148,7 @@ export async function reassignMarketplaceOrder(
           VALUES($1,$2,$3,$4,'skipped') ON CONFLICT(id) DO NOTHING`,
         [`order-assignment:${auditId}:${kind}:${memberId}`, memberId, kind, orderId]);
       }
-      await enqueueMarketplaceEmails(sql, orderId, "reassigned");
+      await enqueueMarketplaceEmails(sql, orderId, "reassigned", auditId);
       await sql.query("COMMIT");
       return { orderId, previousSellerId: expectedSellerId, newSellerId: nextSellerId, newSellerName: recipient.name };
     } catch (error) {

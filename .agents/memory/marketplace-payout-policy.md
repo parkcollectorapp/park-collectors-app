@@ -128,3 +128,9 @@ cancellation-fee consequences before submitting a sale-capable listing.
 **How to apply:** Cover member and Reseller listing entry points, including
 duplicates and bucket-page prefills. Pure trade listings have no paid checkout
 and should not be forced to acknowledge a paid-order cancellation policy.
+
+An owner may reassign an eligible paid order before shipment, label purchase, delivery issue, or payout transfer. Reassignment changes fulfillment responsibility and the Connect payout destination together, but does not release funds; buyer delivery acceptance remains required. Record the change and notify the affected buyer and sellers.
+
+**Why:** The owner approved an owner-only reassignment for a paid marketplace order. The change must not bypass buyer protections or the existing payout hold.
+
+**How to apply:** Verify payment and the new seller's active Connect transfer/payout capabilities before changing the order. Preserve the paid amounts and fee snapshots, block orders that have shipped or started payout, and keep the buyer's acceptance as the release condition.

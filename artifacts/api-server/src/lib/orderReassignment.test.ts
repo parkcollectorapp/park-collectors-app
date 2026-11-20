@@ -72,7 +72,9 @@ test("owner reassignment changes seller and payout account atomically and record
   assert.ok(f.calls.some(call => call.query.includes("INSERT INTO marketplace_order_reassignments") &&
     call.params[2] === oldSeller && call.params[3] === newSeller && call.params[4] === "acct-old" && call.params[5] === "acct-new"));
   assert.equal(f.calls.filter(call => call.query.includes("INSERT INTO member_notification_events")).length, 3);
-  assert.equal(f.calls.filter(call => call.query.includes("INSERT INTO marketplace_email_deliveries")).length, 2);
+  const reassignmentEmails = f.calls.filter(call => call.query.includes("INSERT INTO marketplace_email_deliveries"));
+  assert.equal(reassignmentEmails.length, 2);
+  assert.ok(reassignmentEmails.every(call => String(call.params[0]).startsWith(`market-order:${orderId}:reassigned:`)));
   assert.ok(f.calls.some(call => call.query === "COMMIT"));
 });
 

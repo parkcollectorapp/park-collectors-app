@@ -46,6 +46,8 @@ describe("owner order reassignment", () => {
     expect(screen.queryByRole("button", { name: "Reassign seller" })).toBeNull();
     rerender(<OrderReassignment order={{ ...order, transferId: "tr_123" }} />);
     expect(screen.queryByRole("button", { name: "Reassign seller" })).toBeNull();
+    rerender(<OrderReassignment order={{ ...order, labelState: "purchased" }} />);
+    expect(screen.queryByRole("button", { name: "Reassign seller" })).toBeNull();
   });
 
   it("requires confirmation and updates the order after the owner reassigns it", async () => {
