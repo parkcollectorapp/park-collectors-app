@@ -9,6 +9,7 @@ import { earsParkReleases2026 } from './ears-park-releases-2026';
 import { christmasPartyReleases2026 } from './christmas-party-releases-2026';
 import { disneylandMedallionReleases2026 } from './disneyland-medallion-releases-2026';
 import { novemberLoungeflyRetailReleases2026 } from './november-loungefly-retail-releases-2026';
+import { usParkReferenceReleases } from './us-park-reference-releases';
 
 export type ReferenceCategory = 'sippers' | 'pins' | 'loungefly' | 'ears' | 'medallions';
 export interface ReferenceCatalogItem {
@@ -32,21 +33,34 @@ export interface ReferenceCatalogItem {
   additionalSources?: { title: string; url: string; reportedOn: string }[];
 }
 
+export const usThemeParkLocations = [
+  'Universal Studios Florida',
+  'Universal Islands of Adventure',
+  'Universal Volcano Bay',
+  'Universal Epic Universe',
+  'Universal Kids Resort',
+  'Universal Studios Hollywood',
+  'Dollywood Theme Park',
+  'SeaWorld Orlando',
+  'SeaWorld San Diego',
+  'SeaWorld San Antonio',
+] as const;
+
 /** Legacy park-availability reports omit status; they are not TBA announcements. */
 export function isReferenceNewRelease(item: ReferenceCatalogItem, monthStart: string) {
   return item.releaseStatus === 'announced'
     ? !item.releaseDate || item.releaseDate >= monthStart
     : (item.releaseDate ?? item.reportedOn) >= monthStart;
 }
-// Park availability is required, not merely a Disney license or reseller listing.
+// Named in-park availability is required, not merely a park license or reseller listing.
 // Keep source records intact so historical member/order identifiers are not erased.
 const excludedRetailer = /box[\s-]*lunch|hot[\s-]*topic|gamestop/i;
 // Owner removed this bag only; retain its source record for historical identifiers.
 const ownerRemovedItems = new Set(['2026-loungefly-mickeys-very-merry-christmas-party']);
-export const isDisneyParkItem = (item: ReferenceCatalogItem) =>
+export const isParkCatalogItem = (item: ReferenceCatalogItem) =>
   !excludedRetailer.test([item.name, item.location, item.sourceUrl, item.sourceTitle, item.notes].join(' ')) &&
   (item.resorts.length > 0 || item.id === 'sipper-2026-santa-mickey');
-export const referenceCatalogItems = ([...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(item => isDisneyParkItem(item) && !ownerRemovedItems.has(item.id));
-export const referenceCatalogAsOf = '2026-11-11';
+export const referenceCatalogItems = ([...usParkReferenceReleases, ...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(item => isParkCatalogItem(item) && !ownerRemovedItems.has(item.id));
+export const referenceCatalogAsOf = '2026-11-21';
 export const referenceItemsFor = (category: string) => referenceCatalogItems.filter(item => item.category === category);
 export const referenceItemById = new Map(referenceCatalogItems.map(item => [item.id, item]));

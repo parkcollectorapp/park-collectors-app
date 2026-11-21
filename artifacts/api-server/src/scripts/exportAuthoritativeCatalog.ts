@@ -52,11 +52,18 @@ try {
       throw new Error(`Owner-approved merge ${survivor} must retain all three releases.`);
   }
   const records = rows.filter(row => !["3", "6", "10", "206", "256", "259", "189", "179", "180", "146", "167", "169", "322", "292", "77", "301", "302", "98", "128"].includes(row.id))
-    .sort((a, b) => Number(a.id) - Number(b.id))
+    .sort((a, b) => {
+      const aNumber = Number(a.id);
+      const bNumber = Number(b.id);
+      if (Number.isFinite(aNumber) && Number.isFinite(bNumber)) return aNumber - bNumber;
+      if (Number.isFinite(aNumber)) return -1;
+      if (Number.isFinite(bNumber)) return 1;
+      return a.id.localeCompare(b.id);
+    })
     // These fields have independent authoritative bundles; avoid duplicating
     // their values in a catalog export.
     .map(({ originalPrice: _price, rareFact: _fact, behindBucketStory: _story, ...record }) => record);
-  if (records.length !== 347 || records.filter(row => row.imageUrl).length !== 334)
+  if (records.length !== 351 || records.filter(row => row.imageUrl).length !== 338)
     throw new Error("Snapshot coverage does not match the approved catalog.");
   const directory = new URL("../data/", import.meta.url);
   await mkdir(directory, { recursive: true });

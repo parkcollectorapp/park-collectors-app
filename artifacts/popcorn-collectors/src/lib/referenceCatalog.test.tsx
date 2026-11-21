@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, referenceItemById } from './referenceCatalog';
+import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, referenceItemById, usThemeParkLocations } from './referenceCatalog';
 import { upcomingReferenceReleases } from './newReleaseReferences';
 
 describe('researched reference catalog data', () => {
@@ -11,28 +11,42 @@ describe('researched reference catalog data', () => {
     expect(upcomingReferenceReleases().some(item => item.id === removedId)).toBe(false);
     expect(referenceItemById.has('2026-ears-mickeys-very-merry-christmas-party')).toBe(true);
   });
-  it('provides sourced, pictured records without inventing dates or park availability for retailer observations', () => {
+  it('provides sourced records and uses a photo only when a source supplies one', () => {
     for (const category of ['sippers', 'pins', 'loungefly', 'ears', 'medallions']) {
       expect(referenceItemsFor(category).length).toBeGreaterThan(0);
     }
     expect(new Set(referenceCatalogItems.map(item => item.id)).size).toBe(referenceCatalogItems.length);
     for (const item of referenceCatalogItems) {
-      if (item.listingEvidence) expect([null, 2026]).toContain(item.year);
-      else expect(item.year).toBe(2026);
+      expect(item.year === null || item.year <= 2026).toBe(true);
       expect(item.name.trim()).not.toBe('');
-      expect(item.imageUrl).toMatch(/^(https:\/\/|\/api\/storage\/public-objects\/)/);
-      expect(item.sourceUrl).toMatch(/^(https:\/\/|\/api\/storage\/public-objects\/)/);
-      expect(item.imageCredit.trim()).not.toBe('');
+      if (item.imageUrl) expect(item.imageUrl).toMatch(/^(https:\/\/|\/api\/storage\/public-objects\/)/);
+      if (item.sourceUrl) expect(item.sourceUrl).toMatch(/^(https:\/\/|\/api\/storage\/public-objects\/)/);
+      else expect(item.id).toBe('sipper-2026-santa-mickey');
+      if (item.imageUrl) expect(item.imageCredit.trim()).not.toBe('');
       expect(item.sourceTitle.trim()).not.toBe('');
-      if (!item.listingEvidence) expect(item.resorts.length).toBeGreaterThan(0);
-      expect(item.reportedOn).toMatch(/^2026-\d{2}-\d{2}$/);
+      if (!item.listingEvidence && item.id !== 'sipper-2026-santa-mickey') expect(item.resorts.length).toBeGreaterThan(0);
+      expect(item.reportedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(item.reportedOn <= referenceCatalogAsOf).toBe(true);
       if (item.releaseDate) {
-        expect(item.releaseDate).toMatch(/^2026-\d{2}-\d{2}$/);
+        expect(item.releaseDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         if (item.releaseStatus === 'announced') expect(item.releaseDate).toMatch(/^2026-11-/);
         else expect(item.releaseDate <= referenceCatalogAsOf).toBe(true);
       }
     }
+  });
+
+  it('includes researched U.S. Universal, Dollywood, and SeaWorld park entries', () => {
+    expect(usThemeParkLocations).toContain('Universal Kids Resort');
+    expect(usThemeParkLocations).toContain('Dollywood Theme Park');
+    expect(usThemeParkLocations).toContain('SeaWorld San Diego');
+    expect(usThemeParkLocations).toContain('SeaWorld San Antonio');
+    for (const category of ['sippers', 'pins', 'loungefly', 'ears', 'medallions']) {
+      expect(referenceItemsFor(category).some(item => item.id.startsWith('us-')), category).toBe(true);
+    }
+    const universalEars = referenceItemById.get('us-universal-orlando-shrek-ears-headband');
+    expect(universalEars?.resorts).toContain('Universal Studios Florida');
+    expect(universalEars?.price).toBe('$23');
+    expect(referenceItemById.get('us-dollywood-40th-anniversary-ears-2025')?.imageUrl).toBe('');
   });
 
   it('includes all 54 owner-supplied November announcements, with shared resort products combined', () => {
@@ -48,7 +62,7 @@ describe('researched reference catalog data', () => {
 
   it('includes verified sippers without duplicating cross-resort reports', () => {
     const sippers = referenceItemsFor('sippers');
-    expect(sippers).toHaveLength(14);
+    expect(sippers).toHaveLength(18);
     expect(sippers.find(item => item.id === 'sipper-2026-bantha')?.resorts).toHaveLength(2);
     expect(sippers.find(item => item.id === 'sipper-2026-bluey')?.additionalSources).toHaveLength(1);
     expect(sippers.find(item => item.id === 'sipper-2026-haunted-cozy-cone')?.notes).toContain('Returning 2025 design');

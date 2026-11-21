@@ -7197,5 +7197,117 @@
     "owned": false,
     "imageUrl": "https://r2-media.wdwnt.com/2026/11/2026-WDW-FOTH-Foodie-Guide-FigmentBucket-1619x1080-1.png",
     "releaseHistory": []
+  },
+  {
+    "id": "us-ush-chucky-hhn-bucket-2026",
+    "name": "Hello Kitty Chucky Good Guys Popcorn Bucket",
+    "year": 2026,
+    "releaseDate": null,
+    "datePrecision": "Reported available (exact date unconfirmed)",
+    "destination": "Universal Studios Hollywood",
+    "park": "Universal Studios Hollywood",
+    "notes": "MouseInfo reported this returning Halloween Horror Nights bucket at Universal Studios Hollywood in September 2026 for $19.99. The source does not confirm its exact first-sale date. Source: https://mouseinfo.com/2026/09/guide-novelty-buckets-bottles-for-2026-halloween-horror-nights-hollywood/",
+    "verification": "MouseInfo, September 3, 2026",
+    "characters": ["Hello Kitty", "Chucky"],
+    "seasons": ["Halloween"],
+    "festivals": ["Halloween Horror Nights"],
+    "owned": false,
+    "imageUrl": "https://photos.smugmug.com/Other-Parks/USH-News-and-Info/2026-09-03-USH-News-and-Info-Halloween-Horror-Nights/i-5nzxDvK/0/NLGcb8KG3mrMRvL9wwgvmGrH95RgczHD8t3VKMhL4/L/20260903_153906-Th.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-ush-chucky-hhn-bucket-2026",
+        "name": "Hello Kitty Chucky Good Guys Popcorn Bucket",
+        "year": 2026,
+        "releaseDate": null,
+        "datePrecision": "Reported available (exact date unconfirmed)",
+        "destination": "Universal Studios Hollywood",
+        "park": "Universal Studios Hollywood",
+        "notes": "Reported at the park for $19.99 in September 2026; exact first-sale date unconfirmed."
+      }
+    ]
+  },
+  {
+    "id": "us-ush-hamikuma-hhn-bucket-2026",
+    "name": "HamiKuma Popcorn Bucket",
+    "year": 2026,
+    "releaseDate": null,
+    "datePrecision": "Reported available (exact date unconfirmed)",
+    "destination": "Universal Studios Hollywood",
+    "park": "Universal Studios Hollywood",
+    "notes": "MouseInfo reported this returning Halloween Horror Nights bucket at Universal Studios Hollywood in September 2026 for $19.99. The source does not confirm its exact first-sale date. Source: https://mouseinfo.com/2026/09/guide-novelty-buckets-bottles-for-2026-halloween-horror-nights-hollywood/",
+    "verification": "MouseInfo, September 3, 2026",
+    "characters": ["HamiKuma"],
+    "seasons": ["Halloween"],
+    "festivals": ["Halloween Horror Nights"],
+    "owned": false,
+    "imageUrl": "https://photos.smugmug.com/Other-Parks/USH-News-and-Info/2026-09-03-USH-News-and-Info-Halloween-Horror-Nights/i-5nzxDvK/0/LdS6kdTmJpXrGDCmG779dG6VHnvtDrkhg7fxJXJHj/L/20260903_153838-Th.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-ush-hamikuma-hhn-bucket-2026",
+        "name": "HamiKuma Popcorn Bucket",
+        "year": 2026,
+        "releaseDate": null,
+        "datePrecision": "Reported available (exact date unconfirmed)",
+        "destination": "Universal Studios Hollywood",
+        "park": "Universal Studios Hollywood",
+        "notes": "Reported at the park for $19.99 in September 2026; exact first-sale date unconfirmed."
+      }
+    ]
+  },
+  {
+    "id": "us-dollywood-chapel-holiday-bucket-2026",
+    "name": "Robert F. Thomas Chapel Holiday Popcorn Bucket",
+    "year": 2026,
+    "releaseDate": null,
+    "datePrecision": "Holiday-season availability (exact date unconfirmed)",
+    "destination": "Dollywood Parks & Resorts",
+    "park": "Dollywood Theme Park",
+    "notes": "Dollywood's 2026 holiday-season popcorn bucket is themed to the Robert F. Thomas Chapel and has decorative lights inside and out. Online preorders were reported to begin November 2; the source does not provide a confirmed in-park first-sale date or price. Source: https://www.disneyfoodblog.com/2026/10/15/dollywood-is-dominating-the-souvenir-game-with-this-new-popcorn-bucket/",
+    "verification": "Disney Food Blog report, October 15, 2026",
+    "characters": [],
+    "seasons": ["Christmas"],
+    "festivals": ["Smoky Mountain Christmas"],
+    "owned": false,
+    "imageUrl": "https://www.disneyfoodblog.com/wp-content/uploads/2026/10/dollywood-popcorn-bucket-475x600.png",
+    "releaseHistory": [
+      {
+        "id": "us-dollywood-chapel-holiday-bucket-2026",
+        "name": "Robert F. Thomas Chapel Holiday Popcorn Bucket",
+        "year": 2026,
+        "releaseDate": null,
+        "datePrecision": "Holiday-season availability (exact date unconfirmed)",
+        "destination": "Dollywood Parks & Resorts",
+        "park": "Dollywood Theme Park",
+        "notes": "Holiday-season park release reported October 15, 2026. No confirmed in-park date or price was provided."
+      }
+    ]
+  },
+  {
+    "id": "us-seaworld-orlando-rudolph-bucket-2026",
+    "name": "Rudolph the Red-Nosed Reindeer Snow Globe Popcorn Bucket",
+    "year": 2026,
+    "releaseDate": null,
+    "datePrecision": "Reported available (exact date unconfirmed)",
+    "destination": "SeaWorld Orlando",
+    "park": "SeaWorld Orlando",
+    "notes": "Reported at SeaWorld Orlando in November 2026 for $29.99, with same-day refills. The light-up snow globe design swirls when shaken; the source does not confirm its exact first-sale date. Source: https://parksmagic.com/news/seaworld-orlando-news-november-15-2026-rudolph-snow-globe-popcorn-bucket-29-99",
+    "verification": "Parks Magic report, November 16, 2026",
+    "characters": ["Rudolph the Red-Nosed Reindeer", "Clarice"],
+    "seasons": ["Christmas"],
+    "festivals": ["SeaWorld Christmas Celebration"],
+    "owned": false,
+    "imageUrl": "https://parksmagic.com/cdn/images/20261115-seaworld-rudolph-snow-globe-popcorn-bucket.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-seaworld-orlando-rudolph-bucket-2026",
+        "name": "Rudolph the Red-Nosed Reindeer Snow Globe Popcorn Bucket",
+        "year": 2026,
+        "releaseDate": null,
+        "datePrecision": "Reported available (exact date unconfirmed)",
+        "destination": "SeaWorld Orlando",
+        "park": "SeaWorld Orlando",
+        "notes": "Reported at the park for $29.99 in November 2026; exact first-sale date unconfirmed."
+      }
+    ]
   }
 ]

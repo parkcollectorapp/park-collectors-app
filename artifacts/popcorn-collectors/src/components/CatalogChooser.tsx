@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, ImageOff, Search, Sparkles, X } from 'lucide-react';
 import { Link } from 'wouter';
 import { useGetBuckets } from '@workspace/api-client-react';
-import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
+import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, usThemeParkLocations, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import './catalog-chooser.css';
 import { ReferenceItemActions } from './ReferenceItemActions';
 
@@ -67,7 +67,7 @@ export function CatalogChooser() {
         ))}
       </div>
       {isError && <p role="alert">The bucket count could not be loaded. <button type="button" className="text-button" onClick={() => void refetch()}>Try again</button></p>}
-      <p className="catalog-chooser-honesty">Reference counts reflect sourced records researched as of {asOfLabel}. They are not an exhaustive worldwide inventory.</p>
+      <p className="catalog-chooser-honesty">Reference counts reflect sourced records researched as of {asOfLabel}. They are not an exhaustive U.S. or worldwide inventory.</p>
     </section>
   );
 }
@@ -153,7 +153,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
   const [visibleCount, setVisibleCount] = useState(60);
   useEffect(() => { setQuery(''); setResort(''); setAnnouncedOnly(false); setYear2026Only(false); }, [category]);
   useEffect(() => { setVisibleCount(60); }, [category, query, resort, announcedOnly, year2026Only]);
-  const resorts = useMemo(() => [...new Set(items.flatMap(i => i.resorts))].sort(), [items]);
+  const resorts = useMemo(() => [...new Set([...items.flatMap(i => i.resorts), ...usThemeParkLocations])].sort(), [items]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter(item => (!year2026Only || item.year === 2026) && (!announcedOnly || Boolean(item.releaseStatus)) && (!resort || item.resorts.includes(resort)) && (!q ||
@@ -199,7 +199,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
       </header>
       <p className="ref-honesty surface" data-testid="text-coverage">
         <Sparkles size={15} aria-hidden="true" />
-        <span>Researched as of {asOfLabel}. Each entry links to its source; this is not an exhaustive worldwide inventory. Unknown release dates and years are not guessed. Retailer entries show when the source listing was checked, not an original release date.</span>
+        <span>Researched as of {asOfLabel}. Each entry links to its source; this is not an exhaustive U.S. or worldwide inventory. Unknown release dates and years are not guessed. Retailer entries show when the source listing was checked, not an original release date.</span>
       </p>
       {category === 'pins' && (
         <aside className="pin-release-archive surface" aria-label="2026 pin release sheets" data-testid="panel-pin-release-sheets">
@@ -231,8 +231,8 @@ export function CatalogCategoryPage({ category }: { category: string }) {
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder={`Search ${lower}, locations, notes…`} aria-label={`Search ${lower}`} data-testid="input-reference-search" />
         </label>
         {resorts.length > 0 && (
-          <div className="ref-resorts" role="group" aria-label="Filter by resort">
-            <button type="button" aria-pressed={!resort} className={`ref-chip ${!resort ? 'active' : ''}`} onClick={() => setResort('')} data-testid="button-resort-all">All resorts</button>
+          <div className="ref-resorts" role="group" aria-label="Filter by park or resort">
+            <button type="button" aria-pressed={!resort} className={`ref-chip ${!resort ? 'active' : ''}`} onClick={() => setResort('')} data-testid="button-resort-all">All parks and resorts</button>
             {resorts.map(r => (
               <button key={r} type="button" aria-pressed={resort === r} className={`ref-chip ${resort === r ? 'active' : ''}`} onClick={() => setResort(resort === r ? '' : r)} data-testid={`button-resort-${r}`}>{r}</button>
             ))}
@@ -257,7 +257,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
         <div className="empty-panel">
           <div className="empty-icon"><Search size={22} aria-hidden="true" /></div>
           <h3 className="story">No matching {lower}</h3>
-          <p>Try another search or resort.</p>
+          <p>Try another search or park.</p>
           <button type="button" className="button-quiet" onClick={clear} data-testid="button-reset-reference">Reset filters</button>
         </div>
       )}

@@ -7,7 +7,8 @@ vi.mock('@workspace/api-client-react', () => ({ useGetBuckets: () => mocks.bucke
 vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
 
 vi.mock('@/lib/referenceCatalog', () => ({
-  referenceCatalogAsOf: '2026-10-31',
+  referenceCatalogAsOf: '2026-11-21',
+  usThemeParkLocations: ['Universal Studios Florida', 'Universal Studios Hollywood', 'Dollywood Theme Park', 'SeaWorld Orlando'],
   get referenceCatalogItems() { return mocks.items; },
   referenceItemsFor: (c: string) => mocks.items.filter(i => i.category === c),
 }));
@@ -120,7 +121,7 @@ describe('catalog chooser', () => {
     expect(screen.getByTestId('count-catalog-pins').textContent).toBe('2 items');
     expect(screen.getByTestId('count-catalog-ears').textContent).toBe('0 items');
     expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('2 items');
-    expect(screen.getByText(/not an exhaustive worldwide inventory/)).toBeTruthy();
+    expect(screen.getByText(/not an exhaustive U.S. or worldwide inventory/)).toBeTruthy();
   });
 
   it('keeps separate reference catalogs honest when no verified entries exist', () => {
@@ -165,7 +166,7 @@ describe('catalog chooser', () => {
     expect(screen.getByTestId('text-price-b').textContent).toBe('Not supplied by source');
     expect(screen.getByTestId('link-source-a').getAttribute('href')).toBe('https://src.test/a');
     expect(screen.getAllByText('Photo: Test Photographer').length).toBe(2);
-    expect(screen.getByText(/Researched as of October 31, 2026/)).toBeTruthy();
+    expect(screen.getByText(/Researched as of November 21, 2026/)).toBeTruthy();
   });
 
   it('shows an explicit placeholder when an image fails, without substituting another item', () => {
@@ -193,19 +194,23 @@ describe('catalog chooser', () => {
     }
   });
 
-  it('filters by text and resort', () => {
-    mocks.items = [base, second];
+  it('filters by text and park, with U.S. park choices available', () => {
+    mocks.items = [base, second, { ...base, id: 'universal', name: 'Universal Park Pin', resorts: ['Universal Studios Florida'] }];
     render(<CatalogCategoryPage category="pins" />);
     fireEvent.change(screen.getByTestId('input-reference-search'), { target: { value: 'comet' } });
     expect(screen.queryByTestId('card-reference-a')).toBeNull();
     expect(screen.getByTestId('card-reference-b')).toBeTruthy();
     fireEvent.change(screen.getByTestId('input-reference-search'), { target: { value: '' } });
+    fireEvent.click(screen.getByTestId('button-resort-Universal Studios Florida'));
+    expect(screen.getByTestId('card-reference-universal')).toBeTruthy();
+    expect(screen.queryByTestId('card-reference-a')).toBeNull();
     fireEvent.click(screen.getByTestId('button-resort-Resort One'));
     expect(screen.getByTestId('card-reference-a')).toBeTruthy();
     expect(screen.queryByTestId('card-reference-b')).toBeNull();
-    expect(screen.getByTestId('text-reference-count').textContent).toBe('1 of 2 records');
+    expect(screen.queryByTestId('card-reference-universal')).toBeNull();
+    expect(screen.getByTestId('text-reference-count').textContent).toBe('1 of 3 records');
     fireEvent.change(screen.getByTestId('input-reference-search'), { target: { value: 'comet' } });
     fireEvent.click(screen.getByTestId('button-reset-reference'));
-    expect(screen.getAllByTestId(/card-reference-/).length).toBe(2);
+    expect(screen.getAllByTestId(/card-reference-/).length).toBe(3);
   });
 });

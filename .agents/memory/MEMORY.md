@@ -1,4 +1,4 @@
-- [Catalog data policy](catalog-data-policy.md) — Disney parks only; exclude retailer-only merchandise; preserve owner-supplied records and never invent bucket data.
+- [Catalog data policy](catalog-data-policy.md) — include sourced U.S. theme-park items; exclude retailer-only merchandise and preserve member records.
 - [Daily release review](daily-release-review-policy.md) — morning worldwide release research requires owner approval before catalog or New Releases updates.
 - [Catalog browsing](catalog-browsing-policy.md) — welcome home has six destinations; keep character-grouped bucket browsing and all six release filters in the catalog.
 - [Catalog publishing policy](catalog-publishing-policy.md) — bundled catalog authority must reach production without replacing member data; explicit merges require safe remaps.

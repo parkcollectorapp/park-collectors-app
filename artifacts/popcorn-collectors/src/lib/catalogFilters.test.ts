@@ -5,6 +5,7 @@ import { catalogOptions, matchesCatalog, type CatalogFilters } from "./catalogFi
 import catalog from "../../../api-server/src/data/authoritativeCatalog.json";
 import { catalogSearchTerms } from "./catalogSearchTerms";
 import { catalogCharacterGroups } from "./catalogCharacterGroups";
+import { usThemeParkLocations } from "@workspace/api-zod/reference-catalog";
 
 const bucket: Bucket = {
   id: "24", name: "Haunted Mansion Hatbox Ghost Mickey", year: 2014,
@@ -26,7 +27,26 @@ test("a grouped design remains searchable by its secondary park", () => {
 
 test("filter choices include every release, not only the primary release", () => {
   assert.deepEqual(catalogOptions([bucket], "destination"), ["Disneyland Resort", "Walt Disney World"]);
-  assert.deepEqual(catalogOptions([bucket], "park"), ["Disneyland Park", "Magic Kingdom"]);
+  const parks = catalogOptions([bucket], "park");
+  assert.ok(parks.includes("Disneyland Park"));
+  assert.ok(parks.includes("Magic Kingdom"));
+  for (const park of usThemeParkLocations) assert.ok(parks.includes(park));
+});
+
+test("the U.S. park popcorn records are cataloged and searchable by park", () => {
+  for (const [id, name, park] of [
+    ["us-ush-chucky-hhn-bucket-2026", "Hello Kitty Chucky Good Guys Popcorn Bucket", "Universal Studios Hollywood"],
+    ["us-ush-hamikuma-hhn-bucket-2026", "HamiKuma Popcorn Bucket", "Universal Studios Hollywood"],
+    ["us-dollywood-chapel-holiday-bucket-2026", "Robert F. Thomas Chapel Holiday Popcorn Bucket", "Dollywood Theme Park"],
+    ["us-seaworld-orlando-rudolph-bucket-2026", "Rudolph the Red-Nosed Reindeer Snow Globe Popcorn Bucket", "SeaWorld Orlando"],
+  ]) {
+    const record = catalog.find(item => item.id === id);
+    assert.ok(record, `Missing ${name}`);
+    assert.equal(record.name, name);
+    assert.equal(record.park, park);
+    const item = { ...record, releases: [record], isNew: false } as unknown as Bucket;
+    assert.equal(matchesCatalog(item, "", { ...filters, park }), true);
+  }
 });
 
 test("multiple release filters must describe the same actual release", () => {

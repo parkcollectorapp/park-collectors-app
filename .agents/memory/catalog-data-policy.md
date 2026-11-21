@@ -1,9 +1,9 @@
 ---
 name: Catalog data policy
-description: The source-of-truth rule for Disney popcorn bucket catalog records.
+description: Source and scope rules for theme-park collectible catalog records.
 ---
 
-Only import exact bucket records supplied by the user. Do not invent bucket names, alter names without explicit owner corrections, or fabricate catalog data.
+Use owner-supplied records or items the owner explicitly authorized us to research, with reliable sources for park availability. Do not invent names, alter names without explicit owner corrections, or fabricate catalog data.
 
 The owner removed “2026 Mickey's Very Merry Christmas Party Loungefly” from
 the catalog and New Releases. This exclusion applies to the bag, not the
@@ -234,18 +234,18 @@ Match photos by the exact stored URL across all image formats, including shared 
 
 **How to apply:** Check actual object existence and signed-in image decoding before calling a photo working. Distinguish draft verification from published-app verification; a nonempty URL alone is not proof of a rendering photo.
 
-## Disney parks only
+## U.S. theme park catalogs
 
-The owner states: “Do not include any from boxLunch or Hot Topic. This app is
-only for items sold at Disney parks.”
+The owner expanded catalog coverage to U.S. Universal parks, Dollywood, and
+SeaWorld parks, alongside the existing Disney parks. The requested categories
+are popcorn buckets, sippers, Loungefly, pins, ears/headbands, and medallions.
 
-**Why:** The owner corrected the interpretation of a supplied Loungefly roundup.
-An article containing Disney merchandise does not authorize importing every
-retailer product in it.
+**Why:** On November 21, 2026, the owner explicitly requested catalogs for these
+parks and collectible categories.
 
-**How to apply:** Catalogs, New Releases and sourcing quotes must exclude
-retailer-only merchandise, including BoxLunch, Hot Topic and GameStop items.
-Require established Disney-park availability rather than a Disney license or
-reseller listing alone. Keep owner-confirmed park announcements when precise
-park locations are still pending; do not invent locations. Preserve historical
-member and paid-order records when hiding out-of-scope products.
+**How to apply:** Require a source confirming availability at a named park;
+do not infer park sale from a license, online shop, or reseller listing alone.
+Keep prices, years, dates, and images blank when sources do not establish them.
+Exclude retailer-only merchandise such as BoxLunch, Hot Topic, and GameStop,
+and do not add non-U.S. parks under this request. Preserve member, collection,
+listing, order, and chat data when expanding or correcting catalogs.
