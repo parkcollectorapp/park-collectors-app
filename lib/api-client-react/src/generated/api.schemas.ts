@@ -949,6 +949,14 @@ export const ContributionUploadInputContentType = {
   'image/webp': 'image/webp',
 } as const;
 
+export type ContributionUploadInputPurpose = typeof ContributionUploadInputPurpose[keyof typeof ContributionUploadInputPurpose];
+
+
+export const ContributionUploadInputPurpose = {
+  contribution: 'contribution',
+  listing: 'listing',
+} as const;
+
 export interface ContributionUploadInput {
   contentType: ContributionUploadInputContentType;
   /**
@@ -956,6 +964,7 @@ export interface ContributionUploadInput {
      * @maximum 8388608
      */
   size: number;
+  purpose: ContributionUploadInputPurpose;
 }
 
 export interface ContributionUpload {

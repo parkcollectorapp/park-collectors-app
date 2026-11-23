@@ -5,7 +5,7 @@ import { after, mock, test } from "node:test";
 import express, { type Request } from "express";
 import { sql } from "drizzle-orm";
 import {
-  bucketContributionsTable, bucketsTable, collectorProfilesTable, db, pool,
+  bucketContributionsTable, bucketsTable, collectorProfilesTable, contributionUploadsTable, db, pool,
 } from "@workspace/db";
 
 const ownerId = "contribution-fixture-owner";
@@ -32,6 +32,8 @@ mock.module("@clerk/express", {
 mock.module(new URL("../lib/objectStorage.ts", import.meta.url).href, {
   namedExports: {
     ObjectStorageService: class {
+      getObjectEntityUploadURL() { return Promise.resolve("https://storage.example.invalid/upload"); }
+      normalizeObjectEntityPath() { return "/objects/uploads/fixture"; }
       getObjectEntityFile(path: string) { return getObjectEntityFile(path); }
       downloadObject(file: unknown, cacheTtlSec?: number) {
         return downloadObject(file, cacheTtlSec);
@@ -80,13 +82,13 @@ test("contribution review and photo routes enforce owner and submission privacy"
   const rollback = new Error("rollback isolated contribution route fixtures");
   await assert.rejects(db.transaction(async (tx) => {
     const tableNames = [
-      "buckets", "collector_profiles", "catalog_design_members", "bucket_contributions",
+      "buckets", "collector_profiles", "catalog_design_members", "bucket_contributions", "contribution_uploads",
     ];
     for (const name of tableNames) {
       await tx.execute(sql`
         CREATE TEMP TABLE ${sql.identifier(name)}
         (LIKE ${sql.identifier("public")}.${sql.identifier(name)}
-          INCLUDING CONSTRAINTS) ON COMMIT DROP
+          INCLUDING DEFAULTS INCLUDING CONSTRAINTS) ON COMMIT DROP
       `);
     }
     await tx.execute(sql`SET LOCAL search_path TO pg_temp`);
@@ -101,7 +103,7 @@ test("contribution review and photo routes enforce owner and submission privacy"
     await tx.insert(bucketsTable).values({
       id: bucketId, name: "Fixture bucket, not catalog data", year: 2026,
       destination: "Fixture destination", park: "Fixture park", datePrecision: "day",
-      notes: "Fixture only", characters: [], seasons: [], festivals: [], owned: false,
+      notes: "Fixture only", characters: [], seasons: [], festivals: [], owned: false, releaseHistory: [],
     });
     await tx.insert(collectorProfilesTable).values([
       ownerId, submitterId, strangerId,
@@ -217,6 +219,42 @@ test("contribution review and photo routes enforce owner and submission privacy"
         assert.equal(response.headers.get("cache-control"), "private, no-store");
         assert.deepEqual([...new Uint8Array(await response.arrayBuffer())],
           [0x66, 0x69, 0x78, 0x74, 0x75, 0x72, 0x65]);
+      });
+
+      await t.test("marketplace uploads have a separate daily quota from bucket-contribution photos", async () => {
+        const recent = new Date();
+        await tx.insert(contributionUploadsTable).values(Array.from({ length: 30 }, (_, index) => ({
+          id: `contribution-quota-${index}`, memberId: submitterId, purpose: "contribution",
+          objectPath: `/objects/uploads/contribution-${index}`, contentType: "image/jpeg", size: 100,
+          createdAt: recent,
+        })));
+
+        const listingUpload = await request("/contribution-uploads", submitterId, "POST", {
+          contentType: "image/jpeg", size: 100, purpose: "listing",
+        });
+        assert.equal(listingUpload.status, 200, "existing contribution uploads must not block a marketplace photo");
+        const listing = (await listingUpload.json()) as { uploadId: string };
+        const storedListingUpload = (await tx.select().from(contributionUploadsTable))
+          .find((row) => row.id === listing.uploadId);
+        assert.equal(storedListingUpload?.purpose, "listing");
+
+        const contributionUpload = await request("/contribution-uploads", submitterId, "POST", {
+          contentType: "image/jpeg", size: 100, purpose: "contribution",
+        });
+        assert.equal(contributionUpload.status, 429, "the existing 30-per-day contribution cap must remain in force");
+
+        await tx.insert(contributionUploadsTable).values(Array.from({ length: 29 }, (_, index) => ({
+          id: `listing-quota-${index}`, memberId: submitterId, purpose: "listing",
+          objectPath: `/objects/uploads/listing-${index}`, contentType: "image/jpeg", size: 100,
+          createdAt: recent,
+        })));
+        const cappedListingUpload = await request("/contribution-uploads", submitterId, "POST", {
+          contentType: "image/jpeg", size: 100, purpose: "listing",
+        });
+        assert.equal(cappedListingUpload.status, 429, "listing photos keep their own 30-per-day abuse limit");
+        assert.deepEqual(await cappedListingUpload.json(), {
+          error: "Daily marketplace photo upload limit reached. Please try again tomorrow.",
+        });
       });
     } finally {
       if (server) {

@@ -36,11 +36,14 @@ test("members cannot submit publication status, owner identity, or arbitrary sto
 });
 
 test("photo upload metadata rejects oversize and unsupported content types", () => {
-  assert.equal(RequestContributionUploadBody.safeParse({ contentType: "image/png", size: 100 }).success, true);
+  assert.equal(RequestContributionUploadBody.safeParse({ contentType: "image/png", size: 100, purpose: "contribution" }).success, true);
+  assert.equal(RequestContributionUploadBody.safeParse({ contentType: "image/jpeg", size: 100, purpose: "listing" }).success, true);
   for (const input of [
-    { contentType: "image/svg+xml", size: 100 },
-    { contentType: "image/png", size: 8388609 },
-    { contentType: "image/jpeg", size: 0 },
+    { contentType: "image/svg+xml", size: 100, purpose: "contribution" },
+    { contentType: "image/png", size: 8388609, purpose: "contribution" },
+    { contentType: "image/jpeg", size: 0, purpose: "contribution" },
+    { contentType: "image/jpeg", size: 100, purpose: "unknown" },
+    { contentType: "image/jpeg", size: 100 },
   ]) assert.equal(RequestContributionUploadBody.safeParse(input).success, false);
 });
 

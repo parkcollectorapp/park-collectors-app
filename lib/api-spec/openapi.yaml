@@ -1415,10 +1415,11 @@
         }
       },
       "ContributionUploadInput": {
-        "type":"object","required":["contentType","size"],
+        "type":"object","required":["contentType","size","purpose"],
         "properties":{
           "contentType":{"type":"string","enum":["image/jpeg","image/png","image/webp"]},
-          "size":{"type":"integer","minimum":1,"maximum":8388608}
+          "size":{"type":"integer","minimum":1,"maximum":8388608},
+          "purpose":{"type":"string","enum":["contribution","listing"]}
         }
       },
       "ContributionUpload": {

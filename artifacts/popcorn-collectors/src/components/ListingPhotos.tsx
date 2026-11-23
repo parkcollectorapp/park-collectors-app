@@ -42,7 +42,7 @@ export function ListingPhotoPicker({ photoIds = [], onChange, onBusy }: {
     const ids = [...photoIds];
     try {
       for (const file of files) {
-        const result = await request.mutateAsync({ data: { contentType: file.type as ContributionUploadInputContentType, size: file.size } });
+        const result = await request.mutateAsync({ data: { contentType: file.type as ContributionUploadInputContentType, size: file.size, purpose: 'listing' } });
         const response = await fetch(result.uploadUrl, { method: 'PUT', credentials: 'omit', headers: { 'Content-Type': file.type }, body: file });
         if (!response.ok) throw new Error('Photo upload failed. Please try uploading that photo again.');
         const preview = URL.createObjectURL(file);

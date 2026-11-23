@@ -156,14 +156,14 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
     });
     await tx.insert(collectorProfilesTable).values(profiles);
     await tx.insert(contributionUploadsTable).values({
-      id: basePhotoId, memberId: ownerId, objectPath: "/objects/listing-photos/preexisting",
+      id: basePhotoId, memberId: ownerId, purpose: "listing", objectPath: "/objects/listing-photos/preexisting",
       contentType: "image/jpeg", size: 100, consumedAt: joinedAt, createdAt: joinedAt,
     });
     await tx.insert(listingsTable).values([
       {
         id: 1, memberId: ownerId, bucketId, type: "sale",
         price: "12.00", condition: "Owner fixture condition",
-        notes: "Owner fixture notes", createdAt: joinedAt,
+        notes: "Owner fixture notes", createdAt: new Date("2026-11-14T12:00:00.000Z"),
       },
       {
         id: 2, memberId: otherId, bucketId, type: "trade",
@@ -279,7 +279,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
       await t.test("own uploaded photos persist on create/edit and are returned to other members", async () => {
         const photoId = "ef239759-fbfc-4b13-a614-5468cd9cf525";
         await tx.insert(contributionUploadsTable).values({
-          id: photoId, memberId: ownerId, objectPath: "/objects/listing-photos/fixture",
+          id: photoId, memberId: ownerId, purpose: "listing", objectPath: "/objects/listing-photos/fixture",
           contentType: "image/jpeg", size: 100, consumedAt: new Date(), createdAt: new Date(),
         });
         const response = await request("POST", undefined, ownerId, {

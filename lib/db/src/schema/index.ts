@@ -176,6 +176,7 @@ export const membershipEnrollmentTable = pgTable("membership_enrollment", {
 export const contributionUploadsTable = pgTable("contribution_uploads", {
   id: text("id").primaryKey(),
   memberId: text("member_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  purpose: text("purpose").notNull().default("contribution"),
   objectPath: text("object_path").notNull(),
   contentType: text("content_type").notNull(),
   size: integer("size").notNull(),

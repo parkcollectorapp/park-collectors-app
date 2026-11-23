@@ -40,6 +40,7 @@ export async function prepareListingPhotos(memberId: string, source: string, ids
     ));
     if (!upload) throw new Error("A listing photo does not belong to your account.");
     if (upload.consumedAt && upload.objectPath.startsWith("/objects/listing-photos/")) continue;
+    if (upload.purpose !== "listing") throw new Error("Upload this photo through the marketplace listing form.");
     if (upload.consumedAt || upload.createdAt < new Date(Date.now() - 60 * 60 * 1000)) {
       throw new Error("A photo upload has expired or was already used. Upload it again.");
     }

@@ -56,7 +56,7 @@ export function BucketContributions({ bucket, signedIn }: { bucket: Bucket; sign
     try {
       let photoUploadId: string | undefined;
       if (file) {
-        const up = await requestUpload.mutateAsync({ data: { contentType: file.type as ContributionUploadInputContentType, size: file.size } });
+        const up = await requestUpload.mutateAsync({ data: { contentType: file.type as ContributionUploadInputContentType, size: file.size, purpose: 'contribution' } });
         const res = await fetch(up.uploadUrl, { method: 'PUT', credentials: 'omit', headers: { 'Content-Type': file.type }, body: file });
         if (!res.ok) throw new Error('The photo upload did not finish. Your details are still here, so please try again.');
         photoUploadId = up.uploadId;

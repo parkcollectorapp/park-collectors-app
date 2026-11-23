@@ -92,13 +92,19 @@ router.post("/collectors/contribution-uploads", async (req, res): Promise<void> 
   if (!body.success) { res.status(400).json({ error: "Choose a JPEG, PNG, or WebP photo no larger than 8 MB." }); return; }
   const [recent] = await db.select({ value: count() }).from(contributionUploadsTable).where(and(
     eq(contributionUploadsTable.memberId, memberId),
+    eq(contributionUploadsTable.purpose, body.data.purpose),
     gt(contributionUploadsTable.createdAt, new Date(Date.now() - 24 * 60 * 60 * 1000)),
   ));
-  if (recent.value >= 30) { res.status(429).json({ error: "Daily photo upload limit reached. Please try again tomorrow." }); return; }
+  if (recent.value >= 30) {
+    const message = body.data.purpose === "listing"
+      ? "Daily marketplace photo upload limit reached. Please try again tomorrow."
+      : "Daily photo upload limit reached. Please try again tomorrow.";
+    res.status(429).json({ error: message }); return;
+  }
   const uploadUrl = await storage.getObjectEntityUploadURL();
   const uploadId = randomUUID();
   await db.insert(contributionUploadsTable).values({
-    id: uploadId, memberId, objectPath: storage.normalizeObjectEntityPath(uploadUrl),
+    id: uploadId, memberId, purpose: body.data.purpose, objectPath: storage.normalizeObjectEntityPath(uploadUrl),
     contentType: body.data.contentType, size: body.data.size,
   });
   res.setHeader("Cache-Control", "private, no-store");
@@ -128,6 +134,7 @@ router.post("/collectors/buckets/:id/contributions", async (req, res): Promise<v
     const [upload] = await db.select().from(contributionUploadsTable).where(and(
       eq(contributionUploadsTable.id, body.data.photoUploadId),
       eq(contributionUploadsTable.memberId, memberId),
+      eq(contributionUploadsTable.purpose, "contribution"),
       isNull(contributionUploadsTable.consumedAt),
       gt(contributionUploadsTable.createdAt, new Date(Date.now() - 60 * 60 * 1000)),
     ));

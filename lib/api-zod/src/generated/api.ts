@@ -1576,7 +1576,8 @@ export const requestContributionUploadBodySizeMax = 8388608;
 
 export const RequestContributionUploadBody = zod.object({
   "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp']),
-  "size": zod.int().min(1).max(requestContributionUploadBodySizeMax)
+  "size": zod.int().min(1).max(requestContributionUploadBodySizeMax),
+  "purpose": zod.enum(['contribution', 'listing'])
 })
 
 export const RequestContributionUploadResponse = zod.object({

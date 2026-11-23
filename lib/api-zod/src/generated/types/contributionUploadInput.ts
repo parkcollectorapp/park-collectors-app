@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ContributionUploadInputContentType } from './contributionUploadInputContentType';
+import type { ContributionUploadInputPurpose } from './contributionUploadInputPurpose';
 
 export interface ContributionUploadInput {
   contentType: ContributionUploadInputContentType;
@@ -13,4 +14,5 @@ export interface ContributionUploadInput {
      * @maximum 8388608
      */
   size: number;
+  purpose: ContributionUploadInputPurpose;
 }

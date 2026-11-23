@@ -46,6 +46,7 @@ export * from './contributionSubmissionStatus';
 export * from './contributionUpload';
 export * from './contributionUploadInput';
 export * from './contributionUploadInputContentType';
+export * from './contributionUploadInputPurpose';
 export * from './designCombination';
 export * from './designHistoryEntry';
 export * from './designHistoryPage';
