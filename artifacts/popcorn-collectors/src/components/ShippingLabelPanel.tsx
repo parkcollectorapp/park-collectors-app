@@ -99,6 +99,7 @@ export function ShippingLabelPanel({ order, isOwner, onUseTracking }: { order: M
       <p className="order-meta">{POSTAGE_COPY}</p>
       <form className="ship-form label-form" onSubmit={getQuotes}>
         <fieldset><legend>Return (sender) address</legend>
+          <p className="order-meta">For reassigned orders, enter the current seller’s actual return address and ZIP; it may differ from the original listing.</p>
           {field('name', 'Full name', { autoComplete: 'name', maxLength: 100 })}
           {field('line1', 'Street address', { autoComplete: 'address-line1', maxLength: 200 })}
           {field('line2', 'Apt, suite (optional)', { autoComplete: 'address-line2', maxLength: 200 })}

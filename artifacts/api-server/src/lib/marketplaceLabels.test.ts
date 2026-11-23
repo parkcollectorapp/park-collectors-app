@@ -18,7 +18,7 @@ test("isolated paid order: quote, label purchase, print link, automatic tracking
   let mode = "test", buyFailure = "", live = false, chargePaid = true;
   const provider: LabelProvider = {
     create: async (orderId, sender, receiver, box) => {
-      assert.equal(sender.postalCode, "30301");
+      assert.equal(sender.postalCode, orderId === "reassigned" ? "30117" : "30301");
       assert.equal(receiver.postalCode, "90210");
       assert.deepEqual(box, parcel);
       const result: EasyPostShipment = { id: `shp_fixture_${++creates}`, reference: orderId, mode,
@@ -53,15 +53,16 @@ test("isolated paid order: quote, label purchase, print link, automatic tracking
     for (const table of tables) await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`);
     await client.query("SET search_path TO pg_temp,public");
     await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed)
-      VALUES ('buyer','Buyer','buyer@example.invalid','fixture',true),('seller','Seller','seller@example.invalid','fixture',true)`);
+      VALUES ('buyer','Buyer','buyer@example.invalid','fixture',true),('seller','Seller','seller@example.invalid','fixture',true),
+        ('mitch','Mitch','mitch@example.invalid','fixture',true)`);
     await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture','Fixture',2026,'Fixture','Fixture')");
     await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,seller_zip,condition) VALUES (1,'fixture','seller','sale',60,15,'30301','Fixture')");
-    const seed = async (id: string) => {
+    const seed = async (id: string, seller = "seller") => {
       await client.query(`INSERT INTO marketplace_orders
         (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,state,item_cents,shipping_cents,
         gross_cents,fee_cents,platform_fee_cents,processing_fee_cents,net_cents,charge_id,shipping_details,shipping_quote,paid_at)
-        VALUES ($1,1,'buyer','seller','fixture','Fixture','acct_fixture','paid',6000,1500,7500,754,500,254,6746,$2,$3,$4,now())`,
-      [id, `ch_${id}`, JSON.stringify(to), JSON.stringify({ parcel, postalCode: "90210" })]);
+        VALUES ($1,1,'buyer',$5,'fixture','Fixture','acct_fixture','paid',6000,1500,7500,754,500,254,6746,$2,$3,$4,now())`,
+      [id, `ch_${id}`, JSON.stringify(to), JSON.stringify({ parcel, postalCode: "90210" }), seller]);
     };
     const market = new Marketplace(client, stripe, provider);
     await seed("normal");
@@ -73,6 +74,10 @@ test("isolated paid order: quote, label purchase, print link, automatic tracking
     await assert.rejects(market.quoteLabel("normal", "seller", false, { fromAddress: from }), /payment cannot/);
     chargePaid = true;
     assert.equal(creates, 0);
+    await seed("reassigned", "mitch");
+    const reassignedQuote = await market.quoteLabel("reassigned", "mitch", false,
+      { fromAddress: { ...from, postalCode: "30117" } });
+    assert.equal(reassignedQuote.rates.length, 1, "a reassigned seller can quote from their own ZIP instead of the original listing ZIP");
     mode = "production";
     await assert.rejects(market.quoteLabel("normal", "seller", false, { fromAddress: from }), /matching live\/test/);
     mode = "test";

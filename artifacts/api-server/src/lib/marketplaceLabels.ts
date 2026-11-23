@@ -8,7 +8,7 @@ type Sql = Pick<PoolClient, "query">;
 type LabelQuote = { shipmentId: string; rates: LabelRate[]; testMode: boolean; shippingCollectedCents: number; netBeforePostageCents: number; parcel: LabelParcel };
 type LabelOrder = {
   id: string; seller_id: string; state: string; charge_id: string | null; refund_id: string | null; transfer_id: string | null;
-  seller_zip: string; net_cents: number; shipping_cents: number; gross_cents: number;
+  seller_zip: string; listing_seller_id: string; net_cents: number; shipping_cents: number; gross_cents: number;
   shipping_details: { name?: string; address?: { line1?: string; line2?: string; city?: string; state?: string; postal_code?: string; country?: string } } | null;
   shipping_quote: { parcel?: LabelParcel; postalCode?: string } | null;
   label_state: string | null; label_quote: LabelQuote | null; label_shipment_id: string | null; label_rate_id: string | null; label_purchased_at: Date | null;
@@ -16,7 +16,7 @@ type LabelOrder = {
 type VerifyPayment = (order: Pick<LabelOrder, "charge_id" | "gross_cents">) => Promise<boolean>;
 
 async function getOrder(sql: Sql, id: string, actor: string, admin: boolean) {
-  const { rows: [order] } = await sql.query<LabelOrder>(`SELECT o.*,l.seller_zip FROM marketplace_orders o
+  const { rows: [order] } = await sql.query<LabelOrder>(`SELECT o.*,l.seller_zip,l.member_id AS listing_seller_id FROM marketplace_orders o
     JOIN listings l ON l.id=o.listing_id WHERE o.id=$1`, [id]);
   if (!order || (!admin && order.seller_id !== actor)) throw new MarketplaceError("Only the seller or owner can manage shipping labels.", 403);
   if (order.state !== "paid" || order.refund_id || order.transfer_id || !order.charge_id)
@@ -56,7 +56,8 @@ export async function quoteOrderLabel(
   const order = await getOrder(sql, id, actor, admin);
   if (["buying", "review", "purchased"].includes(order.label_state ?? "")) throw new MarketplaceError("Check the existing label purchase; do not create another shipment.", 409);
   const from = address(input.fromAddress);
-  if (usZip(from.postalCode) !== usZip(order.seller_zip)) throw new MarketplaceError("The return ZIP must match the listing's ship-from ZIP.", 400);
+  if (order.seller_id === order.listing_seller_id && usZip(from.postalCode) !== usZip(order.seller_zip))
+    throw new MarketplaceError("The return ZIP must match the listing's ship-from ZIP.", 400);
   const details = order.shipping_details;
   if (!details?.name || !details.address) throw new MarketplaceError("This order has no verified delivery address. Ask the owner to review it.", 409);
   const to = address({ name: details.name, line1: details.address.line1 ?? "", line2: details.address.line2,
