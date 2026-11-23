@@ -6,8 +6,8 @@ export const SHIP_DAYS = SHIPPING_DEADLINE_POLICY.hours / 24;
 const P = SHIPPING_DEADLINE_POLICY;
 export const CANCELLATION_FORMULA = `${centsLabel(P.cancellationFlatCents)} + ${(P.processingBasisPoints / 100).toFixed(2)}% of the original buyer total + ${centsLabel(P.processingFixedCents)}`;
 
-export const SELLER_SHIPPING_POLICY = `Ship within ${SHIP_DAYS} days (${P.hours} hours) of verified payment. If the order is not shipped by then, it is automatically canceled and the buyer is fully refunded. Creating a shipping label does not count as shipping, and late shipments are blocked. After a full refund is confirmed, you owe a cancellation fee of ${CANCELLATION_FORMULA}. It is deducted only from your future marketplace payouts; any remainder carries forward to later payouts.`;
-export const BUYER_SHIPPING_POLICY = `The seller must ship within ${SHIP_DAYS} days of verified payment. If they do not, your order is automatically canceled and you receive a full refund.`;
+export const SELLER_SHIPPING_POLICY = `Please ship within ${SHIP_DAYS} days (${P.hours} hours) of verified payment. This is a target, not an automatic cancellation or refund: a late order remains active and can still be shipped. Contact the owner if shipment is delayed. If the owner manually cancels an unshipped paid order and Stripe confirms a full buyer refund, the seller cancellation fee is ${CANCELLATION_FORMULA}, deducted from future marketplace payouts; any remainder carries forward. Creating a shipping label does not count as shipment.`;
+export const BUYER_SHIPPING_POLICY = `The seller is asked to ship within ${SHIP_DAYS} days of verified payment. A missed ship-by target does not automatically cancel or refund your order. The order stays active; contact the owner if shipment is delayed.`;
 
 /** Preview of the cancellation fee for a buyer total. Returns null if the total is unknown (shipping required but not known). */
 export function cancellationPreview(itemCents: number, shippingCents: number | null): { feeCents: number; estimated: boolean } | null {
@@ -26,8 +26,10 @@ export function deadlineInfo(order: Pick<MarketplaceOrder, 'shipBy' | 'state' | 
   return msLeft > 0 ? { kind: 'open', shipBy, msLeft } : { kind: 'passed', shipBy };
 }
 
-export function shipmentBlocked(order: Pick<MarketplaceOrder, 'shipBy' | 'state' | 'shippedAt' | 'cancellationReason'>, now = Date.now()) {
-  return Boolean(order.cancellationReason) || deadlineInfo(order, now).kind === 'passed';
+export function shipmentBlocked(order: Pick<MarketplaceOrder, 'shipBy' | 'state' | 'shippedAt' | 'cancellationReason'>) {
+  // A missed ship-by target alone never blocks shipment. Keep a block for orders
+  // already flagged for cancellation/refund review until the owner verifies Stripe.
+  return Boolean(order.cancellationReason);
 }
 
 export type CancellationStatus = 'none' | 'late' | 'cancellation_pending' | 'refund_pending' | 'refunded';
@@ -41,10 +43,10 @@ export function cancellationStatus(order: Pick<MarketplaceOrder, 'shipBy' | 'sta
 }
 
 export const cancellationStatusCopy: Record<Exclude<CancellationStatus, 'none'>, string> = {
-  late: 'Ship-by deadline passed. Shipping is closed; automatic cancellation and full refund are being processed.',
-  cancellation_pending: 'Canceled for missed shipping deadline. The full refund has not been requested yet.',
-  refund_pending: 'Canceled for missed shipping deadline. Full refund requested and awaiting confirmation; it is not refunded yet.',
-  refunded: 'Canceled for missed shipping deadline. The buyer was fully refunded.',
+  late: 'The five-day ship-by target passed. The order remains active and can still be shipped; contact the owner if delayed.',
+  cancellation_pending: 'This order was flagged under the former deadline rule. The owner must verify Stripe before restoring shipment.',
+  refund_pending: 'A refund is pending with Stripe. It has not been confirmed yet.',
+  refunded: 'The order was canceled and the full refund was confirmed.',
 };
 
 export function formatTimeLeft(ms: number) {

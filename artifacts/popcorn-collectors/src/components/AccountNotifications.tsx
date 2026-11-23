@@ -150,7 +150,7 @@ export function AccountNotifications() {
         {emailError && <p className="notify-warning" role="alert" data-testid="text-email-error"><TriangleAlert size={15} /> {emailError}</p>}
         <div className="notify-row notify-locked">
           <Mail size={18} aria-hidden="true" />
-          <div className="notify-copy"><h3>Sale and order emails</h3><p>Always on for sellers. These carry shipping deadlines and payout details you need.</p></div>
+          <div className="notify-copy"><h3>Sale and order emails</h3><p>Always on for sellers. These carry ship-by targets and payout details you need.</p></div>
           <span className="notify-pill" data-testid="status-transaction-emails">Always on</span>
         </div>
         <div className="notify-row notify-device">

@@ -24,6 +24,7 @@ import { BuyerSellerReview } from './SellerReviews';
 import { MakeOfferButton } from './MarketplaceOffers';
 import { DeliveryDecision, DeliveryIssueNotice, ResolveIssueForm, issueOpen, type IssueExtra } from './DeliveryDecision';
 import { OrderReassignment } from './OrderReassignment';
+import { RestoreOrderDeadline } from './RestoreOrderDeadline';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
 
@@ -98,6 +99,7 @@ const actionLabel: Record<OrderActionName, string> = {
   verify: 'Recheck payment', ship: 'Mark shipped', receive: 'Item received', confirm_delivery: 'Confirm delivery',
   release: 'Release funds to seller', refund: 'Refund buyer', cancel: 'Cancel order',
   report_issue: 'Escalate to admin and hold funds', resolve_issue: 'Mark issue resolved',
+  restore_deadline: 'Keep order active · extend 10 days',
 };
 const confirmCopy: Partial<Record<OrderActionName, string>> = {
   receive: 'Confirm you received this item and it is satisfactory. This releases the funds to the seller and cannot be undone.',
@@ -106,6 +108,7 @@ const confirmCopy: Partial<Record<OrderActionName, string>> = {
   release: 'Release the seller payout now? This transfers funds from the platform Stripe balance.',
   refund: 'Refund the buyer in full? Refunds may take several days and can show as pending.',
   cancel: 'Cancel this checkout? Any open Stripe checkout session will be expired first.',
+  restore_deadline: 'Keep this paid order active and give the current seller ten more days to ship? The app will verify Stripe has no pending or completed refund first. The payment, seller assignment, and buyer-confirmed payout hold will remain unchanged.',
 };
 
 /** Seller/admin-only worker refund error; tolerant of clients generated before the field existed. */
@@ -127,7 +130,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
   const labelBusy = ['buying', 'review'].includes(order.labelState ?? '');
   const allActions = availableActions(order.state, role, held).filter(action => !labelBusy || !FINANCIAL_ACTIONS.includes(action)).filter(action => action !== 'ship' || !blocked);
   const actions = allActions.filter(a => !['receive', 'report_issue', 'resolve_issue'].includes(a));
-  const run = (action: OrderActionName, extra?: { carrier: string; trackingNumber: string } | IssueExtra) => {
+  const run = (action: OrderActionName, extra?: { carrier: string; trackingNumber: string } | IssueExtra | { extensionDays: number }) => {
     const c = confirmCopy[action];
     if (c && !window.confirm(c)) return;
     setError('');
@@ -165,9 +168,10 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
       {showMoney && <>{order.feeModel ? <><span>Platform fee {centsLabel(order.platformFeeCents ?? 0)}</span><span>Processing fee {centsLabel(order.processingFeeCents ?? 0)}</span></> : <span>Previously agreed seller fees {centsLabel(order.feeCents ?? 0)}</span>}{(order.postageCents ?? 0) > 0 && <span data-testid={`text-postage-${order.id}`}>Label postage {centsLabel(order.postageCents ?? 0)}</span>}<strong>{order.actualPayoutCents != null ? 'Net before cancellation arrears' : 'Seller net'} {centsLabel(order.netCents ?? 0)}</strong>{sellerMoneyLines(order, showMoney).map(l => l.strong ? <strong key={l.testId} data-testid={`text-${l.testId}-${order.id}`}>{l.label} {centsLabel(l.cents)}</strong> : <span key={l.testId} data-testid={`text-${l.testId}-${order.id}`}>{l.label} {centsLabel(l.cents)}</span>)}</>}
     </div>
     {showMoney && payoutNote(order) && <p className="order-meta" data-testid={`text-payout-note-${order.id}`}>{payoutNote(order)}</p>}
-    {deadline.kind !== 'legacy' && (role.isBuyer || role.isSeller || isOwner) && <p className="order-meta" data-testid={`text-ship-by-${order.id}`}>Ship by {deadline.shipBy.toLocaleString()}{deadline.kind === 'open' ? ` · ${formatTimeLeft(deadline.msLeft)}` : deadline.kind === 'met' ? ' · shipped' : ' · deadline passed'}</p>}
-    {showMoney && refundErrorOf(order) && <p className="form-error" role="alert" data-testid={`status-cancellation-error-${order.id}`}><AlertTriangle size={15} /> Automatic refund could not be confirmed: {refundErrorOf(order)} The buyer has not been confirmed as refunded and no cancellation fee is assessed until it is. Owner review in Stripe is required.</p>}
-    {cancelStatus !== 'none' && (role.isBuyer || role.isSeller || isOwner) && <p className="market-warning" data-testid={`status-cancellation-${order.id}`}><AlertTriangle size={15} /> {cancelStatus === 'refunded' && role.isBuyer ? 'Canceled because the seller missed the shipping deadline. You were fully refunded.' : cancellationStatusCopy[cancelStatus]}</p>}
+    {deadline.kind !== 'legacy' && (role.isBuyer || role.isSeller || isOwner) && <p className="order-meta" data-testid={`text-ship-by-${order.id}`}>Ship-by target {deadline.shipBy.toLocaleString()}{deadline.kind === 'open' ? ` · ${formatTimeLeft(deadline.msLeft)}` : deadline.kind === 'met' ? ' · shipped' : ' · target passed; order remains active'}</p>}
+    {showMoney && refundErrorOf(order) && <p className="form-error" role="alert" data-testid={`status-cancellation-error-${order.id}`}><AlertTriangle size={15} /> A previous refund attempt was not confirmed: {refundErrorOf(order)} No refund is recorded. The owner must verify Stripe before restoring this order; automatic deadline refunds are no longer retried.</p>}
+    {cancelStatus !== 'none' && (role.isBuyer || role.isSeller || isOwner) && <p className="market-warning" data-testid={`status-cancellation-${order.id}`}><AlertTriangle size={15} /> {cancelStatus === 'refunded' && role.isBuyer ? 'This order was canceled and fully refunded.' : cancellationStatusCopy[cancelStatus]}</p>}
+    <RestoreOrderDeadline order={order} isOwner={isOwner} />
     <OrderTracking order={order} />
     <OrderTrackingEditor order={order} isOwner={isOwner} />
     {isOwner && <OrderReassignment order={order} />}

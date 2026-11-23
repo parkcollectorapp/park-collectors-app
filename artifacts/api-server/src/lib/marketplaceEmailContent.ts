@@ -34,7 +34,7 @@ export function buildMarketplaceEmail(
   const intro = event === "reassigned"
     ? buyer
       ? "The owner changed the seller assigned to your order. Your payment remains recorded and the order is still active. Open My orders to review the updated seller and follow the order."
-      : "The owner assigned this paid order to you. Please review the delivery address, shipping deadline, item and seller proceeds in My orders before arranging shipment."
+      : "The owner assigned this paid order to you. Please review the delivery address, ship-by target, item and seller proceeds in My orders before arranging shipment."
     : event === "delivery_review"
     ? "The carrier reports delivery. Have you received the item, and is everything satisfactory? Check the description, packaging, damages and any missing items. Open My orders to contact the seller, escalate a problem to an admin, or mark Delivered and accepted to release the seller funds. You can then leave an optional seller review. Carrier tracking alone does not release funds."
     : event === "issue_reported"
@@ -66,9 +66,9 @@ export function buildMarketplaceEmail(
       ...(!buyer ? [`Seller cancellation fee: ${money(order.cancellation_fee_cents ?? 0)} ($5 + 2.99% of the original buyer total + $0.30).`] : [])]
       : !buyer ? [`Expected seller payout after fees: ${money(order.net_cents)}`,
       ...(event === "paid" ? ["Any shipping label bought inside the app and outstanding cancellation fees are deducted from this payout separately."] : [])] : []),
-    ...(event === "paid" && order.ship_by ? [`Ship by: ${new Date(order.ship_by).toISOString()} (the shipping deadline accepted with this order).`,
-      "If not shipped by this deadline, the sale will be canceled and the buyer fully refunded.",
-      ...(!buyer ? ["Seller cancellation charge: $5 + 2.99% of the original order total + $0.30, deducted from future payouts. Creating a label alone is not shipment."] : [])] : []),
+    ...(event === "paid" && order.ship_by ? [`Ship-by target: ${new Date(order.ship_by).toISOString()}.`,
+      "A missed ship-by target does not automatically cancel or refund this order. Contact the owner if shipment is delayed.",
+      ...(!buyer ? ["If the owner manually cancels and fully refunds an unshipped order, seller cancellation fees may be deducted from future payouts. Creating a label alone is not shipment."] : [])] : []),
     ...(event !== "paid" && order.carrier ? [`Carrier: ${order.carrier}`] : []),
     ...(event !== "paid" && order.tracking_number ? [`Tracking number: ${order.tracking_number}`] : []),
     "", ...(event !== "canceled" ? ["Seller funds are released only after confirmed delivery, subject to payment and payout-account checks."] : []),

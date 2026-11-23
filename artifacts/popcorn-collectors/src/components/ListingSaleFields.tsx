@@ -39,8 +39,8 @@ export function ListingSaleFields({ form, setForm }: { form: ListingInput; setFo
       <span>Platform fee {centsLabel(amounts.platformFeeCents)} · processing {centsLabel(amounts.processingFeeCents)} · your net {centsLabel(amounts.netCents)}</span>
       <span>Actual payout depends on the shipping collected. {FUNDS_COPY}</span>
       <span data-testid="text-bundle-fee-savings">{SELLER_BUNDLE_COPY}</span>
-      <strong data-testid="text-shipping-policy">Shipping deadline: {SELLER_SHIPPING_POLICY}</strong>
-      {cancelPreview && <span data-testid="text-cancel-preview">Estimated cancellation fee on the example $15.00-shipping total of {centsLabel(amounts.grossCents)}: {centsLabel(cancelPreview.feeCents)} ({CANCELLATION_FORMULA}). The actual fee uses the real buyer total, including the shipping collected.</span>}
+      <strong data-testid="text-shipping-policy">Shipping expectation: {SELLER_SHIPPING_POLICY}</strong>
+      {cancelPreview && <span data-testid="text-cancel-preview">Estimated fee if the owner manually cancels and fully refunds an unshipped order, using the example $15.00-shipping total of {centsLabel(amounts.grossCents)}: {centsLabel(cancelPreview.feeCents)} ({CANCELLATION_FORMULA}). The actual fee uses the real buyer total, including shipping collected.</span>}
       <span className="market-warning">Buyers cannot check out until your Stripe payout account is ready.</span>
     </div>
   </>;

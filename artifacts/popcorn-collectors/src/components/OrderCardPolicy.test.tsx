@@ -38,17 +38,22 @@ describe('OrderCard shipping policy', () => {
     expect(screen.queryByTestId('text-ship-by-o1')).toBeNull();
     expect(screen.getByTestId('button-ship-o1')).toBeTruthy();
   });
-  it('passed deadline hides shipment controls and shows late state', () => {
+  it('passed ship-by target keeps shipment controls and shows active order state', () => {
     show(o({ shipBy: '2020-01-01T00:00:00Z' }), 'seller');
-    expect(screen.getByTestId('text-ship-by-o1').textContent).toMatch(/deadline passed/);
+    expect(screen.getByTestId('text-ship-by-o1').textContent).toMatch(/target passed; order remains active/);
+    expect(screen.getByTestId('button-ship-o1')).toBeTruthy();
+    expect(screen.getByTestId('status-cancellation-o1').textContent).toMatch(/remains active/);
+  });
+  it('keeps a legacy refund-review flag blocked until owner verification', () => {
+    show(o({ shipBy: '2020-01-01T00:00:00Z', cancellationReason: 'shipping_deadline' }), 'seller');
     expect(screen.queryByTestId('button-ship-o1')).toBeNull();
-    expect(screen.getByTestId('status-cancellation-o1')).toBeTruthy();
+    expect(screen.getByTestId('status-cancellation-o1').textContent).toMatch(/verify Stripe/);
   });
   it('cancellationError warns seller/admin without claiming refund, hidden from buyer', () => {
     const order = o({ state: 'refund_pending', cancellationReason: 'missed_ship_by', cancellationError: 'card_declined.', cancellationFeeCents: 0, actualPayoutCents: null });
     const { unmount } = show(order, 'seller');
-    expect(screen.getByTestId('status-cancellation-error-o1').textContent).toMatch(/could not be confirmed/);
-    expect(screen.getByTestId('status-cancellation-o1').textContent).toMatch(/not refunded yet/);
+    expect(screen.getByTestId('status-cancellation-error-o1').textContent).toMatch(/was not confirmed/);
+    expect(screen.getByTestId('status-cancellation-o1').textContent).toMatch(/not been confirmed yet/);
     unmount();
     show(order, 'buyer');
     expect(screen.queryByTestId('status-cancellation-error-o1')).toBeNull();

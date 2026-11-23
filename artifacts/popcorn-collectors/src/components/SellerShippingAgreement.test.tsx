@@ -6,10 +6,10 @@ import { SellerShippingAgreement, needsShippingAcknowledgment } from './SellerSh
 afterEach(cleanup);
 
 describe('pre-listing shipping acknowledgment', () => {
-  it('discloses the deadline, full buyer refund, cancellation fees, and future payout recovery', () => {
+  it('discloses the ship-by target, no automatic refund, and manual cancellation fees', () => {
     render(<SellerShippingAgreement accepted={false} onChange={() => {}} />);
     const text = screen.getByTestId('seller-shipping-agreement').textContent;
-    for (const copy of ['5 days', '120 hours', 'verified payment', 'fully refunded', '$5.00', '2.99%', '$0.30', 'future marketplace payouts', 'label does not count']) {
+    for (const copy of ['5 days', '120 hours', 'verified payment', 'not automatically canceled or refunded', 'full buyer refund', '$5.00', '2.99%', '$0.30', 'future marketplace payouts', 'label does not count']) {
       expect(text).toContain(copy);
     }
     expect((screen.getByRole('checkbox') as HTMLInputElement).required).toBe(true);

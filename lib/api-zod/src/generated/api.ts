@@ -338,14 +338,17 @@ export const actOnGuestMarketplaceOrderBodyCarrierMax = 100;
 
 export const actOnGuestMarketplaceOrderBodyTrackingNumberMax = 200;
 
+export const actOnGuestMarketplaceOrderBodyExtensionDaysMax = 30;
+
 
 
 export const ActOnGuestMarketplaceOrderBody = zod.object({
-  "action": zod.enum(['verify', 'ship', 'receive', 'confirm_delivery', 'release', 'refund', 'cancel', 'report_issue', 'resolve_issue']),
+  "action": zod.enum(['verify', 'ship', 'receive', 'confirm_delivery', 'release', 'refund', 'cancel', 'report_issue', 'resolve_issue', 'restore_deadline']),
   "issueCategory": zod.enum(['description', 'packaging', 'damage', 'missing', 'other']).optional(),
   "issueDetails": zod.string().min(1).max(actOnGuestMarketplaceOrderBodyIssueDetailsMax).optional(),
   "carrier": zod.string().min(1).max(actOnGuestMarketplaceOrderBodyCarrierMax).optional(),
-  "trackingNumber": zod.string().min(1).max(actOnGuestMarketplaceOrderBodyTrackingNumberMax).optional()
+  "trackingNumber": zod.string().min(1).max(actOnGuestMarketplaceOrderBodyTrackingNumberMax).optional(),
+  "extensionDays": zod.int().min(1).max(actOnGuestMarketplaceOrderBodyExtensionDaysMax).optional()
 })
 
 export const actOnGuestMarketplaceOrderResponseLabelParcelWeightOzMax = 1120;
@@ -2870,14 +2873,17 @@ export const actOnMarketplaceOrderBodyCarrierMax = 100;
 
 export const actOnMarketplaceOrderBodyTrackingNumberMax = 200;
 
+export const actOnMarketplaceOrderBodyExtensionDaysMax = 30;
+
 
 
 export const ActOnMarketplaceOrderBody = zod.object({
-  "action": zod.enum(['verify', 'ship', 'receive', 'confirm_delivery', 'release', 'refund', 'cancel', 'report_issue', 'resolve_issue']),
+  "action": zod.enum(['verify', 'ship', 'receive', 'confirm_delivery', 'release', 'refund', 'cancel', 'report_issue', 'resolve_issue', 'restore_deadline']),
   "issueCategory": zod.enum(['description', 'packaging', 'damage', 'missing', 'other']).optional(),
   "issueDetails": zod.string().min(1).max(actOnMarketplaceOrderBodyIssueDetailsMax).optional(),
   "carrier": zod.string().min(1).max(actOnMarketplaceOrderBodyCarrierMax).optional(),
-  "trackingNumber": zod.string().min(1).max(actOnMarketplaceOrderBodyTrackingNumberMax).optional()
+  "trackingNumber": zod.string().min(1).max(actOnMarketplaceOrderBodyTrackingNumberMax).optional(),
+  "extensionDays": zod.int().min(1).max(actOnMarketplaceOrderBodyExtensionDaysMax).optional()
 })
 
 export const actOnMarketplaceOrderResponseLabelParcelWeightOzMax = 1120;

@@ -25,4 +25,9 @@ export interface MarketplaceOrderAction {
      * @maxLength 200
      */
   trackingNumber?: string;
+  /**
+     * @minimum 1
+     * @maximum 30
+     */
+  extensionDays?: number;
 }

@@ -6,7 +6,6 @@ import { pool } from "@workspace/db";
 import { Marketplace } from "./marketplace";
 import { cancellationBalance } from "./cancellationFees";
 import { cancellationFeeCents, SHIPPING_DEADLINE_POLICY } from "@workspace/api-zod/marketplace-policy";
-import { processShippingDeadlines } from "./shippingDeadlineWorker";
 
 after(() => pool.end());
 test("cancellation fees use the original gross, fixed $5, 2.99%, and 30 cents", () => {
@@ -17,7 +16,7 @@ test("cancellation fees use the original gross, fixed $5, 2.99%, and 30 cents", 
   assert.throws(() => cancellationFeeCents(1.1));
 });
 
-test("isolated shipping deadline refunds, carry-forward, concurrent payouts, and uncertain transfer recovery", async () => {
+test("manual refunds, carry-forward, concurrent payouts, and uncertain transfer recovery", async () => {
   const one = await pool.connect(), two = await pool.connect();
   const schema = `cancellation_test_${randomUUID().replaceAll("-", "")}`;
   const before = (await one.query(`SELECT (SELECT count(*) FROM public.collector_profiles)::int profiles,
@@ -26,14 +25,13 @@ test("isolated shipping deadline refunds, carry-forward, concurrent payouts, and
   const charges = new Map<string, any>(), refunds = new Map<string, any[]>();
   const transfers: any[] = [];
   let refundCalls = 0, transferCalls = 0;
-  let pendingRefund = false, failRefund = false, uncertainTransfer = false;
+  let pendingRefund = false, uncertainTransfer = false;
   let enteredTransfer: (() => void) | undefined, holdTransfer: Promise<void> | undefined;
   const stripe = {
     charges: { retrieve: async (id: string) => charges.get(id) },
     refunds: {
       list: async ({ charge }: { charge: string }) => ({ data: refunds.get(charge) ?? [] }),
       create: async (p: any) => {
-        if (failRefund) throw new Error("Isolated provider failure");
         refundCalls++;
         const refund = { ...p, id: `re_${p.charge}`, status: pendingRefund ? "pending" : "succeeded" };
         refunds.set(p.charge, [refund]);
@@ -89,17 +87,19 @@ test("isolated shipping deadline refunds, carry-forward, concurrent payouts, and
     await insert("legacy", { fulfillment_policy: null });
     await insert("shipped", { state: "shipped", shipped_at: new Date() });
     await insert("expired", { label_state: "purchased" });
-    for (const id of ["early","legacy","shipped"]) assert.equal(await a.cancelExpiredOrder(id), false);
-    await assert.rejects(a.act("expired", "seller", false, "ship", "USPS", "tracking"), /deadline/);
-    await a.cancelExpiredOrder("expired");
-    const expired = await a.order("expired");
-    assert.equal(expired.state, "refunded");
-    assert.equal((expired as any).cancellation_fee_cents, 829);
-    assert.equal(expired.label_state, "purchased", "label creation is not shipment");
-    assert.equal(refunds.get("ch_expired")![0].amount, 10000, "buyer refunded in FULL");
+    await a.act("expired", "seller", false, "ship", "USPS", "tracking");
+    const late = await a.order("expired");
+    assert.equal(late.state, "shipped", "a passed ship-by target no longer blocks shipment");
+    assert.equal(late.label_state, "purchased", "label creation remains separate from shipment");
+    assert.equal(refundCalls, 0, "late shipment does not automatically request a refund");
+    const manualCancel = "manualCancel";
+    await insert(manualCancel, { label_state: "purchased" });
+    await a.act(manualCancel, "owner", true, "refund");
+    const canceled = await a.order(manualCancel);
+    assert.equal(canceled.state, "refunded");
+    assert.equal((canceled as any).cancellation_fee_cents, 829);
+    assert.equal(refunds.get(`ch_${manualCancel}`)![0].amount, 10000, "owner refund remains full");
     assert.equal(refundCalls, 1);
-    assert.equal(await a.cancelExpiredOrder("expired"), false);
-    assert.equal(refundCalls, 1, "duplicate worker execution never refunds twice");
     const emails = (await one.query("SELECT recipient_role,message FROM marketplace_email_deliveries WHERE event='canceled'")).rows;
     assert.equal(emails.length, 2);
     assert.doesNotMatch(emails.find(r => r.recipient_role === "buyer").message.text, /Seller cancellation fee/);
@@ -134,7 +134,7 @@ test("isolated shipping deadline refunds, carry-forward, concurrent payouts, and
 
     // Lost Stripe response keeps the original amount reserved, then recovers.
     await insert("retryDebt");
-    await a.cancelExpiredOrder("retryDebt");
+    await a.act("retryDebt","owner",true,"refund");
     await insert("retryPayout", { state: "delivered", shipped_at: new Date(), delivered_at: new Date(), net_cents: 2000 });
     uncertainTransfer = true;
     await assert.rejects(a.act("retryPayout","owner",true,"release"), /response lost/);
@@ -149,7 +149,7 @@ test("isolated shipping deadline refunds, carry-forward, concurrent payouts, and
     // Pending/failed refunds never assess fees or claim success.
     await insert("pending");
     pendingRefund = true;
-    await a.cancelExpiredOrder("pending");
+    await a.act("pending","owner",true,"refund");
     assert.equal((await a.order("pending")).state,"refund_pending");
     assert.equal((await a.order("pending") as any).cancellation_fee_cents,0);
     Object.assign(charges.get("ch_pending"), { refunded: true, amount_refunded: 10000 });
@@ -159,17 +159,8 @@ test("isolated shipping deadline refunds, carry-forward, concurrent payouts, and
     pendingRefund = false;
     refunds.get("ch_pending")![0].status = "succeeded";
     Object.assign(charges.get("ch_pending"), { refunded: true, amount_refunded: 10000 });
-    await a.cancelExpiredOrder("pending");
+    await a.processEvent({ type: "charge.refunded", data: { object: { id: "ch_pending" } } } as Stripe.Event);
     assert.equal((await a.order("pending") as any).cancellation_fee_cents,829);
-    await insert("providerFailure");
-    failRefund = true;
-    await processShippingDeadlines({ sql: one, ready: () => true, cancel: id => a.cancelExpiredOrder(id) });
-    assert.equal((await a.order("providerFailure") as any).cancellation_fee_cents,0);
-    assert.ok((await one.query("SELECT deadline_error,deadline_retry_at FROM marketplace_orders WHERE id='providerFailure'")).rows[0].deadline_retry_at);
-    failRefund = false;
-    await one.query("UPDATE marketplace_orders SET deadline_retry_at=NULL WHERE id='providerFailure'");
-    await processShippingDeadlines({ sql: one, ready: () => true, cancel: id => a.cancelExpiredOrder(id) });
-    assert.equal((await a.order("providerFailure")).state,"refunded");
     assert.equal((await a.order("early")).state,"paid");
     assert.equal((await a.order("legacy")).state,"paid");
     assert.equal((await a.order("shipped")).state,"shipped");

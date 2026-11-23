@@ -7,7 +7,6 @@ import { applyApprovedAccountCleanups } from "./lib/approvedAccountCleanup";
 import { startWelcomeWorker } from "./lib/memberWelcomes";
 import { startMarketplaceEmailWorker } from "./lib/marketplaceEmails";
 import { startOrderDeliveryWorker } from "./lib/orderDeliveryNotifications";
-import { startShippingDeadlineWorker } from "./lib/shippingDeadlineWorker";
 import { startMemberNotificationWorker } from "./lib/memberNotifications";
 import { startReleaseRequestWorker } from "./lib/releaseRequestWorker";
 import { initializeResellerListings } from "./lib/resellerListings";
@@ -56,7 +55,6 @@ async function start() {
   startWelcomeWorker();
   startMarketplaceEmailWorker();
   startOrderDeliveryWorker();
-  startShippingDeadlineWorker();
   startMemberNotificationWorker();
   startReleaseRequestWorker();
   app.listen(port, (err) => {

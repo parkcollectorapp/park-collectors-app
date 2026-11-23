@@ -60,6 +60,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
   const sessions = new Map<string, Record<string, unknown>>();
   const transfers: { id: string; amount: number; destination: string; reversed: boolean; metadata: { marketplaceOrderId: string } }[] = [];
   let refundCount = 0, payoutReady = true;
+  let stripeRefundRows: Array<{ id: string; status: string; amount: number }> = [];
   const stripe = {
     v2: { core: { accounts: { retrieve: async () => ({
       configuration: { recipient: { capabilities: { stripe_balance: {
@@ -103,7 +104,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
         const transfer = { ...params, currency: "usd", id: `tr_${transfers.length + 1}`, reversed: false }; transfers.push(transfer); return transfer;
       },
     },
-    refunds: { list: async () => ({ data: [] }), create: async () => { refundCount++; return { id: "re_test", status: "succeeded", amount: 11000 }; } },
+    refunds: { list: async () => ({ data: stripeRefundRows }), create: async () => { refundCount++; return { id: "re_test", status: "succeeded", amount: 11000 }; } },
   } as unknown as Stripe;
   try {
     for (const table of tables) await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`);
@@ -175,6 +176,30 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(order.fulfillment_policy, "ship-five-days-v1");
     assert.equal(order.ship_by!.getTime() - order.paid_at!.getTime(), 120 * 3600000);
     assert.equal(transfers.length, 0);
+    await client.query(`UPDATE marketplace_orders SET ship_by=now()-interval '1 hour',
+      cancellation_reason='shipping_deadline',deadline_retry_at=now()+interval '15 minutes',
+      deadline_error='Refund could not be confirmed; retry or owner review is required.'
+      WHERE id=$1`, [order.id]);
+    await assert.rejects(
+      market.act(order.id, "buyer", false, "restore_deadline", undefined, undefined, { extensionDays: 10 }),
+      /Owner access is required/,
+    );
+    stripeRefundRows = [{ id: "re_pending_fixture", status: "pending", amount: order.gross_cents }];
+    await assert.rejects(
+      market.act(order.id, "owner", true, "restore_deadline", undefined, undefined, { extensionDays: 10 }),
+      /pending or complete/,
+    );
+    assert.equal((await market.order(order.id)).cancellation_reason, "shipping_deadline", "pending Stripe refunds must not be overridden");
+    stripeRefundRows = [];
+    await market.act(order.id, "owner", true, "restore_deadline", undefined, undefined, { extensionDays: 10 });
+    order = await market.order(order.id);
+    assert.equal(order.state, "paid");
+    assert.equal(order.cancellation_reason, null);
+    const restoredDeadline = (await client.query("SELECT ship_by,deadline_retry_at,deadline_error FROM marketplace_orders WHERE id=$1", [order.id])).rows[0];
+    assert.equal(restoredDeadline.deadline_error, null);
+    assert.equal(restoredDeadline.deadline_retry_at, null);
+    assert.ok(new Date(restoredDeadline.ship_by).getTime() - Date.now() > 9 * 24 * 60 * 60 * 1000);
+    assert.equal(refundCount, 0, "restoring does not create a refund or payout");
     assert.equal(await notifyCarrierDelivery(client,order.id,{status:"in_transit",testMode:false}),false);
     assert.equal(await notifyCarrierDelivery(client,order.id,{status:"delivered",testMode:true}),false);
     assert.equal(await notifyCarrierDelivery(client,order.id,{status:"delivered",testMode:false}),true);
@@ -192,8 +217,10 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(transfers.length,0,"resolution is not acceptance or a transfer");
     await assert.rejects(market.act(order.id, "owner", true, "release"), /not allowed/);
     await assert.rejects(market.act(order.id, "seller", false, "ship", "", ""), /required/);
+    await client.query("UPDATE marketplace_orders SET ship_by=now()-interval '1 hour' WHERE id=$1", [order.id]);
     await market.act(order.id, "seller", false, "ship", "USPS", "TEST-TRACKING");
     assert.equal((await market.order(order.id)).state, "shipped");
+    assert.equal(refundCount, 0, "a passed ship-by target neither blocks shipping nor triggers a refund");
     await market.act(order.id, "buyer", false, "receive");
     assert.equal((await market.order(order.id)).state, "released");
     assert.equal((await client.query("SELECT * FROM bucket_states")).rowCount, 0, "delivered non-catalog pins must not enter collections");

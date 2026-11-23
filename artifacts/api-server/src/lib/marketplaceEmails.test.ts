@@ -8,6 +8,7 @@ after(async () => { await pool.end(); });
 const order: MarketplaceEmailOrder = {
   id: "fixture-order", bucket_name: 'Fixture <Bucket> & "Ears"',
   item_cents: 6000, shipping_cents: 1500, gross_cents: 7500, net_cents: 6746,
+  ship_by: "2026-01-06T12:00:00Z",
   carrier: "USPS", tracking_number: "FIXTURE-TRACKING", is_catalog_bucket: true,
 };
 
@@ -24,6 +25,8 @@ test("transactional buyer and seller emails contain accurate totals, tracking an
   assert.match(seller.subject, /You made a sale!/);
   assert.match(seller.text, /Expected seller payout after fees: \$67\.46/);
   assert.match(seller.text, /view the delivery address/);
+  assert.match(seller.text, /does not automatically cancel or refund/);
+  assert.doesNotMatch(seller.text, /will be canceled and the buyer fully refunded/);
   const shipped = buildMarketplaceEmail(order, "shipped", "buyer", "Buyer");
   assert.match(shipped.text, /USPS[\s\S]*FIXTURE-TRACKING/);
   assert.match(shipped.text, /Item received/);
@@ -53,7 +56,7 @@ test("reassignment email keeps guest access secure and explains the updated fulf
   assert.match(buyer.text, /guest-order\?token=fixture/);
   const seller = buildMarketplaceEmail(order, "reassigned", "seller", "Mitch White");
   assert.match(seller.text, /assigned this paid order to you/);
-  assert.match(seller.text, /shipping deadline/);
+  assert.match(seller.text, /ship-by target/);
 });
 
 test("durable queue retries with identical content and keys, skips locks and stops uncertain late retries", async () => {

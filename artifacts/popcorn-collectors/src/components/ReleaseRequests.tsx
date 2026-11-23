@@ -146,8 +146,8 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
       {calculated&&currentQuote&&!resumed&&<p className="rr-foot" role="status">{currentQuote.label}{currentQuote.estimated?' · Estimated using the app’s package defaults.':''} · Shipping calculated from EPCOT; final total shown before payment.</p>}
     </div>
     <ul className="rr-policy">
-      {releaseShippingNotBefore(offer.category,offer.itemId)&&<li><Clock size={15} aria-hidden="true" />Preorder: expected release November 27, 2026. Shopper ships within 5 days after release or acceptance, whichever is later. Availability is not guaranteed.</li>}
-      {offer.category==='bucket'&&offer.itemId==='310'&&<li><Clock size={15} aria-hidden="true" />2026 Animal Kingdom re-release. Shopper ships within 5 days of acceptance. Availability is not guaranteed.</li>}
+      {releaseShippingNotBefore(offer.category,offer.itemId)&&<li><Clock size={15} aria-hidden="true" />Preorder: expected release November 27, 2026. Five-day ship-by target starts after release or acceptance, whichever is later. Late orders are not automatically canceled or refunded. Availability is not guaranteed.</li>}
+      {offer.category==='bucket'&&offer.itemId==='310'&&<li><Clock size={15} aria-hidden="true" />2026 Animal Kingdom re-release. Five-day ship-by target starts at acceptance; late orders are not automatically canceled or refunded. Availability is not guaranteed.</li>}
       <li><ShieldCheck size={15} aria-hidden="true" />You pay now. Your request then goes to every Disney Shopper and Reseller; the first to accept fulfills it.</li>
       <li><Clock size={15} aria-hidden="true" />Requests stay open until a shopper accepts or the owner cancels and refunds you.</li>
     </ul>
@@ -260,9 +260,9 @@ function AcceptButton({ r }: { r: ReleaseRequest }) {
   };
   if (!open) return <button type="button" className="button-gold rr-small" onClick={() => setOpen(true)} data-testid={`button-accept-request-${r.id}`}><HandCoins size={15} aria-hidden="true" />Accept request</button>;
   return <div className="rr-confirm" role="group" aria-label={`Confirm accepting ${r.title}`}>
-    <p>Accepting is binding: you agree to buy, pack, and ship this item to the buyer {releaseShippingNotBefore(r.category,r.itemId)?'within 5 days after its November 27 release or acceptance, whichever is later':'within 5 days of acceptance'}. It becomes a normal order in My orders, and payout is released after delivery.</p>
+    <p>Accepting is binding: you agree to buy, pack, and ship this item to the buyer {releaseShippingNotBefore(r.category,r.itemId)?'by the five-day target after its November 27 release or acceptance, whichever is later':'by the five-day target after acceptance'}. A missed target does not automatically cancel or refund the order. It becomes a normal order in My orders, and payout is released after delivery.</p>
     <div className="money-row"><span>Your net proceeds after seller fees</span><strong data-testid={`text-net-${r.id}`}>{r.sellerNetCents != null ? centsText(r.sellerNetCents) : 'Shown after acceptance'}</strong></div>
-    <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} data-testid={`checkbox-accept-${r.id}`} />I commit to the shipping deadline stated above and accept the net proceeds above.</label>
+    <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} data-testid={`checkbox-accept-${r.id}`} />I commit to the ship-by target stated above and accept the net proceeds above.</label>
     <div className="rr-ticket-actions">
       <button type="button" className="button-gold rr-small" disabled={!confirmed || accept.isPending} onClick={go} data-testid={`button-confirm-accept-${r.id}`}>{accept.isPending ? 'Accepting…' : 'Confirm and accept'}</button>
       <button type="button" className="button-quiet rr-small" disabled={accept.isPending} onClick={() => { setOpen(false); setConfirmed(false); setProblem(null); }}>Cancel</button>

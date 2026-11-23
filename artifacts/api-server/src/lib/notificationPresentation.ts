@@ -18,7 +18,7 @@ export function notificationPayload(event:Event){
   if(event.kind==='release_request_update')return{memberId:event.member_id,title:'Your release request was updated',
     body:'Open requests to review acceptance or refund status.',url:'/release-requests',tag:`release-request:${event.source_id}`};
   if(event.kind==='order_assignment')return{memberId:event.member_id,title:'A paid order was assigned to you',
-    body:'Open My orders to review fulfillment details and the shipping deadline.',
+    body:'Open My orders to review fulfillment details and the ship-by target.',
     url:`/orders?order=${encodeURIComponent(event.source_id)}`,tag:`order-assignment:${event.source_id}`};
   if(event.kind==='order_assignment_buyer')return{memberId:event.member_id,title:'Your order seller changed',
     body:'The owner changed who will fulfill your order. Your payment remains recorded. Open My orders to review the new seller.',

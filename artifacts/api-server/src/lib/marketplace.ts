@@ -47,7 +47,7 @@ export class Marketplace {
     return this.withOrderLock(id, async () => {
       const order = await this.order(id);
       if (!admin && actor !== order.seller_id) throw new MarketplaceError("Only the seller or owner can manage shipping labels.", 403);
-      await this.checkShippingDeadline(id);
+      this.checkShipmentAllowed(order);
       return quoteOrderLabel(this.sql, id, actor, admin, input, order => this.labelPayment(order), this.labelProvider);
     });
   }
@@ -56,7 +56,7 @@ export class Marketplace {
     return this.withOrderLock(id, async () => {
       const order = await this.order(id);
       if (!admin && actor !== order.seller_id) throw new MarketplaceError("Only the seller or owner can manage shipping labels.", 403);
-      await this.checkShippingDeadline(id);
+      this.checkShipmentAllowed(order);
       return buyOrderLabel(this.sql, id, actor, admin, input, order => this.labelPayment(order), this.labelProvider);
     });
   }
@@ -270,9 +270,14 @@ export class Marketplace {
   }
 
   async act(id: string, actor: string, admin: boolean, action: string, carrier?: string, tracking?: string,
-    issue?: { issueCategory?: string; issueDetails?: string }, guestBuyer = false) {
+    issue?: { issueCategory?: string; issueDetails?: string; extensionDays?: number }, guestBuyer = false) {
     await this.withOrderLock(id, async () => {
       let order = await this.order(id);
+      if (action === "restore_deadline") {
+        if (guestBuyer || !admin) throw new MarketplaceError("Owner access is required to keep this order active.", 403);
+        await this.restoreExpiredOrder(order, issue?.extensionDays);
+        return;
+      }
       if (guestBuyer) {
         if (order.buyer_id !== null || !["receive", "confirm_delivery", "report_issue"].includes(action))
           throw new MarketplaceError("This guest order action is not available.", 403);
@@ -302,7 +307,7 @@ export class Marketplace {
         await this.cancelReservation(order); return;
       }
       if (action === "ship") {
-        await this.checkShippingDeadline(id);
+        this.checkShipmentAllowed(order);
         if (!carrier?.trim() || !tracking?.trim()) throw new MarketplaceError("Carrier and tracking number are required.", 400);
         await this.sql.query("BEGIN");
         try {
@@ -359,25 +364,41 @@ export class Marketplace {
     });
   }
 
-  async checkShippingDeadline(id: string) {
-    const { rows: [late] } = await this.sql.query(`SELECT id FROM marketplace_orders
-      WHERE id=$1 AND fulfillment_policy=$2 AND
-      (cancellation_reason IS NOT NULL OR ship_by<=now() OR (state='paid' AND ship_by IS NULL))`,
-    [id, SHIPPING_DEADLINE_POLICY.version]);
-    if (late) throw new MarketplaceError("The five-day shipping deadline has passed or cancellation is in progress. Do not ship; the buyer's refund must be resolved.", 409);
+  private checkShipmentAllowed(order: Order) {
+    if (order.cancellation_reason) {
+      throw new MarketplaceError("This order is flagged for cancellation or refund review. The owner must verify its Stripe status before shipment.", 409);
+    }
   }
 
-  async cancelExpiredOrder(id: string) {
-    return this.withOrderLock(id, async () => {
-      const { rows: [due] } = await this.sql.query(`SELECT id FROM marketplace_orders WHERE id=$1
-        AND fulfillment_policy=$2 AND paid_at IS NOT NULL AND shipped_at IS NULL AND transfer_id IS NULL
-        AND state IN ('paid','refund_pending','refund_failed') AND (ship_by<=now() OR cancellation_reason IS NOT NULL)`,
-      [id, SHIPPING_DEADLINE_POLICY.version]);
-      if (!due) return false;
-      await this.sql.query("UPDATE marketplace_orders SET cancellation_reason=coalesce(cancellation_reason,'shipping_deadline') WHERE id=$1", [id]);
-      await this.refund(await this.order(id));
-      return true;
-    });
+  private async restoreExpiredOrder(order: Order, extensionDays?: number) {
+    if (!Number.isInteger(extensionDays) || extensionDays! < 1 || extensionDays! > 30)
+      throw new MarketplaceError("Choose a shipping extension from 1 to 30 days.", 400);
+    if (order.fulfillment_policy !== SHIPPING_DEADLINE_POLICY.version ||
+        order.state !== "paid" || !order.paid_at || !order.charge_id || order.shipped_at ||
+        order.cancellation_reason !== "shipping_deadline" || order.refund_id ||
+        order.transfer_id || order.payout_net_cents != null) {
+      throw new MarketplaceError("This order is no longer eligible for a deadline extension. Review its current payment and shipment status.", 409);
+    }
+    const charge = await this.stripe.charges.retrieve(order.charge_id);
+    if (!charge.paid || charge.refunded || charge.disputed ||
+        charge.amount_refunded > 0 || charge.amount !== order.gross_cents) {
+      throw new MarketplaceError("Stripe does not show an untouched paid charge. The order was not restored; review the payment in Stripe.", 409);
+    }
+    const refunds = await this.stripe.refunds.list({ charge: order.charge_id, limit: 100 });
+    const activeRefund = refunds.data.find(refund => !["failed", "canceled"].includes(refund.status ?? ""));
+    if (activeRefund) {
+      throw new MarketplaceError("Stripe shows a refund that is pending or complete. The order was not restored; review that refund before taking action.", 409);
+    }
+    const { rows: [restored] } = await this.sql.query(`UPDATE marketplace_orders
+      SET state='paid',ship_by=now()+($2::int * interval '1 day'),
+          cancellation_reason=NULL,deadline_retry_at=NULL,deadline_error=NULL
+      WHERE id=$1 AND state='paid' AND fulfillment_policy=$3
+        AND paid_at IS NOT NULL AND shipped_at IS NULL
+        AND cancellation_reason='shipping_deadline'
+        AND refund_id IS NULL AND transfer_id IS NULL AND payout_net_cents IS NULL
+      RETURNING id`,
+    [order.id, extensionDays, SHIPPING_DEADLINE_POLICY.version]);
+    if (!restored) throw new MarketplaceError("The order changed while it was being checked. Refresh before retrying.", 409);
   }
 
   private async release(order: Order) {

@@ -7,9 +7,11 @@ const base = { id: 'o1', state: 'paid', shipBy: null, shippedAt: null, cancellat
 const o = (p: Partial<MarketplaceOrder>) => ({ ...base, ...p }) as MarketplaceOrder;
 
 describe('shipping deadline policy', () => {
-  it('buyer copy has no seller fee info; seller copy has formula not 5%', () => {
-    expect(BUYER_SHIPPING_POLICY).toMatch(/5 days.*full refund/);
+  it('explains that five days is a target, not an automatic refund rule', () => {
+    expect(BUYER_SHIPPING_POLICY).toMatch(/5 days/);
+    expect(BUYER_SHIPPING_POLICY).toMatch(/does not automatically cancel or refund/);
     expect(BUYER_SHIPPING_POLICY).not.toMatch(/\$|fee/i);
+    expect(SELLER_SHIPPING_POLICY).toMatch(/not an automatic cancellation or refund/);
     expect(SELLER_SHIPPING_POLICY).toContain('$5.00 + 2.99% of the original buyer total + $0.30');
     expect(SELLER_SHIPPING_POLICY).not.toContain('5%');
   });
@@ -20,15 +22,15 @@ describe('shipping deadline policy', () => {
   });
   it('legacy orders have no fabricated deadline', () => {
     expect(deadlineInfo(base, now)).toEqual({ kind: 'legacy' });
-    expect(shipmentBlocked(base, now)).toBe(false);
+    expect(shipmentBlocked(base)).toBe(false);
     expect(cancellationStatus(base, now)).toBe('none');
   });
-  it('new orders show deadline and block shipping when passed', () => {
+  it('late orders stay active and shippable unless cancellation review is in progress', () => {
     expect(deadlineInfo(o({ shipBy: '2025-03-11T12:00:00Z' }), now).kind).toBe('open');
     const late = o({ shipBy: '2025-03-09T12:00:00Z' });
-    expect(shipmentBlocked(late, now)).toBe(true);
+    expect(shipmentBlocked(late)).toBe(false);
     expect(cancellationStatus(late, now)).toBe('late');
-    expect(shipmentBlocked(o({ cancellationReason: 'x', shipBy: '2025-03-11T12:00:00Z' }), now)).toBe(true);
+    expect(shipmentBlocked(o({ cancellationReason: 'x', shipBy: '2025-03-11T12:00:00Z' }))).toBe(true);
   });
   it('pending refund is not refunded, fee only shown when confirmed', () => {
     const pending = o({ state: 'refund_pending', cancellationReason: 'missed', cancellationFeeCents: 605 });

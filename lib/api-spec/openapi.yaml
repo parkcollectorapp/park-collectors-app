@@ -2218,11 +2218,12 @@
       "MarketplaceOrderAction": {
         "type":"object","required":["action"],
         "properties":{
-          "action":{"type":"string","enum":["verify","ship","receive","confirm_delivery","release","refund","cancel","report_issue","resolve_issue"]},
+          "action":{"type":"string","enum":["verify","ship","receive","confirm_delivery","release","refund","cancel","report_issue","resolve_issue","restore_deadline"]},
           "issueCategory":{"type":"string","enum":["description","packaging","damage","missing","other"]},
           "issueDetails":{"type":"string","minLength":1,"maxLength":2000},
           "carrier":{"type":"string","minLength":1,"maxLength":100},
-          "trackingNumber":{"type":"string","minLength":1,"maxLength":200}
+          "trackingNumber":{"type":"string","minLength":1,"maxLength":200},
+          "extensionDays":{"type":"integer","minimum":1,"maximum":30}
         }
       },
       "OrderReassignmentCandidate": {

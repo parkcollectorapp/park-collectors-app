@@ -34,8 +34,9 @@ offer, not a made-up seller listing.
 The buyer sees the signed shipping rate and full total before consenting and
 paying. Existing processing fees are deducted from seller proceeds, not charged
 again to the buyer. Paid requests notify eligible shoppers; the first acceptance
-wins. Unlike the future Figment release, the truck's five-day shipping window
-starts on acceptance. Unassigned requests have no automatic refund deadline;
+wins. Unlike the future Figment release, the truck's five-day ship-by target
+starts on acceptance. A missed target does not automatically cancel or refund a
+paid order. Unassigned requests have no automatic refund deadline;
 the owner can cancel and refund them.
 
 An additive, idempotent startup seed creates this explicitly approved offer in
@@ -60,7 +61,7 @@ offer available on the live app; development does not mutate production orders.
 - Existing processing (2.99% + $0.30) and the $5 bucket platform fee remain seller deductions. Do not add another processing fee to the buyer total.
 - Shipping uses the existing shipping calculator, EPCOT origin ZIP 32830, and protective-package defaults. The buyer requests a signed, expiring rate for their US ZIP and sees the item/shipping total before agreeing and paying. Changing ZIP invalidates the displayed quote. When live EasyPost rating is configured, failures are explicit and test rates cannot be used for live payments.
 - Preserve the shipping quote and immutable total on the request and accepted order. Buyer-specific shipping totals must never share an offer-wide Stripe Price. A saved attempt keeps its original address/total and cannot silently change destination or create another payment.
-- Expected festival release is November 27, 2026. Set the accepted preorder shipping deadline five days after release or acceptance, whichever is later, so it cannot be automatically overdue before the bucket exists.
+- Expected festival release is November 27, 2026. Set the accepted preorder ship-by target five days after release or acceptance, whichever is later, so the target does not predate the bucket.
 - On the **first production publish/start** that creates this offer, queue one release email per opted-in, group-confirmed member and one private in-app alert per group-confirmed member. Concurrent starts/restarts must not duplicate the campaign. Development restarts never queue this campaign or contact members.
 - Email includes the announcement, price, shipping calculation and sourcing/refund disclosures. The existing release-email opt-out and current-design confirmation checks remain enforced.
 
@@ -70,7 +71,7 @@ offer available on the live app; development does not mutate production orders.
 - The verified session amount/currency/identity and the corresponding successful PaymentIntent/charge must match the immutable request snapshot.
 - Eligible, group-confirmed **Disney Shopper** accounts receive private inbox alerts, opted-in device push and individual transactional email. The buyer cannot claim their own request. Shipping addresses are not included in the open queue or alerts.
 - Acceptance requires a ready Stripe payout account. A database lock and conditional update assign one winner even if shoppers accept simultaneously.
-- Acceptance makes one paid marketplace fulfillment order. Existing fees, shipping labels/tracking, five-day shipping deadline, delivery confirmation, refunds and payout protections continue to apply. Seller payout does not happen at acceptance.
+- Acceptance makes one paid marketplace fulfillment order. Existing fees, shipping labels/tracking, five-day ship-by target, delivery confirmation, owner-managed refunds and payout protections continue to apply. Late orders remain active and can still be shipped. Seller payout does not happen at acceptance.
 - Checkout retries use the same buyer-scoped UUID. Browser redirects alone do not prove payment, and a conflict must not silently start another purchase.
 
 ## Owner-controlled cancellations and refunds

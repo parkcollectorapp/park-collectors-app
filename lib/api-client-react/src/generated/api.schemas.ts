@@ -1721,6 +1721,7 @@ export const MarketplaceOrderActionAction = {
   cancel: 'cancel',
   report_issue: 'report_issue',
   resolve_issue: 'resolve_issue',
+  restore_deadline: 'restore_deadline',
 } as const;
 
 export type MarketplaceOrderActionIssueCategory = typeof MarketplaceOrderActionIssueCategory[keyof typeof MarketplaceOrderActionIssueCategory];
@@ -1752,6 +1753,11 @@ export interface MarketplaceOrderAction {
      * @maxLength 200
      */
   trackingNumber?: string;
+  /**
+     * @minimum 1
+     * @maximum 30
+     */
+  extensionDays?: number;
 }
 
 export interface OrderReassignmentCandidate {
