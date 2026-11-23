@@ -15,6 +15,7 @@ import { initializeChristmasTruckRequest } from "./lib/christmasTruckRequest";
 import { initializeMickeyTrainRequest } from "./lib/mickeyTrainRequest";
 import { initializeSantaMickeySipperRequest } from "./lib/santaMickeySipperRequest";
 import { initializeToyStoryGingerbreadRequest } from "./lib/toyStoryGingerbreadRequest";
+import { initializeOwnerListingPriceCorrections } from "./lib/ownerListingPriceCorrections";
 
 const rawPort = process.env["PORT"];
 
@@ -50,6 +51,7 @@ async function start() {
   const accountCleanups = await applyApprovedAccountCleanups();
   logger.info({ accountCleanups }, "Approved duplicate account cleanup checked");
   await initializeStripe();
+  await initializeOwnerListingPriceCorrections();
   // Importing routes starts the email worker. Do that only AFTER the atomic sync.
   const { default: app } = await import("./app");
   startWelcomeWorker();

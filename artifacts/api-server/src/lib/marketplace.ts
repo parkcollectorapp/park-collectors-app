@@ -269,6 +269,28 @@ export class Marketplace {
     } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
   }
 
+  /** Expire an unpaid Checkout session before changing a listing's price. */
+  async expirePendingCheckoutForListingPriceChange(id: string) {
+    await this.withOrderLock(id, async () => {
+      const order = await this.order(id);
+      if (order.state !== "listed") return;
+      if (order.checkout_session_id) {
+        let session = await this.stripe.checkout.sessions.retrieve(order.checkout_session_id);
+        if (session.status === "complete") {
+          if (session.payment_status !== "paid")
+            throw new MarketplaceError("Checkout completed but payment is not confirmed; owner review is required.");
+          await this.reconcile(id);
+          return;
+        }
+        if (session.status === "open")
+          session = await this.stripe.checkout.sessions.expire(session.id);
+        if (session.status !== "expired")
+          throw new MarketplaceError("The old checkout could not be safely expired; the listing price was not changed.");
+      }
+      await this.cancelReservation(order);
+    });
+  }
+
   async act(id: string, actor: string, admin: boolean, action: string, carrier?: string, tracking?: string,
     issue?: { issueCategory?: string; issueDetails?: string; extensionDays?: number }, guestBuyer = false) {
     await this.withOrderLock(id, async () => {

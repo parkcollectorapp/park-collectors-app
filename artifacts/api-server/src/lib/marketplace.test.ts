@@ -389,7 +389,9 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await market.checkout(11,"buyer","https://example.invalid",{quoteToken:pairQuote.quoteToken,address,listingIds:[11,12]});
     const pairOrder=(await client.query("SELECT * FROM marketplace_orders WHERE listing_id=11")).rows[0];
     assert.equal(pairOrder.bundle_discount_cents,0);
-    await market.act(pairOrder.id,"buyer",false,"cancel");
+    await market.expirePendingCheckoutForListingPriceChange(pairOrder.id);
+    assert.equal(sessions.get(pairOrder.checkout_session_id)!.status,"expired");
+    assert.equal((await client.query("SELECT state FROM marketplace_orders WHERE id=$1",[pairOrder.id])).rows[0].state,"canceled");
     assert.equal((await client.query("SELECT 1 FROM listings WHERE id IN(11,12) AND status='listed'")).rowCount,2);
     // Partial-stock orders reserve only their chosen units; retries cannot
     // reserve again, and canceling one buyer restores only that buyer's stock.

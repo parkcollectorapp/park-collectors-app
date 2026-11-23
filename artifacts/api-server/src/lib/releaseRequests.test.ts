@@ -17,7 +17,8 @@ import { seedFigmentHolidayRelease } from './figmentHolidayRelease';
 import { seedChristmasTruckRequest } from './christmasTruckRequest';
 import { seedSantaMickeySipperRequest } from './santaMickeySipperRequest';
 import { seedMickeyTrainRequest } from './mickeyTrainRequest';
-import { CHRISTMAS_TRUCK_REQUEST, MICKEY_TRAIN_REQUEST, SANTA_MICKEY_SIPPER_REQUEST, releaseShippingNotBefore } from '@workspace/api-zod/marketplace-policy';
+import { seedToyStoryGingerbreadRequest } from './toyStoryGingerbreadRequest';
+import { CHRISTMAS_TRUCK_REQUEST, MICKEY_TRAIN_REQUEST, SANTA_MICKEY_SIPPER_REQUEST, TOY_STORY_GINGERBREAD_REQUEST, releaseShippingNotBefore } from '@workspace/api-zod/marketplace-policy';
 import { notificationPayload } from './notificationPresentation';
 
 // A private, empty test schema is shared by two real PostgreSQL connections so
@@ -189,30 +190,46 @@ test('simultaneous decline and acceptance never creates two fulfillment orders o
 async function paid(){
   const f=await fixture();f.p.pay(f.row.checkout_session_id);await f.service.sync(f.input.requestId,'buyer');return f;
 }
-test('Mickey train seeds $65, upgrades the old $55 seed once, requires calculated shipping and preserves later owner edits',async()=>{
+test('Mickey train seeds $75, upgrades known earlier prices once, requires calculated shipping and preserves later owner edits',async()=>{
   assert.equal((await seedMickeyTrainRequest(a)).created,true);
   const {rows:[offer]}=await a.query('SELECT * FROM release_request_offers WHERE id=$1',[MICKEY_TRAIN_REQUEST.offerId]);
-  assert.equal(offer.item_cents,6500);assert.equal(offer.shipping_cents,0);assert.equal(offer.active,true);
-  await a.query('UPDATE release_request_offers SET item_cents=5500,version=$2 WHERE id=$1',
-    [offer.id,'1b07d6b5-1226-47a4-aa6f-eaa955490367']);
+  assert.equal(offer.item_cents,7500);assert.equal(offer.shipping_cents,0);assert.equal(offer.active,true);
+  await a.query('UPDATE release_request_offers SET item_cents=6500,version=$2 WHERE id=$1',
+    [offer.id,'c94e7b3e-09f8-44dc-a2c3-c5334a6b0367']);
   const migrated=await seedMickeyTrainRequest(a);
   assert.equal(migrated.created,false);assert.equal(migrated.updated,true);
   const {rows:[migratedOffer]}=await a.query('SELECT * FROM release_request_offers WHERE id=$1',[offer.id]);
-  assert.equal(migratedOffer.item_cents,6500);assert.equal(migratedOffer.active,true);
+  assert.equal(migratedOffer.item_cents,7500);assert.equal(migratedOffer.active,true);
+  await a.query('UPDATE release_request_offers SET item_cents=5500,version=$2 WHERE id=$1',
+    [offer.id,'1b07d6b5-1226-47a4-aa6f-eaa955490367']);
+  const migratedLegacy=await seedMickeyTrainRequest(a);
+  assert.equal(migratedLegacy.created,false);assert.equal(migratedLegacy.updated,true);
+  const {rows:[legacyOffer]}=await a.query('SELECT * FROM release_request_offers WHERE id=$1',[offer.id]);
+  assert.equal(legacyOffer.item_cents,7500);
   const p=provider(),service=new ReleaseRequests(a,p.api);
-  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:migratedOffer.version,
+  const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:legacyOffer.version,
     address:{name:'Fixture Buyer',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32830',country:'US'}};
   await assert.rejects(service.checkout('buyer','buyer@example.com',input,'https://app.example'),/Calculate shipping/);
   const quote=await calculateShipping(preorderShippingListing(migratedOffer),'buyer','32830','US',{apiKey:''});
   await service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken},'https://app.example');
   const {rows:[row]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[input.requestId]);
-  assert.equal(row.item_cents,6500);
-  assert.equal(p.sessions.get(row.checkout_session_id).amount_total,6500+quote.shippingCents);
+  assert.equal(row.item_cents,7500);
+  assert.equal(p.sessions.get(row.checkout_session_id).amount_total,7500+quote.shippingCents);
   assert.equal(releaseShippingNotBefore('bucket','367'),null);
   await a.query('UPDATE release_request_offers SET item_cents=6000,active=false WHERE id=$1',[offer.id]);
   assert.equal((await seedMickeyTrainRequest(a)).created,false);
   const {rows:[edited]}=await a.query('SELECT item_cents,active FROM release_request_offers WHERE id=$1',[offer.id]);
   assert.equal(edited.item_cents,6000);assert.equal(edited.active,false);
+});
+
+test('Toy Story Gingerbread House seeds at $70 and later owner edits remain in control',async()=>{
+  assert.equal((await seedToyStoryGingerbreadRequest(a)).created,true);
+  const {rows:[offer]}=await a.query('SELECT * FROM release_request_offers WHERE id=$1',[TOY_STORY_GINGERBREAD_REQUEST.offerId]);
+  assert.equal(offer.item_cents,7000);assert.equal(offer.shipping_cents,0);assert.equal(offer.active,true);
+  await a.query('UPDATE release_request_offers SET item_cents=7200,active=false WHERE id=$1',[offer.id]);
+  assert.equal((await seedToyStoryGingerbreadRequest(a)).created,false);
+  const {rows:[edited]}=await a.query('SELECT item_cents,active FROM release_request_offers WHERE id=$1',[offer.id]);
+  assert.equal(edited.item_cents,7200);assert.equal(edited.active,false);
 });
 
 test('Christmas truck offer seeds $55 once and never overwrites later owner edits',async()=>{

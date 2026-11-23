@@ -106,7 +106,9 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     LEFT JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
     LEFT JOIN seller_reviews r ON r.order_id=o.id
     LEFT JOIN order_delivery_issues i ON i.order_id=o.id
-    WHERE ($2::boolean OR o.buyer_id=$1 OR o.seller_id=$1) AND ($3::text IS NULL OR o.id=$3)
+    WHERE ($2::boolean OR o.buyer_id=$1 OR o.seller_id=$1)
+      AND ($3::text IS NOT NULL OR o.state <> 'listed')
+      AND ($3::text IS NULL OR o.id=$3)
     ORDER BY o.created_at DESC`, [viewer.id,viewer.admin,orderId ?? null]);
   return rows.map(row => ({
     id: row.id, buyerId: row.buyer_id, buyerName: row.buyer_name ?? "Guest buyer", sellerId: row.seller_id, sellerName: row.seller_name,

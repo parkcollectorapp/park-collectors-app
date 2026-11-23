@@ -210,8 +210,8 @@ export function OrdersPage({ meId, isOwner }: { meId?: string; isOwner: boolean 
   return <>
     <Link href="/listings" className="back-link">Back to marketplace</Link>
     <div className="title-block reveal"><div><div className="eyebrow">THE COLLECTOR EXCHANGE</div><h1 className="story">My orders</h1><p className="intro-copy">Purchases and sales, from checkout to delivery.</p></div></div>
-    {checkout === 'success' && <p className="community-note" data-testid="status-checkout">Checkout returned. Payment is confirmed only after the server verifies it with Stripe. Use Recheck payment if the order still shows awaiting checkout.</p>}
-    {checkout === 'canceled' && <p className="community-note" data-testid="status-checkout">You left Checkout. Use Recheck payment below to confirm the payment status before canceling a reservation.</p>}
+    {checkout === 'success' && <p className="community-note" data-testid="status-checkout">Checkout returned. Your order will appear here after Stripe confirms payment.</p>}
+    {checkout === 'canceled' && <p className="community-note" data-testid="status-checkout">You left Checkout. No order will appear unless payment is completed.</p>}
     <CancellationBalance />
     <OrdersList meId={meId} isOwner={isOwner} folders empty="No orders yet. Purchases and sales will appear here." />
   </>;

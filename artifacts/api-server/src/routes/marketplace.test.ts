@@ -25,7 +25,11 @@ mock.module("@workspace/db", { namedExports: { ...actualDb, pool: {
   }),
   query: async (sql: string, params: unknown[]) => {
     if (sql.includes("FROM collector_profiles WHERE")) return { rows: params[0] === "missing" ? [] : [{ id: params[0], email: `${params[0]}@example.invalid`, group_confirmed: true }] };
-    if (sql.includes("JOIN collector_profiles")) return { rows: params[1] || ["buyer", "seller"].includes(String(params[0])) ? [storedOrder] : [] };
+    if (sql.includes("JOIN collector_profiles")) {
+      const visibleToViewer = params[1] || ["buyer", "seller"].includes(String(params[0]));
+      const orderIsListedOnlyById = storedOrder.state === "listed" && params[2] == null;
+      return { rows: visibleToViewer && !orderIsListedOnlyById ? [storedOrder] : [] };
+    }
     if (sql.includes("SELECT id,carrier,tracking_number")) return { rows: params[2] || ["buyer", "seller"].includes(String(params[1])) ? [storedOrder] : [] };
     return { rows: [] };
   },
@@ -79,6 +83,13 @@ test("orders and shipping details are private to buyer/seller/owner; expired leg
       const data = await response.json() as Array<{ shippingDetails: unknown }>;
       assert.equal(data.length, 1); assert.deepEqual(data[0].shippingDetails, storedOrder.shipping_details);
     }
+    storedOrder.state = "listed";
+    for (const user of ["buyer", "seller", "owner"]) {
+      const response = await request(user);
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), [], "unpaid checkout reservations are not exposed as orders");
+    }
+    storedOrder.state = "paid";
     const outsider = await request("outsider");
     assert.equal(outsider.status, 200);
     assert.deepEqual(await outsider.json(), []);
