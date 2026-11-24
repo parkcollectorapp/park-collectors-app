@@ -9,6 +9,8 @@ import * as zod from 'zod';
 
 
 
+export const getPublicMarketplaceListingsResponseViewCountMin = 0;
+
 
 
 export const GetPublicMarketplaceListingsResponseItem = zod.object({
@@ -30,9 +32,38 @@ export const GetPublicMarketplaceListingsResponseItem = zod.object({
   "reviewStatus": zod.enum(['approved']),
   "condition": zod.string(),
   "notes": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "viewCount": zod.int().min(getPublicMarketplaceListingsResponseViewCountMin).optional(),
+  "isFavorited": zod.boolean().optional()
 })
 export const GetPublicMarketplaceListingsResponse = zod.array(GetPublicMarketplaceListingsResponseItem)
+
+
+export const RecordMarketplaceListingViewParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const recordMarketplaceListingViewResponseViewCountMin = 0;
+
+
+
+export const RecordMarketplaceListingViewResponse = zod.object({
+  "viewCount": zod.int().min(recordMarketplaceListingViewResponseViewCountMin)
+})
+
+
+export const SetMarketplaceListingFavoriteParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SetMarketplaceListingFavoriteBody = zod.object({
+  "favorited": zod.boolean()
+})
+
+export const SetMarketplaceListingFavoriteResponse = zod.object({
+  "listingId": zod.string(),
+  "isFavorited": zod.boolean()
+})
 
 
 export const QuoteGuestListingShippingParams = zod.object({
@@ -2121,6 +2152,8 @@ export const getMyShelfResponseListingsItemQuantityAvailableMin = 0;
 
 export const getMyShelfResponseListingsItemItemCountMax = 1000;
 
+export const getMyShelfResponseListingsItemViewCountMin = 0;
+
 
 
 export const GetMyShelfResponse = zod.object({
@@ -2338,6 +2371,8 @@ export const GetMyShelfResponse = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "viewCount": zod.int().min(getMyShelfResponseListingsItemViewCountMin).optional(),
+  "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
@@ -2407,6 +2442,8 @@ export const getListingsResponseQuantityAvailableMin = 0;
 
 export const getListingsResponseItemCountMax = 1000;
 
+export const getListingsResponseViewCountMin = 0;
+
 
 
 export const GetListingsResponseItem = zod.object({
@@ -2421,6 +2458,8 @@ export const GetListingsResponseItem = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "viewCount": zod.int().min(getListingsResponseViewCountMin).optional(),
+  "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
@@ -2502,6 +2541,8 @@ export const createListingResponseQuantityAvailableMin = 0;
 
 export const createListingResponseItemCountMax = 1000;
 
+export const createListingResponseViewCountMin = 0;
+
 
 
 export const CreateListingResponse = zod.object({
@@ -2516,6 +2557,8 @@ export const CreateListingResponse = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "viewCount": zod.int().min(createListingResponseViewCountMin).optional(),
+  "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
@@ -2620,6 +2663,8 @@ export const editListingResponseQuantityAvailableMin = 0;
 
 export const editListingResponseItemCountMax = 1000;
 
+export const editListingResponseViewCountMin = 0;
+
 
 
 export const EditListingResponse = zod.object({
@@ -2634,6 +2679,8 @@ export const EditListingResponse = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "viewCount": zod.int().min(editListingResponseViewCountMin).optional(),
+  "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),
@@ -3523,6 +3570,8 @@ export const getMemberResponseShelfListingsItemQuantityAvailableMin = 0;
 
 export const getMemberResponseShelfListingsItemItemCountMax = 1000;
 
+export const getMemberResponseShelfListingsItemViewCountMin = 0;
+
 
 
 export const GetMemberResponse = zod.object({
@@ -3752,6 +3801,8 @@ export const GetMemberResponse = zod.object({
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "viewCount": zod.int().min(getMemberResponseShelfListingsItemViewCountMin).optional(),
+  "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
   "sellerZip": zod.string().nullish(),
   "packageWeightOz": zod.number().nullish(),

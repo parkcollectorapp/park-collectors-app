@@ -22,6 +22,7 @@ export * from "./reviewerAccess";
 export * from "./referenceCollections";
 export * from "./releaseResearch";
 export * from "./marketplaceOffers";
+export * from "./listingEngagement";
 
 export const referralCodesTable = pgTable("referral_codes", {
   memberId: text("member_id").primaryKey(),

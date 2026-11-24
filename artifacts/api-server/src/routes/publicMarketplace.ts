@@ -1,10 +1,13 @@
 import { Router, type Request, type Response } from "express";
+import { createHash, randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
 import {
   ActOnGuestMarketplaceOrderBody, ActOnGuestMarketplaceOrderResponse,
   CheckoutGuestListingBody, ExchangeGuestMarketplaceAccessBody,
   GetGuestMarketplaceOrderResponse, GetGuestMarketplaceOrderTrackingResponse,
-  GetPublicMarketplaceListingsResponse, QuoteGuestListingShippingBody,
+  GetPublicMarketplaceListingsResponse, SetMarketplaceListingFavoriteBody,
+  SetMarketplaceListingFavoriteResponse, RecordMarketplaceListingViewResponse,
+  QuoteGuestListingShippingBody,
 } from "@workspace/api-zod";
 import { MarketplaceError } from "../lib/marketplacePolicy";
 import { hasCompletedCollectorProfile } from "../lib/collectorProfileAccess";
@@ -17,9 +20,26 @@ import { loadCatalogDesigns } from "../lib/catalogDesignStore";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { orderTracking } from "../lib/orderTracking";
 import { SELLER_PHOTO_RULE_STARTED_AT } from "../lib/listingPhotos";
+import { currentUserId } from "../lib/collectorAccess";
 
 const router = Router();
 const storage = new ObjectStorageService();
+const VIEWER_COOKIE = "pc_marketplace_viewer";
+
+function visitorHash(req: Request, res: Response): string {
+  const memberId = currentUserId(req);
+  if (memberId) return createHash("sha256").update(`member:${memberId}`).digest("hex");
+
+  const cookieHeader = req.get("cookie") ?? "";
+  const existing = cookieHeader.split(";").map(part => part.trim())
+    .find(part => part.startsWith(`${VIEWER_COOKIE}=`))?.slice(VIEWER_COOKIE.length + 1);
+  const token = existing && /^[0-9a-f-]{36}$/i.test(existing) ? existing : randomUUID();
+  if (token !== existing) {
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    res.append("Set-Cookie", `${VIEWER_COOKIE}=${token}; Path=/api/marketplace; Max-Age=31536000; HttpOnly; SameSite=Lax${secure}`);
+  }
+  return createHash("sha256").update(`guest:${token}`).digest("hex");
+}
 
 function routeFailure(handler: (req: Request, res: Response) => Promise<void>) {
   return async (req: Request, res: Response) => {
@@ -49,17 +69,22 @@ function publicNotes(value: unknown) {
     .replace(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/g, "[phone hidden]");
 }
 
-router.get("/listings", routeFailure(async (_req, res) => {
+router.get("/listings", routeFailure(async (req, res) => {
+  visitorHash(req, res);
+  const viewerId = currentUserId(req);
   const { canonicalDesignId } = await loadCatalogDesigns();
   const { rows } = await pool.query(`
-    SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name,b.image_url AS catalog_image_url,p.name AS seller_name
+    SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name,b.image_url AS catalog_image_url,p.name AS seller_name,
+      (SELECT count(*)::int FROM marketplace_listing_views v WHERE v.listing_id=l.id) AS view_count,
+      ($2::text IS NOT NULL AND EXISTS(SELECT 1 FROM marketplace_listing_favorites f
+        WHERE f.listing_id=l.id AND f.member_id=$2)) AS is_favorited
     FROM listings l LEFT JOIN buckets b ON b.id=l.bucket_id
     JOIN collector_profiles p ON p.id=l.member_id
     WHERE l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both')
       AND l.quantity_available>0 AND p.group_confirmed=true
       AND (l.created_at<$1::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
       AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)
-    ORDER BY l.created_at DESC`, [SELLER_PHOTO_RULE_STARTED_AT]);
+    ORDER BY l.created_at DESC`, [SELLER_PHOTO_RULE_STARTED_AT, viewerId]);
   const response = rows.map(row => {
     const id = String(row.id);
     return {
@@ -74,9 +99,62 @@ router.get("/listings", routeFailure(async (_req, res) => {
       quantityAvailable: row.quantity_available, bundleEligible: row.bundle_eligible,
       status: "listed", reviewStatus: "approved",
       condition: row.condition, notes: publicNotes(row.notes), createdAt: row.created_at.toISOString(),
+      viewCount: Number(row.view_count ?? 0), isFavorited: Boolean(row.is_favorited),
     };
   });
   res.json(GetPublicMarketplaceListingsResponse.parse(response));
+}));
+
+router.post("/listings/:id/view", routeFailure(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) throw new MarketplaceError("Listing not found.", 404);
+  const viewerId = currentUserId(req);
+  const { rows: [listing] } = await pool.query(`
+    SELECT l.id,l.member_id FROM listings l JOIN collector_profiles p ON p.id=l.member_id
+    WHERE l.id=$1 AND l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both')
+      AND l.quantity_available>0 AND p.group_confirmed=true
+      AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
+      AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)`,
+  [id, SELLER_PHOTO_RULE_STARTED_AT]);
+  if (!listing) throw new MarketplaceError("Listing is no longer available.", 404);
+
+  if (listing.member_id !== viewerId) {
+    await pool.query(`
+      INSERT INTO marketplace_listing_views(listing_id,visitor_hash) VALUES($1,$2)
+      ON CONFLICT(listing_id,visitor_hash) DO NOTHING`,
+    [id, visitorHash(req, res)]);
+  }
+  const { rows: [count] } = await pool.query(
+    "SELECT count(*)::int AS view_count FROM marketplace_listing_views WHERE listing_id=$1", [id]);
+  res.json(RecordMarketplaceListingViewResponse.parse({ viewCount: Number(count.view_count) }));
+}));
+
+router.put("/listings/:id/favorite", routeFailure(async (req, res) => {
+  const memberId = currentUserId(req);
+  if (!memberId) throw new MarketplaceError("Sign in to save marketplace listings.", 401);
+  if (!await hasCompletedCollectorProfile(memberId))
+    throw new MarketplaceError("Complete your collector profile before saving listings.", 403);
+  const body = SetMarketplaceListingFavoriteBody.safeParse(req.body);
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1 || !body.success)
+    throw new MarketplaceError("Choose a valid listing and saved state.", 400);
+  const { rows: [listing] } = await pool.query(`
+    SELECT l.id FROM listings l JOIN collector_profiles p ON p.id=l.member_id
+    WHERE l.id=$1 AND l.review_status='approved' AND l.status='listed'
+      AND l.type IN('sale','both') AND l.quantity_available>0 AND p.group_confirmed=true AND l.member_id<>$3
+      AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
+      AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)`,
+  [id, SELLER_PHOTO_RULE_STARTED_AT, memberId]);
+  if (!listing) throw new MarketplaceError("Listing is no longer available.", 404);
+  if (body.data.favorited) {
+    await pool.query(`
+      INSERT INTO marketplace_listing_favorites(listing_id,member_id)
+      SELECT $1,p.id FROM collector_profiles p WHERE p.id=$2
+      ON CONFLICT(listing_id,member_id) DO NOTHING`, [id, memberId]);
+  } else {
+    await pool.query("DELETE FROM marketplace_listing_favorites WHERE listing_id=$1 AND member_id=$2", [id, memberId]);
+  }
+  res.json(SetMarketplaceListingFavoriteResponse.parse({ listingId: String(id), isFavorited: body.data.favorited }));
 }));
 
 router.get("/listing-photos/:id", routeFailure(async (req, res) => {

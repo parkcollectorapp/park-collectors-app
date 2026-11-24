@@ -537,6 +537,9 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       itemCount: listingsTable.itemCount,
       itemTitle: listingsTable.itemTitle,
       referenceItemId: listingsTable.referenceItemId,
+      viewCount: sql<number>`(SELECT count(*)::int FROM marketplace_listing_views v WHERE v.listing_id=${listingsTable.id})`,
+      isFavorited: sql<boolean>`EXISTS(SELECT 1 FROM marketplace_listing_favorites f
+        WHERE f.listing_id=${listingsTable.id} AND f.member_id=${viewerId})`,
       catalogImageUrl: bucketsTable.imageUrl,
       photoSource: listingsTable.photoSource,
       photoIds: listingsTable.photoIds,

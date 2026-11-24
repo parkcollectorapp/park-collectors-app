@@ -29,6 +29,9 @@ export interface Listing {
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
   photoUrls?: string[];
+  /** @minimum 0 */
+  viewCount?: number;
+  isFavorited?: boolean;
   shippingPrice?: number;
   /** @nullable */
   sellerZip?: string | null;

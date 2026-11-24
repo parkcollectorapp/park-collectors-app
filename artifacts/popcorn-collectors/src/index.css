@@ -275,3 +275,11 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-i
 .reseller-filters { margin:0 0 18px; align-items:center; }
 .reseller-filters .results-meta { margin:0 0 0 auto; }
 .listing-modal-backdrop { z-index:60; }
+.listing-engagement { display:flex; align-items:center; gap:13px; flex-wrap:wrap; min-height:30px; margin:8px 0 4px; color:#bdb6ca; font-size:11px; }
+.listing-view-count,.listing-favorite { display:inline-flex; align-items:center; gap:5px; }
+.listing-view-count svg { color:#c9bb87; }
+.listing-favorite { padding:5px 9px; border:1px solid rgba(209,177,96,.3); border-radius:999px; background:rgba(40,37,71,.65); color:#e5d7af; font:inherit; text-decoration:none; cursor:pointer; }
+.listing-favorite:hover,.listing-favorite.is-saved { color:#f0ca79; border-color:rgba(232,197,103,.65); }
+.listing-favorite:disabled { opacity:.6; cursor:wait; }
+.listing-favorite-error { color:#f1a7a7; }
+.listing-view-marker { display:block; width:1px; height:1px; margin-block:-1px; pointer-events:none; }

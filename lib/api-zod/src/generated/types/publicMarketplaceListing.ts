@@ -34,4 +34,7 @@ export interface PublicMarketplaceListing {
   condition: string;
   notes: string;
   createdAt: string;
+  /** @minimum 0 */
+  viewCount?: number;
+  isFavorited?: boolean;
 }

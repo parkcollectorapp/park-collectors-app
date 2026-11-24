@@ -1172,6 +1172,9 @@ export interface Listing {
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
   photoUrls?: string[];
+  /** @minimum 0 */
+  viewCount?: number;
+  isFavorited?: boolean;
   shippingPrice?: number;
   /** @nullable */
   sellerZip?: string | null;
@@ -1264,6 +1267,23 @@ export interface PublicMarketplaceListing {
   condition: string;
   notes: string;
   createdAt: string;
+  /** @minimum 0 */
+  viewCount?: number;
+  isFavorited?: boolean;
+}
+
+export interface ListingEngagement {
+  /** @minimum 0 */
+  viewCount: number;
+}
+
+export interface MarketplaceListingFavoriteInput {
+  favorited: boolean;
+}
+
+export interface ListingFavoriteResult {
+  listingId: string;
+  isFavorited: boolean;
 }
 
 export interface CancellationFee {

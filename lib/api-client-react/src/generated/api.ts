@@ -66,6 +66,8 @@ import type {
   GuestShippingQuoteInput,
   HealthStatus,
   Listing,
+  ListingEngagement,
+  ListingFavoriteResult,
   ListingInput,
   ListingReviewInput,
   ListingReviewResult,
@@ -76,6 +78,7 @@ import type {
   MarketplaceLabelQuote,
   MarketplaceLabelQuoteInput,
   MarketplaceLink,
+  MarketplaceListingFavoriteInput,
   MarketplaceOffer,
   MarketplaceOfferInput,
   MarketplaceOfferResponseInput,
@@ -242,6 +245,157 @@ export function useGetPublicMarketplaceListings<TData = Awaited<ReturnType<typeo
 
 
 
+
+export const getRecordMarketplaceListingViewUrl = (id: string,) => {
+
+
+
+
+  return `/api/marketplace/listings/${id}/view`
+}
+
+export const recordMarketplaceListingView = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ListingEngagement> => {
+
+  return customFetch<ListingEngagement>(getRecordMarketplaceListingViewUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRecordMarketplaceListingViewMutationKey = () => ['recordMarketplaceListingView'] as const;
+
+export const getRecordMarketplaceListingViewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMarketplaceListingView>>, TError,RecordMarketplaceListingViewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordMarketplaceListingView>>, TError,RecordMarketplaceListingViewMutationVariables, TContext> => {
+
+const mutationKey = getRecordMarketplaceListingViewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordMarketplaceListingView>>, RecordMarketplaceListingViewMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  recordMarketplaceListingView(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordMarketplaceListingViewMutationResult = NonNullable<Awaited<ReturnType<typeof recordMarketplaceListingView>>>
+
+    export type RecordMarketplaceListingViewMutationError = ErrorType<unknown>
+    export type RecordMarketplaceListingViewMutationVariables = {id: string}
+
+    export const useRecordMarketplaceListingView = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordMarketplaceListingView>>, TError,RecordMarketplaceListingViewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recordMarketplaceListingView>>,
+        TError,
+        RecordMarketplaceListingViewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordMarketplaceListingViewMutationOptions(options));
+    }
+
+export const getSetMarketplaceListingFavoriteUrl = (id: string,) => {
+
+
+
+
+  return `/api/marketplace/listings/${id}/favorite`
+}
+
+export const setMarketplaceListingFavorite = async (id: string,
+    marketplaceListingFavoriteInput: MarketplaceListingFavoriteInput, options?: Parameters<typeof customFetch>[1]): Promise<ListingFavoriteResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ListingFavoriteResult>(getSetMarketplaceListingFavoriteUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(marketplaceListingFavoriteInput)
+  }
+);}
+
+
+
+
+
+export const getSetMarketplaceListingFavoriteMutationKey = () => ['setMarketplaceListingFavorite'] as const;
+
+export const getSetMarketplaceListingFavoriteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMarketplaceListingFavorite>>, TError,SetMarketplaceListingFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setMarketplaceListingFavorite>>, TError,SetMarketplaceListingFavoriteMutationVariables, TContext> => {
+
+const mutationKey = getSetMarketplaceListingFavoriteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setMarketplaceListingFavorite>>, SetMarketplaceListingFavoriteMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setMarketplaceListingFavorite(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetMarketplaceListingFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof setMarketplaceListingFavorite>>>
+    export type SetMarketplaceListingFavoriteMutationBody = BodyType<MarketplaceListingFavoriteInput>
+    export type SetMarketplaceListingFavoriteMutationError = ErrorType<unknown>
+    export type SetMarketplaceListingFavoriteMutationVariables = {id: string;data: BodyType<MarketplaceListingFavoriteInput>}
+
+    export const useSetMarketplaceListingFavorite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setMarketplaceListingFavorite>>, TError,SetMarketplaceListingFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setMarketplaceListingFavorite>>,
+        TError,
+        SetMarketplaceListingFavoriteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetMarketplaceListingFavoriteMutationOptions(options));
+    }
 
 export const getQuoteGuestListingShippingUrl = (id: string,) => {
 

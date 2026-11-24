@@ -88,6 +88,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
     const tableNames = [
       "buckets", "collector_profiles", "listings", "catalog_design_members", "contribution_uploads", "listing_withdrawals",
       "bucket_states", "reference_wishlists", "member_blocks", "member_notification_events", "marketplace_orders",
+      "marketplace_listing_views", "marketplace_listing_favorites",
     ];
     for (const name of tableNames) {
       await tx.execute(sql`

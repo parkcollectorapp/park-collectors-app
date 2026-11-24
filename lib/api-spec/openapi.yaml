@@ -13,6 +13,12 @@
     "/marketplace/listings": {
       "get":{"operationId":"getPublicMarketplaceListings","responses":{"200":{"description":"Owner-approved, available sale listings with no private seller contact details","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/PublicMarketplaceListing"}}}}}}}
     },
+    "/marketplace/listings/{id}/view": {
+      "post":{"operationId":"recordMarketplaceListingView","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Current unique view count for this listing","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingEngagement"}}}}}}
+    },
+    "/marketplace/listings/{id}/favorite": {
+      "put":{"operationId":"setMarketplaceListingFavorite","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceListingFavoriteInput"}}}},"responses":{"200":{"description":"Updated saved-listing state","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingFavoriteResult"}}}}}}
+    },
     "/marketplace/listings/{id}/shipping-quote": {
       "post":{"operationId":"quoteGuestListingShipping","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/GuestShippingQuoteInput"}}}},"responses":{"200":{"description":"Signed shipping quote bound to the guest email","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceShippingQuote"}}}}}}
     },
@@ -1866,6 +1872,8 @@
           "photoSource": {"type":"string","enum":["catalog","upload"]},
           "photoIds": {"type":"array","items":{"type":"string"}},
           "photoUrls": {"type":"array","items":{"type":"string"}},
+          "viewCount": {"type":"integer","minimum":0},
+          "isFavorited": {"type":"boolean"},
           "shippingPrice": {"type":"number"},
           "sellerZip": {"type":["string","null"]},
           "packageWeightOz": {"type":["number","null"]},
@@ -1934,9 +1942,13 @@
           "type":{"type":"string","enum":["sale"]},"price":{"type":"number"},
           "quantityAvailable":{"type":"integer","minimum":1},"bundleEligible":{"type":"boolean"},
           "status":{"type":"string","enum":["listed"]},"reviewStatus":{"type":"string","enum":["approved"]},
-          "condition":{"type":"string"},"notes":{"type":"string"},"createdAt":{"type":"string"}
+          "condition":{"type":"string"},"notes":{"type":"string"},"createdAt":{"type":"string"},
+          "viewCount":{"type":"integer","minimum":0},"isFavorited":{"type":"boolean"}
         }
       },
+      "ListingEngagement": {"type":"object","required":["viewCount"],"properties":{"viewCount":{"type":"integer","minimum":0}}},
+      "MarketplaceListingFavoriteInput": {"type":"object","required":["favorited"],"properties":{"favorited":{"type":"boolean"}}},
+      "ListingFavoriteResult": {"type":"object","required":["listingId","isFavorited"],"properties":{"listingId":{"type":"string"},"isFavorited":{"type":"boolean"}}},
       "CancellationBalance": {"type":"object","required":["outstandingCents","reservedCents","fees"],"properties":{"outstandingCents":{"type":"integer"},"reservedCents":{"type":"integer"},"fees":{"type":"array","items":{"$ref":"#/components/schemas/CancellationFee"}}}},
       "CancellationFee": {"type":"object","required":["orderId","itemName","feeCents","recoveredCents","reservedCents","createdAt"],"properties":{"orderId":{"type":"string"},"itemName":{"type":"string"},"feeCents":{"type":"integer"},"recoveredCents":{"type":"integer"},"reservedCents":{"type":"integer"},"createdAt":{"type":"string"}}},
       "SubmitSellerReviewInput": {"type":"object","required":["rating"],"properties":{"rating":{"type":"integer","minimum":1,"maximum":5},"comment":{"type":"string","maxLength":2000,"default":""}}},
