@@ -126,7 +126,7 @@ describe("catalog photo finder", () => {
     fireEvent.change(screen.getByLabelText("Park or resort where it was sold"), { target: { value: "EPCOT" } });
     fireEvent.change(screen.getByLabelText("Release year"), { target: { value: "2026" } });
     fireEvent.click(screen.getByRole("button", { name: "Send for owner review" }));
-    expect(mocks.discoveryMutate).toHaveBeenCalledWith({ data: {
+    await waitFor(() => expect(mocks.discoveryMutate).toHaveBeenCalledWith({ data: {
       category: "buckets",
       itemName: "Figment Holiday Sweater Popcorn Bucket",
       year: 2026,
@@ -135,7 +135,7 @@ describe("catalog photo finder", () => {
       sourceUrl: "https://example.com/figment-bucket",
       sourceSnippet: "Available at EPCOT during the festival.",
       visualDescription: "A purple Figment holiday popcorn bucket.",
-    } }, expect.objectContaining({ onSuccess: expect.any(Function) }));
+    } }, expect.objectContaining({ onSuccess: expect.any(Function) })));
     mocks.discoveryMutate.mock.calls[0][1].onSuccess();
     expect(await screen.findByText(/Sent for owner review/)).toBeTruthy();
     expect(mocks.bucketMutate).not.toHaveBeenCalled();

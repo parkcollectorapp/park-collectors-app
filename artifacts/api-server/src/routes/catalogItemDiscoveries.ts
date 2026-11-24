@@ -67,6 +67,7 @@ function serializeSubmission(row: {
 }
 
 router.get("/collectors/reference-catalog/additions", async (_req, res): Promise<void> => {
+  if (res.headersSent) return;
   const { rows } = await pool.query(`SELECT id,category,name,year,resorts,location,release_date,reported_on,
     price,notes,image_url,image_credit,source_url,source_title
     FROM reference_catalog_additions ORDER BY created_at DESC,id`);
@@ -89,6 +90,7 @@ router.get("/collectors/reference-catalog/additions", async (_req, res): Promise
 });
 
 router.post("/collectors/catalog-discoveries", async (req, res): Promise<void> => {
+  if (res.headersSent) return;
   const memberId = currentUserId(req);
   if (!memberId) { res.status(401).json({ error: "Sign in is required." }); return; }
   const parsed = SubmitCatalogDiscoveryBody.safeParse(req.body);
@@ -147,6 +149,7 @@ router.post("/collectors/catalog-discoveries", async (req, res): Promise<void> =
 });
 
 router.get("/collectors/admin/catalog-discoveries", async (req, res): Promise<void> => {
+  if (res.headersSent) return;
   if (!await getAdminEmail(req)) {
     res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
     return;
@@ -160,6 +163,7 @@ router.get("/collectors/admin/catalog-discoveries", async (req, res): Promise<vo
 });
 
 router.post("/collectors/admin/catalog-discoveries/:id/review", async (req, res): Promise<void> => {
+  if (res.headersSent) return;
   const reviewerEmail = await getAdminEmail(req);
   if (!reviewerEmail) {
     res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
@@ -203,6 +207,8 @@ router.post("/collectors/admin/catalog-discoveries/:id/review", async (req, res)
         return;
       }
       const normalizedName = normalize(itemName);
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",
+        [`catalog-approval:${submission.category}:${normalizedName}`]);
       const duplicateStatic = referenceCategories.has(submission.category) &&
         staticItemNames.has(`${submission.category}:${normalizedName}`);
       const { rows: [duplicateDynamic] } = referenceCategories.has(submission.category)

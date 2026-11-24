@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { ExternalLink, RotateCw, ShieldCheck } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -22,16 +24,13 @@ const LABELS: Record<CatalogDiscoverySubmission["category"], string> = {
 };
 
 function ReviewCard({ item }: { item: CatalogDiscoverySubmission }) {
-  const [name, setName] = useState(item.itemName);
-  const [year, setYear] = useState(item.year?.toString() ?? "");
-  const [park, setPark] = useState(item.park);
-  const [notes, setNotes] = useState("");
-  const [reviewNote, setReviewNote] = useState("");
+  const form = useForm({ defaultValues: { name: item.itemName, year: item.year?.toString() ?? "", park: item.park, notes: "", reviewNote: "" } });
   const [error, setError] = useState("");
   const review = useReviewCatalogDiscovery();
   const qc = useQueryClient();
 
   const decide = (status: "approved" | "rejected") => {
+    const { name, year, park, notes, reviewNote } = form.getValues();
     setError("");
     const parsedYear = year.trim() ? Number(year) : null;
     if (status === "approved" && (name.trim().length < 2 || park.trim().length < 2 ||
@@ -74,28 +73,28 @@ function ReviewCard({ item }: { item: CatalogDiscoverySubmission }) {
     <h3 className="story">{item.itemName}</h3>
     <p className="catalog-discovery-description">{item.visualDescription || "No photo description was supplied."}</p>
     {item.sourceSnippet && <blockquote>{item.sourceSnippet}</blockquote>}
-    <a className="catalog-discovery-source" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+    <a className="catalog-discovery-source" href={item.sourceUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-review-source-${item.id}`}>
       {item.sourceTitle} <ExternalLink size={13} aria-hidden="true" />
     </a>
-    <div className="catalog-discovery-fields">
-      <label>Catalog item name<input value={name} maxLength={180} onChange={event => setName(event.target.value)} /></label>
-      <label>Park where sold<input value={park} maxLength={140} onChange={event => setPark(event.target.value)} /></label>
-      <label>Release year{item.category === "buckets" && <span aria-hidden="true"> *</span>}
-        <input type="number" min={1900} max={2100} value={year} onChange={event => setYear(event.target.value)} placeholder="Unknown" />
-      </label>
-      <label className="catalog-discovery-notes">Owner catalog notes<textarea value={notes} maxLength={1000} rows={2} onChange={event => setNotes(event.target.value)} placeholder="Optional verified details" /></label>
-    </div>
+    <Form {...form}><form onSubmit={form.handleSubmit(() => decide("approved"))} data-testid={`form-review-discovery-${item.id}`}>
+      <div className="catalog-discovery-fields">
+        <FormField control={form.control} name="name" render={({ field }) => <FormItem><FormLabel>Catalog item name</FormLabel><FormControl><input {...field} maxLength={180} data-testid={`input-review-name-${item.id}`} /></FormControl><FormMessage /></FormItem>} />
+        <FormField control={form.control} name="park" render={({ field }) => <FormItem><FormLabel>Park where sold</FormLabel><FormControl><input {...field} maxLength={140} data-testid={`input-review-park-${item.id}`} /></FormControl><FormMessage /></FormItem>} />
+        <FormField control={form.control} name="year" render={({ field }) => <FormItem><FormLabel>Release year</FormLabel><FormControl><input {...field} type="number" min={1900} max={2100} placeholder="Unknown" data-testid={`input-review-year-${item.id}`} /></FormControl><FormMessage /></FormItem>} />
+        <FormField control={form.control} name="notes" render={({ field }) => <FormItem className="catalog-discovery-notes"><FormLabel>Owner catalog notes</FormLabel><FormControl><textarea {...field} maxLength={1000} rows={2} placeholder="Optional verified details" data-testid={`input-review-notes-${item.id}`} /></FormControl><FormMessage /></FormItem>} />
+      </div>
     <p className="catalog-discovery-policy"><ShieldCheck size={15} /> Approving publishes a catalog entry and adds it to the submitting collector’s list. Confirm the source supports availability at the named park; do not use retailer-only listings.</p>
-    <label className="catalog-discovery-reject-note">Decline note, if declining<textarea value={reviewNote} maxLength={500} rows={2} onChange={event => setReviewNote(event.target.value)} placeholder="Optional explanation" /></label>
+    <FormField control={form.control} name="reviewNote" render={({ field }) => <FormItem className="catalog-discovery-reject-note"><FormLabel>Decline note, if declining</FormLabel><FormControl><textarea {...field} maxLength={500} rows={2} placeholder="Optional explanation" data-testid={`input-review-decline-${item.id}`} /></FormControl><FormMessage /></FormItem>} />
     {error && <p className="form-error" role="alert">{error}</p>}
     <div className="catalog-discovery-actions">
-      <button type="button" className="button-gold" disabled={review.isPending} onClick={() => decide("approved")}>
+      <button type="submit" className="button-gold" data-testid={`button-approve-discovery-${item.id}`} disabled={review.isPending}>
         {review.isPending ? "Saving…" : "Approve and add"}
       </button>
-      <button type="button" className="button-quiet" disabled={review.isPending} onClick={() => decide("rejected")}>
+      <button type="button" className="button-quiet" data-testid={`button-decline-discovery-${item.id}`} disabled={review.isPending} onClick={() => decide("rejected")}>
         {review.isPending ? "Saving…" : "Decline"}
       </button>
     </div>
+    </form></Form>
   </article>;
 }
 
@@ -107,7 +106,7 @@ export function CatalogDiscoveryReview() {
     <div className="catalog-discovery-heading">
       <div><span className="eyebrow">MEMBER PHOTO SEARCH</span><h2 className="story" id="catalog-discovery-title">Catalog suggestions for review</h2>
         <p>Web-found items stay private until you approve them.</p></div>
-      <button className="button-quiet" type="button" disabled={isFetching} onClick={() => void refetch()} aria-label="Refresh catalog suggestions">
+      <button className="button-quiet" type="button" disabled={isFetching} onClick={() => void refetch()} aria-label="Refresh catalog suggestions" data-testid="button-refresh-discoveries">
         <RotateCw size={15} /> Refresh
       </button>
     </div>

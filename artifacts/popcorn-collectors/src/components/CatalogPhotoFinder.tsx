@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Camera, Check, LoaderCircle, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -69,9 +71,7 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
   const [addedKey, setAddedKey] = useState("");
   const [addError, setAddError] = useState("");
   const [selectedSource, setSelectedSource] = useState<CatalogWebResult | null>(null);
-  const [discoveryName, setDiscoveryName] = useState("");
-  const [discoveryYear, setDiscoveryYear] = useState("");
-  const [discoveryPark, setDiscoveryPark] = useState("");
+  const discoveryForm = useForm({ defaultValues: { name: "", year: "", park: "" } });
   const [discoveryMessage, setDiscoveryMessage] = useState("");
   const [discoveryError, setDiscoveryError] = useState("");
   const addBucket = useUpdateBucketState();
@@ -82,7 +82,7 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
   const queryClient = useQueryClient();
 
   const close = () => {
-    if (preparing || identifying || addingKey) return;
+    if (preparing || identifying || addingKey || submitDiscovery.isPending) return;
     setOpen(false);
     setPhotoError("");
     setAddError("");
@@ -115,12 +115,12 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
     }
   };
 
-  const submitForReview = () => {
-    if (!selectedSource || !discoveryName.trim() || !discoveryPark.trim()) {
+  const submitForReview = (values: { name: string; year: string; park: string }) => {
+    if (!selectedSource || !values.name.trim() || !values.park.trim()) {
       setDiscoveryError("Enter the item name and the park where it was sold.");
       return;
     }
-    const year = discoveryYear.trim() ? Number(discoveryYear) : undefined;
+    const year = values.year.trim() ? Number(values.year) : undefined;
     if (category === "buckets" && (!year || !Number.isInteger(year))) {
       setDiscoveryError("Enter the bucket’s release year so the owner can review it.");
       return;
@@ -128,9 +128,9 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
     setDiscoveryError("");
     submitDiscovery.mutate({ data: {
         category,
-        itemName: discoveryName.trim(),
+        itemName: values.name.trim(),
         ...(year ? { year } : {}),
-        park: discoveryPark.trim(),
+        park: values.park.trim(),
         sourceTitle: selectedSource.title,
         sourceUrl: selectedSource.url,
         sourceSnippet: selectedSource.snippet,
@@ -183,16 +183,16 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
       <section className="photo-finder-dialog surface" role="dialog" aria-modal="true" aria-labelledby="photo-finder-title" data-testid="dialog-photo-finder">
         <div className="photo-finder-header">
           <div><div className="eyebrow">CATALOG PHOTO MATCH</div><h2 id="photo-finder-title" className="story">Find your collectible</h2></div>
-          <button type="button" className="icon-only" onClick={close} aria-label="Close photo matching"><X /></button>
+          <button type="button" className="icon-only" onClick={close} aria-label="Close photo matching" data-testid="button-close-photo-finder"><X /></button>
         </div>
         <p className="photo-finder-intro">Take or choose a clear photo of one item. We’ll compare it with the {category === "buckets" ? "popcorn bucket" : category} catalog and suggest matches for you to review.</p>
         <p className="photo-finder-privacy">The photo is sent to AI for matching and is not stored by the app. If there is no match, only a short text description is sent to web search. Avoid including faces or private information.</p>
-        <input ref={inputRef} className="photo-finder-file" type="file" accept="image/*" capture="environment" aria-label="Take or choose an item photo" onChange={(event) => {
+        <input ref={inputRef} className="photo-finder-file" type="file" accept="image/*" capture="environment" aria-label="Take or choose an item photo" data-testid="input-identify-photo" onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
           void scanFile(file);
         }} />
-        <button type="button" className="button-gold photo-finder-submit" onClick={() => inputRef.current?.click()} disabled={preparing || identifying || Boolean(addingKey)}>
+        <button type="button" className="button-gold photo-finder-submit" data-testid="button-choose-photo" onClick={() => inputRef.current?.click()} disabled={preparing || identifying || Boolean(addingKey) || submitDiscovery.isPending}>
           {preparing || identifying ? <><LoaderCircle className="photo-finder-spinner" size={17} /> Matching photo…</> : <><Camera size={17} /> Take or choose a photo</>}
         </button>
         {(preparing || identifying) && <p role="status" className="photo-finder-status">Preparing and matching your photo. It is not added until you choose a result.</p>}
@@ -224,25 +224,25 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
               {results.internetSearch.results.map((result, index) => (
                 <article className="photo-finder-web-result surface" key={`${result.url}-${index}`} data-testid={`web-result-${index}`}>
                   <div>
-                    <a href={result.url} target="_blank" rel="noopener noreferrer">{result.title}</a>
+                    <a href={result.url} target="_blank" rel="noopener noreferrer" data-testid={`link-web-result-${index}`}>{result.title}</a>
                     {result.snippet && <p>{result.snippet}</p>}
                   </div>
-                  <button type="button" className="button-quiet" onClick={() => {
+                  <button type="button" className="button-quiet" data-testid={`button-select-web-result-${index}`} disabled={submitDiscovery.isPending} onClick={() => {
                     setSelectedSource(result);
-                    setDiscoveryName(result.title.slice(0, 180));
+                    discoveryForm.setValue("name", result.title.slice(0, 180));
                     setDiscoveryError("");
                   }}>Submit for review</button>
                 </article>
               ))}
               <p className="photo-finder-footnote">Check that the source confirms the item was sold at a named park. Retailer-only products are not added to this catalog.</p>
-              {selectedSource && <form className="photo-finder-discovery-form" onSubmit={event => { event.preventDefault(); submitForReview(); }}>
+              {selectedSource && <Form {...discoveryForm}><form className="photo-finder-discovery-form" onSubmit={discoveryForm.handleSubmit(submitForReview)} data-testid="form-catalog-discovery">
                 <h3 className="story">Submit this item for owner approval</h3>
-                <label>Item name<input required minLength={2} maxLength={180} value={discoveryName} onChange={event => setDiscoveryName(event.target.value)} /></label>
-                <label>Park or resort where it was sold<input required minLength={2} maxLength={140} value={discoveryPark} onChange={event => setDiscoveryPark(event.target.value)} placeholder="Example: Magic Kingdom" /></label>
-                <label>Release year{category === "buckets" && <span aria-hidden="true"> *</span>}<input aria-label="Release year" type="number" min={1900} max={2100} required={category === "buckets"} value={discoveryYear} onChange={event => setDiscoveryYear(event.target.value)} placeholder="If known" /></label>
-                <p className="photo-finder-source-selected">Source: <a href={selectedSource.url} target="_blank" rel="noopener noreferrer">{selectedSource.title}</a></p>
-                <button type="submit" className="button-gold" disabled={submitDiscovery.isPending}>{submitDiscovery.isPending ? "Sending…" : "Send for owner review"}</button>
-              </form>}
+                <FormField control={discoveryForm.control} name="name" render={({ field }) => <FormItem><FormLabel>Item name</FormLabel><FormControl><input {...field} required minLength={2} maxLength={180} data-testid="input-discovery-name" /></FormControl><FormMessage /></FormItem>} />
+                <FormField control={discoveryForm.control} name="park" render={({ field }) => <FormItem><FormLabel>Park or resort where it was sold</FormLabel><FormControl><input {...field} required minLength={2} maxLength={140} placeholder="Example: Magic Kingdom" data-testid="input-discovery-park" /></FormControl><FormMessage /></FormItem>} />
+                <FormField control={discoveryForm.control} name="year" render={({ field }) => <FormItem><FormLabel>Release year{category === "buckets" && <span aria-hidden="true"> *</span>}</FormLabel><FormControl><input {...field} aria-label="Release year" type="number" min={1900} max={2100} required={category === "buckets"} placeholder="If known" data-testid="input-discovery-year" /></FormControl><FormMessage /></FormItem>} />
+                <p className="photo-finder-source-selected">Source: <a href={selectedSource.url} target="_blank" rel="noopener noreferrer" data-testid="link-selected-discovery-source">{selectedSource.title}</a></p>
+                <button type="submit" className="button-gold" data-testid="button-send-discovery" disabled={submitDiscovery.isPending}>{submitDiscovery.isPending ? "Sending…" : "Send for owner review"}</button>
+              </form></Form>}
             </section>
           </>}
           {discoveryMessage && <p className="photo-finder-success" role="status">{discoveryMessage}</p>}

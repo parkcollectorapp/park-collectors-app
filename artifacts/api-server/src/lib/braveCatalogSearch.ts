@@ -55,7 +55,6 @@ export async function searchCatalogWeb(query: string): Promise<CatalogWebResult[
   const connectors = new ReplitConnectors();
   const response = await connectors.proxy("brave", `/res/v1/web/search?${params.toString()}`, {
     method: "GET",
-    headers: { accept: "application/json" },
   });
   if (!response.ok) throw new Error(`Brave web search failed with status ${response.status}.`);
   return parseBraveCatalogResults(await response.json());

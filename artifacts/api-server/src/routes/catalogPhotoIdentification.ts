@@ -85,6 +85,7 @@ async function getCatalogCandidates(): Promise<PhotoCatalogCandidate[]> {
 }
 
 router.post("/collectors/catalog/photo-identification", async (req, res): Promise<void> => {
+  if (res.headersSent) return;
   res.setHeader("Cache-Control", "private, no-store");
   const memberId = currentUserId(req);
   if (!memberId) {
