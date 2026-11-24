@@ -4,8 +4,8 @@ import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 import { useMemo } from 'react';
 import { Link } from 'wouter';
 import { ArrowLeft, Check, ExternalLink, Heart, Plus } from 'lucide-react';
-import { useGetMyReferenceCollection, useGetMyReferenceWishlist, getGetMyReferenceWishlistQueryKey } from '@workspace/api-client-react';
-import { referenceItemById } from '@/lib/referenceCatalog';
+import { useGetMyReferenceCollection, useGetMyReferenceWishlist, useGetReferenceCatalogAdditions, getGetMyReferenceWishlistQueryKey } from '@workspace/api-client-react';
+import { findReferenceCatalogItem } from '@/lib/referenceCatalog';
 import { formatCatalogDate, referenceCatalogs } from './CatalogChooser';
 import { ReferenceItemPhotos } from './ReferenceItemPhotos';
 import { sectionFor, useReferenceToggle } from './ReferenceCollections';
@@ -15,7 +15,8 @@ import { CatalogMarketplaceEntry } from './BucketMarketplaceEntry';
 import { referenceSalePath } from '@/lib/catalogSale';
 
 export function ReferenceItemDetail({ category, itemId }: { category: string; itemId: string }) {
-  const item = referenceItemById.get(itemId);
+  const additions = useGetReferenceCatalogAdditions();
+  const item = findReferenceCatalogItem(itemId, additions.data);
   const catalog = referenceCatalogs[category as keyof typeof referenceCatalogs];
   const { data, isLoading, isError, refetch } = useGetMyReferenceCollection();
   const toggle = useReferenceToggle();
@@ -24,6 +25,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
   const wished = Boolean(wishlist.data?.some(e => e.itemId === itemId && e.wishlisted));
   const owned = useMemo(() => Boolean(data?.some(e => e.itemId === itemId && e.owned)), [data, itemId]);
 
+  if (!item && additions.isLoading) return <section className="catalog-empty-page surface" role="status">Loading catalog item…</section>;
   if (!item || !catalog || item.category !== category) {
     return <section className="catalog-empty-page surface" data-testid="page-reference-not-found">
       <div className="eyebrow">REFERENCE CATALOG</div><h1 className="story">Item not found</h1>

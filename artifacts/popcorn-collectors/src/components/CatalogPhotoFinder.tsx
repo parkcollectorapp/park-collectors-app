@@ -9,9 +9,11 @@ import {
   useGetMyReferenceCollection,
   useGetMyShelf,
   useSetReferenceCollectionItem,
+  useSubmitCatalogDiscovery,
   useUpdateBucketState,
   type CatalogPhotoIdentification,
   type CatalogPhotoMatch,
+  type CatalogWebResult,
 } from "@workspace/api-client-react";
 import "./catalog-photo-finder.css";
 
@@ -66,8 +68,15 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
   const [addingKey, setAddingKey] = useState("");
   const [addedKey, setAddedKey] = useState("");
   const [addError, setAddError] = useState("");
+  const [selectedSource, setSelectedSource] = useState<CatalogWebResult | null>(null);
+  const [discoveryName, setDiscoveryName] = useState("");
+  const [discoveryYear, setDiscoveryYear] = useState("");
+  const [discoveryPark, setDiscoveryPark] = useState("");
+  const [discoveryMessage, setDiscoveryMessage] = useState("");
+  const [discoveryError, setDiscoveryError] = useState("");
   const addBucket = useUpdateBucketState();
   const addReference = useSetReferenceCollectionItem();
+  const submitDiscovery = useSubmitCatalogDiscovery();
   const { data: shelf } = useGetMyShelf();
   const { data: referenceCollection } = useGetMyReferenceCollection();
   const queryClient = useQueryClient();
@@ -78,6 +87,9 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
     setPhotoError("");
     setAddError("");
     setResults(null);
+    setSelectedSource(null);
+    setDiscoveryMessage("");
+    setDiscoveryError("");
   };
 
   const scanFile = async (file?: File) => {
@@ -85,6 +97,9 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
     setAddError("");
     setAddedKey("");
     setResults(null);
+    setSelectedSource(null);
+    setDiscoveryMessage("");
+    setDiscoveryError("");
     if (!file) return;
     setPreparing(true);
     try {
@@ -98,6 +113,38 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
       setPreparing(false);
       setIdentifying(false);
     }
+  };
+
+  const submitForReview = () => {
+    if (!selectedSource || !discoveryName.trim() || !discoveryPark.trim()) {
+      setDiscoveryError("Enter the item name and the park where it was sold.");
+      return;
+    }
+    const year = discoveryYear.trim() ? Number(discoveryYear) : undefined;
+    if (category === "buckets" && (!year || !Number.isInteger(year))) {
+      setDiscoveryError("Enter the bucket’s release year so the owner can review it.");
+      return;
+    }
+    setDiscoveryError("");
+    submitDiscovery.mutate({ data: {
+        category,
+        itemName: discoveryName.trim(),
+        ...(year ? { year } : {}),
+        park: discoveryPark.trim(),
+        sourceTitle: selectedSource.title,
+        sourceUrl: selectedSource.url,
+        sourceSnippet: selectedSource.snippet,
+        visualDescription: results?.internetSearch?.description ?? "",
+      } }, {
+      onSuccess: () => {
+        setDiscoveryMessage("Sent for owner review. If approved, it will be added to the shared catalog and your collection.");
+        setSelectedSource(null);
+      },
+      onError: (error) => {
+        const data = (error as { data?: { error?: unknown } })?.data;
+        setDiscoveryError(typeof data?.error === "string" ? data.error : "Could not submit this item for review. Please try again.");
+      },
+    });
   };
 
   const addToCollection = (match: CatalogPhotoMatch) => {
@@ -139,7 +186,7 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
           <button type="button" className="icon-only" onClick={close} aria-label="Close photo matching"><X /></button>
         </div>
         <p className="photo-finder-intro">Take or choose a clear photo of one item. We’ll compare it with the {category === "buckets" ? "popcorn bucket" : category} catalog and suggest matches for you to review.</p>
-        <p className="photo-finder-privacy">The photo is sent to AI for matching and is not stored by the app. Avoid including faces or private information.</p>
+        <p className="photo-finder-privacy">The photo is sent to AI for matching and is not stored by the app. If there is no match, only a short text description is sent to web search. Avoid including faces or private information.</p>
         <input ref={inputRef} className="photo-finder-file" type="file" accept="image/*" capture="environment" aria-label="Take or choose an item photo" onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
@@ -168,8 +215,40 @@ export function CatalogPhotoFinder({ category }: { category: CatalogPhotoMatch["
               </button>
             </article>;
           })}
+          {results.internetSearch && results.matches.length === 0 && <>
+            <section className="photo-finder-web-results" aria-label="Web search results">
+              <div className="photo-finder-web-heading">
+                <strong>Web results for a possible match</strong>
+                {results.internetSearch.description && <p>{results.internetSearch.description}</p>}
+              </div>
+              {results.internetSearch.results.map((result, index) => (
+                <article className="photo-finder-web-result surface" key={`${result.url}-${index}`} data-testid={`web-result-${index}`}>
+                  <div>
+                    <a href={result.url} target="_blank" rel="noopener noreferrer">{result.title}</a>
+                    {result.snippet && <p>{result.snippet}</p>}
+                  </div>
+                  <button type="button" className="button-quiet" onClick={() => {
+                    setSelectedSource(result);
+                    setDiscoveryName(result.title.slice(0, 180));
+                    setDiscoveryError("");
+                  }}>Submit for review</button>
+                </article>
+              ))}
+              <p className="photo-finder-footnote">Check that the source confirms the item was sold at a named park. Retailer-only products are not added to this catalog.</p>
+              {selectedSource && <form className="photo-finder-discovery-form" onSubmit={event => { event.preventDefault(); submitForReview(); }}>
+                <h3 className="story">Submit this item for owner approval</h3>
+                <label>Item name<input required minLength={2} maxLength={180} value={discoveryName} onChange={event => setDiscoveryName(event.target.value)} /></label>
+                <label>Park or resort where it was sold<input required minLength={2} maxLength={140} value={discoveryPark} onChange={event => setDiscoveryPark(event.target.value)} placeholder="Example: Magic Kingdom" /></label>
+                <label>Release year{category === "buckets" && <span aria-hidden="true"> *</span>}<input aria-label="Release year" type="number" min={1900} max={2100} required={category === "buckets"} value={discoveryYear} onChange={event => setDiscoveryYear(event.target.value)} placeholder="If known" /></label>
+                <p className="photo-finder-source-selected">Source: <a href={selectedSource.url} target="_blank" rel="noopener noreferrer">{selectedSource.title}</a></p>
+                <button type="submit" className="button-gold" disabled={submitDiscovery.isPending}>{submitDiscovery.isPending ? "Sending…" : "Send for owner review"}</button>
+              </form>}
+            </section>
+          </>}
+          {discoveryMessage && <p className="photo-finder-success" role="status">{discoveryMessage}</p>}
+          {discoveryError && <p className="form-error" role="alert">{discoveryError}</p>}
           {addError && <p className="form-error" role="alert">{addError}</p>}
-          <p className="photo-finder-footnote">AI suggestions may be wrong. Confirm the name and picture before adding.</p>
+          {results.matches.length > 0 && <p className="photo-finder-footnote">AI suggestions may be wrong. Confirm the name and picture before adding.</p>}
         </div>}
         <div className="photo-finder-footer"><button type="button" className="text-button" onClick={close}>Close</button></div>
       </section>

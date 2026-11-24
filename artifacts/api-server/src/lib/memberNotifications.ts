@@ -42,6 +42,15 @@ export async function notificationStillRelevant(sql: NotificationSql, event: Eve
       WHERE b.id=$1 AND p.group_confirmed=true`,[event.source_id,event.member_id]);
     return rows.length>0;
   }
+  if (event.kind === "catalog_submission_update") {
+    const [status, submissionId] = event.source_id.split(":", 2);
+    const { rows } = await sql.query(
+      `SELECT 1 FROM catalog_item_submissions
+       WHERE id=$1 AND member_id=$2 AND status=$3 LIMIT 1`,
+      [submissionId, event.member_id, status],
+    );
+    return rows.length > 0;
+  }
   if(event.kind==='release_request'||event.kind==='release_request_update'){
     const {rows:[request]}=await sql.query(`SELECT 1 FROM release_requests r
       JOIN collector_profiles p ON p.id=$2 WHERE r.id=$1 AND p.group_confirmed=true AND

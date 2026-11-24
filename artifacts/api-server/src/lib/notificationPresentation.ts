@@ -34,5 +34,11 @@ export function notificationPayload(event:Event){
     url:event.thread_id?`/messages/${encodeURIComponent(event.thread_id)}`:'/messages',tag:`chat:${event.thread_id}`};
   if(event.kind==='sale')return{memberId:event.member_id,title:'You made a sale!',body:'Payment was confirmed. Open My orders and ship by the deadline shown on your order.',
     url:'/orders',tag:`sale:${event.source_id}`};
+  if(event.kind==='catalog_submission_update'){
+    const approved=event.source_id.startsWith('approved:');
+    return{memberId:event.member_id,title:approved?'Your catalog item was approved':'Your catalog suggestion was reviewed',
+      body:approved?'The owner added the item to the shared catalog and your collection.':'The owner reviewed this suggestion and did not add it to the catalog.',
+      url:approved?'/collection':'/catalog',tag:`catalog-discovery:${event.source_id}`};
+  }
   return{memberId:event.member_id,title:'New notification',body:'Open the app to view this update.',url:'/',tag:event.source_id};
 }

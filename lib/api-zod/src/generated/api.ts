@@ -1965,7 +1965,153 @@ export const IdentifyCatalogPhotoResponse = zod.object({
   "imageUrl": zod.string().nullable(),
   "reason": zod.string()
 })).max(identifyCatalogPhotoResponseMatchesMax),
-  "message": zod.string()
+  "message": zod.string(),
+  "internetSearch": zod.object({
+  "description": zod.string(),
+  "query": zod.string(),
+  "results": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.url(),
+  "snippet": zod.string()
+}))
+}).optional()
+})
+
+
+/**
+ * @summary Submit a web-found catalog item for owner approval
+ */
+export const submitCatalogDiscoveryBodyItemNameMin = 2;
+export const submitCatalogDiscoveryBodyItemNameMax = 180;
+
+export const submitCatalogDiscoveryBodyYearMin = 1900;
+export const submitCatalogDiscoveryBodyYearMax = 2100;
+
+export const submitCatalogDiscoveryBodyParkMin = 2;
+export const submitCatalogDiscoveryBodyParkMax = 140;
+
+export const submitCatalogDiscoveryBodySourceTitleMax = 240;
+
+export const submitCatalogDiscoveryBodySourceUrlMax = 2048;
+
+export const submitCatalogDiscoveryBodySourceSnippetMax = 1000;
+
+export const submitCatalogDiscoveryBodyVisualDescriptionMax = 240;
+
+
+
+export const SubmitCatalogDiscoveryBody = zod.object({
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "itemName": zod.string().min(submitCatalogDiscoveryBodyItemNameMin).max(submitCatalogDiscoveryBodyItemNameMax),
+  "year": zod.int().min(submitCatalogDiscoveryBodyYearMin).max(submitCatalogDiscoveryBodyYearMax).nullish(),
+  "park": zod.string().min(submitCatalogDiscoveryBodyParkMin).max(submitCatalogDiscoveryBodyParkMax),
+  "sourceTitle": zod.string().min(1).max(submitCatalogDiscoveryBodySourceTitleMax),
+  "sourceUrl": zod.url().max(submitCatalogDiscoveryBodySourceUrlMax),
+  "sourceSnippet": zod.string().max(submitCatalogDiscoveryBodySourceSnippetMax),
+  "visualDescription": zod.string().max(submitCatalogDiscoveryBodyVisualDescriptionMax)
+})
+
+export const SubmitCatalogDiscoveryResponse = zod.object({
+  "id": zod.string(),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "itemName": zod.string(),
+  "year": zod.int().nullable(),
+  "park": zod.string(),
+  "sourceTitle": zod.string(),
+  "sourceUrl": zod.url(),
+  "sourceSnippet": zod.string(),
+  "visualDescription": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "reviewNote": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "reviewedAt": zod.coerce.date().nullable(),
+  "publishedItemId": zod.string().nullable()
+})
+
+
+/**
+ * @summary Get owner-approved items added to the reference catalog
+ */
+export const GetReferenceCatalogAdditionsResponseItem = zod.object({
+  "id": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "name": zod.string(),
+  "year": zod.int().nullable(),
+  "resorts": zod.array(zod.string()),
+  "location": zod.string(),
+  "releaseDate": zod.coerce.date().nullable(),
+  "reportedOn": zod.coerce.date(),
+  "price": zod.string().nullable(),
+  "notes": zod.string(),
+  "imageUrl": zod.string(),
+  "imageCredit": zod.string(),
+  "sourceUrl": zod.url(),
+  "sourceTitle": zod.string()
+})
+export const GetReferenceCatalogAdditionsResponse = zod.array(GetReferenceCatalogAdditionsResponseItem)
+
+
+/**
+ * @summary Get pending catalog item submissions
+ */
+export const GetAdminCatalogDiscoveriesResponseItem = zod.object({
+  "id": zod.string(),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "itemName": zod.string(),
+  "year": zod.int().nullable(),
+  "park": zod.string(),
+  "sourceTitle": zod.string(),
+  "sourceUrl": zod.url(),
+  "sourceSnippet": zod.string(),
+  "visualDescription": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "reviewNote": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "reviewedAt": zod.coerce.date().nullable(),
+  "publishedItemId": zod.string().nullable()
+})
+export const GetAdminCatalogDiscoveriesResponse = zod.array(GetAdminCatalogDiscoveriesResponseItem)
+
+
+/**
+ * @summary Approve or decline a catalog discovery
+ */
+
+
+
+export const ReviewCatalogDiscoveryParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const reviewCatalogDiscoveryBodyItemNameMin = 2;
+export const reviewCatalogDiscoveryBodyItemNameMax = 180;
+
+export const reviewCatalogDiscoveryBodyYearMin = 1900;
+export const reviewCatalogDiscoveryBodyYearMax = 2100;
+
+export const reviewCatalogDiscoveryBodyParkMin = 2;
+export const reviewCatalogDiscoveryBodyParkMax = 140;
+
+export const reviewCatalogDiscoveryBodyNotesMax = 1000;
+
+export const reviewCatalogDiscoveryBodyReviewNoteMax = 500;
+
+
+
+export const ReviewCatalogDiscoveryBody = zod.object({
+  "status": zod.enum(['approved', 'rejected']),
+  "itemName": zod.string().min(reviewCatalogDiscoveryBodyItemNameMin).max(reviewCatalogDiscoveryBodyItemNameMax).optional(),
+  "year": zod.int().min(reviewCatalogDiscoveryBodyYearMin).max(reviewCatalogDiscoveryBodyYearMax).nullish(),
+  "park": zod.string().min(reviewCatalogDiscoveryBodyParkMin).max(reviewCatalogDiscoveryBodyParkMax).optional(),
+  "notes": zod.string().max(reviewCatalogDiscoveryBodyNotesMax).optional(),
+  "reviewNote": zod.string().max(reviewCatalogDiscoveryBodyReviewNoteMax).optional()
+})
+
+export const ReviewCatalogDiscoveryResponse = zod.object({
+  "submissionId": zod.string(),
+  "status": zod.enum(['approved', 'rejected']),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "itemId": zod.string().nullable()
 })
 
 

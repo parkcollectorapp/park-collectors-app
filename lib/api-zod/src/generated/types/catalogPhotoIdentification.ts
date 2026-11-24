@@ -4,10 +4,12 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { CatalogPhotoInternetSearch } from './catalogPhotoInternetSearch';
 import type { CatalogPhotoMatch } from './catalogPhotoMatch';
 
 export interface CatalogPhotoIdentification {
   /** @maxItems 5 */
   matches: CatalogPhotoMatch[];
   message: string;
+  internetSearch?: CatalogPhotoInternetSearch;
 }

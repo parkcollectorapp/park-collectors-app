@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import { Heart } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useGetMyShelf, useGetMyReferenceWishlist, useSetReferenceWishlistItem, getGetMyReferenceWishlistQueryKey } from '@workspace/api-client-react';
-import { referenceItemById } from '@/lib/referenceCatalog';
+import { useGetMyShelf, useGetMyReferenceWishlist, useGetReferenceCatalogAdditions, useSetReferenceWishlistItem, getGetMyReferenceWishlistQueryKey } from '@workspace/api-client-react';
+import { findReferenceCatalogItem } from '@/lib/referenceCatalog';
 import { wishlistCounts, type CollectorCategory } from '@/lib/collectorCategories';
 import { CategorySelector } from './CategorySelector';
 import { MiniCard, referenceSections } from './ReferenceCollections';
@@ -29,8 +29,9 @@ export function useReferenceWishToggle() {
 export function WishlistNav({ active }: { active: string }) {
   const shelf = useGetMyShelf();
   const ref = useGetMyReferenceWishlist();
+  const additions = useGetReferenceCatalogAdditions();
   const status = shelf.isError || ref.isError ? 'error' : shelf.isLoading || ref.isLoading ? 'loading' : 'ready';
-  const counts = status === 'ready' ? wishlistCounts((shelf.data?.wishlist ?? []).map(b => b.id), ref.data ?? [], id => referenceItemById.get(id)) : undefined;
+  const counts = status === 'ready' ? wishlistCounts((shelf.data?.wishlist ?? []).map(b => b.id), ref.data ?? [], id => findReferenceCatalogItem(id, additions.data)) : undefined;
   return <CategorySelector label="My wish lists" testPrefix="wishlist" active={active as CollectorCategory} counts={counts} status={status}
     hrefFor={key => key === 'buckets' ? '/wishlist' : `/wishlist/${key}`}
     onRetry={() => { if (shelf.isError) void shelf.refetch(); if (ref.isError) void ref.refetch(); }} />;
@@ -51,10 +52,11 @@ export function PinWishlist() { return <ReferenceWishlist category="pins" />; }
 
 export function ReferenceWishlist({ category }: { category: string }) {
   const { data, isLoading, isError, refetch } = useGetMyReferenceWishlist();
+  const additions = useGetReferenceCatalogAdditions();
   const toggle = useReferenceWishToggle();
   const label = category === 'pins' ? 'pin' : category;
   const items = (data || []).filter(e => e.category === category && e.wishlisted)
-    .flatMap(e => { const item = referenceItemById.get(e.itemId); return item ? [item] : []; });
+    .flatMap(e => { const item = findReferenceCatalogItem(e.itemId, additions.data); return item ? [item] : []; });
   return <section className="rc-page" aria-labelledby={`${category}-wishlist-title`} data-testid={`section-${category === 'pins' ? 'pin' : category}-wishlist`}>
     <div className="title-block"><div><div className="eyebrow">{category.toUpperCase()} YOU HOPE TO FIND</div><h2 className="story" id={`${category}-wishlist-title`}>My {label} wish list</h2></div>
       <Link href={`/catalog/${category}`} className="button-quiet">Browse {category}</Link></div>

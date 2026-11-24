@@ -4,8 +4,8 @@ import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, ImageOff, Search, Sparkles, X } from 'lucide-react';
 import { Link } from 'wouter';
-import { useGetBuckets } from '@workspace/api-client-react';
-import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, usThemeParkLocations, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
+import { useGetBuckets, useGetReferenceCatalogAdditions } from '@workspace/api-client-react';
+import { referenceCatalogAsOf, referenceCatalogItems, referenceCatalogWithAdditions, usThemeParkLocations, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import './catalog-chooser.css';
 import { ReferenceItemActions } from './ReferenceItemActions';
 
@@ -16,8 +16,6 @@ export const referenceCatalogs = {
   ears: { label: 'Ears', mark: 'E' },
   medallions: { label: 'Medallions', mark: 'M' },
 } as const;
-
-const countFor = (key: string) => referenceCatalogItems.filter(item => item.category === key).length;
 
 export function formatCatalogDate(value: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -31,10 +29,13 @@ const pinReleaseSheets2026Url = 'https://muse.ai/s/disney-pin-release-sheets-202
 
 export function CatalogChooser() {
   const { data: buckets, isLoading, isError, refetch } = useGetBuckets();
+  const additions = useGetReferenceCatalogAdditions();
+  const dynamicItems = additions.data ?? [];
   const choices = [
     { key: 'buckets', label: 'Buckets', mark: 'B', detail: 'Browse the popcorn bucket catalog, with release history and collector details.', href: '/catalog/buckets', count: buckets?.length ?? null },
     ...Object.entries(referenceCatalogs).map(([key, item]) => {
-      const count = countFor(key);
+      const count = referenceCatalogItems.filter(entry => entry.category === key).length +
+        dynamicItems.filter(entry => entry.category === key).length;
       return {
         key, ...item, count,
         detail: count ? `Researched ${item.label.toLowerCase()} with sources.` : `The ${item.label.toLowerCase()} reference catalog is being researched.`,
@@ -145,7 +146,9 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
 
 export function CatalogCategoryPage({ category }: { category: string }) {
   const catalog = referenceCatalogs[category as keyof typeof referenceCatalogs];
-  const items = useMemo(() => referenceItemsFor(category), [category]);
+  const additions = useGetReferenceCatalogAdditions();
+  const items = useMemo(() => referenceCatalogWithAdditions(additions.data)
+    .filter(item => item.category === category), [category, additions.data]);
   const [query, setQuery] = useState('');
   const [resort, setResort] = useState('');
   const [announcedOnly, setAnnouncedOnly] = useState(false);
@@ -172,6 +175,13 @@ export function CatalogCategoryPage({ category }: { category: string }) {
   }
 
   const lower = catalog.label.toLowerCase();
+  if (!items.length && additions.isLoading) {
+    return <section className="catalog-empty-page surface reveal" data-testid={`page-catalog-${category}`}>
+      <Link href="/catalog" className="back-link"><ArrowLeft size={16} /> All catalogs</Link>
+      <div className="eyebrow">REFERENCE CATALOG</div><h1 className="story">{catalog.label}</h1><p role="status">Loading catalog items…</p>
+    </section>;
+  }
+
   if (!items.length) {
     return (
       <section className="catalog-empty-page surface reveal" data-testid={`page-catalog-${category}`}>

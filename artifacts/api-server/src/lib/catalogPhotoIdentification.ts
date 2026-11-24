@@ -10,10 +10,16 @@ export type PhotoCatalogCandidate = {
   notes: string;
 };
 
-export function parsePhotoMatchKeys(
+export type ParsedPhotoIdentification = {
+  matches: Array<{ candidate: PhotoCatalogCandidate; reason: string }>;
+  visualDescription: string;
+  searchQuery: string;
+};
+
+export function parsePhotoIdentification(
   content: string,
   candidates: ReadonlyMap<string, PhotoCatalogCandidate>,
-): Array<{ candidate: PhotoCatalogCandidate; reason: string }> {
+): ParsedPhotoIdentification {
   const parsed: unknown = JSON.parse(content);
   if (!parsed || typeof parsed !== "object" || !Array.isArray((parsed as { matches?: unknown }).matches)) {
     throw new Error("Photo identification returned an invalid response.");
@@ -34,5 +40,18 @@ export function parsePhotoMatchKeys(
     });
     if (result.length === 5) break;
   }
-  return result;
+  const visualDescription = typeof (parsed as { visualDescription?: unknown }).visualDescription === "string"
+    ? (parsed as { visualDescription: string }).visualDescription.trim().replace(/\s+/g, " ").slice(0, 240)
+    : "";
+  const searchQuery = typeof (parsed as { searchQuery?: unknown }).searchQuery === "string"
+    ? (parsed as { searchQuery: string }).searchQuery.trim().replace(/\s+/g, " ").slice(0, 180)
+    : "";
+  return { matches: result, visualDescription, searchQuery };
+}
+
+export function parsePhotoMatchKeys(
+  content: string,
+  candidates: ReadonlyMap<string, PhotoCatalogCandidate>,
+): Array<{ candidate: PhotoCatalogCandidate; reason: string }> {
+  return parsePhotoIdentification(content, candidates).matches;
 }

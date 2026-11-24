@@ -8,6 +8,17 @@ import { ChatError } from '../lib/memberMessaging';
 import { kickMemberNotifications } from '../lib/memberNotifications';
 
 const router = Router();
+const referenceCategories = new Set(['sippers', 'pins', 'loungefly', 'ears', 'medallions']);
+
+async function itemCategory(itemId: string): Promise<string | null> {
+  const staticItem = referenceItemById.get(itemId);
+  if (staticItem) return staticItem.category;
+  const { rows: [addition] } = await pool.query<{ category: string }>(
+    'SELECT category FROM reference_catalog_additions WHERE id=$1',
+    [itemId],
+  );
+  return addition && referenceCategories.has(addition.category) ? addition.category : null;
+}
 
 // The app mounts these routes behind sign-in, collector-profile, and terms checks.
 router.use(['/collectors/reference-collection', '/collectors/reference-wishlist', '/collectors/members/:memberId/reference-collection',
@@ -56,19 +67,19 @@ router.put('/collectors/reference-wishlist/:itemId', async (req, res) => {
   const parsed = SetReferenceWishlistItemBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: 'Choose a valid wish list state.' }); return; }
   const itemId = String(req.params.itemId);
-  const item = referenceItemById.get(itemId);
-  if (!item) { res.status(404).json({ error: 'Catalog item not found.' }); return; }
+  const category = await itemCategory(itemId);
+  if (!category) { res.status(404).json({ error: 'Catalog item not found.' }); return; }
   const memberId = currentUserId(req)!;
   if (parsed.data.wishlisted) {
     await pool.query(
       `INSERT INTO reference_wishlists(member_id,item_id,category)
        SELECT id,$2,$3 FROM collector_profiles WHERE id=$1 AND group_confirmed=true
-       ON CONFLICT(member_id,item_id) DO NOTHING`, [memberId, itemId, item.category],
+      ON CONFLICT(member_id,item_id) DO NOTHING`, [memberId, itemId, category],
     );
   } else {
     await pool.query('DELETE FROM reference_wishlists WHERE member_id=$1 AND item_id=$2', [memberId, itemId]);
   }
-  res.json({ itemId, category: item.category, wishlisted: parsed.data.wishlisted });
+  res.json({ itemId, category, wishlisted: parsed.data.wishlisted });
 });
 
 router.get('/collectors/reference-collection', async (req, res) => {
@@ -83,8 +94,8 @@ router.put('/collectors/reference-collection/:itemId', async (req, res) => {
   const parsed = SetReferenceCollectionItemBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: 'Choose a valid collection state.' }); return; }
   const itemId = String(req.params.itemId);
-  const item = referenceItemById.get(itemId);
-  if (!item) { res.status(404).json({ error: 'Catalog item not found.' }); return; }
+  const category = await itemCategory(itemId);
+  if (!category) { res.status(404).json({ error: 'Catalog item not found.' }); return; }
   const memberId = currentUserId(req)!;
   // Never accept a member ID or category from the browser.
   if (parsed.data.owned) {
@@ -92,12 +103,12 @@ router.put('/collectors/reference-collection/:itemId', async (req, res) => {
       `INSERT INTO reference_collections(member_id,item_id,category)
        SELECT id,$2,$3 FROM collector_profiles WHERE id=$1 AND group_confirmed=true
        ON CONFLICT(member_id,item_id) DO NOTHING`,
-      [memberId, itemId, item.category],
+      [memberId, itemId, category],
     );
   } else {
     await pool.query('DELETE FROM reference_collections WHERE member_id=$1 AND item_id=$2', [memberId, itemId]);
   }
-  res.json({ itemId, category: item.category, owned: parsed.data.owned });
+  res.json({ itemId, category, owned: parsed.data.owned });
 });
 
 router.get('/collectors/members/:memberId/reference-collection', async (req, res) => {

@@ -543,6 +543,54 @@
         }
       }
     },
+    "/collectors/catalog-discoveries": {
+      "post": {
+        "operationId": "submitCatalogDiscovery",
+        "summary": "Submit a web-found catalog item for owner approval",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CatalogDiscoveryInput"}}}},
+        "responses": {
+          "201": {"description": "The source was saved for owner review.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CatalogDiscoverySubmission"}}}},
+          "400": {"description": "The item or source is invalid."},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Collector profile required."},
+          "409": {"description": "This source is already in the review queue."}
+        }
+      }
+    },
+    "/collectors/reference-catalog/additions": {
+      "get": {
+        "operationId": "getReferenceCatalogAdditions",
+        "summary": "Get owner-approved items added to the reference catalog",
+        "responses": {"200": {"description": "Approved, dynamically added reference items.", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/DynamicReferenceCatalogItem"}}}}}}
+      }
+    },
+    "/collectors/admin/catalog-discoveries": {
+      "get": {
+        "operationId": "getAdminCatalogDiscoveries",
+        "summary": "Get pending catalog item submissions",
+        "responses": {
+          "200": {"description": "Owner-only catalog submissions awaiting review.", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/CatalogDiscoverySubmission"}}}}},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Owner access required."}
+        }
+      }
+    },
+    "/collectors/admin/catalog-discoveries/{id}/review": {
+      "post": {
+        "operationId": "reviewCatalogDiscovery",
+        "summary": "Approve or decline a catalog discovery",
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CatalogDiscoveryReviewInput"}}}},
+        "responses": {
+          "200": {"description": "Review decision saved.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CatalogDiscoveryReviewResponse"}}}},
+          "400": {"description": "The review details are invalid."},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Owner access required."},
+          "404": {"description": "Submission not found."},
+          "409": {"description": "Submission was already reviewed."}
+        }
+      }
+    },
     "/collectors/releases": {
       "get": {
         "operationId": "getReleases",
@@ -2068,7 +2116,104 @@
         "required": ["matches", "message"],
         "properties": {
           "matches": {"type": "array", "maxItems": 5, "items": {"$ref": "#/components/schemas/CatalogPhotoMatch"}},
-          "message": {"type": "string"}
+          "message": {"type": "string"},
+          "internetSearch": {"$ref": "#/components/schemas/CatalogPhotoInternetSearch"}
+        }
+      },
+      "CatalogPhotoInternetSearch": {
+        "type": "object",
+        "required": ["description", "query", "results"],
+        "properties": {
+          "description": {"type": "string"},
+          "query": {"type": "string"},
+          "results": {"type": "array", "items": {"$ref": "#/components/schemas/CatalogWebResult"}}
+        }
+      },
+      "CatalogWebResult": {
+        "type": "object",
+        "required": ["title", "url", "snippet"],
+        "properties": {
+          "title": {"type": "string"},
+          "url": {"type": "string", "format": "uri"},
+          "snippet": {"type": "string"}
+        }
+      },
+      "CatalogDiscoveryInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "itemName", "park", "sourceTitle", "sourceUrl", "sourceSnippet", "visualDescription"],
+        "properties": {
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]},
+          "itemName": {"type": "string", "minLength": 2, "maxLength": 180},
+          "year": {"type": ["integer", "null"], "minimum": 1900, "maximum": 2100},
+          "park": {"type": "string", "minLength": 2, "maxLength": 140},
+          "sourceTitle": {"type": "string", "minLength": 1, "maxLength": 240},
+          "sourceUrl": {"type": "string", "format": "uri", "maxLength": 2048},
+          "sourceSnippet": {"type": "string", "maxLength": 1000},
+          "visualDescription": {"type": "string", "maxLength": 240}
+        }
+      },
+      "CatalogDiscoverySubmission": {
+        "type": "object",
+        "required": ["id", "category", "itemName", "year", "park", "sourceTitle", "sourceUrl", "sourceSnippet", "visualDescription", "status", "reviewNote", "createdAt", "reviewedAt", "publishedItemId"],
+        "properties": {
+          "id": {"type": "string"},
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]},
+          "itemName": {"type": "string"},
+          "year": {"type": ["integer", "null"]},
+          "park": {"type": "string"},
+          "sourceTitle": {"type": "string"},
+          "sourceUrl": {"type": "string", "format": "uri"},
+          "sourceSnippet": {"type": "string"},
+          "visualDescription": {"type": "string"},
+          "status": {"type": "string", "enum": ["pending", "approved", "rejected"]},
+          "reviewNote": {"type": "string"},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "reviewedAt": {"type": ["string", "null"], "format": "date-time"},
+          "publishedItemId": {"type": ["string", "null"]}
+        }
+      },
+      "CatalogDiscoveryReviewInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status"],
+        "properties": {
+          "status": {"type": "string", "enum": ["approved", "rejected"]},
+          "itemName": {"type": "string", "minLength": 2, "maxLength": 180},
+          "year": {"type": ["integer", "null"], "minimum": 1900, "maximum": 2100},
+          "park": {"type": "string", "minLength": 2, "maxLength": 140},
+          "notes": {"type": "string", "maxLength": 1000},
+          "reviewNote": {"type": "string", "maxLength": 500}
+        }
+      },
+      "CatalogDiscoveryReviewResponse": {
+        "type": "object",
+        "required": ["submissionId", "status", "category", "itemId"],
+        "properties": {
+          "submissionId": {"type": "string"},
+          "status": {"type": "string", "enum": ["approved", "rejected"]},
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]},
+          "itemId": {"type": ["string", "null"]}
+        }
+      },
+      "DynamicReferenceCatalogItem": {
+        "type": "object",
+        "required": ["id", "category", "name", "year", "resorts", "location", "releaseDate", "reportedOn", "price", "notes", "imageUrl", "imageCredit", "sourceUrl", "sourceTitle"],
+        "properties": {
+          "id": {"type": "string"},
+          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions"]},
+          "name": {"type": "string"},
+          "year": {"type": ["integer", "null"]},
+          "resorts": {"type": "array", "items": {"type": "string"}},
+          "location": {"type": "string"},
+          "releaseDate": {"type": ["string", "null"], "format": "date"},
+          "reportedOn": {"type": "string", "format": "date"},
+          "price": {"type": ["string", "null"]},
+          "notes": {"type": "string"},
+          "imageUrl": {"type": "string"},
+          "imageCredit": {"type": "string"},
+          "sourceUrl": {"type": "string", "format": "uri"},
+          "sourceTitle": {"type": "string"}
         }
       },
       "BucketStateInput": {

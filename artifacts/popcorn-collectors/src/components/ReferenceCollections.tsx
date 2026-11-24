@@ -4,9 +4,10 @@ import { ArrowRight, Check, LockKeyhole, Sparkles } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useGetMyReferenceCollection, useSetReferenceCollectionItem, useGetMemberReferenceCollection,
+  useGetReferenceCatalogAdditions,
   getGetMyReferenceCollectionQueryKey, getGetMemberReferenceCollectionQueryKey,
 } from '@workspace/api-client-react';
-import { referenceItemById, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
+import { referenceCatalogWithAdditions, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import { ItemPhoto } from './CatalogChooser';
 import { PinBoard } from './PinBoard';
 import { CatalogPhotoFinder } from './CatalogPhotoFinder';
@@ -62,9 +63,10 @@ export function useReferenceToggle(memberId?: string) {
   return { set, pendingId, errors };
 }
 
-function itemsFrom(entries: { itemId: string; category: string; owned: boolean }[] | undefined, category: string) {
+function itemsFrom(entries: { itemId: string; category: string; owned: boolean }[] | undefined, category: string, additions?: Parameters<typeof referenceCatalogWithAdditions>[0]) {
+  const byId = new Map(referenceCatalogWithAdditions(additions).map(item => [item.id, item]));
   return (entries || []).filter(e => e.owned && e.category === category)
-    .map(e => referenceItemById.get(e.itemId)).filter((i): i is ReferenceCatalogItem => Boolean(i));
+    .map(e => byId.get(e.itemId)).filter((i): i is ReferenceCatalogItem => Boolean(i));
 }
 
 export function MiniCard({ item, children }: { item: ReferenceCatalogItem; children?: React.ReactNode }) {
@@ -83,8 +85,9 @@ function Skeletons() { return <div className="rc-grid" aria-label="Loading">{[0,
 export function ReferenceCollectionPage({ category }: { category: string }) {
   const section = sectionFor(category);
   const { data, isLoading, isError, refetch } = useGetMyReferenceCollection();
+  const additions = useGetReferenceCatalogAdditions();
   const toggle = useReferenceToggle();
-  const items = useMemo(() => itemsFrom(data, category), [data, category]);
+  const items = useMemo(() => itemsFrom(data, category, additions.data), [data, category, additions.data]);
   if (!section) return <section className="catalog-empty-page surface"><div className="eyebrow">MY COLLECTIONS</div><h1 className="story">Collection not found</h1><CollectionNav active="" /></section>;
   return <section className="rc-page" data-testid={`page-collection-${category}`}>
     <div className="title-block reveal"><div><div className="eyebrow">YOUR PRIVATE CABINET</div><h1 className="story">{section.title}</h1><p className="intro-copy">Pieces from the {section.label.toLowerCase()} catalog you have marked as yours.</p></div>
@@ -104,13 +107,14 @@ export function ReferenceCollectionPage({ category }: { category: string }) {
 
 export function MemberReferenceCollection({ memberId }: { memberId: string }) {
   const [active, setActive] = useState<string>('pins');
+  const additions = useGetReferenceCatalogAdditions();
   const { data, isLoading, isError, error, refetch } = useGetMemberReferenceCollection(memberId, { query: { enabled: !!memberId, queryKey: getGetMemberReferenceCollectionQueryKey(memberId), retry: false, staleTime: 0, refetchOnMount: 'always', refetchInterval: 30_000 } });
-  const items = useMemo(() => itemsFrom(data, active), [data, active]);
+  const items = useMemo(() => itemsFrom(data, active, additions.data), [data, active, additions.data]);
   const forbidden = (error as { status?: number } | null)?.status === 403;
   return <section className="rc-member surface" aria-label="Other collections" data-testid="section-member-reference">
     <div className="eyebrow">MORE COLLECTIONS</div>
     <div className="rc-nav" role="tablist">{referenceSections.map(s => {
-      const n = itemsFrom(data, s.key).length;
+      const n = itemsFrom(data, s.key, additions.data).length;
       return <button key={s.key} type="button" role="tab" aria-selected={active === s.key} className={`rc-tab ${active === s.key ? 'active' : ''}`} onClick={() => setActive(s.key)} data-testid={`tab-member-${s.key}`}>{s.label}{data ? <span className="rc-tab-count">{n}</span> : null}</button>;
     })}</div>
     {isLoading ? <Skeletons /> : forbidden ? <p className="rc-private"><LockKeyhole size={15} /> This collection is private.</p>

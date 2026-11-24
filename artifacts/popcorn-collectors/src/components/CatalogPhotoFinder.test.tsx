@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 const mocks = vi.hoisted(() => ({
   identify: vi.fn(),
+  discoveryMutate: vi.fn(),
   bucketMutate: vi.fn(),
   referenceMutate: vi.fn(),
   invalidate: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock("@workspace/api-client-react", () => ({
   useGetMyReferenceCollection: () => ({ data: mocks.referenceOwned }),
   useUpdateBucketState: () => ({ mutate: mocks.bucketMutate }),
   useSetReferenceCollectionItem: () => ({ mutate: mocks.referenceMutate }),
+  useSubmitCatalogDiscovery: () => ({ mutate: mocks.discoveryMutate, isPending: false }),
   getGetBucketsQueryKey: () => ["buckets"],
   getGetMyReferenceCollectionQueryKey: () => ["reference-collection"],
   getGetMyShelfQueryKey: () => ["shelf"],
@@ -30,6 +32,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   mocks.identify.mockReset();
+  mocks.discoveryMutate.mockReset();
   mocks.bucketMutate.mockReset();
   mocks.referenceMutate.mockReset();
   mocks.invalidate.mockReset();
@@ -82,5 +85,60 @@ describe("catalog photo finder", () => {
     mocks.bucketMutate.mock.calls[0][1].onSuccess();
     await waitFor(() => expect(screen.getByRole("button", { name: "Added" })).toBeTruthy());
     expect(mocks.invalidate).toHaveBeenCalled();
+  });
+
+  it("submits web-found items for owner approval instead of adding them directly", async () => {
+    mocks.identify.mockResolvedValue({
+      message: "No catalog match was found.",
+      matches: [],
+      internetSearch: {
+        description: "A purple Figment holiday popcorn bucket.",
+        query: "Figment holiday popcorn bucket at EPCOT",
+        results: [{
+          title: "Figment Holiday Sweater Popcorn Bucket",
+          url: "https://example.com/figment-bucket",
+          snippet: "Available at EPCOT during the festival.",
+        }],
+      },
+    });
+    vi.stubGlobal("createImageBitmap", vi.fn().mockResolvedValue({
+      width: 800, height: 600, close: vi.fn(),
+    }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage: vi.fn() } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(callback => callback(new Blob(["photo"], { type: "image/jpeg" })));
+    vi.stubGlobal("FileReader", class {
+      result: string | ArrayBuffer | null = null;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      readAsDataURL() {
+        this.result = "data:image/jpeg;base64,/9j/2Q==";
+        this.onload?.();
+      }
+    });
+
+    render(<CatalogPhotoFinder category="buckets" />);
+    fireEvent.click(screen.getByTestId("button-identify-photo"));
+    fireEvent.change(screen.getByLabelText("Take or choose an item photo"), {
+      target: { files: [new File(["photo"], "figment.jpg", { type: "image/jpeg" })] },
+    });
+    expect(await screen.findByText("Figment Holiday Sweater Popcorn Bucket")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Submit for review" }));
+    fireEvent.change(screen.getByLabelText("Park or resort where it was sold"), { target: { value: "EPCOT" } });
+    fireEvent.change(screen.getByLabelText("Release year"), { target: { value: "2026" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send for owner review" }));
+    expect(mocks.discoveryMutate).toHaveBeenCalledWith({ data: {
+      category: "buckets",
+      itemName: "Figment Holiday Sweater Popcorn Bucket",
+      year: 2026,
+      park: "EPCOT",
+      sourceTitle: "Figment Holiday Sweater Popcorn Bucket",
+      sourceUrl: "https://example.com/figment-bucket",
+      sourceSnippet: "Available at EPCOT during the festival.",
+      visualDescription: "A purple Figment holiday popcorn bucket.",
+    } }, expect.objectContaining({ onSuccess: expect.any(Function) }));
+    mocks.discoveryMutate.mock.calls[0][1].onSuccess();
+    expect(await screen.findByText(/Sent for owner review/)).toBeTruthy();
+    expect(mocks.bucketMutate).not.toHaveBeenCalled();
+    expect(mocks.referenceMutate).not.toHaveBeenCalled();
   });
 });

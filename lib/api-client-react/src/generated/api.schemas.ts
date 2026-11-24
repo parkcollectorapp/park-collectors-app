@@ -1525,10 +1525,198 @@ export interface CatalogPhotoMatch {
   reason: string;
 }
 
+export interface CatalogWebResult {
+  title: string;
+  url: string;
+  snippet: string;
+}
+
+export interface CatalogPhotoInternetSearch {
+  description: string;
+  query: string;
+  results: CatalogWebResult[];
+}
+
 export interface CatalogPhotoIdentification {
   /** @maxItems 5 */
   matches: CatalogPhotoMatch[];
   message: string;
+  internetSearch?: CatalogPhotoInternetSearch;
+}
+
+export type CatalogDiscoveryInputCategory = typeof CatalogDiscoveryInputCategory[keyof typeof CatalogDiscoveryInputCategory];
+
+
+export const CatalogDiscoveryInputCategory = {
+  buckets: 'buckets',
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+} as const;
+
+export interface CatalogDiscoveryInput {
+  category: CatalogDiscoveryInputCategory;
+  /**
+     * @minLength 2
+     * @maxLength 180
+     */
+  itemName: string;
+  /**
+     * @minimum 1900
+     * @maximum 2100
+     * @nullable
+     */
+  year?: number | null;
+  /**
+     * @minLength 2
+     * @maxLength 140
+     */
+  park: string;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  sourceTitle: string;
+  /** @maxLength 2048 */
+  sourceUrl: string;
+  /** @maxLength 1000 */
+  sourceSnippet: string;
+  /** @maxLength 240 */
+  visualDescription: string;
+}
+
+export type CatalogDiscoverySubmissionCategory = typeof CatalogDiscoverySubmissionCategory[keyof typeof CatalogDiscoverySubmissionCategory];
+
+
+export const CatalogDiscoverySubmissionCategory = {
+  buckets: 'buckets',
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+} as const;
+
+export type CatalogDiscoverySubmissionStatus = typeof CatalogDiscoverySubmissionStatus[keyof typeof CatalogDiscoverySubmissionStatus];
+
+
+export const CatalogDiscoverySubmissionStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface CatalogDiscoverySubmission {
+  id: string;
+  category: CatalogDiscoverySubmissionCategory;
+  itemName: string;
+  /** @nullable */
+  year: number | null;
+  park: string;
+  sourceTitle: string;
+  sourceUrl: string;
+  sourceSnippet: string;
+  visualDescription: string;
+  status: CatalogDiscoverySubmissionStatus;
+  reviewNote: string;
+  createdAt: string;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  publishedItemId: string | null;
+}
+
+export type CatalogDiscoveryReviewInputStatus = typeof CatalogDiscoveryReviewInputStatus[keyof typeof CatalogDiscoveryReviewInputStatus];
+
+
+export const CatalogDiscoveryReviewInputStatus = {
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface CatalogDiscoveryReviewInput {
+  status: CatalogDiscoveryReviewInputStatus;
+  /**
+     * @minLength 2
+     * @maxLength 180
+     */
+  itemName?: string;
+  /**
+     * @minimum 1900
+     * @maximum 2100
+     * @nullable
+     */
+  year?: number | null;
+  /**
+     * @minLength 2
+     * @maxLength 140
+     */
+  park?: string;
+  /** @maxLength 1000 */
+  notes?: string;
+  /** @maxLength 500 */
+  reviewNote?: string;
+}
+
+export type CatalogDiscoveryReviewResponseStatus = typeof CatalogDiscoveryReviewResponseStatus[keyof typeof CatalogDiscoveryReviewResponseStatus];
+
+
+export const CatalogDiscoveryReviewResponseStatus = {
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export type CatalogDiscoveryReviewResponseCategory = typeof CatalogDiscoveryReviewResponseCategory[keyof typeof CatalogDiscoveryReviewResponseCategory];
+
+
+export const CatalogDiscoveryReviewResponseCategory = {
+  buckets: 'buckets',
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+} as const;
+
+export interface CatalogDiscoveryReviewResponse {
+  submissionId: string;
+  status: CatalogDiscoveryReviewResponseStatus;
+  category: CatalogDiscoveryReviewResponseCategory;
+  /** @nullable */
+  itemId: string | null;
+}
+
+export type DynamicReferenceCatalogItemCategory = typeof DynamicReferenceCatalogItemCategory[keyof typeof DynamicReferenceCatalogItemCategory];
+
+
+export const DynamicReferenceCatalogItemCategory = {
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+} as const;
+
+export interface DynamicReferenceCatalogItem {
+  id: string;
+  category: DynamicReferenceCatalogItemCategory;
+  name: string;
+  /** @nullable */
+  year: number | null;
+  resorts: string[];
+  location: string;
+  /** @nullable */
+  releaseDate: string | null;
+  reportedOn: string;
+  /** @nullable */
+  price: string | null;
+  notes: string;
+  imageUrl: string;
+  imageCredit: string;
+  sourceUrl: string;
+  sourceTitle: string;
 }
 
 export interface BucketStateInput {

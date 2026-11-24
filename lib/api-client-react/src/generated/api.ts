@@ -31,6 +31,10 @@ import type {
   Bucket,
   BucketStateInput,
   CancellationBalance,
+  CatalogDiscoveryInput,
+  CatalogDiscoveryReviewInput,
+  CatalogDiscoveryReviewResponse,
+  CatalogDiscoverySubmission,
   CatalogImport,
   CatalogPhotoIdentification,
   CatalogPhotoIdentificationInput,
@@ -56,6 +60,7 @@ import type {
   DesignSeparation,
   DesignSeparationConfirmation,
   DesignSeparationPreview,
+  DynamicReferenceCatalogItem,
   GetDesignHistoryParams,
   GetListingWithdrawalReportParams,
   GetMemberNotificationInboxParams,
@@ -6139,6 +6144,337 @@ export const useIdentifyCatalogPhoto = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getIdentifyCatalogPhotoMutationOptions(options));
+    }
+
+export const getSubmitCatalogDiscoveryUrl = () => {
+
+
+
+
+  return `/api/collectors/catalog-discoveries`
+}
+
+/**
+ * @summary Submit a web-found catalog item for owner approval
+ */
+export const submitCatalogDiscovery = async (catalogDiscoveryInput: CatalogDiscoveryInput, options?: Parameters<typeof customFetch>[1]): Promise<CatalogDiscoverySubmission> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CatalogDiscoverySubmission>(getSubmitCatalogDiscoveryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(catalogDiscoveryInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitCatalogDiscoveryMutationKey = () => ['submitCatalogDiscovery'] as const;
+
+export const getSubmitCatalogDiscoveryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCatalogDiscovery>>, TError,SubmitCatalogDiscoveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitCatalogDiscovery>>, TError,SubmitCatalogDiscoveryMutationVariables, TContext> => {
+
+const mutationKey = getSubmitCatalogDiscoveryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitCatalogDiscovery>>, SubmitCatalogDiscoveryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitCatalogDiscovery(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitCatalogDiscoveryMutationResult = NonNullable<Awaited<ReturnType<typeof submitCatalogDiscovery>>>
+    export type SubmitCatalogDiscoveryMutationBody = BodyType<CatalogDiscoveryInput>
+    export type SubmitCatalogDiscoveryMutationError = ErrorType<void>
+    export type SubmitCatalogDiscoveryMutationVariables = {data: BodyType<CatalogDiscoveryInput>}
+
+    /**
+ * @summary Submit a web-found catalog item for owner approval
+ */
+export const useSubmitCatalogDiscovery = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCatalogDiscovery>>, TError,SubmitCatalogDiscoveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitCatalogDiscovery>>,
+        TError,
+        SubmitCatalogDiscoveryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitCatalogDiscoveryMutationOptions(options));
+    }
+
+export const getGetReferenceCatalogAdditionsUrl = () => {
+
+
+
+
+  return `/api/collectors/reference-catalog/additions`
+}
+
+/**
+ * @summary Get owner-approved items added to the reference catalog
+ */
+export const getReferenceCatalogAdditions = async ( options?: Parameters<typeof customFetch>[1]): Promise<DynamicReferenceCatalogItem[]> => {
+
+  return customFetch<DynamicReferenceCatalogItem[]>(getGetReferenceCatalogAdditionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReferenceCatalogAdditionsQueryKey = () => {
+    return [
+    `/api/collectors/reference-catalog/additions`
+    ] as const;
+    }
+
+
+export const getGetReferenceCatalogAdditionsQueryOptions = <TData = Awaited<ReturnType<typeof getReferenceCatalogAdditions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReferenceCatalogAdditions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReferenceCatalogAdditionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReferenceCatalogAdditions>>> = ({ signal }) => getReferenceCatalogAdditions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReferenceCatalogAdditions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetReferenceCatalogAdditionsQueryResult = NonNullable<Awaited<ReturnType<typeof getReferenceCatalogAdditions>>>
+export type GetReferenceCatalogAdditionsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get owner-approved items added to the reference catalog
+ */
+
+export function useGetReferenceCatalogAdditions<TData = Awaited<ReturnType<typeof getReferenceCatalogAdditions>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReferenceCatalogAdditions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetReferenceCatalogAdditionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminCatalogDiscoveriesUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/catalog-discoveries`
+}
+
+/**
+ * @summary Get pending catalog item submissions
+ */
+export const getAdminCatalogDiscoveries = async ( options?: Parameters<typeof customFetch>[1]): Promise<CatalogDiscoverySubmission[]> => {
+
+  return customFetch<CatalogDiscoverySubmission[]>(getGetAdminCatalogDiscoveriesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminCatalogDiscoveriesQueryKey = () => {
+    return [
+    `/api/collectors/admin/catalog-discoveries`
+    ] as const;
+    }
+
+
+export const getGetAdminCatalogDiscoveriesQueryOptions = <TData = Awaited<ReturnType<typeof getAdminCatalogDiscoveries>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminCatalogDiscoveries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminCatalogDiscoveriesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminCatalogDiscoveries>>> = ({ signal }) => getAdminCatalogDiscoveries({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminCatalogDiscoveries>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminCatalogDiscoveriesQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminCatalogDiscoveries>>>
+export type GetAdminCatalogDiscoveriesQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get pending catalog item submissions
+ */
+
+export function useGetAdminCatalogDiscoveries<TData = Awaited<ReturnType<typeof getAdminCatalogDiscoveries>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminCatalogDiscoveries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminCatalogDiscoveriesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewCatalogDiscoveryUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/admin/catalog-discoveries/${id}/review`
+}
+
+/**
+ * @summary Approve or decline a catalog discovery
+ */
+export const reviewCatalogDiscovery = async (id: string,
+    catalogDiscoveryReviewInput: CatalogDiscoveryReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<CatalogDiscoveryReviewResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CatalogDiscoveryReviewResponse>(getReviewCatalogDiscoveryUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(catalogDiscoveryReviewInput)
+  }
+);}
+
+
+
+
+
+export const getReviewCatalogDiscoveryMutationKey = () => ['reviewCatalogDiscovery'] as const;
+
+export const getReviewCatalogDiscoveryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCatalogDiscovery>>, TError,ReviewCatalogDiscoveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewCatalogDiscovery>>, TError,ReviewCatalogDiscoveryMutationVariables, TContext> => {
+
+const mutationKey = getReviewCatalogDiscoveryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewCatalogDiscovery>>, ReviewCatalogDiscoveryMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewCatalogDiscovery(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewCatalogDiscoveryMutationResult = NonNullable<Awaited<ReturnType<typeof reviewCatalogDiscovery>>>
+    export type ReviewCatalogDiscoveryMutationBody = BodyType<CatalogDiscoveryReviewInput>
+    export type ReviewCatalogDiscoveryMutationError = ErrorType<void>
+    export type ReviewCatalogDiscoveryMutationVariables = {id: string;data: BodyType<CatalogDiscoveryReviewInput>}
+
+    /**
+ * @summary Approve or decline a catalog discovery
+ */
+export const useReviewCatalogDiscovery = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCatalogDiscovery>>, TError,ReviewCatalogDiscoveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewCatalogDiscovery>>,
+        TError,
+        ReviewCatalogDiscoveryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewCatalogDiscoveryMutationOptions(options));
     }
 
 export const getGetReleasesUrl = () => {

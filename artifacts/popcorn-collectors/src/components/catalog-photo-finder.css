@@ -34,6 +34,20 @@
 .photo-finder-match-copy > span:not(.photo-finder-rank), .photo-finder-match-copy small { color: #c2bdd4; font-size: .8rem; }
 .photo-finder-rank { color: #f2d47f; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; }
 .photo-finder-add { padding: .45rem .7rem; }
+.photo-finder-web-results { display:grid; gap:.65rem; margin-top:.5rem; }
+.photo-finder-web-heading strong { color:#fff9e9; }
+.photo-finder-web-heading p { color:#c2bdd4; margin:.25rem 0; }
+.photo-finder-web-result { display:flex; align-items:flex-start; justify-content:space-between; gap:.8rem; padding:.8rem; border:1px solid rgba(231,197,111,.2); border-radius:.8rem; }
+.photo-finder-web-result > div { min-width:0; }
+.photo-finder-web-result a,.photo-finder-source-selected a { color:#f2d47f; overflow-wrap:anywhere; }
+.photo-finder-web-result p { color:#c2bdd4; margin:.35rem 0 0; font-size:.84rem; line-height:1.45; }
+.photo-finder-web-result button { flex:0 0 auto; }
+.photo-finder-discovery-form { display:grid; gap:.7rem; padding:1rem; border:1px solid rgba(231,197,111,.3); border-radius:.9rem; }
+.photo-finder-discovery-form h3 { margin:0; }
+.photo-finder-discovery-form label { display:grid; gap:.3rem; color:#e5dfef; font-size:.88rem; }
+.photo-finder-discovery-form input { width:100%; color:#fff9e9; background:#17152c; border:1px solid rgba(210,199,235,.24); border-radius:.6rem; padding:.65rem .75rem; font:inherit; }
+.photo-finder-source-selected { margin:0; color:#c2bdd4; font-size:.85rem; overflow-wrap:anywhere; }
+.photo-finder-success { padding:.8rem; border-radius:.7rem; color:#d9f5df; background:rgba(61,129,91,.16); line-height:1.45; }
 .photo-finder-footer { display: flex; justify-content: flex-end; margin-top: 1rem; }
 @media (max-width: 620px) {
   .photo-finder-trigger { margin-left: 0; }
@@ -41,4 +55,5 @@
   .photo-finder-match { grid-template-columns: 54px minmax(0,1fr); }
   .photo-finder-match > img, .photo-finder-image-placeholder { width: 54px; height: 54px; }
   .photo-finder-add { grid-column: 2; justify-self: start; }
+  .photo-finder-web-result { flex-direction:column; }
 }

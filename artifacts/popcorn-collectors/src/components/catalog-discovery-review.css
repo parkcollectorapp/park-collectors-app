@@ -1,0 +1,29 @@
+.catalog-discovery-review { margin-top: 1.4rem; }
+.catalog-discovery-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin:1.4rem 0 1rem; }
+.catalog-discovery-heading h2 { margin:.2rem 0; }
+.catalog-discovery-heading p,.catalog-discovery-description { color:#c2bdd4; line-height:1.5; }
+.catalog-discovery-heading .button-quiet { display:inline-flex; align-items:center; gap:.4rem; }
+.catalog-discovery-list { display:grid; gap:1rem; }
+.catalog-discovery-card { padding:1rem; border:1px solid rgba(231,197,111,.26); border-radius:1rem; }
+.catalog-discovery-top { display:flex; justify-content:space-between; gap:1rem; color:#c2bdd4; font-size:.8rem; }
+.catalog-discovery-top .eyebrow { color:#f2d47f; }
+.catalog-discovery-card h3 { margin:.45rem 0; }
+.catalog-discovery-description { margin:.4rem 0; }
+.catalog-discovery-card blockquote { margin:.7rem 0; padding:.7rem .9rem; border-left:2px solid #e7c56f; color:#d4cfe1; background:rgba(16,15,34,.4); }
+.catalog-discovery-source { display:inline-flex; align-items:center; gap:.3rem; color:#f2d47f; overflow-wrap:anywhere; }
+.catalog-discovery-fields { display:grid; grid-template-columns:2fr 2fr 1fr; gap:.7rem; margin-top:1rem; }
+.catalog-discovery-fields label,.catalog-discovery-reject-note { display:grid; gap:.35rem; color:#e5dfef; font-size:.87rem; }
+.catalog-discovery-fields input,.catalog-discovery-fields textarea,.catalog-discovery-reject-note textarea { width:100%; color:#fff9e9; background:#17152c; border:1px solid rgba(210,199,235,.24); border-radius:.6rem; padding:.65rem .75rem; font:inherit; }
+.catalog-discovery-notes { grid-column:1/-1; }
+.catalog-discovery-policy { display:flex; align-items:flex-start; gap:.45rem; color:#c2bdd4; font-size:.84rem; line-height:1.45; }
+.catalog-discovery-policy svg { flex:0 0 auto; color:#f2d47f; margin-top:.12rem; }
+.catalog-discovery-reject-note { margin-top:.8rem; }
+.catalog-discovery-actions { display:flex; gap:.6rem; margin-top:.85rem; }
+.catalog-discovery-actions button { display:inline-flex; justify-content:center; }
+.catalog-discovery-empty { padding:1rem; border:1px dashed rgba(210,199,235,.25); border-radius:.8rem; color:#c2bdd4; }
+@media(max-width:650px) {
+  .catalog-discovery-heading { flex-direction:column; }
+  .catalog-discovery-fields { grid-template-columns:1fr; }
+  .catalog-discovery-notes { grid-column:auto; }
+  .catalog-discovery-actions { flex-direction:column; }
+}
