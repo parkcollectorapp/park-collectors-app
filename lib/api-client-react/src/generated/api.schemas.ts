@@ -1463,6 +1463,74 @@ export interface ListingInput {
   notes: string;
 }
 
+export type CatalogPhotoIdentificationInputContentType = typeof CatalogPhotoIdentificationInputContentType[keyof typeof CatalogPhotoIdentificationInputContentType];
+
+
+export const CatalogPhotoIdentificationInputContentType = {
+  'image/jpeg': 'image/jpeg',
+} as const;
+
+export type CatalogPhotoIdentificationInputCategory = typeof CatalogPhotoIdentificationInputCategory[keyof typeof CatalogPhotoIdentificationInputCategory];
+
+
+export const CatalogPhotoIdentificationInputCategory = {
+  buckets: 'buckets',
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+} as const;
+
+export interface CatalogPhotoIdentificationInput {
+  /**
+     * @minLength 30
+     * @maxLength 1400000
+     */
+  imageData: string;
+  contentType: CatalogPhotoIdentificationInputContentType;
+  category: CatalogPhotoIdentificationInputCategory;
+}
+
+export type CatalogPhotoMatchKind = typeof CatalogPhotoMatchKind[keyof typeof CatalogPhotoMatchKind];
+
+
+export const CatalogPhotoMatchKind = {
+  bucket: 'bucket',
+  reference: 'reference',
+} as const;
+
+export type CatalogPhotoMatchCategory = typeof CatalogPhotoMatchCategory[keyof typeof CatalogPhotoMatchCategory];
+
+
+export const CatalogPhotoMatchCategory = {
+  buckets: 'buckets',
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+} as const;
+
+export interface CatalogPhotoMatch {
+  id: string;
+  kind: CatalogPhotoMatchKind;
+  category: CatalogPhotoMatchCategory;
+  name: string;
+  /** @nullable */
+  year: number | null;
+  context: string;
+  /** @nullable */
+  imageUrl: string | null;
+  reason: string;
+}
+
+export interface CatalogPhotoIdentification {
+  /** @maxItems 5 */
+  matches: CatalogPhotoMatch[];
+  message: string;
+}
+
 export interface BucketStateInput {
   owned?: boolean;
   wishlisted?: boolean;

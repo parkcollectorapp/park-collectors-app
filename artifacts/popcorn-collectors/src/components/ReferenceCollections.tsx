@@ -9,6 +9,7 @@ import {
 import { referenceItemById, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import { ItemPhoto } from './CatalogChooser';
 import { PinBoard } from './PinBoard';
+import { CatalogPhotoFinder } from './CatalogPhotoFinder';
 import './reference-collections.css';
 
 export const collectionSections = [
@@ -23,9 +24,11 @@ export const referenceSections = collectionSections.filter(s => s.key !== 'bucke
 export const sectionFor = (key: string) => referenceSections.find(s => s.key === key);
 
 export function CollectionNav({ active }: { active: string }) {
+  const photoCategory = collectionSections.find(section => section.key === active)?.key;
   return <nav className="rc-nav" aria-label="My collections">
     {collectionSections.map(s => <Link key={s.key} href={s.href} aria-current={active === s.key ? 'page' : undefined}
       className={`rc-tab ${active === s.key ? 'active' : ''}`} data-testid={`link-collection-${s.key}`}>{s.label}</Link>)}
+    {photoCategory && <CatalogPhotoFinder category={photoCategory} />}
   </nav>;
 }
 

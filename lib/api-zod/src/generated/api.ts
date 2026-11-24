@@ -1936,6 +1936,39 @@ export const GetBucketResponse = zod.object({
 })
 
 
+/**
+ * @summary Suggest catalog matches for a collector's item photo
+ */
+export const identifyCatalogPhotoBodyImageDataMin = 30;
+export const identifyCatalogPhotoBodyImageDataMax = 1400000;
+
+
+
+export const IdentifyCatalogPhotoBody = zod.object({
+  "imageData": zod.string().min(identifyCatalogPhotoBodyImageDataMin).max(identifyCatalogPhotoBodyImageDataMax),
+  "contentType": zod.enum(['image/jpeg']),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions'])
+})
+
+export const identifyCatalogPhotoResponseMatchesMax = 5;
+
+
+
+export const IdentifyCatalogPhotoResponse = zod.object({
+  "matches": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['bucket', 'reference']),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "name": zod.string(),
+  "year": zod.int().nullable(),
+  "context": zod.string(),
+  "imageUrl": zod.string().nullable(),
+  "reason": zod.string()
+})).max(identifyCatalogPhotoResponseMatchesMax),
+  "message": zod.string()
+})
+
+
 export const getReleasesResponseAiRatingsOneDesignAppealMax = 5;
 
 export const getReleasesResponseAiRatingsOneOverallAssessmentMax = 5;

@@ -514,6 +514,35 @@
         }
       }
     },
+    "/collectors/catalog/photo-identification": {
+      "post": {
+        "operationId": "identifyCatalogPhoto",
+        "summary": "Suggest catalog matches for a collector's item photo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/CatalogPhotoIdentificationInput"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ranked catalog suggestions; the member must choose before an item is added.",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/CatalogPhotoIdentification"}
+              }
+            }
+          },
+          "400": {"description": "Photo is missing or invalid."},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Collector profile required."},
+          "429": {"description": "Photo matching rate limit reached."},
+          "503": {"description": "Photo matching is temporarily unavailable."}
+        }
+      }
+    },
     "/collectors/releases": {
       "get": {
         "operationId": "getReleases",
@@ -2009,6 +2038,38 @@
           "photoSource",
           "photoIds"
         ]
+      },
+      "CatalogPhotoIdentificationInput": {
+        "type": "object",
+        "required": ["imageData", "contentType", "category"],
+        "additionalProperties": false,
+        "properties": {
+          "imageData": {"type": "string", "minLength": 30, "maxLength": 1400000},
+          "contentType": {"type": "string", "enum": ["image/jpeg"]},
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]}
+        }
+      },
+      "CatalogPhotoMatch": {
+        "type": "object",
+        "required": ["id", "kind", "category", "name", "year", "context", "imageUrl", "reason"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string", "enum": ["bucket", "reference"]},
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]},
+          "name": {"type": "string"},
+          "year": {"type": ["integer", "null"]},
+          "context": {"type": "string"},
+          "imageUrl": {"type": ["string", "null"]},
+          "reason": {"type": "string"}
+        }
+      },
+      "CatalogPhotoIdentification": {
+        "type": "object",
+        "required": ["matches", "message"],
+        "properties": {
+          "matches": {"type": "array", "maxItems": 5, "items": {"$ref": "#/components/schemas/CatalogPhotoMatch"}},
+          "message": {"type": "string"}
+        }
       },
       "BucketStateInput": {
         "type": "object",

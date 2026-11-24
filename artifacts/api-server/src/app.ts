@@ -53,7 +53,7 @@ app.post("/api/stripe/webhook", express.raw({type:"application/json"}), async (r
       .json({error:"Webhook could not be processed."});
   }
 });
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(
   clerkMiddleware((req) => ({

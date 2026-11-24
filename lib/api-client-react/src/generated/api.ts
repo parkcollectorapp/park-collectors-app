@@ -32,6 +32,8 @@ import type {
   BucketStateInput,
   CancellationBalance,
   CatalogImport,
+  CatalogPhotoIdentification,
+  CatalogPhotoIdentificationInput,
   ChatBlockInput,
   ChatConversation,
   ChatHistoryInput,
@@ -6050,6 +6052,94 @@ export function useGetBucket<TData = Awaited<ReturnType<typeof getBucket>>, TErr
 
 
 
+
+export const getIdentifyCatalogPhotoUrl = () => {
+
+
+
+
+  return `/api/collectors/catalog/photo-identification`
+}
+
+/**
+ * @summary Suggest catalog matches for a collector's item photo
+ */
+export const identifyCatalogPhoto = async (catalogPhotoIdentificationInput: CatalogPhotoIdentificationInput, options?: Parameters<typeof customFetch>[1]): Promise<CatalogPhotoIdentification> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CatalogPhotoIdentification>(getIdentifyCatalogPhotoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(catalogPhotoIdentificationInput)
+  }
+);}
+
+
+
+
+
+export const getIdentifyCatalogPhotoMutationKey = () => ['identifyCatalogPhoto'] as const;
+
+export const getIdentifyCatalogPhotoMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof identifyCatalogPhoto>>, TError,IdentifyCatalogPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof identifyCatalogPhoto>>, TError,IdentifyCatalogPhotoMutationVariables, TContext> => {
+
+const mutationKey = getIdentifyCatalogPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof identifyCatalogPhoto>>, IdentifyCatalogPhotoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  identifyCatalogPhoto(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IdentifyCatalogPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof identifyCatalogPhoto>>>
+    export type IdentifyCatalogPhotoMutationBody = BodyType<CatalogPhotoIdentificationInput>
+    export type IdentifyCatalogPhotoMutationError = ErrorType<void>
+    export type IdentifyCatalogPhotoMutationVariables = {data: BodyType<CatalogPhotoIdentificationInput>}
+
+    /**
+ * @summary Suggest catalog matches for a collector's item photo
+ */
+export const useIdentifyCatalogPhoto = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof identifyCatalogPhoto>>, TError,IdentifyCatalogPhotoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof identifyCatalogPhoto>>,
+        TError,
+        IdentifyCatalogPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIdentifyCatalogPhotoMutationOptions(options));
+    }
 
 export const getGetReleasesUrl = () => {
 
