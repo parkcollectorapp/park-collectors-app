@@ -8,6 +8,8 @@ import { useGetBuckets, useGetReferenceCatalogAdditions } from '@workspace/api-c
 import { referenceCatalogAsOf, referenceCatalogItems, referenceCatalogWithAdditions, usThemeParkLocations, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import './catalog-chooser.css';
 import { ReferenceItemActions } from './ReferenceItemActions';
+import { ParkBrandSelector } from './ParkBrandSelector';
+import { matchesReferenceParkBrand, type ParkBrand } from '@/lib/parkBrandFilter';
 
 export const referenceCatalogs = {
   sippers: { label: 'Sippers', mark: 'S' },
@@ -151,17 +153,18 @@ export function CatalogCategoryPage({ category }: { category: string }) {
     .filter(item => item.category === category), [category, additions.data]);
   const [query, setQuery] = useState('');
   const [resort, setResort] = useState('');
+  const [parkBrand, setParkBrand] = useState<ParkBrand>('all');
   const [announcedOnly, setAnnouncedOnly] = useState(false);
   const [year2026Only, setYear2026Only] = useState(false);
   const [visibleCount, setVisibleCount] = useState(60);
-  useEffect(() => { setQuery(''); setResort(''); setAnnouncedOnly(false); setYear2026Only(false); }, [category]);
-  useEffect(() => { setVisibleCount(60); }, [category, query, resort, announcedOnly, year2026Only]);
+  useEffect(() => { setQuery(''); setResort(''); setParkBrand('all'); setAnnouncedOnly(false); setYear2026Only(false); }, [category]);
+  useEffect(() => { setVisibleCount(60); }, [category, query, resort, parkBrand, announcedOnly, year2026Only]);
   const resorts = useMemo(() => [...new Set([...items.flatMap(i => i.resorts), ...usThemeParkLocations])].sort(), [items]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter(item => (!year2026Only || item.year === 2026) && (!announcedOnly || Boolean(item.releaseStatus)) && (!resort || item.resorts.includes(resort)) && (!q ||
+    return items.filter(item => matchesReferenceParkBrand(item, parkBrand) && (!year2026Only || item.year === 2026) && (!announcedOnly || Boolean(item.releaseStatus)) && (!resort || item.resorts.includes(resort)) && (!q ||
       [item.name, item.location, item.notes, item.sourceTitle, ...item.resorts].join(' ').toLowerCase().includes(q)));
-  }, [items, query, resort, announcedOnly, year2026Only]);
+  }, [items, query, resort, parkBrand, announcedOnly, year2026Only]);
 
   if (!catalog) {
     return (
@@ -179,6 +182,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
     return <section className="catalog-empty-page surface reveal" data-testid={`page-catalog-${category}`}>
       <Link href="/catalog" className="back-link"><ArrowLeft size={16} /> All catalogs</Link>
       <div className="eyebrow">REFERENCE CATALOG</div><h1 className="story">{catalog.label}</h1><p role="status">Loading catalog items…</p>
+      <ParkBrandSelector value={parkBrand} onChange={setParkBrand} />
     </section>;
   }
 
@@ -189,13 +193,14 @@ export function CatalogCategoryPage({ category }: { category: string }) {
         <div className="catalog-empty-mark" aria-hidden="true">{catalog.mark}</div>
         <div className="eyebrow">REFERENCE CATALOG</div>
         <h1 className="story">{catalog.label}</h1>
+        <ParkBrandSelector value={parkBrand} onChange={setParkBrand} />
         <p>No verified {lower} catalog entries have been added yet. Items will appear here when catalog records are available.</p>
         <p className="catalog-empty-note">No sample products are being shown.</p>
       </section>
     );
   }
 
-  const clear = () => { setQuery(''); setResort(''); setAnnouncedOnly(false); setYear2026Only(false); };
+  const clear = () => { setQuery(''); setResort(''); setParkBrand('all'); setAnnouncedOnly(false); setYear2026Only(false); };
   return (
     <section className="ref-page" data-testid={`page-catalog-${category}`}>
       <Link href="/catalog" className="back-link"><ArrowLeft size={16} /> All catalogs</Link>
@@ -207,6 +212,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
           <p>Sourced reference records, separate from member marketplace offers.</p>
         </div>
       </header>
+      <ParkBrandSelector value={parkBrand} onChange={brand => { setParkBrand(brand); setResort(''); }} />
       <p className="ref-honesty surface" data-testid="text-coverage">
         <Sparkles size={15} aria-hidden="true" />
         <span>Researched as of {asOfLabel}. Each entry links to its source; this is not an exhaustive U.S. or worldwide inventory. Unknown release dates and years are not guessed. Retailer entries show when the source listing was checked, not an original release date.</span>
@@ -252,7 +258,7 @@ export function CatalogCategoryPage({ category }: { category: string }) {
       <div className="results-meta" aria-live="polite">
         <span data-testid="text-reference-count">{filtered.length} of {items.length} {items.length === 1 ? 'record' : 'records'}</span>
         {(category === 'pins' || items.some(item => item.releaseStatus)) && <button type="button" className={`ref-chip ${announcedOnly ? 'active' : ''}`} aria-pressed={announcedOnly} onClick={() => setAnnouncedOnly(!announcedOnly)}>New releases</button>}
-        {(query || resort || announcedOnly || year2026Only) && <button type="button" className="clear-button" onClick={clear}><X size={12} aria-hidden="true" /> Clear</button>}
+        {(query || resort || parkBrand !== 'all' || announcedOnly || year2026Only) && <button type="button" className="clear-button" onClick={clear}><X size={12} aria-hidden="true" /> Clear</button>}
       </div>
       {filtered.length ? (
         <>

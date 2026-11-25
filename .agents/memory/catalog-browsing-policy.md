@@ -73,3 +73,9 @@ New Releases includes the entire release month as well as future announcements a
 **Why:** The owner clarified that items must remain visible during the month they release, not disappear on release day.
 
 **How to apply:** Remove dated items from the feed at the start of the following month; retain explicit date-TBA announcements. Keep stricter upcoming-only email eligibility separate.
+
+All six collectible catalogs must have a prominent park-brand selector for All parks, Disney, Universal, Sea World, and Dollywood.
+
+**Why:** The owner requested a top-level way to browse each of Buckets, Sippers, Pins, Loungefly, Ears, and Medallions by these park brands.
+
+**How to apply:** Match the selected brand against park/resort availability fields, not the collectible name. Keep brand selection combinable with text search and existing location, year, and release filters.

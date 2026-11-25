@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReferenceCatalogItem } from '@/lib/referenceCatalog';
 
 const mocks = vi.hoisted(() => ({ items: [] as ReferenceCatalogItem[], buckets: { data: [{ id: '367' }, { id: '368' }] as { id: string }[] | undefined, isLoading: false, isError: false, refetch: vi.fn() } }));
-vi.mock('@workspace/api-client-react', () => ({ useGetBuckets: () => mocks.buckets }));
+vi.mock('@workspace/api-client-react', () => ({
+  useGetBuckets: () => mocks.buckets,
+  useGetReferenceCatalogAdditions: () => ({ data: [], isLoading: false }),
+}));
 vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
 
 vi.mock('@/lib/referenceCatalog', () => ({
@@ -11,6 +14,7 @@ vi.mock('@/lib/referenceCatalog', () => ({
   usThemeParkLocations: ['Universal Studios Florida', 'Universal Studios Hollywood', 'Dollywood Theme Park', 'SeaWorld Orlando'],
   get referenceCatalogItems() { return mocks.items; },
   referenceItemsFor: (c: string) => mocks.items.filter(i => i.category === c),
+  referenceCatalogWithAdditions: (additions: ReferenceCatalogItem[] = []) => [...mocks.items, ...additions],
 }));
 
 vi.mock('wouter', () => ({
@@ -127,9 +131,30 @@ describe('catalog chooser', () => {
   it('keeps separate reference catalogs honest when no verified entries exist', () => {
     render(<CatalogCategoryPage category="pins" />);
     expect(screen.getByRole('heading', { name: 'Pins' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Choose a park brand' })).toBeTruthy();
     expect(screen.getByText(/No verified pins catalog entries have been added yet/)).toBeTruthy();
     expect(screen.getByText('No sample products are being shown.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'All catalogs' }).getAttribute('href')).toBe('/catalog');
+  });
+
+  it('filters a category by the selected park brand', () => {
+    mocks.items = [
+      { ...base, id: 'disney-pin', name: 'Disney Resort Pin', resorts: ['Walt Disney World'] },
+      { ...base, id: 'universal-pin', name: 'Universal Pin', resorts: ['Universal Studios Florida'] },
+      { ...base, id: 'seaworld-pin', name: 'SeaWorld Pin', resorts: ['SeaWorld Orlando'] },
+      { ...base, id: 'dollywood-pin', name: 'Dollywood Pin', resorts: ['Dollywood Parks & Resorts'] },
+    ];
+    render(<CatalogCategoryPage category="pins" />);
+    for (const label of ['All parks', 'Disney', 'Universal', 'Sea World', 'Dollywood']) {
+      expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Sea World' }));
+    expect(screen.getByTestId('card-reference-seaworld-pin')).toBeTruthy();
+    expect(screen.queryByTestId('card-reference-disney-pin')).toBeNull();
+    expect(screen.queryByTestId('card-reference-universal-pin')).toBeNull();
+    expect(screen.queryByTestId('card-reference-dollywood-pin')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'All parks' }));
+    expect(screen.getAllByTestId(/card-reference-/)).toHaveLength(4);
   });
 
   it('keeps the unknown category fallback', () => {

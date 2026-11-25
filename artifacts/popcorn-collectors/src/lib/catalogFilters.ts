@@ -2,6 +2,7 @@ import type { Bucket } from '@workspace/api-client-react';
 import { usThemeParkLocations } from '@workspace/api-zod/reference-catalog';
 import { catalogBrowseCharacters } from './catalogBrowseCharacters';
 import { catalogSearchTerms, normalizeCatalogSearch } from './catalogSearchTerms';
+import { matchesParkBrand, type ParkBrand } from './parkBrandFilter';
 
 export type CatalogFilters = { year: string; destination: string; park: string; character: string; season: string; festival: string };
 
@@ -16,7 +17,7 @@ export function catalogOptions(buckets: Bucket[], key: keyof CatalogFilters): st
   return [...new Set(options)].sort();
 }
 
-export function matchesCatalog(bucket: Bucket, search: string, filters: CatalogFilters): boolean {
+export function matchesCatalog(bucket: Bucket, search: string, filters: CatalogFilters, parkBrand: ParkBrand = 'all'): boolean {
   const query = normalizeCatalogSearch(search);
   const releaseYearQuery = /^\d{4}$/.test(query) ? query : '';
   const text = normalizeCatalogSearch([bucket.name, ...catalogSearchTerms(bucket.name), ...bucket.characters,
@@ -28,6 +29,7 @@ export function matchesCatalog(bucket: Bucket, search: string, filters: CatalogF
   return (Boolean(releaseYearQuery) || text.includes(query)) && bucket.releases.some(release =>
     (!releaseYearQuery || String(release.year) === releaseYearQuery) &&
     (!filters.year || String(release.year) === filters.year) &&
+    matchesParkBrand([release.destination, release.park], parkBrand) &&
     (!filters.destination || release.destination === filters.destination) &&
     (!filters.park || release.park === filters.park) &&
     (!filters.character || catalogBrowseCharacters({ name: `${bucket.name} ${release.name}`, characters: release.characters }).includes(filters.character)) &&

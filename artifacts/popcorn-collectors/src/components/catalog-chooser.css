@@ -47,6 +47,9 @@
 .ref-head p { color:#c2bdd3; font-size:13px; margin:0; }
 .ref-honesty { display:flex; gap:10px; align-items:flex-start; color:#cfc9da; font-size:12px; line-height:1.6; padding:12px 15px; border-radius:13px; margin:0 0 14px; }
 .ref-honesty svg { color:#e8cd79; flex:none; margin-top:2px; }
+.park-brand-selector { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 14px; margin:0 0 14px; border-radius:15px; }
+.park-brand-selector-label { color:#e7d28f; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.park-brand-selector-options { display:flex; flex-wrap:wrap; gap:7px; }
 .pin-release-archive { display:flex; align-items:center; justify-content:space-between; gap:18px; border-radius:17px; padding:17px 18px; margin:0 0 14px; border:1px solid rgba(222,190,111,.28); background:linear-gradient(120deg,rgba(82,65,117,.72),rgba(35,32,66,.9)); }
 .pin-release-archive-copy { min-width:0; }
 .pin-release-archive h2 { color:#f5e7bf; font-size:20px; font-weight:400; margin:4px 0 6px; }

@@ -13,6 +13,8 @@ import './components/home-navigation.css';
 import { House } from 'lucide-react';
 import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
 import { CatalogQuickBrowse } from './components/CatalogQuickBrowse';
+import { ParkBrandSelector } from './components/ParkBrandSelector';
+import type { ParkBrand } from './lib/parkBrandFilter';
 import { RareFact } from './components/RareFact';
 import { BehindBucket } from './components/BehindBucket';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
@@ -31,6 +33,7 @@ import { MemberUsageReport, MemberUsageTracker } from './components/MemberUsage'
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, SignInButton, Show, useClerk, useUser } from '@clerk/react';
 import { ShareListingButton } from './components/ShareListingButton';
+import { ShareBucketButton } from './components/ShareBucketButton';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './components/TradingAgreement';
 import { MembershipTermsPage } from './components/MembershipTerms';
 import { WelcomeGuidePage } from './components/MemberWelcome';
@@ -236,12 +239,13 @@ function Catalog() {
   const updateState = useUpdateBucketState();
   const qc = useQueryClient();
   const [search, setSearch] = useState('');
+  const [parkBrand, setParkBrand] = useState<ParkBrand>('all');
   const [filters, setFilters] = useState({ year: '', destination: '', park: '', character: '', season: '', festival: '' });
   const list = buckets || [];
   const owned = new Set(shelf?.owned?.map(b => b.id) || []);
   const wished = new Set(shelf?.wishlist?.map(b => b.id) || []);
   const option = (key: keyof typeof filters) => catalogOptions(list, key);
-  const filtered = useMemo(() => list.filter(bucket => matchesCatalog(bucket, search, filters)), [list, search, filters]);
+  const filtered = useMemo(() => list.filter(bucket => matchesCatalog(bucket, search, filters, parkBrand)), [list, search, filters, parkBrand]);
   const toggle = (id: string, field: 'owned' | 'wishlisted', current: boolean) => {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
     updateState.mutate({ id, data: { [field]: !current } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetCollectorSummaryQueryKey() }); } });
@@ -256,13 +260,17 @@ function Catalog() {
     <div className="sparkle-divider"><span>✦</span><span>✧</span><span>✦</span></div>
     <section className="catalog-section">
       <TitleBlock eyebrow="THE CATALOG" title="Find your next favorite" desc="Browse by character, or refine by year, destination, park, season, and festival." />
-      <CatalogQuickBrowse buckets={list} search={search} filters={filters}
+      <ParkBrandSelector value={parkBrand} onChange={brand => {
+        setParkBrand(brand);
+        setFilters(current => ({ ...current, destination: '', park: '' }));
+      }} />
+      <CatalogQuickBrowse buckets={list} search={search} filters={filters} parkBrand={parkBrand}
         onChange={character => setFilters(current => ({ ...current, character }))} />
       <div className="catalog-tools surface">
         <label className="search-field"><Search size={18} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search characters, movies, parks…" aria-label="Search catalog" data-testid="input-catalog-search" /></label>
         <div className="filters-row"><span className="filter-label"><Filter size={15} /> Refine</span>
           {filterLabels.map(([key, label]) => <label className="select-wrap" key={key}><span className="sr-only">{label}</span><select value={filters[key]} onChange={e => setFilters({ ...filters, [key]: e.target.value })} aria-label={`Filter by ${label}`}><option value="">{label}</option>{option(key).map(o => <option key={o} value={o}>{o}</option>)}</select><ChevronDown size={14} /></label>)}
-          {Object.values(filters).some(Boolean) && <button className="clear-button" onClick={() => setFilters({ year: '', destination: '', park: '', character: '', season: '', festival: '' })}>Clear all</button>}
+          {(Object.values(filters).some(Boolean) || parkBrand !== 'all') && <button className="clear-button" onClick={() => { setParkBrand('all'); setFilters({ year: '', destination: '', park: '', character: '', season: '', festival: '' }); }}>Clear all</button>}
         </div>
       </div>
       {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : filtered.length ? <>
@@ -320,6 +328,7 @@ function BucketDetail() {
       <section className="detail-copy surface">
         <div className="eyebrow">{bucket.releases.length > 1 ? `${bucket.releases.length} recorded park releases` : `${bucket.destination} · ${bucket.park}`}</div>
         <h1 className="story">{bucket.name}</h1>
+         <ShareBucketButton id={bucket.id} name={bucket.name} />
         <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
         <OriginalPrice price={bucket.originalPrice} />
         <RareFact fact={bucket.rareFact} />
