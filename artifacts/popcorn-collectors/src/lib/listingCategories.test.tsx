@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Listing } from '@workspace/api-client-react';
-import { filterByCategory, isReseller, listingToInput, normaliseListingInput, validateCategory, blankListingInput, productCategories, categoryLabels } from './listingCategories';
+import { filterByCategory, isReseller, listingToInput, marketplaceGroupKey, normaliseListingInput, validateCategory, blankListingInput, productCategories, categoryLabels } from './listingCategories';
 
 const base = { id: 'L1', bucketId: 'item-L1', bucketName: 'Haunted Mansion pin', memberId: 'm', memberName: 'Ana', type: 'sale', price: 12, condition: 'New', notes: '', createdAt: '2024-01-01', photoIds: ['p1'], photoSource: 'upload' } as unknown as Listing;
 const pin = { ...base, productCategory: 'pin', itemTitle: 'Haunted Mansion pin' } as unknown as Listing;
@@ -31,6 +31,14 @@ describe('listing categories', () => {
     expect(validateCategory({ ...blankListingInput('293'), photoIds: ['x'] })).toBe('');
     expect(normaliseListingInput({ ...blankListingInput('9'), productCategory: 'pin', itemTitle: ' A ' })).toMatchObject({ bucketId: '', itemTitle: 'A', photoSource: 'upload' });
     expect(blankListingInput('9').photoSource).toBe('upload');
+  });
+  it('supports manual bucket listings without creating catalog IDs', () => {
+    const form = { ...blankListingInput(), productCategory: 'bucket' as const, bucketId: '', itemTitle: 'Dollywood Train Bucket', photoIds: ['photo'] };
+    expect(validateCategory(form)).toBe('');
+    expect(normaliseListingInput(form)).toMatchObject({ bucketId: '', itemTitle: 'Dollywood Train Bucket', referenceItemId: null });
+    const uncataloged = { ...base, id: 'M4', productCategory: 'bucket', bucketId: 'item-M4', itemTitle: 'Dollywood Train Bucket', bucketName: 'Dollywood Train Bucket' } as unknown as Listing;
+    expect(listingToInput(uncataloged, 'edit')).toMatchObject({ bucketId: '', itemTitle: 'Dollywood Train Bucket' });
+    expect(marketplaceGroupKey(uncataloged)).toBe('bucket:dollywood train bucket');
   });
   it('filters by category', () => {
     expect(filterByCategory([pin, bucket], 'pin')).toEqual([pin]);

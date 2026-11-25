@@ -1415,6 +1415,7 @@ export interface ListingInput {
   itemCount?: number;
   productCategory?: ListingInputProductCategory;
   /**
+     * Required for non-bucket listings and for an uncataloged popcorn bucket.
      * @maxLength 200
      * @nullable
      */
@@ -1447,6 +1448,7 @@ export interface ListingInput {
      * @nullable
      */
   packageWeightOz?: number | null;
+  /** Canonical catalog bucket ID; use an empty string only for an uncataloged popcorn bucket and provide itemTitle. */
   bucketId: string;
   type: ListingInputType;
   /**

@@ -25,7 +25,7 @@ export function blankListingInput(bucketId = ''): CategorizedInput {
 /** Builds a form from a listing. Never carries the listing/order ID, so duplicating always creates a fresh listing. */
 export function listingToInput(listing: Listing, mode: 'edit' | 'duplicate' = 'duplicate'): CategorizedInput {
   const category = listingCategory(listing);
-  const bucket = category === 'bucket';
+  const bucket = category === 'bucket' && !listing.bucketId.startsWith('item-');
   return {
     bucketId: bucket ? listing.bucketId : '', type: listing.type, price: listing.price, shippingPrice: 0,
     sellerZip: listing.sellerZip, packageWeightOz: listing.packageWeightOz, condition: listing.condition, notes: listing.notes,
@@ -43,13 +43,16 @@ export function listingToInput(listing: Listing, mode: 'edit' | 'duplicate' = 'd
 /** Retains catalog identity data for buckets, but requires seller-uploaded listing photos. */
 export function normaliseListingInput(input: CategorizedInput): CategorizedInput {
   const form: CategorizedInput = { ...input, photoSource: 'upload', quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(input.quantityAvailable ?? 1) || 1)), bundleEligible: input.bundleEligible !== false };
-  if (isBucketCategory(form.productCategory)) { const { itemTitle: _drop, ...rest } = form; void _drop; return { ...rest, productCategory: 'bucket', referenceItemId: null }; }
+  if (isBucketCategory(form.productCategory)) {
+    if (form.bucketId) { const { itemTitle: _drop, ...rest } = form; void _drop; return { ...rest, productCategory: 'bucket', referenceItemId: null }; }
+    return { ...form, productCategory: 'bucket', bucketId: '', itemTitle: (form.itemTitle ?? '').trim(), referenceItemId: null };
+  }
   return { ...form, bucketId: '', itemTitle: (form.itemTitle ?? '').trim() };
 }
 
 export function validateCategory(form: CategorizedInput): string {
   if (isBucketCategory(form.productCategory)) {
-    if (!form.bucketId) return 'Choose a bucket from the catalog.';
+    if (!form.bucketId && !(form.itemTitle ?? '').trim()) return 'Choose a bucket from the catalog or enter an item title.';
   } else {
     const title = (form.itemTitle ?? '').trim();
     if (!title) return 'Give this item a title.';
@@ -62,10 +65,14 @@ export function validateCategory(form: CategorizedInput): string {
 export const filterByCategory = (listings: Listing[], category: ProductCategory | '') =>
   category ? listings.filter(l => listingCategory(l) === category) : listings;
 
-/** Marketplace group key: real buckets by canonical bucketId; non-bucket items by category + normalised title. */
+/** Marketplace group key: catalog buckets by ID; uncataloged items by category + normalized title. */
 export function marketplaceGroupKey(listing: Listing): string {
   const category = listingCategory(listing);
-  if (category === 'bucket') return listing.bucketId;
+  if (category === 'bucket') {
+    if (!listing.bucketId.startsWith('item-')) return listing.bucketId;
+    const title = (listing.itemTitle ?? listing.bucketName ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+    return `bucket:${title || listing.id}`;
+  }
   const title = (listing.itemTitle ?? listing.bucketName ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
   return `${category}:${title || listing.id}`;
 }

@@ -12,10 +12,12 @@ export function validateResellerItem(input: {
   platformFeePerSale(input);
   if (!(PRODUCT_CATEGORIES as readonly string[]).includes(category)) throw new Error("Choose a supported item category.");
   if (category === "bucket") {
-    if (!input.bucketId) throw new Error("Choose a bucket from the catalog.");
     if (input.photoSource !== "upload" || !input.photoIds?.length)
       throw new Error("Upload at least one photo of the actual item for every listing.");
-    return { productCategory: category as ProductCategory, itemTitle: null, referenceItemId: null };
+    if (input.bucketId) return { productCategory: category as ProductCategory, itemTitle: null, referenceItemId: null };
+    const title = input.itemTitle?.trim();
+    if (!title || title.length > 200) throw new Error("Choose a catalog bucket or enter an item title of 1–200 characters.");
+    return { productCategory: category as ProductCategory, itemTitle: title, referenceItemId: null };
   }
   const title = input.itemTitle?.trim();
   if (!title || title.length > 200) throw new Error("Enter an item title of 1–200 characters.");

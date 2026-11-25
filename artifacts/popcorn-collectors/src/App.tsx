@@ -14,7 +14,7 @@ import { House } from 'lucide-react';
 import { CatalogCharacterGroups } from './components/CatalogCharacterGroups';
 import { CatalogQuickBrowse } from './components/CatalogQuickBrowse';
 import { ParkBrandSelector } from './components/ParkBrandSelector';
-import type { ParkBrand } from './lib/parkBrandFilter';
+import { matchesBucketParkBrand, type ParkBrand } from './lib/parkBrandFilter';
 import { RareFact } from './components/RareFact';
 import { BehindBucket } from './components/BehindBucket';
 import { BucketMarketplaceEntry } from './components/BucketMarketplaceEntry';
@@ -533,6 +533,8 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const [error, setError] = useState('');
   const [withdrawing, setWithdrawing] = useState<Listing | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory | ''>('');
+  const [listingParkBrand, setListingParkBrand] = useState<ParkBrand>('all');
+  const [uncatalogedItem, setUncatalogedItem] = useState(false);
   const [marketCategory, setMarketCategory] = useState<CollectorCategory>('buckets');
   const marketplaceResults = useRef<HTMLElement>(null);
   const selectMarketCategory = (category: CollectorCategory) => {
@@ -552,6 +554,8 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
       setEditing(null);
       setDuplicating(false);
       setForm(prefilled);
+      setListingParkBrand('all');
+      setUncatalogedItem(false);
       setWishlistRequest(requestedMember?{memberId:requestedMember,name:requestedMemberName||'this member',bucketId:requestedBucket,referenceItemId:requestedReference}:null);
       setShippingAccepted(false);
       setError('');
@@ -568,7 +572,18 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const marketplaceListings = savedOnly ? split.publicListings.filter(l => l.isFavorited) : split.publicListings;
   const marketCounts = marketplaceGroupCounts(marketplaceListings);
   const shown = resellerDashboard ? filterByCategory(ownListings, categoryFilter) : marketplaceListings.filter(l => listingCollectorCategory(l) === marketCategory);
-  const reset = (listing?: Listing, duplicate = false) => { setWishlistRequest(null); setEditing(listing && !duplicate ? listing : null); setDuplicating(Boolean(listing && duplicate)); setForm(listing ? listingToInput(listing, duplicate ? 'duplicate' : 'edit') : blankListingInput()); setShippingAccepted(false); setError(''); setOpen(true); };
+  const reset = (listing?: Listing, duplicate = false) => {
+    const nextForm = listing ? listingToInput(listing, duplicate ? 'duplicate' : 'edit') : blankListingInput();
+    setWishlistRequest(null);
+    setEditing(listing && !duplicate ? listing : null);
+    setDuplicating(Boolean(listing && duplicate));
+    setForm(nextForm);
+    setListingParkBrand('all');
+    setUncatalogedItem(Boolean(listing && (isBucketCategory(listing.productCategory) ? !nextForm.bucketId : !nextForm.referenceItemId)));
+    setShippingAccepted(false);
+    setError('');
+    setOpen(true);
+  };
    const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (needsShippingAcknowledgment(form.type, shippingAccepted)) { setError('Please acknowledge the shipping expectations before submitting your listing.'); return; } const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => setWithdrawing(listing);
   const nonBucket = !isBucketCategory(form.productCategory);
@@ -629,10 +644,17 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
         <p className="listing-form-review-note" data-testid="text-listing-approval-notice">{editing ? 'Saving changes sends this listing back to the owner for review. It is hidden from shoppers until approved again.' : 'Every new listing is reviewed by the owner before shoppers can see it.'}</p>
         {form.type !== 'trade' && <SellerShippingAgreement accepted={shippingAccepted} onChange={setShippingAccepted} />}
         {editing && editing.reviewStatus === 'rejected' && editing.reviewNote && <p className="form-error" data-testid="text-edit-review-note">Owner note: {editing.reviewNote}</p>}
-        {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, referenceItemId: null, saleUnit: 'single', itemCount: 1, photoSource: 'upload' } : { ...f, productCategory, referenceItemId: null, saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
-        {nonBucket
-          ? <><ListingCatalogMatch form={form} onChange={setForm} /><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder="e.g. Haunted Mansion 50th anniversary pin" /></label><p className="listing-fee-preview" data-testid="text-upload-required">Upload at least one photo of the actual item you are selling.</p></>
-          : <label>Bucket<select className="input-night" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value })}><option value="">Choose from catalog</option>{buckets?.map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label>}
+        {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, bucketId: '', itemTitle: '', referenceItemId: null, saleUnit: 'single', itemCount: 1, photoSource: 'upload' } : { ...f, productCategory, referenceItemId: null, itemTitle: '', saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); setListingParkBrand('all'); setUncatalogedItem(false); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
+        {(reseller || !nonBucket) && <ParkBrandSelector includeOther label="Filter catalog by park" value={listingParkBrand} onChange={brand => {
+          setListingParkBrand(brand);
+          setUncatalogedItem(false);
+          setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' }));
+        }} />}
+        {uncatalogedItem
+          ? <><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder={nonBucket ? 'Enter the collectible name' : 'Enter the popcorn bucket name'} /></label><button type="button" className="text-button" data-testid="button-choose-catalog-item" onClick={() => { setUncatalogedItem(false); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Choose a catalog item instead</button></>
+          : nonBucket
+            ? <><ListingCatalogMatch form={form} onChange={setForm} parkBrand={listingParkBrand} /><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Enter an uncataloged item</button></>
+            : <><label>Bucket<select className="input-night" data-testid="select-listing-bucket" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value, itemTitle: '' })}><option value="">Choose from catalog</option>{buckets?.filter(b => matchesBucketParkBrand(b, listingParkBrand)).map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Enter an uncataloged bucket</button></>}
         <label>Offer type<select className="input-night" value={form.type} onChange={e => { setForm({ ...form, type: e.target.value as ListingInput['type'] }); setShippingAccepted(false); }}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
         <ListingPhotoPicker photoIds={form.photoIds}
           onChange={patch => { setForm(current => ({ ...current, ...patch })); setError(''); }} onBusy={setPhotosBusy} />

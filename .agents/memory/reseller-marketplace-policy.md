@@ -15,6 +15,12 @@ Resellers have a separate dashboard and can post multiple independent listings o
 
 **How to apply:** Reuse marketplace listing management and payment protections; never create placeholder catalog buckets for non-bucket merchandise or combine inventory/order records.
 
+Marketplace listing forms must offer catalog choices across Disney, Universal, Sea World, Dollywood, and other cataloged parks, plus manual entry for items not in the catalog across all six categories, including popcorn buckets.
+
+**Why:** The owner chose both broader park catalogs and a manual “Other” path for Marketplace listings.
+
+**How to apply:** Keep uncataloged products as listing records with a seller-provided title, not fake catalog records. Preserve seller-uploaded photos, owner approval, and existing sale fees.
+
 Resellers are ranked by the number of actual items sold through completed
 in-app marketplace sales, not listings created, revenue, or star ratings.
 Sets count their included items; ties share a rank. Unpaid, canceled, refunded,

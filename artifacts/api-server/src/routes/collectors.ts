@@ -619,12 +619,12 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   let item: ReturnType<typeof validateResellerItem>;
   try { item = validateResellerItem(parsed.data, profile?.memberType); }
   catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
-  const [bucket] = item.productCategory === "bucket" ? await db
+  const [bucket] = item.productCategory === "bucket" && parsed.data.bucketId ? await db
     .select()
     .from(bucketsTable)
     .where(inArray(bucketsTable.id, [...designReleaseIds(parsed.data.bucketId)]))
     .limit(1) : [];
-  if (item.productCategory === "bucket" && !bucket) {
+  if (item.productCategory === "bucket" && parsed.data.bucketId && !bucket) {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }
@@ -691,12 +691,12 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   let item: ReturnType<typeof validateResellerItem>;
   try { item = validateResellerItem(parsed.data, profile?.memberType); }
   catch (error) { res.status(400).json({ error: (error as Error).message }); return; }
-  const [bucket] = item.productCategory === "bucket" ? await db
+  const [bucket] = item.productCategory === "bucket" && parsed.data.bucketId ? await db
     .select()
     .from(bucketsTable)
     .where(eq(bucketsTable.id, parsed.data.bucketId))
     .limit(1) : [];
-  if (item.productCategory === "bucket" && !bucket) {
+  if (item.productCategory === "bucket" && parsed.data.bucketId && !bucket) {
     res.status(404).json({ error: "Bucket not found." });
     return;
   }

@@ -29,7 +29,18 @@ test("all five non-bucket categories allow collectors and require a title and se
   }
 });
 
-test("unknown categories and missing bucket links are rejected", () => {
+test("unknown categories and uncataloged buckets without titles are rejected", () => {
   assert.throws(() => validateResellerItem({ bucketId: "", productCategory: "other" }, "Disney Shopper"), /category/);
-  assert.throws(() => validateResellerItem({ bucketId: "" }, "Disney Shopper"), /catalog/);
+  assert.throws(() => validateResellerItem({ bucketId: "", photoSource: "upload", photoIds: ["77ea313b-86f2-4ca7-867b-fcd2d906c007"] }, "Disney Shopper"), /title/);
+  assert.deepEqual(validateResellerItem({
+    bucketId: "", itemTitle: " Other-park popcorn bucket ", photoSource: "upload",
+    photoIds: ["77ea313b-86f2-4ca7-867b-fcd2d906c007"],
+  }, "Disney Shopper"), { productCategory: "bucket", itemTitle: "Other-park popcorn bucket", referenceItemId: null });
+  const customBucketPayload = {
+    bucketId: "", itemTitle: "Other-park popcorn bucket", photoSource: "upload",
+    photoIds: ["77ea313b-86f2-4ca7-867b-fcd2d906c007"], type: "sale",
+    price: 25, condition: "New", notes: "",
+  };
+  assert.equal(CreateListingBody.safeParse(customBucketPayload).success, true);
+  assert.equal(EditListingBody.safeParse(customBucketPayload).success, true);
 });

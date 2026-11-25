@@ -30,6 +30,7 @@ export function MarketplaceBucketGroups({ listings, buckets, renderListing, show
   return <div className="marketplace-bucket-groups">
     {groupMarketplaceListings(listings).map(({ key, bucketId, category, offers }) => {
       const isBucket = category === 'bucket';
+      const isCatalogBucket = isBucket && !bucketId.startsWith('item-');
       const bucket = isBucket ? catalog.get(bucketId) : undefined;
       const name = bucket?.name ?? (isBucket ? offers[0].bucketName : offers[0].itemTitle || offers[0].bucketName);
       const image = offers.find(offer => offer.photoUrls?.length)?.photoUrls?.[0];
@@ -40,14 +41,14 @@ export function MarketplaceBucketGroups({ listings, buckets, renderListing, show
             : <Popcorn size={44} aria-hidden="true" />}</span>
           <span className="marketplace-bucket-heading">
             <h2 className="story">{name}</h2>
-            {!isBucket && <span className="listing-category" data-testid={`text-group-category-${key}`}>{categoryLabels[category]}</span>}
+            {(!isBucket || !isCatalogBucket) && <span className="listing-category" data-testid={`text-group-category-${key}`}>{isBucket ? 'Other bucket' : categoryLabels[category]}</span>}
             <span className="marketplace-offer-count">{offers.length} {offers.length === 1 ? 'listing' : 'listings'} available</span>
             <span className="marketplace-offer-hint">View seller listings, prices &amp; photos</span>
           </span>
           <ChevronDown className="marketplace-offer-chevron" size={24} aria-hidden="true" />
         </summary>
         <div className="marketplace-bucket-offers">
-          {isBucket && showCatalogLink && <Link href={`/bucket/${bucketId}`} className="text-link">View catalog bucket</Link>}
+          {isCatalogBucket && showCatalogLink && <Link href={`/bucket/${bucketId}`} className="text-link">View catalog bucket</Link>}
           <div className="listing-grid">{offers.map(renderListing)}</div>
         </div>
       </details>;

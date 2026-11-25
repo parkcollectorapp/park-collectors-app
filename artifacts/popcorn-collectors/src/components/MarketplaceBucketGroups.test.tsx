@@ -66,4 +66,16 @@ describe('marketplace bucket grouping', () => {
     expect(screen.queryByText('View catalog bucket')).toBeNull();
     expect(screen.getByTestId('text-group-category-pin:figment pin').textContent).toBe('Pins');
   });
+
+  it('shows uncataloged buckets by seller title without linking to a catalog page', () => {
+    const listing: Listing = {
+      ...offer(17, 'item-17', 28), productCategory: 'bucket',
+      itemTitle: 'Cedar Point Holiday Bucket', bucketName: 'Cedar Point Holiday Bucket',
+    };
+    render(<MarketplaceBucketGroups listings={[listing]} renderListing={item =>
+      <article key={item.id}>{item.memberName}</article>} />);
+    expect(screen.getByText('Cedar Point Holiday Bucket')).toBeTruthy();
+    expect(screen.getByText('Other bucket')).toBeTruthy();
+    expect(screen.queryByText('View catalog bucket')).toBeNull();
+  });
 });
