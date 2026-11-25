@@ -1,0 +1,7 @@
+# Universal Studios Singapore 2010–2026 search-result snippets
+
+These are search-result-only records, not fetched article text. They are context for the research trail and do not establish additional qualifying bucket designs.
+
+- Title: “First look: Minion Land opens at USS with 3 new rides, dining spots & marketplace” (original English title). URL: https://mothership.sg/2025/02/first-look-minion-land/ . Search result dates it February 14, 2025 and describes the opening of Illumination’s Minion Land at USS. No popcorn bucket is identified in the snippet. Publication date: 14 February 2025. Tier 2 Singapore news publication.
+- Title (Japanese): 「ユニバーサル スタジオ シンガポールのお土産13選！限定グッズやお菓子も紹介」; English translation: “13 Universal Studios Singapore souvenirs: limited-edition goods and snacks.” URL: https://www.kkday.com/ja/blog/126598/asia-singapore-universalstudiossingapore-souvenirs . Search result date: 18 August 2025; snippet describes a guide to souvenirs and character goods, but does not name a popcorn bucket. Publication date: 18 August 2025. Tier 3 travel-commerce/promotional guide.
+- Title: “Universal Studios Singapore – Park Update 01/2016”. URL: https://dejiki.com/2016/01/uss-update-2016jan . Search result describes Lunar New Year decorations at USS; it does not mention popcorn buckets. Publication date suggested by page title as January 2016; exact day not present in snippet. Tier 3 park/travel blog.

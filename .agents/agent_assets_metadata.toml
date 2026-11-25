@@ -210,3 +210,17 @@ mtime_ms = 1794598792816
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/a40818dd-310f-4867-b830-42d99718fc7f/398d6951-d9d3-402f-952f-05750270e6fb"
 storage_version_token = "1794598799513465"
 content_type = "image/png"
+
+[[outputs]]
+id = "eTRSnAiaRzaH8xGSFO2iV"
+uri = "file://research/notes.md"
+type = "text"
+title = "Research Notes: Universal Popcorn Buckets"
+description = "Scope, source plan, and running findings for the U.S. Universal parks catalog review."
+logical_id = "2229d698-9dfa-4dce-afe7-31463035e164"
+content_hash = "sha256:743721c1bb60124ae852e83ac2db878d7889cdf570d5117abbaab0e030a99271"
+size = 2486
+mtime_ms = 1795638798156
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/2229d698-9dfa-4dce-afe7-31463035e164/1765bbf2-0080-4252-817e-5445d52370f8"
+storage_version_token = "1795638804080469"
+content_type = "text/markdown"
