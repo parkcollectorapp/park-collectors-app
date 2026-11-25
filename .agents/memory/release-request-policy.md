@@ -46,12 +46,12 @@ evidence that an otherwise sourced item was never released.
 **How to apply:** Use sourced release/report dates for available legacy records,
 preserve explicit TBA announcements, and retain all park-only/retailer exclusions.
 
-For Figment Holiday Sweater, the owner replaced cost-plus pricing with a **$55
+For Figment Holiday Sweater, the owner set a **$65
 bucket price**, with shipping calculated for the buyer before payment. Keep the
 existing seller-paid processing deduction; do not add it again to the buyer total.
 
-**Why:** The owner said “Actually just make the price for the bucket $55,”
-“shipping is calculated once they buy,” and expected existing processing setup.
+**Why:** The owner updated the Figment Holiday Sweater preorder from $55 to $65
+and retained calculated shipping and existing processing treatment.
 
 **How to apply:** Show the complete item-plus-shipping total before consent/payment.
 The preorder is for the November 27, 2026 festival release. Accepted preorders

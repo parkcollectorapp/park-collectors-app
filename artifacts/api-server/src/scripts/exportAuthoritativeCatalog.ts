@@ -4,6 +4,7 @@
  */
 import { writeFile, mkdir } from "node:fs/promises";
 import { db, bucketsTable, pool } from "@workspace/db";
+import universalWorldwideCatalog from "../data/universalWorldwideCatalog.json";
 
 try {
   const rows = await db.select().from(bucketsTable);
@@ -63,11 +64,17 @@ try {
     // These fields have independent authoritative bundles; avoid duplicating
     // their values in a catalog export.
     .map(({ originalPrice: _price, rareFact: _fact, behindBucketStory: _story, ...record }) => record);
-  if (records.length !== 351 || records.filter(row => row.imageUrl).length !== 338)
+  const universalIds = new Set(universalWorldwideCatalog.map(row => row.id));
+  const baseRecords = records.filter(row => !universalIds.has(row.id));
+  const universalRecords = records.filter(row => universalIds.has(row.id));
+  if (baseRecords.length !== 351 || baseRecords.filter(row => row.imageUrl).length !== 338 ||
+      universalRecords.length !== universalWorldwideCatalog.length ||
+      universalRecords.filter(row => row.imageUrl).length !== universalWorldwideCatalog.length)
     throw new Error("Snapshot coverage does not match the approved catalog.");
   const directory = new URL("../data/", import.meta.url);
   await mkdir(directory, { recursive: true });
-  await writeFile(new URL("authoritativeCatalog.json", directory), JSON.stringify(records, null, 2) + "\n");
+  await writeFile(new URL("authoritativeCatalog.json", directory), JSON.stringify(baseRecords, null, 2) + "\n");
+  await writeFile(new URL("universalWorldwideCatalog.json", directory), JSON.stringify(universalRecords, null, 2) + "\n");
   console.log(`Exported ${records.length} catalog records, ${records.filter(row => row.imageUrl).length} photos; no member data exported.`);
 } finally {
   await pool.end();

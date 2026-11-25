@@ -21,13 +21,13 @@ export const MARKETPLACE_FEES = {
   processingFixedCents: 30,
 } as const;
 
-// Owner-approved preorder; $55 is the selling price, not Disney's unannounced retail cost.
+// Owner-approved preorder; $65 is the selling price, not Disney's unannounced retail cost.
 export const FIGMENT_HOLIDAY_PREORDER = {
   itemId: "369",
   offerId: "405d1f27-5d1d-4df4-8549-0a608a9d7369",
-  version: "8e613aed-6681-49a4-afb7-22460b6a7369",
+  version: "200cb9d8-66b9-4581-bf06-2a1576619e6f",
   title: "Figment Holiday Sweater",
-  itemCents: 5500,
+  itemCents: 6500,
   releaseDate: "2026-11-27",
   shipFromPostalCode: "32830",
 } as const;

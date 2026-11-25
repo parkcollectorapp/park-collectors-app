@@ -58,10 +58,10 @@ test("an unconfigured reply address does not override the sender", () => {
   assert.equal(Object.hasOwn(buildReleaseEmail(bucket), "reply_to"), false);
 });
 
-test("Figment email includes the $55 preorder and calculated shipping in HTML and text", () => {
+test("Figment email includes the $65 preorder and calculated shipping in HTML and text", () => {
   const email=buildReleaseEmail({...bucket,id:"369",name:"Figment Holiday Sweater",releaseDate:"2026-11-27"});
   for(const content of [email.html,email.text]){
-    assert.match(content,/\$55 plus shipping calculated before payment/);
+    assert.match(content,/\$65 plus shipping calculated before payment/);
     assert.match(content,/not a guarantee/);
     assert.match(content,/no automatic cancellation deadline/);
     assert.match(content,/seller proceeds/);

@@ -1,11 +1,18 @@
 import { pool, type PoolClient } from "@workspace/db";
-import catalog from "../data/authoritativeCatalog.json";
+import catalog from "./catalogData";
 import ownerGuide from "../data/ownerCollectorGuide.json";
 import originalPrices from "../data/originalPrices.json";
 import rareFacts from "../data/rareFacts.json";
 import behindBucketStories from "../data/behindBucketStories.json";
 import { baymaxMochiStory } from "../data/baymaxMochiStory";
-const defaultBehindBucketStories = { ...behindBucketStories, "347": baymaxMochiStory };
+import { FIGMENT_HOLIDAY_PREORDER } from "@workspace/api-zod/marketplace-policy";
+const figmentStory = behindBucketStories[FIGMENT_HOLIDAY_PREORDER.itemId];
+const figmentPriceLabel = `$${(FIGMENT_HOLIDAY_PREORDER.itemCents / 100).toFixed(0)}`;
+const defaultBehindBucketStories = {
+  ...behindBucketStories,
+  [FIGMENT_HOLIDAY_PREORDER.itemId]: figmentStory.replace(/\$\d+ preorder/g, `${figmentPriceLabel} preorder`),
+  "347": baymaxMochiStory,
+};
 
 type Client = PoolClient;
 type Row = Record<string, any>;
@@ -200,9 +207,9 @@ export async function applyRecentCatalogCorrections(client: Client) {
 }
 
 export async function syncCatalogInTransaction(client: Client) {
-  if (catalog.length !== 354 || new Set(catalog.map(row => row.id)).size !== 354 ||
+  if (catalog.length !== 421 || new Set(catalog.map(row => row.id)).size !== 421 ||
       catalog.some(row => [...EXCLUDED_IDS, ...REMOVED_IDS, ...ELF_REMOVED_IDS, ...DISNEY100_REMOVED_IDS, ...RED_TIN_REMOVED_IDS, ...JACK_REMOVED_IDS, ...MICKEY_MUMMY_REMOVED_IDS, ...RECENT_MERGES.flatMap(merge => merge.removed)].includes(row.id)) ||
-      catalog.filter(row => row.imageUrl).length !== 341 ||
+      catalog.filter(row => row.imageUrl).length !== 408 ||
       JSON.stringify(catalog.filter(row => !row.imageUrl).map(row => row.id).sort()) !== JSON.stringify([...PLACEHOLDERS].sort()))
     throw new Error("Authoritative catalog failed count/placeholder validation.");
     await client.query("SET LOCAL lock_timeout = '30s'");

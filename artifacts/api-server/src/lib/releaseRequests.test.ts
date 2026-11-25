@@ -274,9 +274,9 @@ test('Christmas truck Buy now charges $55 plus signed shipping and uses acceptan
   assert.equal(order.shipping_quote.shippingCents,quote.shippingCents);
 });
 
-test('Figment preorder requires signed shipping and charges $55 plus the buyer-specific rate without adding processing twice',async()=>{
+test('Figment preorder requires signed shipping and charges $65 plus the buyer-specific rate without adding processing twice',async()=>{
   const p=provider(),service=new ReleaseRequests(a,p.api);
-  const offer=await service.saveOffer({category:'bucket',itemId:FIGMENT_HOLIDAY_PREORDER.itemId,itemCents:5500,shippingCents:9999,active:true});
+  const offer=await service.saveOffer({category:'bucket',itemId:FIGMENT_HOLIDAY_PREORDER.itemId,itemCents:FIGMENT_HOLIDAY_PREORDER.itemCents,shippingCents:9999,active:true});
   assert.equal(offer.shipping_cents,0,'no fixed shipping is added to calculated shipping');
   const input:ReleaseRequestCheckoutInput={requestId:randomUUID(),offerId:offer.id,offerVersion:offer.version,
     address:{name:'Fixture Buyer',line1:'1 Test Way',city:'Orlando',state:'FL',postalCode:'32830',country:'US'}};
@@ -288,9 +288,9 @@ test('Figment preorder requires signed shipping and charges $55 plus the buyer-s
   await assert.rejects(service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken,address:{...input.address,postalCode:'90210'}},'https://app.example'),/ZIP/);
   await service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken},'https://app.example');
   const {rows:[row]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[input.requestId]);
-  assert.equal(row.item_cents,5500);
+   assert.equal(row.item_cents,6500);
   assert.equal(row.shipping_cents,quote.shippingCents);
-  assert.equal(row.gross_cents,5500+quote.shippingCents);
+   assert.equal(row.gross_cents,6500+quote.shippingCents);
   assert.equal(row.processing_fee_cents,Math.round(row.gross_cents*0.0299)+30);
   assert.equal(row.net_cents,row.gross_cents-500-row.processing_fee_cents);
   assert.equal(p.sessions.get(row.checkout_session_id).amount_total,row.gross_cents);
@@ -301,7 +301,10 @@ test('Figment preorder requires signed shipping and charges $55 plus the buyer-s
   const otherId=randomUUID();
   await service.checkout('other-buyer','other@example.com',{...input,requestId:otherId,quoteToken:far.quoteToken,address:{...input.address,city:'Beverly Hills',state:'CA',postalCode:'90210'}},'https://app.example');
   const {rows:[other]}=await a.query('SELECT * FROM release_requests WHERE id=$1',[otherId]);
-  assert.equal(p.sessions.get(other.checkout_session_id).amount_total,5500+far.shippingCents,'other ZIP gets its own price, not a cached buyer total');
+   assert.equal(p.sessions.get(other.checkout_session_id).amount_total,6500+far.shippingCents,'other ZIP gets its own price, not a cached buyer total');
+   await service.saveOffer({category:'bucket',itemId:FIGMENT_HOLIDAY_PREORDER.itemId,itemCents:7000,shippingCents:0,active:true});
+   const {rows:[unchanged]}=await a.query('SELECT item_cents,gross_cents FROM release_requests WHERE id=$1',[row.id]);
+   assert.equal(unchanged.item_cents,6500,'a later offer edit does not reprice a saved checkout snapshot');
   p.pay(row.checkout_session_id);await service.sync(row.id,'buyer');
   await service.accept(row.id,'shopper-a');
   const {rows:[order]}=await a.query('SELECT * FROM marketplace_orders WHERE id=$1',[row.id]);
@@ -321,11 +324,18 @@ test('owner-approved Figment announcement queues once across concurrent starts, 
   const {rows:events}=await a.query("SELECT * FROM member_notification_events WHERE kind='release_announcement' AND source_id=$1",[FIGMENT_HOLIDAY_PREORDER.itemId]);
   assert.ok(events.some(r=>r.member_id==='other-buyer'),'email opt-outs still get an inbox alert');
   assert.ok(events.every(r=>r.email_status==='skipped'),'no duplicate email through inbox worker');
-  assert.ok(notificationPayload(events[0]).body.includes('$55'));
+   assert.ok(notificationPayload(events[0]).body.includes('$65'));
+   await a.query("UPDATE release_request_offers SET item_cents=5500,version='8e613aed-6681-49a4-afb7-22460b6a7369' WHERE item_id=$1",[FIGMENT_HOLIDAY_PREORDER.itemId]);
+   const correction=await seedFigmentHolidayRelease(a,false);
+   assert.equal(correction.corrected,true);
+   const {rows:[correctedOffer]}=await a.query('SELECT item_cents,version,active FROM release_request_offers WHERE item_id=$1',[FIGMENT_HOLIDAY_PREORDER.itemId]);
+   assert.equal(correctedOffer.item_cents,6500);
+   assert.equal(correctedOffer.version,FIGMENT_HOLIDAY_PREORDER.version);
+   assert.equal(correctedOffer.active,true);
   await a.query('UPDATE release_request_offers SET item_cents=6000,active=false WHERE item_id=$1',[FIGMENT_HOLIDAY_PREORDER.itemId]);
   await seedFigmentHolidayRelease(a,true);
   const {rows:[offer]}=await a.query('SELECT * FROM release_request_offers WHERE item_id=$1',[FIGMENT_HOLIDAY_PREORDER.itemId]);
-  assert.equal(offer.item_cents,6000);assert.equal(offer.active,false);
+   assert.equal(offer.item_cents,6000);assert.equal(offer.active,false);
   assert.equal((await a.query('SELECT count(*)::int n FROM release_alert_deliveries WHERE bucket_id=$1',[FIGMENT_HOLIDAY_PREORDER.itemId])).rows[0].n,emails.length);
   await a.query("UPDATE collector_profiles SET release_emails=true WHERE id='other-buyer'");
 });

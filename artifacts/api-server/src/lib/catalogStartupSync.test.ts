@@ -7,7 +7,7 @@ import originalPrices from "../data/originalPrices.json";
 import rareFacts from "../data/rareFacts.json";
 import behindBucketStories from "../data/behindBucketStories.json";
 import { baymaxMochiStory } from "../data/baymaxMochiStory";
-import catalog from "../data/authoritativeCatalog.json";
+import catalog from "./catalogData";
 import { catalogDesigns } from "./catalogDesigns";
 
 test("Gravestone and pumpkin merges preserve choices, details and releases, and exclusions stay removed", async () => {
@@ -123,6 +123,9 @@ test("Behind the Bucket story bundle syncs supplied stories and leaves omitted b
       (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='347'")).rows[0].behind_bucket_story,
       baymaxMochiStory,
     );
+    const {rows:[figment]} = await client.query("SELECT behind_bucket_story FROM buckets WHERE id='369'");
+    assert.match(figment.behind_bucket_story, /app's \$65 preorder/);
+    assert.doesNotMatch(figment.behind_bucket_story, /\$55 preorder/);
     assert.equal(
       (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='1'")).rows[0].behind_bucket_story,
       "Temporary test story",

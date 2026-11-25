@@ -49,6 +49,13 @@ it('opens an active owner-set price instead of a seller listing',()=>{
   expect(link.textContent).toContain('Buy now · $30.00 + shipping');
 });
 
+it('shows the updated Figment preorder price with calculated shipping',()=>{
+  mocks.dashboard.offers=[{id:'figment-offer',version:'v2',category:'bucket',itemId:'369',title:'Figment Holiday Sweater',itemCents:6500,shippingCents:0,active:true}];
+  render(wrap(<ReleaseRequestProvider memberId="buyer"><RequestReleaseButton category="bucket" itemId="369" name="Figment Holiday Sweater" buyNow /></ReleaseRequestProvider>));
+  const link=screen.getByRole('link',{name:'Buy now, Figment Holiday Sweater, $65.00 plus calculated shipping'});
+  expect(link.textContent).toContain('Buy now · $65.00 + shipping');
+});
+
 it('does not expose a checkout or create a purchase while an owner price is missing',()=>{
   window.history.replaceState(null,'','/release-requests?category=pins&item=unpriced-pin');
   render(wrap(<ReleaseRequestsPage/>));

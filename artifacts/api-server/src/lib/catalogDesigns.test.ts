@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogDesigns, type CatalogRecord } from "./catalogDesigns";
-import catalog from "../data/authoritativeCatalog.json";
+import catalog from "./catalogData";
 test("red Christmas truck retains its 2025 identity and adds the Animal Kingdom 2026 re-release", () => {
   const truckDesign = catalogDesigns([
     { releaseId: "310", canonicalId: "310" }, { releaseId: "314", canonicalId: "310" },
@@ -24,6 +24,25 @@ test("red Christmas truck retains its 2025 identity and adds the Animal Kingdom 
 const { canonicalDesignId, groupCatalogRecords, selectedDesignIds, upcomingDesigns } = catalogDesigns([
   { releaseId: "24", canonicalId: "24" }, { releaseId: "28", canonicalId: "24" },
 ]);
+
+test("worldwide Universal additions have unique IDs, park coverage, and photos", () => {
+  const universal = catalog.filter((row) => row.id.startsWith("universal-"));
+  assert.equal(universal.length, 67);
+  assert.ok(universal.every((row) => row.imageUrl));
+  assert.deepEqual(
+    [...new Set(universal.flatMap((row) => [
+      row.destination,
+      ...(row.releaseHistory ?? []).map((release) => release.destination),
+    ]))].sort(),
+    [
+      "Universal Beijing Resort",
+      "Universal Orlando Resort",
+      "Universal Studios Hollywood",
+      "Universal Studios Japan",
+      "Universal Studios Singapore",
+    ],
+  );
+});
 
 function record(id: string, overrides: Partial<CatalogRecord> = {}): CatalogRecord {
   return {

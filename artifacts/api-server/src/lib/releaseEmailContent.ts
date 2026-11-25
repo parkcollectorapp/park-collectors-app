@@ -45,7 +45,7 @@ export function buildReleaseEmail(bucket: ReleaseEmailBucket, test = false) {
   }
   const testNotice = test ? '<p style="padding:12px;background:#342651;color:#f4db91">TEST EMAIL ONLY — this uses an existing catalog entry to check email delivery. It is not a new-release announcement.</p>' : "";
   const preorderText=bucket.id===FIGMENT_HOLIDAY_PREORDER.itemId
-    ? 'Preorder for $55 plus shipping calculated before payment. Existing processing fees are deducted from seller proceeds, not added again to the buyer total. This is a prepaid sourcing request, not a guarantee of availability. If a shopper cannot be found, the owner can cancel and issue a full refund. There is no automatic cancellation deadline.'
+    ? 'Preorder for $65 plus shipping calculated before payment. Existing processing fees are deducted from seller proceeds, not added again to the buyer total. This is a prepaid sourcing request, not a guarantee of availability. If a shopper cannot be found, the owner can cancel and issue a full refund. There is no automatic cancellation deadline.'
     : '';
   const preorderHtml=preorderText?`<p style="line-height:1.6;color:#e2dced">${escapeHtml(preorderText)}</p>`:'';
   return {

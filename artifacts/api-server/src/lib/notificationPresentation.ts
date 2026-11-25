@@ -11,7 +11,7 @@ export function notificationPayload(event:Event){
     url:`/orders?order=${encodeURIComponent(event.source_id)}`,tag:`order-issue:${event.source_id}`};
   if(event.kind==='release_announcement'&&event.source_id===FIGMENT_HOLIDAY_PREORDER.itemId)
     return{memberId:event.member_id,title:'New Figment Holiday Sweater bucket',
-      body:'Coming to EPCOT November 27! Preorder for $55 plus shipping calculated before payment. Sourcing is not guaranteed.',
+      body:'Coming to EPCOT November 27! Preorder for $65 plus shipping calculated before payment. Sourcing is not guaranteed.',
       url:`/bucket/${FIGMENT_HOLIDAY_PREORDER.itemId}`,tag:`bucket-release:${event.source_id}`};
   if(event.kind==='release_request')return{memberId:event.member_id,title:'Paid release request available',
     body:'A buyer has paid. The first eligible shopper to accept gets this order. Open requests to review.',url:'/release-requests',tag:`release-request:${event.source_id}`};
