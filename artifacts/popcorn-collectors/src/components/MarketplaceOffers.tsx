@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { lazy, Suspense, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { BellRing, HandCoins, Tag } from 'lucide-react';
 import {
@@ -8,11 +8,11 @@ import {
 import type { Listing, MarketplaceOffer } from '@workspace/api-client-react';
 import { apiFailure } from './CollectorProfileGate';
 import { centsLabel } from '@/lib/marketplaceMoney';
-import { MarketplaceCheckout } from './MarketplaceCheckout';
 import './marketplace-offers.css';
 
 const MAX_CENTS = 99_999_999;
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
+const MarketplaceCheckout = lazy(() => import('./MarketplaceCheckout').then(module => ({ default: module.MarketplaceCheckout })));
 
 /** Strict dollars-and-cents parse: digits with optional . and 1-2 decimals. Returns cents or an error. */
 export function parseOfferCents(raw: string): { cents: number } | { error: string } {
@@ -130,7 +130,7 @@ function OfferCard({ offer, meId, listing }: { offer: MarketplaceOffer; meId?: s
     </div>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {counterOpen && <AmountModal title="Send a counteroffer" eyebrow={offer.title} note={`Current proposal ${centsLabel(offer.amountCents)}. ${SHIPPING_NOTE}`} submitLabel="Send counteroffer" busy={respond.isPending} error={error} onSubmit={c => run('counter', c)} close={() => setCounterOpen(false)} testPrefix={`counter-${offer.id}`} />}
-    {checkoutOpen && listing && <MarketplaceCheckout listing={listing} close={() => setCheckoutOpen(false)} />}
+    {checkoutOpen && listing && <Suspense fallback={<p role="status">Preparing secure checkout…</p>}><MarketplaceCheckout listing={listing} close={() => setCheckoutOpen(false)} /></Suspense>}
   </article>;
 }
 

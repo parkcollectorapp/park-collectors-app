@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { Listing } from '@workspace/api-client-react';
 import { Package, X } from 'lucide-react';
 import { centsLabel } from '@/lib/marketplaceMoney';
 import { BUNDLE_MAX, BUNDLE_MIN, groupBySeller, listingTitle, stockOf, toggleBundle, validBundle } from '@/lib/marketplaceBundle';
-import { MarketplaceCheckout } from './MarketplaceCheckout';
 import './marketplace-bundle.css';
 
 const cents = (price: number) => Math.round(price * 100);
+const MarketplaceCheckout = lazy(() => import('./MarketplaceCheckout').then(module => ({ default: module.MarketplaceCheckout })));
 
 export function MarketplaceBundle({ listings, meId, guest = false }: { listings: Listing[]; meId?: string; guest?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -46,6 +46,6 @@ export function MarketplaceBundle({ listings, meId, guest = false }: { listings:
         </button>
       </aside>
     </div>}
-    {checkout && validBundle(selected) && <MarketplaceCheckout listing={selected[0]} bundleListings={selected} close={() => setCheckout(false)} guest={guest} marketplaceListings={listings} />}
+    {checkout && validBundle(selected) && <Suspense fallback={<p role="status">Preparing secure checkout…</p>}><MarketplaceCheckout listing={selected[0]} bundleListings={selected} close={() => setCheckout(false)} guest={guest} marketplaceListings={listings} /></Suspense>}
   </section>;
 }

@@ -16,6 +16,7 @@ import {
   clerkProxyMiddleware,
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
+import { isAllowedCorsOrigin } from "./lib/corsPolicy";
 
 const app: Express = express();
 
@@ -39,7 +40,14 @@ app.use(
   }),
 );
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
-app.use(cors({ credentials: true, origin: true }));
+app.use(
+  cors({
+    credentials: true,
+    origin(origin, callback) {
+      callback(null, isAllowedCorsOrigin(origin));
+    },
+  }),
+);
 app.post("/api/stripe/webhook", express.raw({type:"application/json"}), async (req,res) => {
   const signature = req.get("stripe-signature");
   if (!signature) { res.status(400).json({error:"Missing stripe-signature."}); return; }

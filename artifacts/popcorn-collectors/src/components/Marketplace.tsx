@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Landmark, LoaderCircle, PackageCheck, RefreshCw, ShieldCheck, Truck } from 'lucide-react';
@@ -13,7 +13,6 @@ import { apiFailure } from '@/components/CollectorProfileGate';
 import { availableActions, FINANCIAL_ACTIONS, centsLabel, quote, stateLabels, type OrderActionName } from '@/lib/marketplaceMoney';
 import './marketplace.css';
 import { orderItemLine } from '@/lib/marketplaceBundle';
-import { MarketplaceCheckout } from './MarketplaceCheckout';
 import { ShippingLabelPanel } from './ShippingLabelPanel';
 import { OrderTracking } from './OrderTracking';
 import { OrderTrackingEditor } from './OrderTrackingEditor';
@@ -27,6 +26,7 @@ import { OrderReassignment } from './OrderReassignment';
 import { RestoreOrderDeadline } from './RestoreOrderDeadline';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
+const MarketplaceCheckout = lazy(() => import('./MarketplaceCheckout').then(module => ({ default: module.MarketplaceCheckout })));
 
 export const FEE_COPY = 'Sellers pay $1.00 per single Pin or Medallion; $5.00 per Pin set, set of 4 Medallions, Popcorn Bucket, Loungefly, Sipper, or Ears. Processing of 2.99% + $0.30 per sale is also deducted from item price plus shipping collected.';
 export const FUNDS_COPY = 'Payments are held in the platform Stripe balance until delivery is confirmed, then released to the seller. This is not a legal escrow service. All sale payments happen only through platform Stripe checkout; never pay or accept payment directly.';
@@ -84,7 +84,7 @@ export function ListingMoney({ item, isOwn, signedIn = true, guestCheckout = fal
     {status === 'listed' && !approved && <span className={`order-pill review-pill review-${item.reviewStatus ?? 'pending'}`} data-testid={`status-listing-approval-${item.id}`}>{item.reviewStatus === 'rejected' ? 'Changes needed' : 'Awaiting owner approval'}</span>}
     {!isOwn && (signedIn || guestCheckout) && status === 'listed' && approved && (item.quantityAvailable ?? 1) > 0 && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
     <MakeOfferButton item={item} isOwn={isOwn} signedIn={signedIn} />
-    {checkoutOpen && <MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} guest={guestCheckout} marketplaceListings={marketplaceListings} />}
+    {checkoutOpen && <Suspense fallback={<p role="status">Preparing secure checkout…</p>}><MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} guest={guestCheckout} marketplaceListings={marketplaceListings} /></Suspense>}
   </div>;
 }
 

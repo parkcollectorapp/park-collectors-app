@@ -1,5 +1,5 @@
-import { OwnerMembers, AccountSecurity } from './components/OwnerMembers';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { AccountSecurity } from './components/OwnerMembers';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
 import { MobileAccountMenu, MobileNotificationLink } from './components/MobileAccountMenu';
 import { useNotificationUnread } from './lib/notificationReadState';
@@ -22,21 +22,18 @@ import { CatalogBuyNow, CatalogMarketplaceProvider } from './components/CatalogB
 import { ReleaseRequestProvider, ReleaseRequestsPage, RequestReleaseButton } from './components/ReleaseRequests';
 import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
 import { MarketplaceListingEngagement } from './components/MarketplaceListingEngagement';
-import { GuestMarketplaceOrderPage } from './components/GuestMarketplaceOrder';
 import { CollectorGuideListing } from './components/CollectorGuideListing';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './components/MemberTypeField';
 import { MarketplaceCountBadge } from './components/MarketplaceCountBadge';
-import './components/listing-moderation.css';
+import { MembershipTermsPage } from './components/MembershipTerms';
+import { WelcomeGuidePage } from './components/MemberWelcome';
 import { ListingWithdrawalDialog } from './components/ListingWithdrawalDialog';
-import { ListingWithdrawalReport } from './components/ListingWithdrawalReport';
-import { MemberUsageReport, MemberUsageTracker } from './components/MemberUsage';
+import { MemberUsageTracker } from './components/MemberUsage';
 import { QueryCache, QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, SignInButton, Show, useClerk, useUser } from '@clerk/react';
 import { ShareListingButton } from './components/ShareListingButton';
 import { ShareBucketButton } from './components/ShareBucketButton';
 import { TradingAgreement, validTradingAgreement, type TradingAgreementInput } from './components/TradingAgreement';
-import { MembershipTermsPage } from './components/MembershipTerms';
-import { WelcomeGuidePage } from './components/MemberWelcome';
 import { HomeScreenInstall } from './components/HomeScreenInstall';
 import { getGetMyTermsAgreementQueryKey } from '@workspace/api-client-react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -56,18 +53,14 @@ import {
 } from '@workspace/api-client-react';
 import type { Bucket, Listing, ListingInput, ProfileInput } from '@workspace/api-client-react';
 import { AccountNotifications } from '@/components/AccountNotifications';
-import { NotificationsPage } from '@/components/NotificationsPage';
 import { PushOwnerSync } from '@/components/PushOwnerSync';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useParams, useSearch } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ContactSection } from '@/components/ContactSection';
-import { AccountDeletionPage } from '@/components/AccountDeletionPage';
 import { TriviaTuesdayGate } from '@/components/TriviaTuesdayGate';
-import { ReviewerSignInPage } from '@/components/ReviewerSignInPage';
 import { AccountDeletionHistory } from '@/components/AccountDeletionHistory';
-import { AccountDeletionQueue } from '@/components/AccountDeletionQueue';
 import '@/components/account-deletion.css';
 import { CollectorProfileGate, apiFailure } from '@/components/CollectorProfileGate';
 import { toast } from '@/hooks/use-toast';
@@ -77,10 +70,6 @@ import { ReleaseHistory } from '@/components/ReleaseHistory';
 import { catalogOptions, matchesCatalog } from '@/lib/catalogFilters';
 import './release-history.css';
 import { BucketContributions } from '@/components/BucketContributions';
-import { CatalogImportPanel } from '@/components/CatalogImportPanel';
-import { CatalogDiscoveryReview } from '@/components/CatalogDiscoveryReview';
-import { ContributionModeration } from '@/components/ContributionModeration';
-import { CombineDesigns } from '@/components/CombineDesigns';
 import { PurchaseDetailsForm } from '@/components/PurchaseDetailsForm';
 import { BucketAwardRibbon } from '@/components/BucketAwardRibbon';
 import './collection-details.css';
@@ -92,21 +81,16 @@ import { CollectorRankingsView } from '@/components/CollectorRankings';
 import { ResellerRankingsPage } from '@/components/ResellerRankings';
 import { canViewCollection, canViewWishlist } from '@/components/shelfAccess';
 import { LandingPage } from '@/components/LandingPage';
-import { AdminOrders, ListingMoney, OrdersPage, PayoutArea, PayoutCard } from '@/components/Marketplace';
+import { ListingMoney, OrdersPage, PayoutArea, PayoutCard } from '@/components/Marketplace';
 import { ListingSaleFields } from '@/components/ListingSaleFields';
 import { SellerShippingAgreement, needsShippingAcknowledgment } from '@/components/SellerShippingAgreement';
 import { ListingPhotoPicker, ListingPhotos } from '@/components/ListingPhotos';
 import { validateListingMoney } from '@/lib/marketplaceMoney';
 import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isBucketCategory, isReseller, listingToInput, normaliseListingInput, productCategories, validateCategory, type CategorizedInput, type ProductCategory } from '@/lib/listingCategories';
-import { ListingModeration } from '@/components/ListingModeration';
-import { OwnerMarketplaceOffers } from '@/components/OwnerMarketplaceOffers';
 import { ListingReviewStatus } from '@/components/ListingReviewStatus';
 import { isApproved, splitForShopper } from '@/lib/listingReview';
 import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews';
-import { OwnerSalesReports } from '@/components/OwnerSalesReports';
-import { OwnerReleaseResearch } from '@/components/OwnerReleaseResearch';
 import { CatalogCategoryPage, CatalogChooser } from '@/components/CatalogChooser';
-import { ReferenceItemDetail } from '@/components/ReferenceItemDetail';
 import { ReferenceWishlistPage, WishlistNav } from '@/components/ReferenceWishlist';
 import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
 import { ListingCatalogMatch } from '@/components/ListingCatalogMatch';
@@ -117,6 +101,12 @@ import { collectorCategoryLabel, listingCollectorCategory, marketplaceGroupCount
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const GuestMarketplaceOrderPage = lazy(() => import('./components/GuestMarketplaceOrder').then(module => ({ default: module.GuestMarketplaceOrderPage })));
+const NotificationsPage = lazy(() => import('@/components/NotificationsPage').then(module => ({ default: module.NotificationsPage })));
+const AccountDeletionPage = lazy(() => import('@/components/AccountDeletionPage').then(module => ({ default: module.AccountDeletionPage })));
+const ReviewerSignInPage = lazy(() => import('@/components/ReviewerSignInPage').then(module => ({ default: module.ReviewerSignInPage })));
+const ReferenceItemDetail = lazy(() => import('@/components/ReferenceItemDetail').then(module => ({ default: module.ReferenceItemDetail })));
+const OwnerDashboardTools = lazy(() => import('@/components/OwnerDashboardTools').then(module => ({ default: module.OwnerDashboardTools })));
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 function stripBase(path: string) {
@@ -785,22 +775,9 @@ function Admin() {
     <TitleBlock eyebrow="OWNER'S DESK" title="Owner dashboard" desc="The community at a glance. Admin access is confirmed by the server, never the browser." />
     <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
     <p className="community-note"><Link href="/release-requests" className="text-link" data-testid="link-owner-release-requests">Release orders: pricing, cancellations &amp; refunds</Link></p>
-    <ListingModeration />
-    <OwnerMarketplaceOffers />
-    <OwnerReleaseResearch ownerId={me?.id} />
-    <OwnerSalesReports ownerId={me?.id} />
-    <ListingWithdrawalReport ownerId={me?.id} />
-    <MemberUsageReport ownerId={me?.id} />
-    <AccountDeletionQueue ownerId={me?.id} />
-    <OwnerMembers ownerId={me?.id} />
-    <AdminOrders meId={me?.id} />
-    <ContributionModeration />
-    <section>
-      <TitleBlock eyebrow="CATALOG MANAGEMENT" title="Catalog steward" />
-      <CatalogImportPanel />
-      <CatalogDiscoveryReview />
-      <CombineDesigns />
-    </section>
+    <Suspense fallback={<div className="signed-out-panel surface" role="status" data-testid="status-owner-tools-loading">Loading owner tools…</div>}>
+      <OwnerDashboardTools ownerId={me?.id} />
+    </Suspense>
   </>;
 }
 
@@ -897,7 +874,7 @@ function ScrollToTop() {
 }
 
 function Router() {
-  return <><ScrollToTop /><Switch>
+  return <><ScrollToTop /><Suspense fallback={<div className="signed-out-panel surface" role="status" data-testid="status-route-loading">Loading this page…</div>}><Switch>
     <Route path="/sign-in/*?"><Page><SignInPage /></Page></Route>
     <Route path="/sign-up/*?"><Page><SignupGate /></Page></Route>
     <Route path="/catalog/buckets"><Page><ProtectedAccount><Catalog /></ProtectedAccount></Page></Route>
@@ -934,7 +911,7 @@ function Router() {
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>
     <Route path="/admin"><Page><ProtectedAccount><Admin /></ProtectedAccount></Page></Route>
     <Route component={BrandedNotFound} />
-  </Switch></>;
+  </Switch></Suspense></>;
 }
 
 function SessionQueries() {
