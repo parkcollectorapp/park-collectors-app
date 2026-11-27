@@ -71,12 +71,33 @@ describe('researched reference catalog data', () => {
       location: 'EPCOT — World Showcase',
       releaseDate: null,
       reportedOn: '2026-11-27',
-      price: null,
+      price: '$24.99',
       imageUrl: '/api/storage/public-objects/reference-photos/figment-world-showcase-mystery-pin-set.jpg',
       imageCredit: 'Owner-supplied photo',
     });
-    expect(item?.notes).toContain('1 of 6 revealed pins and 1 of 6 mystery pins');
+    expect(item?.notes).toContain('one of six revealed pavilion pins and one of six concealed mystery pins');
     expect(isReferenceNewRelease(item!, '2026-11-01')).toBe(true);
+  });
+
+  it('lists each revealed Figment pavilion pin individually alongside the set', () => {
+    const pavilionNames = ['China', 'France', 'Germany', 'Italy', 'Mexico', 'Morocco'];
+    const individualPins = referenceItemsFor('pins').filter(item =>
+      item.id.startsWith('2026-epcot-figment-revealed-'),
+    );
+
+    expect(individualPins).toHaveLength(6);
+    expect(individualPins.map(item => item.name)).toEqual(
+      pavilionNames.map(name => `EPCOT World Showcase Figment — ${name} Pavilion Pin`),
+    );
+    expect(individualPins.every(item =>
+      item.imageUrl.startsWith('/api/storage/public-objects/reference-pins/epcot-figment-world-showcase-2026/') &&
+      item.setImage?.url === '/api/storage/public-objects/reference-photos/figment-world-showcase-mystery-pin-set.jpg' &&
+      item.price === null &&
+      upcomingReferenceReleases().some(release => release.id === item.id),
+    )).toBe(true);
+    expect(upcomingReferenceReleases().some(item =>
+      item.id === '2026-epcot-world-showcase-figment-mystery-pin-set',
+    )).toBe(true);
   });
 
   it('includes verified sippers without duplicating cross-resort reports', () => {

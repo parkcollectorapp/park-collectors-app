@@ -7259,11 +7259,11 @@
     "name": "Robert F. Thomas Chapel Holiday Popcorn Bucket",
     "year": 2026,
     "releaseDate": null,
-    "datePrecision": "Holiday-season availability (exact date unconfirmed)",
+    "datePrecision": "Exact in-park release date unconfirmed; purchase and pickup dates known",
     "destination": "Dollywood Parks & Resorts",
     "park": "Dollywood Theme Park",
-    "notes": "Dollywood's 2026 holiday-season popcorn bucket is themed to the Robert F. Thomas Chapel and has decorative lights inside and out. Online preorders were reported to begin November 2; the source does not provide a confirmed in-park first-sale date or price. Source: https://www.disneyfoodblog.com/2026/10/15/dollywood-is-dominating-the-souvenir-game-with-this-new-popcorn-bucket/",
-    "verification": "Disney Food Blog report, October 15, 2026",
+    "notes": "Dollywood's 2026 holiday premium popcorn bucket recreates the Robert F. Thomas Chapel in Craftsman's Valley. The white chapel has a gray roof, steeple and golden bell, Christmas wreaths, green garland and red bows, illuminated windows and exterior lighting, and a hinged roof for popcorn access. The owner-supplied guide reports a $59.99 plus tax price; renewing Season Passholder presale ran October 12–November 1, public online pre-purchase began November 2, Passholder pickup began November 18, and general guest pickup begins December 5, 2026. Smoky Mountain Christmas runs November 6, 2026–January 3, 2027.",
+    "verification": "Disney Food Blog report, October 15, 2026; owner-supplied guide cites Dollywood Parks & Resorts for the updated price and purchase/pickup dates, but does not include the direct official URL.",
     "characters": [],
     "seasons": ["Christmas"],
     "festivals": ["Smoky Mountain Christmas"],
@@ -7275,10 +7275,11 @@
         "name": "Robert F. Thomas Chapel Holiday Popcorn Bucket",
         "year": 2026,
         "releaseDate": null,
-        "datePrecision": "Holiday-season availability (exact date unconfirmed)",
+        "datePrecision": "Exact in-park release date unconfirmed; purchase and pickup dates known",
         "destination": "Dollywood Parks & Resorts",
         "park": "Dollywood Theme Park",
-        "notes": "Holiday-season park release reported October 15, 2026. No confirmed in-park date or price was provided."
+        "notes": "Renewing Season Passholder presale ran October 12–November 1, 2026; public online pre-purchase began November 2. Pickup began November 18 for Passholders who purchased during presale; general guest pickup begins December 5. Smoky Mountain Christmas runs November 6, 2026–January 3, 2027.",
+        "verification": "Owner-supplied guide citing Dollywood Parks & Resorts; direct official URL not included."
       }
     ]
   },

@@ -9,6 +9,21 @@ import behindBucketStories from "../data/behindBucketStories.json";
 import { baymaxMochiStory } from "../data/baymaxMochiStory";
 import catalog from "./catalogData";
 import { catalogDesigns } from "./catalogDesigns";
+import { dollywoodChapelStory } from "../data/dollywoodChapelStory";
+
+test("the Dollywood chapel page uses the supplied 2026 purchase, pickup and design details", () => {
+  const id = "us-dollywood-chapel-holiday-bucket-2026";
+  const bucket = catalog.find(record => record.id === id);
+  assert.ok(bucket);
+  assert.equal(bucket.releaseDate, null);
+  assert.match(bucket.datePrecision, /exact in-park release date unconfirmed/i);
+  assert.match(bucket.notes, /\$59\.99 plus tax/);
+  assert.match(bucket.notes, /general guest pickup begins December 5, 2026/);
+  assert.equal(originalPrices[id], "$59.99 + tax");
+  assert.match(rareFacts[id], /cornmeal/);
+  assert.match(dollywoodChapelStory, /hinged roof opens to the popcorn compartment/i);
+  assert.match(bucket.releaseHistory[0].notes, /Pickup began November 18/);
+});
 
 test("Gravestone and pumpkin merges preserve choices, details and releases, and exclusions stay removed", async () => {
   const client = await pool.connect();
@@ -86,7 +101,7 @@ test("rare facts bundle syncs all supplied texts and fact-only updates preserve 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    assert.equal(Object.keys(rareFacts).length, 281);
+    assert.equal(Object.keys(rareFacts).length, 282);
     const snapshot = async () => (await client.query("SELECT jsonb_agg(to_jsonb(b)-'rare_fact' ORDER BY id) AS data FROM buckets b")).rows[0].data;
     const before = await snapshot();
     await syncRareFacts(client);
@@ -122,6 +137,10 @@ test("Behind the Bucket story bundle syncs supplied stories and leaves omitted b
     assert.equal(
       (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='347'")).rows[0].behind_bucket_story,
       baymaxMochiStory,
+    );
+    assert.equal(
+      (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='us-dollywood-chapel-holiday-bucket-2026'")).rows[0].behind_bucket_story,
+      dollywoodChapelStory,
     );
     const {rows:[figment]} = await client.query("SELECT behind_bucket_story FROM buckets WHERE id='369'");
     assert.match(figment.behind_bucket_story, /app's \$65 preorder/);

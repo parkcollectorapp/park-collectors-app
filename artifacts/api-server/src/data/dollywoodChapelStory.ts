@@ -1,0 +1,2 @@
+export const dollywoodChapelStory =
+  "A Dollywood landmark becomes an illuminated Christmas collectible.\n\nThe Chapel: The Robert F. Thomas Chapel in Craftsman's Valley is named for Dr. Robert F. Thomas, the physician who delivered Dolly Parton. The owner-supplied guide recounts the family story that they paid him with a sack of cornmeal.\n\nThe 2026 Bucket: This white chapel replica has a gray roof, steeple, golden bell, Christmas wreaths, garland and red bows, illuminated windows and exterior lights. The hinged roof opens to the popcorn compartment.";
