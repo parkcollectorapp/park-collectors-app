@@ -65,7 +65,7 @@ describe("BehindBucket", () => {
     for (const heading of ["Collector's Snapshot", "The Story", "Why This Bucket Matters", "Did You Know?", "Design Highlights", "Why Collectors Love It", "Original Selling Locations", "Collector's Checklist", "Quick Facts"]) {
       expect(story).toContain(`<h3>${heading.replace(/'/g, "&#x27;")}</h3>`);
     }
-    for (const heading of ["Preservation Tips", "Display Tips"]) {
+    for (const heading of ["Preservation Tips", "Display Tips", "Award Recommendation"]) {
       expect(sidebar).toContain(`<h3>${heading}</h3>`);
       expect(story).not.toContain(`<h3>${heading}</h3>`);
     }

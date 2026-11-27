@@ -80,4 +80,10 @@ Original price: $59.99 plus tax. Smoky Mountain Christmas runs November 6, 2026 
 
 Publication Note
 
-The supplied guide labels its collector score, awards, and resale ranges as preliminary or speculative. They are not included here as established catalog ratings or market values.`;
+The supplied guide labels its collector score, award recommendation, and resale ranges as preliminary or speculative. They are not included here as established catalog ratings or market values.
+
+Award Recommendation
+
+2026 Most Meaningful Popcorn Bucket
+
+Preliminary Collector's Choice recommendation; not an official award or confirmed win.`;
