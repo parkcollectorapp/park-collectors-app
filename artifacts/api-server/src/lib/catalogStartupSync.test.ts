@@ -10,6 +10,7 @@ import { baymaxMochiStory } from "../data/baymaxMochiStory";
 import catalog from "./catalogData";
 import { catalogDesigns } from "./catalogDesigns";
 import { dollywoodChapelStory } from "../data/dollywoodChapelStory";
+import { nightFlightBioluminatorStory } from "../data/nightFlightBioluminatorStory";
 
 test("the Dollywood chapel page uses the supplied 2026 purchase, pickup and design details", () => {
   const id = "us-dollywood-chapel-holiday-bucket-2026";
@@ -27,6 +28,36 @@ test("the Dollywood chapel page uses the supplied 2026 purchase, pickup and desi
   assert.match(dollywoodChapelStory, /hinged roof that opens to the popcorn compartment/i);
   assert.doesNotMatch(dollywoodChapelStory, /Estimated Market Value|\$85–120|4\.8 \/ 5/);
   assert.match(bucket.releaseHistory[0].notes, /Pickup began November 18/);
+});
+
+test("the Harvey Boo Bash bucket is cataloged with only owner-supplied details", () => {
+  const id = "us-dollywood-harvey-boo-bash-pumpkin-bucket-2026";
+  const bucket = catalog.find(record => record.id === id);
+  assert.ok(bucket);
+  assert.equal(bucket.name, "Harvey Boo Bash Pumpkin Popcorn Bucket");
+  assert.equal(bucket.year, 2026);
+  assert.equal(bucket.park, "Dollywood Theme Park");
+  assert.equal(bucket.releaseDate, null);
+  assert.equal(bucket.imageUrl, null);
+  assert.match(bucket.verification, /Owner-supplied/);
+  assert.match(bucket.datePrecision, /exact date not supplied/);
+  assert.equal(Object.hasOwn(originalPrices, id), false);
+});
+
+test("the NightFlight page uses the supplied release facts and rich collector guide", () => {
+  const id = "us-dollywood-nightflight-bioluminator-bucket-2026";
+  const bucket = catalog.find(record => record.id === id);
+  assert.ok(bucket);
+  assert.equal(bucket.releaseDate, null);
+  assert.match(bucket.datePrecision, /first-sale date unconfirmed/i);
+  assert.equal(originalPrices[id], "$29.99");
+  assert.match(bucket.notes, /Showstreet Snacks/);
+  assert.match(bucket.notes, /Skyview Snacks/);
+  assert.match(rareFacts[id], /Cora and Jasper Oakley/);
+  assert.match(nightFlightBioluminatorStory, /2026 Best Attraction-Inspired Dollywood Popcorn Bucket/);
+  assert.match(nightFlightBioluminatorStory, /not a confirmed win/i);
+  assert.match(nightFlightBioluminatorStory, /not verified completed-sale prices/i);
+  assert.match(bucket.releaseHistory[0].notes, /exact first-sale date unconfirmed/i);
 });
 
 test("Gravestone and pumpkin merges preserve choices, details and releases, and exclusions stay removed", async () => {
@@ -105,8 +136,9 @@ test("rare facts bundle syncs all supplied texts and fact-only updates preserve 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    assert.equal(Object.keys(rareFacts).length, 282);
+    assert.equal(Object.keys(rareFacts).length, 283);
     const snapshot = async () => (await client.query("SELECT jsonb_agg(to_jsonb(b)-'rare_fact' ORDER BY id) AS data FROM buckets b")).rows[0].data;
+    const originalPriceCountBefore = (await client.query("SELECT count(original_price)::int AS n FROM buckets")).rows[0].n;
     const before = await snapshot();
     await syncRareFacts(client);
     const rows = (await client.query("SELECT id,rare_fact FROM buckets WHERE rare_fact IS NOT NULL")).rows;
@@ -121,7 +153,7 @@ test("rare facts bundle syncs all supplied texts and fact-only updates preserve 
     await syncRareFacts(client, { "1": null });
     assert.equal((await client.query("SELECT rare_fact FROM buckets WHERE id='1'")).rows[0].rare_fact, null);
     assert.deepEqual(await snapshot(), before);
-    assert.equal((await client.query("SELECT count(original_price)::int AS n FROM buckets")).rows[0].n, Object.keys(originalPrices).length);
+    assert.equal((await client.query("SELECT count(original_price)::int AS n FROM buckets")).rows[0].n, originalPriceCountBefore);
   } finally {
     await client.query("ROLLBACK");
     client.release();
@@ -145,6 +177,10 @@ test("Behind the Bucket story bundle syncs supplied stories and leaves omitted b
     assert.equal(
       (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='us-dollywood-chapel-holiday-bucket-2026'")).rows[0].behind_bucket_story,
       dollywoodChapelStory,
+    );
+    assert.equal(
+      (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='us-dollywood-nightflight-bioluminator-bucket-2026'")).rows[0].behind_bucket_story,
+      nightFlightBioluminatorStory,
     );
     const {rows:[figment]} = await client.query("SELECT behind_bucket_story FROM buckets WHERE id='369'");
     assert.match(figment.behind_bucket_story, /app's \$65 preorder/);

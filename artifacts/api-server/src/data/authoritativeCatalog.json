@@ -7312,6 +7312,35 @@
     ]
   },
   {
+    "id": "us-dollywood-harvey-boo-bash-pumpkin-bucket-2026",
+    "name": "Harvey Boo Bash Pumpkin Popcorn Bucket",
+    "year": 2026,
+    "releaseDate": null,
+    "datePrecision": "Owner-reported as released at Dollywood in 2026; exact date not supplied",
+    "destination": "Dollywood Parks & Resorts",
+    "park": "Dollywood Theme Park",
+    "notes": "The owner reports that the 2026 Harvey Boo Bash Pumpkin Popcorn Bucket was released at Dollywood. Exact release date, original price, product details, and photo were not supplied.",
+    "verification": "Owner-supplied release information; no direct source or product photo provided.",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "owned": false,
+    "imageUrl": null,
+    "releaseHistory": [
+      {
+        "id": "us-dollywood-harvey-boo-bash-pumpkin-bucket-2026",
+        "name": "Harvey Boo Bash Pumpkin Popcorn Bucket",
+        "year": 2026,
+        "releaseDate": null,
+        "datePrecision": "Owner-reported as released at Dollywood in 2026; exact date not supplied",
+        "destination": "Dollywood Parks & Resorts",
+        "park": "Dollywood Theme Park",
+        "notes": "Owner reports the bucket was released at Dollywood in 2026; exact release date and original price were not supplied.",
+        "verification": "Owner-supplied release information; no direct source or product photo provided."
+      }
+    ]
+  },
+  {
     "id": "us-dollywood-nightflight-bioluminator-bucket-2026",
     "name": "NightFlight Color-Changing Bioluminator Popcorn Bucket",
     "year": 2026,
@@ -7319,8 +7348,8 @@
     "datePrecision": "Reported at Dollywood in August 2026; first-sale date unconfirmed",
     "destination": "Dollywood Parks & Resorts",
     "park": "Dollywood Theme Park",
-    "notes": "BGT Safari documented Dollywood's color-changing NightFlight Expedition Bioluminator popcorn bucket in August 2026 and reported a $29.99 price; Dollywood's official NightFlight page also promotes it. The exact first-sale date is not confirmed. Photo source: eBay listing https://www.ebay.com/itm/188583190431. Park sources: https://bgtsafari.com/2026/08/29/dollywood-gets-into-the-collectible-popcorn-bucket-game-with-its-nightflight-color-changing-bioluminator-popcorn-bucket/ and https://www.dollywood.com/themepark/rides/nightflight-expedition/",
-    "verification": "BGT Safari report (August 29, 2026) and Dollywood NightFlight page",
+    "notes": "Dollywood's official NightFlight Expedition page lists the color-changing Bioluminator for $29.99 at Showstreet Snacks, Ned's Refresh Station, Midway Market, and Skyview Snacks. The bucket represents the fictional device developed by twins Cora and Jasper Oakley in their search for Secret Lake in Wildwood Grove. The guide describes it as a limited-time offering; exact first-sale date, production quantity, purchase limit, and power source are unconfirmed. Photo source: https://www.ebay.com/itm/188583190431. Park sources: https://bgtsafari.com/2026/08/29/dollywood-gets-into-the-collectible-popcorn-bucket-game-with-its-nightflight-color-changing-bioluminator-popcorn-bucket/ and https://www.dollywood.com/themepark/rides/nightflight-expedition/",
+    "verification": "Owner-supplied guide citing Dollywood's official NightFlight Expedition page for the price, color-changing feature, and four selling locations; BGT Safari documented the bucket in August 2026. Exact first-sale date remains unconfirmed.",
     "characters": [],
     "seasons": [],
     "festivals": [],
@@ -7335,7 +7364,8 @@
         "datePrecision": "Reported at Dollywood in August 2026; first-sale date unconfirmed",
         "destination": "Dollywood Parks & Resorts",
         "park": "Dollywood Theme Park",
-        "notes": "Reported at Dollywood in August 2026; exact first-sale date unconfirmed. Sources: https://bgtsafari.com/2026/08/29/dollywood-gets-into-the-collectible-popcorn-bucket-game-with-its-nightflight-color-changing-bioluminator-popcorn-bucket/ and https://www.dollywood.com/themepark/rides/nightflight-expedition/"
+        "notes": "Reported at Dollywood in August 2026; exact first-sale date unconfirmed. Dollywood's official NightFlight page lists the $29.99 bucket at Showstreet Snacks, Ned's Refresh Station, Midway Market, and Skyview Snacks; availability may change. Sources: https://bgtsafari.com/2026/08/29/dollywood-gets-into-the-collectible-popcorn-bucket-game-with-its-nightflight-color-changing-bioluminator-popcorn-bucket/ and https://www.dollywood.com/themepark/rides/nightflight-expedition/",
+        "verification": "Owner-supplied guide citing Dollywood's official NightFlight Expedition page; BGT Safari report dated August 29, 2026. Exact first-sale date remains unconfirmed."
       }
     ]
   },

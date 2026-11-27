@@ -13,7 +13,7 @@ const ratingKeys = [
   "overallRating",
 ] as const;
 
-test("AI ratings cover every grouped catalog design with valid 1–5 scores", () => {
+test("generated AI rating entries have valid 1–5 scores", () => {
   assert.equal(Object.keys(dataset.scores).length, 268);
   assert.equal(dataset.model, "gpt-5.4-mini");
   assert.ok(Number.isFinite(Date.parse(dataset.generatedAt)));
@@ -31,6 +31,10 @@ test("AI ratings cover every grouped catalog design with valid 1–5 scores", ()
 
 test("unknown designs are explicitly unscored", () => {
   assert.equal(getAiRatingsForDesign("unknown-design"), null);
+});
+
+test("the Harvey bucket remains unscored until a photo or more design evidence is available", () => {
+  assert.equal(getAiRatingsForDesign("us-dollywood-harvey-boo-bash-pumpkin-bucket-2026"), null);
 });
 
 test("owner guide overrides only specified releases, including grouped design pages", () => {
@@ -58,7 +62,7 @@ test("owner guide overrides only specified releases, including grouped design pa
 });
 
 test("release-specific guide scores preserve the earlier tin guide and decimal categories", () => {
-  assert.equal(Object.keys(ownerGuide.ratings).length, 22);
+  assert.equal(Object.keys(ownerGuide.ratings).length, 23);
   assert.equal(Object.keys(ownerGuide.marketValues).length, 18);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "219")?.overallRating, 4.5);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "309")?.overallRating, 4.9);
@@ -74,6 +78,18 @@ test("release-specific guide scores preserve the earlier tin guide and decimal c
     method: "Owner-supplied condition guide: Mint/New $50–70; Excellent $42–49; Very Good $34–41; Good $25–33; Fair under $25.",
   });
   assert.equal(Object.hasOwn(ownerGuide.marketValues, "200"), false);
+});
+
+test("NightFlight uses the supplied owner-guide score with its own date", () => {
+  const nightFlight = getAiRatingsForDesign("us-dollywood-nightflight-bioluminator-bucket-2026");
+  assert.ok(nightFlight && "source" in nightFlight);
+  assert.deepEqual(
+    [nightFlight.designAppeal, nightFlight.overallAssessment, nightFlight.rarityLimitedProduction,
+      nightFlight.interactiveFeatures, nightFlight.collectorValuePotential, nightFlight.overallRating],
+    [5, 5, 4, 5, 4, 4.6],
+  );
+  assert.equal(nightFlight.source, "Owner's collector guide data");
+  assert.equal(nightFlight.generatedAt, "2026-11-27T00:00:00.000Z");
 });
 
 test("owner Gingerbread House scores are independent, provisional, and do not invent resale values", () => {

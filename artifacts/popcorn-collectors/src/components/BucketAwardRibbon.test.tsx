@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BucketAwardRibbon } from './BucketAwardRibbon';
 import stories from '../../../api-server/src/data/behindBucketStories.json';
 import { dollywoodChapelStory } from '../../../api-server/src/data/dollywoodChapelStory';
+import { nightFlightBioluminatorStory } from '../../../api-server/src/data/nightFlightBioluminatorStory';
 
 describe('bucket award ribbon', () => {
   it('showcases the supplied train award while retaining its preliminary qualification', () => {
@@ -19,5 +20,10 @@ describe('bucket award ribbon', () => {
     const html = renderToStaticMarkup(<BucketAwardRibbon story={dollywoodChapelStory} />);
     expect(html).toContain('<h2>2026 Most Meaningful Popcorn Bucket</h2>');
     expect(html).toContain('<p>Preliminary Collector&#x27;s Choice recommendation; not an official award or confirmed win.</p>');
+  });
+  it('shows the NightFlight award recommendation as preliminary', () => {
+    const html = renderToStaticMarkup(<BucketAwardRibbon story={nightFlightBioluminatorStory} />);
+    expect(html).toContain('<h2>2026 Best Attraction-Inspired Dollywood Popcorn Bucket</h2>');
+    expect(html).toContain('<p>Preliminary Collector&#x27;s Choice award recommendation; not a confirmed win.</p>');
   });
 });

@@ -8,7 +8,7 @@ description: Owner decisions for community ratings, private collection details, 
 - Guide scores and condition values can differ between release years of one grouped design. Keep each supplied release entry intact rather than replacing older guide data with the newer release's figures.
 - Owner-supplied condition value guides are accepted as attributed owner evidence, not independently researched sales. Preserve the full condition breakdown and do not invent a public source URL.
 - AI scores may use available catalog photos and owner-supplied metadata. Treat missing information conservatively: do not infer limited production from age or destination; use neutral scores when evidence is absent. Collector Value Potential is not a dollar estimate.
-- Research market estimates across all 268 grouped catalog designs. Only display a value when it has reliable, design-specific evidence and a dated source; do not guess when evidence is unavailable.
+- Research market estimates across all grouped catalog designs. Only display a value when it has reliable, design-specific evidence and a dated source; do not guess when evidence is unavailable.
 - Purchase price, purchase location, and personal memories belong to the individual collector's private collection and must not be exposed in shared member views.
 - The owner repeatedly requested purchase fields on the bucket's own detail page when opened from My Collection; a grid-only editor is not sufficient.
 
@@ -19,6 +19,10 @@ description: Owner decisions for community ratings, private collection details, 
 **Why owner-guide precedence:** The owner explicitly provided three verified guide entries to replace their AI scores, with partial categories for one and decimal overall ratings. These must not be rounded, filled with defaults, or attributed to the original AI generation.
 
 **How to apply owner-guide precedence:** Bundle the authoritative owner entries for deployment; use existing market-value storage for dollar ranges and condition details. Keep the integer-only member-vote schema unchanged and preserve all unrelated ratings.
+
+**Why undated preliminary estimates stay editorial:** The NightFlight guide provides owner-supplied condition ranges but no valuation date and explicitly says they are not verified completed sales. That information is useful context, but should not be presented as a dated current-market range.
+
+**How to apply:** Preserve undated preliminary ranges in the bucket's guide with clear attribution and caveats. Only populate the structured current-value panel when the owner guide or resale evidence provides a usable valuation date; do not invent one from the date the file was shared.
 
 **Why release-specific entries:** The owner supplied distinct 2023 and 2025 Gold Musical Rotating Tin scores and values while explicitly requiring the earlier entries to remain unchanged.
 
