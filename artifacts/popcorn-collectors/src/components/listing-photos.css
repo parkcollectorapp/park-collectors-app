@@ -3,6 +3,9 @@
 .listing-photo-choices { display: flex; flex-wrap: wrap; gap: 14px; }
 .listing-photo-choices label { display: flex; align-items: center; gap: 8px; }
 .listing-photo-picker p, .listing-photo-label { color: #c9c4d9; font-size: .85rem; line-height: 1.5; }
+.listing-photo-file-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.listing-photo-upload { margin-top: 4px; }
+.listing-photo-upload:disabled { opacity: .55; cursor: not-allowed; }
 .listing-photo-preview { display: block; width: 100%; height: 180px; object-fit: contain; margin-top: 12px; border-radius: 10px; background: #15122a; }
 .listing-main-photo { display: block; width: 100%; height: 230px; object-fit: contain; border-radius: 10px; background: #15122a; }
 .listing-photo-label { display: block; margin: 8px 0; }

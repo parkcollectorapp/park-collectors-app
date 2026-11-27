@@ -31,6 +31,7 @@ export function ListingPhotoPicker({ photoIds = [], onChange, onBusy }: {
   const [error, setError] = useState('');
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const objectUrls = useRef<string[]>([]);
+  const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => () => { objectUrls.current.forEach(url => URL.revokeObjectURL(url)); }, []);
   const upload = async (files: File[]) => {
     setError('');
@@ -58,8 +59,11 @@ export function ListingPhotoPicker({ photoIds = [], onChange, onBusy }: {
   return <fieldset className="listing-photo-picker" disabled={busy}>
     <legend>Your item photos</legend>
     <p>Upload 1–5 clear photos of the exact item you are listing. Catalog details can help identify it, but catalog pictures cannot be used. JPEG, PNG, or WebP; up to 8 MB each.</p>
-    <input type="file" aria-label="Upload listing photos" accept="image/jpeg,image/png,image/webp" multiple disabled={busy || photoIds.length >= 5}
+    <input ref={fileInput} className="listing-photo-file-input" type="file" aria-label="Choose listing photos" tabIndex={-1} accept="image/jpeg,image/png,image/webp" multiple disabled={busy || photoIds.length >= 5}
       onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void upload(files); }} />
+    <button type="button" className="button-gold listing-photo-upload" onClick={() => fileInput.current?.click()} disabled={busy || photoIds.length >= 5} data-testid="button-upload-listing-photos">
+      Click here to upload photos
+    </button>
     <div className="listing-photo-thumbnails">{photoIds.map((id, i) => <div key={id}>
       <img src={previews[id] ?? photoSrc(`/api/collectors/listing-photos/${id}`)} alt={`Your item photo ${i + 1}`} />
       <button type="button" className="small-action" onClick={() => onChange({ photoSource: 'upload', photoIds: photoIds.filter(value => value !== id) })} aria-label={`Remove photo ${i + 1}`}>Remove</button>
