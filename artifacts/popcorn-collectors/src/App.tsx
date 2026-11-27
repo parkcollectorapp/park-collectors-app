@@ -22,6 +22,7 @@ import { CatalogBuyNow, CatalogMarketplaceProvider } from './components/CatalogB
 import { ReleaseRequestProvider, ReleaseRequestsPage, RequestReleaseButton } from './components/ReleaseRequests';
 import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
 import { MarketplaceListingEngagement } from './components/MarketplaceListingEngagement';
+import { searchMarketplaceListings } from './lib/marketplaceSearch';
 import { CollectorGuideListing } from './components/CollectorGuideListing';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './components/MemberTypeField';
 import { MarketplaceCountBadge } from './components/MarketplaceCountBadge';
@@ -523,6 +524,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const [error, setError] = useState('');
   const [withdrawing, setWithdrawing] = useState<Listing | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory | ''>('');
+  const [marketSearch, setMarketSearch] = useState('');
   const [listingParkBrand, setListingParkBrand] = useState<ParkBrand>('all');
   const [uncatalogedItem, setUncatalogedItem] = useState(false);
   const [marketCategory, setMarketCategory] = useState<CollectorCategory>('buckets');
@@ -561,7 +563,9 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const savedOnly = Boolean(isSignedIn && !resellerDashboard && new URLSearchParams(search).get('saved') === '1');
   const marketplaceListings = savedOnly ? split.publicListings.filter(l => l.isFavorited) : split.publicListings;
   const marketCounts = marketplaceGroupCounts(marketplaceListings);
-  const shown = resellerDashboard ? filterByCategory(ownListings, categoryFilter) : marketplaceListings.filter(l => listingCollectorCategory(l) === marketCategory);
+   const shown = resellerDashboard
+     ? filterByCategory(ownListings, categoryFilter)
+     : searchMarketplaceListings(marketplaceListings.filter(l => listingCollectorCategory(l) === marketCategory), marketSearch);
   const reset = (listing?: Listing, duplicate = false) => {
     const nextForm = listing ? listingToInput(listing, duplicate ? 'duplicate' : 'edit') : blankListingInput();
     setWishlistRequest(null);
@@ -602,13 +606,22 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
       : isSignedIn
         ? <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title={savedOnly ? "Saved marketplace listings" : "Trade a little magic"} desc={savedOnly ? "Listings you saved to keep an eye on. Sold or unavailable items leave this view." : "A respectful place for collectors to find a new home for a piece or meet a trade."} action={<div className="collection-header-actions">{savedOnly ? <Link href="/listings" className="button-quiet" data-testid="link-browse-all-listings">Browse all listings</Link> : <Link href="/listings?saved=1" className="button-quiet" data-testid="link-saved-listings"><Heart size={15} />Saved listings</Link>}{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />
         : <TitleBlock eyebrow="THE PARK COLLECTORS APP" title="Marketplace" desc="Browse owner-approved listings from collectors. Check out securely without creating an account." />}
-    {!resellerDashboard && <CategorySelector label="Marketplace categories" testPrefix="marketplace" active={marketCategory} counts={isLoading || isError ? undefined : marketCounts} status={isLoading ? 'loading' : isError ? 'error' : 'ready'} onSelect={selectMarketCategory} onRetry={() => void refetch()} />}
+     {!resellerDashboard && <section className="marketplace-search surface" aria-label="Search marketplace">
+       <label className="marketplace-search-label" htmlFor="marketplace-search-input">Search marketplace</label>
+       <div className="search-field">
+         <Search size={17} aria-hidden="true" />
+         <input id="marketplace-search-input" type="search" value={marketSearch} onChange={event => setMarketSearch(event.target.value)} placeholder="Item, seller, condition, or details" autoComplete="off" data-testid="input-marketplace-search" />
+         {marketSearch && <button type="button" className="clear-button marketplace-search-clear" onClick={() => setMarketSearch('')} data-testid="button-clear-marketplace-search">Clear search</button>}
+       </div>
+       <p className="marketplace-search-hint">Searches listings in {collectorCategoryLabel(marketCategory).toLowerCase()}.</p>
+     </section>}
+     {!resellerDashboard && <CategorySelector label="Marketplace categories" testPrefix="marketplace" active={marketCategory} counts={isLoading || isError ? undefined : marketCounts} status={isLoading ? 'loading' : isError ? 'error' : 'ready'} onSelect={selectMarketCategory} onRetry={() => void refetch()} />}
     <section ref={marketplaceResults} tabIndex={-1} aria-label="Marketplace results" style={{ scrollMarginTop: 160 }}>
-    {!resellerDashboard && <h2 className="story" aria-live="polite">{collectorCategoryLabel(marketCategory)} · {isLoading ? 'Loading…' : isError ? 'Count unavailable' : `${marketCounts[marketCategory]} ${marketCounts[marketCategory] === 1 ? 'item' : 'items'}`}</h2>}
+     {!resellerDashboard && <h2 className="story" aria-live="polite">{collectorCategoryLabel(marketCategory)} · {isLoading ? 'Loading…' : isError ? 'Count unavailable' : marketSearch.trim() ? `${shown.length} ${shown.length === 1 ? 'match' : 'matches'}` : `${marketCounts[marketCategory]} ${marketCounts[marketCategory] === 1 ? 'item' : 'items'}`}</h2>}
     {resellerDashboard && <div className="filters-row reseller-filters" role="group" aria-label="Filter by category"><span className="filter-label"><Filter size={15} /> Category</span><label className="select-wrap"><span className="sr-only">Category</span><select value={categoryFilter} data-testid="select-category-filter" onChange={e => setCategoryFilter(e.target.value as ProductCategory | '')}><option value="">All categories</option>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select><ChevronDown size={14} /></label><span className="results-meta">{shown.length} of {ownListings.length} listings</span></div>}
     {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : shown.length
       ? resellerDashboard ? <div className="listing-grid">{shown.map(card)}</div> : <MarketplaceBucketGroups listings={shown} buckets={buckets} renderListing={card} showCatalogLink={Boolean(isSignedIn)} />
-      : <EmptyState title={resellerDashboard ? (ownListings.length ? 'Nothing in this category' : 'No listings just yet') : savedOnly ? 'No saved listings yet' : `No ${collectorCategoryLabel(marketCategory).toLowerCase()} listed right now`} detail={resellerDashboard ? (ownListings.length ? 'Try another category or create a new listing.' : 'Your listings will appear here once you post a piece.') : savedOnly ? 'Save a marketplace listing with the heart button and it will appear here.' : marketplaceListings.length ? 'Choose another category above, or list a piece of your own.' : 'The exchange will grow as collectors post pieces for sale or trade.'} icon={savedOnly ? Heart : Bookmark} action={isSignedIn ? <button className="button-quiet" onClick={() => reset()}>Create a listing</button> : undefined} />}
+       : <EmptyState title={resellerDashboard ? (ownListings.length ? 'Nothing in this category' : 'No listings just yet') : marketSearch.trim() ? 'No matching listings' : savedOnly ? 'No saved listings yet' : `No ${collectorCategoryLabel(marketCategory).toLowerCase()} listed right now`} detail={resellerDashboard ? (ownListings.length ? 'Try another category or create a new listing.' : 'Your listings will appear here once you post a piece.') : marketSearch.trim() ? 'Try a different item name, seller, condition, or detail—or clear the search to see every listing in this category.' : savedOnly ? 'Save a marketplace listing with the heart button and it will appear here.' : marketplaceListings.length ? 'Choose another category above, or list a piece of your own.' : 'The exchange will grow as collectors post pieces for sale or trade.'} icon={savedOnly ? Heart : Bookmark} action={isSignedIn ? <button className="button-quiet" onClick={() => reset()}>Create a listing</button> : undefined} />}
     </section>
     <div className="community-note"><LockKeyhole size={16} /><span>Connect with care. Sale payments happen only through platform Stripe checkout. No direct payments, and never share payment details in public notes.</span></div>
     {isSignedIn && <MarketplaceOffersPanel />}
