@@ -67,7 +67,7 @@ try {
   const universalIds = new Set(universalWorldwideCatalog.map(row => row.id));
   const baseRecords = records.filter(row => !universalIds.has(row.id));
   const universalRecords = records.filter(row => universalIds.has(row.id));
-  if (baseRecords.length !== 351 || baseRecords.filter(row => row.imageUrl).length !== 338 ||
+  if (baseRecords.length !== 361 || baseRecords.filter(row => row.imageUrl).length !== 348 ||
       universalRecords.length !== universalWorldwideCatalog.length ||
       universalRecords.filter(row => row.imageUrl).length !== universalWorldwideCatalog.length)
     throw new Error("Snapshot coverage does not match the approved catalog.");

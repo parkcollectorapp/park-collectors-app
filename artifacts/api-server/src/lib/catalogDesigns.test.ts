@@ -44,6 +44,29 @@ test("worldwide Universal additions have unique IDs, park coverage, and photos",
   );
 });
 
+test("verified Dollywood and SeaWorld premium buckets have photos, sources, and park identities", () => {
+  const ids = [
+    "us-dollywood-nightflight-bioluminator-bucket-2026",
+    "us-seaworld-orlando-electric-ocean-light-up-bucket-2019",
+    "us-seaworld-orlando-elmo-sandcastle-bucket-2023",
+    "us-seaworld-60th-anniversary-orca-light-up-bucket-2024",
+    "us-seaworld-oscar-halloween-bucket-2024",
+    "us-seaworld-san-diego-elmo-christmas-tree-bucket-2024",
+    "us-seaworld-san-antonio-123-sesame-street-bucket-2024",
+  ];
+  const additions = catalog.filter((row) => ids.includes(row.id));
+  assert.equal(additions.length, ids.length);
+  assert.equal(new Set(additions.map((row) => row.id)).size, ids.length);
+  assert.ok(additions.every((row) =>
+    row.imageUrl?.startsWith("https://") &&
+    row.notes.includes("https://") &&
+    row.releaseHistory?.some((release) => release.id === row.id),
+  ));
+  assert.ok(additions.every((row) => row.destination.includes("Dollywood") || row.destination.includes("SeaWorld")));
+  const multiPark = additions.find((row) => row.id === "us-seaworld-oscar-halloween-bucket-2024");
+  assert.equal(multiPark?.park, "SeaWorld Orlando / SeaWorld San Antonio / SeaWorld San Diego");
+});
+
 function record(id: string, overrides: Partial<CatalogRecord> = {}): CatalogRecord {
   return {
     id, name: "Owner-supplied test record", year: 2014, releaseDate: "2014-09-01",

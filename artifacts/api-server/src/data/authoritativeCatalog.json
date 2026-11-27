@@ -7309,5 +7309,201 @@
         "notes": "Reported at the park for $29.99 in November 2026; exact first-sale date unconfirmed."
       }
     ]
+  },
+  {
+    "id": "us-dollywood-nightflight-bioluminator-bucket-2026",
+    "name": "NightFlight Color-Changing Bioluminator Popcorn Bucket",
+    "year": 2026,
+    "releaseDate": null,
+    "datePrecision": "Reported at Dollywood in August 2026; first-sale date unconfirmed",
+    "destination": "Dollywood Parks & Resorts",
+    "park": "Dollywood Theme Park",
+    "notes": "BGT Safari documented Dollywood's color-changing NightFlight Expedition Bioluminator popcorn bucket in August 2026 and reported a $29.99 price; Dollywood's official NightFlight page also promotes it. The exact first-sale date is not confirmed. Photo source: eBay listing https://www.ebay.com/itm/188583190431. Park sources: https://bgtsafari.com/2026/08/29/dollywood-gets-into-the-collectible-popcorn-bucket-game-with-its-nightflight-color-changing-bioluminator-popcorn-bucket/ and https://www.dollywood.com/themepark/rides/nightflight-expedition/",
+    "verification": "BGT Safari report (August 29, 2026) and Dollywood NightFlight page",
+    "characters": [],
+    "seasons": [],
+    "festivals": [],
+    "owned": false,
+    "imageUrl": "https://i.ebayimg.com/images/g/PNkAAeSwViVqTXjc/s-l1600.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-dollywood-nightflight-bioluminator-bucket-2026",
+        "name": "NightFlight Color-Changing Bioluminator Popcorn Bucket",
+        "year": 2026,
+        "releaseDate": null,
+        "datePrecision": "Reported at Dollywood in August 2026; first-sale date unconfirmed",
+        "destination": "Dollywood Parks & Resorts",
+        "park": "Dollywood Theme Park",
+        "notes": "Reported at Dollywood in August 2026; exact first-sale date unconfirmed. Sources: https://bgtsafari.com/2026/08/29/dollywood-gets-into-the-collectible-popcorn-bucket-game-with-its-nightflight-color-changing-bioluminator-popcorn-bucket/ and https://www.dollywood.com/themepark/rides/nightflight-expedition/"
+      }
+    ]
+  },
+  {
+    "id": "us-seaworld-orlando-electric-ocean-light-up-bucket-2019",
+    "name": "Electric Ocean Light-Up Popcorn Bucket",
+    "year": 2019,
+    "releaseDate": null,
+    "datePrecision": "Official offer ran July 22–26, 2019; first-sale date unconfirmed",
+    "destination": "SeaWorld Orlando",
+    "park": "SeaWorld Orlando",
+    "notes": "SeaWorld's official July 2019 pass-member page offered a light-up Electric Ocean popcorn bucket for $10 with free refills during July 22–26. The product photo shows the turquoise tentacle-style Electric Ocean bucket; the offer page does not identify a specific model or exact first-sale date. Photo source: https://onlinedisneyshop.ecwid.com/SeaWorld-Electric-Ocean-popcorn-bucket-p629961722. Park source: https://seaworld.com/orlando/blog/Exclusive-Pass-Member-Weekday-Offers/",
+    "verification": "SeaWorld Orlando official July 2019 offer; product photo from a collector shop listing",
+    "characters": [],
+    "seasons": ["Summer"],
+    "festivals": ["Electric Ocean"],
+    "owned": false,
+    "imageUrl": "https://d2j6dbq0eux0bg.cloudfront.net/images/13564173/4129649190.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-seaworld-orlando-electric-ocean-light-up-bucket-2019",
+        "name": "Electric Ocean Light-Up Popcorn Bucket",
+        "year": 2019,
+        "releaseDate": null,
+        "datePrecision": "Official offer ran July 22–26, 2019; first-sale date unconfirmed",
+        "destination": "SeaWorld Orlando",
+        "park": "SeaWorld Orlando",
+        "notes": "SeaWorld's official pass-member offer listed the light-up Electric Ocean bucket July 22–26, 2019. Source: https://seaworld.com/orlando/blog/Exclusive-Pass-Member-Weekday-Offers/"
+      }
+    ]
+  },
+  {
+    "id": "us-seaworld-orlando-elmo-sandcastle-bucket-2023",
+    "name": "Elmo Sandcastle Popcorn Bucket",
+    "year": 2023,
+    "releaseDate": null,
+    "datePrecision": "Reported available by June 17, 2023; first-sale date unconfirmed",
+    "destination": "SeaWorld Orlando",
+    "park": "SeaWorld Orlando",
+    "notes": "Laughing Place and Chip and Company reported the Elmo sandcastle bucket debuting at SeaWorld Orlando in June 2023. No other U.S. SeaWorld park release is confirmed. Photo and park sources: https://www.laughingplace.com/w/news/2023/06/17/seaworld-orlando-elmo-popcorn-bucket/ and https://chipandco.com/elmo-sandcastle-popcorn-bucket-debuts-at-seaworld-orlando-530715/",
+    "verification": "Laughing Place and Chip and Company park-release reports (June 2023)",
+    "characters": ["Elmo"],
+    "seasons": ["Summer"],
+    "festivals": [],
+    "owned": false,
+    "imageUrl": "https://www.laughingplace.com/uploads/2023/06/seaworld-orlando-introduces-new-elmo-popcorn-bucke.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-seaworld-orlando-elmo-sandcastle-bucket-2023",
+        "name": "Elmo Sandcastle Popcorn Bucket",
+        "year": 2023,
+        "releaseDate": null,
+        "datePrecision": "Reported available by June 17, 2023; first-sale date unconfirmed",
+        "destination": "SeaWorld Orlando",
+        "park": "SeaWorld Orlando",
+        "notes": "Reported at SeaWorld Orlando in June 2023; no other U.S. SeaWorld park release is confirmed. Source: https://www.laughingplace.com/w/news/2023/06/17/seaworld-orlando-elmo-popcorn-bucket/"
+      }
+    ]
+  },
+  {
+    "id": "us-seaworld-60th-anniversary-orca-light-up-bucket-2024",
+    "name": "SeaWorld 60th Anniversary Orca Light-Up Popcorn Bucket",
+    "year": 2024,
+    "releaseDate": null,
+    "datePrecision": "Reported available in July 2024; exact first-sale date unconfirmed",
+    "destination": "SeaWorld Parks & Entertainment",
+    "park": "SeaWorld Orlando / SeaWorld San Antonio / SeaWorld San Diego",
+    "notes": "SeaWorld's official July 2024 post says its 60th-anniversary popcorn bucket was available across all three SeaWorld parks. Laughing Place documented the silver-orca design at SeaWorld Orlando's anniversary preview. The bucket lights up; the exact first-sale date is unconfirmed. Photo source: eBay listing https://www.ebay.com/itm/405010413452. Park sources: https://x.com/SeaWorld/status/1811846745954865481 and https://www.laughingplace.com/w/parks/photos-video-seaworld-60th-anniversary-celebration/",
+    "verification": "SeaWorld official post and Laughing Place park preview (2024)",
+    "characters": [],
+    "seasons": [],
+    "festivals": ["SeaWorld 60th Anniversary"],
+    "owned": false,
+    "imageUrl": "https://i.ebayimg.com/images/g/D6UAAOSwJGpmWtTU/s-l1600.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-seaworld-60th-anniversary-orca-light-up-bucket-2024",
+        "name": "SeaWorld 60th Anniversary Orca Light-Up Popcorn Bucket",
+        "year": 2024,
+        "releaseDate": null,
+        "datePrecision": "Reported available in July 2024; exact first-sale date unconfirmed",
+        "destination": "SeaWorld Parks & Entertainment",
+        "park": "SeaWorld Orlando / SeaWorld San Antonio / SeaWorld San Diego",
+        "notes": "SeaWorld reported availability across all three parks in July 2024. Source: https://x.com/SeaWorld/status/1811846745954865481"
+      }
+    ]
+  },
+  {
+    "id": "us-seaworld-oscar-halloween-bucket-2024",
+    "name": "Oscar the Grouch Halloween Popcorn Bucket",
+    "year": 2024,
+    "releaseDate": null,
+    "datePrecision": "Reported available in September 2024; exact first-sale date unconfirmed",
+    "destination": "SeaWorld Parks & Entertainment",
+    "park": "SeaWorld Orlando / SeaWorld San Antonio / SeaWorld San Diego",
+    "notes": "SeaWorld announced that this Oscar the Grouch Halloween bucket was available at all three SeaWorld parks. The exact first-sale date is unconfirmed. Photo and park sources: https://www.laughingplace.com/w/parks/seaworld-oscar-the-grouch-popcorn-bucket/ and https://x.com/SeaWorld/status/1839727962821640684",
+    "verification": "SeaWorld official post and Laughing Place report (September 2024)",
+    "characters": ["Oscar the Grouch"],
+    "seasons": ["Halloween"],
+    "festivals": ["SeaWorld Halloween Spooktacular"],
+    "owned": false,
+    "imageUrl": "https://www.laughingplace.com/uploads/2024/09/seaworld-debuts-new-sesame-street-themed-popcorn-b-2.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-seaworld-oscar-halloween-bucket-2024",
+        "name": "Oscar the Grouch Halloween Popcorn Bucket",
+        "year": 2024,
+        "releaseDate": null,
+        "datePrecision": "Reported available in September 2024; exact first-sale date unconfirmed",
+        "destination": "SeaWorld Parks & Entertainment",
+        "park": "SeaWorld Orlando / SeaWorld San Antonio / SeaWorld San Diego",
+        "notes": "SeaWorld announced availability at all three parks. Source: https://x.com/SeaWorld/status/1839727962821640684"
+      }
+    ]
+  },
+  {
+    "id": "us-seaworld-san-diego-elmo-christmas-tree-bucket-2024",
+    "name": "Elmo Christmas Tree Popcorn Bucket",
+    "year": 2024,
+    "releaseDate": null,
+    "datePrecision": "Reported at SeaWorld San Diego on November 30, 2024; first-sale date unconfirmed",
+    "destination": "SeaWorld San Diego",
+    "park": "SeaWorld San Diego",
+    "notes": "Attractions 360 reported a $25 Elmo Christmas Tree bucket at SeaWorld San Diego on November 30, 2024. This establishes reported park availability, not the exact first-sale date. Photo source: eBay listing https://www.ebay.com/itm/205192731551. Park report: https://x.com/SoCal360/status/1862658795622801566",
+    "verification": "Attractions 360 on-site report (November 30, 2024)",
+    "characters": ["Elmo"],
+    "seasons": ["Christmas"],
+    "festivals": ["SeaWorld Christmas Celebration"],
+    "owned": false,
+    "imageUrl": "https://i.ebayimg.com/images/g/i9QAAOSwMEhncRM8/s-l1600.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-seaworld-san-diego-elmo-christmas-tree-bucket-2024",
+        "name": "Elmo Christmas Tree Popcorn Bucket",
+        "year": 2024,
+        "releaseDate": null,
+        "datePrecision": "Reported at SeaWorld San Diego on November 30, 2024; first-sale date unconfirmed",
+        "destination": "SeaWorld San Diego",
+        "park": "SeaWorld San Diego",
+        "notes": "Reported at SeaWorld San Diego on November 30, 2024. Source: https://x.com/SoCal360/status/1862658795622801566"
+      }
+    ]
+  },
+  {
+    "id": "us-seaworld-san-antonio-123-sesame-street-bucket-2024",
+    "name": "123 Sesame Street Popcorn Bucket",
+    "year": 2024,
+    "releaseDate": null,
+    "datePrecision": "Visitor-documented at SeaWorld San Antonio on April 13, 2024",
+    "destination": "SeaWorld San Antonio",
+    "park": "SeaWorld San Antonio",
+    "notes": "A visitor video dated April 13, 2024 shows the sculpted 123 Sesame Street facade bucket at SeaWorld San Antonio; the accompanying collector post names it and gives its price. This is visitor-documented park evidence, not an official SeaWorld announcement. Photo and park sources: https://www.youtube.com/shorts/vmx-e38HyNY and https://www.tiktok.com/@mercedesxms/video/7355266817343999275",
+    "verification": "Visitor video and collector post (April 13, 2024)",
+    "characters": ["Elmo", "Cookie Monster", "Oscar the Grouch", "Abby Cadabby"],
+    "seasons": [],
+    "festivals": [],
+    "owned": false,
+    "imageUrl": "https://i.ytimg.com/vi/vmx-e38HyNY/maxresdefault.jpg",
+    "releaseHistory": [
+      {
+        "id": "us-seaworld-san-antonio-123-sesame-street-bucket-2024",
+        "name": "123 Sesame Street Popcorn Bucket",
+        "year": 2024,
+        "releaseDate": null,
+        "datePrecision": "Visitor-documented at SeaWorld San Antonio on April 13, 2024",
+        "destination": "SeaWorld San Antonio",
+        "park": "SeaWorld San Antonio",
+        "notes": "Visitor-documented at SeaWorld San Antonio on April 13, 2024. Source: https://www.youtube.com/shorts/vmx-e38HyNY"
+      }
+    ]
   }
 ]

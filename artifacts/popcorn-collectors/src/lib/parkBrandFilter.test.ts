@@ -19,9 +19,17 @@ describe('marketplace park brand filters', () => {
       sourceUrl: '', sourceTitle: '',
     } as ReferenceCatalogItem;
     const bucket = { destination: 'Universal Studios Florida', park: 'Universal Orlando' } as Bucket;
+    const dollywoodBucket = { destination: 'Dollywood Parks & Resorts', park: 'Dollywood Theme Park' } as Bucket;
+    const seaworldBucket = {
+      destination: 'SeaWorld Parks & Entertainment',
+      park: 'SeaWorld Orlando / SeaWorld San Antonio / SeaWorld San Diego',
+    } as Bucket;
     expect(matchesReferenceParkBrand(item, 'seaworld')).toBe(true);
     expect(matchesReferenceParkBrand(item, 'other')).toBe(false);
     expect(matchesBucketParkBrand(bucket, 'universal')).toBe(true);
     expect(matchesBucketParkBrand(bucket, 'dollywood')).toBe(false);
+    expect(matchesBucketParkBrand(dollywoodBucket, 'dollywood')).toBe(true);
+    expect(matchesBucketParkBrand(seaworldBucket, 'seaworld')).toBe(true);
+    expect(matchesBucketParkBrand(seaworldBucket, 'other')).toBe(false);
   });
 });
