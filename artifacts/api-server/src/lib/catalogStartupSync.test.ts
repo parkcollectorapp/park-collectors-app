@@ -21,7 +21,11 @@ test("the Dollywood chapel page uses the supplied 2026 purchase, pickup and desi
   assert.match(bucket.notes, /general guest pickup begins December 5, 2026/);
   assert.equal(originalPrices[id], "$59.99 + tax");
   assert.match(rareFacts[id], /cornmeal/);
-  assert.match(dollywoodChapelStory, /hinged roof opens to the popcorn compartment/i);
+  assert.match(dollywoodChapelStory, /Design Highlights/);
+  assert.match(dollywoodChapelStory, /Preservation Tips/);
+  assert.match(dollywoodChapelStory, /Display Tips/);
+  assert.match(dollywoodChapelStory, /hinged roof that opens to the popcorn compartment/i);
+  assert.doesNotMatch(dollywoodChapelStory, /Estimated Market Value|\$85–120|4\.8 \/ 5/);
   assert.match(bucket.releaseHistory[0].notes, /Pickup began November 18/);
 });
 

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { BehindBucket } from "./BehindBucket";
 import stories from "../../../api-server/src/data/behindBucketStories.json";
 import { baymaxMochiStory } from "../../../api-server/src/data/baymaxMochiStory";
+import { dollywoodChapelStory } from "../../../api-server/src/data/dollywoodChapelStory";
 
 describe("BehindBucket", () => {
   it("renders the Baymax & Mochi collector guide in the Mickey Train format", () => {
@@ -57,6 +58,21 @@ describe("BehindBucket", () => {
     expect(sidebar).toContain("2026 Best Pixar Holiday Popcorn Bucket");
     expect(sidebar).toContain("Preliminary Collector&#x27;s Choice Award");
     expect(story).not.toContain("<h3>Preservation Tips</h3>");
+  });
+  it("renders the Dollywood chapel story in the same long-form layout as the Mickey Train", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, { story: dollywoodChapelStory, placement: "story" }));
+    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: dollywoodChapelStory, placement: "sidebar" }));
+    for (const heading of ["Collector's Snapshot", "The Story", "Why This Bucket Matters", "Did You Know?", "Design Highlights", "Why Collectors Love It", "Original Selling Locations", "Collector's Checklist", "Quick Facts"]) {
+      expect(story).toContain(`<h3>${heading.replace(/'/g, "&#x27;")}</h3>`);
+    }
+    for (const heading of ["Preservation Tips", "Display Tips"]) {
+      expect(sidebar).toContain(`<h3>${heading}</h3>`);
+      expect(story).not.toContain(`<h3>${heading}</h3>`);
+    }
+    expect(story).toContain("$59.99 plus tax");
+    expect(story).toContain("December 5");
+    expect(story).not.toContain("4.8 / 5");
+    expect(story).not.toContain("$85–120");
   });
   it("shows the section with a clear empty state on buckets without a story", () => {
     const html = renderToStaticMarkup(createElement(BehindBucket, { story: null }));
