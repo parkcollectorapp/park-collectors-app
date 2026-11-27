@@ -23,6 +23,7 @@ import { ReleaseRequestProvider, ReleaseRequestsPage, RequestReleaseButton } fro
 import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
 import { MarketplaceListingEngagement } from './components/MarketplaceListingEngagement';
 import { searchMarketplaceListings } from './lib/marketplaceSearch';
+import { listingConditionOptions, splitListingCondition, storeListingCondition } from './lib/listingCondition';
 import { CollectorGuideListing } from './components/CollectorGuideListing';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './components/MemberTypeField';
 import { MarketplaceCountBadge } from './components/MarketplaceCountBadge';
@@ -520,6 +521,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const [duplicating, setDuplicating] = useState(false);
   const [photosBusy, setPhotosBusy] = useState(false);
   const [shippingAccepted, setShippingAccepted] = useState(false);
+  const [lanyardIncluded, setLanyardIncluded] = useState(false);
   const [form, setForm] = useState<CategorizedInput>(blankListingInput());
   const [error, setError] = useState('');
   const [withdrawing, setWithdrawing] = useState<Listing | null>(null);
@@ -547,6 +549,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
       setDuplicating(false);
       setForm(prefilled);
       setListingParkBrand('all');
+      setLanyardIncluded(false);
       setUncatalogedItem(false);
       setWishlistRequest(requestedMember?{memberId:requestedMember,name:requestedMemberName||'this member',bucketId:requestedBucket,referenceItemId:requestedReference}:null);
       setShippingAccepted(false);
@@ -568,17 +571,20 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
      : searchMarketplaceListings(marketplaceListings.filter(l => listingCollectorCategory(l) === marketCategory), marketSearch);
   const reset = (listing?: Listing, duplicate = false) => {
     const nextForm = listing ? listingToInput(listing, duplicate ? 'duplicate' : 'edit') : blankListingInput();
+    const conditionDetails = splitListingCondition(nextForm.condition);
+    nextForm.condition = conditionDetails.condition;
     setWishlistRequest(null);
     setEditing(listing && !duplicate ? listing : null);
     setDuplicating(Boolean(listing && duplicate));
     setForm(nextForm);
+    setLanyardIncluded(conditionDetails.lanyardIncluded);
     setListingParkBrand('all');
     setUncatalogedItem(Boolean(listing && (isBucketCategory(listing.productCategory) ? !nextForm.bucketId : !nextForm.referenceItemId)));
     setShippingAccepted(false);
     setError('');
     setOpen(true);
   };
-   const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (needsShippingAcknowledgment(form.type, shippingAccepted)) { setError('Please acknowledge the shipping expectations before submitting your listing.'); return; } const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Describe the item\'s condition.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput(form) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
+   const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (needsShippingAcknowledgment(form.type, shippingAccepted)) { setError('Please acknowledge the shipping expectations before submitting your listing.'); return; } const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Choose the item\'s condition.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput({ ...form, condition: storeListingCondition(form.condition, form.productCategory, lanyardIncluded) }) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => setWithdrawing(listing);
   const nonBucket = !isBucketCategory(form.productCategory);
   const card = (item: Listing) => <article key={item.id} className="listing-card surface" data-testid={`card-listing-${item.id}`}>
@@ -647,7 +653,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
         <p className="listing-form-review-note" data-testid="text-listing-approval-notice">{editing ? 'Saving changes sends this listing back to the owner for review. It is hidden from shoppers until approved again.' : 'Every new listing is reviewed by the owner before shoppers can see it.'}</p>
         {form.type !== 'trade' && <SellerShippingAgreement accepted={shippingAccepted} onChange={setShippingAccepted} />}
         {editing && editing.reviewStatus === 'rejected' && editing.reviewNote && <p className="form-error" data-testid="text-edit-review-note">Owner note: {editing.reviewNote}</p>}
-        {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, bucketId: '', itemTitle: '', referenceItemId: null, saleUnit: 'single', itemCount: 1, photoSource: 'upload' } : { ...f, productCategory, referenceItemId: null, itemTitle: '', saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); setListingParkBrand('all'); setUncatalogedItem(false); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
+        {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, bucketId: '', itemTitle: '', referenceItemId: null, saleUnit: 'single', itemCount: 1, photoSource: 'upload' } : { ...f, productCategory, referenceItemId: null, itemTitle: '', saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); if (!isBucketCategory(productCategory)) setLanyardIncluded(false); setListingParkBrand('all'); setUncatalogedItem(false); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
         {(reseller || !nonBucket) && <ParkBrandSelector includeOther label="Filter catalog by park" value={listingParkBrand} onChange={brand => {
           setListingParkBrand(brand);
           setUncatalogedItem(false);
@@ -662,7 +668,15 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
         <ListingPhotoPicker photoIds={form.photoIds}
           onChange={patch => { setForm(current => ({ ...current, ...patch })); setError(''); }} onBusy={setPhotosBusy} />
         {form.type !== 'trade' ? <ListingSaleFields form={form} setForm={setForm as (f: ListingInput) => void} /> : <p className="listing-fee-preview">Trade-only listings have no checkout. Arrange trades respectfully with the other collector.</p>}
-        <label>Condition<input className="input-night" maxLength={100} value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })} placeholder="Describe the item's condition" /></label>
+        <label>Condition<select className="input-night" required value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })} data-testid="select-listing-condition">
+          <option value="">Choose condition</option>
+          {listingConditionOptions.map(condition => <option key={condition} value={condition}>{condition}</option>)}
+          {form.condition && !listingConditionOptions.includes(form.condition as typeof listingConditionOptions[number]) && <option value={form.condition}>Existing condition: {form.condition}</option>}
+        </select></label>
+        {form.productCategory === 'bucket' && <label>Lanyard<select className="input-night" value={lanyardIncluded ? 'included' : 'not-included'} onChange={e => setLanyardIncluded(e.target.value === 'included')} data-testid="select-listing-lanyard">
+          <option value="included">Include</option>
+          <option value="not-included">Not include</option>
+        </select></label>}
         <label>Notes<textarea className="input-night" maxLength={2000} rows={4} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="What should another collector know?" /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button-gold form-submit" data-testid="button-submit-listing" disabled={photosBusy || create.isPending || edit.isPending || needsShippingAcknowledgment(form.type, shippingAccepted)}>{photosBusy ? 'Uploading photos…' : create.isPending || edit.isPending ? 'Saving…' : editing ? 'Save & resubmit for review' : 'Submit for approval'}</button>
