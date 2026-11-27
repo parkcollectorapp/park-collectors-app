@@ -249,3 +249,15 @@ Keep prices, years, dates, and images blank when sources do not establish them.
 Exclude retailer-only merchandise such as BoxLunch, Hot Topic, and GameStop,
 and do not add non-U.S. parks under this request. Preserve member, collection,
 listing, order, and chat data when expanding or correcting catalogs.
+
+For Dollywood and U.S. SeaWorld popcorn-bucket research, include all verified
+park-specific premium bucket designs, including non-character themes; ordinary
+souvenir tubs remain excluded.
+
+**Why:** On November 26, 2026, the owner clarified that “every premium” bucket
+includes designs such as Dollywood’s Chapel bucket, not only character-inspired
+designs.
+
+**How to apply:** Keep this exception scoped to the Dollywood and SeaWorld
+premium-bucket catalog. Require reliable park-sale evidence, and do not infer
+that a standard souvenir container is a premium collectible.

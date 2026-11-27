@@ -1,6 +1,7 @@
 import records from './reference-data/referenceCatalog2026.json';
 import sippers from './reference-data/sippers2026.json';
 import shoppingTheParks from './reference-data/shoppingTheParks.json';
+import { ownerSupplied2026Pins } from './owner-supplied-2026-pins';
 import { novemberPinReleases } from './november-pin-releases';
 import { gamestopPins } from './gamestop-pins';
 import { gamestopVillainsPins } from './gamestop-villains-pins';
@@ -60,7 +61,7 @@ const ownerRemovedItems = new Set(['2026-loungefly-mickeys-very-merry-christmas-
 export const isParkCatalogItem = (item: ReferenceCatalogItem) =>
   !excludedRetailer.test([item.name, item.location, item.sourceUrl, item.sourceTitle, item.notes].join(' ')) &&
   (item.resorts.length > 0 || item.id === 'sipper-2026-santa-mickey');
-export const referenceCatalogItems = ([...usParkReferenceReleases, ...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(item => isParkCatalogItem(item) && !ownerRemovedItems.has(item.id));
-export const referenceCatalogAsOf = '2026-11-21';
+export const referenceCatalogItems = ([...usParkReferenceReleases, ...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...ownerSupplied2026Pins, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(item => isParkCatalogItem(item) && !ownerRemovedItems.has(item.id));
+export const referenceCatalogAsOf = '2026-11-27';
 export const referenceItemsFor = (category: string) => referenceCatalogItems.filter(item => item.category === category);
 export const referenceItemById = new Map(referenceCatalogItems.map(item => [item.id, item]));

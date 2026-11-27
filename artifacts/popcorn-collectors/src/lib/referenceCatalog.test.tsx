@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isReferenceNewRelease } from '@workspace/api-zod/reference-catalog';
 import { referenceCatalogAsOf, referenceCatalogItems, referenceItemsFor, referenceItemById, usThemeParkLocations } from './referenceCatalog';
 import { upcomingReferenceReleases } from './newReleaseReferences';
 
@@ -58,6 +59,24 @@ describe('researched reference catalog data', () => {
     expect(announcements.find(item => item.id === 'pin-2026-nov-holiday-six-pin-box')?.price).toBe('$140');
     expect(announcements.every(item => item.imageCredit.includes('owner-supplied'))).toBe(true);
     expect(announcements.filter(item => item.name.includes('Ornament & Pin'))).toHaveLength(2);
+  });
+
+  it('adds the owner-supplied Figment mystery pin set to November New Releases', () => {
+    const item = referenceItemById.get('2026-epcot-world-showcase-figment-mystery-pin-set');
+    expect(item).toMatchObject({
+      category: 'pins',
+      name: 'EPCOT World Showcase Figment Mystery Pin Set',
+      year: 2026,
+      resorts: ['Walt Disney World'],
+      location: 'EPCOT — World Showcase',
+      releaseDate: null,
+      reportedOn: '2026-11-27',
+      price: null,
+      imageUrl: '/api/storage/public-objects/reference-photos/figment-world-showcase-mystery-pin-set.jpg',
+      imageCredit: 'Owner-supplied photo',
+    });
+    expect(item?.notes).toContain('1 of 6 revealed pins and 1 of 6 mystery pins');
+    expect(isReferenceNewRelease(item!, '2026-11-01')).toBe(true);
   });
 
   it('includes verified sippers without duplicating cross-resort reports', () => {
