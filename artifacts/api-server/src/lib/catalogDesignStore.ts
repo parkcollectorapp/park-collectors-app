@@ -155,6 +155,13 @@ const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
       { id: "283", name: "Death Star Light-Up" },
     ],
   },
+  {
+    canonicalId: "universal-orlando-blue-gyrosphere-2024",
+    releases: [
+      { id: "universal-orlando-blue-gyrosphere-2024", name: "Blue and Gyrosphere Popcorn Bucket" },
+      { id: "universal-japan-raptor-gyrosphere", name: "Baby Raptor and Gyrosphere Popcorn Bucket" },
+    ],
+  },
 ];
 
 // Serialize membership edits and collector state writes so a removal cannot race

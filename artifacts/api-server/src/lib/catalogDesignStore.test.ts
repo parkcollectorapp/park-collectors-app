@@ -867,3 +867,65 @@ test("owner-confirmed cross-name groups retain release names and do not undo a l
   }
   assert.deepEqual(await db.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), []);
 });
+
+test("owner-confirmed Blue and Baby Raptor Gyrosphere buckets keep both park releases together", async () => {
+  const rollback = new Error("Gyrosphere release grouping rollback");
+  const ids = [
+    "universal-orlando-blue-gyrosphere-2024",
+    "universal-japan-raptor-gyrosphere",
+  ];
+  try {
+    await db.transaction(async (tx) => {
+      const records = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids));
+      assert.equal(records.length, 2);
+      const states = await tx.select().from(bucketStatesTable).where(inArray(bucketStatesTable.bucketId, ids));
+      const listings = await tx.select().from(listingsTable).where(inArray(listingsTable.bucketId, ids));
+      await tx.delete(catalogDesignMembersTable).where(inArray(catalogDesignMembersTable.releaseId, ids));
+      await tx.delete(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, ids[0]),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      const resolver = await loadCatalogDesigns(tx);
+      const [design] = resolver.groupCatalogRecords(records);
+      assert.equal(design.id, ids[0]);
+      assert.equal(design.name, "Blue and Gyrosphere Popcorn Bucket");
+      assert.deepEqual(design.releases.map((release) => release.id).sort(), [...ids].sort());
+      assert.equal(
+        design.releases.find((release) => release.id === ids[1])?.name,
+        "Baby Raptor and Gyrosphere Popcorn Bucket",
+      );
+      assert.equal(resolver.canonicalDesignId(ids[1]), ids[0]);
+      assert.deepEqual([...resolver.selectedDesignIds([
+        { bucketId: ids[0], owned: true, wishlisted: false },
+        { bucketId: ids[1], owned: false, wishlisted: true },
+      ], "owned")], [ids[0]]);
+      assert.deepEqual([...resolver.selectedDesignIds([
+        { bucketId: ids[0], owned: true, wishlisted: false },
+        { bucketId: ids[1], owned: false, wishlisted: true },
+      ], "wishlisted")], [ids[0]]);
+      assert.deepEqual(await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, ids)), records);
+      assert.deepEqual(await tx.select().from(bucketStatesTable).where(inArray(bucketStatesTable.bucketId, ids)), states);
+      assert.deepEqual(await tx.select().from(listingsTable).where(inArray(listingsTable.bucketId, ids)), listings);
+
+      const history = await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, ids[0]),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ));
+      assert.equal(history.length, 1);
+      assert.deepEqual(history[0].releases.map((release) => release.name).sort(), [
+        "Baby Raptor and Gyrosphere Popcorn Bucket",
+        "Blue and Gyrosphere Popcorn Bucket",
+      ]);
+      await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
+      assert.equal((await tx.select().from(catalogDesignHistoryTable).where(and(
+        eq(catalogDesignHistoryTable.canonicalId, ids[0]),
+        eq(catalogDesignHistoryTable.confirmedBy, OWNER_CONFIRMED_CROSS_NAME_GROUP),
+      ))).length, 1);
+      throw rollback;
+    });
+  } catch (error) {
+    if (error !== rollback) throw error;
+  }
+});
