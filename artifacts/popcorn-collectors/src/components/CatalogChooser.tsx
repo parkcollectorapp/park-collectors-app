@@ -124,7 +124,7 @@ export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; ind
         <Link href={`/catalog/${item.category}/${item.id}`} className="ref-detail-link" data-testid={`link-reference-detail-${item.id}`}>View details <ArrowRight size={13} aria-hidden="true" /></Link>
         <ReferenceItemActions itemId={item.id} />
         {!newRelease && <CatalogBuyNow category={item.category} itemId={item.id} name={item.name}/>}
-        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name} buyNow={newRelease}/>
+        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name} releaseDate={item.releaseDate} buyNow={newRelease}/>
         <div className="ref-source">
           {item.imageCredit && <span className="ref-credit">Photo: {item.imageCredit}</span>}
           {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid={`link-source-${item.id}`}>

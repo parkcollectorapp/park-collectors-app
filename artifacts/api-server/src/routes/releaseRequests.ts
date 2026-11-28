@@ -93,7 +93,7 @@ router.post('/collectors/release-requests/checkout',run(async(req,res)=>{
 router.post('/collectors/release-requests/shipping-quote',run(async(req,res)=>{
   const user=await viewer(req);
   const input=QuoteReleaseRequestShippingBody.safeParse(req.body);
-  if(!input.success) throw new MarketplaceError('Choose the current preorder and enter a valid US ZIP code.',400);
+  if(!input.success) throw new MarketplaceError('Choose a current release offer and enter a valid US ZIP code.',400);
   res.json(QuoteReleaseRequestShippingResponse.parse(await service(s=>s.quoteShipping(user.id,input.data))));
 }));
 for(const action of ['sync','accept','decline','refund'] as const){

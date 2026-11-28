@@ -66,6 +66,7 @@ function provider(){
         checkoutWrites++;
         const session={id:`cs_${prefix}_${sessions.size}`,url:'https://checkout.stripe.com/test-fixture',status:'open',payment_status:'unpaid',
           metadata:input.metadata,client_reference_id:input.client_reference_id,currency:'usd',
+          custom_text:input.custom_text,
           amount_total:prices.get(input.line_items[0].price),payment_intent:`pi_${prefix}_${sessions.size}`};
         sessions.set(session.id,session);checkoutKeys.set(options.idempotencyKey,session);
         if(loseCheckout){loseCheckout=false;throw new Error('Simulated lost checkout response');}
@@ -294,6 +295,8 @@ test('Figment preorder requires signed shipping and charges $65 plus the buyer-s
   assert.equal(row.processing_fee_cents,Math.round(row.gross_cents*0.0299)+30);
   assert.equal(row.net_cents,row.gross_cents-500-row.processing_fee_cents);
   assert.equal(p.sessions.get(row.checkout_session_id).amount_total,row.gross_cents);
+   assert.match(p.sessions.get(row.checkout_session_id).custom_text.submit.message,/Shopper ships within 5 days of acceptance/);
+   assert.doesNotMatch(p.sessions.get(row.checkout_session_id).custom_text.submit.message,/Figment releases November 27/);
   await service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken},'https://app.example');
   assert.equal(p.count().checkoutWrites,1,'retry reuses the exact checkout');
   await assert.rejects(service.checkout('buyer','buyer@example.com',{...input,quoteToken:quote.quoteToken,address:{...input.address,line1:'2 Different Way'}},'https://app.example'),/saved delivery address/);
@@ -324,7 +327,8 @@ test('owner-approved Figment announcement queues once across concurrent starts, 
   const {rows:events}=await a.query("SELECT * FROM member_notification_events WHERE kind='release_announcement' AND source_id=$1",[FIGMENT_HOLIDAY_PREORDER.itemId]);
   assert.ok(events.some(r=>r.member_id==='other-buyer'),'email opt-outs still get an inbox alert');
   assert.ok(events.every(r=>r.email_status==='skipped'),'no duplicate email through inbox worker');
-   assert.ok(notificationPayload(events[0]).body.includes('$65'));
+   assert.ok(notificationPayload(events[0],new Date('2026-11-26T12:00:00-05:00')).body.includes('Preorder for $65'));
+   assert.ok(notificationPayload(events[0],new Date('2026-11-27T12:00:00-05:00')).body.includes('Buy now for $65'));
    await a.query("UPDATE release_request_offers SET item_cents=5500,version='8e613aed-6681-49a4-afb7-22460b6a7369' WHERE item_id=$1",[FIGMENT_HOLIDAY_PREORDER.itemId]);
    const correction=await seedFigmentHolidayRelease(a,false);
    assert.equal(correction.corrected,true);

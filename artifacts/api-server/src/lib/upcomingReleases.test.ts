@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ANNOUNCED_DATE_TBA, isUpcomingRelease, isNewReleaseForMonth, releaseDay } from "./upcomingReleases";
+import { isFutureReleaseDate, isPreorderAvailable } from "@workspace/api-zod/marketplace-policy";
+
+test("preorder availability ends on the release date in Eastern time", () => {
+  assert.equal(isFutureReleaseDate("2026-11-27", new Date("2026-11-27T03:59:59Z")), true);
+  assert.equal(isFutureReleaseDate("2026-11-27", new Date("2026-11-27T05:00:00Z")), false);
+  assert.equal(isFutureReleaseDate(null, new Date("2026-11-26T12:00:00Z")), false);
+  assert.equal(isPreorderAvailable("bucket", "369", new Date("2026-11-27T03:59:59Z")), true);
+  assert.equal(isPreorderAvailable("bucket", "369", new Date("2026-11-27T05:00:00Z")), false);
+  assert.equal(isPreorderAvailable("bucket", "369", new Date("2026-11-28T12:00:00Z")), false);
+  assert.equal(isPreorderAvailable("bucket", "367", new Date("2026-11-26T12:00:00Z")), false);
+});
+
 test("available re-releases with unknown exact dates appear only in their reported month, never upcoming emails", () => {
   const precision = "Available (reported 2026-11; exact release date unconfirmed)";
   assert.equal(isNewReleaseForMonth(null, "2026-11-12", precision), true);

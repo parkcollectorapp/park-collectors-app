@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type Stripe from 'stripe';
 import { db, bucketsTable, type PoolClient } from '@workspace/db';
 import { referenceCatalogItems, isReferenceNewRelease, type ReferenceCategory } from '@workspace/api-zod/reference-catalog';
-import { MARKETPLACE_FEES, SHIPPING_DEADLINE_POLICY, FIGMENT_HOLIDAY_PREORDER, isCalculatedRelease, releaseShippingNotBefore } from '@workspace/api-zod/marketplace-policy';
+import { MARKETPLACE_FEES, SHIPPING_DEADLINE_POLICY, FIGMENT_HOLIDAY_PREORDER, isCalculatedRelease, isFutureReleaseDate } from '@workspace/api-zod/marketplace-policy';
 import type { ReleaseRequestCheckoutInput, ReleaseRequestOfferInput } from '@workspace/api-zod';
 import { loadCatalogDesigns } from './catalogDesignStore';
 import { Marketplace, } from './marketplace';
@@ -42,6 +42,18 @@ async function catalogTitle(category:string,id:string,requireNew:boolean) {
     if(item && (!requireNew || isReferenceNewRelease(item,monthStart))) return item.name;
   }
   throw new MarketplaceError('Choose an item currently shown in New Releases.',400);
+}
+
+async function futureReleaseDate(category:string,id:string):Promise<string|null>{
+  if(category==='bucket'){
+    const resolver=await loadCatalogDesigns();
+    const rows=await db.select().from(bucketsTable);
+    const design=resolver.groupCatalogRecords(rows).find(item=>item.id===id);
+    return design?.releases.map(release=>release.releaseDate).filter(date=>isFutureReleaseDate(date)).sort()[0]??null;
+  }
+  const item=referenceCatalogItems.find(record=>record.id===id&&record.category===category as ReferenceCategory);
+  const date=item?.releaseDate;
+  return date && isFutureReleaseDate(date)?date:null;
 }
 
 export async function notifyReleaseRequest(sql:RequestSql,id:string,kind:'available'|'accepted'|'refunded') {
@@ -165,6 +177,7 @@ export class ReleaseRequests {
           priceId=price.id;
           if(!calculated) await this.sql.query('UPDATE release_request_offers SET stripe_price_id=$2 WHERE id=$1 AND version=$3',[row.offer_id,priceId,row.offer_version]);
         }
+        const preorderReleaseDate=await futureReleaseDate(row.category,row.item_id);
         session=await this.stripe.checkout.sessions.create({
           ...MARKETPLACE_CHECKOUT_OPTIONS,mode:'payment',customer_email:email,client_reference_id:row.id,
           line_items:[{price:priceId,quantity:1}],
@@ -172,7 +185,7 @@ export class ReleaseRequests {
           metadata:{releaseRequestId:row.id},
           success_url:`${origin}/release-requests?request=${row.id}`,
           cancel_url:`${origin}/release-requests?request=${row.id}`,
-          custom_text:{submit:{message:`Prepaid sourcing request. ${releaseShippingNotBefore(row.category,row.item_id)?'Figment releases November 27, 2026; shipping is due within 5 days after release or acceptance, whichever is later. ':'Shopper ships within 5 days of acceptance. '}First shopper to accept fulfills it. Owner can cancel and fully refund unassigned orders. Total includes shipping; existing processing is deducted from seller proceeds. No automatic cancellation.`}},
+           custom_text:{submit:{message:`Prepaid sourcing request. ${preorderReleaseDate?`Release date ${preorderReleaseDate}; shipping is due within 5 days after release or acceptance, whichever is later. `:'Shopper ships within 5 days of acceptance. '}First shopper to accept fulfills it. Owner can cancel and fully refund unassigned orders. Total includes shipping; existing processing is deducted from seller proceeds. No automatic cancellation.`}},
         },{idempotencyKey:`release-checkout:${row.id}`});
         await this.sql.query('UPDATE release_requests SET checkout_session_id=$2 WHERE id=$1',[row.id,session.id]);
       }
@@ -265,6 +278,7 @@ export class ReleaseRequests {
       const refunds=await this.stripe.refunds.list({charge:row.charge_id,limit:100});
       if(refunds.data.some(refund=>['pending','requires_action','succeeded'].includes(refund.status??'')))
         throw new MarketplaceError('A payment with a pending or completed refund cannot be accepted.',409);
+      const releaseDate=await futureReleaseDate(row.category,row.item_id);
       const {rows:[claimed]}=await this.sql.query(`UPDATE release_requests SET state='accepted',seller_id=$2,order_id=$1
         WHERE id=$1 AND state='open' RETURNING id`,[id,seller]);
       if(!claimed) throw new MarketplaceError('This request is no longer available.',409);
@@ -278,7 +292,7 @@ export class ReleaseRequests {
       [id,row.buyer_id,seller,row.item_id,row.title,account.stripe_account_id,row.item_cents,row.shipping_cents,row.gross_cents,
         row.fee_cents,row.platform_fee_cents,row.processing_fee_cents,row.fee_model,row.net_cents,
         row.checkout_session_id,row.payment_intent_id,row.charge_id,row.shipping_details,row.paid_at,SHIPPING_DEADLINE_POLICY.version,
-        releaseShippingNotBefore(row.category,row.item_id)?`${releaseShippingNotBefore(row.category,row.item_id)}T23:59:59-05:00`:null,row.shipping_quote]);
+        releaseDate?`${releaseDate} 23:59:59 America/New_York`:null,row.shipping_quote]);
       await notifyReleaseRequest(this.sql,id,'accepted');
       await enqueueMarketplaceEmails(this.sql,id,'paid');
     });

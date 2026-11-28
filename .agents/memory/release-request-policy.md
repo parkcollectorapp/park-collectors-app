@@ -35,6 +35,18 @@ shopper only: dismiss their opportunity and alert, leave the buyer's order
 open for everyone else, and do not refund or cancel it. First acceptance
 still wins atomically.
 
+Use “Preorder” only while an explicitly configured release date is still in
+the future in America/New_York. On the release date and afterward, label the
+same purchase path “Buy now”; do not disable buying when preorder status ends.
+
+**Why:** The owner wants preorders to stop when a release goes on sale and
+regular buying to take over without a gap.
+
+**How to apply:** Compare date-only releases using the Eastern calendar day.
+Switch the call-to-action, checkout copy, and release announcement wording at
+the date boundary. Keep the existing fulfillment deadline protection for
+preorders already paid or accepted.
+
 Use the same eligibility rules for the feed and owner pricing. Historical
 source formats that report park availability without an explicit status are
 not automatically ineligible.

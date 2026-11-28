@@ -11,7 +11,7 @@ import {
   type ReleaseRequestOfferInputCategory,
 } from '@workspace/api-client-react';
 import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
-import { isCalculatedRelease, releaseShippingNotBefore } from '@workspace/api-zod/marketplace-policy';
+import { isCalculatedRelease, isFutureReleaseDate } from '@workspace/api-zod/marketplace-policy';
 import './release-requests.css';
 
 export type OfferCategory = ReleaseRequestOfferInputCategory;
@@ -32,7 +32,7 @@ const errStatus = (e: unknown) => (e as { status?: number })?.status;
 const POLL = { refetchInterval: 30_000, refetchIntervalInBackground: false, refetchOnWindowFocus: 'always' as const, staleTime: 10_000 };
 
 /* ---------- Shared provider: one dashboard request for every card ---------- */
-const Offers = createContext<ReadonlyMap<string, ReleaseRequestOffer>>(new Map());
+const Offers = createContext<{ offers: ReadonlyMap<string, ReleaseRequestOffer>; now: Date }>({ offers: new Map(), now: new Date() });
 export function activeOfferMap(dashboard?: ReleaseRequestDashboard) {
   const map = new Map<string, ReleaseRequestOffer>();
   for (const o of dashboard?.offers ?? []) if (o.active) map.set(`${o.category}:${o.itemId}`, o);
@@ -41,15 +41,22 @@ export function activeOfferMap(dashboard?: ReleaseRequestDashboard) {
 export function ReleaseRequestProvider({ memberId, children }: { memberId?: string; children: ReactNode }) {
   const q = useGetReleaseRequests({ query: { queryKey: getGetReleaseRequestsQueryKey(), enabled: Boolean(memberId), retry: false, ...POLL } });
   const map = useMemo(() => memberId && !q.isError ? activeOfferMap(q.data) : new Map<string, ReleaseRequestOffer>(), [memberId, q.data, q.isError]);
-  return <Offers.Provider value={map}>{children}</Offers.Provider>;
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  return <Offers.Provider value={{ offers: map, now }}>{children}</Offers.Provider>;
 }
-export function RequestReleaseButton({ category, itemId, name, buyNow = false }: { category: OfferCategory; itemId: string; name: string; buyNow?: boolean }) {
-  const offer = useContext(Offers).get(`${category}:${itemId}`);
+export function RequestReleaseButton({ category, itemId, name, releaseDate, buyNow = false }: { category: OfferCategory; itemId: string; name: string; releaseDate?: string | null; buyNow?: boolean }) {
+  const { offers, now } = useContext(Offers);
+  const offer = offers.get(`${category}:${itemId}`);
+  const preorder = isFutureReleaseDate(releaseDate, now);
+  const label = preorder ? 'Preorder' : 'Buy now';
   if (!offer) return buyNow ? <Link href={`/release-requests?category=${encodeURIComponent(category)}&item=${encodeURIComponent(itemId)}`}
-    className="button-quiet rr-request-button" aria-label={`Buy now, ${name}, awaiting owner pricing`} data-testid={`button-request-release-${category}-${itemId}`}>
-    <PackageSearch size={15} aria-hidden="true" />Buy now <small> · Price pending</small>
+    className="button-quiet rr-request-button" aria-label={`${label}, ${name}, awaiting owner pricing`} data-testid={`button-request-release-${category}-${itemId}`}>
+    <PackageSearch size={15} aria-hidden="true" />{label} <small> · Price pending</small>
   </Link> : null;
-  const label = buyNow ? 'Buy now' : releaseShippingNotBefore(category,itemId) ? 'Preorder' : 'Request this release';
   return <Link href={`/release-requests?offer=${encodeURIComponent(offer.id)}`} className="button-quiet rr-request-button"
     aria-label={`${label}, ${name}, ${centsText(offer.itemCents)} plus calculated shipping`} data-testid={`button-request-release-${category}-${itemId}`}>
     <PackageSearch size={15} aria-hidden="true" />{label} · {centsText(offer.itemCents)} + shipping
@@ -89,7 +96,7 @@ function AddressFields({ address, update }: { address: MarketplaceDeliveryAddres
   </>;
 }
 
-function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseRequestOffer; memberId: string; requests: ReleaseRequest[]; close: () => void }) {
+function RequestCheckout({ offer, memberId, requests, close, preorder, releaseDate }: { offer: ReleaseRequestOffer; memberId: string; requests: ReleaseRequest[]; close: () => void; preorder: boolean; releaseDate?: string }) {
   const [address, setAddress] = useState(blankAddress);
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState('');
@@ -146,7 +153,7 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
       {calculated&&currentQuote&&!resumed&&<p className="rr-foot" role="status">{currentQuote.label}{currentQuote.estimated?' · Estimated using the app’s package defaults.':''} · Shipping calculated from EPCOT; final total shown before payment.</p>}
     </div>
     <ul className="rr-policy">
-      {releaseShippingNotBefore(offer.category,offer.itemId)&&<li><Clock size={15} aria-hidden="true" />Preorder: expected release November 27, 2026. Five-day ship-by target starts after release or acceptance, whichever is later. Late orders are not automatically canceled or refunded. Availability is not guaranteed.</li>}
+      {preorder&&releaseDate&&<li><Clock size={15} aria-hidden="true" />Preorder: expected release {releaseDateText(releaseDate)}. The five-day ship-by target starts after release or acceptance, whichever is later. Late orders are not automatically canceled or refunded. Availability is not guaranteed.</li>}
       {offer.category==='bucket'&&offer.itemId==='310'&&<li><Clock size={15} aria-hidden="true" />2026 Animal Kingdom re-release. Five-day ship-by target starts at acceptance; late orders are not automatically canceled or refunded. Availability is not guaranteed.</li>}
       <li><ShieldCheck size={15} aria-hidden="true" />You pay now. Your request then goes to every Disney Shopper and Reseller; the first to accept fulfills it.</li>
       <li><Clock size={15} aria-hidden="true" />Requests stay open until a shopper accepts or the owner cancels and refunds you.</li>
@@ -160,7 +167,7 @@ function RequestCheckout({ offer, memberId, requests, close }: { offer: ReleaseR
         }} />
         {needsQuote&&<button type="button" className="button-quiet" disabled={busy||quoteMutation.isPending||!/^\d{5}(-\d{4})?$/.test(address.postalCode)} onClick={calculate} data-testid="button-calculate-rr-shipping">{quoteMutation.isPending?'Calculating…':'Calculate shipping'}</button>}
         <label className="confirm-check"><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} data-testid="checkbox-request-terms" />I understand the owner can cancel and issue a full refund if a shopper cannot be found.</label>
-        <button className="button-gold form-submit" type="submit" disabled={!agreed || busy || blocked || needsQuote&&!currentQuote} data-testid="button-pay-request">{busy ? 'Opening secure checkout…' : needsQuote&&!currentQuote?'Calculate shipping to continue':`Pay ${centsText(total)} and preorder`}</button>
+        <button className="button-gold form-submit" type="submit" disabled={!agreed || busy || blocked || needsQuote&&!currentQuote} data-testid="button-pay-request">{busy ? 'Opening secure checkout…' : needsQuote&&!currentQuote?'Calculate shipping to continue':`Pay ${centsText(total)} and ${preorder ? 'preorder' : 'buy now'}`}</button>
       </fieldset>
     </form>
     {error && <p className="form-error" role="alert" data-testid="error-request-checkout">{error}</p>}
@@ -205,6 +212,7 @@ function ReturnVerifier({ requestId, dashboard }: { requestId: string; dashboard
 /* ---------- Cards ---------- */
 function StateChip({ state }: { state: string }) { return <span className={`rr-chip rr-chip-${state}`} data-testid={`status-request-${state}`}>{stateLabels[state] ?? state}</span>; }
 const dateText = (s: string | null) => s ? new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+const releaseDateText = (s: string) => new Date(`${s}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 function RequestRow({ r, children }: { r: ReleaseRequest; children?: ReactNode }) {
   return <article className="rr-ticket surface" data-testid={`card-request-${r.id}`}>
@@ -237,7 +245,7 @@ export function DeclineRequestButton({ r }: { r: ReleaseRequest }) {
   </div>;
 }
 
-function AcceptButton({ r }: { r: ReleaseRequest }) {
+function AcceptButton({ r, releaseDate }: { r: ReleaseRequest; releaseDate?: string }) {
   const qc = useQueryClient();
   const accept = useAcceptReleaseRequest();
   const [open, setOpen] = useState(false);
@@ -260,7 +268,7 @@ function AcceptButton({ r }: { r: ReleaseRequest }) {
   };
   if (!open) return <button type="button" className="button-gold rr-small" onClick={() => setOpen(true)} data-testid={`button-accept-request-${r.id}`}><HandCoins size={15} aria-hidden="true" />Accept request</button>;
   return <div className="rr-confirm" role="group" aria-label={`Confirm accepting ${r.title}`}>
-    <p>Accepting is binding: you agree to buy, pack, and ship this item to the buyer {releaseShippingNotBefore(r.category,r.itemId)?'by the five-day target after its November 27 release or acceptance, whichever is later':'by the five-day target after acceptance'}. A missed target does not automatically cancel or refund the order. It becomes a normal order in My orders, and payout is released after delivery.</p>
+    <p>Accepting is binding: you agree to buy, pack, and ship this item to the buyer {releaseDate?`by the five-day target after its ${releaseDateText(releaseDate)} release or acceptance, whichever is later`:'by the five-day target after acceptance'}. A missed target does not automatically cancel or refund the order. It becomes a normal order in My orders, and payout is released after delivery.</p>
     <div className="money-row"><span>Your net proceeds after seller fees</span><strong data-testid={`text-net-${r.id}`}>{r.sellerNetCents != null ? centsText(r.sellerNetCents) : 'Shown after acceptance'}</strong></div>
     <label className="confirm-check"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} data-testid={`checkbox-accept-${r.id}`} />I commit to the ship-by target stated above and accept the net proceeds above.</label>
     <div className="rr-ticket-actions">
@@ -356,6 +364,7 @@ function OwnerPricing({ offers, initialKey = '' }: { offers: ReleaseRequestOffer
 
 /* ---------- Page ---------- */
 export function ReleaseRequestsPage() {
+  const { now } = useContext(Offers);
   const search = useSearch();
   const [, setLocation] = useLocation();
   const params = new URLSearchParams(search);
@@ -366,6 +375,17 @@ export function ReleaseRequestsPage() {
   const returned = params.get('request');
   const q = useGetReleaseRequests({ query: { queryKey: getGetReleaseRequestsQueryKey(), ...POLL } });
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey() } });
+  const releasesQuery = useGetReleases({ query: { queryKey: getGetReleasesQueryKey(), refetchInterval: 60_000, refetchOnWindowFocus: 'always' } });
+  const futureReleaseDates = useMemo(() => {
+    const dates = new Map<string, string>();
+    for (const bucket of releasesQuery.data ?? []) {
+      if (bucket.releaseDate && isFutureReleaseDate(bucket.releaseDate, now)) dates.set(`bucket:${bucket.id}`, bucket.releaseDate);
+    }
+    for (const item of upcomingReferenceReleases()) {
+      if (item.releaseDate && isFutureReleaseDate(item.releaseDate, now)) dates.set(`${item.category}:${item.id}`, item.releaseDate);
+    }
+    return dates;
+  }, [releasesQuery.data, now]);
   const d = q.data;
   const pendingReturn = returned ? d?.requests.find(r => r.id === returned) : undefined;
   const fastPoll = returned && (!pendingReturn || pendingReturn.state === 'checkout');
@@ -377,6 +397,7 @@ export function ReleaseRequestsPage() {
   if (q.isError || !d) return <>{header}<div className="empty-panel"><ShieldCheck size={26} /><h3 className="story">Requests are taking a moment</h3><p>{errMessage(q.error, 'We could not load release requests.')}</p><button className="button-quiet" type="button" onClick={() => void q.refetch()} data-testid="button-retry-requests">Try again</button></div></>;
 
   const offer = d.offers.find(o => o.active && (offerId ? o.id === offerId : targetKey && `${o.category}:${o.itemId}` === targetKey));
+  const offerReleaseDate = offer ? futureReleaseDates.get(`${offer.category}:${offer.itemId}`) : undefined;
   const mine = d.requests.filter(r => r.isMine);
   const opportunities = d.requests.filter(r => !r.isMine && !r.declined && r.state === 'open');
   const myAccepted = d.isShopper ? d.requests.filter(r => !r.isMine && r.state === 'accepted') : [];
@@ -392,14 +413,14 @@ export function ReleaseRequestsPage() {
       <p>The owner must set and enable a selling price for this release before you can place a prepaid order. No order or payment has been created.</p>
       {d.isOwner && <a href="#rr-owner-title" className="button-gold rr-small">Set this release’s price</a>}
     </div>}
-    {offer && me?.id && <RequestCheckout key={`${me.id}:${offer.id}`} offer={offer} memberId={me.id} requests={mine} close={closeOffer} />}
+    {offer && me?.id && <RequestCheckout key={`${me.id}:${offer.id}`} offer={offer} memberId={me.id} requests={mine} close={closeOffer} preorder={Boolean(offerReleaseDate)} releaseDate={offerReleaseDate} />}
 
     <section className="rr-section" aria-labelledby="rr-avail-title">
       <div className="rr-section-head"><div className="eyebrow">OPEN FOR REQUESTS</div><h2 className="story" id="rr-avail-title">Releases you can request</h2></div>
       {activeOffers.length ? <div className="rr-offer-grid">{activeOffers.map(o => <article key={o.id} className="rr-offer surface" data-testid={`card-offer-${o.id}`}>
         <span className="eyebrow">{offerCategoryLabels[o.category]}</span><h3 className="story">{o.title}</h3>
         <p className="rr-offer-price">{centsText(o.itemCents)}<small> + shipping calculated before payment</small></p>
-        <Link href={`/release-requests?offer=${encodeURIComponent(o.id)}`} className="button-gold rr-small" data-testid={`link-request-offer-${o.id}`}><PackageSearch size={15} aria-hidden="true" />Buy now</Link>
+        <Link href={`/release-requests?offer=${encodeURIComponent(o.id)}`} className="button-gold rr-small" data-testid={`link-request-offer-${o.id}`}><PackageSearch size={15} aria-hidden="true" />{futureReleaseDates.has(`${o.category}:${o.itemId}`)?'Preorder':'Buy now'}</Link>
       </article>)}</div> : <div className="empty-panel"><div className="empty-icon"><Sparkles size={22} /></div><h3 className="story">No releases open for requests</h3><p>When the owner prices a new release, it appears here and on its catalog card.</p></div>}
     </section>
 
@@ -411,7 +432,7 @@ export function ReleaseRequestsPage() {
 
     {d.isShopper && <section className="rr-section" aria-labelledby="rr-shop-title">
       <div className="rr-section-head"><div className="eyebrow">FOR DISNEY SHOPPERS &amp; RESELLERS</div><h2 className="story" id="rr-shop-title">Paid requests waiting</h2><p>The buyer has already paid. The first shopper to accept wins the order. Declining dismisses a request only for you; other shoppers can still accept. Buyer details are shared only after you accept.</p></div>
-      {opportunities.length ? <div className="rr-list">{opportunities.map(r => <RequestRow key={r.id} r={r}><AcceptButton r={r} /><DeclineRequestButton r={r} /></RequestRow>)}</div>
+      {opportunities.length ? <div className="rr-list">{opportunities.map(r => <RequestRow key={r.id} r={r}><AcceptButton r={r} releaseDate={futureReleaseDates.get(`${r.category}:${r.itemId}`)} /><DeclineRequestButton r={r} /></RequestRow>)}</div>
         : <div className="empty-panel"><p>No open requests right now. This list refreshes on its own.</p></div>}
       {myAccepted.length > 0 && <div className="rr-list">{myAccepted.map(r => <RequestRow key={r.id} r={r}><Link href="/orders" className="text-link">Fulfill in My orders</Link></RequestRow>)}</div>}
       <p className="rr-foot">Payouts require completed Stripe payout setup on your <Link href="/reseller" className="text-link">reseller dashboard</Link>.</p>

@@ -82,7 +82,7 @@ export async function sendReleaseRequestEmail(email:string,key:string,opportunit
   if(!from) throw new Error('Member email sender is not configured.');
   const link='https://buckets.herewegovacations.com/release-requests';
   const text=opportunity
-    ? 'A buyer has paid for a new-release sourcing request. The first eligible shopper to accept gets the order. Review the item, included shipping, seller proceeds and ship-by target before accepting. Preorders use a 5-day target after release or acceptance, whichever is later; other requests use a 5-day target after acceptance.'
+    ? 'A buyer has paid for a new-release sourcing request. The first eligible shopper to accept gets the order. Review the item, included shipping, seller proceeds and ship-by target before accepting. If the item has not been released yet, the 5-day target starts after release or acceptance, whichever is later; otherwise it starts after acceptance.'
     : 'Your prepaid release request has an update. Sign in to view its acceptance or refund status.';
   const response=await connectors.proxy('resend','/emails',{
     method:'POST',headers:{'Idempotency-Key':key},

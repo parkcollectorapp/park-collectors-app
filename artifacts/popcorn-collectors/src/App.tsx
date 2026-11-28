@@ -217,7 +217,7 @@ function BucketCard({ bucket, owned = false, wishlisted = false, onOwn, onWish }
       </div>
       {bucket.id === '310' && bucket.isNew && <p className="bucket-meta">2026 re-release · Available at Disney’s Animal Kingdom</p>}
       {!bucket.isNew && bucket.id !== '310' && <CatalogBuyNow category="bucket" itemId={bucket.id} name={bucket.name}/>}
-      <RequestReleaseButton category="bucket" itemId={bucket.id} name={bucket.name} buyNow={bucket.isNew || bucket.id === '310'}/>
+      <RequestReleaseButton category="bucket" itemId={bucket.id} name={bucket.name} releaseDate={bucket.releaseDate} buyNow={bucket.isNew || bucket.id === '310'}/>
       {onOwn && <BucketMarketplaceEntry bucketId={bucket.id} signedIn />}
     </div>
   </article>;

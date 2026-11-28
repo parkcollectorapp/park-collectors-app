@@ -7,26 +7,27 @@ import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 
 const mocks=vi.hoisted(()=>({
   dashboard:{isOwner:false,isShopper:false,offers:[],requests:[]} as ReleaseRequestDashboard,
-  decline:vi.fn(),checkout:vi.fn(),save:vi.fn(),
+  decline:vi.fn(),checkout:vi.fn(),save:vi.fn(),releases:[] as any[],
 }));
 vi.mock('@workspace/api-client-react',async importOriginal=>({
   ...await importOriginal<typeof import('@workspace/api-client-react')>(),
   useGetReleaseRequests:()=>({data:mocks.dashboard,isLoading:false,isError:false,refetch:vi.fn()}),
   useGetMyProfile:()=>({data:{id:'buyer'}}),
-  useGetReleases:()=>({data:[],isLoading:false}),
+   useGetReleases:()=>({data:mocks.releases,isLoading:false}),
   useSaveReleaseRequestOffer:()=>({mutate:mocks.save,isPending:false}),
   useCheckoutReleaseRequest:()=>{mocks.checkout();return {mutate:vi.fn(),isPending:false};},
   useDeclineReleaseRequest:()=>({mutate:mocks.decline,isPending:false}),
 }));
 const wrap=(ui:React.ReactNode,client=new QueryClient({defaultOptions:{queries:{retry:false}}}))=>
-  <QueryClientProvider client={client}>{ui}</QueryClientProvider>;
+  <QueryClientProvider client={client}><ReleaseRequestProvider memberId="buyer">{ui}</ReleaseRequestProvider></QueryClientProvider>;
 beforeEach(()=>{
   mocks.dashboard={isOwner:false,isShopper:false,offers:[],requests:[]};
+  mocks.releases=[];
   vi.clearAllMocks();
   sessionStorage.clear();
   window.history.replaceState(null,'','/release-requests');
 });
-afterEach(cleanup);
+afterEach(()=>{cleanup();vi.useRealTimers();});
 
 it('shows Buy now for unpriced new releases in every category without inventing a price',()=>{
   const categories=['bucket','sippers','pins','loungefly','medallions','ears'] as const;
@@ -49,11 +50,40 @@ it('opens an active owner-set price instead of a seller listing',()=>{
   expect(link.textContent).toContain('Buy now · $30.00 + shipping');
 });
 
-it('shows the updated Figment preorder price with calculated shipping',()=>{
+it('shows Preorder only before the configured release date',()=>{
+  vi.useFakeTimers({now:new Date('2026-11-26T12:00:00-05:00')});
+  mocks.releases=[{id:'369',releaseDate:'2026-11-27'}];
   mocks.dashboard.offers=[{id:'figment-offer',version:'v2',category:'bucket',itemId:'369',title:'Figment Holiday Sweater',itemCents:6500,shippingCents:0,active:true}];
-  render(wrap(<ReleaseRequestProvider memberId="buyer"><RequestReleaseButton category="bucket" itemId="369" name="Figment Holiday Sweater" buyNow /></ReleaseRequestProvider>));
+  render(wrap(<ReleaseRequestProvider memberId="buyer"><RequestReleaseButton category="bucket" itemId="369" name="Figment Holiday Sweater" releaseDate="2026-11-27" /></ReleaseRequestProvider>));
+  expect(screen.getByRole('link',{name:'Preorder, Figment Holiday Sweater, $65.00 plus calculated shipping'}).textContent).toContain('Preorder');
+});
+
+it('switches Figment to Buy now when its release date has passed',()=>{
+  vi.useFakeTimers({now:new Date('2026-11-28T12:00:00-05:00')});
+  mocks.dashboard.offers=[{id:'figment-offer',version:'v2',category:'bucket',itemId:'369',title:'Figment Holiday Sweater',itemCents:6500,shippingCents:0,active:true}];
+  render(wrap(<ReleaseRequestProvider memberId="buyer"><RequestReleaseButton category="bucket" itemId="369" name="Figment Holiday Sweater" releaseDate="2026-11-27" /></ReleaseRequestProvider>));
   const link=screen.getByRole('link',{name:'Buy now, Figment Holiday Sweater, $65.00 plus calculated shipping'});
   expect(link.textContent).toContain('Buy now · $65.00 + shipping');
+  expect(screen.queryByRole('link',{name:/Preorder, Figment Holiday Sweater/})).toBeNull();
+});
+
+it('removes preorder copy from checkout after the release date',()=>{
+  vi.useFakeTimers({now:new Date('2026-11-28T12:00:00-05:00')});
+  mocks.dashboard.offers=[{id:'figment-offer',version:'v2',category:'bucket',itemId:'369',title:'Figment Holiday Sweater',itemCents:6500,shippingCents:0,active:true}];
+  window.history.replaceState(null,'','/release-requests?offer=figment-offer');
+  render(wrap(<ReleaseRequestsPage/>));
+  expect(screen.queryByText(/Preorder: expected release/)).toBeNull();
+  expect(screen.getByTestId('link-request-offer-figment-offer').textContent).toContain('Buy now');
+});
+
+it('marks a future-dated priced release as Preorder on checkout',()=>{
+  vi.useFakeTimers({now:new Date('2026-11-26T12:00:00-05:00')});
+  mocks.releases=[{id:'369',releaseDate:'2026-11-27'}];
+  mocks.dashboard.offers=[{id:'figment-offer',version:'v2',category:'bucket',itemId:'369',title:'Figment Holiday Sweater',itemCents:6500,shippingCents:0,active:true}];
+  window.history.replaceState(null,'','/release-requests?offer=figment-offer');
+  render(wrap(<ReleaseRequestsPage/>));
+  expect(screen.getByText(/Preorder: expected release November 27, 2026/)).toBeDefined();
+  expect(screen.getByTestId('link-request-offer-figment-offer').textContent).toContain('Preorder');
 });
 
 it('does not expose a checkout or create a purchase while an owner price is missing',()=>{

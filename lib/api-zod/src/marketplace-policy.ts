@@ -78,6 +78,21 @@ export function releaseShippingNotBefore(category: string, itemId: string): stri
   return category === "bucket" && itemId === FIGMENT_HOLIDAY_PREORDER.itemId ? FIGMENT_HOLIDAY_PREORDER.releaseDate : null;
 }
 
+export function isFutureReleaseDate(releaseDate: string | null | undefined, now = new Date()): boolean {
+  if (!releaseDate) return false;
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  return releaseDate > today;
+}
+
+export function isPreorderAvailable(category: string, itemId: string, now = new Date()): boolean {
+  return isFutureReleaseDate(releaseShippingNotBefore(category, itemId), now);
+}
+
 export const BUNDLE_SAVINGS = { minimumItems: 3, platformDiscountPercent: 20, maximumItems: 20 } as const;
 
 // A listing/set is one purchase unit. A set of pins is not three purchases.

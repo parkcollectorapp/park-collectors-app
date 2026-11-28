@@ -70,7 +70,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
           <Link href={`/wishlist/${category}`} className="text-link">View my {category === 'pins' ? 'pin' : catalog.label.toLowerCase()} wish list</Link>
         </div>
         {!newRelease && <CatalogBuyNow category={item.category} itemId={item.id} name={item.name}/>}
-        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name} buyNow={newRelease}/>
+        <RequestReleaseButton category={item.category} itemId={item.id} name={item.name} releaseDate={item.releaseDate} buyNow={newRelease}/>
         <div className="gold-line" />
         <div className="ref-source">
           <span className="eyebrow">SOURCES</span>

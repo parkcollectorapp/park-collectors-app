@@ -1,8 +1,8 @@
 type Event={id?:string;member_id:string;kind:string;source_id:string;thread_id:string|null};
-import { FIGMENT_HOLIDAY_PREORDER } from "@workspace/api-zod/marketplace-policy";
+import { FIGMENT_HOLIDAY_PREORDER, isFutureReleaseDate } from "@workspace/api-zod/marketplace-policy";
 
 // Safe summaries shared by push and the private inbox: no message text or contact details.
-export function notificationPayload(event:Event){
+export function notificationPayload(event:Event, now = new Date()){
   if(event.kind==='order_delivery')return{memberId:event.member_id,title:'Your order is ready for delivery review',
     body:'The carrier reports delivery. Check your item, report any problems, or accept delivery to release seller funds. Then leave an optional seller review.',
     url:`/orders?order=${encodeURIComponent(event.source_id)}`,tag:`order-delivery:${event.source_id}`};
@@ -11,7 +11,9 @@ export function notificationPayload(event:Event){
     url:`/orders?order=${encodeURIComponent(event.source_id)}`,tag:`order-issue:${event.source_id}`};
   if(event.kind==='release_announcement'&&event.source_id===FIGMENT_HOLIDAY_PREORDER.itemId)
     return{memberId:event.member_id,title:'New Figment Holiday Sweater bucket',
-      body:'Coming to EPCOT November 27! Preorder for $65 plus shipping calculated before payment. Sourcing is not guaranteed.',
+      body:isFutureReleaseDate(FIGMENT_HOLIDAY_PREORDER.releaseDate,now)
+        ?'Coming to EPCOT November 27! Preorder for $65 plus shipping calculated before payment. Sourcing is not guaranteed.'
+        :'Released at EPCOT November 27! Buy now for $65 plus shipping calculated before payment. Sourcing is not guaranteed.',
       url:`/bucket/${FIGMENT_HOLIDAY_PREORDER.itemId}`,tag:`bucket-release:${event.source_id}`};
   if(event.kind==='release_request')return{memberId:event.member_id,title:'Paid release request available',
     body:'A buyer has paid. The first eligible shopper to accept gets this order. Open requests to review.',url:'/release-requests',tag:`release-request:${event.source_id}`};
