@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { SELLER_BUNDLE_COPY } from '@/lib/marketplaceBundle';
 import type { ListingInput } from '@workspace/api-client-react';
 import { centsLabel, quote } from '@/lib/marketplaceMoney';
@@ -5,6 +6,8 @@ import { FEE_COPY, FUNDS_COPY } from './Marketplace';
 import { CANCELLATION_FORMULA, SELLER_SHIPPING_POLICY, cancellationPreview } from '@/lib/shippingPolicy';
 
 export function ListingSaleFields({ form, setForm }: { form: ListingInput; setForm: (form: ListingInput) => void }) {
+  const [priceInput, setPriceInput] = useState(() => form.price > 0 ? String(form.price) : '');
+  const [quantityInput, setQuantityInput] = useState(() => form.price > 0 ? String(form.quantityAvailable ?? 1) : '');
   const exampleShipping = 15;
   const amounts = quote(form.price || 0, exampleShipping, form);
   const cancelPreview = cancellationPreview(amounts.itemCents, amounts.shippingCents);
@@ -19,13 +22,21 @@ export function ListingSaleFields({ form, setForm }: { form: ListingInput; setFo
     {form.saleUnit === 'set' && form.productCategory === 'pin' && <label>Pins in this set<input className="input-night" type="number" min="2" max="1000" step="1" required value={form.itemCount ?? 2}
       onChange={e => setForm({ ...form, itemCount: Math.max(2, Math.min(1000, Math.trunc(Number(e.target.value) || 2))) })} /></label>}
     {form.saleUnit === 'set' && form.productCategory === 'medallion' && <p>This listing contains 4 Medallions.</p>}
-    <label>Quantity available<input className="input-night" type="number" min="1" max="1000" step="1" required value={form.quantityAvailable ?? 1}
-      onChange={e => setForm({ ...form, quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(Number(e.target.value) || 1))) })} data-testid="input-quantity-available" />
+    <label>Quantity available<input className="input-night" type="number" min="1" max="1000" step="1" required value={quantityInput}
+      onChange={e => {
+        const value = e.target.value;
+        setQuantityInput(value);
+        setForm({ ...form, quantityAvailable: value === '' ? 0 : Math.max(1, Math.min(1000, Math.trunc(Number(value) || 0))) });
+      }} data-testid="input-quantity-available" />
       <small className="order-meta">How many identical {form.saleUnit === 'set' ? 'sets' : 'units'} you have in stock (1-1000).{form.saleUnit === 'set' ? ' This is separate from the number of pieces in each set.' : ''}</small></label>
     <label className="confirm-check"><input type="checkbox" checked={form.bundleEligible !== false} onChange={e => setForm({ ...form, bundleEligible: e.target.checked })} data-testid="checkbox-bundle-eligible" />
       <span>Eligible for bundling. Buyers can combine this with your other listings, or buy more than one, in a single shipment.</span></label>
-    <label>{(form.quantityAvailable ?? 1) > 1 ? 'Unit price in USD (each)' : 'Item price in USD'}<input className="input-night" type="number" min="0.50" step="0.01" required value={form.price}
-      onChange={e => setForm({ ...form, price: Number(e.target.value) })} data-testid="input-price" /></label>
+    <label>{(form.quantityAvailable ?? 1) > 1 ? 'Unit price in USD (each)' : 'Item price in USD'}<input className="input-night" type="number" min="0.50" step="0.01" required value={priceInput}
+      onChange={e => {
+        const value = e.target.value;
+        setPriceInput(value);
+        setForm({ ...form, price: value === '' ? 0 : Number(value) });
+      }} data-testid="input-price" /></label>
     <label>Ship-from ZIP (private)<input className="input-night" required inputMode="numeric" pattern="[0-9]{5}(-[0-9]{4})?"
       maxLength={10} value={form.sellerZip ?? ''} onChange={e => setForm({ ...form, sellerZip: e.target.value || null })} data-testid="input-seller-zip" /></label>
     <label>Boxed package weight in ounces (optional)<input className="input-night" type="number" min="1" max="1120" step="0.01"
