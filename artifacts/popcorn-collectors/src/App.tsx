@@ -96,6 +96,7 @@ import { CatalogCategoryPage, CatalogChooser } from '@/components/CatalogChooser
 import { ReferenceWishlistPage, WishlistNav } from '@/components/ReferenceWishlist';
 import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
 import { ListingCatalogMatch } from '@/components/ListingCatalogMatch';
+import { CatalogImageSelect } from '@/components/CatalogImageSelect';
 import { MarketplaceOffersPanel } from '@/components/MarketplaceOffers';
 import { MarketplaceBundle } from '@/components/MarketplaceBundle';
 import { CategorySelector } from '@/components/CategorySelector';
@@ -663,7 +664,16 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
           ? <><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder={nonBucket ? 'Enter the collectible name' : 'Enter the popcorn bucket name'} /></label><button type="button" className="text-button" data-testid="button-choose-catalog-item" onClick={() => { setUncatalogedItem(false); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Choose a catalog item instead</button></>
           : nonBucket
             ? <><ListingCatalogMatch form={form} onChange={setForm} parkBrand={listingParkBrand} /><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Enter an uncataloged item</button></>
-            : <><label>Bucket<select className="input-night" data-testid="select-listing-bucket" value={form.bucketId} onChange={e => setForm({ ...form, bucketId: e.target.value, itemTitle: '' })}><option value="">Choose from catalog</option>{buckets?.filter(b => matchesBucketParkBrand(b, listingParkBrand)).map(b => <option key={b.id} value={b.id}>{b.name} ({b.year})</option>)}</select></label><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Enter an uncataloged bucket</button></>}
+            : <><CatalogImageSelect
+              label="Bucket"
+              options={(buckets ?? []).filter(bucket => matchesBucketParkBrand(bucket, listingParkBrand)).map(bucket => ({
+                id: bucket.id, name: bucket.name, year: bucket.year, imageUrl: bucket.imageUrl,
+              }))}
+              value={form.bucketId}
+              placeholder="Choose from catalog"
+              testId="select-listing-bucket"
+              onChange={bucketId => setForm({ ...form, bucketId, itemTitle: '' })}
+            /><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Enter an uncataloged bucket</button></>}
         <label>Offer type<select className="input-night" value={form.type} onChange={e => { setForm({ ...form, type: e.target.value as ListingInput['type'] }); setShippingAccepted(false); }}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
         <ListingPhotoPicker photoIds={form.photoIds}
           onChange={patch => { setForm(current => ({ ...current, ...patch })); setError(''); }} onBusy={setPhotosBusy} />

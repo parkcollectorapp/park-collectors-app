@@ -28,12 +28,17 @@ it('lets a seller select the matching item and pre-fills its title', () => {
   const form = referenceSaleInput(pins[0]!.id)!;
   const onChange = vi.fn();
   render(<ListingCatalogMatch form={form} onChange={onChange} />);
-  const select = screen.getByTestId('select-listing-catalog-match');
-  expect((select as HTMLSelectElement).value).toBe(form.referenceItemId);
-  fireEvent.change(select, { target: { value: pins[1]!.id } });
+  const picker = screen.getByTestId('select-listing-catalog-match');
+  expect(picker.textContent).toContain(pins[0]!.name);
+  fireEvent.click(picker);
+  const withPhoto = pins.find(pin => pin.imageUrl);
+  expect(withPhoto).toBeTruthy();
+  expect(screen.getAllByTestId(`img-catalog-option-${withPhoto!.id}`).some(image => image.getAttribute('src') === withPhoto!.imageUrl)).toBe(true);
+  fireEvent.click(screen.getByTestId(`select-listing-catalog-match-option-${pins[1]!.id}`));
   expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ referenceItemId: pins[1]!.id, itemTitle: pins[1]!.name }));
-  expect(screen.queryByRole('option', { name: /Stitch Christmas Tree Sipper/ })).toBeNull();
-  fireEvent.change(select, { target: { value: '' } });
+  expect(screen.queryByText(/Stitch Christmas Tree Sipper/)).toBeNull();
+  fireEvent.click(picker);
+  fireEvent.click(screen.getByTestId('select-listing-catalog-match-clear'));
   expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ referenceItemId: null, itemTitle: '' }));
 });
 
@@ -46,6 +51,7 @@ it('filters owner-approved catalog additions by Other parks', () => {
   }];
   const pin = referenceCatalogItems.find(i => i.category === 'pins')!;
   render(<ListingCatalogMatch form={referenceSaleInput(pin.id)!} onChange={vi.fn()} parkBrand="other" />);
-  expect(screen.getByRole('option', { name: 'Cedar Point Festival Pin (2026)' })).toBeTruthy();
-  expect(screen.queryByRole('option', { name: /Universal Studios/ })).toBeNull();
+  fireEvent.click(screen.getByTestId('select-listing-catalog-match'));
+  expect(screen.getByTestId('select-listing-catalog-match-option-test-cedarpoint-pin')).toBeTruthy();
+  expect(screen.queryByText(/Universal Studios/)).toBeNull();
 });
