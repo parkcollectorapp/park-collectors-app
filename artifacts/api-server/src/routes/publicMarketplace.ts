@@ -96,6 +96,7 @@ router.get("/listings", routeFailure(async (req, res) => {
         ? row.photo_ids.map((photoId: string) => `/api/marketplace/listing-photos/${encodeURIComponent(photoId)}`)
         : new Date(row.created_at) < SELLER_PHOTO_RULE_STARTED_AT && row.catalog_image_url ? [row.catalog_image_url] : [],
       sellerName: row.seller_name, type: "sale", price: Number(row.price),
+      sellerZip: row.seller_zip ?? null,
       quantityAvailable: row.quantity_available, bundleEligible: row.bundle_eligible,
       status: "listed", reviewStatus: "approved",
       condition: row.condition, notes: publicNotes(row.notes), createdAt: row.created_at.toISOString(),

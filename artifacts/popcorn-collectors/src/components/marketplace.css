@@ -16,6 +16,19 @@
 .payout-head{display:flex;gap:.7rem;align-items:center;color:#e7c56f}
 .market-warning{display:flex;gap:.45rem;align-items:flex-start;color:#f2d47f;background:rgba(231,197,111,.1);border:1px solid #8e6a57;padding:.6rem .8rem;border-radius:.7rem;font-size:.9rem}
 .listing-money{display:grid;gap:.3rem;margin-top:.6rem;font-size:.9rem}
+.marketplace-listing-compact{display:grid;gap:10px;align-content:start}
+.marketplace-listing-photo{position:relative;min-width:0}
+.listing-gallery-compact .listing-main-photo{height:clamp(210px,30vw,330px);margin:0;background:radial-gradient(ellipse at center,#292544,#111126)}
+.listing-gallery-compact .listing-photo-thumbnails{margin-top:7px;gap:6px}
+.listing-gallery-compact .listing-photo-thumbnails img{width:54px;height:54px}
+.marketplace-listing-photo .listing-engagement{position:absolute;top:8px;left:8px;right:8px;justify-content:flex-end;gap:6px;margin:0;pointer-events:none}
+.marketplace-listing-photo .listing-view-count,.marketplace-listing-photo .listing-favorite{pointer-events:auto;padding:6px 9px;border:1px solid rgba(231,197,111,.36);border-radius:999px;background:rgba(15,13,34,.88);color:#f5e8c0}
+.marketplace-listing-photo .listing-favorite{margin-left:auto}
+.listing-money-compact{margin:0;gap:7px}
+.listing-money-compact .listing-compact-price{font-size:21px;color:#f3d781}
+.listing-money-compact .listing-ship-origin{font-size:12px;color:#c7c0d2}
+.listing-money-compact .buy-button{margin-top:2px}
+.marketplace-listing-compact .listing-share{margin-top:0}
 .money-row{display:flex;justify-content:space-between;gap:.5rem;color:#c2bdd4}
 .money-total{color:#fff9e9;border-top:1px solid #5c5677;padding-top:.3rem}
 .money-net{color:#bdd9bd;font-size:.85rem}

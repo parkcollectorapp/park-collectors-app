@@ -590,7 +590,8 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
         price: Number(row.price),
         shippingPrice: Number(row.shippingPrice ?? 0),
         reviewNote: row.memberId === viewerId || owner ? row.reviewNote : "",
-        sellerZip: row.memberId === viewerId ? row.sellerZip : undefined,
+        sellerZip: row.memberId === viewerId || (row.status === "listed" && row.reviewStatus === "approved")
+          ? row.sellerZip : undefined,
         packageWeightOz: row.memberId === viewerId && row.packageWeightOz != null ? Number(row.packageWeightOz) : undefined,
         createdAt: row.createdAt.toISOString(),
       })),

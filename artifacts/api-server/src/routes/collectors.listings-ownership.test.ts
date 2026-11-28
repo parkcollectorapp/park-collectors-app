@@ -223,7 +223,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
             body: JSON.stringify({ decision, version, note }),
           });
         const visibleTo = async (user: string) => (await (await request("GET", undefined, user)).json() as
-          Array<{ id: string; reviewStatus: string; reviewNote: string }>).find(row => row.id === created.id);
+          Array<{ id: string; reviewStatus: string; reviewNote: string; sellerZip?: string | null }>).find(row => row.id === created.id);
         assert.equal(await visibleTo(otherId), undefined);
         assert.ok(await visibleTo(ownerId));
         assert.ok(await visibleTo(adminId), "owners can review pending listings");
@@ -232,6 +232,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
         assert.equal((await review(adminId, "approve", created.reviewVersion)).status, 200);
         assert.equal(await alertCount(),1,"approval atomically creates the wishlist alert");
         assert.equal((await visibleTo(otherId))?.reviewStatus, "approved");
+        assert.equal((await visibleTo(otherId))?.sellerZip, "30301", "approved public listings expose the seller's confirmed ship-from ZIP");
         const updated = await (await request("PUT", created.id, ownerId, { ...listingInput, notes: "Changed after approval" })).json() as {
           reviewStatus: string; reviewVersion: number;
         };

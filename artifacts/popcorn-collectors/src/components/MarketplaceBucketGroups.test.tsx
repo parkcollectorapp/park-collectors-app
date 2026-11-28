@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const offer = (id: number, bucketId: string, price: number, memberId = `seller-${id}`): Listing => ({
   id: String(id), bucketId, bucketName: 'Mickey Elf', price, memberId,
-  memberName: memberId, condition: 'Excellent', type: 'sale', photoUrls: [],
+  memberName: memberId, condition: 'Excellent', type: 'sale', sellerZip: id === 1 ? '30301' : '90210', photoUrls: [],
   notes: '', createdAt: '2026-10-27T12:00:00Z',
 });
 
@@ -21,7 +21,8 @@ describe('marketplace bucket grouping', () => {
     render(<MarketplaceBucketGroups listings={listings} renderListing={listing =>
       <article key={listing.id}>{listing.memberName}: ${listing.price}</article>} />);
     expect(screen.getAllByTestId('marketplace-bucket-311')).toHaveLength(1);
-    expect(screen.getByText('2 listings available')).toBeTruthy();
+    expect(screen.getByText('From $35.00')).toBeTruthy();
+    expect(screen.getByText('Ships from ZIP 30301')).toBeTruthy();
     expect(screen.getByText('seller-1: $35')).toBeTruthy();
     expect(screen.getByText('seller-2: $42')).toBeTruthy();
     const details = screen.getByTestId('marketplace-bucket-311');
@@ -41,7 +42,8 @@ describe('marketplace bucket grouping', () => {
     expect(groupMarketplaceListings([])).toEqual([]);
     render(<MarketplaceBucketGroups listings={[offer(2, '311', 42)]} renderListing={listing =>
       <article key={listing.id}>{listing.memberName}</article>} />);
-    expect(screen.getByText('1 listing available')).toBeTruthy();
+    expect(screen.getByText('From $42.00')).toBeTruthy();
+    expect(screen.getByText('Ships from ZIP 90210')).toBeTruthy();
     expect(screen.queryByText('seller-1')).toBeNull();
   });
 
@@ -64,7 +66,7 @@ describe('marketplace bucket grouping', () => {
     expect(groups.map(g => [g.key, g.offers.length])).toEqual([['pin:figment pin', 2], ['ears:figment pin', 1], ['311', 1], ['30', 1]]);
     render(<MarketplaceBucketGroups listings={listings.slice(0, 3)} renderListing={l => <article key={l.id}>{l.id}</article>} />);
     expect(screen.queryByText('View catalog bucket')).toBeNull();
-    expect(screen.getByTestId('text-group-category-pin:figment pin').textContent).toBe('Pins');
+    expect(screen.getByTestId('marketplace-bucket-pin:figment pin').querySelector('.sr-only')?.textContent).toContain('Pins');
   });
 
   it('shows uncataloged buckets by seller title without linking to a catalog page', () => {
@@ -74,8 +76,9 @@ describe('marketplace bucket grouping', () => {
     };
     render(<MarketplaceBucketGroups listings={[listing]} renderListing={item =>
       <article key={item.id}>{item.memberName}</article>} />);
-    expect(screen.getByText('Cedar Point Holiday Bucket')).toBeTruthy();
-    expect(screen.getByText('Other bucket')).toBeTruthy();
+    const group = screen.getByTestId('marketplace-bucket-bucket:cedar point holiday bucket');
+    expect(group.querySelector('.marketplace-bucket-photo img')).toBeNull();
+    expect(group.querySelector('.sr-only')?.textContent).toContain('Other bucket');
     expect(screen.queryByText('View catalog bucket')).toBeNull();
   });
 });

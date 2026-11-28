@@ -1259,6 +1259,8 @@ export interface PublicMarketplaceListing {
   sellerName: string;
   type: PublicMarketplaceListingType;
   price: number;
+  /** @nullable */
+  sellerZip: string | null;
   /** @minimum 1 */
   quantityAvailable: number;
   bundleEligible: boolean;

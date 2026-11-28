@@ -67,21 +67,29 @@ export function PayoutArea() {
   return <><PayoutCard /><CancellationBalance /></>;
 }
 
-export function ListingMoney({ item, isOwn, signedIn = true, guestCheckout = false, marketplaceListings }: { item: Listing; isOwn: boolean; signedIn?: boolean; guestCheckout?: boolean; marketplaceListings?: Listing[] }) {
+export function ListingMoney({ item, isOwn, signedIn = true, guestCheckout = false, marketplaceListings, compact = false }: { item: Listing; isOwn: boolean; signedIn?: boolean; guestCheckout?: boolean; marketplaceListings?: Listing[]; compact?: boolean }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  if (item.type === 'trade') return <div className="listing-money"><strong>Trade only</strong></div>;
+  if (item.type === 'trade') return <div className={`listing-money ${compact ? 'listing-money-compact' : ''}`}>
+    <strong>Trade only</strong>
+    {compact && <span className="listing-ship-origin" data-testid={`text-ship-from-${item.id}`}>Ships from ZIP {item.sellerZip || 'not provided'}</span>}
+  </div>;
   const q = quote(item.price, 15, item);
   const status = item.status ?? 'listed';
   const approved = item.reviewStatus === 'approved';
-  return <div className="listing-money" data-testid={`money-listing-${item.id}`}>
-    <div className="money-row"><span>{(item.quantityAvailable ?? 1) > 1 ? 'Unit price (each)' : 'Item'}</span><span>{centsLabel(q.itemCents)}</span></div>
-    {(item.quantityAvailable ?? 1) > 1 && <span data-testid={`text-stock-${item.id}`}>{item.quantityAvailable} available</span>}
-    {item.bundleEligible === false && <span className="order-meta" data-testid={`text-not-bundle-${item.id}`}>Not eligible for bundling</span>}
-    {item.saleUnit === 'set' && <span>Set of {item.itemCount} {item.productCategory === 'pin' ? 'Pins' : 'Medallions'}</span>}
-    <div className="money-row"><span>Shipping</span><span>Calculated at checkout</span></div>
-    {isOwn && !item.sellerZip && <span className="market-warning">Edit this listing to add your private ship-from ZIP before buyers can check out.</span>}
-    {status !== 'listed' && <span className="order-pill">{status === 'reserved' ? 'Checkout in progress' : 'Sold'}</span>}
-    {status === 'listed' && !approved && <span className={`order-pill review-pill review-${item.reviewStatus ?? 'pending'}`} data-testid={`status-listing-approval-${item.id}`}>{item.reviewStatus === 'rejected' ? 'Changes needed' : 'Awaiting owner approval'}</span>}
+  return <div className={`listing-money ${compact ? 'listing-money-compact' : ''}`} data-testid={`money-listing-${item.id}`}>
+    {compact
+      ? <strong className="listing-compact-price">{centsLabel(q.itemCents)}</strong>
+      : <>
+        <div className="money-row"><span>{(item.quantityAvailable ?? 1) > 1 ? 'Unit price (each)' : 'Item'}</span><span>{centsLabel(q.itemCents)}</span></div>
+        {(item.quantityAvailable ?? 1) > 1 && <span data-testid={`text-stock-${item.id}`}>{item.quantityAvailable} available</span>}
+        {item.bundleEligible === false && <span className="order-meta" data-testid={`text-not-bundle-${item.id}`}>Not eligible for bundling</span>}
+        {item.saleUnit === 'set' && <span>Set of {item.itemCount} {item.productCategory === 'pin' ? 'Pins' : 'Medallions'}</span>}
+        <div className="money-row"><span>Shipping</span><span>Calculated at checkout</span></div>
+        {isOwn && !item.sellerZip && <span className="market-warning">Edit this listing to add your private ship-from ZIP before buyers can check out.</span>}
+        {status !== 'listed' && <span className="order-pill">{status === 'reserved' ? 'Checkout in progress' : 'Sold'}</span>}
+        {status === 'listed' && !approved && <span className={`order-pill review-pill review-${item.reviewStatus ?? 'pending'}`} data-testid={`status-listing-approval-${item.id}`}>{item.reviewStatus === 'rejected' ? 'Changes needed' : 'Awaiting owner approval'}</span>}
+      </>}
+    {compact && <span className="listing-ship-origin" data-testid={`text-ship-from-${item.id}`}>Ships from ZIP {item.sellerZip || 'not provided'}</span>}
     {!isOwn && (signedIn || guestCheckout) && status === 'listed' && approved && (item.quantityAvailable ?? 1) > 0 && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
     <MakeOfferButton item={item} isOwn={isOwn} signedIn={signedIn} />
     {checkoutOpen && <Suspense fallback={<p role="status">Preparing secure checkout…</p>}><MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} guest={guestCheckout} marketplaceListings={marketplaceListings} /></Suspense>}

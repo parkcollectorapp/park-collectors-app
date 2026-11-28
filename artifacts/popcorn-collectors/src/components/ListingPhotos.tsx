@@ -6,14 +6,14 @@ import './listing-photos.css';
 
 const allowed = ['image/jpeg', 'image/png', 'image/webp'];
 
-export function ListingPhotos({ listing }: { listing: Listing }) {
+export function ListingPhotos({ listing, compact = false }: { listing: Listing; compact?: boolean }) {
   const [selected, setSelected] = useState(0);
   const urls = listing.photoUrls ?? [];
   const index = selected < urls.length ? selected : 0;
   if (!urls.length) return <div className="listing-photo-empty">Seller photos required</div>;
-  return <div className="listing-gallery">
+  return <div className={`listing-gallery ${compact ? 'listing-gallery-compact' : ''}`}>
     <img className="listing-main-photo" src={photoSrc(urls[index])} alt={listing.bucketName} loading="lazy" />
-    <span className="listing-photo-label">Seller photos</span>
+    {!compact && <span className="listing-photo-label">Seller photos</span>}
     {urls.length > 1 && <div className="listing-photo-thumbnails" aria-label="Listing photos">{urls.map((url, i) =>
       <button type="button" key={url} onClick={() => setSelected(i)} aria-label={`View photo ${i + 1}`} aria-pressed={index === i}>
         <img src={photoSrc(url)} alt={`Photo ${i + 1}`} loading="lazy" />

@@ -26,6 +26,14 @@ describe('marketplace money', () => {
     expect(html).not.toMatch(/platform fee|processing|your net|seller net|2\.99|text-net/i);
     expect(FUNDS_COPY).not.toMatch(/fee|processing/i);
   });
+  it('shows only the item price and confirmed ship-from ZIP in compact marketplace cards', () => {
+    const item = { id: 'compact-location', type: 'sale', price: 60, sellerZip: '30301', status: 'listed', reviewStatus: 'approved' } as Listing;
+    const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><ListingMoney item={item} isOwn={false} compact /></QueryClientProvider>);
+    expect(html).toContain('$60.00');
+    expect(html).toContain('Ships from ZIP 30301');
+    expect(html).not.toContain('Calculated at checkout');
+    expect(html).not.toContain('Unit price (each)');
+  });
   it('computes flat per-bucket and transaction processing with integer cent rounding', () => {
     expect(quote(19.99, 5.01)).toEqual({ itemCents: 1999, shippingCents: 501, grossCents: 2500, platformFeeCents: 500, processingFeeCents: 105, feeCents: 605, netCents: 1895 });
     expect(quote(10.1, 0).feeCents).toBe(560);

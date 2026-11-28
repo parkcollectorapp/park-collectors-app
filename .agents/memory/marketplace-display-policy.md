@@ -3,11 +3,17 @@ name: Marketplace bucket grouping
 description: One marketplace entry per catalog design, with separate seller offers underneath.
 ---
 
-Show one marketplace entry for each bucket design, with its individual listings underneath. Preserve each listing's seller, photos, price, condition, management controls, and checkout.
+Show one marketplace entry for each design, with its individual listings underneath. Public marketplace cards should visually show the listing photos, price, and ship-from ZIP as the location; keep checkout and offer controls available.
 
 **Why:** The owner explicitly requested that multiple listings of the same bucket not appear as duplicate bucket entries.
 
 **How to apply:** Group using canonical catalog identity, never name alone; identically named historical designs can be distinct buckets. Do not merge actual listing or order records.
+
+The owner approved exposing sellers’ full ship-from ZIP codes on public marketplace listings. Hide seller names, item condition, notes, and other descriptive details from those public cards, while preserving essential purchase, offer, share, save, and view-count controls.
+
+**Why:** The owner asked that Marketplace show listing photos, price, and ship-from ZIP for location, and explicitly chose full public ZIP display after being told it reveals the seller’s area.
+
+**How to apply:** Expose ZIP only for active, approved listings in public marketplace responses. Keep private, pending, removed, and historical listing ZIPs restricted to the seller; do not expose contact details or full street addresses.
 
 Every new or edited marketplace listing requires owner approval before other
 members can see or buy it, across all product categories and sale/trade types.

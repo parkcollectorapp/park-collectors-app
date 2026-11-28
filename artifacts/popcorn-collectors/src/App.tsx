@@ -504,7 +504,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const publicListings = publicListingsQuery.data?.map(item => ({
     ...item, memberId: '', memberName: item.sellerName,
     photoSource: 'upload' as const,
-    photoIds: [], shippingPrice: 0, sellerZip: undefined, packageWeightOz: undefined,
+    photoIds: [], shippingPrice: 0, packageWeightOz: undefined,
     reviewNote: '', reviewVersion: 1, inventoryVersion: 1,
   })) as Listing[] | undefined;
   const listings = isSignedIn ? memberListings.data : publicListings;
@@ -588,16 +588,31 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
    const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (needsShippingAcknowledgment(form.type, shippingAccepted)) { setError('Please acknowledge the shipping expectations before submitting your listing.'); return; } const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Choose the item\'s condition.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput({ ...form, condition: storeListingCondition(form.condition, form.productCategory, lanyardIncluded) }) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => setWithdrawing(listing);
   const nonBucket = !isBucketCategory(form.productCategory);
-  const card = (item: Listing) => <article key={item.id} className="listing-card surface" data-testid={`card-listing-${item.id}`}>
-    <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-category" data-testid={`text-category-${item.id}`}>{categoryLabel(item)}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
-    {!resellerDashboard && <MarketplaceListingEngagement listingId={item.id} viewCount={item.viewCount} isFavorited={item.isFavorited} signedIn={Boolean(isSignedIn)} canFavorite={!profile || profile.id !== item.memberId} />}
-    <ListingPhotos listing={item} />
-    <h2 className="story">{item.bucketName}</h2>{!resellerDashboard && <><div className="listing-by">Shared by {isSignedIn ? <><Link href={`/members/${item.memberId}`}>{item.memberName}</Link><SellerRatingSummary sellerId={item.memberId} /></> : <span>{item.memberName}</span>}</div>{isSignedIn && <div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>}</>}
-    {profile?.id === item.memberId && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={profile?.id === item.memberId} signedIn={Boolean(isSignedIn)} guestCheckout={!isSignedIn} marketplaceListings={listings} />
-    {item.notes && <p className="listing-notes">{item.notes}</p>}
-    {isApproved(item) && item.status === 'listed' && <ShareListingButton id={item.id} name={item.bucketName} />}
-    {profile?.id === item.memberId && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>{isApproved(item) ? 'Edit' : 'Edit & resubmit'}</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}{item.status === 'listed' && <button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Cancel / delete</button>}</div>}
-  </article>;
+  const card = (item: Listing) => {
+    const compact = !ownOnly && !resellerDashboard;
+    const isOwn = profile?.id === item.memberId;
+    return <article key={item.id} className={`listing-card surface ${compact ? 'marketplace-listing-compact' : ''}`} data-testid={`card-listing-${item.id}`}>
+      {compact ? <>
+        <span className="sr-only">{item.bucketName} listing</span>
+        <div className="marketplace-listing-photo">
+          <ListingPhotos listing={item} compact />
+          <MarketplaceListingEngagement listingId={item.id} viewCount={item.viewCount} isFavorited={item.isFavorited} signedIn={Boolean(isSignedIn)} canFavorite={!profile || profile.id !== item.memberId} />
+        </div>
+        <ListingMoney item={item} compact isOwn={isOwn} signedIn={Boolean(isSignedIn)} guestCheckout={!isSignedIn} marketplaceListings={listings} />
+        {item.type === 'trade' && isSignedIn && <div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>}
+        {isApproved(item) && item.status === 'listed' && <ShareListingButton id={item.id} name={item.bucketName} />}
+      </> : <>
+        <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-category" data-testid={`text-category-${item.id}`}>{categoryLabel(item)}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
+        {!resellerDashboard && <MarketplaceListingEngagement listingId={item.id} viewCount={item.viewCount} isFavorited={item.isFavorited} signedIn={Boolean(isSignedIn)} canFavorite={!profile || profile.id !== item.memberId} />}
+        <ListingPhotos listing={item} />
+        <h2 className="story">{item.bucketName}</h2>{!resellerDashboard && <><div className="listing-by">Shared by {isSignedIn ? <><Link href={`/members/${item.memberId}`}>{item.memberName}</Link><SellerRatingSummary sellerId={item.memberId} /></> : <span>{item.memberName}</span>}</div>{isSignedIn && <div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>}</>}
+        {isOwn && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={isOwn} signedIn={Boolean(isSignedIn)} guestCheckout={!isSignedIn} marketplaceListings={listings} />
+        {item.notes && <p className="listing-notes">{item.notes}</p>}
+        {isApproved(item) && item.status === 'listed' && <ShareListingButton id={item.id} name={item.bucketName} />}
+        {isOwn && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>{isApproved(item) ? 'Edit' : 'Edit & resubmit'}</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}{item.status === 'listed' && <button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Cancel / delete</button>}</div>}
+      </>}
+    </article>;
+  };
   if (sharedListingId) {
     const shared = split.publicListings.find(item => item.id === sharedListingId);
     return <>
@@ -627,7 +642,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
      {!resellerDashboard && <h2 className="story" aria-live="polite">{collectorCategoryLabel(marketCategory)} · {isLoading ? 'Loading…' : isError ? 'Count unavailable' : marketSearch.trim() ? `${shown.length} ${shown.length === 1 ? 'match' : 'matches'}` : `${marketCounts[marketCategory]} ${marketCounts[marketCategory] === 1 ? 'item' : 'items'}`}</h2>}
     {resellerDashboard && <div className="filters-row reseller-filters" role="group" aria-label="Filter by category"><span className="filter-label"><Filter size={15} /> Category</span><label className="select-wrap"><span className="sr-only">Category</span><select value={categoryFilter} data-testid="select-category-filter" onChange={e => setCategoryFilter(e.target.value as ProductCategory | '')}><option value="">All categories</option>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select><ChevronDown size={14} /></label><span className="results-meta">{shown.length} of {ownListings.length} listings</span></div>}
     {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : shown.length
-      ? resellerDashboard ? <div className="listing-grid">{shown.map(card)}</div> : <MarketplaceBucketGroups listings={shown} buckets={buckets} renderListing={card} showCatalogLink={Boolean(isSignedIn)} />
+      ? resellerDashboard ? <div className="listing-grid">{shown.map(card)}</div> : <MarketplaceBucketGroups listings={shown} buckets={buckets} renderListing={card} />
        : <EmptyState title={resellerDashboard ? (ownListings.length ? 'Nothing in this category' : 'No listings just yet') : marketSearch.trim() ? 'No matching listings' : savedOnly ? 'No saved listings yet' : `No ${collectorCategoryLabel(marketCategory).toLowerCase()} listed right now`} detail={resellerDashboard ? (ownListings.length ? 'Try another category or create a new listing.' : 'Your listings will appear here once you post a piece.') : marketSearch.trim() ? 'Try a different item name, seller, condition, or detail—or clear the search to see every listing in this category.' : savedOnly ? 'Save a marketplace listing with the heart button and it will appear here.' : marketplaceListings.length ? 'Choose another category above, or list a piece of your own.' : 'The exchange will grow as collectors post pieces for sale or trade.'} icon={savedOnly ? Heart : Bookmark} action={isSignedIn ? <button className="button-quiet" onClick={() => reset()}>Create a listing</button> : undefined} />}
     </section>
     <div className="community-note"><LockKeyhole size={16} /><span>Connect with care. Sale payments happen only through platform Stripe checkout. No direct payments, and never share payment details in public notes.</span></div>
