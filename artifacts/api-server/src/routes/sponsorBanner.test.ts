@@ -5,17 +5,28 @@ import { mock, test, before, after } from "node:test";
 import express, { type Request } from "express";
 
 const stored = {
-  headline: "Collector event",
-  message: "Meet nearby collectors.",
-  imageUrl: "",
-  linkUrl: "https://example.com/event",
-  linkLabel: "Details",
+  headline: "Disney World Vacations",
+  message: "Plan your Walt Disney World vacation with Here We Go Vacations.",
+  imageUrl: "/sponsor/here-we-go-vacations.jpg",
+  linkUrl: "https://www.herewegovacations.com/disney-family-trips",
+  linkLabel: "Explore Disney trips",
   active: true,
 };
+let persisted: typeof stored | null = null;
+const queryCalls: string[] = [];
 const pool = {
   query: async (sql: string, values?: unknown[]) => {
-    if (sql.includes("INSERT INTO owner_sponsor_banner")) return { rows: [stored] };
-    if (sql.includes("SELECT headline")) return { rows: [stored] };
+    queryCalls.push(sql);
+    if (sql.includes("ON CONFLICT (id) DO NOTHING")) {
+      persisted ??= { ...stored };
+      return { rows: persisted ? [persisted] : [] };
+    }
+    if (sql.includes("ON CONFLICT (id) DO UPDATE")) {
+      const [headline, message, imageUrl, linkUrl, linkLabel, active] = values as [string, string, string, string, string, boolean];
+      persisted = { headline, message, imageUrl, linkUrl, linkLabel, active };
+      return { rows: [persisted] };
+    }
+    if (sql.includes("SELECT headline")) return { rows: persisted ? [persisted] : [] };
     return { rows: [] };
   },
 };
@@ -50,17 +61,32 @@ const request = (path: string, method = "GET", body?: unknown, owner = false) =>
   body: body ? JSON.stringify(body) : undefined,
 });
 
-test("sponsor content is public, updates require owner access, and destinations must use HTTPS", async () => {
+test("seeds the Here We Go ad only when absent and keeps it publicly visible", async () => {
   const publicResponse = await request("/collectors/sponsor-banner");
   assert.equal(publicResponse.status, 200);
-  assert.equal((await publicResponse.json() as typeof stored).headline, stored.headline);
+  assert.deepEqual(await publicResponse.json(), stored);
+  assert.equal(queryCalls.filter((sql) => sql.includes("ON CONFLICT (id) DO NOTHING")).length, 1);
+});
 
+test("owner edits accept a local sponsor logo but destinations remain HTTPS-only", async () => {
   assert.equal((await request("/collectors/admin/sponsor-banner", "PUT", payload)).status, 403);
   assert.equal((await request("/collectors/admin/sponsor-banner", "PUT", {
     ...payload, linkUrl: "javascript:alert(1)",
+  }, true)).status, 400);
+  assert.equal((await request("/collectors/admin/sponsor-banner", "PUT", {
+    ...payload, imageUrl: "//example.com/unsafe.jpg",
   }, true)).status, 400);
 
   const saved = await request("/collectors/admin/sponsor-banner", "PUT", payload, true);
   assert.equal(saved.status, 200);
   assert.equal((await saved.json() as typeof stored).active, true);
+});
+
+test("owner can disable the default ad without it being re-seeded", async () => {
+  assert.equal((await request("/collectors/admin/sponsor-banner", "PUT", {
+    ...stored,
+    active: false,
+  }, true)).status, 200);
+  const response = await request("/collectors/sponsor-banner");
+  assert.equal((await response.json() as typeof stored).active, false);
 });

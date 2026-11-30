@@ -35,6 +35,29 @@ describe("sponsor banner", () => {
     expect(link.getAttribute("rel")).toContain("noopener");
   });
 
+  it("renders the Here We Go Vacations ad as a looping, clearly sponsored banner", async () => {
+    const banner = {
+      headline: "Disney World Vacations",
+      message: "Plan your Walt Disney World vacation with Here We Go Vacations.",
+      imageUrl: "/sponsor/here-we-go-vacations.jpg",
+      linkUrl: "https://www.herewegovacations.com/disney-family-trips",
+      linkLabel: "Explore Disney trips",
+      active: true,
+    };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(banner), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    })));
+    setup(<SponsorBanner />);
+    const sponsored = await screen.findByRole("complementary", { name: "Sponsored" });
+    expect(sponsored.classList.contains("sponsor-banner-animated")).toBe(true);
+    expect(sponsored.textContent).toContain("Sponsored");
+    expect(sponsored.textContent).toContain("Disney World Vacations");
+    expect(sponsored.textContent).toContain("Plan your Walt Disney World vacation with Here We Go Vacations.");
+    expect(sponsored.querySelector("img")?.getAttribute("src")).toBe("/sponsor/here-we-go-vacations.jpg");
+    expect(screen.getByRole("link", { name: "Explore Disney trips" }).getAttribute("href"))
+      .toBe("https://www.herewegovacations.com/disney-family-trips");
+  });
+
   it("lets the owner turn the banner off and saves without exposing controls publicly", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify(initialBanner), { status: 200 }))
@@ -49,5 +72,19 @@ describe("sponsor banner", () => {
     expect(saveRequest.method).toBe("PUT");
     expect(JSON.parse(String(saveRequest.body)).active).toBe(false);
     expect((await screen.findByRole("status")).textContent).toContain("Sponsor banner saved.");
+  });
+
+  it("allows the owner to save a root-relative sponsor image URL", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(initialBanner), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...initialBanner, imageUrl: "/sponsor/here-we-go-vacations.jpg" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    setup(<OwnerSponsorBannerEditor />);
+    const imageField = await screen.findByLabelText("Image URL (optional)");
+    fireEvent.change(imageField, { target: { value: "/sponsor/here-we-go-vacations.jpg" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save sponsor banner" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const [, saveRequest] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(JSON.parse(String(saveRequest.body)).imageUrl).toBe("/sponsor/here-we-go-vacations.jpg");
   });
 });

@@ -44,8 +44,9 @@ export function SponsorBanner() {
   const banner = query.data;
   if (query.isLoading || query.isError || !banner?.active) return null;
   return (
-    <aside className="sponsor-banner" aria-label="Sponsored">
-      {banner.imageUrl && <img src={banner.imageUrl} alt="" />}
+    <aside className="sponsor-banner sponsor-banner-animated" aria-label="Sponsored">
+      <span className="sponsor-banner-shimmer" aria-hidden="true" />
+      {banner.imageUrl && <img className="sponsor-banner-logo" src={banner.imageUrl} alt="" />}
       <div className="sponsor-banner-copy">
         <span className="sponsor-label"><Megaphone size={13} aria-hidden="true" /> Sponsored</span>
         <strong>{banner.headline}</strong>
@@ -105,7 +106,7 @@ export function OwnerSponsorBannerEditor() {
         <form className="sponsor-editor-form" onSubmit={submit}>
           <label>Headline<input className="input-night" maxLength={100} value={draft.headline} onChange={event => setDraft({ ...draft, headline: event.target.value })} /></label>
           <label>Message<textarea className="input-night" rows={2} maxLength={220} value={draft.message} onChange={event => setDraft({ ...draft, message: event.target.value })} /></label>
-          <label>Image URL (optional)<input className="input-night" type="url" placeholder="https://…" value={draft.imageUrl} onChange={event => setDraft({ ...draft, imageUrl: event.target.value })} /></label>
+          <label>Image URL (optional)<input className="input-night" type="text" placeholder="/sponsor/your-logo.jpg or https://…" value={draft.imageUrl} onChange={event => setDraft({ ...draft, imageUrl: event.target.value })} /></label>
           <label>Destination URL<input className="input-night" type="url" placeholder="https://…" value={draft.linkUrl} onChange={event => setDraft({ ...draft, linkUrl: event.target.value })} /></label>
           <label>Button label<input className="input-night" maxLength={40} value={draft.linkLabel} onChange={event => setDraft({ ...draft, linkLabel: event.target.value })} /></label>
           <label className="sponsor-editor-toggle">
