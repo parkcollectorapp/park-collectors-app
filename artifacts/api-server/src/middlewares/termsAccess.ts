@@ -7,7 +7,8 @@ export async function termsAccess(req: Request, res: Response, next: NextFunctio
   const protectedArea = ["/collectors", "/storage", "/marketplace"].some(
     prefix => req.path === prefix || req.path.startsWith(`${prefix}/`));
   const allowed = req.path === "/collectors/me" || req.path === "/collectors/terms" ||
-    req.path === "/collectors/terms/arbitration-opt-out";
+    req.path === "/collectors/terms/arbitration-opt-out" ||
+    (req.path === "/collectors/sponsor-banner" && req.method === "GET");
   if (!protectedArea || allowed) return next();
   const id = currentUserId(req);
   // The collector-profile middleware still handles unauthenticated requests.

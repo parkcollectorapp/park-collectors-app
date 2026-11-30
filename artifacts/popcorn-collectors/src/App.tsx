@@ -102,6 +102,7 @@ import { MarketplaceBundle } from '@/components/MarketplaceBundle';
 import { CategorySelector } from '@/components/CategorySelector';
 import { collectorCategoryLabel, listingCollectorCategory, marketplaceGroupCounts, type CollectorCategory } from '@/lib/collectorCategories';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
+import { OwnerSponsorBannerEditor, SponsorBanner } from '@/components/SponsorBanner';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const GuestMarketplaceOrderPage = lazy(() => import('./components/GuestMarketplaceOrder').then(module => ({ default: module.GuestMarketplaceOrderPage })));
@@ -143,7 +144,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
 }
 
 function Ribbon() {
-  return <div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="The Park Collectors App home"><span className="header-wordmark">The Park Collectors App</span></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div>;
+  return <div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><div className="ribbon-content"><SponsorBanner /><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="The Park Collectors App home"><span className="header-wordmark">The Park Collectors App</span></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div></div>;
 }
 
 const nav = [
@@ -826,6 +827,7 @@ function Admin() {
   return <>
     <TitleBlock eyebrow="OWNER'S DESK" title="Owner dashboard" desc="The community at a glance. Admin access is confirmed by the server, never the browser." />
     <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+    <OwnerSponsorBannerEditor />
     <p className="community-note"><Link href="/release-requests" className="text-link" data-testid="link-owner-release-requests">Release orders: pricing, cancellations &amp; refunds</Link></p>
     <Suspense fallback={<div className="signed-out-panel surface" role="status" data-testid="status-owner-tools-loading">Loading owner tools…</div>}>
       <OwnerDashboardTools ownerId={me?.id} />
