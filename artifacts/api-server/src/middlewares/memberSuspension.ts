@@ -4,7 +4,10 @@ import { currentUserId } from "../lib/collectorAccess";
 
 export async function memberSuspension(req: Request, res: Response, next: NextFunction) {
   if (res.headersSent) return;
-  if (req.path === "/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4") {
+  if (
+    req.path === "/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4" ||
+    req.path === "/storage/public-objects/sponsor-videos/here-we-go-vacations-background.mp4"
+  ) {
     return next();
   }
   // Leave public policies, account-deletion requests, carrier/Stripe webhooks and

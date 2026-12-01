@@ -8,7 +8,7 @@ const stored = {
   headline: "Disney World Vacations",
   message: "Plan your Walt Disney World vacation with Here We Go Vacations.",
   imageUrl: "/sponsor/here-we-go-vacations.jpg",
-  videoUrl: "/api/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
+  videoUrl: "/api/storage/public-objects/sponsor-videos/here-we-go-vacations-background.mp4",
   linkUrl: "https://www.herewegovacations.com/disney-family-trips",
   linkLabel: "Explore Disney trips",
   active: true,

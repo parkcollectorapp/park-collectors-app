@@ -7,14 +7,17 @@ import { ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
+const publicSponsorVideos = [
+  "sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
+  "sponsor-videos/here-we-go-vacations-background.mp4",
+] as const;
 
-router.get(
-  "/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
-  async (req: Request, res: Response) => {
+for (const videoPath of publicSponsorVideos) {
+  router.get(
+    `/storage/public-objects/${videoPath}`,
+    async (_req: Request, res: Response) => {
     try {
-      const file = await objectStorageService.searchPublicObject(
-        "sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
-      );
+      const file = await objectStorageService.searchPublicObject(videoPath);
       if (!file) {
         res.status(404).json({ error: "File not found" });
         return;
@@ -33,11 +36,12 @@ router.get(
         res.end();
       }
     } catch (error) {
-      req.log.error({ err: error }, "Error serving public sponsor video");
+      _req.log.error({ err: error }, "Error serving public sponsor video");
       res.status(500).json({ error: "Failed to serve sponsor video" });
     }
-  },
-);
+    },
+  );
+}
 
 router.get(
   "/storage/public-objects/*filePath",

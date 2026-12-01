@@ -31,7 +31,7 @@ describe("sponsor banner", () => {
       status: 200, headers: { "Content-Type": "application/json" },
     })));
     setup(<SponsorBanner />);
-    const banner = await screen.findByRole("complementary", { name: "Sponsored" });
+    const banner = await screen.findByRole("complementary", { name: "Sponsored advertisements" });
     expect(banner.textContent).toContain("Local pin trading event");
     const link = screen.getByRole("link", { name: "See details" });
     expect(link.getAttribute("href")).toBe("https://example.com/event");
@@ -43,7 +43,7 @@ describe("sponsor banner", () => {
       headline: "Disney World Vacations",
       message: "Plan your Walt Disney World vacation with Here We Go Vacations.",
       imageUrl: "/sponsor/here-we-go-vacations.jpg",
-      videoUrl: "/api/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
+       videoUrl: "/api/storage/public-objects/sponsor-videos/here-we-go-vacations-background.mp4",
       linkUrl: "https://www.herewegovacations.com/disney-family-trips",
       linkLabel: "Explore Disney trips",
       active: true,
@@ -52,18 +52,36 @@ describe("sponsor banner", () => {
       status: 200, headers: { "Content-Type": "application/json" },
     })));
     setup(<SponsorBanner />);
-    const sponsored = await screen.findByRole("complementary", { name: "Sponsored" });
-    expect(sponsored.classList.contains("sponsor-banner-player")).toBe(true);
+    const sponsored = await screen.findByRole("complementary", { name: "Sponsored advertisements" });
+    expect(sponsored.classList.contains("sponsor-banner-full")).toBe(true);
     const video = sponsored.querySelector("video");
     expect(video?.getAttribute("src")).toBe(banner.videoUrl);
     expect(video?.autoplay).toBe(true);
     expect(video?.muted).toBe(true);
     expect(video?.loop).toBe(true);
     expect(video?.playsInline).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Pause ad" }));
-    expect(screen.getByRole("button", { name: "Play ad" })).toBeDefined();
-    expect(screen.getByRole("link", { name: "Sponsored: Disney World Vacations. Explore Disney trips." }).getAttribute("href"))
+    fireEvent.click(screen.getByRole("button", { name: "Pause advertisement rotation" }));
+    expect(screen.getByRole("button", { name: "Resume advertisement rotation" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Explore Disney trips" }).getAttribute("href"))
       .toBe("https://www.herewegovacations.com/disney-family-trips");
+  });
+
+  it("lets collectors switch to the popcorn bucket guide ad", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      ...initialBanner,
+      active: true,
+      imageUrl: "/sponsor/here-we-go-vacations.jpg",
+      videoUrl: "/api/storage/public-objects/sponsor-videos/here-we-go-vacations-background.mp4",
+      linkUrl: "https://www.herewegovacations.com/disney-family-trips",
+      linkLabel: "Explore Disney trips",
+    }), { status: 200, headers: { "Content-Type": "application/json" } })));
+    setup(<SponsorBanner />);
+    await screen.findByRole("complementary", { name: "Sponsored advertisements" });
+    fireEvent.click(screen.getByRole("button", { name: "Next advertisement" }));
+    expect(screen.getByText("2025 Unofficial Popcorn Bucket Collectors Guide")).toBeDefined();
+    expect(screen.getByText("Walt Disney World Edition")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Find it on Amazon" }).getAttribute("href"))
+      .toContain("amazon.com/s?k=");
   });
 
   it("lets the owner turn the banner off and saves without exposing controls publicly", async () => {

@@ -43,17 +43,22 @@ after(async () => {
   await once(server, "close");
 });
 
-test("allows public reads of the one sponsor video used in the app header", async () => {
-  const response = await fetch(`${base}/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4`);
-  assert.equal(response.status, 200);
-  assert.equal(response.headers.get("content-type"), "video/mp4");
-  assert.equal(response.headers.get("cache-control"), "public, max-age=86400");
-  assert.equal(await response.text(), "video-bytes");
-  assert.equal(searchPublicObject.mock.callCount(), 1);
+test("allows public reads of only the approved sponsor video assets", async () => {
+  for (const videoPath of [
+    "sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
+    "sponsor-videos/here-we-go-vacations-background.mp4",
+  ]) {
+    const response = await fetch(`${base}/storage/public-objects/${videoPath}`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "video/mp4");
+    assert.equal(response.headers.get("cache-control"), "public, max-age=86400");
+    assert.equal(await response.text(), "video-bytes");
+  }
+  assert.equal(searchPublicObject.mock.callCount(), 2);
 });
 
 test("keeps catalog photos behind collector sign-in", async () => {
   const response = await fetch(`${base}/storage/public-objects/bucket-photos/1.jpg`);
   assert.equal(response.status, 401);
-  assert.equal(searchPublicObject.mock.callCount(), 1);
+  assert.equal(searchPublicObject.mock.callCount(), 2);
 });

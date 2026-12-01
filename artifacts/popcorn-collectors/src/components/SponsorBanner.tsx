@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Megaphone } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Megaphone, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export type SponsorBannerData = {
@@ -22,6 +22,9 @@ const emptyBanner: SponsorBannerData = {
   linkLabel: "Learn more",
   active: false,
 };
+
+const guideAmazonUrl =
+  "https://www.amazon.com/s?k=2025+Unofficial+Popcorn+Bucket+Collectors+Guide+Walt+Disney+World+Edition";
 
 async function loadBanner(): Promise<SponsorBannerData | null> {
   const response = await fetch("/api/collectors/sponsor-banner", { credentials: "include" });
@@ -47,45 +50,92 @@ export function SponsorBanner() {
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [paused, setPaused] = useState(reducedMotion);
+  const [rotationPaused, setRotationPaused] = useState(reducedMotion);
+  const [activeAd, setActiveAd] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const banner = query.data;
+  const guideAd: SponsorBannerData = {
+    headline: "2025 Unofficial Popcorn Bucket Collectors Guide",
+    message: "Walt Disney World Edition",
+    imageUrl: "",
+    videoUrl: "",
+    linkUrl: guideAmazonUrl,
+    linkLabel: "Find it on Amazon",
+    active: true,
+  };
+  const ads = banner ? [banner, guideAd] : [];
+  const currentAd = ads[activeAd] ?? banner;
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     if (paused) video.pause();
     else void video.play()?.catch(() => setPaused(true));
-  }, [paused, banner?.videoUrl]);
+  }, [paused, currentAd?.videoUrl]);
+  useEffect(() => {
+    setPaused(reducedMotion || rotationPaused);
+  }, [activeAd, reducedMotion, rotationPaused]);
+  useEffect(() => {
+    if (rotationPaused || reducedMotion || ads.length < 2) return;
+    const timer = window.setInterval(() => setActiveAd((current) => (current + 1) % ads.length), 10000);
+    return () => window.clearInterval(timer);
+  }, [ads.length, reducedMotion, rotationPaused]);
   if (query.isLoading || query.isError || !banner?.active) return null;
-  if (banner.videoUrl) {
+  if (currentAd) {
     return (
-      <aside className="sponsor-banner sponsor-banner-player" aria-label="Sponsored">
-        <div className="sponsor-player-frame">
-          <a
-            className="sponsor-player-link"
-            href={banner.linkUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Sponsored: ${banner.headline}. ${banner.linkLabel}.`}
-          >
-            <video
-              ref={videoRef}
-              src={banner.videoUrl}
-              autoPlay={!paused}
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster={banner.imageUrl}
-              aria-hidden="true"
-            />
+      <aside className={`sponsor-banner sponsor-banner-full ${activeAd === 1 ? "sponsor-banner-guide" : ""}`} aria-label="Sponsored advertisements">
+        {currentAd.videoUrl && (
+          <video
+            ref={videoRef}
+            className="sponsor-banner-background-video"
+            src={currentAd.videoUrl}
+            autoPlay={!paused}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={currentAd.imageUrl}
+            aria-hidden="true"
+          />
+        )}
+        <span className="sponsor-banner-shade" aria-hidden="true" />
+        <div className="sponsor-banner-inner" data-testid={`sponsor-ad-slide-${activeAd === 0 ? "vacations" : "guide"}`}>
+          {activeAd === 0 && currentAd.imageUrl ? (
+            <img className="sponsor-banner-logo" src={currentAd.imageUrl} alt="" />
+          ) : (
+            <div className="sponsor-guide-cover" aria-hidden="true">
+              <BookOpen size={24} />
+              <strong>2025</strong>
+              <span>BUCKET<br />COLLECTOR’S<br />GUIDE</span>
+            </div>
+          )}
+          <div className="sponsor-banner-copy">
+            <span className="sponsor-label"><Megaphone size={13} aria-hidden="true" /> Sponsored</span>
+            <strong>{currentAd.headline}</strong>
+            {currentAd.message && <span>{currentAd.message}</span>}
+          </div>
+          <a className="sponsor-banner-link" href={currentAd.linkUrl} target="_blank" rel="noopener noreferrer">
+            {currentAd.linkLabel || "Learn more"} <ArrowUpRight size={14} aria-hidden="true" />
           </a>
+        </div>
+        <div className="sponsor-ad-controls" aria-label="Advertisement controls">
+          <button type="button" aria-label="Previous advertisement" data-testid="button-previous-ad" onClick={() => setActiveAd((activeAd + ads.length - 1) % ads.length)}>
+            <ArrowLeft size={14} aria-hidden="true" />
+          </button>
+          <span aria-live="polite">{activeAd + 1} / {ads.length}</span>
+          <button type="button" aria-label="Next advertisement" data-testid="button-next-ad" onClick={() => setActiveAd((activeAd + 1) % ads.length)}>
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
           <button
-            className="sponsor-video-toggle"
             type="button"
-            aria-label={paused ? "Play ad" : "Pause ad"}
-            onClick={() => setPaused(!paused)}
+            aria-label={rotationPaused ? "Resume advertisement rotation" : "Pause advertisement rotation"}
+            data-testid="button-toggle-ad-rotation"
+            onClick={() => {
+              const shouldPause = !rotationPaused;
+              setRotationPaused(shouldPause);
+              setPaused(shouldPause || reducedMotion);
+            }}
           >
-            {paused ? "Play ad" : "Pause ad"}
+            {rotationPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
           </button>
         </div>
       </aside>
