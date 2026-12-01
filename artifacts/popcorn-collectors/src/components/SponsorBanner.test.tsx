@@ -80,8 +80,8 @@ describe("sponsor banner", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next advertisement" }));
     expect(screen.getByText("2025 Unofficial Popcorn Bucket Collectors Guide")).toBeDefined();
     expect(screen.getByText("Walt Disney World Edition")).toBeDefined();
-    expect(screen.getByRole("link", { name: "Find it on Amazon" }).getAttribute("href"))
-      .toContain("amazon.com/s?k=");
+    expect(screen.getByRole("link", { name: "Shop on Amazon" }).getAttribute("href"))
+      .toBe("https://www.amazon.com/dp/B0HFBJVRXC?lv=shuf&bestFormat=true&social_share=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&channelId=704&ref_=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&plpRedirect=mhFallback");
   });
 
   it("lets the owner turn the banner off and saves without exposing controls publicly", async () => {

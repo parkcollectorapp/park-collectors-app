@@ -24,7 +24,7 @@ const emptyBanner: SponsorBannerData = {
 };
 
 const guideAmazonUrl =
-  "https://www.amazon.com/s?k=2025+Unofficial+Popcorn+Bucket+Collectors+Guide+Walt+Disney+World+Edition";
+  "https://www.amazon.com/dp/B0HFBJVRXC?lv=shuf&bestFormat=true&social_share=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&channelId=704&ref_=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&plpRedirect=mhFallback";
 
 async function loadBanner(): Promise<SponsorBannerData | null> {
   const response = await fetch("/api/collectors/sponsor-banner", { credentials: "include" });
@@ -60,7 +60,7 @@ export function SponsorBanner() {
     imageUrl: "",
     videoUrl: "",
     linkUrl: guideAmazonUrl,
-    linkLabel: "Find it on Amazon",
+    linkLabel: "Shop on Amazon",
     active: true,
   };
   const ads = banner ? [banner, guideAd] : [];
