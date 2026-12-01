@@ -9,6 +9,37 @@ const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
 
 router.get(
+  "/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
+  async (req: Request, res: Response) => {
+    try {
+      const file = await objectStorageService.searchPublicObject(
+        "sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
+      );
+      if (!file) {
+        res.status(404).json({ error: "File not found" });
+        return;
+      }
+
+      const response = await objectStorageService.downloadObject(file, 86400);
+      res.status(response.status);
+      response.headers.forEach((value, key) => res.setHeader(key, value));
+      res.setHeader("Cache-Control", "public, max-age=86400");
+
+      if (response.body) {
+        Readable.fromWeb(
+          response.body as ReadableStream<Uint8Array>,
+        ).pipe(res);
+      } else {
+        res.end();
+      }
+    } catch (error) {
+      req.log.error({ err: error }, "Error serving public sponsor video");
+      res.status(500).json({ error: "Failed to serve sponsor video" });
+    }
+  },
+);
+
+router.get(
   "/storage/public-objects/*filePath",
   async (req: Request, res: Response) => {
     try {

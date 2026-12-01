@@ -7,6 +7,7 @@ const initialBanner: SponsorBannerData = {
   headline: "Local pin trading event",
   message: "Meet collectors this weekend.",
   imageUrl: "",
+  videoUrl: "",
   linkUrl: "https://example.com/event",
   linkLabel: "See details",
   active: true,
@@ -18,6 +19,8 @@ afterEach(() => {
 });
 
 function setup(ui: React.ReactNode) {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
@@ -40,6 +43,7 @@ describe("sponsor banner", () => {
       headline: "Disney World Vacations",
       message: "Plan your Walt Disney World vacation with Here We Go Vacations.",
       imageUrl: "/sponsor/here-we-go-vacations.jpg",
+      videoUrl: "/api/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
       linkUrl: "https://www.herewegovacations.com/disney-family-trips",
       linkLabel: "Explore Disney trips",
       active: true,
@@ -49,12 +53,16 @@ describe("sponsor banner", () => {
     })));
     setup(<SponsorBanner />);
     const sponsored = await screen.findByRole("complementary", { name: "Sponsored" });
-    expect(sponsored.classList.contains("sponsor-banner-animated")).toBe(true);
-    expect(sponsored.textContent).toContain("Sponsored");
-    expect(sponsored.textContent).toContain("Disney World Vacations");
-    expect(sponsored.textContent).toContain("Plan your Walt Disney World vacation with Here We Go Vacations.");
-    expect(sponsored.querySelector("img")?.getAttribute("src")).toBe("/sponsor/here-we-go-vacations.jpg");
-    expect(screen.getByRole("link", { name: "Explore Disney trips" }).getAttribute("href"))
+    expect(sponsored.classList.contains("sponsor-banner-player")).toBe(true);
+    const video = sponsored.querySelector("video");
+    expect(video?.getAttribute("src")).toBe(banner.videoUrl);
+    expect(video?.autoplay).toBe(true);
+    expect(video?.muted).toBe(true);
+    expect(video?.loop).toBe(true);
+    expect(video?.playsInline).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Pause ad" }));
+    expect(screen.getByRole("button", { name: "Play ad" })).toBeDefined();
+    expect(screen.getByRole("link", { name: "Sponsored: Disney World Vacations. Explore Disney trips." }).getAttribute("href"))
       .toBe("https://www.herewegovacations.com/disney-family-trips");
   });
 
@@ -87,4 +95,5 @@ describe("sponsor banner", () => {
     const [, saveRequest] = fetchMock.mock.calls[1] as [string, RequestInit];
     expect(JSON.parse(String(saveRequest.body)).imageUrl).toBe("/sponsor/here-we-go-vacations.jpg");
   });
+
 });

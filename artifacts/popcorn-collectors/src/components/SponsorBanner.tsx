@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, Megaphone } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export type SponsorBannerData = {
   headline: string;
   message: string;
   imageUrl: string;
+  videoUrl: string;
   linkUrl: string;
   linkLabel: string;
   active: boolean;
@@ -16,6 +17,7 @@ const emptyBanner: SponsorBannerData = {
   headline: "",
   message: "",
   imageUrl: "",
+  videoUrl: "",
   linkUrl: "",
   linkLabel: "Learn more",
   active: false,
@@ -41,8 +43,54 @@ async function saveBanner(banner: SponsorBannerData): Promise<SponsorBannerData>
 
 export function SponsorBanner() {
   const query = useQuery({ queryKey, queryFn: loadBanner, staleTime: 0, retry: 1 });
+  const [reducedMotion] = useState(() => typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [paused, setPaused] = useState(reducedMotion);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const banner = query.data;
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (paused) video.pause();
+    else void video.play()?.catch(() => setPaused(true));
+  }, [paused, banner?.videoUrl]);
   if (query.isLoading || query.isError || !banner?.active) return null;
+  if (banner.videoUrl) {
+    return (
+      <aside className="sponsor-banner sponsor-banner-player" aria-label="Sponsored">
+        <div className="sponsor-player-frame">
+          <a
+            className="sponsor-player-link"
+            href={banner.linkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Sponsored: ${banner.headline}. ${banner.linkLabel}.`}
+          >
+            <video
+              ref={videoRef}
+              src={banner.videoUrl}
+              autoPlay={!paused}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster={banner.imageUrl}
+              aria-hidden="true"
+            />
+          </a>
+          <button
+            className="sponsor-video-toggle"
+            type="button"
+            aria-label={paused ? "Play ad" : "Pause ad"}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? "Play ad" : "Pause ad"}
+          </button>
+        </div>
+      </aside>
+    );
+  }
   return (
     <aside className="sponsor-banner sponsor-banner-animated" aria-label="Sponsored">
       <span className="sponsor-banner-shimmer" aria-hidden="true" />

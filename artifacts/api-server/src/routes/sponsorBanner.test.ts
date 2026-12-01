@@ -8,6 +8,7 @@ const stored = {
   headline: "Disney World Vacations",
   message: "Plan your Walt Disney World vacation with Here We Go Vacations.",
   imageUrl: "/sponsor/here-we-go-vacations.jpg",
+  videoUrl: "/api/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
   linkUrl: "https://www.herewegovacations.com/disney-family-trips",
   linkLabel: "Explore Disney trips",
   active: true,
@@ -23,7 +24,10 @@ const pool = {
     }
     if (sql.includes("ON CONFLICT (id) DO UPDATE")) {
       const [headline, message, imageUrl, linkUrl, linkLabel, active] = values as [string, string, string, string, string, boolean];
-      persisted = { headline, message, imageUrl, linkUrl, linkLabel, active };
+      persisted = {
+        headline, message, imageUrl, linkUrl, linkLabel, active,
+        videoUrl: headline === stored.headline && imageUrl === stored.imageUrl ? stored.videoUrl : "",
+      };
       return { rows: [persisted] };
     }
     if (sql.includes("SELECT headline")) return { rows: persisted ? [persisted] : [] };
@@ -75,6 +79,9 @@ test("owner edits accept a local sponsor logo but destinations remain HTTPS-only
   }, true)).status, 400);
   assert.equal((await request("/collectors/admin/sponsor-banner", "PUT", {
     ...payload, imageUrl: "//example.com/unsafe.jpg",
+  }, true)).status, 400);
+  assert.equal((await request("/collectors/admin/sponsor-banner", "PUT", {
+    ...payload, imageUrl: "/unsafe/video.mp4",
   }, true)).status, 400);
 
   const saved = await request("/collectors/admin/sponsor-banner", "PUT", payload, true);

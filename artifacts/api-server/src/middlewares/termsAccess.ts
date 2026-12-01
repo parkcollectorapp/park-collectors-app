@@ -8,7 +8,8 @@ export async function termsAccess(req: Request, res: Response, next: NextFunctio
     prefix => req.path === prefix || req.path.startsWith(`${prefix}/`));
   const allowed = req.path === "/collectors/me" || req.path === "/collectors/terms" ||
     req.path === "/collectors/terms/arbitration-opt-out" ||
-    (req.path === "/collectors/sponsor-banner" && req.method === "GET");
+    (req.path === "/collectors/sponsor-banner" && req.method === "GET") ||
+    req.path === "/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4";
   if (!protectedArea || allowed) return next();
   const id = currentUserId(req);
   // The collector-profile middleware still handles unauthenticated requests.

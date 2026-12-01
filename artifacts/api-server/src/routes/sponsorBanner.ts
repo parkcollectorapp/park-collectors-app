@@ -10,6 +10,7 @@ const defaultBanner = {
   headline: "Disney World Vacations",
   message: "Plan your Walt Disney World vacation with Here We Go Vacations.",
   imageUrl: "/sponsor/here-we-go-vacations.jpg",
+  videoUrl: "/api/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4",
   linkUrl: "https://www.herewegovacations.com/disney-family-trips",
   linkLabel: "Explore Disney trips",
   active: true,
@@ -19,6 +20,7 @@ type SponsorBanner = {
   headline: string;
   message: string;
   imageUrl: string;
+  videoUrl: string;
   linkUrl: string;
   linkLabel: string;
   active: boolean;
@@ -79,19 +81,27 @@ function validImageUrl(value: string): boolean {
   return validHttpsUrl(value);
 }
 
+function withSponsorVideo(value: Omit<SponsorBanner, "videoUrl"> | null) {
+  if (!value) return null;
+  const isHereWeGoAd = value.headline === defaultBanner.headline &&
+    value.imageUrl === defaultBanner.imageUrl;
+  return { ...value, videoUrl: isHereWeGoAd ? defaultBanner.videoUrl : "" };
+}
+
 function parseBanner(value: unknown): SponsorBanner | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const data = value as Record<string, unknown>;
   const fields = ["headline", "message", "imageUrl", "linkUrl", "linkLabel"] as const;
   if (fields.some((field) => typeof data[field] !== "string")) return null;
   if (typeof data.active !== "boolean") return null;
-  const banner = Object.fromEntries(fields.map((field) => [field, (data[field] as string).trim()])) as Omit<SponsorBanner, "active">;
+  const banner = Object.fromEntries(fields.map((field) => [field, (data[field] as string).trim()])) as Omit<SponsorBanner, "videoUrl" | "active">;
   if (banner.headline.length > 100 || banner.message.length > 220 ||
       banner.imageUrl.length > 2000 || banner.linkUrl.length > 2000 ||
       banner.linkLabel.length > 40) return null;
   if (!validImageUrl(banner.imageUrl) || !validHttpsUrl(banner.linkUrl)) return null;
-  if (data.active && (!banner.headline || (!banner.message && !banner.imageUrl) || !banner.linkUrl)) return null;
-  return { ...banner, active: data.active };
+  if (data.active && (!banner.headline ||
+      (!banner.message && !banner.imageUrl) || !banner.linkUrl)) return null;
+  return withSponsorVideo({ ...banner, active: data.active });
 }
 
 router.get(publicPath, async (_req, res): Promise<void> => {
@@ -102,7 +112,7 @@ router.get(publicPath, async (_req, res): Promise<void> => {
       link_label AS "linkLabel", active
     FROM owner_sponsor_banner WHERE id='primary'
   `);
-  res.json(rows[0] ?? null);
+  res.json(withSponsorVideo(rows[0] ?? null));
 });
 
 router.put(ownerPath, async (req, res): Promise<void> => {
@@ -126,8 +136,9 @@ router.put(ownerPath, async (req, res): Promise<void> => {
       active=EXCLUDED.active, updated_at=now()
     RETURNING headline, message, image_url AS "imageUrl", link_url AS "linkUrl",
       link_label AS "linkLabel", active
-  `, [banner.headline, banner.message, banner.imageUrl, banner.linkUrl, banner.linkLabel, banner.active]);
-  res.json(rows[0]);
+  `, [banner.headline, banner.message, banner.imageUrl, banner.linkUrl,
+    banner.linkLabel, banner.active]);
+  res.json(withSponsorVideo(rows[0]));
 });
 
 export default router;

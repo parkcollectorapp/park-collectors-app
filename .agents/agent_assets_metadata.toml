@@ -224,3 +224,17 @@ mtime_ms = 1795638798156
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/2229d698-9dfa-4dce-afe7-31463035e164/1765bbf2-0080-4252-817e-5445d52370f8"
 storage_version_token = "1795638804080469"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "S0zjrtOQ5kl4-EA8WdEZJ"
+uri = "file://generated-artifacts/here-we-go-vacations-disney-world-720p.mp4"
+type = "video"
+title = "Here We Go Vacations — Disney World video ad"
+description = "Silent 6-second 1280×720 MP4 featuring your logo, Disney World vacation messaging, and castle fireworks imagery."
+logical_id = "6821a800-cf07-4aa3-8dc9-fb636dec341b"
+content_hash = "sha256:ee686fe22e17233decef7c9ea999b188ecefef57d7a76b45554f82b8e2eb4812"
+size = 2071307
+mtime_ms = 1796157751646
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/6821a800-cf07-4aa3-8dc9-fb636dec341b/3e058827-37d5-4530-bd11-483b20a700da"
+storage_version_token = "1796158360809513"
+content_type = "video/mp4"

@@ -13,6 +13,9 @@ export async function hasCompletedCollectorProfile(id: string) {
 /** Protect member data until sign-in and collector-profile setup are complete. */
 export async function collectorProfileAccess(req: Request, res: Response, next: NextFunction) {
   if (res.headersSent) return;
+  if (req.path === "/storage/public-objects/sponsor-videos/here-we-go-vacations-disney-world-720p.mp4") {
+    return next();
+  }
   if ((!req.path.startsWith("/collectors") && !req.path.startsWith("/storage/")) ||
       req.path === "/collectors/me" || req.path === "/collectors/welcome" ||
       req.path === "/collectors/notifications" ||
