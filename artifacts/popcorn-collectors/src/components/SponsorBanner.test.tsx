@@ -54,6 +54,7 @@ describe("sponsor banner", () => {
     setup(<SponsorBanner />);
     const sponsored = await screen.findByRole("complementary", { name: "Sponsored advertisements" });
     expect(sponsored.classList.contains("sponsor-banner-full")).toBe(true);
+    expect(sponsored.parentElement?.classList.contains("sponsor-banner-slot")).toBe(true);
     const video = sponsored.querySelector("video");
     expect(video?.getAttribute("src")).toBe(banner.videoUrl);
     expect(video?.autoplay).toBe(true);

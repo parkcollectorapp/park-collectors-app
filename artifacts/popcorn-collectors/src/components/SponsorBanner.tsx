@@ -82,6 +82,7 @@ export function SponsorBanner() {
   if (query.isLoading || query.isError || !banner?.active) return null;
   if (currentAd) {
     return (
+      <div className="sponsor-banner-slot">
       <aside className={`sponsor-banner sponsor-banner-full ${activeAd === 1 ? "sponsor-banner-guide" : ""}`} aria-label="Sponsored advertisements">
         {currentAd.videoUrl && (
           <video
@@ -139,10 +140,12 @@ export function SponsorBanner() {
           </button>
         </div>
       </aside>
+      </div>
     );
   }
   return (
-    <aside className="sponsor-banner sponsor-banner-animated" aria-label="Sponsored">
+    <div className="sponsor-banner-slot">
+    <aside className="sponsor-banner sponsor-banner-animated sponsor-banner-full" aria-label="Sponsored">
       <span className="sponsor-banner-shimmer" aria-hidden="true" />
       {banner.imageUrl && <img className="sponsor-banner-logo" src={banner.imageUrl} alt="" />}
       <div className="sponsor-banner-copy">
@@ -154,6 +157,7 @@ export function SponsorBanner() {
         {banner.linkLabel || "Learn more"} <ArrowUpRight size={14} aria-hidden="true" />
       </a>
     </aside>
+    </div>
   );
 }
 

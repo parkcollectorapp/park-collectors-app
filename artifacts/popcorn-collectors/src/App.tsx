@@ -96,6 +96,7 @@ import { CatalogCategoryPage, CatalogChooser } from '@/components/CatalogChooser
 import { ReferenceWishlistPage, WishlistNav } from '@/components/ReferenceWishlist';
 import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
 import { ListingCatalogMatch } from '@/components/ListingCatalogMatch';
+import { ListingProductCategorySelect } from '@/components/ListingProductCategorySelect';
 import { CatalogImageSelect } from '@/components/CatalogImageSelect';
 import { MarketplaceOffersPanel } from '@/components/MarketplaceOffers';
 import { MarketplaceBundle } from '@/components/MarketplaceBundle';
@@ -144,7 +145,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
 }
 
 function Ribbon() {
-  return <div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><SponsorBanner /><div className="ribbon-content"><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="The Park Collectors App home"><span className="header-wordmark">The Park Collectors App</span></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div></div>;
+  return <><SponsorBanner /><div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><div className="ribbon-content"><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="The Park Collectors App home"><span className="header-wordmark">The Park Collectors App</span></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div></div></>;
 }
 
 const nav = [
@@ -670,8 +671,24 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
         <p className="listing-form-review-note" data-testid="text-listing-approval-notice">{editing ? 'Saving changes sends this listing back to the owner for review. It is hidden from shoppers until approved again.' : 'Every new listing is reviewed by the owner before shoppers can see it.'}</p>
         {form.type !== 'trade' && <SellerShippingAgreement accepted={shippingAccepted} onChange={setShippingAccepted} />}
         {editing && editing.reviewStatus === 'rejected' && editing.reviewNote && <p className="form-error" data-testid="text-edit-review-note">Owner note: {editing.reviewNote}</p>}
-        {reseller && <label>Category<select className="input-night" data-testid="select-listing-category" value={form.productCategory ?? 'bucket'} onChange={e => { const productCategory = e.target.value as ProductCategory; setForm(f => isBucketCategory(productCategory) ? { ...f, productCategory, bucketId: '', itemTitle: '', referenceItemId: null, saleUnit: 'single', itemCount: 1, photoSource: 'upload' } : { ...f, productCategory, referenceItemId: null, itemTitle: '', saleUnit: 'single', itemCount: 1, bucketId: '', photoSource: 'upload' }); if (!isBucketCategory(productCategory)) setLanyardIncluded(false); setListingParkBrand('all'); setUncatalogedItem(false); setError(''); }}>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select></label>}
-        {(reseller || !nonBucket) && <ParkBrandSelector includeOther label="Filter catalog by park" value={listingParkBrand} onChange={brand => {
+        {!wishlistRequest && <ListingProductCategorySelect value={form.productCategory ?? 'bucket'} onChange={productCategory => {
+          setForm(current => ({
+            ...current,
+            productCategory,
+            bucketId: '',
+            itemTitle: '',
+            referenceItemId: null,
+            saleUnit: 'single',
+            itemCount: 1,
+            photoSource: 'upload',
+            photoIds: [],
+          }));
+          setLanyardIncluded(false);
+          setListingParkBrand('all');
+          setUncatalogedItem(false);
+          setError('');
+        }} />}
+        {!wishlistRequest && <ParkBrandSelector includeOther label="Filter catalog by park" value={listingParkBrand} onChange={brand => {
           setListingParkBrand(brand);
           setUncatalogedItem(false);
           setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' }));
