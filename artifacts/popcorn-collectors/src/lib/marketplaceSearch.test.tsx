@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Listing } from '@workspace/api-client-react';
-import { searchMarketplaceListings } from './marketplaceSearch';
+import { defaultMarketplaceFilters, filterMarketplaceListings, searchMarketplaceListings } from './marketplaceSearch';
 
 const listing = (id: string, values: Partial<Listing> = {}) => ({
   id,
@@ -41,5 +41,19 @@ describe('searchMarketplaceListings', () => {
   it('returns all listings for a blank query and none for an unmatched query', () => {
     expect(searchMarketplaceListings(listings, '   ')).toEqual(listings);
     expect(searchMarketplaceListings(listings, 'spaceship')).toEqual([]);
+  });
+
+  it('filters by price range, condition, and park then sorts by price', () => {
+    const results = filterMarketplaceListings(listings, '', {
+      ...defaultMarketplaceFilters, minPrice: '20', maxPrice: '45', condition: 'New in package', park: 'EPCOT', sort: 'price-low',
+    }, item => item.id === 'pin-1' ? ['EPCOT'] : ['Magic Kingdom']);
+    expect(results.map(item => item.id)).toEqual(['pin-1']);
+  });
+
+  it('sorts the remaining results by newest or highest price', () => {
+    const values = [listing('expensive-old', { price: 60, createdAt: '2026-01-01' }), listing('cheap-new', { price: 20, createdAt: '2026-02-01' })];
+    expect(filterMarketplaceListings(values, '', defaultMarketplaceFilters).map(item => item.id)).toEqual(['cheap-new', 'expensive-old']);
+    expect(filterMarketplaceListings(values, '', { ...defaultMarketplaceFilters, sort: 'price-high' }).map(item => item.id)).toEqual(['expensive-old', 'cheap-new']);
+    expect(filterMarketplaceListings(values, '', { ...defaultMarketplaceFilters, sort: 'price-low' }).map(item => item.id)).toEqual(['cheap-new', 'expensive-old']);
   });
 });

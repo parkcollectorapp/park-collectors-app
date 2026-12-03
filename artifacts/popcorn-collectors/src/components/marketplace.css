@@ -67,3 +67,11 @@
 .delivery-issue strong{display:flex;gap:.4rem;align-items:center}
 .issue-details{white-space:pre-wrap;margin:0;font-size:.9rem}
 .issue-form select{width:100%}
+.marketplace-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:.7rem;margin:0 0 1rem;padding:1rem;border-radius:1rem}
+.marketplace-filters legend{display:flex;align-items:center;gap:.45rem;padding:0 .4rem;color:#f2d47f;font-size:.9rem;font-weight:700}
+.marketplace-filters legend svg{color:#e7c56f}
+.marketplace-filters label{display:grid;min-width:0;gap:.3rem;color:#ded7e7;font-size:.75rem}
+.marketplace-filters input,.marketplace-filters select{box-sizing:border-box;width:100%;min-height:42px;padding:.55rem .65rem;border:1px solid rgba(215,187,112,.35);border-radius:.65rem;background:#17152f;color:#fff9e9}
+.marketplace-clear-filters{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:42px;padding:.5rem .7rem}
+@media(max-width:850px){.marketplace-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.marketplace-clear-filters{grid-column:1/-1;justify-self:start}}
+@media(max-width:540px){.marketplace-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;padding:.8rem}.marketplace-filters legend{font-size:.8rem}.marketplace-filters label{font-size:.7rem}.marketplace-filters input,.marketplace-filters select{min-height:40px;font-size:.8rem}}

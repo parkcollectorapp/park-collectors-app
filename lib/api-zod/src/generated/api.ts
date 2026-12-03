@@ -17,6 +17,7 @@ export const GetPublicMarketplaceListingsResponseItem = zod.object({
   "id": zod.string(),
   "bucketId": zod.string(),
   "bucketName": zod.string(),
+  "park": zod.string().nullable(),
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']),
   "saleUnit": zod.enum(['single', 'set']),
   "itemCount": zod.int().min(1),

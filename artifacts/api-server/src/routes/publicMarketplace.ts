@@ -74,7 +74,7 @@ router.get("/listings", routeFailure(async (req, res) => {
   const viewerId = currentUserId(req);
   const { canonicalDesignId } = await loadCatalogDesigns();
   const { rows } = await pool.query(`
-    SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name,b.image_url AS catalog_image_url,p.name AS seller_name,
+    SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name,b.image_url AS catalog_image_url,b.park AS park,p.name AS seller_name,
       (SELECT count(*)::int FROM marketplace_listing_views v WHERE v.listing_id=l.id) AS view_count,
       ($2::text IS NOT NULL AND EXISTS(SELECT 1 FROM marketplace_listing_favorites f
         WHERE f.listing_id=l.id AND f.member_id=$2)) AS is_favorited
@@ -90,6 +90,7 @@ router.get("/listings", routeFailure(async (req, res) => {
     return {
       id, bucketId: row.bucket_id ? canonicalDesignId(row.bucket_id) : `item-${id}`,
       bucketName: row.bucket_name, productCategory: row.product_category ?? "bucket",
+      park: row.park ?? null,
       saleUnit: row.sale_unit ?? "single", itemCount: row.item_count ?? 1,
       itemTitle: row.item_title, referenceItemId: row.reference_item_id,
       photoUrls: row.photo_source === "upload" && row.photo_ids?.length

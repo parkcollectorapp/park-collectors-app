@@ -22,7 +22,8 @@ import { CatalogBuyNow, CatalogMarketplaceProvider } from './components/CatalogB
 import { ReleaseRequestProvider, ReleaseRequestsPage, RequestReleaseButton } from './components/ReleaseRequests';
 import { MarketplaceBucketGroups } from './components/MarketplaceBucketGroups';
 import { MarketplaceListingEngagement } from './components/MarketplaceListingEngagement';
-import { searchMarketplaceListings } from './lib/marketplaceSearch';
+import { defaultMarketplaceFilters, filterMarketplaceListings } from './lib/marketplaceSearch';
+import { MarketplaceFilters } from './components/MarketplaceFilters';
 import { listingConditionOptions, splitListingCondition, storeListingCondition } from './lib/listingCondition';
 import { CollectorGuideListing } from './components/CollectorGuideListing';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './components/MemberTypeField';
@@ -47,7 +48,7 @@ import {
 } from 'lucide-react';
 import {
   useGetCollectorSummary, useGetBuckets, useGetBucket, useGetReleases, useGetMyProfile,
-  useSaveMyProfile, useGetMyShelf, useUpdateBucketState, useGetListings, useCreateListing,
+  useSaveMyProfile, useGetMyShelf, useUpdateBucketState, useGetListings, useGetReferenceCatalogAdditions, useCreateListing,
   useEditListing, useGetMembers, useGetMember, useGetAdminStats, useGetCollectorRankings, useGetPublicMarketplaceListings, getGetAdminStatsQueryKey, getGetCollectorRankingsQueryKey,
   getGetBucketsQueryKey, getGetMyShelfQueryKey, getGetListingsQueryKey, getGetPublicMarketplaceListingsQueryKey,
   getGetMembersQueryKey, getGetCollectorSummaryQueryKey, getGetBucketQueryKey,
@@ -88,7 +89,7 @@ import { ListingSaleFields } from '@/components/ListingSaleFields';
 import { SellerShippingAgreement, needsShippingAcknowledgment } from '@/components/SellerShippingAgreement';
 import { ListingPhotoPicker, ListingPhotos } from '@/components/ListingPhotos';
 import { validateListingMoney } from '@/lib/marketplaceMoney';
-import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isBucketCategory, isReseller, listingToInput, normaliseListingInput, productCategories, validateCategory, type CategorizedInput, type ProductCategory } from '@/lib/listingCategories';
+import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isBucketCategory, isReseller, listingCategory, listingToInput, normaliseListingInput, productCategories, validateCategory, type CategorizedInput, type ProductCategory } from '@/lib/listingCategories';
 import { ListingReviewStatus } from '@/components/ListingReviewStatus';
 import { isApproved, splitForShopper } from '@/lib/listingReview';
 import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews';
@@ -97,6 +98,7 @@ import { ReferenceWishlistPage, WishlistNav } from '@/components/ReferenceWishli
 import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
 import { ListingCatalogMatch } from '@/components/ListingCatalogMatch';
 import { ListingProductCategorySelect } from '@/components/ListingProductCategorySelect';
+import { findReferenceCatalogItem } from '@/lib/referenceCatalog';
 import { CatalogImageSelect } from '@/components/CatalogImageSelect';
 import { MarketplaceOffersPanel } from '@/components/MarketplaceOffers';
 import { MarketplaceBundle } from '@/components/MarketplaceBundle';
@@ -505,6 +507,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const publicListingsQuery = useGetPublicMarketplaceListings({ query: { queryKey: getGetPublicMarketplaceListingsQueryKey(), enabled: !isSignedIn } });
   const publicListings = publicListingsQuery.data?.map(item => ({
     ...item, memberId: '', memberName: item.sellerName,
+    marketplacePark: item.park,
     photoSource: 'upload' as const,
     photoIds: [], shippingPrice: 0, packageWeightOz: undefined,
     reviewNote: '', reviewVersion: 1, inventoryVersion: 1,
@@ -514,6 +517,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const isError = isSignedIn ? memberListings.isError : publicListingsQuery.isError;
   const refetch = () => { if (isSignedIn) void memberListings.refetch(); else void publicListingsQuery.refetch(); };
   const { data: buckets } = useGetBuckets({ query: { queryKey: getGetBucketsQueryKey(), enabled: Boolean(isSignedIn) } });
+  const { data: referenceCatalogAdditions } = useGetReferenceCatalogAdditions();
   const { data: profile, isLoading: profileLoading } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn) } });
   const create = useCreateListing();
   const edit = useEditListing();
@@ -530,12 +534,14 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const [withdrawing, setWithdrawing] = useState<Listing | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<ProductCategory | ''>('');
   const [marketSearch, setMarketSearch] = useState('');
+  const [marketFilters, setMarketFilters] = useState(defaultMarketplaceFilters);
   const [listingParkBrand, setListingParkBrand] = useState<ParkBrand>('all');
   const [uncatalogedItem, setUncatalogedItem] = useState(false);
   const [marketCategory, setMarketCategory] = useState<CollectorCategory>('buckets');
   const marketplaceResults = useRef<HTMLElement>(null);
   const selectMarketCategory = (category: CollectorCategory) => {
     setMarketCategory(category);
+    setMarketFilters(defaultMarketplaceFilters);
     requestAnimationFrame(() => {
       marketplaceResults.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       marketplaceResults.current?.focus({ preventScroll: true });
@@ -569,9 +575,21 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const savedOnly = Boolean(isSignedIn && !resellerDashboard && new URLSearchParams(search).get('saved') === '1');
   const marketplaceListings = savedOnly ? split.publicListings.filter(l => l.isFavorited) : split.publicListings;
   const marketCounts = marketplaceGroupCounts(marketplaceListings);
+   const currentMarketListings = marketplaceListings.filter(l => listingCollectorCategory(l) === marketCategory);
+   const parksForListing = (listing: Listing) => {
+     if (listingCategory(listing) === 'bucket') {
+       const bucket = buckets?.find(item => item.id === listing.bucketId);
+       const publicPark = (listing as Listing & { marketplacePark?: string | null }).marketplacePark;
+       return [...new Set([publicPark, bucket?.park, ...(bucket?.releases ?? []).map(release => release.park)].filter((park): park is string => Boolean(park?.trim())))];
+     }
+     const reference = listing.referenceItemId ? findReferenceCatalogItem(listing.referenceItemId, referenceCatalogAdditions) : undefined;
+     return [...new Set([...(reference?.resorts ?? []), reference?.location].filter((park): park is string => Boolean(park?.trim())))];
+   };
+   const filterConditions = [...new Set(currentMarketListings.map(listing => splitListingCondition(listing.condition).condition).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+   const filterParks = [...new Set(currentMarketListings.flatMap(parksForListing))].sort((a, b) => a.localeCompare(b));
    const shown = resellerDashboard
      ? filterByCategory(ownListings, categoryFilter)
-     : searchMarketplaceListings(marketplaceListings.filter(l => listingCollectorCategory(l) === marketCategory), marketSearch);
+      : filterMarketplaceListings(currentMarketListings, marketSearch, marketFilters, parksForListing);
   const reset = (listing?: Listing, duplicate = false) => {
     const nextForm = listing ? listingToInput(listing, duplicate ? 'duplicate' : 'edit') : blankListingInput();
     const conditionDetails = splitListingCondition(nextForm.condition);
@@ -640,6 +658,13 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
        <p className="marketplace-search-hint">Searches listings in {collectorCategoryLabel(marketCategory).toLowerCase()}.</p>
      </section>}
      {!resellerDashboard && <CategorySelector label="Marketplace categories" testPrefix="marketplace" active={marketCategory} counts={isLoading || isError ? undefined : marketCounts} status={isLoading ? 'loading' : isError ? 'error' : 'ready'} onSelect={selectMarketCategory} onRetry={() => void refetch()} />}
+     {!resellerDashboard && <MarketplaceFilters
+       filters={marketFilters}
+       conditions={filterConditions}
+       parks={filterParks}
+       onChange={patch => setMarketFilters(current => ({ ...current, ...patch }))}
+       onClear={() => setMarketFilters(defaultMarketplaceFilters)}
+     />}
     <section ref={marketplaceResults} tabIndex={-1} aria-label="Marketplace results" style={{ scrollMarginTop: 160 }}>
      {!resellerDashboard && <h2 className="story" aria-live="polite">{collectorCategoryLabel(marketCategory)} · {isLoading ? 'Loading…' : isError ? 'Count unavailable' : marketSearch.trim() ? `${shown.length} ${shown.length === 1 ? 'match' : 'matches'}` : `${marketCounts[marketCategory]} ${marketCounts[marketCategory] === 1 ? 'item' : 'items'}`}</h2>}
     {resellerDashboard && <div className="filters-row reseller-filters" role="group" aria-label="Filter by category"><span className="filter-label"><Filter size={15} /> Category</span><label className="select-wrap"><span className="sr-only">Category</span><select value={categoryFilter} data-testid="select-category-filter" onChange={e => setCategoryFilter(e.target.value as ProductCategory | '')}><option value="">All categories</option>{productCategories.map(c => <option key={c} value={c}>{categoryLabels[c]}</option>)}</select><ChevronDown size={14} /></label><span className="results-meta">{shown.length} of {ownListings.length} listings</span></div>}

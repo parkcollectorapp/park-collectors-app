@@ -1247,6 +1247,8 @@ export interface PublicMarketplaceListing {
   id: string;
   bucketId: string;
   bucketName: string;
+  /** @nullable */
+  park: string | null;
   productCategory: PublicMarketplaceListingProductCategory;
   saleUnit: PublicMarketplaceListingSaleUnit;
   /** @minimum 1 */

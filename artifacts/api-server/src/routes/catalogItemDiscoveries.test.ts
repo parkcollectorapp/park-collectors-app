@@ -26,12 +26,14 @@ mock.module(new URL("../lib/memberNotifications.ts", import.meta.url).href, { na
 } });
 
 const { default: router } = await import("./catalogItemDiscoveries");
+const { default: publicReferenceCatalogRouter } = await import("./publicReferenceCatalog");
 const app = express();
 app.use(express.json());
 app.use((req, _res, next) => {
   req.log = { error: () => {} } as unknown as Request["log"];
   next();
 });
+app.use(publicReferenceCatalogRouter);
 app.use(router);
 const server = createServer(app);
 const member = `discovery-test-${randomUUID()}`;
@@ -100,7 +102,9 @@ test("approval atomically publishes a reference item and adds it to the submitti
     JOIN reference_collections c ON c.item_id=a.id WHERE a.id=$1`, [reviewed.itemId]);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].member_id, member);
-  const additions = await (await request("/collectors/reference-catalog/additions")).json() as { id: string }[];
+  const publicResponse = await fetch(`${base}/collectors/reference-catalog/additions`);
+  assert.equal(publicResponse.status, 200);
+  const additions = await publicResponse.json() as { id: string }[];
   assert.ok(additions.some(item => item.id === reviewed.itemId));
   assert.equal((await request(`/collectors/admin/catalog-discoveries/${id}/review`, { status: "approved" }, true)).status, 409);
 });

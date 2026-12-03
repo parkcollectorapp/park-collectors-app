@@ -11,7 +11,7 @@
   ],
   "paths": {
     "/marketplace/listings": {
-      "get":{"operationId":"getPublicMarketplaceListings","responses":{"200":{"description":"Owner-approved, available sale listings with no private seller contact details; the seller's ship-from ZIP is public","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/PublicMarketplaceListing"}}}}}}}
+      "get":{"operationId":"getPublicMarketplaceListings","responses":{"200":{"description":"Owner-approved available listings; the public catalog park supports filtering and the seller's ship-from ZIP is shown as location","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/PublicMarketplaceListing"}}}}}}}
     },
     "/marketplace/listings/{id}/view": {
       "post":{"operationId":"recordMarketplaceListingView","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Current unique view count for this listing","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingEngagement"}}}}}}
@@ -2009,9 +2009,10 @@
       },
       "PublicMarketplaceListing": {
         "type":"object",
-        "required":["id","bucketId","bucketName","productCategory","saleUnit","itemCount","itemTitle","referenceItemId","photoUrls","sellerName","type","price","sellerZip","quantityAvailable","bundleEligible","status","reviewStatus","condition","notes","createdAt"],
+        "required":["id","bucketId","bucketName","productCategory","saleUnit","itemCount","itemTitle","referenceItemId","photoUrls","sellerName","type","price","sellerZip","quantityAvailable","bundleEligible","status","reviewStatus","condition","notes","createdAt","park"],
         "properties":{
           "id":{"type":"string"},"bucketId":{"type":"string"},"bucketName":{"type":"string"},
+          "park":{"type":["string","null"]},
           "productCategory":{"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears"]},
           "saleUnit":{"type":"string","enum":["single","set"]},"itemCount":{"type":"integer","minimum":1},
           "itemTitle":{"type":["string","null"]},"referenceItemId":{"type":["string","null"]},

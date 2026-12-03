@@ -7,6 +7,7 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { WebhookHandlers } from "./webhookHandlers";
 import publicMarketplaceRouter from "./routes/publicMarketplace";
+import publicReferenceCatalogRouter from "./routes/publicReferenceCatalog";
 import { stripeReady } from "./stripeClient";
 import { collectorProfileAccess } from "./lib/collectorProfileAccess";
 import { termsAccess } from "./middlewares/termsAccess";
@@ -74,6 +75,7 @@ app.use(
 
 // Guest browsing and checkout must remain outside signed-in member gates.
 app.use("/api/marketplace", publicMarketplaceRouter);
+app.use("/api", publicReferenceCatalogRouter);
 app.use("/api", memberSuspension, termsAccess, collectorProfileAccess, router);
 
 export default app;

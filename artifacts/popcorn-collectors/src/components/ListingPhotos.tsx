@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Search, X } from 'lucide-react';
 import { useRequestContributionUpload } from '@workspace/api-client-react';
 import type { Listing, ListingInput, ContributionUploadInputContentType } from '@workspace/api-client-react';
 import { photoSrc } from './BucketContributions';
@@ -8,16 +9,64 @@ const allowed = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function ListingPhotos({ listing, compact = false }: { listing: Listing; compact?: boolean }) {
   const [selected, setSelected] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const urls = listing.photoUrls ?? [];
   const index = selected < urls.length ? selected : 0;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (zoomOpen && !dialog.open) dialog.showModal();
+    else if (!zoomOpen && dialog.open) dialog.close();
+  }, [zoomOpen]);
+  useEffect(() => setZoomed(false), [index]);
   if (!urls.length) return <div className="listing-photo-empty">Seller photos required</div>;
   return <div className={`listing-gallery ${compact ? 'listing-gallery-compact' : ''}`}>
-    <img className="listing-main-photo" src={photoSrc(urls[index])} alt={listing.bucketName} loading="lazy" />
+    <button
+      type="button"
+      className="listing-main-photo-trigger"
+      onClick={() => setZoomOpen(true)}
+      aria-label={`Enlarge photo ${index + 1} of ${urls.length} for ${listing.bucketName}`}
+      data-testid={`button-enlarge-listing-photo-${listing.id}`}
+    >
+      <img className="listing-main-photo" src={photoSrc(urls[index])} alt={listing.bucketName} loading="lazy" />
+      <span className="listing-photo-zoom-hint">Tap to enlarge</span>
+    </button>
     {!compact && <span className="listing-photo-label">Seller photos</span>}
     {urls.length > 1 && <div className="listing-photo-thumbnails" aria-label="Listing photos">{urls.map((url, i) =>
       <button type="button" key={url} onClick={() => setSelected(i)} aria-label={`View photo ${i + 1}`} aria-pressed={index === i}>
         <img src={photoSrc(url)} alt={`Photo ${i + 1}`} loading="lazy" />
       </button>)}</div>}
+    <dialog
+      ref={dialogRef}
+      className="listing-photo-lightbox"
+      aria-label={`Photos of ${listing.bucketName}`}
+      onCancel={event => { event.preventDefault(); setZoomOpen(false); }}
+      onClick={event => { if (event.target === event.currentTarget) setZoomOpen(false); }}
+      onKeyDown={event => {
+        if (event.key === 'ArrowRight' && urls.length > 1) setSelected(current => (current + 1) % urls.length);
+        if (event.key === 'ArrowLeft' && urls.length > 1) setSelected(current => (current + urls.length - 1) % urls.length);
+      }}
+      data-testid={`dialog-listing-photo-${listing.id}`}
+    >
+      <button type="button" className="listing-photo-lightbox-close" onClick={() => setZoomOpen(false)} aria-label="Close enlarged photo" autoFocus>
+        <X size={22} aria-hidden="true" />
+      </button>
+      <button type="button" className="listing-photo-lightbox-zoom" onClick={() => setZoomed(value => !value)} aria-label={zoomed ? 'Fit photo to screen' : 'Zoom in on photo'} aria-pressed={zoomed}>
+        <Search size={18} aria-hidden="true" /> {zoomed ? 'Fit' : 'Zoom'}
+      </button>
+      {urls.length > 1 && <button type="button" className="listing-photo-lightbox-arrow previous" onClick={() => setSelected(current => (current + urls.length - 1) % urls.length)} aria-label="Previous photo">
+        <ArrowLeft size={22} aria-hidden="true" />
+      </button>}
+      <div className={`listing-photo-lightbox-viewport ${zoomed ? 'is-zoomed' : ''}`}>
+        <img className="listing-photo-lightbox-image" src={photoSrc(urls[index])} alt={`${listing.bucketName}, photo ${index + 1}`} />
+      </div>
+      <div className="listing-photo-lightbox-count" aria-live="polite">Photo {index + 1} of {urls.length}</div>
+      {urls.length > 1 && <button type="button" className="listing-photo-lightbox-arrow next" onClick={() => setSelected(current => (current + 1) % urls.length)} aria-label="Next photo">
+        <ArrowRight size={22} aria-hidden="true" />
+      </button>}
+    </dialog>
   </div>;
 }
 

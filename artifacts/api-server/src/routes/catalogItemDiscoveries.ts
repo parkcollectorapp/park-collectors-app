@@ -4,7 +4,6 @@ import { pool } from "@workspace/db";
 import { referenceCatalogItems } from "@workspace/api-zod/reference-catalog";
 import {
   GetAdminCatalogDiscoveriesResponse,
-  GetReferenceCatalogAdditionsResponse,
   ReviewCatalogDiscoveryBody,
   ReviewCatalogDiscoveryParams,
   ReviewCatalogDiscoveryResponse,
@@ -65,29 +64,6 @@ function serializeSubmission(row: {
     publishedItemId: row.published_item_id,
   };
 }
-
-router.get("/collectors/reference-catalog/additions", async (_req, res): Promise<void> => {
-  if (res.headersSent) return;
-  const { rows } = await pool.query(`SELECT id,category,name,year,resorts,location,release_date,reported_on,
-    price,notes,image_url,image_credit,source_url,source_title
-    FROM reference_catalog_additions ORDER BY created_at DESC,id`);
-  res.json(GetReferenceCatalogAdditionsResponse.parse(rows.map(row => ({
-    id: row.id,
-    category: row.category,
-    name: row.name,
-    year: row.year,
-    resorts: row.resorts,
-    location: row.location,
-    releaseDate: row.release_date,
-    reportedOn: row.reported_on,
-    price: row.price,
-    notes: row.notes,
-    imageUrl: row.image_url,
-    imageCredit: row.image_credit,
-    sourceUrl: row.source_url,
-    sourceTitle: row.source_title,
-  }))));
-});
 
 router.post("/collectors/catalog-discoveries", async (req, res): Promise<void> => {
   if (res.headersSent) return;

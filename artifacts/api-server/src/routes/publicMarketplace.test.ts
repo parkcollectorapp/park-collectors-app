@@ -7,6 +7,7 @@ import * as actualDb from "@workspace/db";
 
 const listing = {
   id: 73, bucket_id: "bucket-public-73", bucket_name: "Photo fixture bucket",
+  park: "Magic Kingdom",
   product_category: "bucket", sale_unit: "single", item_count: 1,
   item_title: null, reference_item_id: null, photo_source: "upload",
   photo_ids: ["11111111-1111-4111-8111-111111111111"], catalog_image_url: null,
@@ -25,7 +26,7 @@ mock.module(new URL("../lib/collectorAccess.ts", import.meta.url).href, {
 
 after(() => mock.restoreAll());
 
-test("public marketplace returns only the approved seller ship-from ZIP as location", async () => {
+test("public marketplace returns the ship-from ZIP and catalog park for filtering", async () => {
   const { default: routes } = await import("./publicMarketplace");
   const app = express();
   app.use(express.json());
@@ -40,6 +41,7 @@ test("public marketplace returns only the approved seller ship-from ZIP as locat
     assert.equal(response.status, 200);
     const [result] = await response.json() as Array<Record<string, unknown>>;
     assert.equal(result.sellerZip, "30301");
+    assert.equal(result.park, "Magic Kingdom");
     assert.deepEqual(result.photoUrls, ["/api/marketplace/listing-photos/11111111-1111-4111-8111-111111111111"]);
     assert.equal("sellerEmail" in result, false);
     assert.equal("sellerPhone" in result, false);
