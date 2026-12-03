@@ -79,9 +79,13 @@ export function ListingPhotoPicker({ photoIds = [], onChange, onBusy }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [previews, setPreviews] = useState<Record<string, string>>({});
+  const [activePreviewId, setActivePreviewId] = useState<string | null>(photoIds[0] ?? null);
   const objectUrls = useRef<string[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => () => { objectUrls.current.forEach(url => URL.revokeObjectURL(url)); }, []);
+  useEffect(() => {
+    setActivePreviewId(current => current && photoIds.includes(current) ? current : photoIds[0] ?? null);
+  }, [photoIds]);
   const upload = async (files: File[]) => {
     setError('');
     if (photoIds.length + files.length > 5) { setError('Choose up to five photos in total.'); return; }
@@ -98,6 +102,7 @@ export function ListingPhotoPicker({ photoIds = [], onChange, onBusy }: {
         const preview = URL.createObjectURL(file);
         objectUrls.current.push(preview);
         setPreviews(previous => ({ ...previous, [result.uploadId]: preview }));
+        setActivePreviewId(result.uploadId);
         ids.push(result.uploadId);
         onChange({ photoSource: 'upload', photoIds: [...ids] });
       }
@@ -105,18 +110,28 @@ export function ListingPhotoPicker({ photoIds = [], onChange, onBusy }: {
       setError(error instanceof Error ? error.message : 'Could not upload the photo. Please try again.');
     } finally { setBusy(false); onBusy(false); }
   };
+  const activePreviewIndex = activePreviewId ? photoIds.indexOf(activePreviewId) : -1;
+  const activePreviewUrl = activePreviewId ? previews[activePreviewId] ?? photoSrc(`/api/collectors/listing-photos/${activePreviewId}`) : null;
   return <fieldset className="listing-photo-picker" disabled={busy}>
     <legend>Your item photos</legend>
-    <p>Upload 1–5 clear photos of the exact item you are listing. Catalog details can help identify it, but catalog pictures cannot be used. JPEG, PNG, or WebP; up to 8 MB each.</p>
+    <p className="listing-photo-guidance">Upload 1–5 clear photos of the exact item you are listing. For best results, lead with a well-lit full-item photo, then add close-ups of details or wear. A plain background helps. Catalog pictures cannot be used as item photos. JPEG, PNG, or WebP; up to 8 MB each.</p>
     <input ref={fileInput} className="listing-photo-file-input" type="file" aria-label="Choose listing photos" tabIndex={-1} accept="image/jpeg,image/png,image/webp" multiple disabled={busy || photoIds.length >= 5}
       onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void upload(files); }} />
     <button type="button" className="button-gold listing-photo-upload" onClick={() => fileInput.current?.click()} disabled={busy || photoIds.length >= 5} data-testid="button-upload-listing-photos">
       Click here to upload photos
     </button>
-    <div className="listing-photo-thumbnails">{photoIds.map((id, i) => <div key={id}>
-      <img src={previews[id] ?? photoSrc(`/api/collectors/listing-photos/${id}`)} alt={`Your item photo ${i + 1}`} />
-      <button type="button" className="small-action" onClick={() => onChange({ photoSource: 'upload', photoIds: photoIds.filter(value => value !== id) })} aria-label={`Remove photo ${i + 1}`}>Remove</button>
-    </div>)}</div>
+    <section className="listing-photo-review" aria-label="Review uploaded photos">
+      <div className="listing-photo-review-heading"><strong>Review your photos</strong><span aria-live="polite">{photoIds.length} of 5 uploaded</span></div>
+      {activePreviewUrl
+        ? <img className="listing-photo-preview-large" src={activePreviewUrl} alt={`Large preview of item photo ${activePreviewIndex + 1}`} />
+        : <div className="listing-photo-review-empty">Your uploaded photos will appear here. Start with a clear, well-lit photo of the full item.</div>}
+      {photoIds.length > 0 && <div className="listing-photo-thumbnails" aria-label="Choose a photo to preview">{photoIds.map((id, i) => <div key={id}>
+        <button type="button" className="listing-photo-review-thumb" onClick={() => setActivePreviewId(id)} aria-label={`Preview photo ${i + 1}`} aria-pressed={activePreviewId === id}>
+          <img src={previews[id] ?? photoSrc(`/api/collectors/listing-photos/${id}`)} alt="" />
+        </button>
+        <button type="button" className="small-action" onClick={() => onChange({ photoSource: 'upload', photoIds: photoIds.filter(value => value !== id) })} aria-label={`Remove photo ${i + 1}`}>Remove</button>
+      </div>)}</div>}
+    </section>
     {busy && <p role="status">Uploading photos…</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
   </fieldset>;
