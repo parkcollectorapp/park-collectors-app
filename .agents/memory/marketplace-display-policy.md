@@ -17,7 +17,7 @@ The owner approved exposing sellers’ full ship-from ZIP codes on public market
 
 Keep the marketplace cards minimal, but give each listing a clear route to full details. The detail page shows the seller-entered title, photos, category, condition, safe notes, seller, price, available quantity, shipping guidance, park when present, and ship-from ZIP. Sanitize public seller-written text for contact details and links.
 
-**Why:** The owner asked that marketplace listings show their title and all their information after a collector opens the listing, without adding descriptive details to the browse cards.
+**Why:** The owner asked that marketplace listings show their title and all their information after a collector opens the listing, without adding descriptive details to the browse cards, and confirmed that tapping the listing photo opens the full details.
 
 **How to apply:** Keep browse cards limited to photos, price, and ZIP plus engagement and navigation controls. Make the listing photo and full-listing link open the listing-ID detail route; show detail fields only for active, approved listings and never expose seller contact information.
 
