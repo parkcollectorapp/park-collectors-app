@@ -755,7 +755,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
               placeholder="Choose from catalog"
               testId="select-listing-bucket"
               onChange={bucketId => setForm({ ...form, bucketId, itemTitle: '', listingTitle: null })}
-            /><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '', listingTitle: null })); }}>Enter an uncataloged bucket</button></>}
+            /><button type="button" className="button-quiet listing-uncataloged-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '', listingTitle: null })); }}>Enter an Uncataloged Bucket</button></>}
         {hasCatalogSelection && !uncatalogedItem && <label>Custom listing title (optional)<input className="input-night" data-testid="input-listing-title" value={form.listingTitle ?? ''} onChange={e => setForm({ ...form, listingTitle: e.target.value })} maxLength={200} placeholder="Leave blank to use the catalog name" /><span className="listing-fee-preview">Shown on the full listing page; the catalog item stays unchanged.</span></label>}
         <label>Offer type<select className="input-night" value={form.type} onChange={e => { setForm({ ...form, type: e.target.value as ListingInput['type'] }); setShippingAccepted(false); }}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
         <ListingPhotoPicker photoIds={form.photoIds}

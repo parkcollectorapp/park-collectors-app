@@ -1,3 +1,4 @@
+.listing-uncataloged-button{width:100%;min-height:44px}
 .order-reassignment { margin:14px 0; padding:13px; border:1px solid rgba(216,185,99,.24); border-radius:14px; background:rgba(18,16,40,.45); }
 .order-reassignment-form { display:grid; gap:12px; margin-top:11px; }
 .order-reassignment-warning { color:#e8cf88; font-size:11px; line-height:1.55; margin:0; }
