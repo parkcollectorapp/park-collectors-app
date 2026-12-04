@@ -32,6 +32,7 @@ mock.module(new URL("../lib/catalogDesignSeparation.ts", import.meta.url).href, 
     previewDesignSeparation: async () => ({ reviewToken: "test", designs: [] }),
     separateDesign: async () => [],
     restoreCombinationFromHistory: restoreCombination,
+    seedSweetheartsRedSeparation: async () => false,
   },
 });
 mock.module(new URL("../lib/releaseAlerts.ts", import.meta.url).href, {

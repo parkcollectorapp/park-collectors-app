@@ -595,7 +595,7 @@ test("Holiday Pluto and green Christmas sweater share one design with three rele
   }
 });
 
-test("owner-confirmed pink love balloon has one listing and three preserved releases", async () => {
+test("owner-confirmed pink balloon group excludes the red 2023 design", async () => {
   const rollback = new Error("pink balloon test rollback");
   const ids = ["88", "187", "227"];
   try {
@@ -610,13 +610,15 @@ test("owner-confirmed pink love balloon has one listing and three preserved rele
       await seedOwnerConfirmedCrossNameGroupsInTransaction(tx);
       const resolver = await loadCatalogDesigns(tx);
       const designs = resolver.groupCatalogRecords(before);
-      assert.equal(designs.length, 1);
-      assert.equal(designs[0].id, "88");
-      assert.deepEqual(designs[0].releases.map(release => release.year), [2019, 2023, 2024]);
-      assert.equal(resolver.selectedDesignIds([
+      assert.equal(designs.length, 2);
+      const pink = designs.find(design => design.id === "88")!;
+      const red = designs.find(design => design.id === "187")!;
+      assert.deepEqual(pink.releases.map(release => release.year), [2019, 2024]);
+      assert.deepEqual(red.releases.map(release => release.year), [2023]);
+      assert.deepEqual(resolver.selectedDesignIds([
         { bucketId: "187", owned: true, wishlisted: false },
         { bucketId: "227", owned: true, wishlisted: true },
-      ], "owned").size, 1);
+      ], "owned"), new Set(["187", "88"]));
       assert.equal(resolver.selectedDesignIds([
         { bucketId: "227", owned: false, wishlisted: true },
       ], "wishlisted").has("88"), true);

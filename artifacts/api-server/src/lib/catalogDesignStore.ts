@@ -5,6 +5,7 @@ import { catalogDesigns, type CatalogRecord } from "./catalogDesigns";
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export const EXACT_NAME_GROUP_CONFIRMATION = "owner-approved-exact-name-rule";
 export const OWNER_CONFIRMED_CROSS_NAME_GROUP = "owner-confirmed-cross-name-identical-design";
+export const SWEETHEARTS_RED_SEPARATION_CONFIRMATION = "owner-approved-sweethearts-red-balloon-separation";
 
 type ConfirmedCrossNameDesignGroup = {
   canonicalId: string;
@@ -135,7 +136,6 @@ const ownerConfirmedCrossNameGroups: ConfirmedCrossNameDesignGroup[] = [
     canonicalId: "88",
     releases: [
       { id: "88", name: "Sweethearts Nite Minnie Balloon" },
-      { id: "187", name: "Sweethearts' Nite Mickey Balloon" },
       { id: "227", name: "Polka-Dot Valentine Mickey Balloon" },
     ],
   },
@@ -200,6 +200,7 @@ async function seedPreviouslyConfirmedDesignInTransaction(tx: Transaction) {
   const records = await tx.select().from(bucketsTable);
   await seedExactNameDesignGroupsInTransaction(tx, records);
   await seedOwnerConfirmedCrossNameGroupsInTransaction(tx, ownerConfirmedCrossNameGroups, true);
+  await seedSweetheartsRedSeparationInTransaction(tx);
 }
 
 export async function seedOwnerConfirmedCrossNameGroupsInTransaction(
@@ -240,6 +241,66 @@ export async function seedOwnerConfirmedCrossNameGroupsInTransaction(
       canonicalId: group.canonicalId,
     }, OWNER_CONFIRMED_CROSS_NAME_GROUP, true);
   }
+}
+
+// Apply the owner's reviewed correction only to the known legacy three-release
+// group. It writes membership and audit history only; collector flags, listings,
+// and the underlying release records are unchanged.
+export async function seedSweetheartsRedSeparationInTransaction(tx: Transaction) {
+  const confirmation = await tx.select({ id: catalogDesignHistoryTable.id })
+    .from(catalogDesignHistoryTable)
+    .where(eq(catalogDesignHistoryTable.confirmedBy, SWEETHEARTS_RED_SEPARATION_CONFIRMATION))
+    .limit(1);
+  if (confirmation.length) return false;
+
+  const current = await loadCatalogDesigns(tx);
+  const legacyIds = ["88", "187", "227"];
+  if (
+    current.canonicalDesignId("88") !== "88" ||
+    JSON.stringify([...current.designReleaseIds("88")].sort()) !== JSON.stringify([...legacyIds].sort())
+  ) return false;
+
+  const expectedNames = new Map([
+    ["88", "Sweethearts Nite Minnie Balloon"],
+    ["187", "Sweethearts' Nite Mickey Balloon"],
+    ["227", "Polka-Dot Valentine Mickey Balloon"],
+  ]);
+  const records = await tx.select().from(bucketsTable).where(inArray(bucketsTable.id, legacyIds));
+  if (records.length !== legacyIds.length || records.some(record => expectedNames.get(record.id) !== record.name)) return false;
+
+  const confirmedAt = new Date();
+  const resultingCanonicalId = new Map([
+    ["88", "88"], ["187", "187"], ["227", "88"],
+  ]);
+  await tx.insert(catalogDesignHistoryTable).values({
+    confirmedBy: SWEETHEARTS_RED_SEPARATION_CONFIRMATION,
+    confirmedAt,
+    canonicalId: "88",
+    releases: records.map(record => ({
+      id: record.id,
+      name: record.name,
+      year: record.year,
+      releaseDate: record.releaseDate,
+      destination: record.destination,
+      park: record.park,
+      previousCanonicalId: current.canonicalDesignId(record.id),
+      resultingCanonicalId: resultingCanonicalId.get(record.id)!,
+    })),
+  });
+  await tx.insert(catalogDesignMembersTable).values(records.map(record => ({
+    releaseId: record.id,
+    canonicalId: resultingCanonicalId.get(record.id)!,
+    confirmedBy: SWEETHEARTS_RED_SEPARATION_CONFIRMATION,
+    confirmedAt,
+  }))).onConflictDoUpdate({
+    target: catalogDesignMembersTable.releaseId,
+    set: {
+      canonicalId: sql`excluded.canonical_id`,
+      confirmedBy: SWEETHEARTS_RED_SEPARATION_CONFIRMATION,
+      confirmedAt,
+    },
+  });
+  return true;
 }
 
 // Apply the owner's approved exact-name grouping rule to current catalog rows.

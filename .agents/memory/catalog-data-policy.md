@@ -65,11 +65,11 @@ The owner confirms Holiday Pluto and Pluto Green Christmas Sweater are the same 
 
 **How to apply:** Keep these together as one design with each release's history and member selections preserved.
 
-The owner confirms the 2019 Sweethearts Nite Minnie Balloon, 2023 Sweethearts' Nite Mickey Balloon, and 2024 Polka-Dot Valentine Mickey Balloon are the same pink love balloon design with three releases.
+The owner clarified that the 2023 Sweethearts' Nite Mickey Balloon is the separate red design, while the 2019 Sweethearts Nite Minnie Balloon and 2024 Polka-Dot Valentine Mickey Balloon remain one pink design.
 
-**Why:** Differing Minnie/Mickey names do not imply separate physical designs in this owner-confirmed case.
+**Why:** The owner identified the 2023 release as the red balloon and explicitly chose to separate it from the pink design.
 
-**How to apply:** Keep one catalog design with all three release histories; do not split these solely because the recorded names differ.
+**How to apply:** Keep the 2023 red release standalone and group only the 2019 and 2024 pink releases. Preserve release history and collector records; shared collection or wishlist choices carry forward to both designs after separation.
 
 The user states: “the 2014 Mickey as the Hatbox Ghost and the Haunted Mansion Hatbox Ghost Mickey are the same bucket released at both parks.”
 
