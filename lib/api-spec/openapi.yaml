@@ -1946,6 +1946,7 @@
           "productCategory": {"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears"]},
           "itemTitle": {"type":["string","null"]},
           "listingTitle": {"type":["string","null"],"maxLength":200,"description":"Optional seller-entered title; does not replace the catalog item identity."},
+          "park": {"type":["string","null"]},
           "referenceItemId": {"type":["string","null"]},
           "photoSource": {"type":"string","enum":["catalog","upload"]},
           "photoIds": {"type":"array","items":{"type":"string"}},
@@ -2010,13 +2011,13 @@
       },
       "PublicMarketplaceListing": {
         "type":"object",
-        "required":["id","bucketId","bucketName","productCategory","saleUnit","itemCount","itemTitle","referenceItemId","photoUrls","sellerName","type","price","sellerZip","quantityAvailable","bundleEligible","status","reviewStatus","condition","notes","createdAt","park"],
+        "required":["id","bucketId","bucketName","productCategory","saleUnit","itemCount","itemTitle","listingTitle","referenceItemId","photoUrls","sellerName","type","price","sellerZip","quantityAvailable","bundleEligible","status","reviewStatus","condition","notes","createdAt","park"],
         "properties":{
           "id":{"type":"string"},"bucketId":{"type":"string"},"bucketName":{"type":"string"},
           "park":{"type":["string","null"]},
           "productCategory":{"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears"]},
           "saleUnit":{"type":"string","enum":["single","set"]},"itemCount":{"type":"integer","minimum":1},
-          "itemTitle":{"type":["string","null"]},"referenceItemId":{"type":["string","null"]},
+          "itemTitle":{"type":["string","null"]},"listingTitle":{"type":["string","null"]},"referenceItemId":{"type":["string","null"]},
           "photoUrls":{"type":"array","items":{"type":"string"}},"sellerName":{"type":"string"},
           "type":{"type":"string","enum":["sale"]},"price":{"type":"number"},"sellerZip":{"type":["string","null"]},
           "quantityAvailable":{"type":"integer","minimum":1},"bundleEligible":{"type":"boolean"},

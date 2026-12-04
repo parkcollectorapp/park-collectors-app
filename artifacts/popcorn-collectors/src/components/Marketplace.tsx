@@ -67,11 +67,11 @@ export function PayoutArea() {
   return <><PayoutCard /><CancellationBalance /></>;
 }
 
-export function ListingMoney({ item, isOwn, signedIn = true, guestCheckout = false, marketplaceListings, compact = false }: { item: Listing; isOwn: boolean; signedIn?: boolean; guestCheckout?: boolean; marketplaceListings?: Listing[]; compact?: boolean }) {
+export function ListingMoney({ item, isOwn, signedIn = true, guestCheckout = false, marketplaceListings, compact = false, showShippingOrigin = false }: { item: Listing; isOwn: boolean; signedIn?: boolean; guestCheckout?: boolean; marketplaceListings?: Listing[]; compact?: boolean; showShippingOrigin?: boolean }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   if (item.type === 'trade') return <div className={`listing-money ${compact ? 'listing-money-compact' : ''}`}>
     <strong>Trade only</strong>
-    {compact && <span className="listing-ship-origin" data-testid={`text-ship-from-${item.id}`}>Ships from ZIP {item.sellerZip || 'not provided'}</span>}
+    {(compact || showShippingOrigin) && <span className="listing-ship-origin" data-testid={`text-ship-from-${item.id}`}>Ships from ZIP {item.sellerZip || 'not provided'}</span>}
   </div>;
   const q = quote(item.price, 15, item);
   const status = item.status ?? 'listed';
@@ -90,6 +90,7 @@ export function ListingMoney({ item, isOwn, signedIn = true, guestCheckout = fal
         {status === 'listed' && !approved && <span className={`order-pill review-pill review-${item.reviewStatus ?? 'pending'}`} data-testid={`status-listing-approval-${item.id}`}>{item.reviewStatus === 'rejected' ? 'Changes needed' : 'Awaiting owner approval'}</span>}
       </>}
     {compact && <span className="listing-ship-origin" data-testid={`text-ship-from-${item.id}`}>Ships from ZIP {item.sellerZip || 'not provided'}</span>}
+    {!compact && showShippingOrigin && <div className="money-row" data-testid={`text-ship-from-${item.id}`}><span>Ships from ZIP</span><span>{item.sellerZip || 'not provided'}</span></div>}
     {!isOwn && (signedIn || guestCheckout) && status === 'listed' && approved && (item.quantityAvailable ?? 1) > 0 && <button className="button-gold buy-button" onClick={() => setCheckoutOpen(true)} data-testid={`button-buy-${item.id}`}>Calculate shipping &amp; buy</button>}
     <MakeOfferButton item={item} isOwn={isOwn} signedIn={signedIn} />
     {checkoutOpen && <Suspense fallback={<p role="status">Preparing secure checkout…</p>}><MarketplaceCheckout listing={item} close={() => setCheckoutOpen(false)} guest={guestCheckout} marketplaceListings={marketplaceListings} /></Suspense>}

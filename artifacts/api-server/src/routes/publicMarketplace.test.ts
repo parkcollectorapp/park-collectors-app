@@ -9,11 +9,11 @@ const listing = {
   id: 73, bucket_id: "bucket-public-73", bucket_name: "Photo fixture bucket",
   park: "Magic Kingdom",
   product_category: "bucket", sale_unit: "single", item_count: 1,
-  item_title: null, listing_title: "Private seller title", reference_item_id: null, photo_source: "upload",
+  item_title: null, listing_title: "Custom listing title seller@example.com", reference_item_id: null, photo_source: "upload",
   photo_ids: ["11111111-1111-4111-8111-111111111111"], catalog_image_url: null,
   seller_name: "Public seller", price: "42.00", seller_zip: "30301",
   quantity_available: 1, bundle_eligible: true, created_at: new Date("2026-11-01T12:00:00.000Z"),
-  view_count: 0, is_favorited: false, notes: "", condition: "Good",
+  view_count: 0, is_favorited: false, notes: "Contact seller@example.com or call 404-555-1212", condition: "Good",
 };
 
 mock.module("@workspace/db", { namedExports: { ...actualDb, pool: { query: async () => ({ rows: [listing] }) } } });
@@ -26,7 +26,7 @@ mock.module(new URL("../lib/collectorAccess.ts", import.meta.url).href, {
 
 after(() => mock.restoreAll());
 
-test("public marketplace returns the ship-from ZIP and catalog park for filtering", async () => {
+test("public marketplace returns safe listing details, custom title, ZIP and park", async () => {
   const { default: routes } = await import("./publicMarketplace");
   const app = express();
   app.use(express.json());
@@ -42,8 +42,9 @@ test("public marketplace returns the ship-from ZIP and catalog park for filterin
     const [result] = await response.json() as Array<Record<string, unknown>>;
     assert.equal(result.sellerZip, "30301");
     assert.equal(result.park, "Magic Kingdom");
+    assert.equal(result.listingTitle, "Custom listing title [email hidden]");
+    assert.equal(result.notes, "Contact [email hidden] or call [phone hidden]");
     assert.deepEqual(result.photoUrls, ["/api/marketplace/listing-photos/11111111-1111-4111-8111-111111111111"]);
-    assert.equal("listingTitle" in result, false, "custom seller titles stay off public marketplace responses");
     assert.equal("sellerEmail" in result, false);
     assert.equal("sellerPhone" in result, false);
   } finally {

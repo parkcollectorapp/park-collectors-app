@@ -1174,6 +1174,8 @@ export interface Listing {
      */
   listingTitle?: string | null;
   /** @nullable */
+  park?: string | null;
+  /** @nullable */
   referenceItemId?: string | null;
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
@@ -1261,6 +1263,8 @@ export interface PublicMarketplaceListing {
   itemCount: number;
   /** @nullable */
   itemTitle: string | null;
+  /** @nullable */
+  listingTitle: string | null;
   /** @nullable */
   referenceItemId: string | null;
   photoUrls: string[];

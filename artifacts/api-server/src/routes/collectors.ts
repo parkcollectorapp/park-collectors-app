@@ -44,6 +44,7 @@ import { listingPhotoUrls, prepareListingPhotos, SELLER_PHOTO_RULE_STARTED_AT } 
 import { claimGuestOrders } from "../lib/marketplaceGuestAccess";
 import { withdrawalPeriod } from "../lib/listingWithdrawals";
 import { enqueueWishlistListingAlerts, wishlistTransactionSql } from "../lib/wishlistListingAlerts";
+import { publicListingText } from "../lib/publicListingText";
 import { kickMemberNotifications } from "../lib/memberNotifications";
 import { DeleteListingBody, GetListingWithdrawalReportResponse } from "@workspace/api-zod";
 import {
@@ -534,6 +535,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       id: listingsTable.id,
       bucketId: listingsTable.bucketId,
       bucketName: sql<string>`coalesce(${listingsTable.itemTitle}, ${bucketsTable.name})`,
+      park: listingsTable.park,
       productCategory: listingsTable.productCategory,
       saleUnit: listingsTable.saleUnit,
       itemCount: listingsTable.itemCount,
@@ -586,7 +588,15 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
     GetListingsResponse.parse(
       rows.map((row) => ({
         ...row,
-        listingTitle: row.memberId === viewerId || owner ? row.listingTitle : null,
+        bucketName: row.itemTitle && row.memberId !== viewerId && !owner ? publicListingText(row.itemTitle) : row.bucketName,
+        itemTitle: row.itemTitle && row.memberId !== viewerId && !owner ? publicListingText(row.itemTitle) : row.itemTitle,
+        listingTitle: row.memberId === viewerId || owner
+          ? row.listingTitle
+          : row.status === "listed" && row.reviewStatus === "approved" && row.listingTitle
+            ? publicListingText(row.listingTitle)
+            : null,
+        condition: row.memberId === viewerId || owner ? row.condition : publicListingText(row.condition),
+        notes: row.memberId === viewerId || owner ? row.notes : publicListingText(row.notes),
         quantityAvailable:row.status==="listed"?row.quantityAvailable:0,
         photoUrls: listingPhotoUrls({ ...row, createdAt: row.createdAt }),
         bucketId: row.bucketId ? canonicalDesignId(row.bucketId) : `item-${row.id}`,

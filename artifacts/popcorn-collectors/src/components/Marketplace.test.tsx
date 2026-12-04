@@ -34,6 +34,13 @@ describe('marketplace money', () => {
     expect(html).not.toContain('Calculated at checkout');
     expect(html).not.toContain('Unit price (each)');
   });
+  it('shows the ship-from ZIP on a full marketplace listing detail', () => {
+    const item = { id: 'detail-location', type: 'sale', price: 60, sellerZip: '30301', status: 'listed', reviewStatus: 'approved' } as Listing;
+    const html = renderToStaticMarkup(<QueryClientProvider client={new QueryClient()}><ListingMoney item={item} isOwn={false} showShippingOrigin /></QueryClientProvider>);
+    expect(html).toContain('Ships from ZIP');
+    expect(html).toContain('30301');
+    expect(html).toContain('Calculated at checkout');
+  });
   it('computes flat per-bucket and transaction processing with integer cent rounding', () => {
     expect(quote(19.99, 5.01)).toEqual({ itemCents: 1999, shippingCents: 501, grossCents: 2500, platformFeeCents: 500, processingFeeCents: 105, feeCents: 605, netCents: 1895 });
     expect(quote(10.1, 0).feeCents).toBe(560);

@@ -41,6 +41,7 @@ export async function initializeResellerListings() {
     ADD COLUMN IF NOT EXISTS product_category text NOT NULL DEFAULT 'bucket',
     ADD COLUMN IF NOT EXISTS item_title text,
     ADD COLUMN IF NOT EXISTS listing_title text,
+    ADD COLUMN IF NOT EXISTS park text,
     ADD COLUMN IF NOT EXISTS sale_unit text NOT NULL DEFAULT 'single',
     ADD COLUMN IF NOT EXISTS item_count integer NOT NULL DEFAULT 1,
     ADD COLUMN IF NOT EXISTS quantity_available integer NOT NULL DEFAULT 1,

@@ -31,6 +31,8 @@ export interface Listing {
      */
   listingTitle?: string | null;
   /** @nullable */
+  park?: string | null;
+  /** @nullable */
   referenceItemId?: string | null;
   photoSource?: ListingPhotoSource;
   photoIds?: string[];

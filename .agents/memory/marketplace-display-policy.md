@@ -15,6 +15,12 @@ The owner approved exposing sellers’ full ship-from ZIP codes on public market
 
 **How to apply:** Expose ZIP only for active, approved listings in public marketplace responses. Keep private, pending, removed, and historical listing ZIPs restricted to the seller; do not expose contact details or full street addresses.
 
+Keep the marketplace cards minimal, but give each listing a clear route to full details. The detail page shows the seller-entered title, photos, category, condition, safe notes, seller, price, available quantity, shipping guidance, park when present, and ship-from ZIP. Sanitize public seller-written text for contact details and links.
+
+**Why:** The owner asked that marketplace listings show their title and all their information after a collector opens the listing, without adding descriptive details to the browse cards.
+
+**How to apply:** Keep browse cards limited to photos, price, and ZIP plus engagement and navigation controls. Route by listing ID; show detail fields only for active, approved listings and never expose seller contact information.
+
 Every new or edited marketplace listing requires owner approval before other
 members can see or buy it, across all product categories and sale/trade types.
 Existing unsold listings also require review; purchases already in progress

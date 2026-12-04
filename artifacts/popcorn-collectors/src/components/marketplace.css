@@ -29,6 +29,7 @@
 .listing-money-compact .listing-ship-origin{font-size:12px;color:#c7c0d2}
 .listing-money-compact .buy-button{margin-top:2px}
 .marketplace-listing-compact .listing-share{margin-top:0}
+.listing-detail-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:fit-content}
 .money-row{display:flex;justify-content:space-between;gap:.5rem;color:#c2bdd4}
 .money-total{color:#fff9e9;border-top:1px solid #5c5677;padding-top:.3rem}
 .money-net{color:#bdd9bd;font-size:.85rem}

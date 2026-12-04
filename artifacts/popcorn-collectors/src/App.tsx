@@ -146,8 +146,8 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
   return <img className={`brand-logo ${compact ? 'brand-logo-compact' : ''}`} src={`${basePath}/collectors-logo.png`} alt="The Park Collectors App" />;
 }
 
-function Ribbon() {
-  return <><SponsorBanner /><div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><div className="ribbon-content"><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="The Park Collectors App home"><span className="header-wordmark">The Park Collectors App</span></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div></div></>;
+function Ribbon({ onSponsorVisibilityChange }: { onSponsorVisibilityChange: (active: boolean) => void }) {
+  return <><SponsorBanner onActiveChange={onSponsorVisibilityChange} /><div className="castle-ribbon"><div className="castle-mark" aria-hidden="true" /><div className="ribbon-content"><div className="ribbon-inner"><Link href="/" className="brand-link" aria-label="The Park Collectors App home"><span className="header-wordmark">The Park Collectors App</span></Link><div className="ribbon-tag"><Sparkles size={14} aria-hidden="true" /> A little magic, kept close</div></div></div></div></>;
 }
 
 const nav = [
@@ -159,6 +159,7 @@ const nav = [
 function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sponsorBannerActive, setSponsorBannerActive] = useState(false);
   useEffect(()=>setMenuOpen(false),[loc]);
   const { isSignedIn, user } = useUser();
   const { signOut } = useClerk();
@@ -167,7 +168,7 @@ function Shell({ children }: { children: ReactNode }) {
   const unreadMessages = useChatUnread(Boolean(isSignedIn));
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn), retry: false } });
   const unreadNotifications = useNotificationUnread(isSignedIn && me?.id === user?.id ? user?.id : undefined);
-  return <CatalogMarketplaceProvider memberId={isSignedIn && me?.id === user?.id ? user?.id : undefined}><ReleaseRequestProvider memberId={isSignedIn && me?.id === user?.id ? user?.id : undefined}><div className="app-shell"><Ribbon /><header className={`topbar ${isSignedIn ? 'topbar-member' : ''}`}>
+  return <CatalogMarketplaceProvider memberId={isSignedIn && me?.id === user?.id ? user?.id : undefined}><ReleaseRequestProvider memberId={isSignedIn && me?.id === user?.id ? user?.id : undefined}><div className={`app-shell ${sponsorBannerActive ? 'has-sponsor-banner' : ''}`}><Ribbon onSponsorVisibilityChange={setSponsorBannerActive} /><header className={`topbar ${isSignedIn ? 'topbar-member' : ''}`}>
     {isSignedIn && <button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>}
     {isSignedIn && <Link href="/" className="mobile-home-link button-quiet" onClick={()=>setMenuOpen(false)} aria-current={loc==='/'?'page':undefined}><House size={18} aria-hidden="true"/>Home</Link>}
     {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${href==='/messages'?'desktop-messages-link':''} ${loc === href || (href === '/catalog' && loc.startsWith('/catalog/')) || (href==='/members'&&loc==='/leaderboard') || (href === '/messages' && loc.startsWith('/messages/')) || (href === '/collection' && loc.startsWith('/collection/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}
@@ -507,7 +508,6 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const publicListingsQuery = useGetPublicMarketplaceListings({ query: { queryKey: getGetPublicMarketplaceListingsQueryKey(), enabled: !isSignedIn } });
   const publicListings = publicListingsQuery.data?.map(item => ({
     ...item, memberId: '', memberName: item.sellerName,
-    marketplacePark: item.park,
     photoSource: 'upload' as const,
     photoIds: [], shippingPrice: 0, packageWeightOz: undefined,
     reviewNote: '', reviewVersion: 1, inventoryVersion: 1,
@@ -579,8 +579,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
    const parksForListing = (listing: Listing) => {
      if (listingCategory(listing) === 'bucket') {
        const bucket = buckets?.find(item => item.id === listing.bucketId);
-       const publicPark = (listing as Listing & { marketplacePark?: string | null }).marketplacePark;
-       return [...new Set([publicPark, bucket?.park, ...(bucket?.releases ?? []).map(release => release.park)].filter((park): park is string => Boolean(park?.trim())))];
+        return [...new Set([listing.park, bucket?.park, ...(bucket?.releases ?? []).map(release => release.park)].filter((park): park is string => Boolean(park?.trim())))];
      }
      const reference = listing.referenceItemId ? findReferenceCatalogItem(listing.referenceItemId, referenceCatalogAdditions) : undefined;
      return [...new Set([...(reference?.resorts ?? []), reference?.location].filter((park): park is string => Boolean(park?.trim())))];
@@ -610,18 +609,19 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const nonBucket = !isBucketCategory(form.productCategory);
   const hasCatalogSelection = isBucketCategory(form.productCategory) ? Boolean(form.bucketId) : Boolean(form.referenceItemId);
   const card = (item: Listing) => {
-    const compact = !ownOnly && !resellerDashboard;
+    const compact = !ownOnly && !resellerDashboard && !sharedListingId;
     const isOwn = profile?.id === item.memberId;
     return <article key={item.id} className={`listing-card surface ${compact ? 'marketplace-listing-compact' : ''}`} data-testid={`card-listing-${item.id}`}>
       {compact ? <>
-        <span className="sr-only">{item.bucketName} listing</span>
+        <span className="sr-only">{listingDisplayTitle(item)} listing</span>
         <div className="marketplace-listing-photo">
           <ListingPhotos listing={item} compact />
           <MarketplaceListingEngagement listingId={item.id} viewCount={item.viewCount} isFavorited={item.isFavorited} signedIn={Boolean(isSignedIn)} canFavorite={!profile || profile.id !== item.memberId} />
         </div>
         <ListingMoney item={item} compact isOwn={isOwn} signedIn={Boolean(isSignedIn)} guestCheckout={!isSignedIn} marketplaceListings={listings} />
+        <Link className="small-action listing-detail-link" href={`/listings/${encodeURIComponent(item.id)}`} data-testid={`link-listing-details-${item.id}`}>View full listing</Link>
         {item.type === 'trade' && isSignedIn && <div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>}
-        {isApproved(item) && item.status === 'listed' && <ShareListingButton id={item.id} name={item.bucketName} />}
+        {isApproved(item) && item.status === 'listed' && <ShareListingButton id={item.id} name={listingDisplayTitle(item)} />}
       </> : <>
         <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-category" data-testid={`text-category-${item.id}`}>{categoryLabel(item)}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
         {!resellerDashboard && <MarketplaceListingEngagement listingId={item.id} viewCount={item.viewCount} isFavorited={item.isFavorited} signedIn={Boolean(isSignedIn)} canFavorite={!profile || profile.id !== item.memberId} />}
@@ -642,9 +642,11 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
             )}
           </>
         )}
-        {isOwn && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={isOwn} signedIn={Boolean(isSignedIn)} guestCheckout={!isSignedIn} marketplaceListings={listings} />
+        {isOwn && <ListingReviewStatus listing={item} />}
+        <div className="listing-facts"><span>{item.condition}</span>{item.park && <span>Park: {item.park}</span>}</div>
+        <ListingMoney item={item} isOwn={isOwn} signedIn={Boolean(isSignedIn)} guestCheckout={!isSignedIn} marketplaceListings={listings} showShippingOrigin={Boolean(sharedListingId)} />
         {item.notes && <p className="listing-notes">{item.notes}</p>}
-        {isApproved(item) && item.status === 'listed' && <ShareListingButton id={item.id} name={item.bucketName} />}
+        {isApproved(item) && item.status === 'listed' && <ShareListingButton id={item.id} name={listingDisplayTitle(item)} />}
         {isOwn && <div className="listing-controls"><button className="small-action" data-testid={`button-edit-listing-${item.id}`} onClick={() => reset(item)}>{isApproved(item) ? 'Edit' : 'Edit & resubmit'}</button>{resellerDashboard && <button className="small-action" data-testid={`button-duplicate-listing-${item.id}`} onClick={() => reset(item, true)}>Duplicate as new</button>}{item.status === 'listed' && <button className="small-action danger-action" data-testid={`button-remove-listing-${item.id}`} onClick={() => deleteOne(item)}>Cancel / delete</button>}</div>}
       </>}
     </article>;
@@ -749,7 +751,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
               testId="select-listing-bucket"
               onChange={bucketId => setForm({ ...form, bucketId, itemTitle: '', listingTitle: null })}
             /><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '', listingTitle: null })); }}>Enter an uncataloged bucket</button></>}
-        {hasCatalogSelection && !uncatalogedItem && <label>Custom listing title (optional)<input className="input-night" data-testid="input-listing-title" value={form.listingTitle ?? ''} onChange={e => setForm({ ...form, listingTitle: e.target.value })} maxLength={200} placeholder="Leave blank to use the catalog name" /><span className="listing-fee-preview">Shown in My listings and owner review. This does not change the catalog item.</span></label>}
+        {hasCatalogSelection && !uncatalogedItem && <label>Custom listing title (optional)<input className="input-night" data-testid="input-listing-title" value={form.listingTitle ?? ''} onChange={e => setForm({ ...form, listingTitle: e.target.value })} maxLength={200} placeholder="Leave blank to use the catalog name" /><span className="listing-fee-preview">Shown on the full listing page; the catalog item stays unchanged.</span></label>}
         <label>Offer type<select className="input-night" value={form.type} onChange={e => { setForm({ ...form, type: e.target.value as ListingInput['type'] }); setShippingAccepted(false); }}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
         <ListingPhotoPicker photoIds={form.photoIds}
           onChange={patch => { setForm(current => ({ ...current, ...patch })); setError(''); }} onBusy={setPhotosBusy} />

@@ -23,6 +23,8 @@ export interface PublicMarketplaceListing {
   /** @nullable */
   itemTitle: string | null;
   /** @nullable */
+  listingTitle: string | null;
+  /** @nullable */
   referenceItemId: string | null;
   photoUrls: string[];
   sellerName: string;

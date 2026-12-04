@@ -58,14 +58,14 @@ const bucketId = "listing-fixture-bucket";
 const basePhotoId = "11111111-1111-4111-8111-111111111111";
 const listingInput = {
   bucketId,
-  listingTitle: "Seller-specific bucket title",
+  listingTitle: "Seller-specific bucket title seller@example.com",
   photoSource: "upload",
   photoIds: [basePhotoId],
   type: "sale",
   price: 29.5,
   sellerZip: "30301",
   condition: "Very good fixture condition",
-  notes: "Updated fixture notes",
+  notes: "Updated fixture notes seller@example.com",
 };
 
 const profiles = [ownerId, otherId, adminId].map((id) => ({
@@ -98,6 +98,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
           INCLUDING CONSTRAINTS) ON COMMIT DROP
       `);
     }
+    await tx.execute(sql`ALTER TABLE pg_temp.listings ADD COLUMN IF NOT EXISTS park text`);
     await tx.execute(sql`ALTER TABLE pg_temp.collector_profiles ALTER COLUMN founding_member SET DEFAULT false`);
     await tx.execute(sql`
       ALTER TABLE pg_temp.listings ALTER COLUMN id
@@ -215,7 +216,7 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
           id: string; reviewStatus: string; reviewVersion: number; listingTitle?: string | null;
         };
         assert.equal(created.reviewStatus, "pending");
-        assert.equal(created.listingTitle, "Seller-specific bucket title");
+         assert.equal(created.listingTitle, "Seller-specific bucket title seller@example.com");
         const alertCount=async()=>Number((await tx.execute(sql`SELECT count(*) AS n FROM member_notification_events
           WHERE kind='wishlist' AND source_id=${created.id}`)).rows[0].n);
         assert.equal(await alertCount(),0,"submission alone does not alert");
@@ -225,17 +226,18 @@ test("POST, PUT, and DELETE listing routes enforce member ownership", { concurre
             body: JSON.stringify({ decision, version, note }),
           });
         const visibleTo = async (user: string) => (await (await request("GET", undefined, user)).json() as
-          Array<{ id: string; reviewStatus: string; reviewNote: string; listingTitle?: string | null; sellerZip?: string | null }>).find(row => row.id === created.id);
+          Array<{ id: string; reviewStatus: string; reviewNote: string; listingTitle?: string | null; notes?: string; sellerZip?: string | null }>).find(row => row.id === created.id);
         assert.equal(await visibleTo(otherId), undefined);
         assert.ok(await visibleTo(ownerId));
         assert.ok(await visibleTo(adminId), "owners can review pending listings");
-        assert.equal((await visibleTo(ownerId))?.listingTitle, "Seller-specific bucket title");
+         assert.equal((await visibleTo(ownerId))?.listingTitle, "Seller-specific bucket title seller@example.com");
         assert.equal((await review(null, "approve", created.reviewVersion)).status, 401);
         assert.equal((await review(ownerId, "approve", created.reviewVersion)).status, 403);
         assert.equal((await review(adminId, "approve", created.reviewVersion)).status, 200);
         assert.equal(await alertCount(),1,"approval atomically creates the wishlist alert");
         assert.equal((await visibleTo(otherId))?.reviewStatus, "approved");
-        assert.equal((await visibleTo(otherId))?.listingTitle, null, "approved public listings do not expose custom titles");
+         assert.equal((await visibleTo(otherId))?.listingTitle, "Seller-specific bucket title [email hidden]", "approved custom titles are visible but contact details are hidden");
+         assert.equal((await visibleTo(otherId))?.notes, "Updated fixture notes [email hidden]", "public listing notes hide contact details");
         assert.equal((await visibleTo(otherId))?.sellerZip, "30301", "approved public listings expose the seller's confirmed ship-from ZIP");
         const updated = await (await request("PUT", created.id, ownerId, { ...listingInput, notes: "Changed after approval" })).json() as {
           reviewStatus: string; reviewVersion: number;

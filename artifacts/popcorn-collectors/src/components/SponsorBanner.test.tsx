@@ -27,11 +27,13 @@ function setup(ui: React.ReactNode) {
 
 describe("sponsor banner", () => {
   it("shows an active owner-managed ad above the header with a safe external link", async () => {
+    const onActiveChange = vi.fn();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(initialBanner), {
       status: 200, headers: { "Content-Type": "application/json" },
     })));
-    setup(<SponsorBanner />);
+    setup(<SponsorBanner onActiveChange={onActiveChange} />);
     const banner = await screen.findByRole("complementary", { name: "Sponsored advertisements" });
+    await waitFor(() => expect(onActiveChange).toHaveBeenLastCalledWith(true));
     expect(banner.textContent).toContain("Local pin trading event");
     const link = screen.getByRole("link", { name: "See details" });
     expect(link.getAttribute("href")).toBe("https://example.com/event");

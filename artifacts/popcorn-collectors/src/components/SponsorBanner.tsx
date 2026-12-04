@@ -44,7 +44,7 @@ async function saveBanner(banner: SponsorBannerData): Promise<SponsorBannerData>
   return result;
 }
 
-export function SponsorBanner() {
+export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: boolean) => void } = {}) {
   const query = useQuery({ queryKey, queryFn: loadBanner, staleTime: 0, retry: 1 });
   const [reducedMotion] = useState(() => typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
@@ -54,6 +54,9 @@ export function SponsorBanner() {
   const [activeAd, setActiveAd] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const banner = query.data;
+  useEffect(() => {
+    onActiveChange?.(Boolean(banner?.active));
+  }, [banner?.active, onActiveChange]);
   const guideAd: SponsorBannerData = {
     headline: "2025 Unofficial Popcorn Bucket Collectors Guide",
     message: "Walt Disney World Edition",

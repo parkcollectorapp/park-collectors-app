@@ -274,6 +274,7 @@ export const listingsTable = pgTable("listings", {
   itemCount: integer("item_count").notNull().default(1),
   itemTitle: text("item_title"),
   listingTitle: text("listing_title"),
+  park: text("park"),
   referenceItemId: text("reference_item_id"),
   photoSource: text("photo_source").notNull().default("catalog"),
   photoIds: jsonb("photo_ids").$type<string[]>().notNull().default([]),

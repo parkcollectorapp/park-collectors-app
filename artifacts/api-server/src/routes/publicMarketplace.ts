@@ -21,6 +21,7 @@ import { ObjectStorageService } from "../lib/objectStorage";
 import { orderTracking } from "../lib/orderTracking";
 import { SELLER_PHOTO_RULE_STARTED_AT } from "../lib/listingPhotos";
 import { currentUserId } from "../lib/collectorAccess";
+import { publicListingText } from "../lib/publicListingText";
 
 const router = Router();
 const storage = new ObjectStorageService();
@@ -62,13 +63,6 @@ function originFor(req: Request) {
   return origin;
 }
 
-function publicNotes(value: unknown) {
-  return String(value ?? "")
-    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[email hidden]")
-    .replace(/\b(?:https?:\/\/|www\.)[^\s]+/gi, "[link hidden]")
-    .replace(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/g, "[phone hidden]");
-}
-
 router.get("/listings", routeFailure(async (req, res) => {
   visitorHash(req, res);
   const viewerId = currentUserId(req);
@@ -89,10 +83,13 @@ router.get("/listings", routeFailure(async (req, res) => {
     const id = String(row.id);
     return {
       id, bucketId: row.bucket_id ? canonicalDesignId(row.bucket_id) : `item-${id}`,
-      bucketName: row.bucket_name, productCategory: row.product_category ?? "bucket",
+      bucketName: row.item_title ? publicListingText(row.item_title) : row.bucket_name,
+      productCategory: row.product_category ?? "bucket",
       park: row.park ?? null,
       saleUnit: row.sale_unit ?? "single", itemCount: row.item_count ?? 1,
-      itemTitle: row.item_title, referenceItemId: row.reference_item_id,
+      itemTitle: row.item_title == null ? null : publicListingText(row.item_title),
+      listingTitle: row.listing_title == null ? null : publicListingText(row.listing_title),
+      referenceItemId: row.reference_item_id,
       photoUrls: row.photo_source === "upload" && row.photo_ids?.length
         ? row.photo_ids.map((photoId: string) => `/api/marketplace/listing-photos/${encodeURIComponent(photoId)}`)
         : new Date(row.created_at) < SELLER_PHOTO_RULE_STARTED_AT && row.catalog_image_url ? [row.catalog_image_url] : [],
@@ -100,7 +97,7 @@ router.get("/listings", routeFailure(async (req, res) => {
       sellerZip: row.seller_zip ?? null,
       quantityAvailable: row.quantity_available, bundleEligible: row.bundle_eligible,
       status: "listed", reviewStatus: "approved",
-      condition: row.condition, notes: publicNotes(row.notes), createdAt: row.created_at.toISOString(),
+      condition: publicListingText(row.condition), notes: publicListingText(row.notes), createdAt: row.created_at.toISOString(),
       viewCount: Number(row.view_count ?? 0), isFavorited: Boolean(row.is_favorited),
     };
   });
