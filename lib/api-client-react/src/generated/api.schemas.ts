@@ -1235,6 +1235,8 @@ export type PublicMarketplaceListingType = typeof PublicMarketplaceListingType[k
 
 export const PublicMarketplaceListingType = {
   sale: 'sale',
+  trade: 'trade',
+  both: 'both',
 } as const;
 
 export type PublicMarketplaceListingStatus = typeof PublicMarketplaceListingStatus[keyof typeof PublicMarketplaceListingStatus];

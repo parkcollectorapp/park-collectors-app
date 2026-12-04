@@ -11,7 +11,7 @@
   ],
   "paths": {
     "/marketplace/listings": {
-      "get":{"operationId":"getPublicMarketplaceListings","responses":{"200":{"description":"Owner-approved available listings; the public catalog park supports filtering and the seller's ship-from ZIP is shown as location","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/PublicMarketplaceListing"}}}}}}}
+      "get":{"operationId":"getPublicMarketplaceListings","responses":{"200":{"description":"Owner-approved, available sale and trade listings; public responses include the seller's ship-from ZIP as the listing location","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/PublicMarketplaceListing"}}}}}}}
     },
     "/marketplace/listings/{id}/view": {
       "post":{"operationId":"recordMarketplaceListingView","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Current unique view count for this listing","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingEngagement"}}}}}}
@@ -2019,7 +2019,7 @@
           "saleUnit":{"type":"string","enum":["single","set"]},"itemCount":{"type":"integer","minimum":1},
           "itemTitle":{"type":["string","null"]},"listingTitle":{"type":["string","null"]},"referenceItemId":{"type":["string","null"]},
           "photoUrls":{"type":"array","items":{"type":"string"}},"sellerName":{"type":"string"},
-          "type":{"type":"string","enum":["sale"]},"price":{"type":"number"},"sellerZip":{"type":["string","null"]},
+          "type":{"type":"string","enum":["sale","trade","both"]},"price":{"type":"number"},"sellerZip":{"type":["string","null"]},
           "quantityAvailable":{"type":"integer","minimum":1},"bundleEligible":{"type":"boolean"},
           "status":{"type":"string","enum":["listed"]},"reviewStatus":{"type":"string","enum":["approved"]},
           "condition":{"type":"string"},"notes":{"type":"string"},"createdAt":{"type":"string"},

@@ -26,7 +26,7 @@ export const GetPublicMarketplaceListingsResponseItem = zod.object({
   "referenceItemId": zod.string().nullable(),
   "photoUrls": zod.array(zod.string()),
   "sellerName": zod.string(),
-  "type": zod.enum(['sale']),
+  "type": zod.enum(['sale', 'trade', 'both']),
   "price": zod.number(),
   "sellerZip": zod.string().nullable(),
   "quantityAvailable": zod.int().min(1),

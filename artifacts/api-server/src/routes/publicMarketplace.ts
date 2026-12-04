@@ -74,7 +74,7 @@ router.get("/listings", routeFailure(async (req, res) => {
         WHERE f.listing_id=l.id AND f.member_id=$2)) AS is_favorited
     FROM listings l LEFT JOIN buckets b ON b.id=l.bucket_id
     JOIN collector_profiles p ON p.id=l.member_id
-    WHERE l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both')
+    WHERE l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both','trade')
       AND l.quantity_available>0 AND p.group_confirmed=true
       AND (l.created_at<$1::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
       AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)
@@ -93,7 +93,7 @@ router.get("/listings", routeFailure(async (req, res) => {
       photoUrls: row.photo_source === "upload" && row.photo_ids?.length
         ? row.photo_ids.map((photoId: string) => `/api/marketplace/listing-photos/${encodeURIComponent(photoId)}`)
         : new Date(row.created_at) < SELLER_PHOTO_RULE_STARTED_AT && row.catalog_image_url ? [row.catalog_image_url] : [],
-      sellerName: row.seller_name, type: "sale", price: Number(row.price),
+      sellerName: row.seller_name, type: row.type, price: Number(row.price),
       sellerZip: row.seller_zip ?? null,
       quantityAvailable: row.quantity_available, bundleEligible: row.bundle_eligible,
       status: "listed", reviewStatus: "approved",
@@ -110,7 +110,7 @@ router.post("/listings/:id/view", routeFailure(async (req, res) => {
   const viewerId = currentUserId(req);
   const { rows: [listing] } = await pool.query(`
     SELECT l.id,l.member_id FROM listings l JOIN collector_profiles p ON p.id=l.member_id
-    WHERE l.id=$1 AND l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both')
+    WHERE l.id=$1 AND l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both','trade')
       AND l.quantity_available>0 AND p.group_confirmed=true
       AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
       AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)`,
@@ -140,7 +140,7 @@ router.put("/listings/:id/favorite", routeFailure(async (req, res) => {
   const { rows: [listing] } = await pool.query(`
     SELECT l.id FROM listings l JOIN collector_profiles p ON p.id=l.member_id
     WHERE l.id=$1 AND l.review_status='approved' AND l.status='listed'
-      AND l.type IN('sale','both') AND l.quantity_available>0 AND p.group_confirmed=true AND l.member_id<>$3
+      AND l.type IN('sale','both','trade') AND l.quantity_available>0 AND p.group_confirmed=true AND l.member_id<>$3
       AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
       AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)`,
   [id, SELLER_PHOTO_RULE_STARTED_AT, memberId]);
@@ -163,7 +163,7 @@ router.get("/listing-photos/:id", routeFailure(async (req, res) => {
     SELECT u.object_path,u.content_type FROM contribution_uploads u
     WHERE u.id=$1 AND u.consumed_at IS NOT NULL AND u.object_path LIKE '/objects/listing-photos/%'
       AND EXISTS(SELECT 1 FROM listings l WHERE l.photo_source='upload' AND l.photo_ids @> $2::jsonb
-        AND l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both') AND l.quantity_available>0)`,
+        AND l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both','trade') AND l.quantity_available>0)`,
   [id, JSON.stringify([id])]);
   if (!upload) { res.status(404).end(); return; }
   try {
