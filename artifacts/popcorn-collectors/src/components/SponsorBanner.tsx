@@ -26,6 +26,12 @@ const emptyBanner: SponsorBannerData = {
 const guideAmazonUrl =
   "https://www.amazon.com/dp/B0HFBJVRXC?lv=shuf&bestFormat=true&social_share=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&channelId=704&ref_=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&plpRedirect=mhFallback";
 
+function sponsorImageUrl(url: string): string {
+  return url === "/sponsor/here-we-go-vacations.jpg"
+    ? "/sponsor/here-we-go-vacations-transparent.png"
+    : url;
+}
+
 async function loadBanner(): Promise<SponsorBannerData | null> {
   const response = await fetch("/api/collectors/sponsor-banner", { credentials: "include" });
   if (!response.ok) throw new Error("Sponsor banner could not be loaded.");
@@ -97,14 +103,14 @@ export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: bo
             loop
             playsInline
             preload="metadata"
-            poster={currentAd.imageUrl}
+            poster={sponsorImageUrl(currentAd.imageUrl)}
             aria-hidden="true"
           />
         )}
         <span className="sponsor-banner-shade" aria-hidden="true" />
         <div className="sponsor-banner-inner" data-testid={`sponsor-ad-slide-${activeAd === 0 ? "vacations" : "guide"}`}>
           {activeAd === 0 && currentAd.imageUrl ? (
-            <img className="sponsor-banner-logo" src={currentAd.imageUrl} alt="" />
+            <img className="sponsor-banner-logo" src={sponsorImageUrl(currentAd.imageUrl)} alt="" />
           ) : (
             <div className="sponsor-guide-cover" aria-hidden="true">
               <BookOpen size={24} />
@@ -150,7 +156,7 @@ export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: bo
     <div className="sponsor-banner-slot">
     <aside className="sponsor-banner sponsor-banner-animated sponsor-banner-full" aria-label="Sponsored">
       <span className="sponsor-banner-shimmer" aria-hidden="true" />
-      {banner.imageUrl && <img className="sponsor-banner-logo" src={banner.imageUrl} alt="" />}
+      {banner.imageUrl && <img className="sponsor-banner-logo" src={sponsorImageUrl(banner.imageUrl)} alt="" />}
       <div className="sponsor-banner-copy">
         <span className="sponsor-label"><Megaphone size={13} aria-hidden="true" /> Sponsored</span>
         <strong>{banner.headline}</strong>

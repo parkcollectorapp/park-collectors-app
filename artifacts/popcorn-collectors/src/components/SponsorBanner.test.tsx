@@ -58,6 +58,9 @@ describe("sponsor banner", () => {
     expect(sponsored.classList.contains("sponsor-banner-full")).toBe(true);
     expect(sponsored.parentElement?.classList.contains("sponsor-banner-slot")).toBe(true);
     const video = sponsored.querySelector("video");
+    expect(sponsored.querySelector(".sponsor-banner-logo")?.getAttribute("src"))
+      .toBe("/sponsor/here-we-go-vacations-transparent.png");
+    expect(video?.getAttribute("poster")).toBe("/sponsor/here-we-go-vacations-transparent.png");
     expect(video?.getAttribute("src")).toBe(banner.videoUrl);
     expect(video?.autoplay).toBe(true);
     expect(video?.muted).toBe(true);
