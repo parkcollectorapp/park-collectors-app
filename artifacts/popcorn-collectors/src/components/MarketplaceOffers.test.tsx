@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MarketplaceOffer } from '@workspace/api-client-react';
 import { awaitingMe, canRespond, parseOfferCents } from './MarketplaceOffers';
 
-const offer = (p: Partial<MarketplaceOffer> = {}): MarketplaceOffer => ({ id: 1, listingId: 2, buyerId: 'b', sellerId: 's', buyerName: 'B', sellerName: 'S', title: 'T', amountCents: 4250, status: 'pending', proposerId: 'b', version: 1, available: true, ...p });
+const offer = (p: Partial<MarketplaceOffer> = {}): MarketplaceOffer => ({ id: 1, listingId: 2, buyerId: 'b', sellerId: 's', buyerName: 'B', sellerName: 'S', title: 'T', amountCents: 4250, status: 'pending', proposerId: 'b', version: 1, available: true, bundleListingIds: [], bundleTitles: [], ...p });
 
 describe('parseOfferCents', () => {
   it('accepts strict dollar amounts', () => {

@@ -6,6 +6,7 @@ import { blankListingInput, listingToInput, normaliseListingInput } from './list
 
 const quoteMutate = vi.fn(), checkoutMutate = vi.fn();
 const store: { listings: Listing[] } = { listings: [] };
+vi.mock('@/components/MarketplaceOffers', () => ({ MakeBundleOfferButton: () => null }));
 vi.mock('@workspace/api-client-react', () => ({
   useQuoteListingShipping: () => ({ mutate: quoteMutate, isPending: false }),
   useCheckoutListing: () => ({ mutate: checkoutMutate, isPending: false }),

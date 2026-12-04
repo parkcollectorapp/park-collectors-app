@@ -4,6 +4,7 @@ import type { Listing } from '@workspace/api-client-react';
 import { MarketplaceCheckout } from './MarketplaceCheckout';
 
 const calls = vi.hoisted(() => ({ pay: vi.fn(), rate: vi.fn() }));
+vi.mock('./MarketplaceOffers', () => ({ MakeBundleOfferButton: () => null }));
 vi.mock('@workspace/api-client-react', () => ({
   useGetListings: () => ({data:[]}),
   getGetListingsQueryKey: () => ['/api/collectors/listings'],
@@ -68,6 +69,19 @@ describe('marketplace checkout shipping review', () => {
     const paymentButton = screen.getByTestId('button-confirm-checkout');
     const bundleSuggestions = screen.getByTestId('section-cross-sell');
     expect(paymentButton.compareDocumentPosition(bundleSuggestions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('refuses a replacement asking-price quote when an accepted bundle offer changed', () => {
+    calls.rate.mockImplementation((_variables, options) => options.onSuccess({
+      quoteToken:'replacement',itemCents:12000,shippingCents:1500,grossCents:13500,
+      expiresAt:new Date(Date.now()+60_000).toISOString(),
+    }));
+    const first={...listing,id:'1',memberId:'seller',quantityAvailable:2} as Listing;
+    const second={...first,id:'2'} as Listing;
+    render(<MarketplaceCheckout listing={first} bundleListings={[first,second]} acceptedBundleOfferCents={9000} close={()=>{}} />);
+    fireEvent.submit(screen.getByRole('button',{name:'Calculate shipping'}).closest('form')!);
+    expect(screen.getByRole('alert').textContent).toContain('Close checkout and review Offers');
+    expect(screen.queryByTestId('button-confirm-checkout')).toBeNull();
   });
 
   it('uses the public quote endpoint and checkout email for a guest buyer', async () => {

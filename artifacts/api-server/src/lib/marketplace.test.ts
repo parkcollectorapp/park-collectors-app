@@ -432,6 +432,24 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await market.act(stockOrder.id,"buyer",false,"receive");
     assert.equal((await market.order(stockOrder.id)).state,"released");
     assert.equal((await client.query("SELECT quantity_available FROM listings WHERE id=13")).rows[0].quantity_available,1,"shipment and payout must not consume stock again");
+    // A negotiated bundle total must reach the immutable order and Stripe session exactly.
+    await client.query(`INSERT INTO listings(id,bucket_id,member_id,type,price,seller_zip,condition,review_status)
+      VALUES(14,'fixture','seller','sale',60,'30301','Good','approved'),
+      (15,'fixture','seller','sale',60,'30301','Good','approved')`);
+    await client.query(`INSERT INTO marketplace_offers
+      (listing_id,bundle_listing_ids,bundle_listing_snapshots,buyer_id,seller_id,amount_cents,listing_price,proposer_id,status)
+      VALUES(14,ARRAY[14,15],'{"14":{"priceCents":6000,"reviewVersion":1},"15":{"priceCents":6000,"reviewVersion":1}}',
+      'buyer','seller',9501,'120.00','seller','accepted')`);
+    const offeredBundle=await checkoutSelection(client,14,"buyer",[14,15]);
+    const offeredBundleQuote=await calculateShipping(offeredBundle.listing,"buyer","90210","US",{apiKey:""});
+    await market.checkout(14,"buyer","https://example.invalid",{
+      quoteToken:offeredBundleQuote.quoteToken,address,listingIds:[14,15],
+    });
+    const offeredBundleOrder=(await client.query("SELECT * FROM marketplace_orders WHERE listing_id=14")).rows[0];
+    assert.equal(offeredBundleOrder.item_cents,9501);
+    assert.equal(sessions.get(offeredBundleOrder.checkout_session_id)!.amount_total,9501+offeredBundleQuote.shippingCents);
+    assert.equal(offeredBundleOrder.bundle_items.reduce((sum:number,item:{amountCents:number})=>sum+item.amountCents,0),9501);
+    assert.equal((await client.query("SELECT 1 FROM listings WHERE id IN(14,15) AND price=60")).rowCount,2);
     const { rows: [after] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
     assert.equal(after.profiles, before.profiles, "no real profiles/founding spots changed");
   } finally {

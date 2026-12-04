@@ -95,23 +95,26 @@ export function MakeBundleOfferButton({ listings }: { listings: Listing[] }) {
   const create = useCreateMarketplaceOffer();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
+  const [sentFor, setSentFor] = useState('');
   const ordered = [...listings].sort((a,b)=>Number(a.id)-Number(b.id));
+  const selectionKey = ordered.map(item=>item.id).join(',');
   const total = ordered.reduce((sum,item)=>sum+Math.round(item.price*100),0);
   const eligible = ordered.length>=2 && ordered.length<=20 &&
-    ordered.every(item=>item.memberId===ordered[0].memberId && item.bundleEligible!==false &&
+    ordered.every(item=>item.memberId===ordered[0].memberId && item.bundleEligible!==false && (item.quantityAvailable??1)>0 &&
       item.status==='listed' && item.reviewStatus==='approved') &&
     Boolean(ordered[0].sellerZip) && ordered.every(item=>item.sellerZip===ordered[0].sellerZip);
   if (!eligible) return null;
   const submit = (amountCents:number) => {
     setError('');
     create.mutate({data:{listingId:Number(ordered[0].id),listingIds:ordered.map(item=>Number(item.id)),amountCents}},{
-      onSuccess:()=>{setOpen(false);void qc.invalidateQueries({queryKey:getGetMarketplaceOffersQueryKey()});},
+      onSuccess:()=>{setOpen(false);setSentFor(selectionKey);void qc.invalidateQueries({queryKey:getGetMarketplaceOffersQueryKey()});},
       onError:e=>setError(errText(e,'Your bundle offer could not be sent. Refresh the listings and try again.')),
     });
   };
   return <>
     <button type="button" className="button-quiet offer-button" onClick={()=>{setError('');setOpen(true);}}
       data-testid="button-make-bundle-offer"><HandCoins size={15}/>Make an offer for this bundle</button>
+    {sentFor===selectionKey&&<p className="order-meta" role="status">Bundle offer sent. Open Offers to see the seller’s response.</p>}
     {open&&<AmountModal title="Offer for this bundle" eyebrow={`${ordered.length} listings · ${ordered[0].memberName}`}
       note={`Listed total ${centsLabel(total)}. Your offer covers one of each selected listing. Shipping is calculated separately at checkout.`}
       submitLabel="Send bundle offer" busy={create.isPending} error={error} onSubmit={submit}
@@ -137,7 +140,7 @@ function OfferCard({ offer, meId, listing, bundleListings }: { offer: Marketplac
   };
   const pendingAction = respond.isPending ? respond.variables?.data.action : undefined;
   const waitingOn = offer.proposerId === offer.buyerId ? offer.sellerName : offer.buyerName;
-  const bundled = offer.bundleListingIds.length>1;
+  const bundled = (offer.bundleListingIds?.length??0)>1;
   const listingBuyable = listing && (listing.status ?? 'listed') === 'listed' && listing.reviewStatus === 'approved' &&
     (!bundled || (bundleListings?.length===offer.bundleListingIds.length &&
       bundleListings.every(item=>(item.status??'listed')==='listed'&&item.reviewStatus==='approved')));
@@ -148,13 +151,13 @@ function OfferCard({ offer, meId, listing, bundleListings }: { offer: Marketplac
     </div>
     <h3 className="story">{offer.title}</h3>
     {bundled&&<p className="order-meta" data-testid={`text-offer-bundle-items-${offer.id}`}>Includes: {offer.bundleTitles.join(' · ')}</p>}
-    <div className="offer-amount"><span>{offer.proposerId === meId ? 'Your proposal' : 'Their proposal'}</span><strong data-testid={`text-offer-amount-${offer.id}`}>{centsLabel(offer.amountCents)}</strong><small>item only · shipping separate</small></div>
+    <div className="offer-amount"><span>{offer.proposerId === meId ? 'Your proposal' : 'Their proposal'}</span><strong data-testid={`text-offer-amount-${offer.id}`}>{centsLabel(offer.amountCents)}</strong><small>{bundled?'bundle total':'item only'} · shipping separate</small></div>
     {!offer.available && isOpen(offer) && <p className="market-warning">This listing is no longer available, so this offer cannot continue.</p>}
     {offer.available && isOpen(offer) && !mine && <p className="order-meta">Waiting for {waitingOn} to respond.</p>}
     {offer.status === 'declined' && <p className="order-meta">This negotiation was declined and is closed.</p>}
     {offer.status === 'accepted' && !isBuyer && <p className="order-meta">Accepted. The buyer can check out at this price. Acceptance does not reserve the listing.</p>}
     {offer.status === 'accepted' && isBuyer && (offer.available && listingBuyable
-      ? <><p className="order-meta">Accepted. {bundled?'This total covers one of each bundle item':'Your item price'} of {centsLabel(offer.amountCents)} is applied at checkout; shipping is added there. Acceptance does not reserve the listing.</p>
+      ? <><p className="order-meta">Accepted. {bundled?'Your bundle total':'Your item price'} of {centsLabel(offer.amountCents)} is applied at checkout; shipping is added there. {bundled&&'This covers one of each included listing. '}Acceptance does not reserve the listing.</p>
         <button type="button" className="button-gold" onClick={() => setCheckoutOpen(true)} data-testid={`button-offer-checkout-${offer.id}`}>Checkout at accepted price</button></>
       : <p className="market-warning">Accepted, but the listing is no longer available for checkout.</p>)}
     {mine && <div className="offer-actions">
@@ -163,7 +166,7 @@ function OfferCard({ offer, meId, listing, bundleListings }: { offer: Marketplac
       <button type="button" className="small-action danger-action" disabled={respond.isPending} onClick={() => run('decline')} data-testid={`button-decline-offer-${offer.id}`}>{pendingAction === 'decline' ? 'Declining…' : 'Decline'}</button>
     </div>}
     {error && <p className="form-error" role="alert">{error}</p>}
-    {counterOpen && <AmountModal title="Send a counteroffer" eyebrow={offer.title} note={`Current proposal ${centsLabel(offer.amountCents)}. ${SHIPPING_NOTE}`} submitLabel="Send counteroffer" busy={respond.isPending} error={error} onSubmit={c => run('counter', c)} close={() => setCounterOpen(false)} testPrefix={`counter-${offer.id}`} />}
+    {counterOpen && <AmountModal title="Send a counteroffer" eyebrow={offer.title} note={`Current proposal ${centsLabel(offer.amountCents)}. ${SHIPPING_NOTE}`} submitLabel="Send counteroffer" busy={respond.isPending} error={error} onSubmit={c => run('counter', c)} close={() => setCounterOpen(false)} testPrefix={`counter-${offer.id}`} amountLabel={bundled?'Total bundle offer (USD)':undefined} />}
     {checkoutOpen && listing && <Suspense fallback={<p role="status">Preparing secure checkout…</p>}><MarketplaceCheckout listing={listing}
       {...(bundled?{bundleListings,acceptedBundleOfferCents:offer.amountCents}: {})} close={() => setCheckoutOpen(false)} /></Suspense>}
   </article>;
@@ -193,7 +196,7 @@ export function MarketplaceOffersPanel({ enabled = true }: { enabled?: boolean }
       : !shown.length ? <div className="offers-empty"><HandCoins size={22} /><p>{all.length ? 'No open offers. Closed negotiations are hidden.' : 'No offers yet. Use Make an offer on a sale listing to start a private negotiation.'}</p></div>
       : <div className="offers-grid">{shown.map(o => <OfferCard key={o.id} offer={o} meId={me.id}
         listing={byId.get(String(o.listingId))}
-        bundleListings={o.bundleListingIds.length>1?o.bundleListingIds.map(id=>byId.get(String(id))).filter((item):item is Listing=>Boolean(item)):undefined} />)}</div>}
+        bundleListings={(o.bundleListingIds?.length??0)>1?o.bundleListingIds.map(id=>byId.get(String(id))).filter((item):item is Listing=>Boolean(item)):undefined} />)}</div>}
     {closed.length > 0 && <button type="button" className="clear-button" onClick={() => setShowClosed(!showClosed)} data-testid="button-toggle-closed-offers">{showClosed ? 'Hide closed offers' : `Show ${closed.length} closed`}</button>}
   </section>;
 }

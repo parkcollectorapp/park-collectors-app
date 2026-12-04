@@ -26,13 +26,12 @@ export function allocateBundleOffer(amountCents:number, listings:any[]) {
   const askingTotal=asking.reduce((sum,value)=>sum+value,0);
   if (!Number.isSafeInteger(amountCents) || amountCents<listings.length || askingTotal<=0)
     throw new MarketplaceError("The accepted bundle offer cannot be split across these listings.",409);
-  const shares=asking.map(value=>Math.floor(amountCents*value/askingTotal));
+  const distributable=amountCents-listings.length;
+  const shares=asking.map(value=>1+Math.floor(distributable*value/askingTotal));
   let remainder=amountCents-shares.reduce((sum,value)=>sum+value,0);
-  const order=asking.map((value,index)=>({index,remainder:(amountCents*value)%askingTotal}))
+  const order=asking.map((value,index)=>({index,remainder:(distributable*value)%askingTotal}))
     .sort((a,b)=>b.remainder-a.remainder || a.index-b.index);
   for (let i=0;remainder>0;i++,remainder--) shares[order[i%order.length].index]++;
-  if (shares.some(value=>value<1))
-    throw new MarketplaceError("The accepted bundle offer must include at least one cent per listing.",409);
   return shares;
 }
 
@@ -69,6 +68,9 @@ export async function checkoutSelection(sql:Sql, primary:number, buyerId:string,
       FROM marketplace_offers WHERE listing_id=$1 AND bundle_listing_ids=$2::int[]
         AND buyer_id=$3 AND status='accepted' LIMIT 1`,[ids[0],ids,buyerId]);
     if (bundleOffer) {
+      const {rows:[blocked]}=await sql.query(`SELECT 1 FROM member_blocks
+        WHERE (blocker_id=$1 AND blocked_id=$2) OR (blocker_id=$2 AND blocked_id=$1)`,[buyerId,rows[0].member_id]);
+      if (blocked) throw new MarketplaceError("Offers are unavailable between these members.",403);
       const askTotal=rows.reduce((sum,row)=>sum+Math.round(Number(row.price)*100),0);
       const stale=rows.some(row=>{
         const saved=bundleOffer.bundle_listing_snapshots?.[String(row.id)];

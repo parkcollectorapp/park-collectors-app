@@ -18,7 +18,7 @@ vi.mock('@workspace/api-client-react',async importOriginal=>({
 }));
 const item={id:12,type:'sale',price:60,bucketName:'Test pin',status:'listed',reviewStatus:'approved'} as unknown as Listing;
 const offer={id:5,listingId:12,buyerId:'buyer',sellerId:'seller',buyerName:'Buyer',sellerName:'Seller',
-  title:'Test pin',amountCents:4500,status:'pending',proposerId:'buyer',version:3,available:true};
+  title:'Test pin',amountCents:4500,status:'pending',proposerId:'buyer',version:3,available:true,bundleListingIds:[],bundleTitles:[]};
 const mount=(ui:React.ReactNode)=>render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 beforeEach(()=>{state.me='seller';state.offers=[{...offer}];state.listings=[{id:12,type:'sale',price:60,bucketName:'Test pin',status:'listed',reviewStatus:'approved'}];state.create.mockReset();state.respond.mockReset();});
 afterEach(cleanup);
@@ -73,12 +73,28 @@ it('shows the bundle offer action after selecting same-seller listings in the bu
   fireEvent.click(screen.getByTestId('checkbox-bundle-13'));
   expect(screen.getByTestId('button-make-bundle-offer')).toBeTruthy();
 });
-it('accepted buyer can open the existing shipping checkout, not a direct payment',()=>{
+it('accepted buyer can open the existing shipping checkout, not a direct payment',async()=>{
   state.me='buyer';state.offers=[{...offer,status:'accepted'}];
   mount(<MarketplaceOffersPanel />);
   const button=screen.getAllByRole('button').find(b=>/shipping|checkout/i.test(b.textContent??''));
   expect(button).toBeTruthy();
   fireEvent.click(button!);
-  expect(screen.getByRole('heading',{name:'Delivery & shipping'})).toBeTruthy();
+  expect(await screen.findByRole('heading',{name:'Delivery & shipping'})).toBeTruthy();
   expect(screen.getByText(/Shipping is calculated before you pay/)).toBeTruthy();
+});
+it('accepted bundle checkout keeps every included item and locks the agreed quantities',async()=>{
+  state.me='buyer';
+  state.listings=[
+    {...item,id:'12',memberId:'seller',memberName:'Seller',sellerZip:'30117',quantityAvailable:3},
+    {...item,id:'13',bucketName:'Second pin',memberId:'seller',memberName:'Seller',sellerZip:'30117',quantityAvailable:3},
+  ];
+  state.offers=[{...offer,status:'accepted',title:'Bundle offer · 2 items',
+    bundleListingIds:[12,13],bundleTitles:['Test pin','Second pin'],amountCents:8500}];
+  mount(<MarketplaceOffersPanel />);
+  expect(screen.getByTestId('text-offer-bundle-items-5').textContent).toContain('Test pin · Second pin');
+  fireEvent.click(screen.getByTestId('button-offer-checkout-5'));
+  expect(await screen.findByTestId('text-accepted-bundle-offer')).toBeTruthy();
+  expect(screen.getByTestId('list-bundle-items').textContent).toContain('Second pin');
+  expect((screen.getByTestId('input-qty-12') as HTMLInputElement).disabled).toBe(true);
+  expect(screen.queryByTestId('button-remove-checkout-12')).toBeNull();
 });

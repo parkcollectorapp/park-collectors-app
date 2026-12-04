@@ -5,6 +5,7 @@ import { bundleIds, bundleRouteId, groupBySeller, toggleBundle, validBundle } fr
 import { sellerMoneyLines } from './shippingPolicy';
 
 const quoteMutate = vi.fn(), checkoutMutate = vi.fn();
+vi.mock('@/components/MarketplaceOffers', () => ({ MakeBundleOfferButton: () => null }));
 vi.mock('@workspace/api-client-react', () => ({
   useQuoteListingShipping: () => ({ mutate: quoteMutate, isPending: false }),
   useCheckoutListing: () => ({ mutate: checkoutMutate, isPending: false }),

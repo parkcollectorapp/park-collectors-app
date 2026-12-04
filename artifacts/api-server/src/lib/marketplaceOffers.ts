@@ -28,7 +28,9 @@ export async function offerRows(sql: Sql, member: string) {
       THEN (l.status='listed' AND l.review_status='approved' AND o.listing_price=l.price::text AND o.listing_version=l.review_version)
       ELSE cardinality(o.bundle_listing_ids)>1 AND NOT EXISTS(
         SELECT 1 FROM unnest(o.bundle_listing_ids) bid(id) LEFT JOIN listings bl ON bl.id=bid.id
-        WHERE bl.id IS NULL OR bl.status<>'listed' OR bl.review_status<>'approved'
+        WHERE bl.id IS NULL OR bl.status<>'listed' OR bl.review_status<>'approved' OR bl.quantity_available<1
+          OR bl.member_id<>o.seller_id OR bl.bundle_eligible=false OR bl.type='trade'
+          OR bl.seller_zip IS DISTINCT FROM l.seller_zip
           OR round(bl.price*100)::int IS DISTINCT FROM (o.bundle_listing_snapshots->bid.id::text->>'priceCents')::int
           OR bl.review_version IS DISTINCT FROM (o.bundle_listing_snapshots->bid.id::text->>'reviewVersion')::int
       ) END available
@@ -43,8 +45,11 @@ export async function offerRows(sql: Sql, member: string) {
 }
 
 export async function adminAcceptedOfferRows(sql: Sql) {
-  const { rows } = await sql.query(`SELECT o.id,o.listing_id,coalesce(l.item_title,b.name,'Marketplace item') title,
-    s.name seller_name,buyer.name buyer_name,o.amount_cents,l.price::numeric::float8 asking_price,o.version,
+  const { rows } = await sql.query(`SELECT o.id,o.listing_id,
+    CASE WHEN cardinality(o.bundle_listing_ids)>1 THEN 'Bundle offer · '||cardinality(o.bundle_listing_ids)||' items'
+      ELSE coalesce(l.item_title,b.name,'Marketplace item') END title,
+    s.name seller_name,buyer.name buyer_name,o.amount_cents,
+    CASE WHEN cardinality(o.bundle_listing_ids)>1 THEN o.listing_price::numeric::float8 ELSE l.price::numeric::float8 END asking_price,o.version,
     (l.status='listed' AND l.review_status='approved') available
     FROM marketplace_offers o JOIN listings l ON l.id=o.listing_id
     JOIN collector_profiles buyer ON buyer.id=o.buyer_id
@@ -98,7 +103,7 @@ export async function negotiateOffer(sql: Sql, actor: string, input: {
     } else {
       ids = input.listingIds?.length ? input.listingIds : input.listingId ? [input.listingId] : [];
     }
-    if (!ids.length || ids.length>20 || ids.some(id=>!Number.isSafeInteger(id)||id<1) || new Set(ids).size!==ids.length)
+    if (!ids.length || ids.length>20 || ids.some(id=>!Number.isSafeInteger(id)||id<1||id>2147483647) || new Set(ids).size!==ids.length)
       throw new MarketplaceError("Choose valid listings for this offer.",400);
     ids = [...ids].sort((a,b)=>a-b);
     const listingId = input.id ? ids[0] : input.listingId;
@@ -108,7 +113,7 @@ export async function negotiateOffer(sql: Sql, actor: string, input: {
     const {rows:listings} = await sql.query("SELECT * FROM listings WHERE id=ANY($1::int[]) ORDER BY id FOR UPDATE", [ids]);
     if (listings.length!==ids.length) throw new MarketplaceError("One of these listings is no longer available for offers.",409);
     const listing = listings[0];
-    if (listings.some(row=>row.status!=="listed" || row.review_status!=="approved" || row.type==="trade"))
+    if (listings.some(row=>row.status!=="listed" || row.review_status!=="approved" || row.type==="trade" || row.quantity_available<1))
       throw new MarketplaceError("This listing is no longer available for offers.", 409);
     if (ids.length>1 && (listings.some(row=>row.member_id!==listing.member_id || row.bundle_eligible===false) ||
         !listing.seller_zip || listings.some(row=>row.seller_zip!==listing.seller_zip)))
@@ -116,7 +121,7 @@ export async function negotiateOffer(sql: Sql, actor: string, input: {
     const {rows:[blocked]} = await sql.query(`SELECT 1 FROM member_blocks WHERE
       (blocker_id=$1 AND blocked_id=$2) OR (blocker_id=$2 AND blocked_id=$1)`, [actor,listing.member_id]);
     if (blocked) throw new MarketplaceError("Offers are unavailable between these members.", 403);
-    let offer;
+    let offer: any;
     if (input.id) {
       offer = (await sql.query("SELECT * FROM marketplace_offers WHERE id=$1 FOR UPDATE", [input.id])).rows[0];
       if (!offer) throw new MarketplaceError("Offer not found.",404);
@@ -133,8 +138,6 @@ export async function negotiateOffer(sql: Sql, actor: string, input: {
           (ids.length===1 && (offer.listing_price !== String(listing.price) || offer.listing_version !== listing.review_version)) ||
           (ids.length>1 && Math.round(Number(offer.listing_price)*100)!==currentTotal))
         throw new MarketplaceError("The offer or listing changed. Refresh before responding.",409);
-    } else if (input.id) {
-      throw new MarketplaceError("Offer not found.",404);
     } else {
       if (listing.member_id === actor) throw new MarketplaceError("You cannot offer on your own listing.",400);
       const prior = (await sql.query(`SELECT id FROM marketplace_offers WHERE buyer_id=$1

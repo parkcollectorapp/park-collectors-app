@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { getGetListingsQueryKey, useCheckoutListing, useGetListings, useQuoteListingShipping, type Listing, type MarketplaceDeliveryAddress, type MarketplaceShippingQuote } from '@workspace/api-client-react';
 import { Minus, Plus, X } from 'lucide-react';
 import { apiFailure } from './CollectorProfileGate';
@@ -11,6 +11,7 @@ import {
 
 export const CROSS_SELL_PROMPT = 'Select more items to save on shipping';
 const cents = (price: number) => Math.round(price * 100);
+const MakeBundleOfferButton = lazy(() => import('./MarketplaceOffers').then(module => ({ default: module.MakeBundleOfferButton })));
 
 export function MarketplaceCheckout({ listing, close, bundleListings, acceptedBundleOfferCents, meId, guest = false, marketplaceListings }: { listing: Listing; close: () => void; bundleListings?: Listing[]; acceptedBundleOfferCents?: number; meId?: string; guest?: boolean; marketplaceListings?: Listing[] }) {
   const [lines, setLines] = useState<CheckoutLine[]>(() => (bundleListings?.length ? bundleListings : [listing]).map(l => ({ listing: l, quantity: 1 })));
@@ -55,6 +56,14 @@ export function MarketplaceCheckout({ listing, close, bundleListings, acceptedBu
   const remove = (id: string) => { setLines(cur => cur.length > 1 ? cur.filter(l => l.listing.id !== id) : cur); invalidate(); };
   const update = (key: keyof MarketplaceDeliveryAddress, value: string) => { setAddress(current => ({ ...current, [key]: value })); invalidate(); };
   const failure = (e: unknown) => setError(e instanceof Error ? e.message : apiFailure(e).data?.error ?? 'Could not complete this step. Please try again.');
+  const acceptShipping = (quote: MarketplaceShippingQuote) => {
+    if (fixedBundleOffer && quote.itemCents !== acceptedBundleOfferCents) {
+      setShipping(null);
+      setError('The accepted bundle offer changed or is no longer available. Close checkout and review Offers before paying.');
+      return;
+    }
+    setShipping(quote);
+  };
   const calculate = (e: FormEvent) => {
     e.preventDefault(); setError('');
     if (guest && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Enter a valid email for your receipt and private order link.'); return; }
@@ -68,10 +77,10 @@ export function MarketplaceCheckout({ listing, close, bundleListings, acceptedBu
       }).then(async response => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Shipping could not be calculated.');
-        setShipping(data as MarketplaceShippingQuote);
+        acceptShipping(data as MarketplaceShippingQuote);
       }).catch(failure).finally(() => setGuestBusy(false));
     } else {
-      rate.mutate({ id: routeId, data: { postalCode: address.postalCode, country: 'US', ...extra } }, { onSuccess: setShipping, onError: failure });
+      rate.mutate({ id: routeId, data: { postalCode: address.postalCode, country: 'US', ...extra } }, { onSuccess: acceptShipping, onError: failure });
     }
   };
   const pay = () => {
@@ -139,6 +148,8 @@ export function MarketplaceCheckout({ listing, close, bundleListings, acceptedBu
         </button>
       </div>}
       {error && <p className="form-error" role="alert">{error}</p>}
+      {!guest && !fixedBundleOffer && lines.length>1 && lines.every(line=>line.quantity===1) &&
+        <Suspense fallback={null}><MakeBundleOfferButton listings={lines.map(line=>line.listing)} /></Suspense>}
       {others.length > 0 && <section className="cross-sell" data-testid="section-cross-sell">
         <h3 className="story" data-testid="text-cross-sell-prompt">{CROSS_SELL_PROMPT}</h3>
         <p className="order-meta">More from {primary.memberName}. Combined shipping can reduce costs; the final carrier quote decides the amount.</p>
