@@ -7,7 +7,7 @@ import {
 import type { Listing } from '@workspace/api-client-react';
 import { apiFailure } from '@/components/CollectorProfileGate';
 import { ListingPhotos } from '@/components/ListingPhotos';
-import { categoryLabel } from '@/lib/listingCategories';
+import { categoryLabel, listingDisplayTitle } from '@/lib/listingCategories';
 import { reviewLabel, reviewState } from '@/lib/listingReview';
 import './listing-moderation.css';
 
@@ -47,7 +47,7 @@ export function ListingReviewCard({ item, onReviewed }: { item: Listing; onRevie
       onSuccess: () => {
         const text = decision === 'approve' ? 'Approved. The listing is now visible to shoppers.' : 'Sent back to the seller with your note.';
         setResult({ kind: 'ok', text });
-        onReviewed?.(`${item.bucketName}: ${text}`);
+        onReviewed?.(`${listingDisplayTitle(item)}: ${text}`);
         refresh();
       },
       onError: e => {
@@ -61,7 +61,8 @@ export function ListingReviewCard({ item, onReviewed }: { item: Listing; onRevie
   return <article className="contrib-card surface listing-review-card" data-testid={`card-review-listing-${item.id}`}>
     <div className="listing-heading"><span className={`review-pill review-${state}`} data-testid={`status-listing-review-${item.id}`}>{reviewLabel[state]}</span><span className="listing-category">{categoryLabel(item)}</span><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
     <ListingPhotos listing={item} />
-    <h3 className="story" data-testid={`text-review-title-${item.id}`}>{item.bucketName}</h3>
+    <h3 className="story" data-testid={`text-review-title-${item.id}`}>{listingDisplayTitle(item)}</h3>
+    {item.listingTitle && item.listingTitle !== item.bucketName && <p className="listing-catalog-reference listing-by">Catalog item: {item.bucketName}</p>}
     <dl className="review-facts">
       <div><dt>Seller</dt><dd data-testid={`text-review-seller-${item.id}`}>{item.memberName}</dd></div>
       <div><dt>Condition</dt><dd>{item.condition || 'Not described'}</dd></div>

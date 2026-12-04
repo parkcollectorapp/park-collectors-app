@@ -22,7 +22,7 @@ export function ListingCatalogMatch({ form, onChange, parkBrand = 'all' }: { for
       testId="select-listing-catalog-match"
       onChange={id => {
         const item = items.find(i => i.id === id);
-        onChange({ ...form, referenceItemId: item?.id ?? null, itemTitle: item?.name ?? '' });
+        onChange({ ...form, referenceItemId: item?.id ?? null, itemTitle: item?.name ?? '', listingTitle: null });
       }}
     />
     <span className="listing-fee-preview">{additions.isLoading ? 'Loading owner-approved catalog additions…' : 'Choose the exact catalog item to notify members who want it once your listing is approved. For an item not shown here, choose “Enter an uncataloged item.”'}</span>

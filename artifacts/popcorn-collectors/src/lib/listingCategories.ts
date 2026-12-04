@@ -19,7 +19,11 @@ export const categoryLabel = (listing: Listing) => categoryLabels[listingCategor
 export const isBucketCategory = (c?: ProductCategory) => !c || c === 'bucket';
 
 export function blankListingInput(bucketId = ''): CategorizedInput {
-  return { bucketId, type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '', photoSource: 'upload', photoIds: [], productCategory: 'bucket', quantityAvailable: 1, bundleEligible: true };
+  return { bucketId, type: 'sale', price: 0, shippingPrice: 0, condition: '', notes: '', photoSource: 'upload', photoIds: [], productCategory: 'bucket', quantityAvailable: 1, bundleEligible: true, listingTitle: null };
+}
+
+export function listingDisplayTitle(listing: Pick<Listing, 'bucketName' | 'listingTitle'>): string {
+  return listing.listingTitle?.trim() || listing.bucketName;
 }
 
 /** Builds a form from a listing. Never carries the listing/order ID, so duplicating always creates a fresh listing. */
@@ -30,6 +34,7 @@ export function listingToInput(listing: Listing, mode: 'edit' | 'duplicate' = 'd
     bucketId: bucket ? listing.bucketId : '', type: listing.type, price: listing.price, shippingPrice: 0,
     sellerZip: listing.sellerZip, packageWeightOz: listing.packageWeightOz, condition: listing.condition, notes: listing.notes,
     photoSource: 'upload', photoIds: [...(listing.photoIds ?? [])],
+    listingTitle: listing.listingTitle ?? null,
     productCategory: category, itemTitle: bucket ? undefined : (listing as CategorizedListing).itemTitle ?? listing.bucketName,
     referenceItemId: bucket ? null : listing.referenceItemId ?? null,
     saleUnit: listing.saleUnit ?? 'single', itemCount: listing.itemCount ?? 1,
@@ -42,7 +47,13 @@ export function listingToInput(listing: Listing, mode: 'edit' | 'duplicate' = 'd
 
 /** Retains catalog identity data for buckets, but requires seller-uploaded listing photos. */
 export function normaliseListingInput(input: CategorizedInput): CategorizedInput {
-  const form: CategorizedInput = { ...input, photoSource: 'upload', quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(input.quantityAvailable ?? 1) || 1)), bundleEligible: input.bundleEligible !== false };
+  const form: CategorizedInput = {
+    ...input,
+    listingTitle: input.listingTitle?.trim() || null,
+    photoSource: 'upload',
+    quantityAvailable: Math.max(1, Math.min(1000, Math.trunc(input.quantityAvailable ?? 1) || 1)),
+    bundleEligible: input.bundleEligible !== false,
+  };
   if (isBucketCategory(form.productCategory)) {
     if (form.bucketId) { const { itemTitle: _drop, ...rest } = form; void _drop; return { ...rest, productCategory: 'bucket', referenceItemId: null }; }
     return { ...form, productCategory: 'bucket', bucketId: '', itemTitle: (form.itemTitle ?? '').trim(), referenceItemId: null };

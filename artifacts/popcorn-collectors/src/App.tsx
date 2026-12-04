@@ -89,7 +89,7 @@ import { ListingSaleFields } from '@/components/ListingSaleFields';
 import { SellerShippingAgreement, needsShippingAcknowledgment } from '@/components/SellerShippingAgreement';
 import { ListingPhotoPicker, ListingPhotos } from '@/components/ListingPhotos';
 import { validateListingMoney } from '@/lib/marketplaceMoney';
-import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isBucketCategory, isReseller, listingCategory, listingToInput, normaliseListingInput, productCategories, validateCategory, type CategorizedInput, type ProductCategory } from '@/lib/listingCategories';
+import { blankListingInput, categoryLabel, categoryLabels, filterByCategory, isBucketCategory, isReseller, listingCategory, listingToInput, listingDisplayTitle, normaliseListingInput, productCategories, validateCategory, type CategorizedInput, type ProductCategory } from '@/lib/listingCategories';
 import { ListingReviewStatus } from '@/components/ListingReviewStatus';
 import { isApproved, splitForShopper } from '@/lib/listingReview';
 import { SellerFeedback, SellerRatingSummary } from '@/components/SellerReviews';
@@ -608,6 +608,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
    const submit = (e: FormEvent) => { e.preventDefault(); if (photosBusy) return; if (needsShippingAcknowledgment(form.type, shippingAccepted)) { setError('Please acknowledge the shipping expectations before submitting your listing.'); return; } const catError = validateCategory(form); if (catError) { setError(catError); return; } if (!form.condition.trim()) { setError('Choose the item\'s condition.'); return; } const moneyError = validateListingMoney(form.type, form.price, form.shippingPrice, form); if (moneyError) { setError(moneyError); return; } const data = normaliseListingInput({ ...form, condition: storeListingCondition(form.condition, form.productCategory, lanyardIncluded) }) as ListingInput; const onDone = () => { void qc.invalidateQueries({ queryKey: getGetListingsQueryKey() }); void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() }); setOpen(false); toast({ title: 'Sent for owner approval', description: 'Your listing will appear in the marketplace once the owner approves it.' }); }; const onError = (error: unknown) => setError(apiFailure(error).data?.error || 'Could not save this listing. Please try again.'); if (editing) edit.mutate({ id: editing.id, data }, { onSuccess: onDone, onError }); else create.mutate({ data }, { onSuccess: onDone, onError }); };
   const deleteOne = (listing: Listing) => setWithdrawing(listing);
   const nonBucket = !isBucketCategory(form.productCategory);
+  const hasCatalogSelection = isBucketCategory(form.productCategory) ? Boolean(form.bucketId) : Boolean(form.referenceItemId);
   const card = (item: Listing) => {
     const compact = !ownOnly && !resellerDashboard;
     const isOwn = profile?.id === item.memberId;
@@ -625,7 +626,22 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
         <div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-category" data-testid={`text-category-${item.id}`}>{categoryLabel(item)}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div>
         {!resellerDashboard && <MarketplaceListingEngagement listingId={item.id} viewCount={item.viewCount} isFavorited={item.isFavorited} signedIn={Boolean(isSignedIn)} canFavorite={!profile || profile.id !== item.memberId} />}
         <ListingPhotos listing={item} />
-        <h2 className="story">{item.bucketName}</h2>{!resellerDashboard && <><div className="listing-by">Shared by {isSignedIn ? <><Link href={`/members/${item.memberId}`}>{item.memberName}</Link><SellerRatingSummary sellerId={item.memberId} /></> : <span>{item.memberName}</span>}</div>{isSignedIn && <div className="listing-controls"><MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div>}</>}
+        <h2 className="story">{listingDisplayTitle(item)}</h2>
+        {item.listingTitle && item.listingTitle !== item.bucketName && (
+          <p className="listing-catalog-reference listing-by">Catalog item: {item.bucketName}</p>
+        )}
+        {!resellerDashboard && (
+          <>
+            <div className="listing-by">
+              Shared by {isSignedIn ? <><Link href={`/members/${item.memberId}`}>{item.memberName}</Link><SellerRatingSummary sellerId={item.memberId} /></> : <span>{item.memberName}</span>}
+            </div>
+            {isSignedIn && (
+              <div className="listing-controls">
+                <MessageButton memberId={item.memberId} memberName={item.memberName} label="Message Seller" testId={`button-message-seller-${item.id}`} />
+              </div>
+            )}
+          </>
+        )}
         {isOwn && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={isOwn} signedIn={Boolean(isSignedIn)} guestCheckout={!isSignedIn} marketplaceListings={listings} />
         {item.notes && <p className="listing-notes">{item.notes}</p>}
         {isApproved(item) && item.status === 'listed' && <ShareListingButton id={item.id} name={item.bucketName} />}
@@ -702,6 +718,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
             productCategory,
             bucketId: '',
             itemTitle: '',
+            listingTitle: null,
             referenceItemId: null,
             saleUnit: 'single',
             itemCount: 1,
@@ -716,12 +733,12 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
         {!wishlistRequest && <ParkBrandSelector includeOther label="Filter catalog by park" value={listingParkBrand} onChange={brand => {
           setListingParkBrand(brand);
           setUncatalogedItem(false);
-          setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' }));
+          setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '', listingTitle: null }));
         }} />}
         {uncatalogedItem
-          ? <><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder={nonBucket ? 'Enter the collectible name' : 'Enter the popcorn bucket name'} /></label><button type="button" className="text-button" data-testid="button-choose-catalog-item" onClick={() => { setUncatalogedItem(false); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Choose a catalog item instead</button></>
+          ? <><label>Item title<input className="input-night" data-testid="input-item-title" maxLength={200} value={form.itemTitle ?? ''} onChange={e => setForm({ ...form, itemTitle: e.target.value })} placeholder={nonBucket ? 'Enter the collectible name' : 'Enter the popcorn bucket name'} /></label><button type="button" className="text-button" data-testid="button-choose-catalog-item" onClick={() => { setUncatalogedItem(false); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '', listingTitle: null })); }}>Choose a catalog item instead</button></>
           : nonBucket
-            ? <><ListingCatalogMatch form={form} onChange={setForm} parkBrand={listingParkBrand} /><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Enter an uncataloged item</button></>
+            ? <><ListingCatalogMatch form={form} onChange={setForm} parkBrand={listingParkBrand} /><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '', listingTitle: null })); }}>Enter an uncataloged item</button></>
             : <><CatalogImageSelect
               label="Bucket"
               options={(buckets ?? []).filter(bucket => matchesBucketParkBrand(bucket, listingParkBrand)).map(bucket => ({
@@ -730,8 +747,9 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
               value={form.bucketId}
               placeholder="Choose from catalog"
               testId="select-listing-bucket"
-              onChange={bucketId => setForm({ ...form, bucketId, itemTitle: '' })}
-            /><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '' })); }}>Enter an uncataloged bucket</button></>}
+              onChange={bucketId => setForm({ ...form, bucketId, itemTitle: '', listingTitle: null })}
+            /><button type="button" className="text-button" data-testid="button-add-uncataloged-item" onClick={() => { setUncatalogedItem(true); setForm(current => ({ ...current, bucketId: '', referenceItemId: null, itemTitle: '', listingTitle: null })); }}>Enter an uncataloged bucket</button></>}
+        {hasCatalogSelection && !uncatalogedItem && <label>Custom listing title (optional)<input className="input-night" data-testid="input-listing-title" value={form.listingTitle ?? ''} onChange={e => setForm({ ...form, listingTitle: e.target.value })} maxLength={200} placeholder="Leave blank to use the catalog name" /><span className="listing-fee-preview">Shown in My listings and owner review. This does not change the catalog item.</span></label>}
         <label>Offer type<select className="input-night" value={form.type} onChange={e => { setForm({ ...form, type: e.target.value as ListingInput['type'] }); setShippingAccepted(false); }}><option value="sale">For sale</option><option value="trade">Trade</option><option value="both">Sale or trade</option></select></label>
         <ListingPhotoPicker photoIds={form.photoIds}
           onChange={patch => { setForm(current => ({ ...current, ...patch })); setError(''); }} onBusy={setPhotosBusy} />
@@ -803,7 +821,7 @@ function MemberDetailPage() {
       </>} />
     {canViewCollection(data.member, me?.id) && !(me && isReseller(me) && me.id !== data.member.id) && <MemberReferenceCollection memberId={data.member.id} />}
     <TitleBlock eyebrow="FOR SALE OR TRADE" title="Their listings" />
-    {data.shelf.listings.length ? <div className="listing-grid">{data.shelf.listings.map(item => <article key={item.id} className="listing-card surface"><div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div><h2 className="story">{item.bucketName}</h2>{me?.id === item.memberId && <ListingReviewStatus listing={item} />}<div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={me?.id === item.memberId} />{item.notes && <p className="listing-notes">{item.notes}</p>}<div className="listing-controls"><MessageButton memberId={item.memberId} memberName={data.member.name} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></article>)}</div> : <EmptyState title="No active listings" detail="This collector has no pieces currently listed." icon={Bookmark} />}
+    {data.shelf.listings.length ? <div className="listing-grid">{data.shelf.listings.map(item => <article key={item.id} className="listing-card surface"><div className="listing-heading"><span className="listing-type">{item.type}</span><span className="listing-date">{new Date(item.createdAt).toLocaleDateString()}</span></div><h2 className="story">{listingDisplayTitle(item)}</h2><div className="listing-facts"><span>{item.condition}</span></div><ListingMoney item={item} isOwn={me?.id === item.memberId} />{item.notes && <p className="listing-notes">{item.notes}</p>}<div className="listing-controls"><MessageButton memberId={item.memberId} memberName={data.member.name} label="Message Seller" testId={`button-message-seller-${item.id}`} /></div></article>)}</div> : <EmptyState title="No active listings" detail="This collector has no pieces currently listed." icon={Bookmark} />}
   </>;
 }
 

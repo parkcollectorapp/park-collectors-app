@@ -273,6 +273,7 @@ export const listingsTable = pgTable("listings", {
   saleUnit: text("sale_unit").notNull().default("single"),
   itemCount: integer("item_count").notNull().default(1),
   itemTitle: text("item_title"),
+  listingTitle: text("listing_title"),
   referenceItemId: text("reference_item_id"),
   photoSource: text("photo_source").notNull().default("catalog"),
   photoIds: jsonb("photo_ids").$type<string[]>().notNull().default([]),

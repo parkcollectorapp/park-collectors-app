@@ -35,11 +35,11 @@ it('lets a seller select the matching item and pre-fills its title', () => {
   expect(withPhoto).toBeTruthy();
   expect(screen.getAllByTestId(`img-catalog-option-${withPhoto!.id}`).some(image => image.getAttribute('src') === withPhoto!.imageUrl)).toBe(true);
   fireEvent.click(screen.getByTestId(`select-listing-catalog-match-option-${pins[1]!.id}`));
-  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ referenceItemId: pins[1]!.id, itemTitle: pins[1]!.name }));
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ referenceItemId: pins[1]!.id, itemTitle: pins[1]!.name, listingTitle: null }));
   expect(screen.queryByText(/Stitch Christmas Tree Sipper/)).toBeNull();
   fireEvent.click(picker);
   fireEvent.click(screen.getByTestId('select-listing-catalog-match-clear'));
-  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ referenceItemId: null, itemTitle: '' }));
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ referenceItemId: null, itemTitle: '', listingTitle: null }));
 });
 
 it('filters owner-approved catalog additions by Other parks', () => {

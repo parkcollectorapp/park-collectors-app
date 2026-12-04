@@ -288,6 +288,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         saleUnit: listingsTable.saleUnit,
         itemCount: listingsTable.itemCount,
         itemTitle: listingsTable.itemTitle,
+        listingTitle: listingsTable.listingTitle,
         catalogImageUrl: bucketsTable.imageUrl,
         photoSource: listingsTable.photoSource,
         photoIds: listingsTable.photoIds,
@@ -333,6 +334,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
     wishlist: designs.filter((design) => wishlistIds.has(design.id)),
     listings: listingRows.map((listing) => ({
       ...listing,
+      listingTitle: viewerId === memberId ? listing.listingTitle : null,
       reviewNote: includePrivateDetails ? listing.reviewNote : "",
       photoUrls: listingPhotoUrls(listing),
       bucketId: listing.bucketId ? canonicalDesignId(listing.bucketId) : `item-${listing.id}`,
@@ -536,6 +538,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       saleUnit: listingsTable.saleUnit,
       itemCount: listingsTable.itemCount,
       itemTitle: listingsTable.itemTitle,
+      listingTitle: listingsTable.listingTitle,
       referenceItemId: listingsTable.referenceItemId,
       viewCount: sql<number>`(SELECT count(*)::int FROM marketplace_listing_views v WHERE v.listing_id=${listingsTable.id})`,
       isFavorited: sql<boolean>`EXISTS(SELECT 1 FROM marketplace_listing_favorites f
@@ -583,6 +586,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
     GetListingsResponse.parse(
       rows.map((row) => ({
         ...row,
+        listingTitle: row.memberId === viewerId || owner ? row.listingTitle : null,
         quantityAvailable:row.status==="listed"?row.quantityAvailable:0,
         photoUrls: listingPhotoUrls({ ...row, createdAt: row.createdAt }),
         bucketId: row.bucketId ? canonicalDesignId(row.bucketId) : `item-${row.id}`,
@@ -641,7 +645,7 @@ router.post("/collectors/listings", async (req, res): Promise<void> => {
   }
   const [listing] = await db
     .insert(listingsTable)
-    .values({ ...parsed.data, ...item, inventoryVersion:1, reviewStatus: "pending", photoIds, bucketId: bucket?.id ?? null, price: String(parsed.data.price), shippingPrice: "0",
+    .values({ ...parsed.data, listingTitle: parsed.data.listingTitle?.trim() || null, ...item, inventoryVersion:1, reviewStatus: "pending", photoIds, bucketId: bucket?.id ?? null, price: String(parsed.data.price), shippingPrice: "0",
       sellerZip: parsed.data.sellerZip ? usZip(parsed.data.sellerZip) : null,
       packageWeightOz: parsed.data.packageWeightOz == null ? null : String(parsed.data.packageWeightOz), memberId })
     .returning();
@@ -712,7 +716,7 @@ router.put("/collectors/listings/:id", async (req, res): Promise<void> => {
   }
   const [row] = await db
     .update(listingsTable)
-    .set({ ...parsed.data, ...item, reviewStatus: "pending", reviewNote: "", reviewedAt: null, reviewedBy: null,
+    .set({ ...parsed.data, listingTitle: parsed.data.listingTitle?.trim() || null, ...item, reviewStatus: "pending", reviewNote: "", reviewedAt: null, reviewedBy: null,
       inventoryVersion:sql`${listingsTable.inventoryVersion}+1`,
       reviewVersion: sql`${listingsTable.reviewVersion} + 1`,
       bucketId: bucket?.id ?? null, photoIds, price: String(parsed.data.price), shippingPrice: "0",

@@ -51,6 +51,12 @@ describe('Owner listing moderation', () => {
     fireEvent.click(screen.getByTestId('button-approve-listing-l1'));
     expect(mocks.mutate.mock.calls[0][0]).toEqual({ id: 'l1', data: { decision: 'approve', version: 3 } });
   });
+  it('shows the seller title while retaining the catalog item for reviewer context', () => {
+    mocks.data = [listing({ listingTitle: 'Cars mystery box, unopened' })];
+    view();
+    expect(screen.getByTestId('text-review-title-l1').textContent).toBe('Cars mystery box, unopened');
+    expect(screen.getByText('Catalog item: Mickey Elf')).toBeTruthy();
+  });
   it('requires a note to reject and sends it with the version', () => {
     mocks.data = [listing({})];
     view();

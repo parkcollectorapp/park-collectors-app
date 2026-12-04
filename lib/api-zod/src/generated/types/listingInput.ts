@@ -32,6 +32,12 @@ export interface ListingInput {
      */
   itemTitle?: string | null;
   /**
+     * Optional seller-entered title for a catalog listing; catalog identity remains unchanged.
+     * @maxLength 200
+     * @nullable
+     */
+  listingTitle?: string | null;
+  /**
      * @maxLength 200
      * @nullable
      */

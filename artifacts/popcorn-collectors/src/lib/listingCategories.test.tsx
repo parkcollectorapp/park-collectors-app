@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Listing } from '@workspace/api-client-react';
-import { filterByCategory, isReseller, listingToInput, marketplaceGroupKey, normaliseListingInput, validateCategory, blankListingInput, productCategories, categoryLabels } from './listingCategories';
+import { filterByCategory, isReseller, listingToInput, listingDisplayTitle, marketplaceGroupKey, normaliseListingInput, validateCategory, blankListingInput, productCategories, categoryLabels } from './listingCategories';
 
 const base = { id: 'L1', bucketId: 'item-L1', bucketName: 'Haunted Mansion pin', memberId: 'm', memberName: 'Ana', type: 'sale', price: 12, condition: 'New', notes: '', createdAt: '2024-01-01', photoIds: ['p1'], photoSource: 'upload' } as unknown as Listing;
 const pin = { ...base, productCategory: 'pin', itemTitle: 'Haunted Mansion pin' } as unknown as Listing;
@@ -22,6 +22,18 @@ describe('listing categories', () => {
     expect(input.bucketId).toBe('');
     expect(input.itemTitle).toBe('Haunted Mansion pin');
     expect(listingToInput(bucket).productCategory).toBe('bucket');
+  });
+  it('preserves optional custom display titles without changing catalog identity', () => {
+    const catalogPin = { ...pin, referenceItemId: 'pin-catalog-id', listingTitle: '  Mystery box edition  ' } as Listing;
+    const editInput = listingToInput(catalogPin, 'edit');
+    expect(editInput.listingTitle).toBe('  Mystery box edition  ');
+    expect(normaliseListingInput(editInput).listingTitle).toBe('Mystery box edition');
+    expect(listingDisplayTitle(catalogPin)).toBe('Mystery box edition');
+
+    const catalogBucket = { ...base, bucketId: 'bucket-293', bucketName: 'Mickey Train', listingTitle: 'Light-up special edition' } as Listing;
+    expect(marketplaceGroupKey(catalogBucket)).toBe('bucket-293');
+    expect(listingDisplayTitle(catalogBucket)).toBe('Light-up special edition');
+    expect(listingDisplayTitle({ ...catalogBucket, listingTitle: null })).toBe('Mickey Train');
   });
   it('requires seller-uploaded photos for every category', () => {
     expect(validateCategory({ ...blankListingInput(), productCategory: 'ears', itemTitle: ' ' })).toMatch(/title/);

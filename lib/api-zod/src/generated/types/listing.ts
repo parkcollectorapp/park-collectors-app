@@ -24,6 +24,12 @@ export interface Listing {
   productCategory?: ListingProductCategory;
   /** @nullable */
   itemTitle?: string | null;
+  /**
+     * Optional seller-entered title; does not replace the catalog item identity.
+     * @maxLength 200
+     * @nullable
+     */
+  listingTitle?: string | null;
   /** @nullable */
   referenceItemId?: string | null;
   photoSource?: ListingPhotoSource;

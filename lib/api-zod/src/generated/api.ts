@@ -2333,6 +2333,8 @@ export const getMyShelfResponseListingsItemQuantityAvailableMin = 0;
 
 export const getMyShelfResponseListingsItemItemCountMax = 1000;
 
+export const getMyShelfResponseListingsItemListingTitleMax = 200;
+
 export const getMyShelfResponseListingsItemViewCountMin = 0;
 
 
@@ -2548,6 +2550,7 @@ export const GetMyShelfResponse = zod.object({
   "itemCount": zod.int().min(1).max(getMyShelfResponseListingsItemItemCountMax).optional(),
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
   "itemTitle": zod.string().nullish(),
+  "listingTitle": zod.string().max(getMyShelfResponseListingsItemListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "referenceItemId": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
@@ -2623,6 +2626,8 @@ export const getListingsResponseQuantityAvailableMin = 0;
 
 export const getListingsResponseItemCountMax = 1000;
 
+export const getListingsResponseListingTitleMax = 200;
+
 export const getListingsResponseViewCountMin = 0;
 
 
@@ -2635,6 +2640,7 @@ export const GetListingsResponseItem = zod.object({
   "itemCount": zod.int().min(1).max(getListingsResponseItemCountMax).optional(),
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
   "itemTitle": zod.string().nullish(),
+  "listingTitle": zod.string().max(getListingsResponseListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "referenceItemId": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
@@ -2673,6 +2679,8 @@ export const createListingBodyItemCountMax = 1000;
 export const createListingBodyProductCategoryDefault = `bucket`;
 export const createListingBodyItemTitleMax = 200;
 
+export const createListingBodyListingTitleMax = 200;
+
 export const createListingBodyReferenceItemIdMax = 200;
 
 export const createListingBodyPhotoIdsMax = 5;
@@ -2705,6 +2713,7 @@ export const CreateListingBody = zod.object({
   "itemCount": zod.int().min(1).max(createListingBodyItemCountMax).default(createListingBodyItemCountDefault),
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).default(createListingBodyProductCategoryDefault),
   "itemTitle": zod.string().max(createListingBodyItemTitleMax).nullish().describe('Required for non-bucket listings and for an uncataloged popcorn bucket.'),
+  "listingTitle": zod.string().max(createListingBodyListingTitleMax).nullish().describe('Optional seller-entered title for a catalog listing; catalog identity remains unchanged.'),
   "referenceItemId": zod.string().max(createListingBodyReferenceItemIdMax).nullish(),
   "photoSource": zod.enum(['upload']),
   "photoIds": zod.array(zod.uuid()).min(1).max(createListingBodyPhotoIdsMax),
@@ -2722,6 +2731,8 @@ export const createListingResponseQuantityAvailableMin = 0;
 
 export const createListingResponseItemCountMax = 1000;
 
+export const createListingResponseListingTitleMax = 200;
+
 export const createListingResponseViewCountMin = 0;
 
 
@@ -2734,6 +2745,7 @@ export const CreateListingResponse = zod.object({
   "itemCount": zod.int().min(1).max(createListingResponseItemCountMax).optional(),
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
   "itemTitle": zod.string().nullish(),
+  "listingTitle": zod.string().max(createListingResponseListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "referenceItemId": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
@@ -2795,6 +2807,8 @@ export const editListingBodyItemCountMax = 1000;
 export const editListingBodyProductCategoryDefault = `bucket`;
 export const editListingBodyItemTitleMax = 200;
 
+export const editListingBodyListingTitleMax = 200;
+
 export const editListingBodyReferenceItemIdMax = 200;
 
 export const editListingBodyPhotoIdsMax = 5;
@@ -2827,6 +2841,7 @@ export const EditListingBody = zod.object({
   "itemCount": zod.int().min(1).max(editListingBodyItemCountMax).default(editListingBodyItemCountDefault),
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).default(editListingBodyProductCategoryDefault),
   "itemTitle": zod.string().max(editListingBodyItemTitleMax).nullish().describe('Required for non-bucket listings and for an uncataloged popcorn bucket.'),
+  "listingTitle": zod.string().max(editListingBodyListingTitleMax).nullish().describe('Optional seller-entered title for a catalog listing; catalog identity remains unchanged.'),
   "referenceItemId": zod.string().max(editListingBodyReferenceItemIdMax).nullish(),
   "photoSource": zod.enum(['upload']),
   "photoIds": zod.array(zod.uuid()).min(1).max(editListingBodyPhotoIdsMax),
@@ -2844,6 +2859,8 @@ export const editListingResponseQuantityAvailableMin = 0;
 
 export const editListingResponseItemCountMax = 1000;
 
+export const editListingResponseListingTitleMax = 200;
+
 export const editListingResponseViewCountMin = 0;
 
 
@@ -2856,6 +2873,7 @@ export const EditListingResponse = zod.object({
   "itemCount": zod.int().min(1).max(editListingResponseItemCountMax).optional(),
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
   "itemTitle": zod.string().nullish(),
+  "listingTitle": zod.string().max(editListingResponseListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "referenceItemId": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
@@ -3751,6 +3769,8 @@ export const getMemberResponseShelfListingsItemQuantityAvailableMin = 0;
 
 export const getMemberResponseShelfListingsItemItemCountMax = 1000;
 
+export const getMemberResponseShelfListingsItemListingTitleMax = 200;
+
 export const getMemberResponseShelfListingsItemViewCountMin = 0;
 
 
@@ -3978,6 +3998,7 @@ export const GetMemberResponse = zod.object({
   "itemCount": zod.int().min(1).max(getMemberResponseShelfListingsItemItemCountMax).optional(),
   "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
   "itemTitle": zod.string().nullish(),
+  "listingTitle": zod.string().max(getMemberResponseShelfListingsItemListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "referenceItemId": zod.string().nullish(),
   "photoSource": zod.enum(['catalog', 'upload']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
