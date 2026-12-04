@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Search, X } from 'lucide-react';
+import { Link } from 'wouter';
 import { useRequestContributionUpload } from '@workspace/api-client-react';
 import type { Listing, ListingInput, ContributionUploadInputContentType } from '@workspace/api-client-react';
 import { photoSrc } from './BucketContributions';
@@ -7,7 +8,12 @@ import './listing-photos.css';
 
 const allowed = ['image/jpeg', 'image/png', 'image/webp'];
 
-export function ListingPhotos({ listing, compact = false }: { listing: Listing; compact?: boolean }) {
+export function ListingPhotos({ listing, compact = false, detailHref, detailLabel }: {
+  listing: Listing;
+  compact?: boolean;
+  detailHref?: string;
+  detailLabel?: string;
+}) {
   const [selected, setSelected] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -23,7 +29,15 @@ export function ListingPhotos({ listing, compact = false }: { listing: Listing; 
   useEffect(() => setZoomed(false), [index]);
   if (!urls.length) return <div className="listing-photo-empty">Seller photos required</div>;
   return <div className={`listing-gallery ${compact ? 'listing-gallery-compact' : ''}`}>
-    <button
+    {detailHref ? <Link
+      className="listing-main-photo-trigger listing-main-photo-link"
+      href={detailHref}
+      aria-label={`Open full listing: ${detailLabel ?? listing.bucketName}`}
+      data-testid={`link-listing-photo-details-${listing.id}`}
+    >
+      <img className="listing-main-photo" src={photoSrc(urls[index])} alt={listing.bucketName} loading="lazy" />
+      <span className="listing-photo-zoom-hint">View full listing</span>
+    </Link> : <button
       type="button"
       className="listing-main-photo-trigger"
       onClick={() => setZoomOpen(true)}
@@ -32,7 +46,7 @@ export function ListingPhotos({ listing, compact = false }: { listing: Listing; 
     >
       <img className="listing-main-photo" src={photoSrc(urls[index])} alt={listing.bucketName} loading="lazy" />
       <span className="listing-photo-zoom-hint">Tap to enlarge</span>
-    </button>
+    </button>}
     {!compact && <span className="listing-photo-label">Seller photos</span>}
     {urls.length > 1 && <div className="listing-photo-thumbnails" aria-label="Listing photos">{urls.map((url, i) =>
       <button type="button" key={url} onClick={() => setSelected(i)} aria-label={`View photo ${i + 1}`} aria-pressed={index === i}>

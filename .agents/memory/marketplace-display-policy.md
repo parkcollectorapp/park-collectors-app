@@ -19,7 +19,7 @@ Keep the marketplace cards minimal, but give each listing a clear route to full 
 
 **Why:** The owner asked that marketplace listings show their title and all their information after a collector opens the listing, without adding descriptive details to the browse cards.
 
-**How to apply:** Keep browse cards limited to photos, price, and ZIP plus engagement and navigation controls. Route by listing ID; show detail fields only for active, approved listings and never expose seller contact information.
+**How to apply:** Keep browse cards limited to photos, price, and ZIP plus engagement and navigation controls. Make the listing photo and full-listing link open the listing-ID detail route; show detail fields only for active, approved listings and never expose seller contact information.
 
 Every new or edited marketplace listing requires owner approval before other
 members can see or buy it, across all product categories and sale/trade types.

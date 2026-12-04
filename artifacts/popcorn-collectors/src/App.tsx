@@ -615,7 +615,12 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
       {compact ? <>
         <span className="sr-only">{listingDisplayTitle(item)} listing</span>
         <div className="marketplace-listing-photo">
-          <ListingPhotos listing={item} compact />
+          <ListingPhotos
+            listing={item}
+            compact
+            detailHref={`/listings/${encodeURIComponent(item.id)}`}
+            detailLabel={listingDisplayTitle(item)}
+          />
           <MarketplaceListingEngagement listingId={item.id} viewCount={item.viewCount} isFavorited={item.isFavorited} signedIn={Boolean(isSignedIn)} canFavorite={!profile || profile.id !== item.memberId} />
         </div>
         <ListingMoney item={item} compact isOwn={isOwn} signedIn={Boolean(isSignedIn)} guestCheckout={!isSignedIn} marketplaceListings={listings} />

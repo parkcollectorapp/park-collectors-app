@@ -44,3 +44,16 @@ it('opens an enlarged seller-photo dialog and lets shoppers navigate photos', ()
   fireEvent.click(screen.getByRole('button', { name: 'Close enlarged photo' }));
   expect(dialog.open).toBe(false);
 });
+
+it('opens the full listing when a shopper selects its marketplace photo', () => {
+  const listing = {
+    id: 'listing-2',
+    bucketName: 'Figment Festival Bucket',
+    photoUrls: ['/photo-one.jpg'],
+  } as unknown as Listing;
+  render(<ListingPhotos listing={listing} compact detailHref="/listings/listing-2" detailLabel="Figment Festival Bucket · Blue" />);
+
+  const link = screen.getByRole('link', { name: 'Open full listing: Figment Festival Bucket · Blue' });
+  expect(link.getAttribute('href')).toBe('/listings/listing-2');
+  expect(screen.queryByTestId('button-enlarge-listing-photo-listing-2')).toBeNull();
+});
