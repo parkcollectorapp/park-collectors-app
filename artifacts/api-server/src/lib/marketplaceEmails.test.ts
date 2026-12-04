@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { pool } from "@workspace/db";
-import { buildMarketplaceEmail, type MarketplaceEmailOrder } from "./marketplaceEmailContent";
+import { buildMarketplaceEmail, buildOwnerMarketplacePurchaseEmail, type MarketplaceEmailOrder } from "./marketplaceEmailContent";
 import { processMarketplaceEmailQueue } from "./marketplaceEmails";
 
 after(async () => { await pool.end(); });
@@ -33,6 +33,23 @@ test("transactional buyer and seller emails contain accurate totals, tracking an
   assert.match(buildMarketplaceEmail(order, "delivered", "buyer", "Buyer").text, /added to your collection/);
   assert.doesNotMatch(buildMarketplaceEmail({ ...order, is_catalog_bucket: false }, "delivered", "buyer", "Buyer").text, /added to your collection/);
   assert.match(buildMarketplaceEmail(order, "delivered", "seller", "Seller").text, /not that a payout has succeeded/);
+});
+
+test("owner purchase email includes verified totals without exposing buyer or seller contact details", () => {
+  const message = buildOwnerMarketplacePurchaseEmail({
+    ...order,
+    buyer_name: "Fixture Buyer",
+    seller_name: "Fixture Seller",
+  });
+  assert.match(message.subject, /New Marketplace purchase/);
+  assert.match(message.text, /payment has been verified/i);
+  assert.match(message.text, /Buyer: Fixture Buyer/);
+  assert.match(message.text, /Seller: Fixture Seller/);
+  assert.match(message.text, /Item price: \$60\.00\nShipping: \$15\.00\nBuyer total: \$75\.00/);
+  assert.match(message.text, /funds remain held until delivery is confirmed/);
+  assert.match(message.text, /https:\/\/buckets\.herewegovacations\.com\/admin/);
+  assert.doesNotMatch(message.text, /fixture-buyer@|fixture-seller@/);
+  assert.doesNotMatch(message.html, /<Bucket>/);
 });
 
 test("delivery invitations ask for inspection, problem escalation and optional feedback without claiming payout", () => {

@@ -11,6 +11,8 @@ import { sellerFees } from "@workspace/api-zod/marketplace-policy";
 import { enqueueMarketplaceEmails, processMarketplaceEmailQueue } from "./marketplaceEmails";
 import { MARKETPLACE_CHECKOUT_OPTIONS } from "./checkoutPaymentMethods";
 import { notifyCarrierDelivery } from "./orderDeliveryNotifications";
+import { notificationPayload } from "./notificationPresentation";
+import { notificationStillRelevant } from "./memberNotifications";
 
 after(async () => { await pool.end(); });
 
@@ -57,6 +59,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
   const client = await pool.connect();
   const tables = ["collector_profiles", "buckets", "listings", "marketplace_offers", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events", "order_delivery_issues"];
   const { rows: [before] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
+  const originalAdminEmail = process.env.POPCORN_ADMIN_EMAIL;
   const sessions = new Map<string, Record<string, unknown>>();
   const transfers: { id: string; amount: number; destination: string; reversed: boolean; metadata: { marketplaceOrderId: string } }[] = [];
   let refundCount = 0, payoutReady = true;
@@ -114,7 +117,9 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
       ALTER COLUMN photo_ids SET DEFAULT '["11111111-1111-4111-8111-111111111111"]'::jsonb`);
     await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed) VALUES
       ('buyer','Fixture Buyer','fixture-buyer@example.invalid','fixture',true),
-      ('seller','Fixture Seller','fixture-seller@example.invalid','fixture',true)`);
+      ('seller','Fixture Seller','fixture-seller@example.invalid','fixture',true),
+      ('admin-owner','Fixture Owner','fixture-owner@example.invalid','fixture',true)`);
+    process.env.POPCORN_ADMIN_EMAIL = "fixture-owner@example.invalid";
     await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture','Not real catalog data',2026,'Fixture','Fixture')");
     await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture-canonical','Not real canonical data',2025,'Fixture','Fixture')");
     await client.query("INSERT INTO catalog_design_members (release_id,canonical_id,confirmed_by) VALUES ('fixture','fixture-canonical','fixture-owner')");
@@ -157,6 +162,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(order.gross_cents, 11000); assert.equal(order.platform_fee_cents, 100); assert.equal(order.processing_fee_cents, 359);
     assert.equal(order.fee_cents, 459); assert.equal(order.net_cents, 10541);
     assert.equal(order.shipping_quote.estimated, false);
+    assert.equal((await client.query(`SELECT count(*)::int AS n FROM marketplace_email_deliveries
+      WHERE order_id=$1 AND recipient_role='owner'`, [order.id])).rows[0].n, 0, "checkout alone does not notify owners");
     await checkoutFor(1, "buyer"); // same shipping/address safely resumes the same Checkout session
     assert.equal(sessions.size, 1);
     await assert.rejects(checkoutFor(1, "someone-else"), /reserved|sold/);
@@ -173,6 +180,17 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await market.processEvent(event); // webhook retry is idempotent
     order = await market.order(order.id);
     assert.equal(order.state, "paid");
+    const ownerEmails = (await client.query(`SELECT * FROM marketplace_email_deliveries
+      WHERE order_id=$1 AND event='paid' AND recipient_role='owner'`, [order.id])).rows;
+    assert.equal(ownerEmails.length, 1, "a durable owner email is queued for the configured owner");
+    assert.match(ownerEmails[0].message.subject, /New Marketplace purchase/);
+    assert.match(ownerEmails[0].message.text, /Buyer: Fixture Buyer[\s\S]*Seller: Fixture Seller/);
+    const ownerEvent = (await client.query(`SELECT * FROM member_notification_events
+      WHERE kind='owner_marketplace_purchase' AND member_id='admin-owner' AND source_id=$1`, [order.id])).rows[0];
+    assert.ok(ownerEvent, "owner inbox notification is created only after payment verification");
+    assert.equal(notificationPayload(ownerEvent).url, "/admin");
+    const ownerInboxStillRelevant = await notificationStillRelevant(client, ownerEvent);
+    assert.equal(ownerInboxStillRelevant, true);
     assert.equal(order.fulfillment_policy, "ship-five-days-v1");
     assert.equal(order.ship_by!.getTime() - order.paid_at!.getTime(), 120 * 3600000);
     assert.equal(transfers.length, 0);
@@ -295,7 +313,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     // Reproduce the live bug: label/tracking exists, seller forgot Mark shipped.
     await client.query("UPDATE marketplace_orders SET carrier='USPS',tracking_number='TEST-REPEAT',label_state='purchased' WHERE id=$1",[repeat.id]);
     assert.equal((await market.order(repeat.id)).state,"paid");
-    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1", [repeat.id])).rowCount, 2);
+    assert.equal((await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1", [repeat.id])).rowCount, 3,
+      "buyer, seller and owner each receive one paid-order email");
 
     // Failure writing the collection must roll back delivery as well.
     await client.query("ALTER TABLE bucket_states ADD CONSTRAINT fixture_ownership_failure CHECK (owned=false) NOT VALID");
@@ -327,13 +346,13 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await market.act(order.id, "buyer", false, "verify");
     for (const event of ["paid", "shipped", "delivered"] as const) await enqueueMarketplaceEmails(client, order.id, event);
     const firstOrderMail = (await client.query("SELECT * FROM marketplace_email_deliveries WHERE order_id=$1", [order.id])).rows;
-    assert.equal(firstOrderMail.length, 11, "six lifecycle emails, one delivery-review invitation and four issue updates");
+    assert.equal(firstOrderMail.length, 12, "six lifecycle emails, one owner purchase email, one delivery-review invitation and four issue updates");
     assert.match(firstOrderMail.find(row => row.event === "paid" && row.recipient_role === "seller").message.subject, /You made a sale!/);
     assert.match(firstOrderMail.find(row => row.event === "shipped" && row.recipient_role === "buyer").message.text, /USPS[\s\S]*TEST-TRACKING/);
     assert.doesNotMatch(firstOrderMail.find(row => row.event === "delivered" && row.recipient_role === "buyer").message.text, /added to your collection/, "non-catalog merchandise must not claim collection ownership");
     const sent: string[] = [];
     const send = async (email: string, _message: unknown, key: string) => {
-      assert.match(email, /^fixture-(buyer|seller)@example\.invalid$/);
+      assert.match(email, /^fixture-(buyer|seller|owner)@example\.invalid$/);
       assert.ok(!sent.includes(key));
       sent.push(key);
       return `email-fixture-${sent.length}`;
@@ -454,6 +473,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(after.profiles, before.profiles, "no real profiles/founding spots changed");
   } finally {
     await client.query("ROLLBACK");
+    if (originalAdminEmail === undefined) delete process.env.POPCORN_ADMIN_EMAIL;
+    else process.env.POPCORN_ADMIN_EMAIL = originalAdminEmail;
     for (const table of tables.reverse()) await client.query(`DROP TABLE IF EXISTS pg_temp.${table}`);
     await client.query("RESET search_path");
     client.release();

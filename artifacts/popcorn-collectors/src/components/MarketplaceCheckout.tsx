@@ -4,6 +4,7 @@ import { Minus, Plus, X } from 'lucide-react';
 import { apiFailure } from './CollectorProfileGate';
 import { centsLabel } from '@/lib/marketplaceMoney';
 import { BUYER_SHIPPING_POLICY } from '@/lib/shippingPolicy';
+import { marketplacePhotoUrl } from '@/lib/marketplacePhotoUrl';
 import {
   MAX_CHECKOUT_UNITS, checkoutRequest, clampQuantity, crossSellCandidates, listingTitle, maxQuantity,
   sellerAllowsBundling, stockOf, totalUnits, validateCheckoutLines, type CheckoutLine,
@@ -110,7 +111,7 @@ export function MarketplaceCheckout({ listing, close, bundleListings, acceptedBu
       <p data-testid="text-bundle-summary">{lines.length > 1 ? `${lines.length} listings from ${primary.memberName}` : `${primary.bucketName} from ${primary.memberName}`} · one package, one address, one tracking number. US delivery only.</p>
       {fixedBundleOffer&&<p className="order-meta" data-testid="text-accepted-bundle-offer">Accepted bundle offer: {centsLabel(acceptedBundleOfferCents!)} for one of each selected listing. Shipping is calculated separately.</p>}
       <ul className="checkout-lines" data-testid="list-bundle-items">{lines.map(line => { const max = maxQuantity(line, lines); const l = line.listing; return <li key={l.id} className="checkout-line" data-testid={`row-checkout-${l.id}`}>
-        {l.photoUrls?.[0] ? <img src={l.photoUrls[0]} alt="" className="checkout-thumb" /> : <span className="checkout-thumb" aria-hidden="true" />}
+        {l.photoUrls?.[0] ? <img src={marketplacePhotoUrl(l.photoUrls[0], 'thumbnail')} alt="" className="checkout-thumb" loading="lazy" decoding="async" /> : <span className="checkout-thumb" aria-hidden="true" />}
         <div className="checkout-line-main"><strong>{listingTitle(l)}</strong>
           <small>{centsLabel(cents(l.price))} each{l.saleUnit === 'set' ? ` · set of ${l.itemCount}` : ''} · {stockOf(l)} available{!sellerAllowsBundling(l) ? ' · Not eligible for bundling' : ''}</small></div>
         <div className="qty-stepper" aria-label={`Quantity for ${listingTitle(l)}`}>
@@ -154,7 +155,7 @@ export function MarketplaceCheckout({ listing, close, bundleListings, acceptedBu
         <h3 className="story" data-testid="text-cross-sell-prompt">{CROSS_SELL_PROMPT}</h3>
         <p className="order-meta">More from {primary.memberName}. Combined shipping can reduce costs; the final carrier quote decides the amount.</p>
         <ul>{others.map(l => <li key={l.id} className="cross-sell-item" data-testid={`card-cross-sell-${l.id}`}>
-          {l.photoUrls?.[0] ? <img src={l.photoUrls[0]} alt={listingTitle(l)} className="checkout-thumb" loading="lazy" /> : <span className="checkout-thumb" aria-hidden="true" />}
+          {l.photoUrls?.[0] ? <img src={marketplacePhotoUrl(l.photoUrls[0], 'thumbnail')} alt={listingTitle(l)} className="checkout-thumb" loading="lazy" decoding="async" /> : <span className="checkout-thumb" aria-hidden="true" />}
           <div className="checkout-line-main"><strong>{listingTitle(l)}</strong><small>{centsLabel(cents(l.price))} each · {stockOf(l)} available</small></div>
           <button type="button" className="small-action" disabled={busy || units >= MAX_CHECKOUT_UNITS} onClick={() => add(l)} data-testid={`button-add-bundle-${l.id}`}>Add to bundle</button>
         </li>)}</ul>

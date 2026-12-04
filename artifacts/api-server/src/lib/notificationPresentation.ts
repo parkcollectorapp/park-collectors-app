@@ -36,6 +36,9 @@ export function notificationPayload(event:Event, now = new Date()){
     url:event.thread_id?`/messages/${encodeURIComponent(event.thread_id)}`:'/messages',tag:`chat:${event.thread_id}`};
   if(event.kind==='sale')return{memberId:event.member_id,title:'You made a sale!',body:'Payment was confirmed. Open My orders and ship by the deadline shown on your order.',
     url:'/orders',tag:`sale:${event.source_id}`};
+  if(event.kind==='owner_marketplace_purchase')return{memberId:event.member_id,title:'New Marketplace purchase',
+    body:'A buyer’s payment was confirmed. Open the Owner Dashboard to review the order.',
+    url:'/admin',tag:`owner-marketplace-purchase:${event.source_id}`};
   if(event.kind==='catalog_submission_update'){
     const approved=event.source_id.startsWith('approved:');
     return{memberId:event.member_id,title:approved?'Your catalog item was approved':'Your catalog suggestion was reviewed',

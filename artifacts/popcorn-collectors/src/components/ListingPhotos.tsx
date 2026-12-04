@@ -4,6 +4,7 @@ import { Link } from 'wouter';
 import { useRequestContributionUpload } from '@workspace/api-client-react';
 import type { Listing, ListingInput, ContributionUploadInputContentType } from '@workspace/api-client-react';
 import { photoSrc } from './BucketContributions';
+import { marketplacePhotoUrl } from '@/lib/marketplacePhotoUrl';
 import './listing-photos.css';
 
 const allowed = ['image/jpeg', 'image/png', 'image/webp'];
@@ -35,7 +36,7 @@ export function ListingPhotos({ listing, compact = false, detailHref, detailLabe
       aria-label={`Open full listing: ${detailLabel ?? listing.bucketName}`}
       data-testid={`link-listing-photo-details-${listing.id}`}
     >
-      <img className="listing-main-photo" src={photoSrc(urls[index])} alt={listing.bucketName} loading="lazy" />
+      <img className="listing-main-photo" src={marketplacePhotoUrl(urls[index], compact ? 'thumbnail' : 'full')} alt={listing.bucketName} loading="lazy" decoding="async" />
       <span className="listing-photo-zoom-hint">View full listing</span>
     </Link> : <button
       type="button"
@@ -44,13 +45,13 @@ export function ListingPhotos({ listing, compact = false, detailHref, detailLabe
       aria-label={`Enlarge photo ${index + 1} of ${urls.length} for ${listing.bucketName}`}
       data-testid={`button-enlarge-listing-photo-${listing.id}`}
     >
-      <img className="listing-main-photo" src={photoSrc(urls[index])} alt={listing.bucketName} loading="lazy" />
+      <img className="listing-main-photo" src={marketplacePhotoUrl(urls[index], compact ? 'thumbnail' : 'full')} alt={listing.bucketName} loading="lazy" decoding="async" />
       <span className="listing-photo-zoom-hint">Tap to enlarge</span>
     </button>}
     {!compact && <span className="listing-photo-label">Seller photos</span>}
-    {urls.length > 1 && <div className="listing-photo-thumbnails" aria-label="Listing photos">{urls.map((url, i) =>
+    {!compact && urls.length > 1 && <div className="listing-photo-thumbnails" aria-label="Listing photos">{urls.map((url, i) =>
       <button type="button" key={url} onClick={() => setSelected(i)} aria-label={`View photo ${i + 1}`} aria-pressed={index === i}>
-        <img src={photoSrc(url)} alt={`Photo ${i + 1}`} loading="lazy" />
+        <img src={marketplacePhotoUrl(url, 'thumbnail')} alt={`Photo ${i + 1}`} loading="lazy" decoding="async" />
       </button>)}</div>}
     <dialog
       ref={dialogRef}

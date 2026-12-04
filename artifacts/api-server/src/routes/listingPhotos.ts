@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { collectorProfilesTable, contributionUploadsTable, db, listingsTable } from "@workspace/db";
 import { currentUserId, getAdminEmail, isAdminEmail } from "../lib/collectorAccess";
 import { ObjectStorageService } from "../lib/objectStorage";
+import { getOrCreateListingThumbnail } from "../lib/listingPhotoVariants";
 
 const router: IRouter = Router();
 const storage = new ObjectStorageService();
@@ -28,9 +29,11 @@ router.get("/collectors/listing-photos/:id", async (req, res): Promise<void> => 
     if (!listing) { res.status(404).end(); return; }
   }
   try {
-    const file = await storage.getObjectEntityFile(upload.objectPath);
-    res.setHeader("Cache-Control", "private, no-store");
-    res.setHeader("Content-Type", upload.contentType);
+    const original = await storage.getObjectEntityFile(upload.objectPath);
+    const thumbnail = req.query.variant === "thumbnail";
+    const file = thumbnail ? await getOrCreateListingThumbnail(original) : original;
+    res.setHeader("Cache-Control", thumbnail ? "private, max-age=3600" : "private, no-store");
+    res.setHeader("Content-Type", thumbnail ? "image/webp" : upload.contentType);
     res.setHeader("X-Content-Type-Options", "nosniff");
     const stream = file.createReadStream();
     stream.on("error", () => { if (res.headersSent) res.destroy(); else res.status(404).end(); });

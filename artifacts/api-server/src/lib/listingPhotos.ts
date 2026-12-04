@@ -3,6 +3,8 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { contributionUploadsTable, db } from "@workspace/db";
 import { ObjectStorageService } from "./objectStorage";
 import { detectContributionPhotoType, MAX_CONTRIBUTION_PHOTO_BYTES } from "./contributionPolicy";
+import { getOrCreateListingThumbnail } from "./listingPhotoVariants";
+import type { File } from "@google-cloud/storage";
 
 const storage = new ObjectStorageService();
 
@@ -48,6 +50,7 @@ export async function prepareListingPhotos(memberId: string, source: string, ids
     const objectId = randomUUID();
     const prefix = original.name.slice(0, original.name.lastIndexOf("uploads/"));
     const snapshot = original.bucket.file(`${prefix}listing-photos/${objectId}`);
+    let thumbnail: File | undefined;
     try {
       await original.copy(snapshot);
       const [metadata] = await snapshot.getMetadata();
@@ -57,6 +60,7 @@ export async function prepareListingPhotos(memberId: string, source: string, ids
       }
       const [bytes] = await snapshot.download({ start: 0, end: 15 });
       if (detectContributionPhotoType(bytes) !== upload.contentType) throw new Error("Invalid image contents.");
+      thumbnail = await getOrCreateListingThumbnail(snapshot);
       const saved = await db.update(contributionUploadsTable).set({
         objectPath: `/objects/listing-photos/${objectId}`, consumedAt: new Date(),
       }).where(and(
@@ -66,7 +70,10 @@ export async function prepareListingPhotos(memberId: string, source: string, ids
       )).returning({ id: contributionUploadsTable.id });
       if (!saved.length) throw new Error("Photo upload was already used. Please retry.");
     } catch {
-      await snapshot.delete().catch(() => undefined);
+      await Promise.all([
+        snapshot.delete().catch(() => undefined),
+        thumbnail?.delete().catch(() => undefined),
+      ]);
       throw new Error("A photo could not be validated. Upload a valid JPEG, PNG, or WebP image and retry.");
     }
   }

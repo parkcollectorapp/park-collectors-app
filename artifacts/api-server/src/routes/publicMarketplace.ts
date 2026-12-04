@@ -22,6 +22,7 @@ import { orderTracking } from "../lib/orderTracking";
 import { SELLER_PHOTO_RULE_STARTED_AT } from "../lib/listingPhotos";
 import { currentUserId } from "../lib/collectorAccess";
 import { publicListingText } from "../lib/publicListingText";
+import { getOrCreateListingThumbnail } from "../lib/listingPhotoVariants";
 
 const router = Router();
 const storage = new ObjectStorageService();
@@ -167,9 +168,11 @@ router.get("/listing-photos/:id", routeFailure(async (req, res) => {
   [id, JSON.stringify([id])]);
   if (!upload) { res.status(404).end(); return; }
   try {
-    const file = await storage.getObjectEntityFile(upload.object_path);
-    res.setHeader("Cache-Control", "public, max-age=300");
-    res.setHeader("Content-Type", upload.content_type);
+    const original = await storage.getObjectEntityFile(upload.object_path);
+    const thumbnail = req.query.variant === "thumbnail";
+    const file = thumbnail ? await getOrCreateListingThumbnail(original) : original;
+    res.setHeader("Cache-Control", thumbnail ? "public, max-age=3600" : "public, max-age=300");
+    res.setHeader("Content-Type", thumbnail ? "image/webp" : upload.content_type);
     res.setHeader("X-Content-Type-Options", "nosniff");
     const stream = file.createReadStream();
     stream.on("error", () => { if (res.headersSent) res.destroy(); else res.status(404).end(); });

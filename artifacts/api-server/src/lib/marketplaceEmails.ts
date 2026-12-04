@@ -1,10 +1,12 @@
+import { createHash } from "node:crypto";
 import { ReplitConnectors } from "@replit/connectors-sdk";
 import { appEmailSender } from "./emailSender";
 import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
-import { buildMarketplaceEmail, type MarketplaceEmailEvent, type MarketplaceEmailMessage } from "./marketplaceEmailContent";
+import { buildMarketplaceEmail, buildOwnerMarketplacePurchaseEmail, type MarketplaceEmailEvent, type MarketplaceEmailMessage } from "./marketplaceEmailContent";
 import { enqueueSaleNotification } from "./memberNotifications";
 import { issueGuestOrderToken } from "./marketplaceGuestAccess";
+import { isAdminEmail } from "./collectorAccess";
 
 type SqlClient = Pick<PoolClient, "query">;
 type Sender = (email: string, message: MarketplaceEmailMessage, key: string) => Promise<string>;
@@ -22,7 +24,10 @@ export async function enqueueMarketplaceEmails(client: SqlClient, orderId: strin
     FROM marketplace_orders o LEFT JOIN collector_profiles b ON b.id=o.buyer_id
       JOIN collector_profiles s ON s.id=o.seller_id WHERE o.id=$1`, [orderId]);
   if (!order) throw new Error("Cannot queue marketplace email for a missing order.");
-  if (event === "paid") await enqueueSaleNotification(client,order.seller_id,orderId);
+  if (event === "paid") {
+    await enqueueSaleNotification(client,order.seller_id,orderId);
+    await enqueueOwnerPurchaseAlerts(client, orderId, order);
+  }
   for (const role of ["buyer", "seller"] as const) {
     if (event === "delivery_review" && role !== "buyer") continue;
     const email = order[`${role}_email`]?.trim();
@@ -36,6 +41,44 @@ export async function enqueueMarketplaceEmails(client: SqlClient, orderId: strin
       (id,order_id,member_id,event,recipient_role,email,message)
       VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING`,
     [id, orderId, order[`${role}_id`], event, role, email, JSON.stringify(message)]);
+  }
+}
+
+async function enqueueOwnerPurchaseAlerts(client: SqlClient, orderId: string, order: {
+  bucket_name: string;
+  item_cents: number | string;
+  shipping_cents: number | string;
+  gross_cents: number | string;
+  buyer_name: string;
+  seller_name: string;
+}) {
+  const { rows: profiles } = await client.query<{ id: string; email: string; group_confirmed: boolean }>(
+    "SELECT id,email,group_confirmed FROM collector_profiles WHERE email IS NOT NULL");
+  const owners = profiles.filter(profile => isAdminEmail(profile.email?.trim() ?? ""));
+
+  for (const owner of owners.filter(profile => profile.group_confirmed)) {
+    await client.query(`INSERT INTO member_notification_events(id,member_id,kind,source_id,email_status)
+      VALUES($1,$2,'owner_marketplace_purchase',$3,'skipped') ON CONFLICT(id) DO NOTHING`,
+    [`owner-marketplace-purchase:${orderId}:${owner.id}`, owner.id, orderId]);
+  }
+
+  const recipients = new Map<string, { memberId: string | null; email: string }>();
+  const configuredOwnerEmail = process.env.POPCORN_ADMIN_EMAIL?.trim();
+  if (configuredOwnerEmail) {
+    recipients.set(configuredOwnerEmail.toLowerCase(), { memberId: null, email: configuredOwnerEmail });
+  }
+  for (const owner of owners) {
+    const email = owner.email.trim();
+    recipients.set(email.toLowerCase(), { memberId: owner.id, email });
+  }
+
+  const message = buildOwnerMarketplacePurchaseEmail({ ...order, id: orderId });
+  for (const [normalizedEmail, recipient] of recipients) {
+    const recipientKey = createHash("sha256").update(normalizedEmail).digest("hex").slice(0, 20);
+    await client.query(`INSERT INTO marketplace_email_deliveries
+      (id,order_id,member_id,event,recipient_role,email,message)
+      VALUES($1,$2,$3,'paid','owner',$4,$5) ON CONFLICT(id) DO NOTHING`,
+    [`market-order:${orderId}:paid:owner:${recipientKey}`, orderId, recipient.memberId, recipient.email, JSON.stringify(message)]);
   }
 }
 

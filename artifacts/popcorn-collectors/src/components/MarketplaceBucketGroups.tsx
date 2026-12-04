@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { ChevronDown, Popcorn } from 'lucide-react';
 import type { Bucket, Listing } from '@workspace/api-client-react';
-import { photoSrc } from './BucketContributions';
 import { categoryLabels, listingCategory, marketplaceGroupKey } from '@/lib/listingCategories';
 import { centsLabel } from '@/lib/marketplaceMoney';
+import { marketplacePhotoUrl } from '@/lib/marketplacePhotoUrl';
 import './marketplace-bucket-groups.css';
 
 // The listings API resolves release IDs to their canonical catalog design ID.
@@ -37,7 +37,7 @@ export function MarketplaceBucketGroups({ listings, buckets, renderListing }: {
       return <details key={key} className="marketplace-bucket-group surface" data-testid={`marketplace-bucket-${key}`}>
         <summary className="marketplace-bucket-summary">
           <span className="marketplace-bucket-photo">{image
-            ? <img src={photoSrc(image)} alt={name} loading="lazy" />
+            ? <img src={marketplacePhotoUrl(image, 'thumbnail')} alt={name} loading="lazy" decoding="async" />
             : <Popcorn size={44} aria-hidden="true" />}</span>
           <span className="marketplace-bucket-heading">
             <span className="sr-only">{name} · {offers.length} available listing{offers.length === 1 ? '' : 's'} · {(!isBucket || !isCatalogBucket) ? (isBucket ? 'Other bucket' : categoryLabels[category]) : 'Popcorn bucket'}</span>

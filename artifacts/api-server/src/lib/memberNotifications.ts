@@ -37,6 +37,14 @@ export async function notificationStillRelevant(sql: NotificationSql, event: Eve
     const {rows:[profile]}=await sql.query("SELECT email FROM collector_profiles WHERE id=$1",[event.member_id]);
     return order.seller_id===event.member_id || (!!profile && isAdminEmail(profile.email));
   }
+  if (event.kind === "owner_marketplace_purchase") {
+    const { rows: [order] } = await sql.query(
+      "SELECT paid_at FROM marketplace_orders WHERE id=$1", [event.source_id]);
+    if (!order?.paid_at) return false;
+    const { rows: [profile] } = await sql.query(
+      "SELECT email FROM collector_profiles WHERE id=$1", [event.member_id]);
+    return !!profile && isAdminEmail(profile.email ?? "");
+  }
   if(event.kind==='release_announcement'){
     const {rows}=await sql.query(`SELECT 1 FROM buckets b JOIN collector_profiles p ON p.id=$2
       WHERE b.id=$1 AND p.group_confirmed=true`,[event.source_id,event.member_id]);

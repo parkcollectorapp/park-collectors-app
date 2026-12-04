@@ -57,3 +57,35 @@ it('opens the full listing when a shopper selects its marketplace photo', () => 
   expect(link.getAttribute('href')).toBe('/listings/listing-2');
   expect(screen.queryByTestId('button-enlarge-listing-photo-listing-2')).toBeNull();
 });
+
+it('loads a compact marketplace card thumbnail and defers other photos to the detail page', () => {
+  const listing = {
+    id: 'listing-card',
+    bucketName: 'Collector item',
+    photoUrls: [
+      '/api/marketplace/listing-photos/11111111-1111-4111-8111-111111111111',
+      '/api/marketplace/listing-photos/22222222-2222-4222-8222-222222222222',
+    ],
+  } as unknown as Listing;
+  render(<ListingPhotos listing={listing} compact detailHref="/listings/listing-card" />);
+
+  expect(screen.getByRole('img', { name: 'Collector item' }).getAttribute('src'))
+    .toContain('variant=thumbnail');
+  expect(document.querySelector('.listing-photo-thumbnails')).toBeNull();
+});
+
+it('keeps the full-size main photo on detail and uses thumbnails for the gallery strip', () => {
+  const listing = {
+    id: 'listing-detail',
+    bucketName: 'Collector item',
+    photoUrls: [
+      '/api/collectors/listing-photos/11111111-1111-4111-8111-111111111111',
+      '/api/collectors/listing-photos/22222222-2222-4222-8222-222222222222',
+    ],
+  } as unknown as Listing;
+  render(<ListingPhotos listing={listing} />);
+
+  const main = screen.getByRole('button', { name: 'Enlarge photo 1 of 2 for Collector item' }).querySelector('img');
+  expect(main?.getAttribute('src')).not.toContain('variant=thumbnail');
+  expect(screen.getByRole('img', { name: 'Photo 2' }).getAttribute('src')).toContain('variant=thumbnail');
+});

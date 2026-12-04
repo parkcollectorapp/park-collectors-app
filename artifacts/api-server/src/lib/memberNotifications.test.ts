@@ -105,6 +105,9 @@ test("push data contains no message contents and subscriptions reject arbitrary 
   const issue=notificationPayload({id:"issue",member_id:"seller",kind:"order_issue",source_id:"order-1",thread_id:null});
   assert.equal(issue.url,"/orders?order=order-1");
   assert.doesNotMatch(issue.body,/funds are on hold/i,"must not claim a payout can be held after release");
+  const ownerPurchase=notificationPayload({id:"owner-purchase",member_id:"owner",kind:"owner_marketplace_purchase",source_id:"order-1",thread_id:null});
+  assert.equal(ownerPurchase.url,"/admin");
+  assert.equal(ownerPurchase.tag,"owner-marketplace-purchase:order-1");
 });
 
 test("delivery reminder is suppressed if the buyer already accepted the item",async()=>{

@@ -80,3 +80,36 @@ export function buildMarketplaceEmail(
     html: `<!doctype html><html><body style="margin:0;padding:24px;background:#111027;color:#f8f5ff;font-family:Arial,sans-serif"><main style="max-width:600px;margin:auto;padding:26px;border:1px solid #b99b50;border-radius:16px;background:#191832"><h1 style="font-family:Georgia,serif;color:#f2dfa3;font-size:26px">${escapeHtml(subject)}</h1><div style="white-space:pre-line;line-height:1.6">${escapeHtml(lines.slice(0, -3).join("\n"))}</div><p><a href="${escapeHtml(link)}" style="display:inline-block;padding:13px 20px;background:#d7b85f;color:#201b31;border-radius:24px;text-decoration:none">View My orders</a></p><p style="font-size:12px;color:#b8b2c5">Transactional update about your marketplace order. Never send payment outside the app.</p></main></body></html>`,
   };
 }
+
+export function buildOwnerMarketplacePurchaseEmail(order: {
+  id: string;
+  bucket_name: string;
+  item_cents: number | string;
+  shipping_cents: number | string;
+  gross_cents: number | string;
+  buyer_name: string;
+  seller_name: string;
+}): MarketplaceEmailMessage {
+  const subject = `New Marketplace purchase: ${order.bucket_name}`;
+  const link = `https://buckets.herewegovacations.com/admin`;
+  const lines = [
+    "A Marketplace payment has been verified.",
+    "",
+    `Order: ${order.id}`,
+    `Item: ${order.bucket_name}`,
+    `Buyer: ${order.buyer_name || "Guest buyer"}`,
+    `Seller: ${order.seller_name || "Seller"}`,
+    `Item price: ${money(Number(order.item_cents))}`,
+    `Shipping: ${money(Number(order.shipping_cents))}`,
+    `Buyer total: ${money(Number(order.gross_cents))}`,
+    "",
+    "Seller funds remain held until delivery is confirmed and the buyer accepts the item.",
+    "",
+    `Review this order in the Owner Dashboard: ${link}`,
+  ];
+  return {
+    subject,
+    text: lines.join("\n"),
+    html: `<!doctype html><html><body style="margin:0;padding:24px;background:#111027;color:#f8f5ff;font-family:Arial,sans-serif"><main style="max-width:600px;margin:auto;padding:26px;border:1px solid #b99b50;border-radius:16px;background:#191832"><h1 style="font-family:Georgia,serif;color:#f2dfa3;font-size:26px">${escapeHtml(subject)}</h1><div style="white-space:pre-line;line-height:1.6">${escapeHtml(lines.slice(0, -2).join("\n"))}</div><p><a href="${link}" style="display:inline-block;padding:13px 20px;background:#d7b85f;color:#201b31;border-radius:24px;text-decoration:none">Open Owner Dashboard</a></p><p style="font-size:12px;color:#b8b2c5">Marketplace purchase notification for app owners.</p></main></body></html>`,
+  };
+}

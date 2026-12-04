@@ -25,3 +25,14 @@ Keep the existing transactional sale email rather than sending a second copy.
 
 **How to apply:** Persist the sale alert with the verified order transition;
 only notify registered devices belonging to that seller's current account.
+
+Also notify both approved owner accounts in the app and by email for each
+verified Marketplace purchase. Do not alert on checkout start or unverified
+payments; keep owner email delivery durable and deduplicated.
+
+**Why:** The owner asked for both owner accounts to receive notice whenever a
+Marketplace purchase is made.
+
+**How to apply:** Enqueue owner inbox/push events and transactional emails in
+the same database transaction as the verified paid-order transition. Use the
+existing owner allowlist and do not expose buyer or seller contact details.
