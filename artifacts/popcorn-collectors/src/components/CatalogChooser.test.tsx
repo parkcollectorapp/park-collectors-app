@@ -1,11 +1,16 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Bucket } from '@workspace/api-client-react';
 import type { ReferenceCatalogItem } from '@/lib/referenceCatalog';
 
-const mocks = vi.hoisted(() => ({ items: [] as ReferenceCatalogItem[], buckets: { data: [{ id: '367' }, { id: '368' }] as { id: string }[] | undefined, isLoading: false, isError: false, refetch: vi.fn() } }));
+const mocks = vi.hoisted(() => ({
+  items: [] as ReferenceCatalogItem[],
+  additions: [] as ReferenceCatalogItem[],
+  buckets: { data: [] as Bucket[] | undefined, isLoading: false, isError: false, refetch: vi.fn() },
+}));
 vi.mock('@workspace/api-client-react', () => ({
   useGetBuckets: () => mocks.buckets,
-  useGetReferenceCatalogAdditions: () => ({ data: [], isLoading: false }),
+  useGetReferenceCatalogAdditions: () => ({ data: mocks.additions, isLoading: false, isError: false, refetch: vi.fn() }),
 }));
 vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
 
@@ -34,8 +39,30 @@ const second: ReferenceCatalogItem = {
   price: null, imageUrl: 'https://img.test/b.jpg', sourceUrl: 'https://src.test/b', sourceTitle: 'Test Source B', notes: '',
 };
 
-beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-01T17:00:00Z')); });
-afterEach(() => { cleanup(); vi.useRealTimers(); mocks.items = []; mocks.buckets.data = [{ id: '367' }, { id: '368' }]; mocks.buckets.isLoading = false; mocks.buckets.isError = false; });
+function bucketFixture(id: string, name: string, park: string): Bucket {
+  return {
+    id, name, year: 2026, releaseDate: null, destination: 'Walt Disney World', park, notes: '',
+    characters: [], seasons: [], festivals: [], imageUrl: 'https://img.test/bucket.jpg',
+    isNew: true, datePrecision: 'day', verification: null, owned: false, releases: [],
+  } as unknown as Bucket;
+}
+
+const defaultBuckets = [bucketFixture('367', 'Mickey Train Light-Up Bucket', 'Magic Kingdom'), bucketFixture('368', 'Figment Sweater Bucket', 'EPCOT')];
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-11-01T17:00:00Z'));
+  mocks.buckets.data = [...defaultBuckets];
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  mocks.items = [];
+  mocks.additions = [];
+  mocks.buckets.data = [...defaultBuckets];
+  mocks.buckets.isLoading = false;
+  mocks.buckets.isError = false;
+});
 
 describe('catalog chooser', () => {
   it('includes reported-available medallions in the category New releases filter without claiming a debut date', () => {
@@ -126,6 +153,26 @@ describe('catalog chooser', () => {
     expect(screen.getByTestId('count-catalog-ears').textContent).toBe('0 items');
     expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('2 items');
     expect(screen.getByText(/not an exhaustive U.S. or worldwide inventory/)).toBeTruthy();
+  });
+
+  it('searches bucket and owner-approved reference additions together with category and park filters', () => {
+    mocks.items = [];
+    mocks.additions = [{
+      ...base,
+      id: 'approved-minnie-sipper',
+      category: 'sippers',
+      name: 'Minnie Balloon Sipper',
+      resorts: ['Universal Studios Florida'],
+      location: 'Universal Studios Florida',
+    }];
+    render(<CatalogChooser />);
+    const search = screen.getByTestId('input-unified-catalog-search');
+    fireEvent.change(search, { target: { value: 'Minnie Mouse' } });
+    fireEvent.change(screen.getByTestId('select-catalog-search-category'), { target: { value: 'sippers' } });
+    fireEvent.change(screen.getByTestId('select-catalog-search-park'), { target: { value: 'Universal Studios Florida' } });
+    expect(screen.getByTestId('link-catalog-search-result-sippers:approved-minnie-sipper').getAttribute('href'))
+      .toBe('/catalog/sippers/approved-minnie-sipper');
+    expect(screen.queryByTestId('link-catalog-search-result-buckets:367')).toBeNull();
   });
 
   it('keeps separate reference catalogs honest when no verified entries exist', () => {

@@ -10,6 +10,7 @@ import './catalog-chooser.css';
 import { ReferenceItemActions } from './ReferenceItemActions';
 import { ParkBrandSelector } from './ParkBrandSelector';
 import { matchesReferenceParkBrand, type ParkBrand } from '@/lib/parkBrandFilter';
+import { UnifiedCatalogSearch } from './UnifiedCatalogSearch';
 
 export const referenceCatalogs = {
   sippers: { label: 'Sippers', mark: 'S' },
@@ -33,6 +34,7 @@ export function CatalogChooser() {
   const { data: buckets, isLoading, isError, refetch } = useGetBuckets();
   const additions = useGetReferenceCatalogAdditions();
   const dynamicItems = additions.data ?? [];
+  const referenceItems = useMemo(() => referenceCatalogWithAdditions(additions.data), [additions.data]);
   const choices = [
     { key: 'buckets', label: 'Buckets', mark: 'B', detail: 'Browse the popcorn bucket catalog, with release history and collector details.', href: '/catalog/buckets', count: buckets?.length ?? null },
     ...Object.entries(referenceCatalogs).map(([key, item]) => {
@@ -52,6 +54,13 @@ export function CatalogChooser() {
         <h1 className="story" id="catalog-chooser-title">Choose a catalog</h1>
         <p>Select the kind of park-day collectible you want to explore.</p>
       </div>
+      <UnifiedCatalogSearch
+        buckets={buckets ?? []}
+        references={referenceItems}
+        isLoading={isLoading || additions.isLoading}
+        isError={isError || additions.isError}
+        onRetry={() => { void refetch(); void additions.refetch(); }}
+      />
       <div className="catalog-choice-grid">
         {choices.map((choice, i) => (
           <Link key={choice.key} href={choice.href} className="catalog-choice-card surface" style={{ animationDelay: `${i * 50}ms` }} data-testid={`link-catalog-${choice.key}`}>
