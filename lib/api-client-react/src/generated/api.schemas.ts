@@ -1927,6 +1927,12 @@ export interface MarketplaceOfferInput {
   /** @minimum 1 */
   listingId: number;
   /**
+     * @minItems 2
+     * @maxItems 20
+     * @items.minimum 1
+     */
+  listingIds?: number[];
+  /**
      * @minimum 1
      * @maximum 99999999
      */
@@ -1966,6 +1972,8 @@ export interface MarketplaceOffer {
   proposerId: string;
   version: number;
   available: boolean;
+  bundleListingIds: number[];
+  bundleTitles: string[];
 }
 
 export interface AdminMarketplaceOffer {

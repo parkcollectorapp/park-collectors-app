@@ -918,11 +918,17 @@ export const GetMarketplaceOffersResponseItem = zod.object({
   "status": zod.string(),
   "proposerId": zod.string(),
   "version": zod.int(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "bundleListingIds": zod.array(zod.int()),
+  "bundleTitles": zod.array(zod.string())
 })
 export const GetMarketplaceOffersResponse = zod.array(GetMarketplaceOffersResponseItem)
 
 
+
+
+export const createMarketplaceOfferBodyListingIdsMin = 2;
+export const createMarketplaceOfferBodyListingIdsMax = 20;
 
 export const createMarketplaceOfferBodyAmountCentsMax = 99999999;
 
@@ -930,6 +936,7 @@ export const createMarketplaceOfferBodyAmountCentsMax = 99999999;
 
 export const CreateMarketplaceOfferBody = zod.object({
   "listingId": zod.int().min(1),
+  "listingIds": zod.array(zod.int().min(1)).min(createMarketplaceOfferBodyListingIdsMin).max(createMarketplaceOfferBodyListingIdsMax).optional(),
   "amountCents": zod.int().min(1).max(createMarketplaceOfferBodyAmountCentsMax)
 })
 
@@ -945,7 +952,9 @@ export const CreateMarketplaceOfferResponse = zod.object({
   "status": zod.string(),
   "proposerId": zod.string(),
   "version": zod.int(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "bundleListingIds": zod.array(zod.int()),
+  "bundleTitles": zod.array(zod.string())
 })
 
 
@@ -976,7 +985,9 @@ export const RespondMarketplaceOfferResponse = zod.object({
   "status": zod.string(),
   "proposerId": zod.string(),
   "version": zod.int(),
-  "available": zod.boolean()
+  "available": zod.boolean(),
+  "bundleListingIds": zod.array(zod.int()),
+  "bundleTitles": zod.array(zod.string())
 })
 
 

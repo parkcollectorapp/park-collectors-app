@@ -1,17 +1,18 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MakeOfferButton, MarketplaceOffersPanel } from './MarketplaceOffers';
+import { MakeBundleOfferButton, MakeOfferButton, MarketplaceOffersPanel } from './MarketplaceOffers';
 import type { Listing } from '@workspace/api-client-react';
+import { MarketplaceBundle } from './MarketplaceBundle';
 
 const state = vi.hoisted(()=>({
-  me:'seller', offers:[] as any[], create:vi.fn(), respond:vi.fn(),
+  me:'seller', offers:[] as any[], listings:[] as any[], create:vi.fn(), respond:vi.fn(),
 }));
 vi.mock('@workspace/api-client-react',async importOriginal=>({
   ...await importOriginal<typeof import('@workspace/api-client-react')>(),
   useGetMyProfile:()=>({data:{id:state.me}}),
   useGetMarketplaceOffers:()=>({data:state.offers,isLoading:false,isError:false,refetch:vi.fn()}),
-  useGetListings:()=>({data:[{id:12,type:'sale',price:60,bucketName:'Test pin',status:'listed',reviewStatus:'approved'}]}),
+  useGetListings:()=>({data:state.listings}),
   useCreateMarketplaceOffer:()=>({mutate:state.create,isPending:false}),
   useRespondMarketplaceOffer:()=>({mutate:state.respond,isPending:false}),
 }));
@@ -19,7 +20,7 @@ const item={id:12,type:'sale',price:60,bucketName:'Test pin',status:'listed',rev
 const offer={id:5,listingId:12,buyerId:'buyer',sellerId:'seller',buyerName:'Buyer',sellerName:'Seller',
   title:'Test pin',amountCents:4500,status:'pending',proposerId:'buyer',version:3,available:true};
 const mount=(ui:React.ReactNode)=>render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
-beforeEach(()=>{state.me='seller';state.offers=[{...offer}];state.create.mockReset();state.respond.mockReset();});
+beforeEach(()=>{state.me='seller';state.offers=[{...offer}];state.listings=[{id:12,type:'sale',price:60,bucketName:'Test pin',status:'listed',reviewStatus:'approved'}];state.create.mockReset();state.respond.mockReset();});
 afterEach(cleanup);
 
 it('seller receives an alert and can accept the exact current offer version',()=>{
@@ -48,6 +49,29 @@ it('buyer sends a correctly scaled offer and cannot respond to their own proposa
   fireEvent.change(screen.getByTestId('input-offer-amount'),{target:{value:'42.50'}});
   fireEvent.click(screen.getByRole('button',{name:'Send offer'}));
   expect(state.create.mock.calls[0][0]).toEqual({data:{listingId:12,amountCents:4250}});
+});
+it('buyer sends one total offer for all selected bundle listings',()=>{
+  const bundle=[
+    {...item,id:'12',memberId:'seller',memberName:'Seller',sellerZip:'30117'},
+    {...item,id:'13',bucketName:'Second pin',memberId:'seller',memberName:'Seller',sellerZip:'30117',price:40},
+  ];
+  mount(<MakeBundleOfferButton listings={bundle} />);
+  fireEvent.click(screen.getByTestId('button-make-bundle-offer'));
+  expect(screen.getByText(/Listed total \$100\.00/)).toBeTruthy();
+  fireEvent.change(screen.getByTestId('input-bundle-offer-amount'),{target:{value:'85.50'}});
+  fireEvent.click(screen.getByRole('button',{name:'Send bundle offer'}));
+  expect(state.create.mock.calls[0][0]).toEqual({data:{listingId:12,listingIds:[12,13],amountCents:8550}});
+});
+it('shows the bundle offer action after selecting same-seller listings in the bundle builder',()=>{
+  const bundle=[
+    {...item,id:'12',memberId:'seller',memberName:'Seller',sellerZip:'30117'},
+    {...item,id:'13',bucketName:'Second pin',memberId:'seller',memberName:'Seller',sellerZip:'30117',price:40},
+  ];
+  mount(<MarketplaceBundle listings={bundle} meId="buyer" />);
+  fireEvent.click(screen.getByTestId('button-toggle-bundle'));
+  fireEvent.click(screen.getByTestId('checkbox-bundle-12'));
+  fireEvent.click(screen.getByTestId('checkbox-bundle-13'));
+  expect(screen.getByTestId('button-make-bundle-offer')).toBeTruthy();
 });
 it('accepted buyer can open the existing shipping checkout, not a direct payment',()=>{
   state.me='buyer';state.offers=[{...offer,status:'accepted'}];

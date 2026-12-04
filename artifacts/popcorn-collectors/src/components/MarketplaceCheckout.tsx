@@ -12,7 +12,7 @@ import {
 export const CROSS_SELL_PROMPT = 'Select more items to save on shipping';
 const cents = (price: number) => Math.round(price * 100);
 
-export function MarketplaceCheckout({ listing, close, bundleListings, meId, guest = false, marketplaceListings }: { listing: Listing; close: () => void; bundleListings?: Listing[]; meId?: string; guest?: boolean; marketplaceListings?: Listing[] }) {
+export function MarketplaceCheckout({ listing, close, bundleListings, acceptedBundleOfferCents, meId, guest = false, marketplaceListings }: { listing: Listing; close: () => void; bundleListings?: Listing[]; acceptedBundleOfferCents?: number; meId?: string; guest?: boolean; marketplaceListings?: Listing[] }) {
   const [lines, setLines] = useState<CheckoutLine[]>(() => (bundleListings?.length ? bundleListings : [listing]).map(l => ({ listing: l, quantity: 1 })));
   const [address, setAddress] = useState<MarketplaceDeliveryAddress>({ name: '', line1: '', line2: '', city: '', state: '', postalCode: '', country: 'US' });
   const [email, setEmail] = useState('');
@@ -41,10 +41,11 @@ export function MarketplaceCheckout({ listing, close, bundleListings, meId, gues
   },[all,listingsLoaded,lines]);
   const busy = rate.isPending || checkout.isPending || guestBusy;
   const primary = lines[0]?.listing ?? listing;
+  const fixedBundleOffer = Boolean(acceptedBundleOfferCents && bundleListings?.length);
   const selectedIds = new Set(lines.map(l => l.listing.id));
   const locked = lines.some(l => !sellerAllowsBundling(l.listing));
   const candidates = useMemo(() => locked ? [] : crossSellCandidates(all ?? [], primary, meId), [all, primary, meId, locked]);
-  const others = candidates.filter(l => !selectedIds.has(l.id));
+  const others = fixedBundleOffer ? [] : candidates.filter(l => !selectedIds.has(l.id));
   const units = totalUnits(lines);
   const listedCents = lines.reduce((n, l) => n + cents(l.listing.price) * l.quantity, 0);
   const multi = lines.length > 1 || units > 1;
@@ -98,16 +99,17 @@ export function MarketplaceCheckout({ listing, close, bundleListings, meId, gues
       <div className="modal-head"><div><div className="eyebrow">REVIEW YOUR PURCHASE</div><h2 className="story" id="shipping-title">Delivery &amp; shipping</h2></div>
         <button type="button" className="button-quiet" onClick={close} disabled={busy}>Close</button></div>
       <p data-testid="text-bundle-summary">{lines.length > 1 ? `${lines.length} listings from ${primary.memberName}` : `${primary.bucketName} from ${primary.memberName}`} · one package, one address, one tracking number. US delivery only.</p>
+      {fixedBundleOffer&&<p className="order-meta" data-testid="text-accepted-bundle-offer">Accepted bundle offer: {centsLabel(acceptedBundleOfferCents!)} for one of each selected listing. Shipping is calculated separately.</p>}
       <ul className="checkout-lines" data-testid="list-bundle-items">{lines.map(line => { const max = maxQuantity(line, lines); const l = line.listing; return <li key={l.id} className="checkout-line" data-testid={`row-checkout-${l.id}`}>
         {l.photoUrls?.[0] ? <img src={l.photoUrls[0]} alt="" className="checkout-thumb" /> : <span className="checkout-thumb" aria-hidden="true" />}
         <div className="checkout-line-main"><strong>{listingTitle(l)}</strong>
           <small>{centsLabel(cents(l.price))} each{l.saleUnit === 'set' ? ` · set of ${l.itemCount}` : ''} · {stockOf(l)} available{!sellerAllowsBundling(l) ? ' · Not eligible for bundling' : ''}</small></div>
         <div className="qty-stepper" aria-label={`Quantity for ${listingTitle(l)}`}>
-          <button type="button" className="icon-only" disabled={busy || line.quantity <= 1} onClick={() => setQty(l.id, line.quantity - 1)} aria-label="Decrease quantity"><Minus size={14} /></button>
-          <input className="input-night" type="number" min={1} max={max} step={1} value={line.quantity} disabled={busy || max <= 1} onChange={e => setQty(l.id, Number(e.target.value))} aria-label={`Quantity of ${listingTitle(l)}`} data-testid={`input-qty-${l.id}`} />
-          <button type="button" className="icon-only" disabled={busy || line.quantity >= max} onClick={() => setQty(l.id, line.quantity + 1)} aria-label="Increase quantity"><Plus size={14} /></button>
+          <button type="button" className="icon-only" disabled={busy || fixedBundleOffer || line.quantity <= 1} onClick={() => setQty(l.id, line.quantity - 1)} aria-label="Decrease quantity"><Minus size={14} /></button>
+          <input className="input-night" type="number" min={1} max={max} step={1} value={line.quantity} disabled={busy || fixedBundleOffer || max <= 1} onChange={e => setQty(l.id, Number(e.target.value))} aria-label={`Quantity of ${listingTitle(l)}`} data-testid={`input-qty-${l.id}`} />
+          <button type="button" className="icon-only" disabled={busy || fixedBundleOffer || line.quantity >= max} onClick={() => setQty(l.id, line.quantity + 1)} aria-label="Increase quantity"><Plus size={14} /></button>
         </div>
-        {lines.length > 1 && <button type="button" className="icon-only" disabled={busy} onClick={() => remove(l.id)} aria-label={`Remove ${listingTitle(l)}`} data-testid={`button-remove-checkout-${l.id}`}><X size={14} /></button>}
+        {lines.length > 1 && !fixedBundleOffer && <button type="button" className="icon-only" disabled={busy} onClick={() => remove(l.id)} aria-label={`Remove ${listingTitle(l)}`} data-testid={`button-remove-checkout-${l.id}`}><X size={14} /></button>}
       </li>; })}</ul>
       {locked && <p className="order-meta" data-testid="text-not-bundle">This seller marked {lines.length === 1 ? 'this item' : 'an item'} as not eligible for bundling, so it is bought alone, one at a time.</p>}
       {multi && <div className="money-row"><span>Listed subtotal ({units} {units === 1 ? 'unit' : 'units'}, indicative)</span><strong data-testid="text-indicative-subtotal">{centsLabel(listedCents)}</strong></div>}

@@ -21,6 +21,21 @@ export function checkoutListingIds(primary:number, selected?:number[]) {
   return [...ids].sort((a,b)=>a-b);
 }
 
+export function allocateBundleOffer(amountCents:number, listings:any[]) {
+  const asking=listings.map(row=>Math.round(Number(row.price)*100));
+  const askingTotal=asking.reduce((sum,value)=>sum+value,0);
+  if (!Number.isSafeInteger(amountCents) || amountCents<listings.length || askingTotal<=0)
+    throw new MarketplaceError("The accepted bundle offer cannot be split across these listings.",409);
+  const shares=asking.map(value=>Math.floor(amountCents*value/askingTotal));
+  let remainder=amountCents-shares.reduce((sum,value)=>sum+value,0);
+  const order=asking.map((value,index)=>({index,remainder:(amountCents*value)%askingTotal}))
+    .sort((a,b)=>b.remainder-a.remainder || a.index-b.index);
+  for (let i=0;remainder>0;i++,remainder--) shares[order[i%order.length].index]++;
+  if (shares.some(value=>value<1))
+    throw new MarketplaceError("The accepted bundle offer must include at least one cent per listing.",409);
+  return shares;
+}
+
 export async function checkoutSelection(sql:Sql, primary:number, buyerId:string, selected?:number[], lock=false, quantities?:Record<string,number>) {
   const ids=checkoutListingIds(primary,selected);
   if (Object.entries(quantities??{}).some(([id,qty])=>!ids.some(i=>String(i)===id)||!Number.isSafeInteger(qty)||qty<1||qty>1000))
@@ -46,8 +61,31 @@ export async function checkoutSelection(sql:Sql, primary:number, buyerId:string,
     if (ids.length>1 && (!row.seller_zip || row.seller_zip!==rows[0].seller_zip))
       throw new MarketplaceError("Bundle listings must have the same seller ship-from ZIP.",409);
   }
-  const effective = [];
-  for (const row of rows) effective.push(await effectiveOfferListing(sql,row,buyerId));
+  const unitsForOffer=ids.reduce((sum,id)=>sum+(quantities?.[id]??1),0);
+  let effective:any[]=[];
+  let bundleOfferApplied=false;
+  if (ids.length>1) {
+    const {rows:[bundleOffer]}=await sql.query(`SELECT amount_cents,listing_price,bundle_listing_snapshots
+      FROM marketplace_offers WHERE listing_id=$1 AND bundle_listing_ids=$2::int[]
+        AND buyer_id=$3 AND status='accepted' LIMIT 1`,[ids[0],ids,buyerId]);
+    if (bundleOffer) {
+      const askTotal=rows.reduce((sum,row)=>sum+Math.round(Number(row.price)*100),0);
+      const stale=rows.some(row=>{
+        const saved=bundleOffer.bundle_listing_snapshots?.[String(row.id)];
+        return !saved || saved.priceCents!==Math.round(Number(row.price)*100) || saved.reviewVersion!==row.review_version;
+      }) || Math.round(Number(bundleOffer.listing_price)*100)!==askTotal;
+      if (stale) throw new MarketplaceError("The accepted bundle offer is no longer valid because a listing changed. Review Offers before paying.",409);
+      if (unitsForOffer!==ids.length || ids.some(id=>(quantities?.[id]??1)!==1))
+        throw new MarketplaceError("This accepted bundle offer covers one of each selected listing. Change quantities to one to use it.",409);
+      const shares=allocateBundleOffer(bundleOffer.amount_cents,rows);
+      effective=rows.map((row,index)=>({...row,price:(shares[index]/100).toFixed(2)}));
+      bundleOfferApplied=true;
+    }
+  }
+  if (!bundleOfferApplied) {
+    effective=[];
+    for (const row of rows) effective.push(await effectiveOfferListing(sql,row,buyerId));
+  }
   const items:BundleItem[]=effective.map(row=>({
     listingId:row.id,bucketId:row.bucket_id,title:row.bucket_name,amountCents:Math.round(Number(row.price)*100),
     productCategory:row.product_category,saleUnit:row.sale_unit,itemCount:row.item_count,reviewVersion:row.review_version,

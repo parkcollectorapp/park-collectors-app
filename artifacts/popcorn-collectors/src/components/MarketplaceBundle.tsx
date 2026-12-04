@@ -3,6 +3,7 @@ import type { Listing } from '@workspace/api-client-react';
 import { Package, X } from 'lucide-react';
 import { centsLabel } from '@/lib/marketplaceMoney';
 import { BUNDLE_MAX, BUNDLE_MIN, groupBySeller, listingTitle, stockOf, toggleBundle, validBundle } from '@/lib/marketplaceBundle';
+import { MakeBundleOfferButton } from './MarketplaceOffers';
 import './marketplace-bundle.css';
 
 const cents = (price: number) => Math.round(price * 100);
@@ -39,6 +40,7 @@ export function MarketplaceBundle({ listings, meId, guest = false }: { listings:
             <button type="button" className="icon-only" aria-label={`Remove ${listingTitle(l)}`} onClick={() => setSelected(s => s.filter(x => x.id !== l.id))} data-testid={`button-remove-bundle-${l.id}`}><X size={14} /></button></li>)}</ul>
           <div className="money-row"><span>Listed prices ({selected.length})</span><strong data-testid="text-bundle-listed">{centsLabel(listedTotal)}</strong></div>
           <p className="order-meta">Accepted offers may adjust prices. Your final item total and combined shipping come from the checkout quote.</p>
+          <MakeBundleOfferButton listings={selected} />
           <button type="button" className="text-button" onClick={() => setSelected([])} data-testid="button-clear-bundle">Clear bundle</button>
         </>}
         <button type="button" className="button-gold" disabled={!validBundle(selected)} onClick={() => setCheckout(true)} data-testid="button-bundle-checkout">

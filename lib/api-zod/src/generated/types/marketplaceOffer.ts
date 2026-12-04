@@ -18,4 +18,6 @@ export interface MarketplaceOffer {
   proposerId: string;
   version: number;
   available: boolean;
+  bundleListingIds: number[];
+  bundleTitles: string[];
 }

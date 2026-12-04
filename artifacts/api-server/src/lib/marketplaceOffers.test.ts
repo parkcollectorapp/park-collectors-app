@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test, after } from "node:test";
 import { pool } from "@workspace/db";
 import { negotiateOffer, effectiveOfferListing, offerRows } from "./marketplaceOffers";
+import { checkoutSelection } from "./marketplaceBundles";
 import { processOfferEmails, notificationPayload } from "./memberNotifications";
 after(()=>pool.end());
 
@@ -15,7 +16,8 @@ test("isolated offers: authorization, stale responses, counter, acceptance, priv
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone) VALUES
       ('buyer','Buyer','offer-buyer@example.invalid','fixture'),
       ('seller','Seller','offer-seller@example.invalid','fixture'),
-      ('other','Other','offer-other@example.invalid','fixture')`);
+      ('other','Other','offer-other@example.invalid','fixture'),
+      ('bundle-buyer','Bundle Buyer','bundle-buyer@example.invalid','fixture')`);
     await client.query(`INSERT INTO buckets(id,name,year,destination,park) VALUES('fixture','Offer fixture',2026,'fixture','fixture')`);
     await client.query(`INSERT INTO listings(id,bucket_id,member_id,type,price,condition,review_status)
       VALUES(9876,'fixture','seller','sale',60,'Good','approved')`);
@@ -53,6 +55,23 @@ test("isolated offers: authorization, stale responses, counter, acceptance, priv
     assert.ok((await client.query("SELECT 1 FROM member_notification_events WHERE email_status='retry'")).rowCount);
     await client.query("UPDATE listings SET status='reserved' WHERE id=9876");
     await assert.rejects(()=>negotiateOffer(client,"other",{listingId:9876,amountCents:3500}),/no longer available/);
+    await client.query(`INSERT INTO listings(id,bucket_id,member_id,type,price,condition,review_status,seller_zip,created_at)
+      VALUES(9877,'fixture','seller','sale',60,'Good','approved','30301','2026-11-12T00:00:00Z')`);
+    await client.query(`UPDATE listings SET status='listed',seller_zip='30301',created_at='2026-11-12T00:00:00Z' WHERE id=9876`);
+    const bundleId=await negotiateOffer(client,"bundle-buyer",{listingId:9876,listingIds:[9877,9876],amountCents:9000});
+    const sentBundle=(await offerRows(client,"seller")).find(o=>o.id===bundleId)!;
+    assert.deepEqual(sentBundle.bundleListingIds,[9876,9877]);
+    assert.deepEqual(sentBundle.bundleTitles,["Offer fixture","Offer fixture"]);
+    assert.equal(sentBundle.amountCents,9000);
+    await negotiateOffer(client,"seller",{id:bundleId,version:1,action:"accept"});
+    const bundleOffer=(await offerRows(client,"bundle-buyer")).find(o=>o.id===bundleId)!;
+    assert.equal(bundleOffer.available,true);
+    const selected=await checkoutSelection(client,9876,"bundle-buyer",[9876,9877]);
+    assert.equal(selected.items.reduce((sum,item)=>sum+item.amountCents,0),9000);
+    assert.deepEqual(selected.items.map(item=>item.amountCents),[4500,4500]);
+    await client.query("UPDATE listings SET price=61 WHERE id=9877");
+    assert.equal((await offerRows(client,"bundle-buyer")).find(o=>o.id===bundleId)?.available,false);
+    await assert.rejects(()=>checkoutSelection(client,9876,"bundle-buyer",[9876,9877]),/accepted bundle offer is no longer valid/);
   } finally {
     await client.query("RESET search_path");
     for(const table of tables.reverse()) await client.query(`DROP TABLE IF EXISTS pg_temp.${table}`);

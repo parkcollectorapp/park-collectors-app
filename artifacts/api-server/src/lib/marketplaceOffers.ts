@@ -1,4 +1,5 @@
 import type { PoolClient } from "@workspace/db";
+import { bundleSellerFees } from "@workspace/api-zod/marketplace-policy";
 import { MarketplaceError, saleAmounts } from "./marketplacePolicy";
 type Sql = Pick<PoolClient, "query">;
 
@@ -10,22 +11,35 @@ export function offerActionAllowed(offer: any, actor: string) {
 
 export async function effectiveOfferListing(sql: Sql, listing: any, buyer: string) {
   const { rows: [offer] } = await sql.query(`SELECT amount_cents FROM marketplace_offers
-    WHERE listing_id=$1 AND buyer_id=$2 AND status='accepted' AND listing_price=$3 AND listing_version=$4`,
+    WHERE listing_id=$1 AND cardinality(bundle_listing_ids)=0 AND buyer_id=$2
+      AND status='accepted' AND listing_price=$3 AND listing_version=$4`,
   [listing.id, buyer, String(listing.price), listing.review_version]);
   return offer ? { ...listing, price: (offer.amount_cents / 100).toFixed(2) } : listing;
 }
 
 export async function offerRows(sql: Sql, member: string) {
   const { rows } = await sql.query(`SELECT o.*,b.name buyer_name,s.name seller_name,
-    coalesce(l.item_title,k.name,'Marketplace item') title,
-    (l.status='listed' AND l.review_status='approved' AND o.listing_price=l.price::text AND o.listing_version=l.review_version) available
+    CASE WHEN cardinality(o.bundle_listing_ids)>1 THEN 'Bundle offer · '||cardinality(o.bundle_listing_ids)||' items'
+      ELSE coalesce(l.item_title,k.name,'Marketplace item') END title,
+    ARRAY(SELECT coalesce(bl.item_title,bk.name,'Marketplace item')
+      FROM unnest(o.bundle_listing_ids) WITH ORDINALITY AS bi(id,position)
+      JOIN listings bl ON bl.id=bi.id LEFT JOIN buckets bk ON bk.id=bl.bucket_id ORDER BY bi.position) bundle_titles,
+    CASE WHEN cardinality(o.bundle_listing_ids)=0
+      THEN (l.status='listed' AND l.review_status='approved' AND o.listing_price=l.price::text AND o.listing_version=l.review_version)
+      ELSE cardinality(o.bundle_listing_ids)>1 AND NOT EXISTS(
+        SELECT 1 FROM unnest(o.bundle_listing_ids) bid(id) LEFT JOIN listings bl ON bl.id=bid.id
+        WHERE bl.id IS NULL OR bl.status<>'listed' OR bl.review_status<>'approved'
+          OR round(bl.price*100)::int IS DISTINCT FROM (o.bundle_listing_snapshots->bid.id::text->>'priceCents')::int
+          OR bl.review_version IS DISTINCT FROM (o.bundle_listing_snapshots->bid.id::text->>'reviewVersion')::int
+      ) END available
     FROM marketplace_offers o JOIN listings l ON l.id=o.listing_id
     JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
     LEFT JOIN buckets k ON k.id=l.bucket_id
     WHERE $1 IN(o.buyer_id,o.seller_id) ORDER BY o.updated_at DESC`, [member]);
   return rows.map(o => ({ id:o.id, listingId:o.listing_id, buyerId:o.buyer_id, sellerId:o.seller_id,
     buyerName:o.buyer_name, sellerName:o.seller_name, title:o.title, amountCents:o.amount_cents,
-    proposerId:o.proposer_id, status:o.status, version:o.version, available:o.available }));
+    proposerId:o.proposer_id, status:o.status, version:o.version, available:o.available,
+    bundleListingIds:o.bundle_listing_ids??[], bundleTitles:o.bundle_titles??[] }));
 }
 
 export async function adminAcceptedOfferRows(sql: Sql) {
@@ -72,15 +86,33 @@ export async function cancelAcceptedMarketplaceOffer(sql: Sql, offerId: number, 
 }
 
 export async function negotiateOffer(sql: Sql, actor: string, input: {
-  listingId?: number; id?: number; amountCents?: number; action?: string; version?: number;
+  listingId?: number; listingIds?: number[]; id?: number; amountCents?: number; action?: string; version?: number;
 }) {
   await sql.query("BEGIN");
   try {
-    // Listing first everywhere, including checkout: prevents accept/sale races.
-    const listingId = input.listingId ?? (await sql.query("SELECT listing_id FROM marketplace_offers WHERE id=$1", [input.id])).rows[0]?.listing_id;
-    const { rows:[listing] } = await sql.query("SELECT * FROM listings WHERE id=$1 FOR UPDATE", [listingId]);
-    if (!listing || listing.status !== "listed" || listing.review_status !== "approved" || listing.type === "trade")
+    let ids: number[];
+    if (input.id) {
+      const {rows:[identity]} = await sql.query("SELECT listing_id,bundle_listing_ids FROM marketplace_offers WHERE id=$1", [input.id]);
+      if (!identity) throw new MarketplaceError("Offer not found.",404);
+      ids = identity.bundle_listing_ids?.length ? identity.bundle_listing_ids : [identity.listing_id];
+    } else {
+      ids = input.listingIds?.length ? input.listingIds : input.listingId ? [input.listingId] : [];
+    }
+    if (!ids.length || ids.length>20 || ids.some(id=>!Number.isSafeInteger(id)||id<1) || new Set(ids).size!==ids.length)
+      throw new MarketplaceError("Choose valid listings for this offer.",400);
+    ids = [...ids].sort((a,b)=>a-b);
+    const listingId = input.id ? ids[0] : input.listingId;
+    if (!listingId || listingId!==ids[0] || (input.listingIds?.length && input.listingIds.length<2))
+      throw new MarketplaceError("Refresh and select the complete bundle before sending an offer.",400);
+    // Lock every listing in the same stable order used by checkout.
+    const {rows:listings} = await sql.query("SELECT * FROM listings WHERE id=ANY($1::int[]) ORDER BY id FOR UPDATE", [ids]);
+    if (listings.length!==ids.length) throw new MarketplaceError("One of these listings is no longer available for offers.",409);
+    const listing = listings[0];
+    if (listings.some(row=>row.status!=="listed" || row.review_status!=="approved" || row.type==="trade"))
       throw new MarketplaceError("This listing is no longer available for offers.", 409);
+    if (ids.length>1 && (listings.some(row=>row.member_id!==listing.member_id || row.bundle_eligible===false) ||
+        !listing.seller_zip || listings.some(row=>row.seller_zip!==listing.seller_zip)))
+      throw new MarketplaceError("A bundle offer needs available, bundle-eligible listings from one seller with the same ship-from ZIP.",409);
     const {rows:[blocked]} = await sql.query(`SELECT 1 FROM member_blocks WHERE
       (blocker_id=$1 AND blocked_id=$2) OR (blocker_id=$2 AND blocked_id=$1)`, [actor,listing.member_id]);
     if (blocked) throw new MarketplaceError("Offers are unavailable between these members.", 403);
@@ -92,27 +124,49 @@ export async function negotiateOffer(sql: Sql, actor: string, input: {
       const blockedBuyer = await sql.query(`SELECT 1 FROM member_blocks WHERE
         (blocker_id=$1 AND blocked_id=$2) OR (blocker_id=$2 AND blocked_id=$1)`,[offer.buyer_id,offer.seller_id]);
       if (blockedBuyer.rowCount) throw new MarketplaceError("Offers are unavailable between these members.",403);
-      if (offer.version !== input.version || offer.listing_price !== String(listing.price) || offer.listing_version !== listing.review_version)
+      const snapshotChanged = ids.length>1 && listings.some(row=>{
+        const saved=offer.bundle_listing_snapshots?.[String(row.id)];
+        return !saved || saved.priceCents!==Math.round(Number(row.price)*100) || saved.reviewVersion!==row.review_version;
+      });
+      const currentTotal = listings.reduce((sum,row)=>sum+Math.round(Number(row.price)*100),0);
+      if (offer.version !== input.version || snapshotChanged ||
+          (ids.length===1 && (offer.listing_price !== String(listing.price) || offer.listing_version !== listing.review_version)) ||
+          (ids.length>1 && Math.round(Number(offer.listing_price)*100)!==currentTotal))
         throw new MarketplaceError("The offer or listing changed. Refresh before responding.",409);
+    } else if (input.id) {
+      throw new MarketplaceError("Offer not found.",404);
     } else {
       if (listing.member_id === actor) throw new MarketplaceError("You cannot offer on your own listing.",400);
-      const prior = (await sql.query("SELECT id FROM marketplace_offers WHERE listing_id=$1 AND buyer_id=$2",[listingId,actor])).rows[0];
-      if (prior) throw new MarketplaceError("You already have an offer for this listing. Open Offers to view it.",409);
+      const prior = (await sql.query(`SELECT id FROM marketplace_offers WHERE buyer_id=$1
+        AND (listing_id=ANY($2::int[]) OR bundle_listing_ids && $2::int[]) LIMIT 1`,[actor,ids])).rows[0];
+      if (prior) throw new MarketplaceError("You already have an offer involving one of these listings. Open Offers to view it.",409);
     }
     if (!offer || input.action === "counter") {
       if (!Number.isSafeInteger(input.amountCents) || input.amountCents! <= 0 || input.amountCents! > 99999999)
         throw new MarketplaceError("Enter a valid offer with at most two decimal places.",400);
-      saleAmounts(input.amountCents! / 100, 0, {productCategory:listing.product_category,saleUnit:listing.sale_unit,itemCount:listing.item_count});
-      if (!offer && input.amountCents! >= Math.round(Number(listing.price)*100))
+      if (ids.length===1) saleAmounts(input.amountCents! / 100, 0, {productCategory:listing.product_category,saleUnit:listing.sale_unit,itemCount:listing.item_count});
+      else if (bundleSellerFees(input.amountCents!,listings.map(row=>({productCategory:row.product_category}))).netCents<=0)
+        throw new MarketplaceError("The bundle offer is too low to cover marketplace selling fees.",400);
+      const askingCents = listings.reduce((sum,row)=>sum+Math.round(Number(row.price)*100),0);
+      if (!offer && input.amountCents! >= askingCents)
         throw new MarketplaceError("Your offer must be below the asking price. You can buy at the asking price instead.",400);
+      if (ids.length>1 && input.amountCents!<ids.length)
+        throw new MarketplaceError("A bundle offer must include at least one cent for each listing.",400);
     }
     const status = !offer ? "pending" : input.action === "accept" ? "accepted" : input.action === "decline" ? "declined" : "countered";
+    const bundleSnapshots = Object.fromEntries(listings.map(row=>[String(row.id),{
+      priceCents:Math.round(Number(row.price)*100),reviewVersion:row.review_version,
+    }]));
+    const askingCents = listings.reduce((sum,row)=>sum+Math.round(Number(row.price)*100),0);
     const {rows:[saved]} = offer
       ? await sql.query(`UPDATE marketplace_offers SET status=$2,amount_cents=$3,proposer_id=$4,
           version=version+1,updated_at=now() WHERE id=$1 RETURNING *`,
         [offer.id,status,input.action==="counter"?input.amountCents:offer.amount_cents,input.action==="counter"?actor:offer.proposer_id])
-      : await sql.query(`INSERT INTO marketplace_offers(listing_id,buyer_id,seller_id,amount_cents,listing_price,proposer_id,listing_version)
-          VALUES($1,$2,$3,$4,$5,$2,$6) RETURNING *`,[listingId,actor,listing.member_id,input.amountCents,String(listing.price),listing.review_version]);
+      : await sql.query(`INSERT INTO marketplace_offers
+          (listing_id,bundle_listing_ids,bundle_listing_snapshots,buyer_id,seller_id,amount_cents,listing_price,proposer_id,listing_version)
+          VALUES($1,$2::int[],$3::jsonb,$4,$5,$6,$7,$4,$8) RETURNING *`,
+        [listingId,ids.length>1?ids:[],JSON.stringify(ids.length>1?bundleSnapshots:{}),actor,listing.member_id,input.amountCents,
+          ids.length>1?(askingCents/100).toFixed(2):String(listing.price),listing.review_version]);
     const recipient = actor === saved.buyer_id ? saved.seller_id : saved.buyer_id;
     await sql.query(`INSERT INTO member_notification_events(id,member_id,kind,source_id)
       VALUES($1,$2,'offer',$3)`,[`offer:${saved.id}:${saved.version}`,recipient,String(saved.id)]);
