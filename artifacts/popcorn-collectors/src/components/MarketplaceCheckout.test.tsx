@@ -50,6 +50,26 @@ describe('marketplace checkout shipping review', () => {
     expect(screen.queryByText('Shipping (estimated)')).toBeNull();
   });
 
+  it('places optional bundle suggestions after the shipping and payment controls', () => {
+    calls.rate.mockImplementation((_variables, options) => options.onSuccess({
+      quoteToken:'signed-fixture', itemCents:6000, shippingCents:1500, grossCents:7500,
+      estimated:true, label:'Estimated shipping', expiresAt:new Date(Date.now()+60_000).toISOString(),
+    }));
+    const primary = {
+      ...listing, id: '1', memberId: 'seller-1', memberName: 'Seller',
+      type: 'sale', status: 'listed', reviewStatus: 'approved', quantityAvailable: 1,
+    } as Listing;
+    const extra = {
+      ...primary, id: '2', bucketName: 'Second item',
+    } as Listing;
+    render(<MarketplaceCheckout listing={primary} close={() => {}} marketplaceListings={[primary, extra]} />);
+
+    fireEvent.submit(screen.getByRole('button', { name: 'Calculate shipping' }).closest('form')!);
+    const paymentButton = screen.getByTestId('button-confirm-checkout');
+    const bundleSuggestions = screen.getByTestId('section-cross-sell');
+    expect(paymentButton.compareDocumentPosition(bundleSuggestions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('uses the public quote endpoint and checkout email for a guest buyer', async () => {
     const guestListing = { ...listing, type: 'sale', status: 'listed', reviewStatus: 'approved', quantityAvailable: 2 } as Listing;
     const quote = {

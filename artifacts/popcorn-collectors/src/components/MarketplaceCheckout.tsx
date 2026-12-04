@@ -111,15 +111,6 @@ export function MarketplaceCheckout({ listing, close, bundleListings, meId, gues
       </li>; })}</ul>
       {locked && <p className="order-meta" data-testid="text-not-bundle">This seller marked {lines.length === 1 ? 'this item' : 'an item'} as not eligible for bundling, so it is bought alone, one at a time.</p>}
       {multi && <div className="money-row"><span>Listed subtotal ({units} {units === 1 ? 'unit' : 'units'}, indicative)</span><strong data-testid="text-indicative-subtotal">{centsLabel(listedCents)}</strong></div>}
-      {others.length > 0 && <section className="cross-sell" data-testid="section-cross-sell">
-        <h3 className="story" data-testid="text-cross-sell-prompt">{CROSS_SELL_PROMPT}</h3>
-        <p className="order-meta">More from {primary.memberName}. Combined shipping can reduce costs; the final carrier quote decides the amount.</p>
-        <ul>{others.map(l => <li key={l.id} className="cross-sell-item" data-testid={`card-cross-sell-${l.id}`}>
-          {l.photoUrls?.[0] ? <img src={l.photoUrls[0]} alt={listingTitle(l)} className="checkout-thumb" loading="lazy" /> : <span className="checkout-thumb" aria-hidden="true" />}
-          <div className="checkout-line-main"><strong>{listingTitle(l)}</strong><small>{centsLabel(cents(l.price))} each · {stockOf(l)} available</small></div>
-          <button type="button" className="small-action" disabled={busy || units >= MAX_CHECKOUT_UNITS} onClick={() => add(l)} data-testid={`button-add-bundle-${l.id}`}>Add to bundle</button>
-        </li>)}</ul>
-      </section>}
       <p className="order-meta" data-testid="text-buyer-ship-policy">{BUYER_SHIPPING_POLICY}</p>
       <p className="order-meta">Shipping is calculated before you pay.</p>
       {guest && <><label>Email for receipt and order updates<input className="input-night" type="email" required maxLength={320} autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setShipping(null); }} data-testid="input-guest-email" /></label><p className="order-meta">We’ll email a private link to manage delivery and tracking. You can create an app account after purchase instead.</p></>}
@@ -146,6 +137,15 @@ export function MarketplaceCheckout({ listing, close, bundleListings, meId, gues
         </button>
       </div>}
       {error && <p className="form-error" role="alert">{error}</p>}
+      {others.length > 0 && <section className="cross-sell" data-testid="section-cross-sell">
+        <h3 className="story" data-testid="text-cross-sell-prompt">{CROSS_SELL_PROMPT}</h3>
+        <p className="order-meta">More from {primary.memberName}. Combined shipping can reduce costs; the final carrier quote decides the amount.</p>
+        <ul>{others.map(l => <li key={l.id} className="cross-sell-item" data-testid={`card-cross-sell-${l.id}`}>
+          {l.photoUrls?.[0] ? <img src={l.photoUrls[0]} alt={listingTitle(l)} className="checkout-thumb" loading="lazy" /> : <span className="checkout-thumb" aria-hidden="true" />}
+          <div className="checkout-line-main"><strong>{listingTitle(l)}</strong><small>{centsLabel(cents(l.price))} each · {stockOf(l)} available</small></div>
+          <button type="button" className="small-action" disabled={busy || units >= MAX_CHECKOUT_UNITS} onClick={() => add(l)} data-testid={`button-add-bundle-${l.id}`}>Add to bundle</button>
+        </li>)}</ul>
+      </section>}
     </section>
   </div>;
 }
