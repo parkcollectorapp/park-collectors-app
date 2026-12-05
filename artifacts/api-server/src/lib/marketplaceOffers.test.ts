@@ -63,15 +63,22 @@ test("isolated offers: authorization, stale responses, counter, acceptance, priv
     assert.deepEqual(sentBundle.bundleListingIds,[9876,9877]);
     assert.deepEqual(sentBundle.bundleTitles,["Offer fixture","Offer fixture"]);
     assert.equal(sentBundle.amountCents,9000);
+    assert.deepEqual(sentBundle.bundleItemPrices,[]);
     await assert.rejects(()=>negotiateOffer(client,"other",{id:bundleId,version:1,action:"accept"}),/not found/);
-    await negotiateOffer(client,"seller",{id:bundleId,version:1,action:"counter",amountCents:9501});
+    await assert.rejects(()=>negotiateOffer(client,"seller",{id:bundleId,version:1,action:"counter",amountCents:9501,
+      bundleItemPrices:[{listingId:9876,amountCents:5000},{listingId:9877,amountCents:4500}]}),/sum/);
+    await negotiateOffer(client,"seller",{id:bundleId,version:1,action:"counter",amountCents:9501,
+      bundleItemPrices:[{listingId:9876,amountCents:5001},{listingId:9877,amountCents:4500}]});
     await assert.rejects(()=>negotiateOffer(client,"bundle-buyer",{id:bundleId,version:1,action:"accept"}),/changed/);
     await negotiateOffer(client,"bundle-buyer",{id:bundleId,version:2,action:"accept"});
     const bundleOffer=(await offerRows(client,"bundle-buyer")).find(o=>o.id===bundleId)!;
     assert.equal(bundleOffer.available,true);
+    assert.deepEqual(bundleOffer.bundleItemPrices,[
+      {listingId:9876,amountCents:5001},{listingId:9877,amountCents:4500},
+    ]);
     const selected=await checkoutSelection(client,9876,"bundle-buyer",[9876,9877]);
     assert.equal(selected.items.reduce((sum,item)=>sum+item.amountCents,0),9501);
-    assert.deepEqual(selected.items.map(item=>item.amountCents),[4751,4750]);
+    assert.deepEqual(selected.items.map(item=>item.amountCents),[5001,4500]);
     assert.equal(Number((await checkoutSelection(client,9876,"bundle-buyer")).listing.price),60,
       "a bundle offer never discounts an individual item bought alone");
     await assert.rejects(()=>checkoutSelection(client,9876,"bundle-buyer",[9876,9877],false,{"9876":2}),/one of each/);

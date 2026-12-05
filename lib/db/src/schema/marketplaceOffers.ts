@@ -8,7 +8,7 @@ export const marketplaceOffersTable = pgTable("marketplace_offers", {
   id: serial("id").primaryKey(),
   listingId: integer("listing_id").notNull().references(() => listingsTable.id, { onDelete: "cascade" }),
   bundleListingIds: integer("bundle_listing_ids").array().notNull().default(sql`'{}'::integer[]`),
-  bundleListingSnapshots: jsonb("bundle_listing_snapshots").$type<Record<string, { priceCents: number; reviewVersion: number }>>().notNull().default(sql`'{}'::jsonb`),
+  bundleListingSnapshots: jsonb("bundle_listing_snapshots").$type<Record<string, { priceCents: number; reviewVersion: number; counterCents?: number }>>().notNull().default(sql`'{}'::jsonb`),
   buyerId: text("buyer_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
   sellerId: text("seller_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
   amountCents: integer("amount_cents").notNull(),

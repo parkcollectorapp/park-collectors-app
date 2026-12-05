@@ -2403,17 +2403,21 @@
         "type":"object","required":["orderId","token"],
         "properties":{"orderId":{"type":"string","format":"uuid"},"token":{"type":"string","minLength":32,"maxLength":256}}
       },
+      "MarketplaceOfferItemPrice": {
+        "type":"object","required":["listingId","amountCents"],
+        "properties":{"listingId":{"type":"integer","minimum":1},"amountCents":{"type":"integer","minimum":1,"maximum":99999999}}
+      },
       "MarketplaceOfferInput": {
         "type":"object","required":["listingId","amountCents"],
         "properties":{"listingId":{"type":"integer","minimum":1},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"amountCents":{"type":"integer","minimum":1,"maximum":99999999}}
       },
       "MarketplaceOfferResponseInput": {
         "type":"object","required":["version","action"],
-        "properties":{"version":{"type":"integer","minimum":1},"action":{"type":"string","enum":["accept","decline","counter"]},"amountCents":{"type":"integer","minimum":1,"maximum":99999999}}
+        "properties":{"version":{"type":"integer","minimum":1},"action":{"type":"string","enum":["accept","decline","counter"]},"amountCents":{"type":"integer","minimum":1,"maximum":99999999},"bundleItemPrices":{"type":"array","minItems":2,"maxItems":20,"items":{"$ref":"#/components/schemas/MarketplaceOfferItemPrice"}}}
       },
       "MarketplaceOffer": {
         "type":"object","required":["id","listingId","buyerId","sellerId","buyerName","sellerName","title","amountCents","status","proposerId","version","available","bundleListingIds","bundleTitles"],
-        "properties":{"id":{"type":"integer"},"listingId":{"type":"integer"},"buyerId":{"type":"string"},"sellerId":{"type":"string"},"buyerName":{"type":"string"},"sellerName":{"type":"string"},"title":{"type":"string"},"amountCents":{"type":"integer"},"status":{"type":"string"},"proposerId":{"type":"string"},"version":{"type":"integer"},"available":{"type":"boolean"},"bundleListingIds":{"type":"array","items":{"type":"integer"}},"bundleTitles":{"type":"array","items":{"type":"string"}}}
+        "properties":{"id":{"type":"integer"},"listingId":{"type":"integer"},"buyerId":{"type":"string"},"sellerId":{"type":"string"},"buyerName":{"type":"string"},"sellerName":{"type":"string"},"title":{"type":"string"},"amountCents":{"type":"integer"},"status":{"type":"string"},"proposerId":{"type":"string"},"version":{"type":"integer"},"available":{"type":"boolean"},"bundleListingIds":{"type":"array","items":{"type":"integer"}},"bundleTitles":{"type":"array","items":{"type":"string"}},"bundleItemPrices":{"type":"array","items":{"$ref":"#/components/schemas/MarketplaceOfferItemPrice"}}}
       },
       "AdminMarketplaceOffer": {
         "type":"object","required":["id","listingId","title","sellerName","buyerName","amountCents","askingPrice","version","available"],

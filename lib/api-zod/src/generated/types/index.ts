@@ -130,6 +130,7 @@ export * from './marketplaceLink';
 export * from './marketplaceListingFavoriteInput';
 export * from './marketplaceOffer';
 export * from './marketplaceOfferInput';
+export * from './marketplaceOfferItemPrice';
 export * from './marketplaceOfferResponseInput';
 export * from './marketplaceOfferResponseInputAction';
 export * from './marketplaceOrder';

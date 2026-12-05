@@ -906,6 +906,11 @@ export const ShareWishlistSaleResponse = zod.object({
 })
 
 
+
+export const getMarketplaceOffersResponseBundleItemPricesItemAmountCentsMax = 99999999;
+
+
+
 export const GetMarketplaceOffersResponseItem = zod.object({
   "id": zod.int(),
   "listingId": zod.int(),
@@ -920,7 +925,11 @@ export const GetMarketplaceOffersResponseItem = zod.object({
   "version": zod.int(),
   "available": zod.boolean(),
   "bundleListingIds": zod.array(zod.int()),
-  "bundleTitles": zod.array(zod.string())
+  "bundleTitles": zod.array(zod.string()),
+  "bundleItemPrices": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "amountCents": zod.int().min(1).max(getMarketplaceOffersResponseBundleItemPricesItemAmountCentsMax)
+})).optional()
 })
 export const GetMarketplaceOffersResponse = zod.array(GetMarketplaceOffersResponseItem)
 
@@ -940,6 +949,11 @@ export const CreateMarketplaceOfferBody = zod.object({
   "amountCents": zod.int().min(1).max(createMarketplaceOfferBodyAmountCentsMax)
 })
 
+
+export const createMarketplaceOfferResponseBundleItemPricesItemAmountCentsMax = 99999999;
+
+
+
 export const CreateMarketplaceOfferResponse = zod.object({
   "id": zod.int(),
   "listingId": zod.int(),
@@ -954,7 +968,11 @@ export const CreateMarketplaceOfferResponse = zod.object({
   "version": zod.int(),
   "available": zod.boolean(),
   "bundleListingIds": zod.array(zod.int()),
-  "bundleTitles": zod.array(zod.string())
+  "bundleTitles": zod.array(zod.string()),
+  "bundleItemPrices": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "amountCents": zod.int().min(1).max(createMarketplaceOfferResponseBundleItemPricesItemAmountCentsMax)
+})).optional()
 })
 
 
@@ -966,12 +984,27 @@ export const RespondMarketplaceOfferParams = zod.object({
 export const respondMarketplaceOfferBodyAmountCentsMax = 99999999;
 
 
+export const respondMarketplaceOfferBodyBundleItemPricesItemAmountCentsMax = 99999999;
+
+export const respondMarketplaceOfferBodyBundleItemPricesMin = 2;
+export const respondMarketplaceOfferBodyBundleItemPricesMax = 20;
+
+
 
 export const RespondMarketplaceOfferBody = zod.object({
   "version": zod.int().min(1),
   "action": zod.enum(['accept', 'decline', 'counter']),
-  "amountCents": zod.int().min(1).max(respondMarketplaceOfferBodyAmountCentsMax).optional()
+  "amountCents": zod.int().min(1).max(respondMarketplaceOfferBodyAmountCentsMax).optional(),
+  "bundleItemPrices": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "amountCents": zod.int().min(1).max(respondMarketplaceOfferBodyBundleItemPricesItemAmountCentsMax)
+})).min(respondMarketplaceOfferBodyBundleItemPricesMin).max(respondMarketplaceOfferBodyBundleItemPricesMax).optional()
 })
+
+
+export const respondMarketplaceOfferResponseBundleItemPricesItemAmountCentsMax = 99999999;
+
+
 
 export const RespondMarketplaceOfferResponse = zod.object({
   "id": zod.int(),
@@ -987,7 +1020,11 @@ export const RespondMarketplaceOfferResponse = zod.object({
   "version": zod.int(),
   "available": zod.boolean(),
   "bundleListingIds": zod.array(zod.int()),
-  "bundleTitles": zod.array(zod.string())
+  "bundleTitles": zod.array(zod.string()),
+  "bundleItemPrices": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "amountCents": zod.int().min(1).max(respondMarketplaceOfferResponseBundleItemPricesItemAmountCentsMax)
+})).optional()
 })
 
 

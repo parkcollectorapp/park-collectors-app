@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { MarketplaceOfferItemPrice } from './marketplaceOfferItemPrice';
 
 export interface MarketplaceOffer {
   id: number;
@@ -20,4 +21,5 @@ export interface MarketplaceOffer {
   available: boolean;
   bundleListingIds: number[];
   bundleTitles: string[];
+  bundleItemPrices?: MarketplaceOfferItemPrice[];
 }

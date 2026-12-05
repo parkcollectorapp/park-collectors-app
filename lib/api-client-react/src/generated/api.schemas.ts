@@ -1925,6 +1925,16 @@ export interface GuestOrderAccessInput {
   token: string;
 }
 
+export interface MarketplaceOfferItemPrice {
+  /** @minimum 1 */
+  listingId: number;
+  /**
+     * @minimum 1
+     * @maximum 99999999
+     */
+  amountCents: number;
+}
+
 export interface MarketplaceOfferInput {
   /** @minimum 1 */
   listingId: number;
@@ -1959,6 +1969,11 @@ export interface MarketplaceOfferResponseInput {
      * @maximum 99999999
      */
   amountCents?: number;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     */
+  bundleItemPrices?: MarketplaceOfferItemPrice[];
 }
 
 export interface MarketplaceOffer {
@@ -1976,6 +1991,7 @@ export interface MarketplaceOffer {
   available: boolean;
   bundleListingIds: number[];
   bundleTitles: string[];
+  bundleItemPrices?: MarketplaceOfferItemPrice[];
 }
 
 export interface AdminMarketplaceOffer {

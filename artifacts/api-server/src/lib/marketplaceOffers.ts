@@ -38,10 +38,20 @@ export async function offerRows(sql: Sql, member: string) {
     JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
     LEFT JOIN buckets k ON k.id=l.bucket_id
     WHERE $1 IN(o.buyer_id,o.seller_id) ORDER BY o.updated_at DESC`, [member]);
-  return rows.map(o => ({ id:o.id, listingId:o.listing_id, buyerId:o.buyer_id, sellerId:o.seller_id,
-    buyerName:o.buyer_name, sellerName:o.seller_name, title:o.title, amountCents:o.amount_cents,
-    proposerId:o.proposer_id, status:o.status, version:o.version, available:o.available,
-    bundleListingIds:o.bundle_listing_ids??[], bundleTitles:o.bundle_titles??[] }));
+  return rows.map(o => {
+    const bundleListingIds=o.bundle_listing_ids??[];
+    const itemPrices=bundleListingIds.map((listingId:number)=>{
+      const amountCents=o.bundle_listing_snapshots?.[String(listingId)]?.counterCents;
+      return Number.isSafeInteger(amountCents)&&amountCents>0 ? {listingId,amountCents} : null;
+    });
+    return { id:o.id, listingId:o.listing_id, buyerId:o.buyer_id, sellerId:o.seller_id,
+      buyerName:o.buyer_name, sellerName:o.seller_name, title:o.title, amountCents:o.amount_cents,
+      proposerId:o.proposer_id, status:o.status, version:o.version, available:o.available,
+      bundleListingIds, bundleTitles:o.bundle_titles??[],
+      bundleItemPrices:itemPrices.length===bundleListingIds.length && itemPrices.every(Boolean)
+        ? itemPrices
+        : [] };
+  });
 }
 
 export async function adminAcceptedOfferRows(sql: Sql) {
@@ -91,7 +101,7 @@ export async function cancelAcceptedMarketplaceOffer(sql: Sql, offerId: number, 
 }
 
 export async function negotiateOffer(sql: Sql, actor: string, input: {
-  listingId?: number; listingIds?: number[]; id?: number; amountCents?: number; action?: string; version?: number;
+  listingId?: number; listingIds?: number[]; id?: number; amountCents?: number; bundleItemPrices?: {listingId:number;amountCents:number}[]; action?: string; version?: number;
 }) {
   await sql.query("BEGIN");
   try {
@@ -138,6 +148,14 @@ export async function negotiateOffer(sql: Sql, actor: string, input: {
           (ids.length===1 && (offer.listing_price !== String(listing.price) || offer.listing_version !== listing.review_version)) ||
           (ids.length>1 && Math.round(Number(offer.listing_price)*100)!==currentTotal))
         throw new MarketplaceError("The offer or listing changed. Refresh before responding.",409);
+      if (input.action==="counter" && ids.length>1 && input.bundleItemPrices) {
+        const prices=input.bundleItemPrices;
+        if (prices.length!==ids.length || prices.some((item,index)=>item.listingId!==ids[index] ||
+            !Number.isSafeInteger(item.amountCents) || item.amountCents<1 || item.amountCents>99999999))
+          throw new MarketplaceError("Enter a price for each bundle item in the listed order.",400);
+        if (prices.reduce((sum,item)=>sum+item.amountCents,0)!==input.amountCents)
+          throw new MarketplaceError("The bundle counter total must match the sum of its item prices.",400);
+      }
     } else {
       if (listing.member_id === actor) throw new MarketplaceError("You cannot offer on your own listing.",400);
       const prior = (await sql.query(`SELECT id FROM marketplace_offers WHERE buyer_id=$1
@@ -159,12 +177,20 @@ export async function negotiateOffer(sql: Sql, actor: string, input: {
     const status = !offer ? "pending" : input.action === "accept" ? "accepted" : input.action === "decline" ? "declined" : "countered";
     const bundleSnapshots = Object.fromEntries(listings.map(row=>[String(row.id),{
       priceCents:Math.round(Number(row.price)*100),reviewVersion:row.review_version,
+      ...(input.action!=="counter" && offer?.bundle_listing_snapshots?.[String(row.id)]?.counterCents
+        ? {counterCents:offer.bundle_listing_snapshots[String(row.id)].counterCents}
+        : {}),
+      ...(input.action==="counter" && ids.length>1 && input.bundleItemPrices
+        ? {counterCents:input.bundleItemPrices!.find(item=>item.listingId===row.id)!.amountCents}
+        : {}),
     }]));
     const askingCents = listings.reduce((sum,row)=>sum+Math.round(Number(row.price)*100),0);
     const {rows:[saved]} = offer
       ? await sql.query(`UPDATE marketplace_offers SET status=$2,amount_cents=$3,proposer_id=$4,
-          version=version+1,updated_at=now() WHERE id=$1 RETURNING *`,
-        [offer.id,status,input.action==="counter"?input.amountCents:offer.amount_cents,input.action==="counter"?actor:offer.proposer_id])
+          bundle_listing_snapshots=$5::jsonb,version=version+1,updated_at=now() WHERE id=$1 RETURNING *`,
+        [offer.id,status,input.action==="counter"?input.amountCents:offer.amount_cents,
+          input.action==="counter"?actor:offer.proposer_id,
+          JSON.stringify(ids.length>1 && input.action==="counter" ? bundleSnapshots : offer.bundle_listing_snapshots)])
       : await sql.query(`INSERT INTO marketplace_offers
           (listing_id,bundle_listing_ids,bundle_listing_snapshots,buyer_id,seller_id,amount_cents,listing_price,proposer_id,listing_version)
           VALUES($1,$2::int[],$3::jsonb,$4,$5,$6,$7,$4,$8) RETURNING *`,

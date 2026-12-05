@@ -41,6 +41,24 @@ it('seller can counter with an item-only dollar amount',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Send counteroffer'}));
   expect(state.respond.mock.calls[0][0]).toEqual({id:5,data:{version:3,action:'counter',amountCents:5025}});
 });
+it('bundle counteroffers keep individually entered item prices and submit their exact sum',()=>{
+  state.listings=[
+    {...item,id:12,memberId:'seller',memberName:'Seller',sellerZip:'30117'},
+    {...item,id:13,bucketName:'Second pin',memberId:'seller',memberName:'Seller',sellerZip:'30117',price:40},
+  ];
+  state.offers=[{...offer,title:'Bundle offer · 2 items',amountCents:8500,
+    bundleListingIds:[12,13],bundleTitles:['Test pin','Second pin']}];
+  mount(<MarketplaceOffersPanel />);
+  fireEvent.click(screen.getByRole('button',{name:/Counter/}));
+  fireEvent.change(screen.getByTestId('input-bundle-counter-5-12'),{target:{value:'50.01'}});
+  fireEvent.change(screen.getByTestId('input-bundle-counter-5-13'),{target:{value:'45.00'}});
+  expect(screen.getByTestId('text-bundle-counter-total-5').textContent).toBe('$95.01');
+  fireEvent.click(screen.getByRole('button',{name:'Send itemized counteroffer'}));
+  expect(state.respond.mock.calls[0][0]).toEqual({id:5,data:{
+    version:3,action:'counter',amountCents:9501,
+    bundleItemPrices:[{listingId:12,amountCents:5001},{listingId:13,amountCents:4500}],
+  }});
+});
 it('buyer sends a correctly scaled offer and cannot respond to their own proposal',()=>{
   state.me='buyer';
   mount(<><MakeOfferButton item={item} isOwn={false} /><MarketplaceOffersPanel /></>);

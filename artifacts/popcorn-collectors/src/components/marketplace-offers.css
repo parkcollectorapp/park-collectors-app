@@ -20,4 +20,16 @@
 .offer-actions { display:flex; gap:8px; flex-wrap:wrap; }
 .offer-button { margin-top:8px; }
 .offer-input { position:relative; display:block; }.offer-input>span { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#d9bc71; }.offer-input input { padding-left:24px; }
+.bundle-counter-modal { width:min(620px,calc(100vw - 28px)); }
+.bundle-counter-items { display:grid; gap:9px; max-height:min(48vh,420px); overflow:auto; padding:2px 2px 4px; }
+.bundle-counter-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,180px); gap:12px; align-items:center; padding:11px 12px; border:1px solid rgba(207,171,83,.25); border-radius:12px; background:rgba(27,26,58,.8); }
+.bundle-counter-row>span:first-child { display:grid; gap:4px; min-width:0; }
+.bundle-counter-row strong { color:#f2e6c2; font-size:13px; }
+.bundle-counter-row small { color:#aaa4bd; font-size:11px; }
+.bundle-counter-total { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:10px 2px; color:#bdb6cc; border-top:1px solid rgba(207,171,83,.25); }
+.bundle-counter-total strong { color:#f0d481; font-size:20px; }
+.offer-item-prices { list-style:none; padding:9px 11px; margin:0; display:grid; gap:6px; border:1px solid rgba(207,171,83,.2); border-radius:10px; color:#bdb6cc; font-size:11px; }
+.offer-item-prices li { display:flex; justify-content:space-between; gap:10px; }
+.offer-item-prices strong { color:#f0d481; }
 @media (max-width:640px) { .offers-grid,.offers-skeleton { grid-template-columns:1fr; } }
+@media (max-width:520px) { .bundle-counter-row { grid-template-columns:minmax(0,1fr) 115px; gap:8px; padding:9px; } }

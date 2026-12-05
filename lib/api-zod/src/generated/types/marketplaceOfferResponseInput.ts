@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { MarketplaceOfferItemPrice } from './marketplaceOfferItemPrice';
 import type { MarketplaceOfferResponseInputAction } from './marketplaceOfferResponseInputAction';
 
 export interface MarketplaceOfferResponseInput {
@@ -15,4 +16,9 @@ export interface MarketplaceOfferResponseInput {
      * @maximum 99999999
      */
   amountCents?: number;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     */
+  bundleItemPrices?: MarketplaceOfferItemPrice[];
 }

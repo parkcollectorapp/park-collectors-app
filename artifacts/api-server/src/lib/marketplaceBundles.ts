@@ -79,7 +79,11 @@ export async function checkoutSelection(sql:Sql, primary:number, buyerId:string,
       if (stale) throw new MarketplaceError("The accepted bundle offer is no longer valid because a listing changed. Review Offers before paying.",409);
       if (unitsForOffer!==ids.length || ids.some(id=>(quantities?.[id]??1)!==1))
         throw new MarketplaceError("This accepted bundle offer covers one of each selected listing. Change quantities to one to use it.",409);
-      const shares=allocateBundleOffer(bundleOffer.amount_cents,rows);
+      const savedShares=rows.map(row=>bundleOffer.bundle_listing_snapshots?.[String(row.id)]?.counterCents);
+      const hasItemizedCounter=savedShares.length===rows.length &&
+        savedShares.every(value=>Number.isSafeInteger(value)&&value>0) &&
+        savedShares.reduce((sum,value)=>sum+Number(value),0)===bundleOffer.amount_cents;
+      const shares=hasItemizedCounter?savedShares as number[]:allocateBundleOffer(bundleOffer.amount_cents,rows);
       effective=rows.map((row,index)=>({...row,price:(shares[index]/100).toFixed(2)}));
       bundleOfferApplied=true;
     }
