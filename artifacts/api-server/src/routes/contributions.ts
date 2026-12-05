@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { Router, type IRouter, type Request, type Response } from "express";
-import { and, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { bucketContributionsTable, bucketsTable, collectorProfilesTable, contributionUploadsTable, db } from "@workspace/db";
 import {
   GetBucketContributionsParams, GetBucketContributionsResponse,
@@ -90,14 +90,24 @@ router.post("/collectors/contribution-uploads", async (req, res): Promise<void> 
   if (!memberId) return;
   const body = RequestContributionUploadBody.safeParse(req.body);
   if (!body.success) { res.status(400).json({ error: "Choose a JPEG, PNG, or WebP photo no larger than 8 MB." }); return; }
+  const now = Date.now();
+  const dailyLimit = body.data.purpose === "listing" ? 50 : 30;
   const [recent] = await db.select({ value: count() }).from(contributionUploadsTable).where(and(
     eq(contributionUploadsTable.memberId, memberId),
     eq(contributionUploadsTable.purpose, body.data.purpose),
-    gt(contributionUploadsTable.createdAt, new Date(Date.now() - 24 * 60 * 60 * 1000)),
+    gt(contributionUploadsTable.createdAt, new Date(now - 24 * 60 * 60 * 1000)),
+    body.data.purpose === "listing"
+      // Unused uploads expire after an hour; don't let abandoned attempts
+      // consume a full-day quota. Successfully attached listing photos count.
+      ? or(
+        isNotNull(contributionUploadsTable.consumedAt),
+        gt(contributionUploadsTable.createdAt, new Date(now - 60 * 60 * 1000)),
+      )
+      : undefined,
   ));
-  if (recent.value >= 30) {
+  if (recent.value >= dailyLimit) {
     const message = body.data.purpose === "listing"
-      ? "Daily marketplace photo upload limit reached. Please try again tomorrow."
+      ? `Daily marketplace photo upload limit reached (${dailyLimit} photos per 24 hours). Please try again later.`
       : "Daily photo upload limit reached. Please try again tomorrow.";
     res.status(429).json({ error: message }); return;
   }

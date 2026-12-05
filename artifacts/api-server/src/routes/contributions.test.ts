@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { after, mock, test } from "node:test";
 import express, { type Request } from "express";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   bucketContributionsTable, bucketsTable, collectorProfilesTable, contributionUploadsTable, db, pool,
 } from "@workspace/db";
@@ -243,17 +243,34 @@ test("contribution review and photo routes enforce owner and submission privacy"
         });
         assert.equal(contributionUpload.status, 429, "the existing 30-per-day contribution cap must remain in force");
 
-        await tx.insert(contributionUploadsTable).values(Array.from({ length: 29 }, (_, index) => ({
+        const listingUploadRow = (await tx.select().from(contributionUploadsTable))
+          .find((row) => row.id === listing.uploadId);
+        assert.ok(listingUploadRow);
+        await tx.update(contributionUploadsTable)
+          .set({ consumedAt: recent })
+          .where(eq(contributionUploadsTable.id, listing.uploadId));
+
+        await tx.insert(contributionUploadsTable).values(Array.from({ length: 48 }, (_, index) => ({
           id: `listing-quota-${index}`, memberId: submitterId, purpose: "listing",
-          objectPath: `/objects/uploads/listing-${index}`, contentType: "image/jpeg", size: 100,
-          createdAt: recent,
+          objectPath: `/objects/listing-photos/listing-${index}`, contentType: "image/jpeg", size: 100,
+          createdAt: recent, consumedAt: recent,
         })));
+        await tx.insert(contributionUploadsTable).values(Array.from({ length: 5 }, (_, index) => ({
+          id: `listing-abandoned-${index}`, memberId: submitterId, purpose: "listing",
+          objectPath: `/objects/uploads/abandoned-${index}`, contentType: "image/jpeg", size: 100,
+          createdAt: new Date(recent.getTime() - 2 * 60 * 60 * 1000),
+        })));
+        const fiftiethListingUpload = await request("/contribution-uploads", submitterId, "POST", {
+          contentType: "image/jpeg", size: 100, purpose: "listing",
+        });
+        assert.equal(fiftiethListingUpload.status, 200, "expired, abandoned uploads do not consume quota");
+
         const cappedListingUpload = await request("/contribution-uploads", submitterId, "POST", {
           contentType: "image/jpeg", size: 100, purpose: "listing",
         });
-        assert.equal(cappedListingUpload.status, 429, "listing photos keep their own 30-per-day abuse limit");
+        assert.equal(cappedListingUpload.status, 429, "50 attached marketplace photos remain the daily abuse limit");
         assert.deepEqual(await cappedListingUpload.json(), {
-          error: "Daily marketplace photo upload limit reached. Please try again tomorrow.",
+          error: "Daily marketplace photo upload limit reached (50 photos per 24 hours). Please try again later.",
         });
       });
     } finally {
