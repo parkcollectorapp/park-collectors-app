@@ -71,7 +71,7 @@ test('links each supported alert type to the relevant app area without private m
   assert.equal(notificationPayload(row).url,'/messages/thread%2F1');
   assert.equal(notificationPayload({...row,thread_id:null}).url,'/messages');
   assert.equal(notificationPayload({...row,kind:'wishlist'}).url,'/listings/listing%2F1');
-  assert.equal(notificationPayload({...row,kind:'offer'}).url,'/listings#offers');
+  assert.equal(notificationPayload({...row,kind:'offer'}).url,'/offers');
   assert.equal(notificationPayload({...row,kind:'sale'}).url,'/orders');
   assert.equal(notificationPayload({...row,kind:'owner_marketplace_purchase'}).url,'/admin');
   assert.equal(notificationPayload({...row,kind:'unknown'}).url,'/');

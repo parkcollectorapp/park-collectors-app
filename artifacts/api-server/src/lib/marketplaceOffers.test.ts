@@ -38,7 +38,7 @@ test("isolated offers: authorization, stale responses, counter, acceptance, priv
     assert.equal(sent.length,3);
     await processOfferEmails(client,async()=>{throw new Error("must not resend");});
     assert.equal((await client.query("SELECT count(*)::int n FROM member_notification_events WHERE email_status='sent'")).rows[0].n,3);
-    assert.equal(notificationPayload({id:"offer:1:1",kind:"offer",member_id:"seller",source_id:String(id),thread_id:null}).url,"/listings#offers");
+    assert.equal(notificationPayload({id:"offer:1:1",kind:"offer",member_id:"seller",source_id:String(id),thread_id:null}).url,"/offers");
     await client.query("UPDATE listings SET review_version=review_version+1 WHERE id=9876");
     assert.equal((await offerRows(client,"buyer"))[0].available,false,"editing the listing invalidates the old negotiated terms");
     await client.query("UPDATE listings SET review_version=1 WHERE id=9876");

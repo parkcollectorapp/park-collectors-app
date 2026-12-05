@@ -44,7 +44,7 @@ import { shadcn } from '@clerk/themes';
 import {
   ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, CircleUserRound,
   Compass, Filter, Heart, LoaderCircle, LockKeyhole, LogOut, Menu, Plus,
-  MessageCircle, Search, ShieldCheck, Sparkles, Star, TicketCheck, X,
+  MessageCircle, Search, ShieldCheck, Sparkles, Star, Tag, TicketCheck, X,
 } from 'lucide-react';
 import {
   useGetCollectorSummary, useGetBuckets, useGetBucket, useGetReleases, useGetMyProfile,
@@ -153,7 +153,7 @@ function Ribbon({ onSponsorVisibilityChange }: { onSponsorVisibilityChange: (act
 const nav = [
   ['Home', '/', House],
   ['Catalog', '/catalog', Compass], ['My collection', '/collection', TicketCheck], ['Wishlist', '/wishlist', Heart],
-  ['Marketplace', '/listings', Bookmark], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound], ['Messages', '/messages', MessageCircle],
+  ['Marketplace', '/listings', Bookmark], ['Offers', '/offers', Tag], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound], ['Messages', '/messages', MessageCircle],
 ] as const;
 
 function Shell({ children }: { children: ReactNode }) {
@@ -669,7 +669,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
     {ownOnly ? <TitleBlock eyebrow="YOUR MARKETPLACE ITEMS" title="My listings" desc="Check and manage your listings across all six categories, including items awaiting approval." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet">Browse marketplace</Link><Link href="/orders" className="button-quiet">My orders</Link><button className="button-gold" onClick={()=>reset()}><Plus size={17}/>New listing</button></div>}/> : resellerDashboard
       ? <TitleBlock eyebrow="RESELLER DASHBOARD" title="Your reseller shelf" desc="Every piece you have listed, in one place. Popcorn Bucket, Sippers, Pins, Loungefly, Medallions, and Ears listings each stay separate." action={<div className="collection-header-actions"><Link href="/listings" className="button-quiet" data-testid="link-public-marketplace">Public marketplace</Link><Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/release-requests" className="button-quiet" data-testid="link-reseller-release-requests">Paid requests</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> New listing</button></div>} />
       : isSignedIn
-        ? <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title={savedOnly ? "Saved marketplace listings" : "Trade a little magic"} desc={savedOnly ? "Listings you saved to keep an eye on. Sold or unavailable items leave this view." : "A respectful place for collectors to find a new home for a piece or meet a trade."} action={<div className="collection-header-actions">{savedOnly ? <Link href="/listings" className="button-quiet" data-testid="link-browse-all-listings">Browse all listings</Link> : <Link href="/listings?saved=1" className="button-quiet" data-testid="link-saved-listings"><Heart size={15} />Saved listings</Link>}{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />
+        ? <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title={savedOnly ? "Saved marketplace listings" : "Trade a little magic"} desc={savedOnly ? "Listings you saved to keep an eye on. Sold or unavailable items leave this view." : "A respectful place for collectors to find a new home for a piece or meet a trade."} action={<div className="collection-header-actions">{savedOnly ? <Link href="/listings" className="button-quiet" data-testid="link-browse-all-listings">Browse all listings</Link> : <Link href="/listings?saved=1" className="button-quiet" data-testid="link-saved-listings"><Heart size={15} />Saved listings</Link>}<Link href="/offers" className="button-quiet" data-testid="link-marketplace-offers"><Tag size={15} />Offers</Link>{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />
         : <TitleBlock eyebrow="THE PARK COLLECTORS APP" title="Marketplace" desc="Browse owner-approved listings from collectors. Check out securely without creating an account." />}
      {!resellerDashboard && <section className="marketplace-search surface" aria-label="Search marketplace">
        <label className="marketplace-search-label" htmlFor="marketplace-search-input">Search marketplace</label>
@@ -974,6 +974,12 @@ function Page({ children }: { children: ReactNode }) { return <Shell><RoutedErro
 function BrandedNotFound() { return <Page><div className="signed-out-panel surface"><Sparkles /><h1 className="story">A page not found</h1><p>That memory may have moved. The collector cabinet is still right here.</p><Link className="button-gold" href="/">Return to the catalog</Link></div></Page>; }
 
 function OrdersRoute() { const { data: me } = useGetMyProfile(); return <OrdersPage meId={me?.id} isOwner={Boolean(me?.isAdmin)} />; }
+function MarketplaceOffersPage() {
+  return <>
+    <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Marketplace offers" desc="Review offers and counteroffers sent to you or made by you. Choose an offer to accept, decline, counter, or check out." action={<Link href="/listings" className="button-quiet"><Bookmark size={15} />Browse marketplace</Link>} />
+    <MarketplaceOffersPanel />
+  </>;
+}
 function NotificationsRoute() {
   const { data: me } = useGetMyProfile();
   const { user } = useUser();
@@ -1009,6 +1015,7 @@ function Router() {
     <Route path="/wishlist/:category">{params => <Page><ProtectedAccount><ReferenceWishlistPage category={params.category} /></ProtectedAccount></Page>}</Route>
     <Route path="/wishlist"><Page><ProtectedAccount><Collection wishlist /></ProtectedAccount></Page></Route>
     <Route path="/listings"><Page><Listings /></Page></Route>
+    <Route path="/offers"><Page><ProtectedAccount><MarketplaceOffersPage /></ProtectedAccount></Page></Route>
     <Route path="/my-listings"><Page><ProtectedAccount><Listings ownOnly /></ProtectedAccount></Page></Route>
     <Route path="/listings/:id">{params => <Page><SharedMarketplaceListing id={params.id} /></Page>}</Route>
     <Route path="/reseller-rankings"><Page><ProtectedAccount><ResellerRankingsPage /></ProtectedAccount></Page></Route>

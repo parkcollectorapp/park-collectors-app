@@ -31,7 +31,7 @@ export function notificationPayload(event:Event, now = new Date()){
   if(event.kind==='wishlist')return{memberId:event.member_id,title:'An item on your wishlist is for sale!',
     body:'A matching Marketplace listing is now available. Tap to view it.',url:`/listings/${encodeURIComponent(event.source_id)}`,tag:`wishlist:${event.source_id}`};
   if(event.kind==='offer')return{memberId:event.member_id,title:'Marketplace offer update',
-    body:'You have a new offer or response. Open Marketplace to review.',url:'/listings#offers',tag:`offer:${event.source_id}`};
+    body:'You have a new offer or response. Open Offers to review.',url:'/offers',tag:`offer:${event.source_id}`};
   if(event.kind==='message')return{memberId:event.member_id,title:'New private message',body:'You have a new message. Sign in to read and reply.',
     url:event.thread_id?`/messages/${encodeURIComponent(event.thread_id)}`:'/messages',tag:`chat:${event.thread_id}`};
   if(event.kind==='sale')return{memberId:event.member_id,title:'You made a sale!',body:'Payment was confirmed. Open My orders and ship by the deadline shown on your order.',
