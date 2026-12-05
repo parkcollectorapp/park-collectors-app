@@ -30,6 +30,16 @@ it('seller receives an alert and can accept the exact current offer version',()=
   fireEvent.click(screen.getByRole('button',{name:/^Accept/}));
   expect(state.respond.mock.calls[0][0]).toEqual({id:5,data:{version:3,action:'accept'}});
 });
+it('keeps declined offers out of active offers and in the archive',()=>{
+  state.offers=[{...offer},{...offer,id:6,status:'declined'}];
+  mount(<MarketplaceOffersPanel />);
+  expect(screen.getByTestId('card-offer-5')).toBeTruthy();
+  expect(screen.queryByTestId('card-offer-6')).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'View 1 archived'}));
+  expect(screen.getByTestId('card-offer-6')).toBeTruthy();
+  expect(screen.getByTestId('status-offer-6').textContent).toBe('Declined');
+  expect(screen.queryByRole('button',{name:/^Accept/})).toBeNull();
+});
 it('seller can counter with an item-only dollar amount',()=>{
   mount(<MarketplaceOffersPanel />);
   fireEvent.click(screen.getByRole('button',{name:/Counter/}));
@@ -94,6 +104,8 @@ it('shows the bundle offer action after selecting same-seller listings in the bu
 it('accepted buyer can open the existing shipping checkout, not a direct payment',async()=>{
   state.me='buyer';state.offers=[{...offer,status:'accepted'}];
   mount(<MarketplaceOffersPanel />);
+  expect(screen.queryByTestId('card-offer-5')).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'View 1 archived'}));
   const button=screen.getAllByRole('button').find(b=>/shipping|checkout/i.test(b.textContent??''));
   expect(button).toBeTruthy();
   fireEvent.click(button!);
@@ -109,6 +121,7 @@ it('accepted bundle checkout keeps every included item and locks the agreed quan
   state.offers=[{...offer,status:'accepted',title:'Bundle offer · 2 items',
     bundleListingIds:[12,13],bundleTitles:['Test pin','Second pin'],amountCents:8500}];
   mount(<MarketplaceOffersPanel />);
+  fireEvent.click(screen.getByRole('button',{name:'View 1 archived'}));
   expect(screen.getByTestId('text-offer-bundle-items-5').textContent).toContain('Test pin · Second pin');
   fireEvent.click(screen.getByTestId('button-offer-checkout-5'));
   expect(await screen.findByTestId('text-accepted-bundle-offer')).toBeTruthy();

@@ -238,26 +238,30 @@ export function MarketplaceOffersPanel({ enabled = true }: { enabled?: boolean }
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled, retry: false } });
   const { data: offers, isLoading, isError, refetch } = useOffers(enabled && Boolean(me));
   const { data: listings } = useGetListings({ query: { queryKey: getGetListingsQueryKey(), enabled: enabled && Boolean(me) } });
-  const [showClosed, setShowClosed] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
   if (!enabled || !me) return null;
   const all = offers ?? [];
   const waiting = awaitingMe(all, me.id);
-  const open = all.filter(o => isOpen(o) || o.status === 'accepted');
-  const closed = all.filter(o => !open.includes(o));
-  const shown = showClosed ? all : open;
+  const active = all.filter(isOpen);
+  const archived = all.filter(o => !isOpen(o));
+  const shown = showArchived ? archived : active;
   const byId = new Map((listings ?? []).map(l => [String(l.id), l]));
   return <section id="offers" className="offers-panel surface" aria-label="Your offers" data-testid="panel-offers">
     <div className="offers-head">
       <div><div className="eyebrow"><Tag size={12} /> PRIVATE NEGOTIATIONS</div><h2 className="story">Offers</h2></div>
-      <span className="offers-count" data-testid="text-offers-pending">{waiting.length} awaiting you</span>
+      <span className="offers-count" data-testid="text-offers-pending">{showArchived ? `${archived.length} archived` : `${waiting.length} awaiting you`}</span>
     </div>
-    {waiting.length > 0 && <p className="offers-alert" role="status" data-testid="alert-offers"><BellRing size={15} /> {waiting.length === 1 ? 'An offer is waiting for your response.' : `${waiting.length} offers are waiting for your response.`}</p>}
+    {!showArchived && waiting.length > 0 && <p className="offers-alert" role="status" data-testid="alert-offers"><BellRing size={15} /> {waiting.length === 1 ? 'An offer is waiting for your response.' : `${waiting.length} offers are waiting for your response.`}</p>}
     {isLoading ? <div className="offers-skeleton" aria-label="Loading offers"><div className="skeleton" /><div className="skeleton" /></div>
       : isError ? <div className="offers-empty"><p>Offers could not be loaded.</p><button type="button" className="button-quiet" onClick={() => void refetch()} data-testid="button-retry-offers">Try again</button></div>
-      : !shown.length ? <div className="offers-empty"><HandCoins size={22} /><p>{all.length ? 'No open offers. Closed negotiations are hidden.' : 'No offers yet. Use Make an offer on a sale listing to start a private negotiation.'}</p></div>
+      : !shown.length ? <div className="offers-empty"><HandCoins size={22} /><p>{showArchived
+        ? 'No archived offers yet.'
+        : all.length
+          ? 'No active offers. Accepted and declined offers are in your archive.'
+          : 'No offers yet. Use Make an offer on a sale listing to start a private negotiation.'}</p></div>
       : <div className="offers-grid">{shown.map(o => <OfferCard key={o.id} offer={o} meId={me.id}
         listing={byId.get(String(o.listingId))}
         bundleListings={(o.bundleListingIds?.length??0)>1?o.bundleListingIds.map(id=>byId.get(String(id))).filter((item):item is Listing=>Boolean(item)):undefined} />)}</div>}
-    {closed.length > 0 && <button type="button" className="clear-button" onClick={() => setShowClosed(!showClosed)} data-testid="button-toggle-closed-offers">{showClosed ? 'Hide closed offers' : `Show ${closed.length} closed`}</button>}
+    {archived.length > 0 && <button type="button" className="clear-button" onClick={() => setShowArchived(!showArchived)} data-testid="button-toggle-archived-offers">{showArchived ? 'Back to active offers' : `View ${archived.length} archived`}</button>}
   </section>;
 }
