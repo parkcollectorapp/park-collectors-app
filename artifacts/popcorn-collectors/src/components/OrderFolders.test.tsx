@@ -16,13 +16,14 @@ const completed = order({
 const renderOrder = (value: MarketplaceOrder) => <article key={value.id}>{value.bucketName}</article>;
 
 describe('saved order folder rules', () => {
-  it('archives only after buyer acceptance, recorded payout and a saved review', () => {
+  it('archives after buyer acceptance and recorded payout without requiring a review', () => {
     expect(folderForOrder(completed)).toBe('past');
     for (const missing of [
-      { review: null }, { review: undefined }, { releasedAt: null },
+      { releasedAt: null },
       { deliveredAt: null }, { buyerAcceptedDelivery: false }, { buyerAcceptedDelivery: undefined },
       { state: 'delivered' }, { state: 'refund_pending' },
     ]) expect(folderForOrder({ ...completed, ...missing })).toBe('current');
+    expect(folderForOrder({ ...completed, review: null })).toBe('past');
   });
   it('does not infer a payout from delivery or a Stripe transfer ID alone', () => {
     expect(folderForOrder({ ...completed, releasedAt: null, transferId: 'tr_pending' })).toBe('current');
@@ -60,10 +61,10 @@ describe('order folder navigation', () => {
     render(<OrderFolders orders={rows} targetId={target} renderOrder={renderOrder} />);
     expect(screen.getByText(target === 'past' ? 'Finished purchase' : 'Cancelled purchase')).toBeTruthy();
   });
-  it('moves a completed order from current when its saved review arrives', () => {
-    const { rerender } = render(<OrderFolders orders={[{ ...completed, review: null }]} renderOrder={renderOrder} />);
+  it('moves an order from current as soon as payout release is recorded', () => {
+    const { rerender } = render(<OrderFolders orders={[{ ...completed, state: 'delivered', releasedAt: null, review: null }]} renderOrder={renderOrder} />);
     expect(screen.getByText('Test bucket')).toBeTruthy();
-    rerender(<OrderFolders orders={[completed]} renderOrder={renderOrder} />);
+    rerender(<OrderFolders orders={[{ ...completed, review: null }]} renderOrder={renderOrder} />);
     expect(screen.queryByText('Test bucket')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Past orders (1)' }));
     expect(screen.getByText('Test bucket')).toBeTruthy();
