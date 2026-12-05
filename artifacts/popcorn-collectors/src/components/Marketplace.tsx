@@ -109,6 +109,7 @@ const actionLabel: Record<OrderActionName, string> = {
   release: 'Release funds to seller', refund: 'Refund buyer', cancel: 'Cancel order',
   report_issue: 'Escalate to admin and hold funds', resolve_issue: 'Mark issue resolved',
   restore_deadline: 'Keep order active · extend 10 days',
+  archive_external: 'Archive completed order', restore_external_archive: 'Restore to current orders',
 };
 const confirmCopy: Partial<Record<OrderActionName, string>> = {
   receive: 'Confirm you received this item and it is satisfactory. This releases the funds to the seller and cannot be undone.',
@@ -118,6 +119,8 @@ const confirmCopy: Partial<Record<OrderActionName, string>> = {
   refund: 'Refund the buyer in full? Refunds may take several days and can show as pending.',
   cancel: 'Cancel this checkout? Any open Stripe checkout session will be expired first.',
   restore_deadline: 'Keep this paid order active and give the current seller ten more days to ship? The app will verify Stripe has no pending or completed refund first. The payment, seller assignment, and buyer-confirmed payout hold will remain unchanged.',
+  archive_external: 'Move this paid order to Past orders based on your confirmation that it was delivered and paid outside the app? This records an owner archive only. It will not change delivery or Stripe payout fields and will not move money.',
+  restore_external_archive: 'Remove the manual archive record? The order will return to Current orders unless its delivery and Stripe payout are already recorded.',
 };
 
 /** Seller/admin-only worker refund error; tolerant of clients generated before the field existed. */
@@ -189,6 +192,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     <p className="order-meta">{[['Paid', order.paidAt], ['Shipped', order.shippedAt], ['Delivered', order.deliveredAt], ['Released', order.releasedAt], ['Refunded', order.refundedAt]].filter(([, v]) => v).map(([k, v]) => `${k} ${new Date(v as string).toLocaleDateString()}`).join(' · ')}</p>
     {isOwner && (order.transferId || order.refundId) && <p className="order-meta">{order.transferId && `Transfer ${order.transferId}`} {order.refundId && `Refund ${order.refundId}`}</p>}
     {order.state === 'refund_pending' && cancelStatus === 'none' && <p className="market-warning">Refund requested with Stripe. It may take several days to complete.</p>}
+    {order.manuallyArchived && <p className="order-meta" data-testid={`text-external-archive-${order.id}`}>Owner-archived as completed outside the app. This does not record or change a Stripe payout.</p>}
     {['refund_failed', 'partial_refund_review', 'disputed'].includes(order.state) && <p className="market-warning">Funds release is blocked. The owner must review this payment in Stripe and resolve the refund or dispute.</p>}
     <DeliveryIssueNotice order={order} />
     {role.isBuyer && <DeliveryDecision key={order.state} order={order} canAccept={allActions.includes('receive')} canReport={allActions.includes('report_issue')} pending={act.isPending} run={run} contactSeller={['paid', 'shipped', 'delivered', 'released'].includes(order.state)} />}
@@ -197,6 +201,15 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     {showMoney && !blocked && <ShippingLabelPanel order={order} isOwner={isOwner} onUseTracking={role.isSeller || isOwner ? prefillLabelTracking : undefined} />}
     {shipOpen && !blocked && <form className="ship-form" onSubmit={submitShip}><label>Carrier<input className="input-night" maxLength={100} value={carrier} onChange={e => setCarrier(e.target.value)} data-testid={`input-carrier-${order.id}`} /></label><label>Tracking number<input className="input-night" maxLength={200} value={tracking} onChange={e => setTracking(e.target.value)} data-testid={`input-tracking-${order.id}`} /></label><button className="button-gold" disabled={act.isPending} data-testid={`button-submit-ship-${order.id}`}>{act.isPending ? 'Saving…' : 'Save shipment'}</button></form>}
     {actions.length > 0 && <div className="order-actions">{actions.map(a => <button key={a} className={a === 'refund' || a === 'cancel' ? 'small-action danger-action' : a === 'verify' ? 'button-quiet' : 'button-gold'} disabled={act.isPending} onClick={() => a === 'ship' ? setShipOpen(!shipOpen) : run(a)} data-testid={`button-${a}-${order.id}`}>{a === 'verify' && <RefreshCw size={14} />}{a === 'receive' && <PackageCheck size={14} />}{act.isPending && act.variables?.data.action === a ? 'Working…' : actionLabel[a]}</button>)}</div>}
+    {isOwner && (order.manuallyArchived || (['paid', 'shipped', 'delivered'].includes(order.state) && !order.releasedAt && !order.transferId)) &&
+      <div className="order-actions">
+        <button className={order.manuallyArchived ? 'button-quiet' : 'button-gold'} disabled={act.isPending}
+          onClick={() => run(order.manuallyArchived ? 'restore_external_archive' : 'archive_external')}
+          data-testid={`button-${order.manuallyArchived ? 'restore-archive' : 'archive-external'}-${order.id}`}>
+          {act.isPending && ['archive_external', 'restore_external_archive'].includes(act.variables?.data.action ?? '')
+            ? 'Working…' : actionLabel[order.manuallyArchived ? 'restore_external_archive' : 'archive_external']}
+        </button>
+      </div>}
     {error && <p className="form-error" role="alert">{error}</p>}
     <BuyerSellerReview key={`${order.id}-${meId ?? ''}`} order={order} meId={meId} />
   </article>;

@@ -104,6 +104,22 @@ export const collectorProfilesTable = pgTable("collector_profiles", {
   legacyFreeAccessUntil: timestamp("free_access_until", { withTimezone: true }),
 });
 
+// The sponsor banner is provisioned by its route at startup; keep its schema
+// declared here too so Drizzle pushes never mistake the live table for stale data.
+export const ownerSponsorBannerTable = pgTable("owner_sponsor_banner", {
+  id: text("id").primaryKey(),
+  headline: text("headline").notNull().default(""),
+  message: text("message").notNull().default(""),
+  imageUrl: text("image_url").notNull().default(""),
+  linkUrl: text("link_url").notNull().default(""),
+  linkLabel: text("link_label").notNull().default("Learn more"),
+  active: boolean("active").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  videoUrl: text("video_url").notNull().default(""),
+}, table => [
+  check("owner_sponsor_banner_id_check", sql`${table.id} = 'primary'`),
+]);
+
 // Historical membership receipts are retained for owner reporting; the app no
 // longer creates new membership purchases.
 export const membershipAccessPurchasesTable = pgTable("membership_access_purchases", {
@@ -356,6 +372,8 @@ export const marketplaceOrdersTable = pgTable("marketplace_orders", {
   shippedAt: timestamp("shipped_at", { withTimezone: true }),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   releasedAt: timestamp("released_at", { withTimezone: true }),
+  manualArchivedAt: timestamp("manual_archived_at", { withTimezone: true }),
+  manualArchivedBy: text("manual_archived_by").references(() => collectorProfilesTable.id),
   refundedAt: timestamp("refunded_at", { withTimezone: true }),
   fulfillmentPolicy: text("fulfillment_policy"),
   shipBy: timestamp("ship_by", { withTimezone: true }),

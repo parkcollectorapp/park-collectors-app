@@ -26,7 +26,8 @@ type Order = {
   platform_fee_cents: number | null; processing_fee_cents: number | null; fee_model: string | null;
   shipping_quote: ShippingQuote | null; shipping_details: ReturnType<typeof validateDeliveryAddress> | null;
   checkout_session_id: string | null; payment_intent_id: string | null; charge_id: string | null;
-  transfer_id: string | null; refund_id: string | null;
+  transfer_id: string | null; refund_id: string | null; released_at: Date | null;
+  manual_archived_at: Date | null; manual_archived_by: string | null;
   label_state: string | null;
   fulfillment_policy: string | null; ship_by: Date | null; paid_at: Date | null; shipped_at: Date | null;
   cancellation_reason: string | null; payout_net_cents: number | null;
@@ -295,6 +296,27 @@ export class Marketplace {
     issue?: { issueCategory?: string; issueDetails?: string; extensionDays?: number }, guestBuyer = false) {
     await this.withOrderLock(id, async () => {
       let order = await this.order(id);
+      if (action === "archive_external") {
+        if (guestBuyer || !admin) throw new MarketplaceError("Owner access is required to archive an externally completed order.", 403);
+        if (!order.paid_at || !order.charge_id || !["paid", "shipped", "delivered"].includes(order.state) ||
+            order.refund_id || order.transfer_id || order.released_at) {
+          throw new MarketplaceError("Only a paid, unreleased order with no recorded Stripe transfer can be manually archived.", 409);
+        }
+        if (["buying", "review"].includes(order.label_state ?? "")) {
+          throw new MarketplaceError("Check the uncertain shipping-label purchase before archiving this order.", 409);
+        }
+        await assertNoDeliveryIssue(this.sql,id);
+        await this.sql.query(`UPDATE marketplace_orders
+          SET manual_archived_at=coalesce(manual_archived_at,now()),
+              manual_archived_by=coalesce(manual_archived_by,$2)
+          WHERE id=$1`, [id,actor]);
+        return;
+      }
+      if (action === "restore_external_archive") {
+        if (guestBuyer || !admin) throw new MarketplaceError("Owner access is required to restore this order.", 403);
+        await this.sql.query("UPDATE marketplace_orders SET manual_archived_at=NULL,manual_archived_by=NULL WHERE id=$1", [id]);
+        return;
+      }
       if (action === "restore_deadline") {
         if (guestBuyer || !admin) throw new MarketplaceError("Owner access is required to keep this order active.", 403);
         await this.restoreExpiredOrder(order, issue?.extensionDays);

@@ -194,6 +194,23 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(order.fulfillment_policy, "ship-five-days-v1");
     assert.equal(order.ship_by!.getTime() - order.paid_at!.getTime(), 120 * 3600000);
     assert.equal(transfers.length, 0);
+    await assert.rejects(
+      market.act(order.id, "seller", false, "archive_external"),
+      /Owner access is required/,
+    );
+    await market.act(order.id, "owner", true, "archive_external");
+    const archivedExternally = (await client.query(
+      "SELECT state,transfer_id,released_at,manual_archived_at,manual_archived_by FROM marketplace_orders WHERE id=$1",
+      [order.id],
+    )).rows[0];
+    assert.equal(archivedExternally.state, "paid");
+    assert.equal(archivedExternally.transfer_id, null);
+    assert.equal(archivedExternally.released_at, null);
+    assert.ok(archivedExternally.manual_archived_at);
+    assert.equal(archivedExternally.manual_archived_by, "owner");
+    assert.equal(transfers.length, 0, "external archiving never triggers a Stripe transfer");
+    await market.act(order.id, "owner", true, "restore_external_archive");
+    assert.equal((await market.order(order.id)).manual_archived_at, null, "the owner can restore an externally archived order");
     await client.query(`UPDATE marketplace_orders SET ship_by=now()-interval '1 hour',
       cancellation_reason='shipping_deadline',deadline_retry_at=now()+interval '15 minutes',
       deadline_error='Refund could not be confirmed; retry or owner review is required.'

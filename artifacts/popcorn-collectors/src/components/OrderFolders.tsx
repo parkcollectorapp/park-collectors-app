@@ -4,6 +4,7 @@ import type { MarketplaceOrder } from '@workspace/api-client-react';
 export type OrderFolder = 'current' | 'past' | 'cancelled';
 export function folderForOrder(order: MarketplaceOrder): OrderFolder {
   if (['canceled', 'cancelled', 'refunded'].includes(order.state)) return 'cancelled';
+  if (order.manuallyArchived) return 'past';
   if (order.state === 'released' && order.releasedAt && order.deliveredAt &&
     order.buyerAcceptedDelivery &&
     !(order.deliveryIssue && !order.deliveryIssue.resolvedAt)) return 'past';
@@ -12,7 +13,7 @@ export function folderForOrder(order: MarketplaceOrder): OrderFolder {
 
 const folders: { key: OrderFolder; label: string; empty: string }[] = [
   { key: 'current', label: 'Current orders', empty: 'No current orders. Orders stay here until delivery is accepted and seller funds are released.' },
-  { key: 'past', label: 'Past orders', empty: 'No past orders yet. Delivered orders with released seller payouts will appear here.' },
+  { key: 'past', label: 'Past orders', empty: 'No past orders yet. Delivered orders with released seller payouts and owner-recorded external completions will appear here.' },
   { key: 'cancelled', label: 'Cancelled orders', empty: 'No cancelled orders. Cancelled and fully refunded orders will appear here.' },
 ];
 

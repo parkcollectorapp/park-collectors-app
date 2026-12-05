@@ -6,7 +6,8 @@ import { folderForOrder, OrderFolders } from './OrderFolders';
 afterEach(cleanup);
 const order = (changes: Partial<MarketplaceOrder> = {}) => ({
   id: 'purchase', bucketName: 'Test bucket', state: 'shipped', review: null,
-  buyerAcceptedDelivery: false, deliveredAt: null, releasedAt: null, ...changes,
+  buyerAcceptedDelivery: false, deliveredAt: null, releasedAt: null,
+  manuallyArchived: false, manualArchivedAt: null, ...changes,
 }) as MarketplaceOrder;
 const completed = order({
   state: 'released', buyerAcceptedDelivery: true,
@@ -24,6 +25,10 @@ describe('saved order folder rules', () => {
       { state: 'delivered' }, { state: 'refund_pending' },
     ]) expect(folderForOrder({ ...completed, ...missing })).toBe('current');
     expect(folderForOrder({ ...completed, review: null })).toBe('past');
+  });
+  it('keeps owner-recorded external completions in Past without changing Stripe state', () => {
+    expect(folderForOrder({ ...completed, state: 'paid', releasedAt: null, manuallyArchived: true })).toBe('past');
+    expect(folderForOrder({ ...completed, state: 'refunded', manuallyArchived: true })).toBe('cancelled');
   });
   it('does not infer a payout from delivery or a Stripe transfer ID alone', () => {
     expect(folderForOrder({ ...completed, releasedAt: null, transferId: 'tr_pending' })).toBe('current');

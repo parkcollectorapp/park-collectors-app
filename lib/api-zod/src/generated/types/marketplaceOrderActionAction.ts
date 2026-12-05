@@ -19,4 +19,6 @@ export const MarketplaceOrderActionAction = {
   report_issue: 'report_issue',
   resolve_issue: 'resolve_issue',
   restore_deadline: 'restore_deadline',
+  archive_external: 'archive_external',
+  restore_external_archive: 'restore_external_archive',
 } as const;

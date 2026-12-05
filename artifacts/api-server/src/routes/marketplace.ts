@@ -133,6 +133,7 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
     shippedAt: row.shipped_at?.toISOString() ?? null, deliveredAt: row.delivered_at?.toISOString() ?? null,
     releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,
+    manuallyArchived: Boolean(row.manual_archived_at), manualArchivedAt: row.manual_archived_at?.toISOString() ?? null,
     buyerAcceptedDelivery: Boolean(row.delivered_at && row.delivery_confirmed_by &&
       (row.delivery_confirmed_by === row.buyer_id ||
         (row.buyer_email && row.delivery_confirmed_by === guestBuyerScope(row.buyer_email)))),

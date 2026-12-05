@@ -2055,6 +2055,8 @@ export const MarketplaceOrderActionAction = {
   report_issue: 'report_issue',
   resolve_issue: 'resolve_issue',
   restore_deadline: 'restore_deadline',
+  archive_external: 'archive_external',
+  restore_external_archive: 'restore_external_archive',
 } as const;
 
 export type MarketplaceOrderActionIssueCategory = typeof MarketplaceOrderActionIssueCategory[keyof typeof MarketplaceOrderActionIssueCategory];
@@ -2251,6 +2253,9 @@ export interface MarketplaceOrder {
   deliveredAt?: string | null;
   /** @nullable */
   releasedAt?: string | null;
+  manuallyArchived: boolean;
+  /** @nullable */
+  manualArchivedAt: string | null;
   /** @nullable */
   refundedAt?: string | null;
   /** @nullable */

@@ -14,6 +14,7 @@ const order: MarketplaceOrder = {
   id: 'fixture', buyerId: 'buyer', buyerName: 'Buyer', sellerId: 'seller', sellerName: 'Seller', bucketName: 'Fixture',
   state: 'paid', itemCents: 6000, shippingCents: 1500, grossCents: 7500, netCents: 6746, createdAt: '2026-10-28',
   carrier: null, trackingNumber: null, transferId: null, refundId: null, shippingDetails: null,
+  manuallyArchived: false, manualArchivedAt: null,
 };
 const quote = {
   shipmentId: 'shp_fixture', rates: [{ id: 'rate_fixture', carrier: 'USPS', service: 'GroundAdvantage', cents: 1200, deliveryDays: 4 }],

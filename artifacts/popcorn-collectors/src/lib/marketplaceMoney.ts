@@ -20,7 +20,7 @@ export function validateListingMoney(type: string, price: number, shipping: numb
   return '';
 }
 export type OrderRole = { isBuyer: boolean; isSeller: boolean; isOwner: boolean };
-export type OrderActionName = 'verify' | 'ship' | 'receive' | 'confirm_delivery' | 'release' | 'refund' | 'cancel' | 'report_issue' | 'resolve_issue' | 'restore_deadline';
+export type OrderActionName = 'verify' | 'ship' | 'receive' | 'confirm_delivery' | 'release' | 'refund' | 'cancel' | 'report_issue' | 'resolve_issue' | 'restore_deadline' | 'archive_external' | 'restore_external_archive';
 /** Buyer can accept delivery in any of these states; delivered allows a payout retry. */
 export const BUYER_ACCEPT_STATES = ['paid', 'shipped', 'delivered'];
 export const ISSUE_REPORT_STATES = ['paid', 'shipped', 'delivered', 'released'];

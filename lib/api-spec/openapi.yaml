@@ -2446,7 +2446,7 @@
       "MarketplaceOrderAction": {
         "type":"object","required":["action"],
         "properties":{
-          "action":{"type":"string","enum":["verify","ship","receive","confirm_delivery","release","refund","cancel","report_issue","resolve_issue","restore_deadline"]},
+          "action":{"type":"string","enum":["verify","ship","receive","confirm_delivery","release","refund","cancel","report_issue","resolve_issue","restore_deadline","archive_external","restore_external_archive"]},
           "issueCategory":{"type":"string","enum":["description","packaging","damage","missing","other"]},
           "issueDetails":{"type":"string","minLength":1,"maxLength":2000},
           "carrier":{"type":"string","minLength":1,"maxLength":100},
@@ -2496,7 +2496,7 @@
       },
       "MarketplaceOrder": {
         "type":"object",
-        "required":["id","buyerId","buyerName","sellerId","sellerName","bucketName","state","itemCents","shippingCents","grossCents","createdAt","carrier","trackingNumber","transferId","refundId","shippingDetails"],
+        "required":["id","buyerId","buyerName","sellerId","sellerName","bucketName","state","itemCents","shippingCents","grossCents","createdAt","carrier","trackingNumber","transferId","refundId","shippingDetails","manuallyArchived","manualArchivedAt"],
         "properties":{
           "id":{"type":"string"},"buyerId":{"type":["string","null"]},"buyerName":{"type":"string"},"sellerId":{"type":"string"},"sellerName":{"type":"string"},"bucketName":{"type":"string"},
           "state":{"type":"string"},"itemCents":{"type":"integer"},"shippingCents":{"type":"integer"},"grossCents":{"type":"integer"},"feeCents":{"type":"integer"},"netCents":{"type":"integer"},
@@ -2509,7 +2509,7 @@
           "cancellationFeeCents":{"type":"integer"},"cancellationFeeRecoveredCents":{"type":"integer"},"payoutDeductionCents":{"type":"integer"},"actualPayoutCents":{"type":["integer","null"]},
           "cancellationError":{"type":["string","null"]},
           "labelState":{"type":["string","null"]},"postageCents":{"type":"integer"},"labelUrl":{"type":["string","null"]},"labelPurchasedAt":{"type":["string","null"]},"labelShipmentId":{"type":["string","null"]},"labelRateId":{"type":["string","null"]},"labelParcel":{"$ref":"#/components/schemas/MarketplaceParcel"},"labelMessage":{"type":["string","null"]},
-          "createdAt":{"type":"string"},"paidAt":{"type":["string","null"]},"shippedAt":{"type":["string","null"]},"deliveredAt":{"type":["string","null"]},"releasedAt":{"type":["string","null"]},"refundedAt":{"type":["string","null"]},
+          "createdAt":{"type":"string"},"paidAt":{"type":["string","null"]},"shippedAt":{"type":["string","null"]},"deliveredAt":{"type":["string","null"]},"releasedAt":{"type":["string","null"]},"manuallyArchived":{"type":"boolean"},"manualArchivedAt":{"type":["string","null"]},"refundedAt":{"type":["string","null"]},
           "carrier":{"type":["string","null"]},"trackingNumber":{"type":["string","null"]},"transferId":{"type":["string","null"]},"refundId":{"type":["string","null"]},
           "shippingDetails":{"type":["object","null"],"additionalProperties":true}
         }
