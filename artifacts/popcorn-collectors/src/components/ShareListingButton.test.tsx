@@ -1,12 +1,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { marketplaceShareUrl, ShareListingButton } from './ShareListingButton';
+import { marketplaceBundleShareUrl, marketplaceShareUrl, ShareListingButton } from './ShareListingButton';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const renderButton = () => render(<ShareListingButton id="123" name="Holiday Train" />);
 describe('listing sharing', () => {
   it('uses the public app URL and encodes the listing ID', () => {
     expect(marketplaceShareUrl('a/b')).toBe('https://buckets.herewegovacations.com/listings/a%2Fb');
+  });
+  it('builds a public link that opens the selected bundle', () => {
+    expect(marketplaceBundleShareUrl([3, 12])).toBe('https://buckets.herewegovacations.com/listings?bundle=3%2C12');
   });
   it('opens native sharing with the individual listing link', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
