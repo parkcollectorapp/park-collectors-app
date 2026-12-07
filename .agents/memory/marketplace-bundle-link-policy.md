@@ -7,4 +7,4 @@ Seller-created bundle links may set a separate price for each included listing. 
 
 **Why:** The owner wants sellers to adjust each item's price while assembling a bundle without changing their Marketplace listings.
 
-**How to apply:** Bind per-item prices to a server-signed link snapshot. Revalidate ownership, listing status, asking price, reviewed version, same seller and ship-from ZIP at both quote and checkout. Do not bypass buyer-specific accepted offers, shipping, existing seller fees, or payout protections.
+**How to apply:** Show the seller link creator only on the My Listings route, never on Marketplace. Bind per-item prices to a server-signed link snapshot. Revalidate ownership, listing status, asking price, reviewed version, same seller and ship-from ZIP at both quote and checkout. Do not bypass buyer-specific accepted offers, shipping, existing seller fees, or payout protections.

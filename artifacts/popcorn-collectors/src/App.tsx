@@ -500,7 +500,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const resellerDashboard=resellerDashboardRequested||ownOnly;
   const { isSignedIn } = useUser();
   const search = useSearch();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const bundleParam = new URLSearchParams(search).get('bundle');
   const sharedBundleToken = parseSharedBundleToken(bundleParam);
   const sharedBundleIds = parseSharedBundleIds(bundleParam);
@@ -554,6 +554,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
     });
   };
   const here = ownOnly ? '/my-listings' : resellerDashboard ? '/reseller' : '/listings';
+  const isMyListingsRoute = location.split('?')[0] === '/my-listings';
   useEffect(() => {
     if (!requestedBucket && !requestedReference) return;
     if (requestedBucket && !buckets) return;
@@ -687,7 +688,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
       : isSignedIn
         ? <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title={savedOnly ? "Saved marketplace listings" : "Trade a little magic"} desc={savedOnly ? "Listings you saved to keep an eye on. Sold or unavailable items leave this view." : "A respectful place for collectors to find a new home for a piece or meet a trade."} action={<div className="collection-header-actions">{savedOnly ? <Link href="/listings" className="button-quiet" data-testid="link-browse-all-listings">Browse all listings</Link> : <Link href="/listings?saved=1" className="button-quiet" data-testid="link-saved-listings"><Heart size={15} />Saved listings</Link>}<Link href="/offers" className="button-quiet" data-testid="link-marketplace-offers"><Tag size={15} />Offers</Link>{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />
         : <TitleBlock eyebrow="THE PARK COLLECTORS APP" title="Marketplace" desc="Browse owner-approved listings from collectors. Check out securely without creating an account." />}
-      {(ownOnly || resellerDashboardRequested) && isSignedIn && !isLoading && !isError && <MarketplaceBundleShare listings={ownListings} meId={profile?.id} />}
+      {ownOnly && isMyListingsRoute && isSignedIn && !isLoading && !isError && <MarketplaceBundleShare listings={ownListings} meId={profile?.id} />}
      {!resellerDashboard && <section className="marketplace-search surface" aria-label="Search marketplace">
        <label className="marketplace-search-label" htmlFor="marketplace-search-input">Search marketplace</label>
        <div className="search-field">
