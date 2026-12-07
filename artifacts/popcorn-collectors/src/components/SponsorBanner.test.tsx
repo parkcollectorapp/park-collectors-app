@@ -90,6 +90,41 @@ describe("sponsor banner", () => {
       .toBe("https://www.amazon.com/dp/B0HFBJVRXC?lv=shuf&bestFormat=true&social_share=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&channelId=704&ref_=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&plpRedirect=mhFallback");
   });
 
+  it("shows the welcome ad as the third slide and shares the app link", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { share });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(initialBanner), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    })));
+    setup(<SponsorBanner />);
+    await screen.findByRole("complementary", { name: "Sponsored advertisements" });
+    fireEvent.click(screen.getByRole("button", { name: "Next advertisement" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next advertisement" }));
+    expect(screen.getByTestId("sponsor-ad-slide-welcome").textContent).toContain("Welcome, new users!");
+    expect(screen.getByText("Help other collectors discover The Park Collectors App.")).toBeDefined();
+    fireEvent.click(screen.getByTestId("button-share-app-ad"));
+    await waitFor(() => expect(share).toHaveBeenCalledWith({
+      title: "The Park Collectors App",
+      text: "Join The Park Collectors App and share the fun of collecting park merchandise.",
+      url: "https://buckets.herewegovacations.com/",
+    }));
+  });
+
+  it("copies the app link when native sharing is unavailable", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(initialBanner), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    })));
+    setup(<SponsorBanner />);
+    await screen.findByRole("complementary", { name: "Sponsored advertisements" });
+    fireEvent.click(screen.getByRole("button", { name: "Next advertisement" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next advertisement" }));
+    fireEvent.click(screen.getByTestId("button-share-app-ad"));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("https://buckets.herewegovacations.com/"));
+    expect(screen.getByRole("status").textContent).toContain("App link copied");
+  });
+
   it("lets the owner turn the banner off and saves without exposing controls publicly", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify(initialBanner), { status: 200 }))

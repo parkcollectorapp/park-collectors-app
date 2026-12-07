@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Megaphone, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Megaphone, Pause, Play, Share2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export type SponsorBannerData = {
@@ -25,6 +25,7 @@ const emptyBanner: SponsorBannerData = {
 
 const guideAmazonUrl =
   "https://www.amazon.com/dp/B0HFBJVRXC?lv=shuf&bestFormat=true&social_share=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&channelId=704&ref_=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&plpRedirect=mhFallback";
+const appShareUrl = "https://buckets.herewegovacations.com/";
 
 function sponsorImageUrl(url: string): string {
   return url === "/sponsor/here-we-go-vacations.jpg"
@@ -58,6 +59,8 @@ export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: bo
   const [paused, setPaused] = useState(reducedMotion);
   const [rotationPaused, setRotationPaused] = useState(reducedMotion);
   const [activeAd, setActiveAd] = useState(0);
+  const [shareNotice, setShareNotice] = useState("");
+  const [manualShare, setManualShare] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const banner = query.data;
   useEffect(() => {
@@ -72,8 +75,42 @@ export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: bo
     linkLabel: "Shop on Amazon",
     active: true,
   };
-  const ads = banner ? [banner, guideAd] : [];
+  const welcomeAd: SponsorBannerData = {
+    headline: "Welcome, new users!",
+    message: "Help other collectors discover The Park Collectors App.",
+    imageUrl: "",
+    videoUrl: "",
+    linkUrl: appShareUrl,
+    linkLabel: "Share our app",
+    active: true,
+  };
+  const ads = banner ? [banner, guideAd, welcomeAd] : [];
   const currentAd = ads[activeAd] ?? banner;
+  const shareApp = async () => {
+    setShareNotice("");
+    setManualShare(false);
+    const nativeShare = (navigator as unknown as { share?: Navigator["share"] }).share;
+    if (typeof nativeShare === "function") {
+      try {
+        await nativeShare.call(navigator, {
+          title: "The Park Collectors App",
+          text: "Join The Park Collectors App and share the fun of collecting park merchandise.",
+          url: appShareUrl,
+        });
+        setShareNotice("Thanks for sharing The Park Collectors App!");
+        return;
+      } catch (error) {
+        if (error && typeof error === "object" && "name" in error && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(appShareUrl);
+      setShareNotice("App link copied. Send it to another collector!");
+    } catch {
+      setManualShare(true);
+      setShareNotice("Copy this app link to share it.");
+    }
+  };
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -108,9 +145,11 @@ export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: bo
           />
         )}
         <span className="sponsor-banner-shade" aria-hidden="true" />
-        <div className="sponsor-banner-inner" data-testid={`sponsor-ad-slide-${activeAd === 0 ? "vacations" : "guide"}`}>
+        <div className="sponsor-banner-inner" data-testid={`sponsor-ad-slide-${["vacations", "guide", "welcome"][activeAd] ?? "vacations"}`}>
           {activeAd === 0 && currentAd.imageUrl ? (
             <img className="sponsor-banner-logo" src={sponsorImageUrl(currentAd.imageUrl)} alt="" />
+          ) : activeAd === 2 ? (
+            <div className="sponsor-share-mark" aria-hidden="true"><Share2 size={27} /></div>
           ) : (
             <div className="sponsor-guide-cover" aria-hidden="true">
               <BookOpen size={24} />
@@ -122,10 +161,16 @@ export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: bo
             <span className="sponsor-label"><Megaphone size={13} aria-hidden="true" /> Sponsored</span>
             <strong>{currentAd.headline}</strong>
             {currentAd.message && <span>{currentAd.message}</span>}
+            {activeAd === 2 && shareNotice && <span role="status">{shareNotice}</span>}
+            {activeAd === 2 && manualShare && <input className="sponsor-share-link-input" aria-label="App sharing link" readOnly value={appShareUrl} onFocus={event => event.currentTarget.select()} />}
           </div>
-          <a className="sponsor-banner-link" href={currentAd.linkUrl} target="_blank" rel="noopener noreferrer">
-            {currentAd.linkLabel || "Learn more"} <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
+          {activeAd === 2
+            ? <button type="button" className="sponsor-banner-link" onClick={() => void shareApp()} data-testid="button-share-app-ad">
+                {currentAd.linkLabel} <Share2 size={14} aria-hidden="true" />
+              </button>
+            : <a className="sponsor-banner-link" href={currentAd.linkUrl} target="_blank" rel="noopener noreferrer">
+                {currentAd.linkLabel || "Learn more"} <ArrowUpRight size={14} aria-hidden="true" />
+              </a>}
         </div>
         <div className="sponsor-ad-controls" aria-label="Advertisement controls">
           <button type="button" aria-label="Previous advertisement" data-testid="button-previous-ad" onClick={() => setActiveAd((activeAd + ads.length - 1) % ads.length)}>
