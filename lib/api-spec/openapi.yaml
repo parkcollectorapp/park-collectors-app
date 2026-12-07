@@ -16,6 +16,9 @@
     "/marketplace/bundle-links": {
       "get":{"operationId":"getMarketplaceBundleLink","parameters":[{"name":"token","in":"query","required":true,"schema":{"type":"string","minLength":40,"maxLength":5000}}],"responses":{"200":{"description":"Verified, currently available seller bundle and its private item prices","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLink"}}}}}}
     },
+    "/marketplace/bundle-links/{token}/decision": {
+      "post":{"operationId":"decideMarketplaceBundleLink","parameters":[{"name":"token","in":"path","required":true,"schema":{"type":"string","minLength":52,"maxLength":100}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleDecisionInput"}}}},"responses":{"200":{"description":"Saved buyer decision for a seller bundle","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLink"}}}},"409":{"description":"Bundle was updated or is no longer available"}}}
+    },
     "/marketplace/listings/{id}/view": {
       "post":{"operationId":"recordMarketplaceListingView","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Current unique view count for this listing","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingEngagement"}}}}}}
     },
@@ -887,7 +890,11 @@
       "post": {"operationId":"onboardSeller","responses":{"200":{"description":"Stripe Express onboarding link","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
     },
     "/collectors/marketplace/bundle-links": {
-      "post":{"operationId":"createMarketplaceBundleLink","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLinkInput"}}}},"responses":{"200":{"description":"Signed bundle link that preserves the seller's per-item prices","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLinkCreated"}}}}}}
+      "get":{"operationId":"getMyMarketplaceBundleLinks","responses":{"200":{"description":"Saved bundle links created by the signed-in seller","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/SavedMarketplaceBundleLink"}}}}}}},
+      "post":{"operationId":"createMarketplaceBundleLink","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLinkInput"}}}},"responses":{"200":{"description":"Saved bundle link that preserves the seller's per-item prices","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLinkCreated"}}}}}}
+    },
+    "/collectors/marketplace/bundle-links/{id}": {
+      "patch":{"operationId":"updateMarketplaceBundleLink","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","minimum":1}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLinkUpdateInput"}}}},"responses":{"200":{"description":"Updated saved bundle, ready for buyer review again","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SavedMarketplaceBundleLink"}}}},"409":{"description":"Bundle changed or cannot be revised"}}}
     },
     "/collectors/marketplace/listings/{id}/checkout": {
       "post": {"operationId":"checkoutListing","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceCheckoutInput"}}}},"responses":{"200":{"description":"Buyer Checkout URL","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
@@ -2412,13 +2419,22 @@
         "type":"object","required":["items"],"properties":{"items":{"type":"array","minItems":2,"maxItems":20,"items":{"$ref":"#/components/schemas/MarketplaceBundleLinkInputItem"}}}
       },
       "MarketplaceBundleLinkCreated": {
-        "type":"object","required":["token"],"properties":{"token":{"type":"string","minLength":40,"maxLength":5000}}
+        "type":"object","required":["id","token"],"properties":{"id":{"type":"integer","minimum":1},"token":{"type":"string","minLength":52,"maxLength":100}}
       },
       "MarketplaceBundleLinkItem": {
         "type":"object","required":["listingId","priceCents"],"properties":{"listingId":{"type":"integer","minimum":1},"priceCents":{"type":"integer","minimum":1,"maximum":99999999}}
       },
       "MarketplaceBundleLink": {
-        "type":"object","required":["sellerName","items"],"properties":{"sellerName":{"type":"string"},"items":{"type":"array","minItems":2,"maxItems":20,"items":{"$ref":"#/components/schemas/MarketplaceBundleLinkItem"}}}
+        "type":"object","required":["sellerName","items","status","buyerNote","version"],"properties":{"sellerName":{"type":"string"},"items":{"type":"array","minItems":2,"maxItems":20,"items":{"$ref":"#/components/schemas/MarketplaceBundleLinkItem"}},"status":{"type":"string","enum":["legacy","pending","approved","changes_requested"]},"buyerNote":{"type":"string","maxLength":1000},"version":{"type":"integer","minimum":1}}
+      },
+      "MarketplaceBundleDecisionInput": {
+        "type":"object","required":["version","action"],"properties":{"version":{"type":"integer","minimum":1},"action":{"type":"string","enum":["approve","request_changes"]},"note":{"type":"string","minLength":1,"maxLength":1000}}
+      },
+      "SavedMarketplaceBundleLink": {
+        "type":"object","required":["id","token","status","buyerNote","version","items","createdAt","updatedAt"],"properties":{"id":{"type":"integer","minimum":1},"token":{"type":"string","minLength":52,"maxLength":100},"status":{"type":"string","enum":["pending","approved","changes_requested"]},"buyerNote":{"type":"string","maxLength":1000},"version":{"type":"integer","minimum":1},"items":{"type":"array","minItems":2,"maxItems":20,"items":{"$ref":"#/components/schemas/MarketplaceBundleLinkItem"}},"createdAt":{"type":"string","format":"date-time"},"updatedAt":{"type":"string","format":"date-time"}}
+      },
+      "MarketplaceBundleLinkUpdateInput": {
+        "type":"object","required":["version","items"],"properties":{"version":{"type":"integer","minimum":1},"items":{"type":"array","minItems":2,"maxItems":20,"items":{"$ref":"#/components/schemas/MarketplaceBundleLinkInputItem"}}}
       },
       "GuestOrderAccessInput": {
         "type":"object","required":["orderId","token"],

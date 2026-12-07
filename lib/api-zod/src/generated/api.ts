@@ -57,6 +57,9 @@ export const getMarketplaceBundleLinkResponseItemsItemPriceCentsMax = 99999999;
 export const getMarketplaceBundleLinkResponseItemsMin = 2;
 export const getMarketplaceBundleLinkResponseItemsMax = 20;
 
+export const getMarketplaceBundleLinkResponseBuyerNoteMax = 1000;
+
+
 
 
 export const GetMarketplaceBundleLinkResponse = zod.object({
@@ -64,7 +67,53 @@ export const GetMarketplaceBundleLinkResponse = zod.object({
   "items": zod.array(zod.object({
   "listingId": zod.int().min(1),
   "priceCents": zod.int().min(1).max(getMarketplaceBundleLinkResponseItemsItemPriceCentsMax)
-})).min(getMarketplaceBundleLinkResponseItemsMin).max(getMarketplaceBundleLinkResponseItemsMax)
+})).min(getMarketplaceBundleLinkResponseItemsMin).max(getMarketplaceBundleLinkResponseItemsMax),
+  "status": zod.enum(['legacy', 'pending', 'approved', 'changes_requested']),
+  "buyerNote": zod.string().max(getMarketplaceBundleLinkResponseBuyerNoteMax),
+  "version": zod.int().min(1)
+})
+
+
+export const decideMarketplaceBundleLinkPathTokenMin = 52;
+export const decideMarketplaceBundleLinkPathTokenMax = 100;
+
+
+
+export const DecideMarketplaceBundleLinkParams = zod.object({
+  "token": zod.coerce.string().min(decideMarketplaceBundleLinkPathTokenMin).max(decideMarketplaceBundleLinkPathTokenMax)
+})
+
+
+export const decideMarketplaceBundleLinkBodyNoteMax = 1000;
+
+
+
+export const DecideMarketplaceBundleLinkBody = zod.object({
+  "version": zod.int().min(1),
+  "action": zod.enum(['approve', 'request_changes']),
+  "note": zod.string().min(1).max(decideMarketplaceBundleLinkBodyNoteMax).optional()
+})
+
+
+export const decideMarketplaceBundleLinkResponseItemsItemPriceCentsMax = 99999999;
+
+export const decideMarketplaceBundleLinkResponseItemsMin = 2;
+export const decideMarketplaceBundleLinkResponseItemsMax = 20;
+
+export const decideMarketplaceBundleLinkResponseBuyerNoteMax = 1000;
+
+
+
+
+export const DecideMarketplaceBundleLinkResponse = zod.object({
+  "sellerName": zod.string(),
+  "items": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "priceCents": zod.int().min(1).max(decideMarketplaceBundleLinkResponseItemsItemPriceCentsMax)
+})).min(decideMarketplaceBundleLinkResponseItemsMin).max(decideMarketplaceBundleLinkResponseItemsMax),
+  "status": zod.enum(['legacy', 'pending', 'approved', 'changes_requested']),
+  "buyerNote": zod.string().max(decideMarketplaceBundleLinkResponseBuyerNoteMax),
+  "version": zod.int().min(1)
 })
 
 
@@ -3040,6 +3089,37 @@ export const OnboardSellerResponse = zod.object({
 
 
 
+export const getMyMarketplaceBundleLinksResponseTokenMin = 52;
+export const getMyMarketplaceBundleLinksResponseTokenMax = 100;
+
+export const getMyMarketplaceBundleLinksResponseBuyerNoteMax = 1000;
+
+
+
+export const getMyMarketplaceBundleLinksResponseItemsItemPriceCentsMax = 99999999;
+
+export const getMyMarketplaceBundleLinksResponseItemsMin = 2;
+export const getMyMarketplaceBundleLinksResponseItemsMax = 20;
+
+
+
+export const GetMyMarketplaceBundleLinksResponseItem = zod.object({
+  "id": zod.int().min(1),
+  "token": zod.string().min(getMyMarketplaceBundleLinksResponseTokenMin).max(getMyMarketplaceBundleLinksResponseTokenMax),
+  "status": zod.enum(['pending', 'approved', 'changes_requested']),
+  "buyerNote": zod.string().max(getMyMarketplaceBundleLinksResponseBuyerNoteMax),
+  "version": zod.int().min(1),
+  "items": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "priceCents": zod.int().min(1).max(getMyMarketplaceBundleLinksResponseItemsItemPriceCentsMax)
+})).min(getMyMarketplaceBundleLinksResponseItemsMin).max(getMyMarketplaceBundleLinksResponseItemsMax),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const GetMyMarketplaceBundleLinksResponse = zod.array(GetMyMarketplaceBundleLinksResponseItem)
+
+
+
 export const createMarketplaceBundleLinkBodyItemsItemPriceCentsMax = 99999999;
 
 export const createMarketplaceBundleLinkBodyItemsMin = 2;
@@ -3054,13 +3134,69 @@ export const CreateMarketplaceBundleLinkBody = zod.object({
 })).min(createMarketplaceBundleLinkBodyItemsMin).max(createMarketplaceBundleLinkBodyItemsMax)
 })
 
-export const createMarketplaceBundleLinkResponseTokenMin = 40;
-export const createMarketplaceBundleLinkResponseTokenMax = 5000;
+
+export const createMarketplaceBundleLinkResponseTokenMin = 52;
+export const createMarketplaceBundleLinkResponseTokenMax = 100;
 
 
 
 export const CreateMarketplaceBundleLinkResponse = zod.object({
+  "id": zod.int().min(1),
   "token": zod.string().min(createMarketplaceBundleLinkResponseTokenMin).max(createMarketplaceBundleLinkResponseTokenMax)
+})
+
+
+
+
+
+export const UpdateMarketplaceBundleLinkParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+
+export const updateMarketplaceBundleLinkBodyItemsItemPriceCentsMax = 99999999;
+
+export const updateMarketplaceBundleLinkBodyItemsMin = 2;
+export const updateMarketplaceBundleLinkBodyItemsMax = 20;
+
+
+
+export const UpdateMarketplaceBundleLinkBody = zod.object({
+  "version": zod.int().min(1),
+  "items": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "priceCents": zod.int().min(1).max(updateMarketplaceBundleLinkBodyItemsItemPriceCentsMax)
+})).min(updateMarketplaceBundleLinkBodyItemsMin).max(updateMarketplaceBundleLinkBodyItemsMax)
+})
+
+
+export const updateMarketplaceBundleLinkResponseTokenMin = 52;
+export const updateMarketplaceBundleLinkResponseTokenMax = 100;
+
+export const updateMarketplaceBundleLinkResponseBuyerNoteMax = 1000;
+
+
+
+export const updateMarketplaceBundleLinkResponseItemsItemPriceCentsMax = 99999999;
+
+export const updateMarketplaceBundleLinkResponseItemsMin = 2;
+export const updateMarketplaceBundleLinkResponseItemsMax = 20;
+
+
+
+export const UpdateMarketplaceBundleLinkResponse = zod.object({
+  "id": zod.int().min(1),
+  "token": zod.string().min(updateMarketplaceBundleLinkResponseTokenMin).max(updateMarketplaceBundleLinkResponseTokenMax),
+  "status": zod.enum(['pending', 'approved', 'changes_requested']),
+  "buyerNote": zod.string().max(updateMarketplaceBundleLinkResponseBuyerNoteMax),
+  "version": zod.int().min(1),
+  "items": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "priceCents": zod.int().min(1).max(updateMarketplaceBundleLinkResponseItemsItemPriceCentsMax)
+})).min(updateMarketplaceBundleLinkResponseItemsMin).max(updateMarketplaceBundleLinkResponseItemsMax),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 
 

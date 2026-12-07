@@ -6,9 +6,11 @@
  */
 
 export interface MarketplaceBundleLinkCreated {
+  /** @minimum 1 */
+  id: number;
   /**
-     * @minLength 40
-     * @maxLength 5000
+     * @minLength 52
+     * @maxLength 100
      */
   token: string;
 }

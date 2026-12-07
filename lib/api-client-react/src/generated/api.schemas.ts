@@ -1955,9 +1955,11 @@ export interface MarketplaceBundleLinkInput {
 }
 
 export interface MarketplaceBundleLinkCreated {
+  /** @minimum 1 */
+  id: number;
   /**
-     * @minLength 40
-     * @maxLength 5000
+     * @minLength 52
+     * @maxLength 100
      */
   token: string;
 }
@@ -1972,6 +1974,16 @@ export interface MarketplaceBundleLinkItem {
   priceCents: number;
 }
 
+export type MarketplaceBundleLinkStatus = typeof MarketplaceBundleLinkStatus[keyof typeof MarketplaceBundleLinkStatus];
+
+
+export const MarketplaceBundleLinkStatus = {
+  legacy: 'legacy',
+  pending: 'pending',
+  approved: 'approved',
+  changes_requested: 'changes_requested',
+} as const;
+
 export interface MarketplaceBundleLink {
   sellerName: string;
   /**
@@ -1979,6 +1991,71 @@ export interface MarketplaceBundleLink {
      * @maxItems 20
      */
   items: MarketplaceBundleLinkItem[];
+  status: MarketplaceBundleLinkStatus;
+  /** @maxLength 1000 */
+  buyerNote: string;
+  /** @minimum 1 */
+  version: number;
+}
+
+export type MarketplaceBundleDecisionInputAction = typeof MarketplaceBundleDecisionInputAction[keyof typeof MarketplaceBundleDecisionInputAction];
+
+
+export const MarketplaceBundleDecisionInputAction = {
+  approve: 'approve',
+  request_changes: 'request_changes',
+} as const;
+
+export interface MarketplaceBundleDecisionInput {
+  /** @minimum 1 */
+  version: number;
+  action: MarketplaceBundleDecisionInputAction;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  note?: string;
+}
+
+export type SavedMarketplaceBundleLinkStatus = typeof SavedMarketplaceBundleLinkStatus[keyof typeof SavedMarketplaceBundleLinkStatus];
+
+
+export const SavedMarketplaceBundleLinkStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  changes_requested: 'changes_requested',
+} as const;
+
+export interface SavedMarketplaceBundleLink {
+  /** @minimum 1 */
+  id: number;
+  /**
+     * @minLength 52
+     * @maxLength 100
+     */
+  token: string;
+  status: SavedMarketplaceBundleLinkStatus;
+  /** @maxLength 1000 */
+  buyerNote: string;
+  /** @minimum 1 */
+  version: number;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     */
+  items: MarketplaceBundleLinkItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MarketplaceBundleLinkUpdateInput {
+  /** @minimum 1 */
+  version: number;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     */
+  items: MarketplaceBundleLinkInputItem[];
 }
 
 export interface GuestOrderAccessInput {

@@ -28,6 +28,22 @@
 .bundle-review .text-button { align-self:flex-start; font-size:11px; }
 .bundle-checkout-items { list-style:none; padding:0; margin:0 0 12px; display:flex; flex-direction:column; gap:4px; font-size:12px; color:#ddd4b9; }
 .bundle-checkout-items li { display:flex; justify-content:space-between; gap:10px; }
+.bundle-saved { margin:0 0 22px; }
+.bundle-saved h3 { margin:6px 0 12px; color:#f4e6bf; font-size:22px; font-weight:400; }
+.bundle-saved-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px; }
+.bundle-saved-card { display:flex; flex-direction:column; gap:10px; padding:14px; border:1px solid rgba(207,171,83,.3); border-radius:14px; background:rgba(23,22,47,.72); }
+.bundle-saved-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#f0d481; font-size:12px; }
+.bundle-saved-card ul { display:flex; flex-direction:column; gap:4px; list-style:none; padding:0; margin:0; }
+.bundle-saved-card li,.bundle-revision .bundle-price-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; color:#e4dcc4; font-size:12px; border-bottom:1px solid rgba(203,174,101,.14); }
+.bundle-saved-card li span { min-width:0; }
+.bundle-saved-card li strong { flex:none; color:#f0d481; }
+.bundle-buyer-note { margin:0; padding:10px; border-radius:10px; background:rgba(224,191,100,.08); color:#e3d8bb; font-size:12px; }
+.bundle-revision { display:flex; flex-direction:column; gap:8px; }
+.bundle-revision-actions,.bundle-review-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.bundle-buyer-review { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+.bundle-request-form { display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid rgba(207,171,83,.25); border-radius:12px; }
+.bundle-request-form label { color:#e4dcc4; font-size:12px; }
+.bundle-request-form textarea { min-height:88px; resize:vertical; }
 @media (max-width:767px) { .bundle-body { grid-template-columns:1fr; } .bundle-review { position:static; } }
 .checkout-modal { width:min(600px,100%); }
 .checkout-lines,.cross-sell ul { list-style:none; padding:0; margin:0 0 12px; display:flex; flex-direction:column; gap:8px; }

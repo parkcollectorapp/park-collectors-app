@@ -81,9 +81,11 @@ import type {
   ListingReviewResult,
   ListingWithdrawalInput,
   ListingWithdrawalReport,
+  MarketplaceBundleDecisionInput,
   MarketplaceBundleLink,
   MarketplaceBundleLinkCreated,
   MarketplaceBundleLinkInput,
+  MarketplaceBundleLinkUpdateInput,
   MarketplaceCheckoutInput,
   MarketplaceLabelPurchase,
   MarketplaceLabelQuote,
@@ -144,6 +146,7 @@ import type {
   ReviewerAccessError,
   ReviewerCredentials,
   ReviewerTicket,
+  SavedMarketplaceBundleLink,
   SearchChatMembersParams,
   SellerPayoutStatus,
   SellerReview,
@@ -334,6 +337,89 @@ export function useGetMarketplaceBundleLink<TData = Awaited<ReturnType<typeof ge
 
 
 
+
+export const getDecideMarketplaceBundleLinkUrl = (token: string,) => {
+
+
+
+
+  return `/api/marketplace/bundle-links/${token}/decision`
+}
+
+export const decideMarketplaceBundleLink = async (token: string,
+    marketplaceBundleDecisionInput: MarketplaceBundleDecisionInput, options?: Parameters<typeof customFetch>[1]): Promise<MarketplaceBundleLink> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MarketplaceBundleLink>(getDecideMarketplaceBundleLinkUrl(token),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(marketplaceBundleDecisionInput)
+  }
+);}
+
+
+
+
+
+export const getDecideMarketplaceBundleLinkMutationKey = () => ['decideMarketplaceBundleLink'] as const;
+
+export const getDecideMarketplaceBundleLinkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideMarketplaceBundleLink>>, TError,DecideMarketplaceBundleLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof decideMarketplaceBundleLink>>, TError,DecideMarketplaceBundleLinkMutationVariables, TContext> => {
+
+const mutationKey = getDecideMarketplaceBundleLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decideMarketplaceBundleLink>>, DecideMarketplaceBundleLinkMutationVariables> = (props) => {
+          const {token,data} = props ?? {};
+
+          return  decideMarketplaceBundleLink(token,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DecideMarketplaceBundleLinkMutationResult = NonNullable<Awaited<ReturnType<typeof decideMarketplaceBundleLink>>>
+    export type DecideMarketplaceBundleLinkMutationBody = BodyType<MarketplaceBundleDecisionInput>
+    export type DecideMarketplaceBundleLinkMutationError = ErrorType<void>
+    export type DecideMarketplaceBundleLinkMutationVariables = {token: string;data: BodyType<MarketplaceBundleDecisionInput>}
+
+    export const useDecideMarketplaceBundleLink = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideMarketplaceBundleLink>>, TError,DecideMarketplaceBundleLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof decideMarketplaceBundleLink>>,
+        TError,
+        DecideMarketplaceBundleLinkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDecideMarketplaceBundleLinkMutationOptions(options));
+    }
 
 export const getRecordMarketplaceListingViewUrl = (id: string,) => {
 
@@ -7688,6 +7774,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getOnboardSellerMutationOptions(options));
     }
 
+export const getGetMyMarketplaceBundleLinksUrl = () => {
+
+
+
+
+  return `/api/collectors/marketplace/bundle-links`
+}
+
+export const getMyMarketplaceBundleLinks = async ( options?: Parameters<typeof customFetch>[1]): Promise<SavedMarketplaceBundleLink[]> => {
+
+  return customFetch<SavedMarketplaceBundleLink[]>(getGetMyMarketplaceBundleLinksUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyMarketplaceBundleLinksQueryKey = () => {
+    return [
+    `/api/collectors/marketplace/bundle-links`
+    ] as const;
+    }
+
+
+export const getGetMyMarketplaceBundleLinksQueryOptions = <TData = Awaited<ReturnType<typeof getMyMarketplaceBundleLinks>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyMarketplaceBundleLinks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyMarketplaceBundleLinksQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyMarketplaceBundleLinks>>> = ({ signal }) => getMyMarketplaceBundleLinks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyMarketplaceBundleLinks>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyMarketplaceBundleLinksQueryResult = NonNullable<Awaited<ReturnType<typeof getMyMarketplaceBundleLinks>>>
+export type GetMyMarketplaceBundleLinksQueryError = ErrorType<unknown>
+
+
+
+export function useGetMyMarketplaceBundleLinks<TData = Awaited<ReturnType<typeof getMyMarketplaceBundleLinks>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyMarketplaceBundleLinks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyMarketplaceBundleLinksQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getCreateMarketplaceBundleLinkUrl = () => {
 
 
@@ -7768,6 +7925,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCreateMarketplaceBundleLinkMutationOptions(options));
+    }
+
+export const getUpdateMarketplaceBundleLinkUrl = (id: number,) => {
+
+
+
+
+  return `/api/collectors/marketplace/bundle-links/${id}`
+}
+
+export const updateMarketplaceBundleLink = async (id: number,
+    marketplaceBundleLinkUpdateInput: MarketplaceBundleLinkUpdateInput, options?: Parameters<typeof customFetch>[1]): Promise<SavedMarketplaceBundleLink> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SavedMarketplaceBundleLink>(getUpdateMarketplaceBundleLinkUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(marketplaceBundleLinkUpdateInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateMarketplaceBundleLinkMutationKey = () => ['updateMarketplaceBundleLink'] as const;
+
+export const getUpdateMarketplaceBundleLinkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMarketplaceBundleLink>>, TError,UpdateMarketplaceBundleLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMarketplaceBundleLink>>, TError,UpdateMarketplaceBundleLinkMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMarketplaceBundleLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMarketplaceBundleLink>>, UpdateMarketplaceBundleLinkMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateMarketplaceBundleLink(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMarketplaceBundleLinkMutationResult = NonNullable<Awaited<ReturnType<typeof updateMarketplaceBundleLink>>>
+    export type UpdateMarketplaceBundleLinkMutationBody = BodyType<MarketplaceBundleLinkUpdateInput>
+    export type UpdateMarketplaceBundleLinkMutationError = ErrorType<void>
+    export type UpdateMarketplaceBundleLinkMutationVariables = {id: number;data: BodyType<MarketplaceBundleLinkUpdateInput>}
+
+    export const useUpdateMarketplaceBundleLink = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMarketplaceBundleLink>>, TError,UpdateMarketplaceBundleLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMarketplaceBundleLink>>,
+        TError,
+        UpdateMarketplaceBundleLinkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMarketplaceBundleLinkMutationOptions(options));
     }
 
 export const getCheckoutListingUrl = (id: string,) => {

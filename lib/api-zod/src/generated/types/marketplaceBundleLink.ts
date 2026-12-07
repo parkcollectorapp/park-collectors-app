@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { MarketplaceBundleLinkItem } from './marketplaceBundleLinkItem';
+import type { MarketplaceBundleLinkStatus } from './marketplaceBundleLinkStatus';
 
 export interface MarketplaceBundleLink {
   sellerName: string;
@@ -13,4 +14,9 @@ export interface MarketplaceBundleLink {
      * @maxItems 20
      */
   items: MarketplaceBundleLinkItem[];
+  status: MarketplaceBundleLinkStatus;
+  /** @maxLength 1000 */
+  buyerNote: string;
+  /** @minimum 1 */
+  version: number;
 }

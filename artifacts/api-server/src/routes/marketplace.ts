@@ -32,8 +32,14 @@ import {
   ReassignMarketplaceOrderParams, ReassignMarketplaceOrderBody, ReassignMarketplaceOrderResponse,
 } from "@workspace/api-zod";
 import { orderReassignmentOptions, reassignMarketplaceOrder } from "../lib/orderReassignment";
-import { CreateMarketplaceBundleLinkBody, CreateMarketplaceBundleLinkResponse } from "@workspace/api-zod";
-import { createMarketplaceBundleToken } from "../lib/marketplaceBundleLinks";
+import {
+  CreateMarketplaceBundleLinkBody, CreateMarketplaceBundleLinkResponse,
+  GetMyMarketplaceBundleLinksResponse, UpdateMarketplaceBundleLinkParams,
+  UpdateMarketplaceBundleLinkBody, UpdateMarketplaceBundleLinkResponse,
+} from "@workspace/api-zod";
+import {
+  createMarketplaceBundleRequest, listMarketplaceBundleRequests, updateMarketplaceBundleRequest,
+} from "../lib/marketplaceBundleLinks";
 
 const router = Router();
 
@@ -68,12 +74,28 @@ router.post("/collectors/marketplace/bundle-links", run(async (req,res) => {
   const body = CreateMarketplaceBundleLinkBody.safeParse(req.body);
   if (!body.success) throw new MarketplaceError("Choose 2–20 listings and set a valid price for each one.", 400);
   const sql = await pool.connect();
-  let token: string;
+  let created;
   try {
-    token = await createMarketplaceBundleToken(sql, viewer.id, body.data.items);
+    created = await createMarketplaceBundleRequest(sql, viewer.id, body.data.items);
   } finally { sql.release(); }
-  res.json(CreateMarketplaceBundleLinkResponse.parse({ token }));
-}, "The seller bundle link could not be created. Refresh your listings and try again."));
+  res.json(CreateMarketplaceBundleLinkResponse.parse({ id: created.id, token: created.token }));
+}, "The seller bundle could not be saved. Refresh your listings and try again."));
+router.get("/collectors/marketplace/bundle-links", run(async (req,res) => {
+  const viewer = await member(req);
+  res.json(GetMyMarketplaceBundleLinksResponse.parse(await listMarketplaceBundleRequests(pool, viewer.id)));
+}));
+router.patch("/collectors/marketplace/bundle-links/:id", run(async (req,res) => {
+  const viewer = await member(req); originFor(req);
+  const params = UpdateMarketplaceBundleLinkParams.safeParse(req.params);
+  const body = UpdateMarketplaceBundleLinkBody.safeParse(req.body);
+  if (!params.success || !body.success) throw new MarketplaceError("Refresh and enter a valid revised bundle.",400);
+  const sql = await pool.connect();
+  let updated;
+  try {
+    updated = await updateMarketplaceBundleRequest(sql, viewer.id, params.data.id, body.data.version, body.data.items);
+  } finally { sql.release(); }
+  res.json(UpdateMarketplaceBundleLinkResponse.parse(updated));
+}));
 router.get("/collectors/admin/marketplace/offers", run(async (req,res) => {
   const viewer = await member(req);
   if (!viewer.admin) throw new MarketplaceError("Owner access is required.", 403);

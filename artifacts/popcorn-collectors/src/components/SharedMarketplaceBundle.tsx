@@ -1,5 +1,9 @@
-import { lazy, Suspense, useState } from 'react';
-import { getGetMarketplaceBundleLinkQueryKey, useGetMarketplaceBundleLink, type Listing } from '@workspace/api-client-react';
+import { lazy, Suspense, useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  getGetMarketplaceBundleLinkQueryKey, useDecideMarketplaceBundleLink,
+  useGetMarketplaceBundleLink, type Listing,
+} from '@workspace/api-client-react';
 import { marketplacePhotoUrl } from '@/lib/marketplacePhotoUrl';
 import { centsLabel } from '@/lib/marketplaceMoney';
 import { listingTitle, stockOf, BUNDLE_MAX, BUNDLE_MIN, validBundle } from '@/lib/marketplaceBundle';
@@ -29,10 +33,15 @@ export function SharedMarketplaceBundle({ listings, ids, token, guest, meId }: {
   guest: boolean;
   meId?: string;
 }) {
+  const queryClient = useQueryClient();
   const [checkout, setCheckout] = useState(false);
+  const [requestFormOpen, setRequestFormOpen] = useState(false);
+  const [requestNote, setRequestNote] = useState('');
+  const [decisionError, setDecisionError] = useState('');
+  const decide = useDecideMarketplaceBundleLink();
   const link = useGetMarketplaceBundleLink(
     { token: token ?? '' },
-    { query: { queryKey: getGetMarketplaceBundleLinkQueryKey({ token: token ?? '' }), enabled: Boolean(token), retry: false, refetchOnMount: 'always' } },
+    { query: { queryKey: getGetMarketplaceBundleLinkQueryKey({ token: token ?? '' }), enabled: Boolean(token), retry: false, refetchOnMount: 'always', refetchInterval: 10_000 } },
   );
   const linkItems = token ? link.data?.items : undefined;
   const selectedIds = token ? (linkItems ?? []).map(item => item.listingId) : ids ?? [];
@@ -54,6 +63,27 @@ export function SharedMarketplaceBundle({ listings, ids, token, guest, meId }: {
     mixedOwners || mixedZip || !validBundle(selected);
   const totalCents = selected.reduce((sum, item) => sum + Math.round(Number(item.price) * 100), 0);
   const isOwn = Boolean(meId && selected.some(item => item.memberId === meId));
+  const status = link.data?.status ?? 'legacy';
+  const savedReview = Boolean(token && status !== 'legacy');
+  const canReview = savedReview && status === 'pending' && !isOwn;
+  const canCheckout = !isOwn && (!savedReview || status === 'approved');
+  const submitDecision = (action: 'approve' | 'request_changes', event?: FormEvent) => {
+    event?.preventDefault();
+    if (!token || !link.data || decide.isPending) return;
+    if (action === 'request_changes' && !requestNote.trim()) {
+      setDecisionError('Add a note describing what you would like changed.');
+      return;
+    }
+    setDecisionError('');
+    decide.mutate({ token, data: { version: link.data.version, action, ...(action === 'request_changes' ? { note: requestNote.trim() } : {}) } }, {
+      onSuccess: () => {
+        setRequestFormOpen(false);
+        setRequestNote('');
+        void queryClient.invalidateQueries({ queryKey: getGetMarketplaceBundleLinkQueryKey({ token }) });
+      },
+      onError: error => setDecisionError(error instanceof Error ? error.message : 'Your response could not be saved. Refresh the bundle and try again.'),
+    });
+  };
 
   return <section className="bundle-panel surface" data-testid="section-shared-marketplace-bundle">
     <div className="bundle-head">
@@ -75,14 +105,35 @@ export function SharedMarketplaceBundle({ listings, ids, token, guest, meId }: {
             <div className="checkout-line-main"><strong>{listingTitle(item)}</strong><small>{centsLabel(Math.round(Number(item.price) * 100))} · {stockOf(item)} available</small></div>
           </li>)}</ul>
           <div className="money-row"><span>Bundle item total</span><strong data-testid="text-shared-bundle-total">{centsLabel(totalCents)}</strong></div>
-          <p className="order-meta">{token
-            ? 'The seller’s item-by-item prices are set for this bundle link. They remain valid while the listings are unchanged and available.'
-            : 'This older bundle link uses current listing prices.'} Items are not reserved. Shipping is calculated after you enter a delivery ZIP.</p>
+          <p className="order-meta">{savedReview
+            ? 'The seller’s item-by-item prices are saved with this bundle. Items are not reserved, and checkout rechecks availability.'
+            : token
+              ? 'This older bundle link uses seller-set item prices. Items are not reserved, and checkout rechecks availability.'
+              : 'This older bundle link uses current listing prices. Items are not reserved.'} Shipping is calculated after you enter a delivery ZIP.</p>
           {isOwn
             ? <p className="order-meta">You can’t purchase your own listings.</p>
-            : <button type="button" className="button-gold" onClick={() => setCheckout(true)} data-testid="button-checkout-shared-bundle">Calculate shipping &amp; buy bundle</button>}
+            : savedReview && status === 'pending'
+              ? <div className="bundle-buyer-review" data-testid="section-buyer-bundle-review">
+                  <p className="order-meta">Choose whether to approve this bundle or ask the seller for a change. You can still check out as a guest after approval.</p>
+                  <div className="bundle-review-actions">
+                    <button type="button" className="button-gold" disabled={decide.isPending} onClick={() => submitDecision('approve')} data-testid="button-approve-shared-bundle">{decide.isPending ? 'Saving…' : 'Approve bundle'}</button>
+                    <button type="button" className="button-quiet" disabled={decide.isPending} onClick={() => { setDecisionError(''); setRequestFormOpen(open => !open); }} data-testid="button-request-bundle-changes">Request changes</button>
+                  </div>
+                  {requestFormOpen && <form className="bundle-request-form" onSubmit={event => submitDecision('request_changes', event)}>
+                    <label htmlFor="bundle-request-note">What should the seller change?</label>
+                    <textarea id="bundle-request-note" className="input-night" maxLength={1000} value={requestNote} onChange={event => setRequestNote(event.target.value)} data-testid="input-bundle-request-note" />
+                    <button type="submit" className="button-gold" disabled={decide.isPending} data-testid="button-send-bundle-change-request">{decide.isPending ? 'Sending…' : 'Send request'}</button>
+                  </form>}
+                  {decisionError && <p className="form-error" role="alert">{decisionError}</p>}
+                </div>
+              : savedReview && status === 'changes_requested'
+                ? <p className="order-meta" role="status" data-testid="status-bundle-changes-requested">Your change request was sent to the seller. This link will show the revised bundle when it’s ready.</p>
+                : <>
+                    {savedReview && status === 'approved' && <p className="order-meta" role="status" data-testid="status-bundle-approved">You approved this bundle. Continue to checkout when you’re ready; approval does not reserve the items.</p>}
+                    {canCheckout && <button type="button" className="button-gold" onClick={() => setCheckout(true)} data-testid="button-checkout-shared-bundle">Calculate shipping &amp; buy bundle</button>}
+                  </>}
         </>}
-    {checkout && !invalid && !isOwn && <Suspense fallback={<p role="status">Preparing secure checkout…</p>}>
+    {checkout && !invalid && canCheckout && <Suspense fallback={<p role="status">Preparing secure checkout…</p>}>
       <MarketplaceCheckout listing={selected[0]} bundleListings={selected} bundleToken={token} guest={guest} meId={meId} marketplaceListings={listings} close={() => setCheckout(false)} />
     </Suspense>}
   </section>;

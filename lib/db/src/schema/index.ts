@@ -23,6 +23,7 @@ export * from "./referenceCollections";
 export * from "./catalogDiscoveries";
 export * from "./releaseResearch";
 export * from "./marketplaceOffers";
+export * from "./marketplaceBundleLinks";
 export * from "./listingEngagement";
 
 export const referralCodesTable = pgTable("referral_codes", {

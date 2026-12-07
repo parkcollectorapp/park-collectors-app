@@ -8,7 +8,7 @@ import {
   GetPublicMarketplaceListingsResponse, SetMarketplaceListingFavoriteBody,
   SetMarketplaceListingFavoriteResponse, RecordMarketplaceListingViewResponse,
   QuoteGuestListingShippingBody, GetMarketplaceBundleLinkQueryParams,
-  GetMarketplaceBundleLinkResponse,
+  GetMarketplaceBundleLinkResponse, DecideMarketplaceBundleLinkParams, DecideMarketplaceBundleLinkBody,
 } from "@workspace/api-zod";
 import { MarketplaceError } from "../lib/marketplacePolicy";
 import { hasCompletedCollectorProfile } from "../lib/collectorProfileAccess";
@@ -24,7 +24,7 @@ import { SELLER_PHOTO_RULE_STARTED_AT } from "../lib/listingPhotos";
 import { currentUserId } from "../lib/collectorAccess";
 import { publicListingText } from "../lib/publicListingText";
 import { getOrCreateListingThumbnail } from "../lib/listingPhotoVariants";
-import { verifyMarketplaceBundleLink } from "../lib/marketplaceBundleLinks";
+import { decideMarketplaceBundleRequest, verifyMarketplaceBundleLink } from "../lib/marketplaceBundleLinks";
 
 const router = Router();
 const storage = new ObjectStorageService();
@@ -114,6 +114,23 @@ router.get("/bundle-links", routeFailure(async (req, res) => {
   res.json(GetMarketplaceBundleLinkResponse.parse({
     sellerName: bundle.sellerName,
     items: bundle.items,
+    status: bundle.status,
+    buyerNote: bundle.buyerNote,
+    version: bundle.version,
+  }));
+}));
+
+router.post("/bundle-links/:token/decision", routeFailure(async (req, res) => {
+  const params = DecideMarketplaceBundleLinkParams.safeParse(req.params);
+  const body = DecideMarketplaceBundleLinkBody.safeParse(req.body);
+  if (!params.success || !body.success) throw new MarketplaceError("Choose approve or request changes and refresh the bundle.",400);
+  const result = await decideMarketplaceBundleRequest(pool, params.data.token, body.data);
+  res.json(GetMarketplaceBundleLinkResponse.parse({
+    sellerName: result.sellerName,
+    items: result.items,
+    status: result.status,
+    buyerNote: result.buyerNote,
+    version: result.version,
   }));
 }));
 

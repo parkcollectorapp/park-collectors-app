@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'react';
-import { useCreateMarketplaceBundleLink, type Listing } from '@workspace/api-client-react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  getGetMyMarketplaceBundleLinksQueryKey, useCreateMarketplaceBundleLink,
+  useGetMyMarketplaceBundleLinks, useUpdateMarketplaceBundleLink,
+  type Listing, type SavedMarketplaceBundleLink,
+} from '@workspace/api-client-react';
 import { Link2, Package, Share2 } from 'lucide-react';
 import { centsLabel } from '@/lib/marketplaceMoney';
 import { BUNDLE_MAX, BUNDLE_MIN, listingTitle, stockOf } from '@/lib/marketplaceBundle';
@@ -27,12 +32,20 @@ function priceCents(raw: string) {
 }
 
 export function MarketplaceBundleShare({ listings, meId }: { listings: Listing[]; meId?: string }) {
+  const queryClient = useQueryClient();
   const [selected, setSelected] = useState<Listing[]>([]);
   const [prices, setPrices] = useState<Record<string, string>>({});
   const [token, setToken] = useState('');
   const [notice, setNotice] = useState('');
   const [manual, setManual] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editPrices, setEditPrices] = useState<Record<string, string>>({});
   const createLink = useCreateMarketplaceBundleLink();
+  const savedLinks = useGetMyMarketplaceBundleLinks({
+    query: { queryKey: getGetMyMarketplaceBundleLinksQueryKey(), enabled: Boolean(meId), refetchInterval: 10_000 },
+  });
+  const updateLink = useUpdateMarketplaceBundleLink();
+  const listingsById = useMemo(() => new Map(listings.map(item => [Number(item.id), item])), [listings]);
   const groups = useMemo(() => {
     if (!meId) return [];
     const byZip = new Map<string, Listing[]>();
@@ -89,6 +102,7 @@ export function MarketplaceBundleShare({ listings, meId }: { listings: Listing[]
       onSuccess: result => {
         setToken(result.token);
         setNotice('Bundle link created. Share it with your buyer.');
+        void queryClient.invalidateQueries({ queryKey: getGetMyMarketplaceBundleLinksQueryKey() });
       },
       onError: error => setNotice(error instanceof Error ? error.message : 'Could not create the bundle link. Refresh your listings and try again.'),
     });
@@ -120,7 +134,102 @@ export function MarketplaceBundleShare({ listings, meId }: { listings: Listing[]
     }
   };
 
+  const shareSaved = async (saved: SavedMarketplaceBundleLink) => {
+    const url = marketplaceBundleShareUrl(saved.token);
+    const nativeShare = (navigator as unknown as { share?: Navigator['share'] }).share;
+    if (typeof nativeShare === 'function') {
+      try {
+        await nativeShare.call(navigator, { title: 'Marketplace bundle', text: 'A bundle of marketplace listings', url });
+        setNotice('Bundle link is ready to share.');
+        return;
+      } catch (error) {
+        if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setNotice('Bundle link copied. Send it to your buyer.');
+    } catch {
+      setToken(saved.token);
+      setManual(true);
+      setNotice('Copy this saved bundle link and send it to your buyer.');
+    }
+  };
+
+  const beginRevision = (saved: SavedMarketplaceBundleLink) => {
+    setEditingId(saved.id);
+    setEditPrices(Object.fromEntries(saved.items.map(item => [String(item.listingId), (item.priceCents / 100).toFixed(2)])));
+    setNotice('');
+  };
+
+  const saveRevision = (saved: SavedMarketplaceBundleLink) => {
+    const revised = saved.items.map(item => ({
+      listingId: item.listingId,
+      priceCents: priceCents(editPrices[String(item.listingId)] ?? ''),
+    }));
+    if (revised.some(item => item.priceCents === null)) {
+      setNotice('Enter a valid price for every item before resending.');
+      return;
+    }
+    const items = revised.map(item => ({ listingId: item.listingId, priceCents: item.priceCents! }));
+    if (items.reduce((sum, item) => sum + item.priceCents, 0) > 99_999_999) {
+      setNotice('The bundle total is too high. Lower one or more item prices.');
+      return;
+    }
+    setNotice('');
+    updateLink.mutate({ id: saved.id, data: { version: saved.version, items } }, {
+      onSuccess: () => {
+        setEditingId(null);
+        setEditPrices({});
+        setNotice('Updated bundle sent back to the buyer for review.');
+        void queryClient.invalidateQueries({ queryKey: getGetMyMarketplaceBundleLinksQueryKey() });
+      },
+      onError: error => setNotice(error instanceof Error ? error.message : 'The bundle could not be updated. Refresh and try again.'),
+    });
+  };
+
+  const savedStatus = (status: SavedMarketplaceBundleLink['status']) =>
+    status === 'approved' ? 'Buyer approved · ready for checkout'
+      : status === 'changes_requested' ? 'Buyer requested changes'
+        : 'Waiting for buyer review';
+
   return <section className="bundle-panel surface" data-testid="section-seller-bundle-link">
+    {savedLinks.data && savedLinks.data.length > 0 && <div className="bundle-saved" data-testid="section-saved-bundles">
+      <div className="eyebrow">SAVED BUNDLES · BUYER REVIEW</div>
+      <h3 className="story">Bundles you’ve shared</h3>
+      <div className="bundle-saved-list">
+        {savedLinks.data.map(saved => <article className="bundle-saved-card" key={saved.id} data-testid={`card-saved-bundle-${saved.id}`}>
+          <div className="bundle-saved-card-head">
+            <strong>{savedStatus(saved.status)}</strong>
+            <button type="button" className="button-quiet" onClick={() => void shareSaved(saved)} data-testid={`button-share-saved-bundle-${saved.id}`}>Share link</button>
+          </div>
+          <ul>{saved.items.map(item => <li key={item.listingId}>
+            <span>{listingsById.get(item.listingId) ? listingTitle(listingsById.get(item.listingId)!) : `Listing ${item.listingId}`}</span>
+            <strong>{centsLabel(item.priceCents)}</strong>
+          </li>)}</ul>
+          {saved.buyerNote && <p className="bundle-buyer-note"><strong>Buyer’s request:</strong> {saved.buyerNote}</p>}
+          {saved.status === 'changes_requested' && editingId !== saved.id && <button type="button" className="button-quiet" onClick={() => beginRevision(saved)} data-testid={`button-revise-saved-bundle-${saved.id}`}>Revise prices</button>}
+          {editingId === saved.id && <div className="bundle-revision" data-testid={`form-revise-bundle-${saved.id}`}>
+            {saved.items.map(item => {
+              const listing = listingsById.get(item.listingId);
+              const title = listing ? listingTitle(listing) : `Listing ${item.listingId}`;
+              return <label className="bundle-price-row" key={item.listingId}>
+                <span>{title}</span>
+                <span className="bundle-price-input"><span aria-hidden="true">$</span>
+                  <input type="number" min="0.01" max="999999.99" step="0.01" value={editPrices[String(item.listingId)] ?? ''} onChange={event => setEditPrices(current => ({ ...current, [String(item.listingId)]: event.target.value }))} aria-label={`Updated price for ${title}`} data-testid={`input-revised-bundle-price-${saved.id}-${item.listingId}`} />
+                </span>
+              </label>;
+            })}
+            <div className="bundle-revision-actions">
+              <button type="button" className="button-gold" disabled={updateLink.isPending} onClick={() => saveRevision(saved)} data-testid={`button-save-revised-bundle-${saved.id}`}>{updateLink.isPending ? 'Saving…' : 'Save and resend'}</button>
+              <button type="button" className="button-quiet" disabled={updateLink.isPending} onClick={() => { setEditingId(null); setEditPrices({}); }}>Cancel</button>
+            </div>
+          </div>}
+        </article>)}
+      </div>
+      {savedLinks.isLoading && <p role="status">Loading saved bundles…</p>}
+      {savedLinks.isError && <p className="form-error" role="alert">Saved bundles could not be loaded. Refresh My Listings and try again.</p>}
+    </div>}
     <div className="bundle-head">
       <div>
         <div className="eyebrow"><Package size={14} /> SELLER BUNDLE LINK</div>

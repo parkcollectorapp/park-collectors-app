@@ -6,7 +6,7 @@ import { MarketplaceError } from "./marketplacePolicy";
 import { SHIPPING_CONFIG } from "./shippingConfig";
 import { SELLER_PHOTO_RULE_STARTED_AT } from "./listingPhotos";
 import {
-  assertMarketplaceBundleRows, verifyMarketplaceBundleToken,
+  assertMarketplaceBundleRows, verifyMarketplaceBundleLink,
 } from "./marketplaceBundleLinks";
 
 export type BundleItem = {
@@ -42,7 +42,11 @@ export async function checkoutSelection(
   sql:Sql, primary:number, buyerId:string, selected?:number[], lock=false,
   quantities?:Record<string,number>, bundleToken?:string,
 ) {
-  const bundlePayload=bundleToken?verifyMarketplaceBundleToken(bundleToken):undefined;
+  const bundleLink=bundleToken?await verifyMarketplaceBundleLink(sql,bundleToken):undefined;
+  if (bundleLink?.requestId && bundleLink.status!=="approved") {
+    throw new MarketplaceError("The buyer must approve this bundle before checkout.",409);
+  }
+  const bundlePayload=bundleLink?.payload;
   const tokenIds=bundlePayload?.items.map(item=>item.listingId);
   const ids=checkoutListingIds(primary,tokenIds??selected);
   if (bundlePayload && (

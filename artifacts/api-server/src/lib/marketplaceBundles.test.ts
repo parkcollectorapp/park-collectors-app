@@ -4,7 +4,7 @@ import { pool } from "@workspace/db";
 import { bundleSellerFees } from "@workspace/api-zod/marketplace-policy";
 import { bundleAmounts, checkoutListingIds, checkoutSelection } from "./marketplaceBundles";
 import { calculateShipping, verifyShippingQuote } from "./marketplaceShipping";
-import { createMarketplaceBundleToken } from "./marketplaceBundleLinks";
+import { createMarketplaceBundleRequest, createMarketplaceBundleToken, decideMarketplaceBundleRequest } from "./marketplaceBundleLinks";
 after(()=>pool.end());
 
 test("bundle fee boundary: 2 full-price platform fees; 3+ get 20%; processing and buyer gross unchanged",()=>{
@@ -32,7 +32,7 @@ test("bundle fee boundary: 2 full-price platform fees; 3+ get 20%; processing an
 test("isolated same-seller bundles bind all items/versions, enforce availability and combine shipping boxes",async()=>{
   const sql=await pool.connect();
   try {
-    for(const name of ["listings","buckets","marketplace_offers"])
+    for(const name of ["listings","buckets","marketplace_offers","marketplace_bundle_links"])
       await sql.query(`CREATE TEMP TABLE ${name}(LIKE public.${name} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`);
     await sql.query("CREATE TEMP TABLE collector_profiles(id text PRIMARY KEY,name text,group_confirmed boolean)");
     await sql.query("CREATE TEMP TABLE member_account_controls(member_id text,suspended_at timestamptz)");
@@ -52,6 +52,16 @@ test("isolated same-seller bundles bind all items/versions, enforce availability
     const custom=await checkoutSelection(sql,1,"buyer",[1,2],false,undefined,token);
     assert.deepEqual(custom.items.map(item=>item.amountCents),[7000,7500]);
     assert.equal(custom.listing.price,"145.00");
+    const saved=await createMarketplaceBundleRequest(sql,"seller",[
+      {listingId:1,priceCents:7000},{listingId:2,priceCents:7500},
+    ]);
+    await assert.rejects(
+      ()=>checkoutSelection(sql,1,"buyer",[1,2],false,undefined,saved.token),
+      /buyer must approve/,
+    );
+    await decideMarketplaceBundleRequest(sql,saved.token,{version:1,action:"approve"});
+    const approved=await checkoutSelection(sql,1,"buyer",[1,2],false,undefined,saved.token);
+    assert.deepEqual(approved.items.map(item=>item.amountCents),[7000,7500]);
     await assert.rejects(()=>checkoutSelection(sql,1,"buyer",[1,2,4]),/same seller/);
     await assert.rejects(()=>checkoutSelection(sql,1,"seller",[1,2,3]),/own listing/);
     await sql.query("UPDATE listings SET photo_source='catalog',photo_ids='[]'::jsonb WHERE id=1");
@@ -88,7 +98,7 @@ test("isolated same-seller bundles bind all items/versions, enforce availability
     await assert.rejects(()=>checkoutSelection(sql,1,"buyer",undefined,false,{"99":1}),/quantities/);
   } finally {
     await sql.query("RESET search_path");
-    for(const name of ["marketplace_offers","listings","buckets","collector_profiles","member_account_controls"]) await sql.query(`DROP TABLE IF EXISTS pg_temp.${name}`);
+    for(const name of ["marketplace_offers","marketplace_bundle_links","listings","buckets","collector_profiles","member_account_controls"]) await sql.query(`DROP TABLE IF EXISTS pg_temp.${name}`);
     sql.release();
   }
 });
