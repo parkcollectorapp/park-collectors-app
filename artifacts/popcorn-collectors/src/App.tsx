@@ -104,6 +104,7 @@ import { MarketplaceOffersPanel } from '@/components/MarketplaceOffers';
 import { MarketplaceBundle } from '@/components/MarketplaceBundle';
 import { MarketplaceBundleShare } from '@/components/MarketplaceBundleShare';
 import { parseSharedBundleIds, parseSharedBundleToken, SharedMarketplaceBundle } from '@/components/SharedMarketplaceBundle';
+import { marketplaceListingSource } from '@/lib/marketplaceListingSource';
 import { CategorySelector } from '@/components/CategorySelector';
 import { collectorCategoryLabel, listingCollectorCategory, marketplaceGroupCounts, type CollectorCategory } from '@/lib/collectorCategories';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
@@ -510,18 +511,19 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const requestedMember = new URLSearchParams(search).get('wishFor');
   const requestedMemberName = new URLSearchParams(search).get('wishForName');
   const [wishlistRequest,setWishlistRequest]=useState<{memberId:string;name:string;bucketId:string|null;referenceItemId:string|null}|null>(null);
-  const memberListings = useGetListings({ query: { queryKey: getGetListingsQueryKey(), enabled: Boolean(isSignedIn), ...(hasSharedBundle ? { refetchOnMount: 'always' as const } : {}) } });
-  const publicListingsQuery = useGetPublicMarketplaceListings({ query: { queryKey: getGetPublicMarketplaceListingsQueryKey(), enabled: !isSignedIn, ...(hasSharedBundle ? { refetchOnMount: 'always' as const } : {}) } });
+  const usePublicListings = marketplaceListingSource(Boolean(isSignedIn), hasSharedBundle) === 'public';
+  const memberListings = useGetListings({ query: { queryKey: getGetListingsQueryKey(), enabled: Boolean(isSignedIn) && !hasSharedBundle } });
+  const publicListingsQuery = useGetPublicMarketplaceListings({ query: { queryKey: getGetPublicMarketplaceListingsQueryKey(), enabled: usePublicListings, ...(hasSharedBundle ? { refetchOnMount: 'always' as const } : {}) } });
   const publicListings = publicListingsQuery.data?.map(item => ({
     ...item, memberId: '', memberName: item.sellerName,
     photoSource: 'upload' as const,
     photoIds: [], shippingPrice: 0, packageWeightOz: undefined,
     reviewNote: '', reviewVersion: 1, inventoryVersion: 1,
   })) as Listing[] | undefined;
-  const listings = isSignedIn ? memberListings.data : publicListings;
-  const isLoading = isSignedIn ? memberListings.isLoading : publicListingsQuery.isLoading;
-  const isError = isSignedIn ? memberListings.isError : publicListingsQuery.isError;
-  const refetch = () => { if (isSignedIn) void memberListings.refetch(); else void publicListingsQuery.refetch(); };
+  const listings = usePublicListings ? publicListings : memberListings.data;
+  const isLoading = usePublicListings ? publicListingsQuery.isLoading : memberListings.isLoading;
+  const isError = usePublicListings ? publicListingsQuery.isError : memberListings.isError;
+  const refetch = () => { if (usePublicListings) void publicListingsQuery.refetch(); else void memberListings.refetch(); };
   const { data: buckets } = useGetBuckets({ query: { queryKey: getGetBucketsQueryKey(), enabled: Boolean(isSignedIn) } });
   const { data: referenceCatalogAdditions } = useGetReferenceCatalogAdditions();
   const { data: profile, isLoading: profileLoading } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn) } });
