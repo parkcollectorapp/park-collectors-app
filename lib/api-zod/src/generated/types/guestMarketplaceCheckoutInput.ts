@@ -8,6 +8,11 @@ import type { GuestMarketplaceCheckoutInputQuantities } from './guestMarketplace
 import type { MarketplaceDeliveryAddress } from './marketplaceDeliveryAddress';
 
 export interface GuestMarketplaceCheckoutInput {
+  /**
+     * @minLength 40
+     * @maxLength 5000
+     */
+  bundleToken?: string;
   /** @maxLength 320 */
   email: string;
   quantities?: GuestMarketplaceCheckoutInputQuantities;

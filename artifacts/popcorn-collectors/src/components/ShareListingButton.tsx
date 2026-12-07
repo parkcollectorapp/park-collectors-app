@@ -5,11 +5,11 @@ import { Share2 } from 'lucide-react';
 export const marketplaceShareUrl = (id: string) =>
   `https://buckets.herewegovacations.com/listings/${encodeURIComponent(id)}`;
 
-export const marketplaceBundleShareUrl = (ids: number[]) => {
-  const url = new URL(marketplaceShareUrl(String(ids[0])));
+export const marketplaceBundleShareUrl = (token: string) => {
+  const url = new URL(marketplaceShareUrl('bundle'));
   url.pathname = '/listings';
   url.search = '';
-  url.searchParams.set('bundle', ids.join(','));
+  url.searchParams.set('bundle', token);
   return url.toString();
 };
 

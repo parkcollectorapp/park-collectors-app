@@ -1842,6 +1842,11 @@ export const ShippingQuoteInputCountry = {
 } as const;
 
 export interface ShippingQuoteInput {
+  /**
+     * @minLength 40
+     * @maxLength 5000
+     */
+  bundleToken?: string;
   quantities?: ShippingQuoteInputQuantities;
   /**
      * @minItems 2
@@ -1864,6 +1869,11 @@ export const GuestShippingQuoteInputCountry = {
 } as const;
 
 export interface GuestShippingQuoteInput {
+  /**
+     * @minLength 40
+     * @maxLength 5000
+     */
+  bundleToken?: string;
   /** @maxLength 320 */
   email: string;
   quantities?: GuestShippingQuoteInputQuantities;
@@ -1881,6 +1891,11 @@ export interface GuestShippingQuoteInput {
 export type MarketplaceCheckoutInputQuantities = {[key: string]: number};
 
 export interface MarketplaceCheckoutInput {
+  /**
+     * @minLength 40
+     * @maxLength 5000
+     */
+  bundleToken?: string;
   quantities?: MarketplaceCheckoutInputQuantities;
   /**
      * @minItems 2
@@ -1899,6 +1914,11 @@ export interface MarketplaceCheckoutInput {
 export type GuestMarketplaceCheckoutInputQuantities = {[key: string]: number};
 
 export interface GuestMarketplaceCheckoutInput {
+  /**
+     * @minLength 40
+     * @maxLength 5000
+     */
+  bundleToken?: string;
   /** @maxLength 320 */
   email: string;
   quantities?: GuestMarketplaceCheckoutInputQuantities;
@@ -1914,6 +1934,51 @@ export interface GuestMarketplaceCheckoutInput {
      */
   quoteToken: string;
   address: MarketplaceDeliveryAddress;
+}
+
+export interface MarketplaceBundleLinkInputItem {
+  /** @minimum 1 */
+  listingId: number;
+  /**
+     * @minimum 1
+     * @maximum 99999999
+     */
+  priceCents: number;
+}
+
+export interface MarketplaceBundleLinkInput {
+  /**
+     * @minItems 2
+     * @maxItems 20
+     */
+  items: MarketplaceBundleLinkInputItem[];
+}
+
+export interface MarketplaceBundleLinkCreated {
+  /**
+     * @minLength 40
+     * @maxLength 5000
+     */
+  token: string;
+}
+
+export interface MarketplaceBundleLinkItem {
+  /** @minimum 1 */
+  listingId: number;
+  /**
+     * @minimum 1
+     * @maximum 99999999
+     */
+  priceCents: number;
+}
+
+export interface MarketplaceBundleLink {
+  sellerName: string;
+  /**
+     * @minItems 2
+     * @maxItems 20
+     */
+  items: MarketplaceBundleLinkItem[];
 }
 
 export interface GuestOrderAccessInput {
@@ -2444,6 +2509,14 @@ export interface CatalogImport {
 
 export type ReleaseRequestFailureResponse = {
   error: string;
+};
+
+export type GetMarketplaceBundleLinkParams = {
+/**
+ * @minLength 40
+ * @maxLength 5000
+ */
+token: string;
 };
 
 export type GetReleaseResearchInboxParams = {

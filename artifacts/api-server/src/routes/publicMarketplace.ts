@@ -7,7 +7,8 @@ import {
   GetGuestMarketplaceOrderResponse, GetGuestMarketplaceOrderTrackingResponse,
   GetPublicMarketplaceListingsResponse, SetMarketplaceListingFavoriteBody,
   SetMarketplaceListingFavoriteResponse, RecordMarketplaceListingViewResponse,
-  QuoteGuestListingShippingBody,
+  QuoteGuestListingShippingBody, GetMarketplaceBundleLinkQueryParams,
+  GetMarketplaceBundleLinkResponse,
 } from "@workspace/api-zod";
 import { MarketplaceError } from "../lib/marketplacePolicy";
 import { hasCompletedCollectorProfile } from "../lib/collectorProfileAccess";
@@ -23,6 +24,7 @@ import { SELLER_PHOTO_RULE_STARTED_AT } from "../lib/listingPhotos";
 import { currentUserId } from "../lib/collectorAccess";
 import { publicListingText } from "../lib/publicListingText";
 import { getOrCreateListingThumbnail } from "../lib/listingPhotoVariants";
+import { verifyMarketplaceBundleLink } from "../lib/marketplaceBundleLinks";
 
 const router = Router();
 const storage = new ObjectStorageService();
@@ -103,6 +105,16 @@ router.get("/listings", routeFailure(async (req, res) => {
     };
   });
   res.json(GetPublicMarketplaceListingsResponse.parse(response));
+}));
+
+router.get("/bundle-links", routeFailure(async (req, res) => {
+  const params = GetMarketplaceBundleLinkQueryParams.safeParse(req.query);
+  if (!params.success) throw new MarketplaceError("Open a valid seller bundle link.", 400);
+  const bundle = await verifyMarketplaceBundleLink(pool, params.data.token);
+  res.json(GetMarketplaceBundleLinkResponse.parse({
+    sellerName: bundle.sellerName,
+    items: bundle.items,
+  }));
 }));
 
 router.post("/listings/:id/view", routeFailure(async (req, res) => {
@@ -190,7 +202,7 @@ router.post("/listings/:id/shipping-quote", routeFailure(async (req, res) => {
     throw new MarketplaceError("Listing unavailable.", 404);
   if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval.", 409);
   if (!(await hasCompletedCollectorProfile(listing.member_id))) throw new MarketplaceError("This seller is not currently eligible to sell.");
-  const selection = await checkoutSelection(pool, id, guestBuyerScope(body.data.email), body.data.listingIds, false, body.data.quantities);
+  const selection = await checkoutSelection(pool, id, guestBuyerScope(body.data.email), body.data.listingIds, false, body.data.quantities, body.data.bundleToken);
   if (selection.rows.some(row => row.quantity_available < (body.data.quantities?.[row.id] ?? 1)))
     throw new MarketplaceError("The requested quantity is no longer available.", 409);
   res.json(await calculateShipping(selection.listing, guestBuyerScope(body.data.email), body.data.postalCode, body.data.country));
@@ -211,7 +223,7 @@ router.post("/listings/:id/checkout", routeFailure(async (req, res) => {
     throw new MarketplaceError("This listing is no longer available.", 409);
   res.json(await withMarketplace(service => service.checkout(
     id, guestBuyerScope(body.data.email), origin,
-    { quoteToken: body.data.quoteToken, address: body.data.address, listingIds: body.data.listingIds, quantities: body.data.quantities },
+     { quoteToken: body.data.quoteToken, address: body.data.address, listingIds: body.data.listingIds, quantities: body.data.quantities, bundleToken: body.data.bundleToken },
     body.data.email,
   )));
 }));

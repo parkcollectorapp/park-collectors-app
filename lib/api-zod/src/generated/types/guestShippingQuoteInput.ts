@@ -8,6 +8,11 @@ import type { GuestShippingQuoteInputCountry } from './guestShippingQuoteInputCo
 import type { GuestShippingQuoteInputQuantities } from './guestShippingQuoteInputQuantities';
 
 export interface GuestShippingQuoteInput {
+  /**
+     * @minLength 40
+     * @maxLength 5000
+     */
+  bundleToken?: string;
   /** @maxLength 320 */
   email: string;
   quantities?: GuestShippingQuoteInputQuantities;

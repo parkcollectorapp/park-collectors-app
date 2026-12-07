@@ -5,6 +5,9 @@ import { effectiveOfferListing } from "./marketplaceOffers";
 import { MarketplaceError } from "./marketplacePolicy";
 import { SHIPPING_CONFIG } from "./shippingConfig";
 import { SELLER_PHOTO_RULE_STARTED_AT } from "./listingPhotos";
+import {
+  assertMarketplaceBundleRows, verifyMarketplaceBundleToken,
+} from "./marketplaceBundleLinks";
 
 export type BundleItem = {
   listingId:number; bucketId:string|null; title:string; amountCents:number;
@@ -35,8 +38,18 @@ export function allocateBundleOffer(amountCents:number, listings:any[]) {
   return shares;
 }
 
-export async function checkoutSelection(sql:Sql, primary:number, buyerId:string, selected?:number[], lock=false, quantities?:Record<string,number>) {
-  const ids=checkoutListingIds(primary,selected);
+export async function checkoutSelection(
+  sql:Sql, primary:number, buyerId:string, selected?:number[], lock=false,
+  quantities?:Record<string,number>, bundleToken?:string,
+) {
+  const bundlePayload=bundleToken?verifyMarketplaceBundleToken(bundleToken):undefined;
+  const tokenIds=bundlePayload?.items.map(item=>item.listingId);
+  const ids=checkoutListingIds(primary,tokenIds??selected);
+  if (bundlePayload && (
+    primary!==ids[0] ||
+    selected!==undefined && JSON.stringify(checkoutListingIds(primary,selected))!==JSON.stringify(ids) ||
+    Object.values(quantities??{}).some(quantity=>quantity!==1)
+  )) throw new MarketplaceError("This seller bundle link only applies to the exact items and quantities it contains.",400);
   if (Object.entries(quantities??{}).some(([id,qty])=>!ids.some(i=>String(i)===id)||!Number.isSafeInteger(qty)||qty<1||qty>1000))
     throw new MarketplaceError("Choose valid quantities for the selected listings.",400);
   const units=ids.reduce((sum,id)=>sum+(quantities?.[id]??1),0);
@@ -44,6 +57,7 @@ export async function checkoutSelection(sql:Sql, primary:number, buyerId:string,
   const {rows} = await sql.query(`SELECT l.*,coalesce(l.item_title,b.name) bucket_name FROM listings l
     LEFT JOIN buckets b ON b.id=l.bucket_id WHERE l.id=ANY($1::int[]) ORDER BY l.id ${lock?"FOR UPDATE OF l":""}`,[ids]);
   if (rows.length!==ids.length) throw new MarketplaceError("One of these listings is no longer available.",404);
+  if (bundlePayload) assertMarketplaceBundleRows(bundlePayload,rows);
   const seller=rows[0].member_id;
   if (seller===buyerId) throw new MarketplaceError("You cannot buy your own listing.",400);
   for (const row of rows) {
@@ -63,7 +77,14 @@ export async function checkoutSelection(sql:Sql, primary:number, buyerId:string,
   const unitsForOffer=ids.reduce((sum,id)=>sum+(quantities?.[id]??1),0);
   let effective:any[]=[];
   let bundleOfferApplied=false;
-  if (ids.length>1) {
+  if (bundlePayload) {
+    const {rows:[acceptedOffer]}=await sql.query(`SELECT 1 FROM marketplace_offers
+      WHERE buyer_id=$1 AND status='accepted'
+        AND (listing_id=ANY($2::int[]) OR bundle_listing_ids && $2::int[]) LIMIT 1`,[buyerId,ids]);
+    if (acceptedOffer) throw new MarketplaceError("An accepted offer already applies to one or more of these items. Complete that purchase from Offers instead.",409);
+    effective=rows.map(row=>({...row,price:(bundlePayload.items.find(item=>item.listingId===row.id)!.priceCents/100).toFixed(2)}));
+    bundleOfferApplied=true;
+  } else if (ids.length>1) {
     const {rows:[bundleOffer]}=await sql.query(`SELECT amount_cents,listing_price,bundle_listing_snapshots
       FROM marketplace_offers WHERE listing_id=$1 AND bundle_listing_ids=$2::int[]
         AND buyer_id=$3 AND status='accepted' LIMIT 1`,[ids[0],ids,buyerId]);

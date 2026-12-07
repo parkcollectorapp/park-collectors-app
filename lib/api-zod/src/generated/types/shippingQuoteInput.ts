@@ -8,6 +8,11 @@ import type { ShippingQuoteInputCountry } from './shippingQuoteInputCountry';
 import type { ShippingQuoteInputQuantities } from './shippingQuoteInputQuantities';
 
 export interface ShippingQuoteInput {
+  /**
+     * @minLength 40
+     * @maxLength 5000
+     */
+  bundleToken?: string;
   quantities?: ShippingQuoteInputQuantities;
   /**
      * @minItems 2

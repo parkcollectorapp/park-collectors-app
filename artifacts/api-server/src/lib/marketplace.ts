@@ -109,7 +109,7 @@ export class Marketplace {
     }
   }
 
-  async checkout(listingId: number, buyerId: string, origin: string, shipping: { quoteToken: string; address: DeliveryAddress; listingIds?:number[]; quantities?:Record<string,number> }, guestEmail?: string) {
+  async checkout(listingId: number, buyerId: string, origin: string, shipping: { quoteToken: string; address: DeliveryAddress; listingIds?:number[]; quantities?:Record<string,number>; bundleToken?:string }, guestEmail?: string) {
     // Never allow live platform funds to be automatically paid into the owner's
     // bank while an order is waiting for delivery. Do not change global settings.
     const platform = await this.stripe.accounts.retrieve(null);
@@ -120,7 +120,7 @@ export class Marketplace {
     await this.sql.query("BEGIN");
     let orderId: string;
     try {
-      const selection = await checkoutSelection(this.sql,listingId,buyerId,shipping.listingIds,true,shipping.quantities);
+      const selection = await checkoutSelection(this.sql,listingId,buyerId,shipping.listingIds,true,shipping.quantities,shipping.bundleToken);
       const {listing,items,ids}=selection;
       const bundled=items.reduce((sum,item)=>sum+(item.quantity??1),0)>1;
       const feeModel=bundled?"category-bundle-v1":MARKETPLACE_FEES.model;
@@ -142,7 +142,10 @@ export class Marketplace {
           const sameAddress = prior?.name === shippingDetails.name && Object.entries(shippingDetails.address)
             .every(([key, value]) => ((prior.address as unknown as Record<string, unknown>)?.[key] ?? "") === (value ?? ""));
           const oldQuantities=oldOrder.bundle_items?.length ? oldOrder.bundle_items.map(item=>item.quantity??1) : [1];
+          const oldLines=(oldOrder.bundle_items??[]).map(item=>({listingId:item.listingId,amountCents:item.amountCents,quantity:item.quantity??1}));
+          const expectedLines=items.map(item=>({listingId:item.listingId,amountCents:item.amountCents,quantity:item.quantity??1}));
           if (JSON.stringify(oldQuantities)!==JSON.stringify(items.map(item=>item.quantity??1)) ||
+              (Boolean(shipping.bundleToken) || Boolean(oldOrder.bundle_items?.length)) && JSON.stringify(oldLines)!==JSON.stringify(expectedLines) ||
               JSON.stringify(orderListingIds(oldOrder))!==JSON.stringify(ids) || oldOrder.fee_model !== feeModel || oldOrder.shipping_quote?.postalCode !== shippingQuote.postalCode ||
               oldOrder.shipping_cents !== shippingQuote.shippingCents || oldOrder.item_cents !== Math.round(Number(listing.price)*100) || !sameAddress)
             throw new MarketplaceError("An existing checkout uses a different quote or address. Cancel that unpaid reservation in My orders before starting a new one.");

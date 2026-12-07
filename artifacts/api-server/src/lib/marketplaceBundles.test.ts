@@ -4,6 +4,7 @@ import { pool } from "@workspace/db";
 import { bundleSellerFees } from "@workspace/api-zod/marketplace-policy";
 import { bundleAmounts, checkoutListingIds, checkoutSelection } from "./marketplaceBundles";
 import { calculateShipping, verifyShippingQuote } from "./marketplaceShipping";
+import { createMarketplaceBundleToken } from "./marketplaceBundleLinks";
 after(()=>pool.end());
 
 test("bundle fee boundary: 2 full-price platform fees; 3+ get 20%; processing and buyer gross unchanged",()=>{
@@ -33,7 +34,10 @@ test("isolated same-seller bundles bind all items/versions, enforce availability
   try {
     for(const name of ["listings","buckets","marketplace_offers"])
       await sql.query(`CREATE TEMP TABLE ${name}(LIKE public.${name} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`);
+    await sql.query("CREATE TEMP TABLE collector_profiles(id text PRIMARY KEY,name text,group_confirmed boolean)");
+    await sql.query("CREATE TEMP TABLE member_account_controls(member_id text,suspended_at timestamptz)");
     await sql.query("SET search_path TO pg_temp,public");
+    await sql.query("INSERT INTO collector_profiles(id,name,group_confirmed) VALUES('seller','Seller',true),('other','Other',true)");
     await sql.query("INSERT INTO buckets(id,name,year,destination,park) VALUES('bundle-fixture','Bundle fixture',2026,'Fixture','Fixture')");
     await sql.query(`INSERT INTO listings(id,bucket_id,member_id,type,price,seller_zip,condition,review_status)
       VALUES(1,'bundle-fixture','seller','sale',60,'30301','Good','approved'),
@@ -41,6 +45,13 @@ test("isolated same-seller bundles bind all items/versions, enforce availability
       (3,'bundle-fixture','seller','sale',60,'30301','Good','approved'),
       (4,'bundle-fixture','other','sale',60,'30301','Good','approved')`);
     await sql.query(`UPDATE listings SET photo_source='upload',photo_ids='["11111111-1111-4111-8111-111111111111"]'::jsonb`);
+    process.env.SESSION_SECRET ??= "test-marketplace-bundle-token-secret";
+    const token=await createMarketplaceBundleToken(sql,"seller",[
+      {listingId:2,priceCents:7500},{listingId:1,priceCents:7000},
+    ]);
+    const custom=await checkoutSelection(sql,1,"buyer",[1,2],false,undefined,token);
+    assert.deepEqual(custom.items.map(item=>item.amountCents),[7000,7500]);
+    assert.equal(custom.listing.price,"145.00");
     await assert.rejects(()=>checkoutSelection(sql,1,"buyer",[1,2,4]),/same seller/);
     await assert.rejects(()=>checkoutSelection(sql,1,"seller",[1,2,3]),/own listing/);
     await sql.query("UPDATE listings SET photo_source='catalog',photo_ids='[]'::jsonb WHERE id=1");
@@ -77,7 +88,7 @@ test("isolated same-seller bundles bind all items/versions, enforce availability
     await assert.rejects(()=>checkoutSelection(sql,1,"buyer",undefined,false,{"99":1}),/quantities/);
   } finally {
     await sql.query("RESET search_path");
-    for(const name of ["marketplace_offers","listings","buckets"]) await sql.query(`DROP TABLE IF EXISTS pg_temp.${name}`);
+    for(const name of ["marketplace_offers","listings","buckets","collector_profiles","member_account_controls"]) await sql.query(`DROP TABLE IF EXISTS pg_temp.${name}`);
     sql.release();
   }
 });

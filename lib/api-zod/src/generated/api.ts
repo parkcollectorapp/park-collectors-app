@@ -42,6 +42,32 @@ export const GetPublicMarketplaceListingsResponseItem = zod.object({
 export const GetPublicMarketplaceListingsResponse = zod.array(GetPublicMarketplaceListingsResponseItem)
 
 
+export const getMarketplaceBundleLinkQueryTokenMin = 40;
+export const getMarketplaceBundleLinkQueryTokenMax = 5000;
+
+
+
+export const GetMarketplaceBundleLinkQueryParams = zod.object({
+  "token": zod.coerce.string().min(getMarketplaceBundleLinkQueryTokenMin).max(getMarketplaceBundleLinkQueryTokenMax)
+})
+
+
+export const getMarketplaceBundleLinkResponseItemsItemPriceCentsMax = 99999999;
+
+export const getMarketplaceBundleLinkResponseItemsMin = 2;
+export const getMarketplaceBundleLinkResponseItemsMax = 20;
+
+
+
+export const GetMarketplaceBundleLinkResponse = zod.object({
+  "sellerName": zod.string(),
+  "items": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "priceCents": zod.int().min(1).max(getMarketplaceBundleLinkResponseItemsItemPriceCentsMax)
+})).min(getMarketplaceBundleLinkResponseItemsMin).max(getMarketplaceBundleLinkResponseItemsMax)
+})
+
+
 export const RecordMarketplaceListingViewParams = zod.object({
   "id": zod.coerce.string()
 })
@@ -73,6 +99,9 @@ export const QuoteGuestListingShippingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const quoteGuestListingShippingBodyBundleTokenMin = 40;
+export const quoteGuestListingShippingBodyBundleTokenMax = 5000;
+
 export const quoteGuestListingShippingBodyEmailMax = 320;
 
 export const quoteGuestListingShippingBodyQuantitiesMaxOne = 1000;
@@ -85,6 +114,7 @@ export const quoteGuestListingShippingBodyPostalCodeRegExp = new RegExp('^[0-9]{
 export const quoteGuestListingShippingBodyCountryDefault = `US`;
 
 export const QuoteGuestListingShippingBody = zod.object({
+  "bundleToken": zod.string().min(quoteGuestListingShippingBodyBundleTokenMin).max(quoteGuestListingShippingBodyBundleTokenMax).optional(),
   "email": zod.email().max(quoteGuestListingShippingBodyEmailMax),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(quoteGuestListingShippingBodyQuantitiesMaxOne)).optional(),
   "listingIds": zod.array(zod.int().min(1)).min(quoteGuestListingShippingBodyListingIdsMin).max(quoteGuestListingShippingBodyListingIdsMax).optional(),
@@ -107,6 +137,9 @@ export const QuoteGuestListingShippingResponse = zod.object({
 export const CheckoutGuestListingParams = zod.object({
   "id": zod.coerce.string()
 })
+
+export const checkoutGuestListingBodyBundleTokenMin = 40;
+export const checkoutGuestListingBodyBundleTokenMax = 5000;
 
 export const checkoutGuestListingBodyEmailMax = 320;
 
@@ -131,6 +164,7 @@ export const checkoutGuestListingBodyAddressPostalCodeRegExp = new RegExp('^[0-9
 
 
 export const CheckoutGuestListingBody = zod.object({
+  "bundleToken": zod.string().min(checkoutGuestListingBodyBundleTokenMin).max(checkoutGuestListingBodyBundleTokenMax).optional(),
   "email": zod.email().max(checkoutGuestListingBodyEmailMax),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(checkoutGuestListingBodyQuantitiesMaxOne)).optional(),
   "listingIds": zod.array(zod.int().min(1)).min(checkoutGuestListingBodyListingIdsMin).max(checkoutGuestListingBodyListingIdsMax).optional(),
@@ -3005,9 +3039,37 @@ export const OnboardSellerResponse = zod.object({
 })
 
 
+
+export const createMarketplaceBundleLinkBodyItemsItemPriceCentsMax = 99999999;
+
+export const createMarketplaceBundleLinkBodyItemsMin = 2;
+export const createMarketplaceBundleLinkBodyItemsMax = 20;
+
+
+
+export const CreateMarketplaceBundleLinkBody = zod.object({
+  "items": zod.array(zod.object({
+  "listingId": zod.int().min(1),
+  "priceCents": zod.int().min(1).max(createMarketplaceBundleLinkBodyItemsItemPriceCentsMax)
+})).min(createMarketplaceBundleLinkBodyItemsMin).max(createMarketplaceBundleLinkBodyItemsMax)
+})
+
+export const createMarketplaceBundleLinkResponseTokenMin = 40;
+export const createMarketplaceBundleLinkResponseTokenMax = 5000;
+
+
+
+export const CreateMarketplaceBundleLinkResponse = zod.object({
+  "token": zod.string().min(createMarketplaceBundleLinkResponseTokenMin).max(createMarketplaceBundleLinkResponseTokenMax)
+})
+
+
 export const CheckoutListingParams = zod.object({
   "id": zod.coerce.string()
 })
+
+export const checkoutListingBodyBundleTokenMin = 40;
+export const checkoutListingBodyBundleTokenMax = 5000;
 
 export const checkoutListingBodyQuantitiesMaxOne = 1000;
 
@@ -3030,6 +3092,7 @@ export const checkoutListingBodyAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(
 
 
 export const CheckoutListingBody = zod.object({
+  "bundleToken": zod.string().min(checkoutListingBodyBundleTokenMin).max(checkoutListingBodyBundleTokenMax).optional(),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(checkoutListingBodyQuantitiesMaxOne)).optional(),
   "listingIds": zod.array(zod.int().min(1)).min(checkoutListingBodyListingIdsMin).max(checkoutListingBodyListingIdsMax).optional(),
   "quoteToken": zod.string().min(1).max(checkoutListingBodyQuoteTokenMax),
@@ -3053,6 +3116,9 @@ export const QuoteListingShippingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const quoteListingShippingBodyBundleTokenMin = 40;
+export const quoteListingShippingBodyBundleTokenMax = 5000;
+
 export const quoteListingShippingBodyQuantitiesMaxOne = 1000;
 
 
@@ -3063,6 +3129,7 @@ export const quoteListingShippingBodyPostalCodeRegExp = new RegExp('^[0-9]{5}(-[
 export const quoteListingShippingBodyCountryDefault = `US`;
 
 export const QuoteListingShippingBody = zod.object({
+  "bundleToken": zod.string().min(quoteListingShippingBodyBundleTokenMin).max(quoteListingShippingBodyBundleTokenMax).optional(),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(quoteListingShippingBodyQuantitiesMaxOne)).optional(),
   "listingIds": zod.array(zod.int().min(1)).min(quoteListingShippingBodyListingIdsMin).max(quoteListingShippingBodyListingIdsMax).optional(),
   "postalCode": zod.string().regex(quoteListingShippingBodyPostalCodeRegExp),

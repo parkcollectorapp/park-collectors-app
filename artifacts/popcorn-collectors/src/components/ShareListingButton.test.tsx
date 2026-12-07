@@ -9,7 +9,7 @@ describe('listing sharing', () => {
     expect(marketplaceShareUrl('a/b')).toBe('https://buckets.herewegovacations.com/listings/a%2Fb');
   });
   it('builds a public link that opens the selected bundle', () => {
-    expect(marketplaceBundleShareUrl([3, 12])).toBe('https://buckets.herewegovacations.com/listings?bundle=3%2C12');
+    expect(marketplaceBundleShareUrl('payload.signature')).toBe('https://buckets.herewegovacations.com/listings?bundle=payload.signature');
   });
   it('opens native sharing with the individual listing link', async () => {
     const share = vi.fn().mockResolvedValue(undefined);

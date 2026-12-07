@@ -13,6 +13,9 @@
     "/marketplace/listings": {
       "get":{"operationId":"getPublicMarketplaceListings","responses":{"200":{"description":"Owner-approved, available sale and trade listings; public responses include the seller's ship-from ZIP as the listing location","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/PublicMarketplaceListing"}}}}}}}
     },
+    "/marketplace/bundle-links": {
+      "get":{"operationId":"getMarketplaceBundleLink","parameters":[{"name":"token","in":"query","required":true,"schema":{"type":"string","minLength":40,"maxLength":5000}}],"responses":{"200":{"description":"Verified, currently available seller bundle and its private item prices","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLink"}}}}}}
+    },
     "/marketplace/listings/{id}/view": {
       "post":{"operationId":"recordMarketplaceListingView","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"responses":{"200":{"description":"Current unique view count for this listing","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ListingEngagement"}}}}}}
     },
@@ -882,6 +885,9 @@
     },
     "/collectors/marketplace/onboard": {
       "post": {"operationId":"onboardSeller","responses":{"200":{"description":"Stripe Express onboarding link","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
+    },
+    "/collectors/marketplace/bundle-links": {
+      "post":{"operationId":"createMarketplaceBundleLink","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLinkInput"}}}},"responses":{"200":{"description":"Signed bundle link that preserves the seller's per-item prices","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceBundleLinkCreated"}}}}}}
     },
     "/collectors/marketplace/listings/{id}/checkout": {
       "post": {"operationId":"checkoutListing","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceCheckoutInput"}}}},"responses":{"200":{"description":"Buyer Checkout URL","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
@@ -2385,19 +2391,34 @@
       },
       "ShippingQuoteInput": {
         "type":"object","required":["postalCode"],
-        "properties":{"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"postalCode":{"type":"string","pattern":"^[0-9]{5}(-[0-9]{4})?$"},"country":{"type":"string","enum":["US"],"default":"US"}}
+        "properties":{"bundleToken":{"type":"string","minLength":40,"maxLength":5000},"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"postalCode":{"type":"string","pattern":"^[0-9]{5}(-[0-9]{4})?$"},"country":{"type":"string","enum":["US"],"default":"US"}}
       },
       "GuestShippingQuoteInput": {
         "type":"object","required":["email","postalCode"],
-        "properties":{"email":{"type":"string","format":"email","maxLength":320},"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"postalCode":{"type":"string","pattern":"^[0-9]{5}(-[0-9]{4})?$"},"country":{"type":"string","enum":["US"],"default":"US"}}
+        "properties":{"bundleToken":{"type":"string","minLength":40,"maxLength":5000},"email":{"type":"string","format":"email","maxLength":320},"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"postalCode":{"type":"string","pattern":"^[0-9]{5}(-[0-9]{4})?$"},"country":{"type":"string","enum":["US"],"default":"US"}}
       },
       "MarketplaceCheckoutInput": {
         "type":"object","required":["quoteToken","address"],
-        "properties":{"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"quoteToken":{"type":"string","minLength":1,"maxLength":5000},"address":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"}}
+        "properties":{"bundleToken":{"type":"string","minLength":40,"maxLength":5000},"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"quoteToken":{"type":"string","minLength":1,"maxLength":5000},"address":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"}}
       },
       "GuestMarketplaceCheckoutInput": {
         "type":"object","required":["email","quoteToken","address"],
-        "properties":{"email":{"type":"string","format":"email","maxLength":320},"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"quoteToken":{"type":"string","minLength":1,"maxLength":5000},"address":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"}}
+        "properties":{"bundleToken":{"type":"string","minLength":40,"maxLength":5000},"email":{"type":"string","format":"email","maxLength":320},"quantities":{"type":"object","additionalProperties":{"type":"integer","minimum":1,"maximum":1000}},"listingIds":{"type":"array","minItems":2,"maxItems":20,"uniqueItems":true,"items":{"type":"integer","minimum":1}},"quoteToken":{"type":"string","minLength":1,"maxLength":5000},"address":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"}}
+      },
+      "MarketplaceBundleLinkInputItem": {
+        "type":"object","required":["listingId","priceCents"],"properties":{"listingId":{"type":"integer","minimum":1},"priceCents":{"type":"integer","minimum":1,"maximum":99999999}}
+      },
+      "MarketplaceBundleLinkInput": {
+        "type":"object","required":["items"],"properties":{"items":{"type":"array","minItems":2,"maxItems":20,"items":{"$ref":"#/components/schemas/MarketplaceBundleLinkInputItem"}}}
+      },
+      "MarketplaceBundleLinkCreated": {
+        "type":"object","required":["token"],"properties":{"token":{"type":"string","minLength":40,"maxLength":5000}}
+      },
+      "MarketplaceBundleLinkItem": {
+        "type":"object","required":["listingId","priceCents"],"properties":{"listingId":{"type":"integer","minimum":1},"priceCents":{"type":"integer","minimum":1,"maximum":99999999}}
+      },
+      "MarketplaceBundleLink": {
+        "type":"object","required":["sellerName","items"],"properties":{"sellerName":{"type":"string"},"items":{"type":"array","minItems":2,"maxItems":20,"items":{"$ref":"#/components/schemas/MarketplaceBundleLinkItem"}}}
       },
       "GuestOrderAccessInput": {
         "type":"object","required":["orderId","token"],

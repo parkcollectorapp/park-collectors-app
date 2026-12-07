@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import type { Listing } from '@workspace/api-client-react';
+import { useCreateMarketplaceBundleLink, type Listing } from '@workspace/api-client-react';
 import { Link2, Package, Share2 } from 'lucide-react';
 import { centsLabel } from '@/lib/marketplaceMoney';
-import { BUNDLE_MAX, BUNDLE_MIN, bundleIds, listingTitle, stockOf } from '@/lib/marketplaceBundle';
+import { BUNDLE_MAX, BUNDLE_MIN, listingTitle, stockOf } from '@/lib/marketplaceBundle';
 import { isApproved } from '@/lib/listingReview';
 import { marketplaceBundleShareUrl } from './ShareListingButton';
 import './marketplace-bundle.css';
@@ -15,10 +15,24 @@ function canShareBundle(listing: Listing, memberId: string) {
     listing.bundleEligible !== false && Boolean(listing.sellerZip?.trim());
 }
 
+function priceText(price: number) {
+  return Number.isFinite(price) ? price.toFixed(2) : '';
+}
+
+function priceCents(raw: string) {
+  if (!/^\d+(?:\.\d{0,2})?$/.test(raw)) return null;
+  const amount = Number(raw);
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 999_999.99) return null;
+  return Math.round(amount * 100);
+}
+
 export function MarketplaceBundleShare({ listings, meId }: { listings: Listing[]; meId?: string }) {
   const [selected, setSelected] = useState<Listing[]>([]);
+  const [prices, setPrices] = useState<Record<string, string>>({});
+  const [token, setToken] = useState('');
   const [notice, setNotice] = useState('');
   const [manual, setManual] = useState(false);
+  const createLink = useCreateMarketplaceBundleLink();
   const groups = useMemo(() => {
     if (!meId) return [];
     const byZip = new Map<string, Listing[]>();
@@ -32,20 +46,51 @@ export function MarketplaceBundleShare({ listings, meId }: { listings: Listing[]
       .map(([zip, items]) => ({ zip, listings: items }));
   }, [listings, meId]);
 
-  if (!meId || !groups.length) return null;
+  if (!meId) return null;
 
   const selectedIds = new Set(selected.map(item => item.id));
-  const totalCents = selected.reduce((sum, item) => sum + Math.round(Number(item.price) * 100), 0);
-  const isValid = selected.length >= BUNDLE_MIN && selected.length <= BUNDLE_MAX;
-  const shareUrl = isValid ? marketplaceBundleShareUrl(bundleIds(selected)) : '';
-  const toggle = (listing: Listing) => {
+  const pricesInCents = selected.map(item => priceCents(prices[item.id] ?? priceText(Number(item.price))));
+  const totalCents = pricesInCents.reduce<number>((sum, cents) => sum + (cents ?? 0), 0);
+  const isValid = selected.length >= BUNDLE_MIN && selected.length <= BUNDLE_MAX &&
+    pricesInCents.every((cents): cents is number => cents !== null) && totalCents <= 99_999_999;
+  const shareUrl = token ? marketplaceBundleShareUrl(token) : '';
+  const resetLink = () => {
+    setToken('');
     setNotice('');
     setManual(false);
-    setSelected(current => {
-      if (current.some(item => item.id === listing.id)) return current.filter(item => item.id !== listing.id);
-      if (current[0] && current[0].sellerZip !== listing.sellerZip) return [listing];
-      if (current.length >= BUNDLE_MAX) return current;
-      return [...current, listing];
+  };
+  const toggle = (listing: Listing) => {
+    resetLink();
+    const next = selected.some(item => item.id === listing.id)
+      ? selected.filter(item => item.id !== listing.id)
+      : selected[0] && selected[0].sellerZip !== listing.sellerZip
+        ? [listing]
+        : selected.length >= BUNDLE_MAX ? selected : [...selected, listing];
+    setSelected(next);
+    setPrices(currentPrices => {
+      const nextPrices = Object.fromEntries(Object.entries(currentPrices).filter(([id]) => next.some(item => item.id === id)));
+      for (const item of next) if (!(item.id in nextPrices)) nextPrices[item.id] = priceText(Number(item.price));
+      return nextPrices;
+    });
+  };
+  const updatePrice = (listingId: string, value: string) => {
+    resetLink();
+    setPrices(current => ({ ...current, [listingId]: value }));
+  };
+  const createBundleLink = () => {
+    if (!isValid || createLink.isPending) return;
+    setNotice('');
+    setManual(false);
+    const items = selected.map(item => ({
+      listingId: Number(item.id),
+      priceCents: priceCents(prices[item.id] ?? priceText(Number(item.price)))!,
+    })).sort((a, b) => a.listingId - b.listingId);
+    createLink.mutate({ data: { items } }, {
+      onSuccess: result => {
+        setToken(result.token);
+        setNotice('Bundle link created. Share it with your buyer.');
+      },
+      onError: error => setNotice(error instanceof Error ? error.message : 'Could not create the bundle link. Refresh your listings and try again.'),
     });
   };
   const share = async () => {
@@ -79,35 +124,45 @@ export function MarketplaceBundleShare({ listings, meId }: { listings: Listing[]
     <div className="bundle-head">
       <div>
         <div className="eyebrow"><Package size={14} /> SELLER BUNDLE LINK</div>
-        <h2 className="story">Share a bundle with a buyer</h2>
-        <p className="intro-copy">Choose 2–{BUNDLE_MAX} approved items from the same ship-from ZIP, then share one link to their combined checkout.</p>
+        <h2 className="story">Create a bundle for a buyer</h2>
+        <p className="intro-copy">Choose 2–{BUNDLE_MAX} approved items from the same ship-from ZIP and set the price for each item in this bundle.</p>
       </div>
     </div>
     <div className="bundle-body">
       <div className="bundle-sellers">
-        {groups.map(group => <fieldset key={group.zip} className="bundle-seller">
+        {groups.length ? groups.map(group => <fieldset key={group.zip} className="bundle-seller">
           <legend>Ships from ZIP {group.zip} <span>{group.listings.length} available</span></legend>
           {group.listings.map(listing => <label key={listing.id} className={`bundle-option ${selectedIds.has(listing.id) ? 'bundle-option-on' : ''}`}>
             <input type="checkbox" checked={selectedIds.has(listing.id)} onChange={() => toggle(listing)} data-testid={`checkbox-seller-bundle-${listing.id}`} />
             <span className="bundle-option-title">{listingTitle(listing)}{stockOf(listing) > 1 && <small> · {stockOf(listing)} available</small>}</span>
             <strong>{centsLabel(Math.round(Number(listing.price) * 100))}</strong>
           </label>)}
-        </fieldset>)}
+        </fieldset>) : <p className="bundle-empty">You need at least two approved, available sale listings from the same ship-from ZIP to create a bundle link.</p>}
       </div>
       <aside className="bundle-review" aria-live="polite">
-        <div className="eyebrow">BUNDLE SUMMARY</div>
+        <div className="eyebrow">BUNDLE SUMMARY · SET EACH PRICE</div>
         {selected.length
-          ? <ul>{selected.map(item => <li key={item.id}><span>{listingTitle(item)}</span><strong>{centsLabel(Math.round(Number(item.price) * 100))}</strong></li>)}</ul>
+          ? <ul>{selected.map(item => <li key={item.id} className="bundle-price-row">
+            <span>{listingTitle(item)}</span>
+            <label className="bundle-price-input"><span className="sr-only">Bundle price for {listingTitle(item)}</span>
+              <span aria-hidden="true">$</span>
+              <input type="number" min="0.01" max="999999.99" step="0.01" value={prices[item.id] ?? priceText(Number(item.price))} onChange={event => updatePrice(item.id, event.target.value)} data-testid={`input-bundle-price-${item.id}`} />
+            </label>
+          </li>)}</ul>
           : <p className="bundle-empty">Select at least two of your available listings.</p>}
-        {selected.length > 0 && <div className="money-row"><span>Current item total</span><strong>{centsLabel(totalCents)}</strong></div>}
-        <p className="order-meta">The link does not reserve items or lock prices. Anyone with it can check out while the listings remain available; shipping is calculated for the buyer.</p>
-        <button type="button" className="button-gold" disabled={!isValid} onClick={() => void share()} data-testid="button-share-marketplace-bundle">
-          {typeof (navigator as unknown as { share?: unknown }).share === 'function' ? <Share2 size={15} /> : <Link2 size={15} />}
-          {isValid ? 'Create & share bundle link' : `Select ${Math.max(0, BUNDLE_MIN - selected.length)} more`}
+        {selected.length > 0 && <div className="money-row"><span>Bundle item total</span><strong>{centsLabel(totalCents)}</strong></div>}
+        <p className="order-meta">Prices apply only to this link; your public listing prices stay unchanged. The link does not reserve items, and anyone with it can check out while the listings remain available. Shipping is calculated for the buyer.</p>
+        <button type="button" className="button-gold" disabled={!isValid || createLink.isPending} onClick={createBundleLink} data-testid="button-share-marketplace-bundle">
+          <Link2 size={15} />
+          {createLink.isPending ? 'Creating link…' : !isValid ? `Select ${Math.max(0, BUNDLE_MIN - selected.length)} more or enter valid prices` : 'Create bundle link'}
         </button>
+        {token && <button type="button" className="button-quiet" onClick={() => void share()} data-testid="button-share-created-marketplace-bundle">
+          {typeof (navigator as unknown as { share?: unknown }).share === 'function' ? <Share2 size={15} /> : <Link2 size={15} />}
+          Share link
+        </button>}
         {notice && <p role="status" data-testid="text-bundle-share-notice">{notice}</p>}
         {manual && <label>Bundle link<input className="input-night" readOnly value={shareUrl} onFocus={event => event.currentTarget.select()} data-testid="input-bundle-share-url" /></label>}
-        {selected.length > 0 && <button type="button" className="text-button" onClick={() => { setSelected([]); setNotice(''); setManual(false); }} data-testid="button-clear-seller-bundle">Clear selection</button>}
+        {selected.length > 0 && <button type="button" className="text-button" onClick={() => { setSelected([]); setPrices({}); resetLink(); }} data-testid="button-clear-seller-bundle">Clear selection</button>}
       </aside>
     </div>
   </section>;

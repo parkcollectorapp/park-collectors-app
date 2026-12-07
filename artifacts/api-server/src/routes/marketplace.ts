@@ -32,6 +32,8 @@ import {
   ReassignMarketplaceOrderParams, ReassignMarketplaceOrderBody, ReassignMarketplaceOrderResponse,
 } from "@workspace/api-zod";
 import { orderReassignmentOptions, reassignMarketplaceOrder } from "../lib/orderReassignment";
+import { CreateMarketplaceBundleLinkBody, CreateMarketplaceBundleLinkResponse } from "@workspace/api-zod";
+import { createMarketplaceBundleToken } from "../lib/marketplaceBundleLinks";
 
 const router = Router();
 
@@ -60,6 +62,18 @@ router.post("/collectors/marketplace/offers/:id", run(async (req,res) => {
     kickMemberNotifications();
   } finally { sql.release(); }
 }));
+router.post("/collectors/marketplace/bundle-links", run(async (req,res) => {
+  const viewer = await member(req);
+  originFor(req);
+  const body = CreateMarketplaceBundleLinkBody.safeParse(req.body);
+  if (!body.success) throw new MarketplaceError("Choose 2–20 listings and set a valid price for each one.", 400);
+  const sql = await pool.connect();
+  let token: string;
+  try {
+    token = await createMarketplaceBundleToken(sql, viewer.id, body.data.items);
+  } finally { sql.release(); }
+  res.json(CreateMarketplaceBundleLinkResponse.parse({ token }));
+}, "The seller bundle link could not be created. Refresh your listings and try again."));
 router.get("/collectors/admin/marketplace/offers", run(async (req,res) => {
   const viewer = await member(req);
   if (!viewer.admin) throw new MarketplaceError("Owner access is required.", 403);
@@ -221,7 +235,7 @@ router.post("/collectors/marketplace/listings/:id/checkout", run(async (req, res
   if (!seller || !(await hasCompletedCollectorProfile(seller.member_id))) throw new MarketplaceError("This seller is not currently eligible to sell.");
   const body = CheckoutListingBody.safeParse(req.body);
   if (!body.success) throw new MarketplaceError("A shipping quote and complete delivery address are required.", 400);
-  res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req), { quoteToken: body.data.quoteToken, address: body.data.address, listingIds:body.data.listingIds,quantities:body.data.quantities })));
+  res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req), { quoteToken: body.data.quoteToken, address: body.data.address, listingIds:body.data.listingIds,quantities:body.data.quantities,bundleToken:body.data.bundleToken })));
 }));
 
 router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (req, res) => {
@@ -235,7 +249,7 @@ router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (re
   if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval.", 409);
   if (listing.member_id === viewer.id) throw new MarketplaceError("You cannot buy your own listing.", 400);
   if (!(await hasCompletedCollectorProfile(listing.member_id))) throw new MarketplaceError("This seller is not currently eligible to sell.");
-  const selection = await checkoutSelection(pool,id,viewer.id,body.data.listingIds,false,body.data.quantities);
+  const selection = await checkoutSelection(pool,id,viewer.id,body.data.listingIds,false,body.data.quantities,body.data.bundleToken);
   if (selection.rows.some(row=>row.quantity_available<(body.data.quantities?.[row.id]??1)))
     throw new MarketplaceError("The requested quantity is no longer available.",409);
   res.json(await calculateShipping(selection.listing, viewer.id, body.data.postalCode, body.data.country));

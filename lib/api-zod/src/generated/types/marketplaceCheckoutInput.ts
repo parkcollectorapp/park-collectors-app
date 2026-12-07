@@ -8,6 +8,11 @@ import type { MarketplaceCheckoutInputQuantities } from './marketplaceCheckoutIn
 import type { MarketplaceDeliveryAddress } from './marketplaceDeliveryAddress';
 
 export interface MarketplaceCheckoutInput {
+  /**
+     * @minLength 40
+     * @maxLength 5000
+     */
+  bundleToken?: string;
   quantities?: MarketplaceCheckoutInputQuantities;
   /**
      * @minItems 2

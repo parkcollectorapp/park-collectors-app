@@ -103,7 +103,7 @@ import { CatalogImageSelect } from '@/components/CatalogImageSelect';
 import { MarketplaceOffersPanel } from '@/components/MarketplaceOffers';
 import { MarketplaceBundle } from '@/components/MarketplaceBundle';
 import { MarketplaceBundleShare } from '@/components/MarketplaceBundleShare';
-import { parseSharedBundleIds, SharedMarketplaceBundle } from '@/components/SharedMarketplaceBundle';
+import { parseSharedBundleIds, parseSharedBundleToken, SharedMarketplaceBundle } from '@/components/SharedMarketplaceBundle';
 import { CategorySelector } from '@/components/CategorySelector';
 import { collectorCategoryLabel, listingCollectorCategory, marketplaceGroupCounts, type CollectorCategory } from '@/lib/collectorCategories';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
@@ -502,14 +502,16 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const search = useSearch();
   const [, setLocation] = useLocation();
   const bundleParam = new URLSearchParams(search).get('bundle');
+  const sharedBundleToken = parseSharedBundleToken(bundleParam);
   const sharedBundleIds = parseSharedBundleIds(bundleParam);
+  const hasSharedBundle = Boolean(sharedBundleToken || sharedBundleIds);
   const requestedBucket = new URLSearchParams(search).get('bucketId');
   const requestedReference = new URLSearchParams(search).get('referenceItemId');
   const requestedMember = new URLSearchParams(search).get('wishFor');
   const requestedMemberName = new URLSearchParams(search).get('wishForName');
   const [wishlistRequest,setWishlistRequest]=useState<{memberId:string;name:string;bucketId:string|null;referenceItemId:string|null}|null>(null);
-  const memberListings = useGetListings({ query: { queryKey: getGetListingsQueryKey(), enabled: Boolean(isSignedIn), ...(sharedBundleIds ? { refetchOnMount: 'always' as const } : {}) } });
-  const publicListingsQuery = useGetPublicMarketplaceListings({ query: { queryKey: getGetPublicMarketplaceListingsQueryKey(), enabled: !isSignedIn, ...(sharedBundleIds ? { refetchOnMount: 'always' as const } : {}) } });
+  const memberListings = useGetListings({ query: { queryKey: getGetListingsQueryKey(), enabled: Boolean(isSignedIn), ...(hasSharedBundle ? { refetchOnMount: 'always' as const } : {}) } });
+  const publicListingsQuery = useGetPublicMarketplaceListings({ query: { queryKey: getGetPublicMarketplaceListingsQueryKey(), enabled: !isSignedIn, ...(hasSharedBundle ? { refetchOnMount: 'always' as const } : {}) } });
   const publicListings = publicListingsQuery.data?.map(item => ({
     ...item, memberId: '', memberName: item.sellerName,
     photoSource: 'upload' as const,
@@ -673,7 +675,9 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
     return <>
       <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title="Shared marketplace bundle" action={<Link href="/listings" className="button-quiet">Browse Marketplace</Link>} />
       {isLoading ? <LoadingState /> : isError ? <ErrorState retry={refetch} /> : sharedBundleIds
-        ? <SharedMarketplaceBundle listings={split.publicListings} ids={sharedBundleIds} guest={!isSignedIn} meId={profile?.id} />
+        ? <SharedMarketplaceBundle listings={split.publicListings} ids={sharedBundleIds} token={sharedBundleToken ?? undefined} guest={!isSignedIn} meId={profile?.id} />
+        : sharedBundleToken
+          ? <SharedMarketplaceBundle listings={split.publicListings} token={sharedBundleToken} guest={!isSignedIn} meId={profile?.id} />
         : <EmptyState title="This bundle link is not valid" detail="Ask the seller to create a new bundle link with at least two available listings." action={<Link href="/listings" className="button-gold">Browse Marketplace</Link>} />}
     </>;
   }
@@ -683,7 +687,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
       : isSignedIn
         ? <TitleBlock eyebrow="THE COLLECTOR EXCHANGE" title={savedOnly ? "Saved marketplace listings" : "Trade a little magic"} desc={savedOnly ? "Listings you saved to keep an eye on. Sold or unavailable items leave this view." : "A respectful place for collectors to find a new home for a piece or meet a trade."} action={<div className="collection-header-actions">{savedOnly ? <Link href="/listings" className="button-quiet" data-testid="link-browse-all-listings">Browse all listings</Link> : <Link href="/listings?saved=1" className="button-quiet" data-testid="link-saved-listings"><Heart size={15} />Saved listings</Link>}<Link href="/offers" className="button-quiet" data-testid="link-marketplace-offers"><Tag size={15} />Offers</Link>{reseller && <Link href="/reseller" className="button-quiet" data-testid="link-reseller-dashboard">Reseller dashboard</Link>}<Link href="/orders" className="button-quiet" data-testid="link-orders">My orders</Link><Link href="/reseller-rankings" className="button-quiet" data-testid="link-reseller-rankings">Top resellers</Link><button className="button-gold" data-testid="button-create-listing" onClick={() => reset()}><Plus size={17} /> Create listing</button></div>} />
         : <TitleBlock eyebrow="THE PARK COLLECTORS APP" title="Marketplace" desc="Browse owner-approved listings from collectors. Check out securely without creating an account." />}
-      {isSignedIn && !resellerDashboard && !isLoading && !isError && <MarketplaceBundleShare listings={split.publicListings} meId={profile?.id} />}
+      {(ownOnly || resellerDashboardRequested) && isSignedIn && !isLoading && !isError && <MarketplaceBundleShare listings={ownListings} meId={profile?.id} />}
      {!resellerDashboard && <section className="marketplace-search surface" aria-label="Search marketplace">
        <label className="marketplace-search-label" htmlFor="marketplace-search-input">Search marketplace</label>
        <div className="search-field">
