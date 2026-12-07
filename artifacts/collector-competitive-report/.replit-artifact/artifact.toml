@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/collector-competitive-report/"
+title = "The Park Collectors App — Competitive Review"
+description = "A cited comparison of The Park Collectors App with pin-collecting tools, broad collection databases, and resale marketplaces, with practical recommendations for differentiation."
+version = "1.0.0"
+id = "artifacts/collector-competitive-report"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/collector-competitive-report/" ]
+localPort = 21414
+
+[services.development]
+run = "pnpm --filter @workspace/collector-competitive-report run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/collector-competitive-report", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/collector-competitive-report/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21414"
+BASE_PATH = "/collector-competitive-report/"

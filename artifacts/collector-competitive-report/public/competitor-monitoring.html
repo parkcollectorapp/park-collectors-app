@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A monthly manual competitor review checklist and bookmark guide for The Park Collectors App.">
+  <title>Monthly Competitor Review — The Park Collectors App</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #203a31;
+      --muted: #63716a;
+      --paper: #f7f4ec;
+      --card: #fffdf8;
+      --green: #1e4035;
+      --green-light: #e9f0e9;
+      --gold: #be9655;
+      --line: #d9d6ca;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 "DM Sans", "Segoe UI", sans-serif;
+    }
+    a { color: #365e50; overflow-wrap: anywhere; }
+    .top { background: var(--green); color: #fff9ec; padding: 44px 22px 50px; }
+    .top-inner, main { width: min(100% - 36px, 980px); margin: auto; }
+    .eyebrow { color: #dec18b; font: 700 12px/1.3 "DM Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.12; }
+    h1 { max-width: 690px; margin: 18px 0 10px; font-size: clamp(36px, 7vw, 68px); font-weight: 500; letter-spacing: -.04em; }
+    .lead { max-width: 680px; color: #e1e6dc; font-size: 18px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
+    .pill { padding: 5px 10px; border: 1px solid #668072; border-radius: 30px; color: #f1e5cb; font-size: 12px; }
+    main { padding: 30px 0 70px; }
+    .note { margin: 0 0 28px; padding: 16px 18px; border-left: 4px solid var(--gold); background: #f0eadb; }
+    .section-head { margin: 40px 0 16px; display: flex; align-items: end; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .section-head h2 { margin: 0; font-size: 30px; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    article { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: 0 8px 26px #263e3210; }
+    article h3 { margin: 0; font-size: 24px; }
+    .descriptor { margin: 4px 0 12px; color: var(--muted); font-size: 13px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { padding: 8px 0; border-top: 1px solid #eeeae1; font-size: 13px; }
+    li:first-child { border-top: 0; }
+    li strong { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .schedule { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .schedule th, .schedule td { padding: 12px 14px; border-bottom: 1px solid #e9e5dc; text-align: left; vertical-align: top; }
+    .schedule th { background: var(--green); color: #fff8eb; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+    .schedule td:first-child { white-space: nowrap; font-weight: 700; color: var(--green); }
+    .filter { padding: 19px; background: var(--green-light); border: 1px solid #d6e0d4; border-radius: 12px; }
+    .filter ol { margin: 0; padding-left: 20px; }
+    .prompt { padding: 18px; border: 1px dashed var(--gold); border-radius: 12px; background: #fffaf0; }
+    code { color: #465c50; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 6px; }
+      .schedule { font-size: 13px; }
+      .schedule th, .schedule td { padding: 9px; }
+    }
+    @media print {
+      body { background: white; font-size: 11pt; }
+      .top { padding: 25px; }
+      main { width: 100%; padding: 18px; }
+      article, .schedule, .filter, .prompt { break-inside: avoid; box-shadow: none; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="eyebrow">The Park Collectors App / Manual monthly check</div>
+      <h1>Keep the collector landscape in view.</h1>
+      <p class="lead">A 30-minute monthly review of five alternatives, with a bookmark bundle and a consistent way to decide whether a change matters.</p>
+      <div class="meta"><span class="pill">Updated December 7, 2026</span><span class="pill">Monthly review only</span><span class="pill">No automated alerts enabled</span></div>
+    </div>
+  </header>
+  <main>
+    <p class="note"><strong>Use this as a check, not a prediction.</strong> Some companies do not publish changelogs, jobs pages, or public reviews. Search links are clearly labeled. Treat hiring as a clue, not proof of a roadmap change.</p>
+    <div class="section-head"><h2>Bookmark bundle</h2><p>Open only the pages that changed since your last review.</p></div>
+    <div class="grid">
+      <article><h3>MagicPin</h3><p class="descriptor">Disney pin collecting and exchange</p><ul>
+        <li><strong>Product</strong><a href="https://www.magicpinapp.com/how-it-works">How it works</a></li>
+        <li><strong>Pricing and reviews</strong><a href="https://apps.apple.com/us/app/magicpin-disney-pin-collector/id1554341677">App Store listing and version history</a></li>
+        <li><strong>News</strong><a href="https://www.google.com/search?q=%22MagicPin%22+Disney+pin+collector+app+updates">Search product updates</a></li>
+        <li><strong>Hiring</strong><a href="https://www.linkedin.com/jobs/search/?keywords=MagicPin%20Disney%20pin%20collector">LinkedIn job search</a></li>
+      </ul></article>
+      <article><h3>PIN &amp; POP</h3><p class="descriptor">Pin database, collection tools, and trading</p><ul>
+        <li><strong>Product</strong><a href="https://pinandpop.com/pins">Pin database</a> · <a href="https://pinandpop.com/trade-arcade">Trade Arcade</a></li>
+        <li><strong>Pricing and news</strong><a href="https://www.google.com/search?q=site%3Apinandpop.com+PIN+%26+POP+pricing+OR+updates">Search pricing and updates</a></li>
+        <li><strong>Reviews</strong><a href="https://www.google.com/search?q=%22PIN+%26+POP%22+Disney+pin+app+reviews">Search collector reviews</a></li>
+        <li><strong>Hiring</strong><a href="https://www.linkedin.com/jobs/search/?keywords=PIN%20%26%20POP">LinkedIn job search</a></li>
+      </ul></article>
+      <article><h3>PinPics</h3><p class="descriptor">Disney pin reference and trading</p><ul>
+        <li><strong>Product</strong><a href="https://pinpics.com/aboutpinpics/">About PinPics</a></li>
+        <li><strong>Pricing</strong><a href="https://pinpics.com/subscriptionfeatures/">Subscription features</a></li>
+        <li><strong>News and reviews</strong><a href="https://www.google.com/search?q=site%3Apinpics.com+PinPics+updates+OR+new+features">Search product updates</a> · <a href="https://www.google.com/search?q=PinPics+app+reviews">Search reviews</a></li>
+        <li><strong>Hiring</strong><a href="https://www.linkedin.com/jobs/search/?keywords=PinPics">LinkedIn job search</a></li>
+      </ul></article>
+      <article><h3>hobbyDB</h3><p class="descriptor">Broad collectibles database and showcase</p><ul>
+        <li><strong>Pricing</strong><a href="https://www.hobbydb.com/marketplaces/hobbydb/subscriptions">Membership plans</a></li>
+        <li><strong>App and reviews</strong><a href="https://play.google.com/store/apps/details?id=com.threebrothersapps.hobbydbvision">Google Play listing</a></li>
+        <li><strong>News</strong><a href="https://www.google.com/search?q=site%3Ahobbydb.com+blog+OR+updates">Search product updates</a></li>
+        <li><strong>Hiring and reviews</strong><a href="https://www.linkedin.com/jobs/search/?keywords=hobbyDB">LinkedIn job search</a> · <a href="https://www.google.com/search?q=hobbyDB+app+reviews">Search reviews</a></li>
+      </ul></article>
+      <article><h3>eBay</h3><p class="descriptor">General resale marketplace and fulfillment</p><ul>
+        <li><strong>Seller fees</strong><a href="https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822">Selling fees</a></li>
+        <li><strong>Buyer protection</strong><a href="https://www.ebay.com/help/buying/buying-authenticity-guarantee/buying-authenticity-guarantee?id=5470">Authenticity Guarantee scope</a></li>
+        <li><strong>News and app reviews</strong><a href="https://www.ebayinc.com/stories/news/">Company newsroom</a> · <a href="https://apps.apple.com/us/app/ebay-buy-sell-marketplace/id282614216">App Store listing</a></li>
+        <li><strong>Hiring</strong><a href="https://www.linkedin.com/jobs/search/?keywords=eBay">LinkedIn job search</a></li>
+      </ul></article>
+    </div>
+    <div class="section-head"><h2>Monthly ritual</h2><p>Thirty minutes total · repeat once each month</p></div>
+    <table class="schedule">
+      <thead><tr><th>Time</th><th>Review</th><th>Record</th></tr></thead>
+      <tbody>
+        <tr><td>0–5 min</td><td>News and product searches</td><td>Announcements, partnerships, or major product changes.</td></tr>
+        <tr><td>5–10 min</td><td>App listings and recent reviews</td><td>Version changes and repeated new review themes; note where no public app listing exists.</td></tr>
+        <tr><td>10–15 min</td><td>Product and feature pages</td><td>Changes to catalog, identification, collection, community, or marketplace.</td></tr>
+        <tr><td>15–20 min</td><td>Job-search links</td><td>Potential product-direction clues, not confirmed roadmap facts.</td></tr>
+        <tr><td>20–25 min</td><td>Pricing, plans, and seller fees</td><td>New plans, price changes, fees, and eligibility limits.</td></tr>
+        <tr><td>25–30 min</td><td>Update the project change log</td><td>Date, competitor, source, change, confidence, and whether this app should respond.</td></tr>
+      </tbody>
+    </table>
+    <div class="section-head"><h2>Decision filter</h2><p>Do not copy a feature just because another app has it.</p></div>
+    <div class="filter"><ol>
+      <li>Does the change affect park-merchandise collectors or only a general audience?</li>
+      <li>Is it a shipped feature or only an announcement?</li>
+      <li>Does it match a repeated user need in this app?</li>
+      <li>Would better data, a clearer workflow, a partnership, or no response be best?</li>
+    </ol></div>
+    <div class="section-head"><h2>Run it again</h2></div>
+    <div class="prompt"><code>Run my monthly competitive check for MagicPin, PIN &amp; POP, PinPics, hobbyDB, and eBay. Compare changes with the December 2026 report and update competitor-monitoring.md.</code></div>
+    <footer>Project source of truth: competitor-monitoring.md · Monthly manual review only · No automatic alerts have been enabled.</footer>
+  </main>
+</body>
+</html>

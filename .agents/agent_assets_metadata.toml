@@ -238,3 +238,31 @@ mtime_ms = 1796157751646
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/6821a800-cf07-4aa3-8dc9-fb636dec341b/3e058827-37d5-4530-bd11-483b20a700da"
 storage_version_token = "1796158360809513"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "L6dsfK0xSGu-E4GyblPmb"
+uri = "file://artifacts/collector-competitive-report/public/competitive-analysis.pdf"
+type = "pdf"
+title = "Collector app competitive review"
+description = "Final seven-page report with an updated search analysis, competitor comparisons, a feature matrix, positioning map, recommendations, a 90-day plan, and linked sources."
+logical_id = "6692488e-5e83-4cd5-85dd-e3b66c466273"
+content_hash = "sha256:80040f26170838ac97d35a8d46a55ba2ea631d3f51bdad0731189ceb6521e5b7"
+size = 87685
+mtime_ms = 1796671694251
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/6692488e-5e83-4cd5-85dd-e3b66c466273/7a3b0b1b-6f2b-43dd-af5e-303e3022d099"
+storage_version_token = "1796671810487477"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "tJ_GmqE3Jjvw2BCtguEhW"
+uri = "file://artifacts/collector-competitive-report/public/competitor-monitoring.html"
+type = "html"
+title = "Monthly competitor review checklist"
+description = "A printable monthly review ritual with bookmarks for five competitors, a 30-minute checklist, and a simple decision filter."
+logical_id = "da7aaa91-ea2a-4f19-b766-f2f76cbde6d6"
+content_hash = "sha256:9b3bbf1739585b0e0fd565696e3bea261169630e879bd17c29f27a30a480c6a5"
+size = 10927
+mtime_ms = 1796672310235
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/da7aaa91-ea2a-4f19-b766-f2f76cbde6d6/2b7bab00-5f38-44cb-a6a0-f7844af33815"
+storage_version_token = "1796672382298592"
+content_type = "text/html"

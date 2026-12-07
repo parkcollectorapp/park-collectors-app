@@ -1,0 +1,188 @@
+{
+  "title": "The Park Collectors App",
+  "subtitle": "Competitive positioning review",
+  "date": "December 7, 2026",
+  "summary": "The app is already a broad collector platform, not just a catalog: six merchandise categories, multi-park browsing, collection and wishlist tracking, photo identification, member tools, and a transactional marketplace. The standout opportunity is to make that breadth feel effortless and dependable through better search, visibly sourced catalog records, and collection boards that connect directly to wants and trades.",
+  "positioning": "For park-merchandise collectors who want one place to identify releases, track what they own and want, and buy or trade with other fans, The Park Collectors App is a multi-park collecting platform that connects catalog, collection, and exchange. Unlike pin-only databases or generic resale sites, it brings buckets, sippers, pins, Loungefly, ears, and medallions into one park-focused experience.",
+  "recommendations": [
+    {
+      "rank": "01",
+      "title": "Make the existing search easy to find",
+      "text": "The app already has a six-category catalog search and a separate Marketplace search. Put one obvious “Find” entry point in normal browsing, keep park/category/year refinements, and connect catalog matches to available listings. Track zero-result searches and item-detail opens.",
+      "why": "A tester said a particular item is hard to find. The all-catalog search currently lives inside the signed-in catalog chooser, while Marketplace has a separate search, so people may not know where to start."
+    },
+    {
+      "rank": "02",
+      "title": "Turn catalog accuracy into a visible trust advantage",
+      "text": "Show source links, release-date precision, park availability, image credits, and a clear verified/unconfirmed status on item pages. Add a correction path. Preserve distinct releases and variants rather than merging look-alikes.",
+      "why": "Pin databases compete on depth and collectors care about small release details. Your owner-review queue and sourced research are useful foundations; make their evidence visible to collectors."
+    },
+    {
+      "rank": "03",
+      "title": "Make collections shareable and useful for completing sets",
+      "text": "Add named, shareable boards across all six categories, then connect wanted items with members' available listings. Suggest a possible match; keep offers and trades explicit and user-approved.",
+      "why": "Custom pin boards are already a feature in pin-focused apps. Your differentiator would be boards spanning park merchandise plus a direct path from a missing item to a real collector listing."
+    }
+  ],
+  "currentCapabilities": [
+    "Six reference catalogs: buckets, sippers, pins, Loungefly, ears, and medallions.",
+    "Park-brand browsing for Disney, Universal, SeaWorld, and Dollywood; searchable catalog filters and release history.",
+    "Cross-category catalog search is available inside the signed-in catalog chooser; Marketplace search is separate.",
+    "Collection and wishlist tracking, plus category-specific member collections.",
+    "Photo matching to suggest catalog items; web-found candidates are submitted for owner review rather than silently published.",
+    "New-release watch, collector alerts, member profiles, private messaging, and collector rankings.",
+    "Public multi-category Marketplace with search, filters, seller approval, guest checkout, offers, bundles, buyer/seller orders, shipping labels, tracking, and Stripe payouts.",
+    "Sourced, dated resale estimates are shown only where evidence is available; app access is free, with marketplace seller fees kept separate."
+  ],
+  "alternatives": [
+    {
+      "name": "MagicPin",
+      "type": "Closest pin-app comparison",
+      "pricing": "Core features are listed as available to all users; VIP tiers add perks. Current exact prices were not confirmed from the sources reviewed.",
+      "strength": "Disney pin catalog, image matching, custom boards, collector community, chat, and buy/sell/trade marketplace.",
+      "gap": "The public positioning is centered on Disney pins, not a unified catalog for multiple park brands and six merchandise categories.",
+      "sources": [1, 2]
+    },
+    {
+      "name": "PIN & POP",
+      "type": "Pin database and trading community",
+      "pricing": "Free account is advertised; paid event/VIP details are separate and not fully price-verified here.",
+      "strength": "Large Disney pin database, wants/collection tracking, trader matching, custom Pin Books, private notes, and trade/sell value fields.",
+      "gap": "Pin-first rather than cross-category park merchandise; its release and collection depth is a benchmark to learn from.",
+      "sources": [3, 4]
+    },
+    {
+      "name": "PinPics",
+      "type": "Long-running Disney pin reference",
+      "pricing": "Free Classic tier plus optional paid Plus/Premium tiers; exact current web prices were not reliably confirmed.",
+      "strength": "Pin-specific reference depth, owns/wants/trades, and a camera-based database image search. The site reported 156,000+ active listings in March 2026.",
+      "gap": "Focused on pins; several advanced features are paid. Its scale sets a high bar for accurate, detailed pin records.",
+      "sources": [5, 6]
+    },
+    {
+      "name": "hobbyDB",
+      "type": "Broad collection-management database",
+      "pricing": "Free database/app with optional Premium; official pages advertise plans from $2.50 monthly.",
+      "strength": "Many collectible types, barcode scanning, a collection showcase, estimated values, and buy/sell/trade features.",
+      "gap": "General collectibles rather than a park-specific release guide; it is a benchmark for collection statistics and value history.",
+      "sources": [7, 8]
+    },
+    {
+      "name": "eBay",
+      "type": "General resale marketplace",
+      "pricing": "Buyer access is generally free; seller fees vary by category and account.",
+      "strength": "Broad inventory and established buyer-protection tools. Authenticity Guarantee applies only to eligible categories/items, not every collectible.",
+      "gap": "A transaction destination, not a unified park-merchandise catalog or collector cabinet.",
+      "sources": [9, 10]
+    }
+  ],
+  "matrix": [
+    { "feature": "Six park-merchandise categories", "weight": 5, "park": "Strong", "magic": "Pins", "pop": "Pins", "pics": "Pins", "hobby": "Broad", "ebay": "Broad" },
+    { "feature": "Four park-brand browsing", "weight": 5, "park": "Strong", "magic": "Disney", "pop": "Disney", "pics": "Disney", "hobby": "General", "ebay": "General" },
+    { "feature": "Cross-category catalog search", "weight": 5, "park": "All six (sign-in)", "magic": "Disney pins", "pop": "Disney pins", "pics": "Disney pins", "hobby": "General", "ebay": "Listings" },
+    { "feature": "Release-aware catalog details", "weight": 5, "park": "Strong", "magic": "Partial", "pop": "Strong", "pics": "Strong", "hobby": "Partial", "ebay": "Limited" },
+    { "feature": "Collection and wishlist tracking", "weight": 4, "park": "Strong", "magic": "Strong", "pop": "Strong", "pics": "Strong", "hobby": "Strong", "ebay": "Partial" },
+    { "feature": "Custom visual boards", "weight": 4, "park": "Limited", "magic": "Strong", "pop": "Strong", "pics": "Limited", "hobby": "Showcase", "ebay": "Limited" },
+    { "feature": "Photo-based identification", "weight": 5, "park": "Strong", "magic": "Strong", "pop": "Not found", "pics": "Strong", "hobby": "Barcode", "ebay": "Image search" },
+    { "feature": "Integrated collector exchange", "weight": 5, "park": "Strong", "magic": "Strong", "pop": "Strong", "pics": "Trade", "hobby": "Partial", "ebay": "Strong" },
+    { "feature": "Order and shipping workflow", "weight": 5, "park": "Strong", "magic": "Marketplace", "pop": "Trade events", "pics": "Trade", "hobby": "Partial", "ebay": "Strong" },
+    { "feature": "Sourced, dated value context", "weight": 3, "park": "Buckets", "magic": "Limited", "pop": "Pin values", "pics": "Pin notes", "hobby": "Strong", "ebay": "Sold comps" }
+  ],
+  "matrixNote": "Qualitative feature coverage based on public product descriptions and this project's current code/preview; it is not a product-performance test. “Not found” means not advertised in the sources reviewed, not proof a feature does not exist. Weights reflect themes repeated in this project's requests and tester feedback, not measured customer analytics.",
+  "map": {
+    "xAxis": "Single collectible niche  →  Multi-category / multi-park",
+    "yAxis": "Reference only  →  Collection, community, and transactions",
+    "points": [
+      { "name": "The Park Collectors App", "x": 8.7, "y": 8.5 },
+      { "name": "MagicPin", "x": 2.0, "y": 7.2 },
+      { "name": "PIN & POP", "x": 2.6, "y": 6.6 },
+      { "name": "PinPics", "x": 1.7, "y": 5.3 },
+      { "name": "hobbyDB", "x": 7.2, "y": 6.4 },
+      { "name": "eBay", "x": 6.2, "y": 5.4 }
+    ],
+    "note": "Directional placement from public product descriptions and app inspection, not user survey data, market share, or measured usability.",
+    "takeaways": [
+      "Pin-only competitors are the strongest benchmarks for image search, set completion, and how collectors display collections.",
+      "hobbyDB is the closest benchmark for broad catalog and value tools; eBay is the benchmark for generic marketplace reach.",
+      "Your advantage is a cross-park specialist workflow. The risk is being broad before each category has enough accurate, well-photographed records."
+    ]
+  },
+  "whitespace": [
+    {
+      "title": "A trusted, cross-park merchandise guide",
+      "text": "The app's most defensible position is not “another Disney pin app.” It is a collector cabinet for park merchandise across brands and categories, with release context and buying tools in the same place. In the public product sources reviewed, specialist pin apps and general collector databases dominate; I did not find a peer explicitly claiming this same combination. Treat that as a promising gap, not proof no competitor exists."
+    },
+    {
+      "title": "Kano: what is expected versus memorable",
+      "text": "Basics: fast search, correct item identity, clear photos, useful release/park details, reliable collection saves, safe checkout. Performance: catalog coverage, variant accuracy, photo quality, source transparency, and trustworthy value evidence. Delighters: photo-to-catalog matching, a release watch that knows a collector's wants, beautiful shareable boards, and useful matches to real available listings."
+    },
+    {
+      "title": "The strongest proof point",
+      "text": "The app already connects photo matching, owner-reviewed catalog discovery, collection/wishlist actions, public listings, guest checkout, offers, shipping and payouts. The differentiator is to make that path feel reliable and easy across categories—not to add more disconnected features."
+    }
+  ],
+  "actionPlan": [
+    {
+      "when": "0–30 days",
+      "title": "Search and photo clarity",
+      "steps": "Add one cross-catalog search; show category, park, year and image in results; retain category-specific refinements; improve listing photo zoom and angle guidance. Review zero-result terms weekly.",
+      "measure": "Search-to-detail rate, zero-result rate, time to add/wishlist, and Marketplace detail opens."
+    },
+    {
+      "when": "30–60 days",
+      "title": "Catalog evidence and correction flow",
+      "steps": "Standardize source URL, source date, release-date precision, park availability, image credit, and confidence. Distinguish verified records from owner-reviewed candidates. Let collectors flag a correction without editing public facts.",
+      "measure": "Completeness of high-traffic records, correction turnaround, and match accuracy for photo suggestions."
+    },
+    {
+      "when": "60–90 days",
+      "title": "Boards and mutual wants",
+      "steps": "Let collectors group catalog items into titled boards across all categories. Offer opt-in, privacy-safe matches between wanted items and approved available listings; keep the collector in control of any offer.",
+      "measure": "Board shares, wishlist-to-listing clicks, accepted conversations/offers, completed orders, and returning collectors."
+    }
+  ],
+  "pageCopy": {
+    "scope": "U.S.-focused feature comparison",
+    "executiveRecommendations": [
+      {
+        "rank": "01",
+        "title": "Make the existing search easy to find",
+        "text": "The app already has a six-category catalog search and a separate Marketplace search. Put one obvious “Find” entry point in normal browsing, keep park/category/year refinements, and connect catalog matches to available listings. Track zero-result searches and item-detail opens."
+      },
+      {
+        "rank": "02",
+        "title": "Turn catalog accuracy into a visible trust advantage",
+        "text": "Show source links, release-date precision, park availability, image credits, and a clear verified/unconfirmed status on item pages. Add a correction path. Preserve distinct releases and variants rather than merging look-alikes."
+      },
+      {
+        "rank": "03",
+        "title": "Make collections shareable and useful for completing sets",
+        "text": "Add named, shareable boards across all six categories, then connect wanted items with members' available listings. Suggest a possible match; keep offers and trades explicit and user-approved."
+      }
+    ],
+    "alternativesIntro": "The strongest alternatives are not all direct rivals. Pin-specific tools win on pin depth; general collection databases win on breadth; marketplaces win on inventory and checkout.",
+    "alternativesCaveat": "Funding and headcount are not included: no comparable figures were verified in the public product sources reviewed. Specialty-app strengths and gaps here are feature-level observations, not conclusions from a representative review sample.",
+    "matrixHowToRead": "“Strong” means the product clearly advertises the capability. “Partial” means the capability is limited or adjacent. “Not found” means it was not advertised in sources reviewed. The Park Collectors App is strong at cross-park breadth and transaction flow; custom boards and complete cross-category value history remain opportunities.",
+    "matrixSourcesByColumn": "Sources by column: Park app [11]; MagicPin [1–2]; PIN & POP [3–4]; PinPics [5–6]; hobbyDB [7–8]; eBay [9–10].",
+    "mapIntro": "The pin specialists are deep within one category. Broad databases cover many collectible types. General marketplaces move products. The Park Collectors App can own the path that connects park-specific release knowledge, all six categories, and an actual collector-to-collector transaction. (Directional read of sources [1–11].)",
+    "practicalRule": "Do not add another feature just because a competitor has it. First make the catalog complete enough to trust, the search fast enough to use, and the images clear enough to decide. Then turn collection boards and wanted-item matches into a reason to return.",
+    "actionIntro": "Prioritize repeated collector friction before adding disconnected features. Keep app access free as the owner directed; any Marketplace selling fees remain a separate transaction cost.",
+    "successLine": "It is collectors finding the right item, trusting its details, saving it, and completing a safe purchase or trade.",
+    "sourcesIntro": "Every competitor claim below links to a public source. Sources were reviewed for product features and pricing on December 7, 2026. The app's own features were checked against the workspace code and live Preview."
+  },
+  "sources": [
+    { "id": 1, "label": "MagicPin — How it works", "url": "https://www.magicpinapp.com/how-it-works", "supports": "Image matching, custom boards, marketplace, chat, and trading." },
+    { "id": 2, "label": "Apple App Store — MagicPin", "url": "https://apps.apple.com/us/app/magicpin-disney-pin-collector/id1554341677", "supports": "Current app positioning; core features described as available to all users, with optional VIP perks." },
+    { "id": 3, "label": "PIN & POP — Disney Pin Database", "url": "https://pinandpop.com/pins", "supports": "Pin catalog, collection/wants tracking, custom Pin Books, private notes, and trade/sell values." },
+    { "id": 4, "label": "PIN & POP — Trade Arcade", "url": "https://pinandpop.com/trade-arcade", "supports": "Virtual pin trading events and collector exchange." },
+    { "id": 5, "label": "PinPics — About", "url": "https://pinpics.com/aboutpinpics/", "supports": "Classic free tier, paid subscriptions, image-search app, and the site's March 2026 listing count." },
+    { "id": 6, "label": "PinPics — Subscription features", "url": "https://pinpics.com/subscriptionfeatures/", "supports": "Camera-based image search and paid collection notes/features." },
+    { "id": 7, "label": "hobbyDB — Google Play listing", "url": "https://play.google.com/store/apps/details?id=com.threebrothersapps.hobbydbvision", "supports": "Collection management, broad collectibles, and value tracking." },
+    { "id": 8, "label": "hobbyDB — Premium membership", "url": "https://www.hobbydb.com/marketplaces/hobbydb/subscriptions", "supports": "Optional Premium positioning and advertised starting price." },
+    { "id": 9, "label": "eBay — Buying with Authenticity Guarantee", "url": "https://www.ebay.com/help/buying/buying-authenticity-guarantee/buying-authenticity-guarantee?id=5470", "supports": "Physical authentication for eligible items only." },
+    { "id": 10, "label": "eBay — Money Back Guarantee policy", "url": "https://www.ebay.com/help/policies/ebay-money-back-guarantee-policy/ebay-money-back-guarantee-policy?id=4210", "supports": "eBay buyer-protection policy, including eligible authenticated listings." },
+    { "id": 11, "label": "The Park Collectors App — project inspection", "url": "", "supports": "Current feature inventory from the workspace code and live preview on December 7, 2026; first-party inspection, not a third-party source." },
+    { "id": 12, "label": "Tester feedback supplied in this project", "url": "", "supports": "Reported difficulty finding items and unclear marketplace photos; qualitative user feedback, not a representative survey." }
+  ],
+  "methodNote": "Snapshot as of December 7, 2026. Competitor pages are primarily product marketing, not independent audits. No reliable comparable funding or headcount figures were found in the reviewed materials, so the report does not rank competitors by company size. Exact competitor subscription prices are stated only where an official source clearly supported them. No claims of exhaustive worldwide competitor coverage are made."
+}
