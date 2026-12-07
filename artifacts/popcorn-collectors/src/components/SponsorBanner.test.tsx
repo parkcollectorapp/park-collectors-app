@@ -125,6 +125,21 @@ describe("sponsor banner", () => {
     expect(screen.getByRole("status").textContent).toContain("App link copied");
   });
 
+  it("shows a fourth slide that opens a suggestion email", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(initialBanner), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    })));
+    setup(<SponsorBanner />);
+    await screen.findByRole("complementary", { name: "Sponsored advertisements" });
+    fireEvent.click(screen.getByRole("button", { name: "Next advertisement" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next advertisement" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next advertisement" }));
+    expect(screen.getByTestId("sponsor-ad-slide-suggestions").textContent).toContain("We’re always looking to improve.");
+    expect(screen.getByText("Your ideas help make the app better for collectors.")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Send us your suggestions" }).getAttribute("href"))
+      .toBe("mailto:herewegotravel23@gmail.com?subject=Park%20Collectors%20App%20Suggestion&body=I%20have%20a%20suggestion%20for%20The%20Park%20Collectors%20App%3A%0A%0A");
+  });
+
   it("lets the owner turn the banner off and saves without exposing controls publicly", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify(initialBanner), { status: 200 }))

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Megaphone, Pause, Play, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Mail, Megaphone, Pause, Play, Share2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export type SponsorBannerData = {
@@ -26,6 +26,7 @@ const emptyBanner: SponsorBannerData = {
 const guideAmazonUrl =
   "https://www.amazon.com/dp/B0HFBJVRXC?lv=shuf&bestFormat=true&social_share=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&channelId=704&ref_=cm_sw_r_ffobk_cp_ud_dp_0MGSEKAXMRBTA6S4TX3D&plpRedirect=mhFallback";
 const appShareUrl = "https://buckets.herewegovacations.com/";
+const suggestionEmailUrl = "mailto:herewegotravel23@gmail.com?subject=Park%20Collectors%20App%20Suggestion&body=I%20have%20a%20suggestion%20for%20The%20Park%20Collectors%20App%3A%0A%0A";
 
 function sponsorImageUrl(url: string): string {
   return url === "/sponsor/here-we-go-vacations.jpg"
@@ -84,7 +85,16 @@ export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: bo
     linkLabel: "Share our app",
     active: true,
   };
-  const ads = banner ? [banner, guideAd, welcomeAd] : [];
+  const suggestionAd: SponsorBannerData = {
+    headline: "We’re always looking to improve.",
+    message: "Your ideas help make the app better for collectors.",
+    imageUrl: "",
+    videoUrl: "",
+    linkUrl: suggestionEmailUrl,
+    linkLabel: "Send us your suggestions",
+    active: true,
+  };
+  const ads = banner ? [banner, guideAd, welcomeAd, suggestionAd] : [];
   const currentAd = ads[activeAd] ?? banner;
   const shareApp = async () => {
     setShareNotice("");
@@ -145,11 +155,13 @@ export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: bo
           />
         )}
         <span className="sponsor-banner-shade" aria-hidden="true" />
-        <div className="sponsor-banner-inner" data-testid={`sponsor-ad-slide-${["vacations", "guide", "welcome"][activeAd] ?? "vacations"}`}>
+        <div className="sponsor-banner-inner" data-testid={`sponsor-ad-slide-${["vacations", "guide", "welcome", "suggestions"][activeAd] ?? "vacations"}`}>
           {activeAd === 0 && currentAd.imageUrl ? (
             <img className="sponsor-banner-logo" src={sponsorImageUrl(currentAd.imageUrl)} alt="" />
           ) : activeAd === 2 ? (
             <div className="sponsor-share-mark" aria-hidden="true"><Share2 size={27} /></div>
+          ) : activeAd === 3 ? (
+            <div className="sponsor-share-mark" aria-hidden="true"><Mail size={27} /></div>
           ) : (
             <div className="sponsor-guide-cover" aria-hidden="true">
               <BookOpen size={24} />
@@ -168,7 +180,7 @@ export function SponsorBanner({ onActiveChange }: { onActiveChange?: (active: bo
             ? <button type="button" className="sponsor-banner-link" onClick={() => void shareApp()} data-testid="button-share-app-ad">
                 {currentAd.linkLabel} <Share2 size={14} aria-hidden="true" />
               </button>
-            : <a className="sponsor-banner-link" href={currentAd.linkUrl} target="_blank" rel="noopener noreferrer">
+            : <a className="sponsor-banner-link" href={currentAd.linkUrl} target={currentAd.linkUrl.startsWith("mailto:") ? undefined : "_blank"} rel={currentAd.linkUrl.startsWith("mailto:") ? undefined : "noopener noreferrer"}>
                 {currentAd.linkLabel || "Learn more"} <ArrowUpRight size={14} aria-hidden="true" />
               </a>}
         </div>
