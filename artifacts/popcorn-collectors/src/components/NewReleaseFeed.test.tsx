@@ -120,6 +120,18 @@ describe('main New Releases feed', () => {
     expect(screen.getByTestId(`img-reference-${id}`).getAttribute('src')).toContain('IMG_6846.jpg');
   });
 
+  it('shows Mickey’s Ice Cream Truck in the December Ice Cream Buckets feed', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-08T17:00:00Z'));
+    render(<NewReleaseFeed buckets={[]} renderBucket={() => null} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Ice Cream Buckets,/ }));
+    const id = 'ice-cream-bucket-mickeys-ice-cream-truck';
+    expect(screen.getByTestId(`link-reference-${id}`).textContent).toBe('Mickey’s Ice Cream Truck');
+    expect(screen.getByTestId(`text-availability-${id}`).textContent).toBe('Reported available December 8, 2026');
+    expect(screen.getByTestId(`text-price-${id}`).textContent).toBe('$18.99 with sundae');
+    expect(screen.getByTestId(`link-source-${id}`).getAttribute('href')).toContain('/posts/mickeys-ice-cream-truck-is-now-available');
+  });
+
   it('keeps dated releases through their release month in Eastern time', () => {
     expect(upcomingReferenceReleases(new Date('2026-11-06T05:00:00Z')).map(item => item.id))
       .toContain('sipper-2026-stitch-christmas-tree');

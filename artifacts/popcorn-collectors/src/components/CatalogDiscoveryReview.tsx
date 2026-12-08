@@ -21,6 +21,7 @@ const LABELS: Record<CatalogDiscoverySubmission["category"], string> = {
   loungefly: "Loungefly",
   ears: "Ears or headband",
   medallions: "Medallion",
+  "ice-cream-buckets": "Ice Cream Bucket",
 };
 
 function ReviewCard({ item }: { item: CatalogDiscoverySubmission }) {

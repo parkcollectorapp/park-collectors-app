@@ -14,7 +14,7 @@ separate party Loungefly ear headband.
 **How to apply:** Do not re-add it from earlier release requests or source
 bundles. Preserve existing transactions and member history.
 
-The catalog's scope is premium character-inspired popcorn buckets, not standard souvenir buckets or non-bucket merchandise such as thermoses.
+The popcorn bucket catalog's scope is premium character-inspired popcorn buckets, not standard souvenir buckets or non-bucket merchandise such as thermoses.
 
 **Why:** The owner explicitly excluded standard commemorative/parade buckets and the Woody's Roundup thermos on that basis.
 
@@ -249,6 +249,19 @@ Keep prices, years, dates, and images blank when sources do not establish them.
 Exclude retailer-only merchandise such as BoxLunch, Hot Topic, and GameStop,
 and do not add non-U.S. parks under this request. Preserve member, collection,
 listing, order, and chat data when expanding or correcting catalogs.
+
+Ice Cream Buckets is a separate collectible category, not a popcorn-bucket
+subtype. The owner requested it on December 8, 2026, and supplied a Disney for
+Foodies report about Mickey’s Ice Cream Truck at Hollywood Scoops in Disney’s
+Hollywood Studios.
+
+**Why:** The owner wants ice-cream collectible containers discoverable in
+Catalog and New Releases without mixing them into popcorn buckets.
+
+**How to apply:** Keep the category independent across catalog, release, member
+collection, wishlist, and marketplace flows. Require a named-park source for
+availability, distinguish food add-on pricing from item-only pricing, and keep
+the original Disneyland debut separate from later resort availability.
 
 For Dollywood and U.S. SeaWorld popcorn-bucket research, include all verified
 park-specific premium bucket designs, including non-character themes; ordinary

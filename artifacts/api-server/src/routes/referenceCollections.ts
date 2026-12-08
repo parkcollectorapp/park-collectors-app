@@ -8,7 +8,7 @@ import { ChatError } from '../lib/memberMessaging';
 import { kickMemberNotifications } from '../lib/memberNotifications';
 
 const router = Router();
-const referenceCategories = new Set(['sippers', 'pins', 'loungefly', 'ears', 'medallions']);
+const referenceCategories = new Set(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']);
 
 async function itemCategory(itemId: string): Promise<string | null> {
   const staticItem = referenceItemById.get(itemId);

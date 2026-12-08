@@ -15,4 +15,5 @@ export const ReleaseRequestOfferInputCategory = {
   loungefly: 'loungefly',
   medallions: 'medallions',
   ears: 'ears',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;

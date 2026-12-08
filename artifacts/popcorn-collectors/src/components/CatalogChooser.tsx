@@ -18,6 +18,7 @@ export const referenceCatalogs = {
   loungefly: { label: 'Loungefly', mark: 'L' },
   ears: { label: 'Ears', mark: 'E' },
   medallions: { label: 'Medallions', mark: 'M' },
+  'ice-cream-buckets': { label: 'Ice Cream Buckets', mark: 'I' },
 } as const;
 
 export function formatCatalogDate(value: string) {

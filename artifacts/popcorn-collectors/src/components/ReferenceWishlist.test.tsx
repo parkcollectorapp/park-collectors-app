@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   wishMutate: vi.fn(), ownMutate: vi.fn(),
 }));
 vi.mock('@workspace/api-client-react', () => ({
+  useGetReferenceCatalogAdditions: () => ({ data: [], isLoading: false, isError: false }),
   useGetMyShelf: () => ({data:{wishlist:[]},isLoading:false,isError:false}),
   useGetMyReferenceWishlist: () => ({ data: mocks.wishlist, isLoading: false, isError: false }),
   useSetReferenceWishlistItem: () => ({ mutate: mocks.wishMutate }),
@@ -42,10 +43,10 @@ it.each([...loungeflyParkReleases2026, ...earsParkReleases2026].map(item => [ite
 });
 
 it('researched ear additions preserve unique identities and do not duplicate existing photos or names', () => {
-  expect(earsParkReleases2026).toHaveLength(19);
+  expect(earsParkReleases2026).toHaveLength(20);
   const ears = referenceItemsFor('ears');
   const original = ears.filter(item => !earsParkReleases2026.includes(item));
-  expect(original).toHaveLength(92);
+  expect(original).toHaveLength(87);
   expect(new Set(ears.map(item => item.id)).size).toBe(ears.length);
   for (const item of earsParkReleases2026) {
     expect(original.some(old => old.name.toLowerCase() === item.name.toLowerCase() || old.imageUrl === item.imageUrl)).toBe(false);
@@ -93,7 +94,7 @@ it('pin wish list page has a visible active Pins tab independent of bucket wish 
   expect(screen.getByRole('heading', { name: 'My pin wish list' })).toBeTruthy();
 });
 
-it.each(['pins', 'sippers', 'loungefly', 'ears', 'medallions'])('%s catalog card has working collection/wishlist buttons and a detail link', category => {
+it.each(['pins', 'sippers', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets'])('%s catalog card has working collection/wishlist buttons and a detail link', category => {
   const item = referenceItemsFor(category)[0];
   wrap(<ReferenceCard item={item} index={0} />);
   expect(screen.getByTestId(`link-reference-${item.id}`).getAttribute('href')).toBe(`/catalog/${category}/${item.id}`);
@@ -103,7 +104,7 @@ it.each(['pins', 'sippers', 'loungefly', 'ears', 'medallions'])('%s catalog card
   expect(mocks.wishMutate.mock.calls[0][0]).toEqual({ itemId: item.id, data: { wishlisted: true } });
 });
 
-it.each(['pins', 'sippers', 'loungefly', 'ears', 'medallions'])('%s detail offers both actions and its saved wishlist opens the same item', category => {
+it.each(['pins', 'sippers', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets'])('%s detail offers both actions and its saved wishlist opens the same item', category => {
   const item = referenceItemsFor(category)[0];
   const detail = wrap(<ReferenceItemDetail category={category} itemId={item.id} />);
   fireEvent.click(screen.getByTestId('button-toggle-reference'));
@@ -114,7 +115,7 @@ it.each(['pins', 'sippers', 'loungefly', 'ears', 'medallions'])('%s detail offer
   mocks.wishlist = [{ itemId: item.id, category, wishlisted: true }];
   wrap(<ReferenceWishlistPage category={category} />);
   expect(screen.getByTestId(`link-collection-item-${item.id}`).getAttribute('href')).toBe(`/catalog/${category}/${item.id}`);
-  expect(screen.getByRole('navigation', { name: 'My wish lists' }).querySelectorAll('a')).toHaveLength(6);
+  expect(screen.getByRole('navigation', { name: 'My wish lists' }).querySelectorAll('a')).toHaveLength(7);
 });
 
 it('saved card actions show removal state after reloading persisted data', () => {

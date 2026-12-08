@@ -1169,7 +1169,7 @@
   "components": {
     "responses":{"ReleaseRequestFailure":{"description":"Invalid input (400), authentication (401), permissions (403), missing request (404), changed/claimed/expired request (409), or unavailable payment service (503).","content":{"application/json":{"schema":{"type":"object","required":["error"],"properties":{"error":{"type":"string"}}}}}}},
     "schemas": {
-      "ReleaseRequestOfferInput":{"type":"object","required":["category","itemId","itemCents","active"],"properties":{"category":{"type":"string","enum":["bucket","sippers","pins","loungefly","medallions","ears"]},"itemId":{"type":"string","minLength":1,"maxLength":200},"itemCents":{"type":"integer","minimum":50,"maximum":9999999},"shippingCents":{"type":"integer","minimum":0,"maximum":0,"default":0,"description":"Always zero on an offer; actual shipping is calculated per buyer before payment."},"active":{"type":"boolean"}}},
+      "ReleaseRequestOfferInput":{"type":"object","required":["category","itemId","itemCents","active"],"properties":{"category":{"type":"string","enum":["bucket","sippers","pins","loungefly","medallions","ears","ice-cream-buckets"]},"itemId":{"type":"string","minLength":1,"maxLength":200},"itemCents":{"type":"integer","minimum":50,"maximum":9999999},"shippingCents":{"type":"integer","minimum":0,"maximum":0,"default":0,"description":"Always zero on an offer; actual shipping is calculated per buyer before payment."},"active":{"type":"boolean"}}},
       "ReleaseRequestOffer":{"allOf":[{"$ref":"#/components/schemas/ReleaseRequestOfferInput"},{"type":"object","required":["id","title","version"],"properties":{"id":{"type":"string"},"title":{"type":"string"},"version":{"type":"string"}}}]},
       "ReleaseShippingInput":{"type":"object","required":["offerId","offerVersion","postalCode"],"properties":{"offerId":{"type":"string","format":"uuid"},"offerVersion":{"type":"string","format":"uuid"},"postalCode":{"type":"string","minLength":5,"maxLength":10}}},
       "ReleaseRequestCheckoutInput":{"type":"object","required":["requestId","offerId","offerVersion","address"],"properties":{"requestId":{"type":"string","format":"uuid"},"offerId":{"type":"string","format":"uuid"},"offerVersion":{"type":"string","format":"uuid"},"quoteToken":{"type":"string","maxLength":5000},"address":{"$ref":"#/components/schemas/MarketplaceDeliveryAddress"}}},
@@ -1262,7 +1262,7 @@
         "required": ["itemId", "category", "wishlisted"],
         "properties": {
           "itemId": {"type": "string"},
-          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions"]},
+          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
           "wishlisted": {"type": "boolean"}
         }
       },
@@ -1277,7 +1277,7 @@
         "required": ["itemId", "category", "owned"],
         "properties": {
           "itemId": {"type": "string"},
-          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions"]},
+          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
           "owned": {"type": "boolean"}
         }
       },
@@ -1956,7 +1956,7 @@
           "inventoryVersion":{"type":"integer"},
           "saleUnit": {"type":"string","enum":["single","set"]},
           "itemCount": {"type":"integer","minimum":1,"maximum":1000},
-          "productCategory": {"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears"]},
+          "productCategory": {"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears","ice-cream-bucket"]},
           "itemTitle": {"type":["string","null"]},
           "listingTitle": {"type":["string","null"],"maxLength":200,"description":"Optional seller-entered title; does not replace the catalog item identity."},
           "park": {"type":["string","null"]},
@@ -2028,7 +2028,7 @@
         "properties":{
           "id":{"type":"string"},"bucketId":{"type":"string"},"bucketName":{"type":"string"},
           "park":{"type":["string","null"]},
-          "productCategory":{"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears"]},
+          "productCategory":{"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears","ice-cream-bucket"]},
           "saleUnit":{"type":"string","enum":["single","set"]},"itemCount":{"type":"integer","minimum":1},
           "itemTitle":{"type":["string","null"]},"listingTitle":{"type":["string","null"]},"referenceItemId":{"type":["string","null"]},
           "photoUrls":{"type":"array","items":{"type":"string"}},"sellerName":{"type":"string"},
@@ -2059,7 +2059,7 @@
           "inventoryVersion":{"type":"integer","minimum":1},
           "saleUnit": {"type":"string","enum":["single","set"],"default":"single"},
           "itemCount": {"type":"integer","minimum":1,"maximum":1000,"default":1},
-          "productCategory": {"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears"],"default":"bucket"},
+          "productCategory": {"type":"string","enum":["bucket","sipper","pin","loungefly","medallion","ears","ice-cream-bucket"],"default":"bucket"},
           "itemTitle": {"type":["string","null"],"maxLength":200,"description":"Required for non-bucket listings and for an uncataloged popcorn bucket."},
           "listingTitle": {"type":["string","null"],"maxLength":200,"description":"Optional seller-entered title for a catalog listing; catalog identity remains unchanged."},
           "referenceItemId": {"type":["string","null"],"maxLength":200},
@@ -2112,7 +2112,7 @@
         "properties": {
           "imageData": {"type": "string", "minLength": 30, "maxLength": 1400000},
           "contentType": {"type": "string", "enum": ["image/jpeg"]},
-          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]}
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]}
         }
       },
       "CatalogPhotoMatch": {
@@ -2121,7 +2121,7 @@
         "properties": {
           "id": {"type": "string"},
           "kind": {"type": "string", "enum": ["bucket", "reference"]},
-          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]},
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
           "name": {"type": "string"},
           "year": {"type": ["integer", "null"]},
           "context": {"type": "string"},
@@ -2161,7 +2161,7 @@
         "additionalProperties": false,
         "required": ["category", "itemName", "park", "sourceTitle", "sourceUrl", "sourceSnippet", "visualDescription"],
         "properties": {
-          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]},
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
           "itemName": {"type": "string", "minLength": 2, "maxLength": 180},
           "year": {"type": ["integer", "null"], "minimum": 1900, "maximum": 2100},
           "park": {"type": "string", "minLength": 2, "maxLength": 140},
@@ -2176,7 +2176,7 @@
         "required": ["id", "category", "itemName", "year", "park", "sourceTitle", "sourceUrl", "sourceSnippet", "visualDescription", "status", "reviewNote", "createdAt", "reviewedAt", "publishedItemId"],
         "properties": {
           "id": {"type": "string"},
-          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]},
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
           "itemName": {"type": "string"},
           "year": {"type": ["integer", "null"]},
           "park": {"type": "string"},
@@ -2210,7 +2210,7 @@
         "properties": {
           "submissionId": {"type": "string"},
           "status": {"type": "string", "enum": ["approved", "rejected"]},
-          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]},
+          "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
           "itemId": {"type": ["string", "null"]}
         }
       },
@@ -2219,7 +2219,7 @@
         "required": ["id", "category", "name", "year", "resorts", "location", "releaseDate", "reportedOn", "price", "notes", "imageUrl", "imageCredit", "sourceUrl", "sourceTitle"],
         "properties": {
           "id": {"type": "string"},
-          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions"]},
+          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
           "name": {"type": "string"},
           "year": {"type": ["integer", "null"]},
           "resorts": {"type": "array", "items": {"type": "string"}},

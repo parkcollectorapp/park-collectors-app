@@ -2,7 +2,7 @@ export type PhotoCatalogCandidate = {
   key: string;
   id: string;
   kind: "bucket" | "reference";
-  category: "buckets" | "sippers" | "pins" | "loungefly" | "ears" | "medallions";
+  category: "buckets" | "sippers" | "pins" | "loungefly" | "ears" | "medallions" | "ice-cream-buckets";
   name: string;
   year: number | null;
   context: string;

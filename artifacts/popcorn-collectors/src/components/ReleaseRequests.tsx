@@ -16,7 +16,7 @@ import './release-requests.css';
 
 export type OfferCategory = ReleaseRequestOfferInputCategory;
 export const offerCategoryLabels: Record<OfferCategory, string> = {
-  bucket: 'Popcorn Bucket', sippers: 'Sipper', pins: 'Pin', loungefly: 'Loungefly', medallions: 'Medallion', ears: 'Ears',
+  bucket: 'Popcorn Bucket', sippers: 'Sipper', pins: 'Pin', loungefly: 'Loungefly', medallions: 'Medallion', ears: 'Ears', 'ice-cream-buckets': 'Ice Cream Bucket',
 };
 export const centsText = (c: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(c / 100);
 export const stateLabels: Record<string, string> = {

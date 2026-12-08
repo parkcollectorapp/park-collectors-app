@@ -2,7 +2,7 @@ import { referenceItemById, type ReferenceCategory } from './referenceCatalog';
 import { blankListingInput, type ProductCategory } from './listingCategories';
 
 const saleCategories: Record<ReferenceCategory, ProductCategory> = {
-  sippers: 'sipper', pins: 'pin', loungefly: 'loungefly', ears: 'ears', medallions: 'medallion',
+  sippers: 'sipper', pins: 'pin', loungefly: 'loungefly', ears: 'ears', medallions: 'medallion', 'ice-cream-buckets': 'ice-cream-bucket',
 };
 
 export function referenceSalePath(itemId: string) {

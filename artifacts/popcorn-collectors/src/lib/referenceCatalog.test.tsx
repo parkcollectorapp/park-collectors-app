@@ -13,7 +13,7 @@ describe('researched reference catalog data', () => {
     expect(referenceItemById.has('2026-ears-mickeys-very-merry-christmas-party')).toBe(true);
   });
   it('provides sourced records and uses a photo only when a source supplies one', () => {
-    for (const category of ['sippers', 'pins', 'loungefly', 'ears', 'medallions']) {
+    for (const category of ['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']) {
       expect(referenceItemsFor(category).length).toBeGreaterThan(0);
     }
     expect(new Set(referenceCatalogItems.map(item => item.id)).size).toBe(referenceCatalogItems.length);
@@ -116,6 +116,26 @@ describe('researched reference catalog data', () => {
     });
     expect(item?.notes).toContain('9 pin designs plus 1 mystery chaser');
     expect(item?.notes).toContain('2 randomly selected hard-enamel pins');
+    expect(upcomingReferenceReleases(new Date('2026-12-08T17:00:00-05:00')).some(release => release.id === item?.id)).toBe(true);
+    expect(upcomingReferenceReleases(new Date('2027-01-01T05:00:00-05:00')).some(release => release.id === item?.id)).toBe(false);
+  });
+
+  it('adds Mickey’s Ice Cream Truck to the Ice Cream Buckets catalog and December New Releases', () => {
+    const item = referenceItemById.get('ice-cream-bucket-mickeys-ice-cream-truck');
+    expect(item).toMatchObject({
+      category: 'ice-cream-buckets',
+      name: 'Mickey’s Ice Cream Truck',
+      year: 2024,
+      resorts: ['Disneyland Resort', 'Walt Disney World'],
+      location: 'Hollywood Scoops — Disney’s Hollywood Studios',
+      releaseDate: null,
+      releaseStatus: 'available',
+      reportedOn: '2026-12-08',
+      price: '$18.99 with sundae',
+      imageCredit: 'Disney for Foodies Facebook post',
+    });
+    expect(item?.notes).toContain('debuted at Disneyland in 2024');
+    expect(item?.notes).toContain('does not give an exact Disney World start date');
     expect(upcomingReferenceReleases(new Date('2026-12-08T17:00:00-05:00')).some(release => release.id === item?.id)).toBe(true);
     expect(upcomingReferenceReleases(new Date('2027-01-01T05:00:00-05:00')).some(release => release.id === item?.id)).toBe(false);
   });

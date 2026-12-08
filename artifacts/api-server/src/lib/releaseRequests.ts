@@ -21,7 +21,7 @@ type Row = {
   paid_at:Date|null;expires_at:Date|null;seller_id:string|null;order_id:string|null;refund_id:string|null;
   shipping_quote:ShippingQuote|null;
 };
-export const releaseCategory = (category:string) => ({sippers:'sipper',pins:'pin',medallions:'medallion'}[category] ?? category) as 'bucket'|'sipper'|'pin'|'loungefly'|'medallion'|'ears';
+export const releaseCategory = (category:string) => ({sippers:'sipper',pins:'pin',medallions:'medallion','ice-cream-buckets':'ice-cream-bucket'}[category] ?? category) as 'bucket'|'sipper'|'pin'|'loungefly'|'medallion'|'ears'|'ice-cream-bucket';
 
 export function preorderShippingListing(offer:{id:string;version:string;item_cents:number}) {
   // The identity binds the signed rate to this exact offer/version and price.

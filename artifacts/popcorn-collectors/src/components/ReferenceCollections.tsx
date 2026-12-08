@@ -20,6 +20,7 @@ export const collectionSections = [
   { key: 'ears', label: 'Ears', title: 'Ears collection', href: '/collection/ears' },
   { key: 'medallions', label: 'Medallions', title: 'Medallions collection', href: '/collection/medallions' },
   { key: 'sippers', label: 'Sippers', title: 'Sippers collection', href: '/collection/sippers' },
+  { key: 'ice-cream-buckets', label: 'Ice Cream Buckets', title: 'Ice Cream Buckets collection', href: '/collection/ice-cream-buckets' },
 ] as const;
 export const referenceSections = collectionSections.filter(s => s.key !== 'buckets');
 export const sectionFor = (key: string) => referenceSections.find(s => s.key === key);

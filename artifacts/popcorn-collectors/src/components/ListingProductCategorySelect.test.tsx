@@ -4,13 +4,13 @@ import { ListingProductCategorySelect } from './ListingProductCategorySelect';
 
 afterEach(cleanup);
 
-it('lets any listing seller choose from all six marketplace categories', () => {
+  it('lets any listing seller choose from all seven marketplace categories', () => {
   const onChange = vi.fn();
   render(<ListingProductCategorySelect value="bucket" onChange={onChange} />);
 
   const select = screen.getByRole('combobox', { name: 'What are you listing?' });
   expect(Array.from((select as HTMLSelectElement).options).map(option => option.textContent)).toEqual([
-    'Popcorn Bucket', 'Sippers', 'Pins', 'Loungefly', 'Medallions', 'Ears',
+    'Popcorn Bucket', 'Sippers', 'Pins', 'Loungefly', 'Medallions', 'Ears', 'Ice Cream Buckets',
   ]);
 
   fireEvent.change(select, { target: { value: 'pin' } });

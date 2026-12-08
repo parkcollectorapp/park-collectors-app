@@ -113,7 +113,7 @@ async function fixtureQuote(offer:Parameters<typeof preorderShippingListing>[0],
 
 test('owner pricing rejects fixed shipping and every release category requires its own signed rate',async()=>{
   const month=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).slice(0,7)+'-01';
-  for(const category of ['bucket','sippers','pins','loungefly','medallions','ears'] as const){
+  for(const category of ['bucket','sippers','pins','loungefly','medallions','ears','ice-cream-buckets'] as const){
     const itemId=category==='bucket'?'369':referenceCatalogItems.find(item=>item.category===category&&isReferenceNewRelease(item,month))!.id;
     const base={category,itemId,itemCents:5500,active:true};
     assert.equal(SaveReleaseRequestOfferBody.safeParse({...base,shippingCents:1000}).success,false);

@@ -32,6 +32,7 @@ const categoryLabels: Record<SearchableCatalogCategory, string> = {
   loungefly: 'Loungefly',
   ears: 'Ears',
   medallions: 'Medallions',
+  'ice-cream-buckets': 'Ice Cream Buckets',
 };
 
 function unique(values: Array<string | number | null | undefined>): string[] {

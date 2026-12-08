@@ -49,20 +49,20 @@ test("wishlist matches: all categories, privacy, moderation, blocks, deduplicati
     await client.query("UPDATE listings SET type='sale' WHERE id=1001");
 
     let id=1100;
-    for(const category of ["pins","sippers","loungefly","ears","medallions"]) {
+    for(const category of ["pins","sippers","loungefly","ears","medallions","ice-cream-buckets"]) {
       const item=referenceCatalogItems.find(i=>i.category===category)!;
-      const productCategory=category==="pins"?"pin":category==="sippers"?"sipper":category==="medallions"?"medallion":category;
-      const listing=validateResellerItem({bucketId:"",productCategory,itemTitle:item.name,referenceItemId:item.id,photoSource:"upload"});
+      const productCategory=category==="pins"?"pin":category==="sippers"?"sipper":category==="medallions"?"medallion":category==="ice-cream-buckets"?"ice-cream-bucket":category;
+      const listing=validateResellerItem({bucketId:"",productCategory,itemTitle:item.name,referenceItemId:item.id,photoSource:"upload",photoIds:["fixture-photo"]});
       assert.equal(listing.referenceItemId,item.id);
-      assert.equal(validateResellerItem({bucketId:"",productCategory,itemTitle:item.name,photoSource:"upload"}).referenceItemId,item.id,"unambiguous exact title links existing-style listings");
+      assert.equal(validateResellerItem({bucketId:"",productCategory,itemTitle:item.name,photoSource:"upload",photoIds:["fixture-photo"]}).referenceItemId,item.id,"unambiguous exact title links existing-style listings");
       await client.query("INSERT INTO reference_wishlists(member_id,item_id,category) VALUES('reference-fan',$1,$2)",[item.id,category]);
       await client.query(`INSERT INTO listings(id,member_id,product_category,reference_item_id,item_title,type,condition,review_status)
         VALUES($1,'seller',$2,$3,$4,'both','New','approved')`,[++id,productCategory,item.id,item.name]);
       await enqueueWishlistListingAlerts(sql,id,releases);
       assert.equal(await wishlistListingStillRelevant(sql,String(id),"reference-fan"),true);
     }
-    assert.equal((await client.query("SELECT count(*)::int n FROM member_notification_events")).rows[0].n,7,"all six categories alert");
-    assert.throws(()=>validateResellerItem({bucketId:"",productCategory:"ears",itemTitle:"Wrong category",referenceItemId:referenceCatalogItems.find(i=>i.category==="pins")!.id,photoSource:"upload"}),/does not match/);
+    assert.equal((await client.query("SELECT count(*)::int n FROM member_notification_events")).rows[0].n,8,"all seven categories alert");
+    assert.throws(()=>validateResellerItem({bucketId:"",productCategory:"ears",itemTitle:"Wrong category",referenceItemId:referenceCatalogItems.find(i=>i.category==="pins")!.id,photoSource:"upload",photoIds:["fixture-photo"]}),/does not match/);
     const pushes:object[]=[];
     await client.query(`INSERT INTO member_push_subscriptions(id,member_id,endpoint,p256dh,auth)
       VALUES('device','bucket-fan','https://fcm.googleapis.com/fcm/send/fixture','fixture','fixture')`);
@@ -76,13 +76,13 @@ test("wishlist matches: all categories, privacy, moderation, blocks, deduplicati
 
     const keys:string[]=[];
     await processWishlistEmails(sql,async(_e,_l,key)=>{keys.push(key);throw new Error("simulated lost email response");});
-    assert.equal(keys.length,7);
+    assert.equal(keys.length,8);
     const sentKeys=[...keys]; keys.length=0;
     await client.query("UPDATE member_notification_events SET email_next_attempt=now()-interval '1 second'");
     await processWishlistEmails(sql,async(_e,_l,key)=>{keys.push(key);return "confirmed";});
     assert.deepEqual(keys,sentKeys,"retry uses the same provider idempotency key");
     await processWishlistEmails(sql,async()=>{throw new Error("Already sent events must not be delivered again");});
-    assert.equal((await client.query("SELECT count(*)::int n FROM member_notification_events WHERE email_status='sent'")).rows[0].n,7);
+    assert.equal((await client.query("SELECT count(*)::int n FROM member_notification_events WHERE email_status='sent'")).rows[0].n,8);
 
     await client.query("UPDATE listings SET quantity_available=0 WHERE id=1001");
     assert.equal(await wishlistListingStillRelevant(sql,"1001","bucket-fan"),false,"sold-out listing suppressed");

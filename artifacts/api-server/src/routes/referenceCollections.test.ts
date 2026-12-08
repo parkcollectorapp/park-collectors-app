@@ -10,7 +10,10 @@ import { referenceCatalogItems } from '@workspace/api-zod/reference-catalog';
 const client = await realPool.connect();
 mock.module('@workspace/db', { namedExports: { pool: { query: (text: string, values?: unknown[]) => client.query(text, values) } } });
 mock.module(new URL('../lib/collectorAccess.ts', import.meta.url).href, {
-  namedExports: { currentUserId: (req: Request) => req.get('x-test-user') ?? null },
+  namedExports: {
+    currentUserId: (req: Request) => req.get('x-test-user') ?? null,
+    isAdminEmail: () => false,
+  },
 });
 const { default: router } = await import('./referenceCollections');
 const app = express();
@@ -124,7 +127,7 @@ test('member reads respect collection privacy, own access, and reseller restrict
   assert.equal((await request(path, b)).status, 403);
 });
 test('removes only the requested own item and works for every reference category', async () => {
-  for (const category of ['pins', 'sippers', 'loungefly', 'ears', 'medallions']) {
+  for (const category of ['pins', 'sippers', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']) {
     const target = referenceCatalogItems.find(item => item.category === category)!;
     const wishPath = `/collectors/reference-wishlist/${target.id}`;
     assert.equal((await request(wishPath, a, 'PUT', { wishlisted: true })).status, 200);

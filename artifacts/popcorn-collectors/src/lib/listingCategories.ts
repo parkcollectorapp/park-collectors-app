@@ -1,9 +1,9 @@
 import type { Listing, ListingInput } from '@workspace/api-client-react';
 
-export const productCategories = ['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears'] as const;
+export const productCategories = ['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears', 'ice-cream-bucket'] as const;
 export type ProductCategory = typeof productCategories[number];
 export const categoryLabels: Record<ProductCategory, string> = {
-  bucket: 'Popcorn Bucket', sipper: 'Sippers', pin: 'Pins', loungefly: 'Loungefly', medallion: 'Medallions', ears: 'Ears',
+  bucket: 'Popcorn Bucket', sipper: 'Sippers', pin: 'Pins', loungefly: 'Loungefly', medallion: 'Medallions', ears: 'Ears', 'ice-cream-bucket': 'Ice Cream Buckets',
 };
 export const RESELLER_MEMBER_TYPE = 'Disney Shopper';
 export const isReseller = (profile?: { memberType?: string | null } | null) => profile?.memberType === RESELLER_MEMBER_TYPE;

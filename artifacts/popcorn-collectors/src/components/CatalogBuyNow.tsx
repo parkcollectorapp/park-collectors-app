@@ -2,11 +2,12 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { ShoppingBag } from 'lucide-react';
 import { getGetListingsQueryKey, useGetListings, type Listing } from '@workspace/api-client-react';
+import type { ReferenceCategory } from '@/lib/referenceCatalog';
 import './catalog-buy-now.css';
 
-type Category = 'bucket' | 'sippers' | 'pins' | 'loungefly' | 'ears' | 'medallions';
+type Category = 'bucket' | ReferenceCategory;
 const listingCategories: Record<Category, string> = {
-  bucket: 'bucket', sippers: 'sipper', pins: 'pin', loungefly: 'loungefly', ears: 'ears', medallions: 'medallion',
+  bucket: 'bucket', sippers: 'sipper', pins: 'pin', loungefly: 'loungefly', ears: 'ears', medallions: 'medallion', 'ice-cream-buckets': 'ice-cream-bucket',
 };
 const Availability = createContext<ReadonlyMap<string, string>>(new Map());
 

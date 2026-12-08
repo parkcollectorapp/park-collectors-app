@@ -140,6 +140,7 @@ describe('catalog chooser', () => {
       ['sippers', '/catalog/sippers', 'Sippers'],
       ['loungefly', '/catalog/loungefly', 'Loungefly'], ['ears', '/catalog/ears', 'Ears'],
       ['medallions', '/catalog/medallions', 'Medallions'],
+      ['ice-cream-buckets', '/catalog/ice-cream-buckets', 'Ice Cream Buckets'],
     ]) {
       expect(screen.getByTestId(`link-catalog-${key}`).getAttribute('href')).toBe(href);
       expect(screen.getByTestId(`link-catalog-${key}`).textContent).toContain(label);

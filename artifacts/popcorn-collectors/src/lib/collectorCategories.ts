@@ -9,15 +9,16 @@ export const collectorCategories = [
   { key: 'loungefly', label: 'Loungefly', mark: 'L' },
   { key: 'ears', label: 'Ears', mark: 'E' },
   { key: 'medallions', label: 'Medallions', mark: 'M' },
+  { key: 'ice-cream-buckets', label: 'Ice Cream Buckets', mark: 'I' },
 ] as const;
 export type CollectorCategory = typeof collectorCategories[number]['key'];
 export type CategoryCounts = Record<CollectorCategory, number>;
 export const collectorCategoryLabel = (key: CollectorCategory) => collectorCategories.find(c => c.key === key)!.label;
 
-export const emptyCounts = (): CategoryCounts => ({ buckets: 0, sippers: 0, pins: 0, loungefly: 0, ears: 0, medallions: 0 });
+export const emptyCounts = (): CategoryCounts => ({ buckets: 0, sippers: 0, pins: 0, loungefly: 0, ears: 0, medallions: 0, 'ice-cream-buckets': 0 });
 
 const fromProduct: Record<ProductCategory, CollectorCategory> = {
-  bucket: 'buckets', sipper: 'sippers', pin: 'pins', loungefly: 'loungefly', ears: 'ears', medallion: 'medallions',
+  bucket: 'buckets', sipper: 'sippers', pin: 'pins', loungefly: 'loungefly', ears: 'ears', medallion: 'medallions', 'ice-cream-bucket': 'ice-cream-buckets',
 };
 export const listingCollectorCategory = (listing: Listing) => fromProduct[listingCategory(listing)];
 

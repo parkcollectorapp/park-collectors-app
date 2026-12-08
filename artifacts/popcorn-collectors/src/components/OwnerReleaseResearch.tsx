@@ -143,7 +143,7 @@ export function OwnerReleaseResearch({ ownerId }: { ownerId?: string }) {
       <div>
         <div className="eyebrow">OWNER'S RESEARCH DESK</div>
         <h2 id="orr-title" className="story">Release source research</h2>
-        <p className="orr-sub">Private to the owner. Searches cover all six collectible categories across U.S. and international parks.</p>
+        <p className="orr-sub">Private to the owner. Searches cover all seven collectible categories across U.S. and international parks.</p>
       </div>
       <div className="orr-controls">
         <button type="button" className="button-quiet orr-refresh" onClick={() => void refetch()} disabled={!ownerId || isFetching} data-testid="button-refresh-research">

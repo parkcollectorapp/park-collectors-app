@@ -55,7 +55,7 @@ export function UnifiedCatalogSearch({
         <div>
           <span className="eyebrow">SEARCH THE COLLECTOR CABINET</span>
           <h2 className="story" id="unified-catalog-search-title">Find any park collectible</h2>
-          <p>Search all six catalogs by item name, character, park, year, or an alternate name.</p>
+          <p>Search all collectible catalogs by item name, character, park, year, or an alternate name.</p>
         </div>
       </div>
 

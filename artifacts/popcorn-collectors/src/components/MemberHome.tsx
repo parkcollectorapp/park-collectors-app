@@ -8,7 +8,7 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 const characterSrc = (name: string) => `${base}images/home-characters/${name}.webp`;
 
 const actions: Action[] = [
-  { key: 'catalog', label: 'Explore collections', detail: 'Browse all six reference catalogs, from buckets to medallions.', href: '/catalog', character: 'mickey' },
+  { key: 'catalog', label: 'Explore collections', detail: 'Browse the catalogs for park collectibles, from popcorn buckets to ice cream buckets.', href: '/catalog', character: 'mickey' },
   { key: 'listings', label: 'Browse marketplace', detail: 'See what fellow members are offering to trade or sell.', href: '/listings', character: 'minnie' },
   { key: 'leaderboard', label: 'See collectors leaderboard', detail: 'Find out who is leading the clubhouse collection count.', href: '/leaderboard', character: 'goofy' },
   { key: 'my-listings', label: 'Check my listings', detail: 'Review, edit, or remove the offers you have posted.', href: '/my-listings', character: 'donald' },

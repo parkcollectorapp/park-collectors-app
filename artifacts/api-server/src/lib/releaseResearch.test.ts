@@ -58,10 +58,10 @@ const address=server.address();if(!address||typeof address==='string')throw Erro
 const base=`http://127.0.0.1:${address.port}/api`;
 after(()=>new Promise<void>((resolve,reject)=>server.close(e=>e?reject(e):resolve())));
 
-test('covers all six categories and both regional scopes, and handles Eastern midnight and DST',()=>{
+test('covers all seven categories and both regional scopes, and handles Eastern midnight and DST',()=>{
   const queries=researchQueries();
-  assert.equal(queries.length,12);
-  assert.equal(new Set(queries.map(q=>q.category)).size,6);
+  assert.equal(queries.length,14);
+  assert.equal(new Set(queries.map(q=>q.category)).size,7);
   assert.equal(new Set(queries.map(q=>q.scope)).size,2);
   assert.equal(easternDay(new Date('2026-11-09T04:30:00Z')),'2026-11-08');
   assert.equal(easternDay(new Date('2026-07-09T04:30:00Z')),'2026-07-09');
@@ -88,10 +88,10 @@ test('searches once per day, merges repeated articles, and records owner review 
   let searches=0;
   const search=async()=>{searches++;return[{title:'New fixture release',url:'https://example.com/fixture?utm_source=test',description:'Source evidence, not a product record.'}];};
   const run=await runDailyResearch({date:new Date('2026-11-09T15:00Z'),search,wait:async()=>{}});
-  assert.equal(run.status,'completed');assert.equal(run.queriesCompleted,12);assert.equal(run.findingsAdded,1);
-  assert.equal(sources.size,1);assert.equal([...sources.values()][0].categories.length,6);
+  assert.equal(run.status,'completed');assert.equal(run.queriesCompleted,14);assert.equal(run.findingsAdded,1);
+  assert.equal(sources.size,1);assert.equal([...sources.values()][0].categories.length,7);
   await runDailyResearch({date:new Date('2026-11-09T16:00Z'),search,wait:async()=>{}});
-  assert.equal(searches,12);
+  assert.equal(searches,14);
   const inbox=await fetch(`${base}/collectors/admin/release-research`,{headers:{'x-test-user':'fixture-owner'}});
   assert.equal(inbox.status,200);
   const data=GetReleaseResearchInboxResponse.parse(await inbox.json());assert.equal(data.total,1);assert.equal(data.findings[0].status,'pending');
@@ -106,7 +106,7 @@ test('reports partial failure and retries safely without reopening approved sour
   const partial=await runDailyResearch({date:new Date('2026-11-10T15:00Z'),wait:async()=>{},search:async()=>{
     if(++calls===1)throw Error('Injected provider failure');return[{title:'Repeated fixture',url:'https://example.com/fixture'}];
   }});
-  assert.equal(partial.status,'partial');assert.equal(partial.queriesCompleted,11);assert.equal(partial.errors.length,1);
+  assert.equal(partial.status,'partial');assert.equal(partial.queriesCompleted,13);assert.equal(partial.errors.length,1);
   const retry=await runDailyResearch({date:new Date('2026-11-10T15:00Z'),wait:async()=>{},search:async()=>[{title:'Repeated fixture',url:'https://example.com/fixture'}]});
   assert.equal(retry.status,'completed');assert.equal(retry.findingsAdded,0);
   assert.equal([...sources.values()][0].status,'approved');

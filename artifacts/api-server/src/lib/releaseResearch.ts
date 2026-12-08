@@ -4,8 +4,8 @@ import {ReplitConnectors} from '@replit/connectors-sdk';
 import {pool} from '@workspace/db';
 
 export const RESEARCH_TIMEZONE='America/New_York';
-export const RESEARCH_CATEGORIES=['buckets','sippers','pins','loungefly','ears','medallions'] as const;
-const terms={buckets:'"popcorn bucket"',sippers:'sipper',pins:'"Disney pins"',loungefly:'Loungefly',ears:'"ear headband"',medallions:'"Disney medallions"'};
+export const RESEARCH_CATEGORIES=['buckets','sippers','pins','loungefly','ears','medallions','ice-cream-buckets'] as const;
+const terms={buckets:'"popcorn bucket"',sippers:'sipper',pins:'"Disney pins"',loungefly:'Loungefly',ears:'"ear headband"',medallions:'"Disney medallions"','ice-cream-buckets':'"ice cream bucket" Disney park'};
 const regions=[
   {scope:'U.S. parks',q:'("Walt Disney World" OR "Disneyland Resort" OR "Disneyland California")'},
   {scope:'International parks',q:'("Tokyo Disney" OR "Disneyland Paris" OR "Hong Kong Disneyland" OR "Shanghai Disney")'},

@@ -82,15 +82,15 @@ describe('catalog marketplace purchase links', () => {
     expect(rows).toHaveLength(4);
     expect(rows.map(row=>row.id)).toEqual(['20','9','2','1']);
   });
-  it('supports all five non-bucket catalog categories', () => {
+  it('supports all non-bucket catalog categories', () => {
     const categories = [
-      ['sippers','sipper'],['pins','pin'],['loungefly','loungefly'],['medallions','medallion'],['ears','ears'],
+      ['sippers','sipper'],['pins','pin'],['loungefly','loungefly'],['medallions','medallion'],['ears','ears'],['ice-cream-buckets','ice-cream-bucket'],
     ] as const;
     mocks.listings.mockReturnValue({data:categories.map(([category,productCategory], i)=>sale({
       id:String(i+10),productCategory,referenceItemId:category,
     })),isError:false});
     render(wrap(<>{categories.map(([category])=><CatalogBuyNow key={category} category={category} itemId={category} name={category}/>)}</>));
-    expect(screen.getAllByRole('link')).toHaveLength(5);
+    expect(screen.getAllByRole('link')).toHaveLength(6);
     categories.forEach(([category],i)=>expect(screen.getByRole('link',{name:`Buy now — ${category}`}).getAttribute('href')).toBe(`/listings/${i+10}`));
   });
   it('hides stale buttons after stock disappears, errors, or sign-out and disables signed-out lookup', () => {

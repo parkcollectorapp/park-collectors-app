@@ -32,13 +32,13 @@ Jabba the Hutt, BDX-Droid, Tauntaun, TIE Fighter, AT-AT, Salvaged Protocol Droid
 
 **How to apply:** Their individual character takes priority in default browsing; selecting Star Wars still includes them. Keep the franchise tag separate from character identity.
 
-The Catalog navigation opens a category chooser for Buckets, Sippers, Pins, Loungefly, Ears, and Medallions. Buckets use the verified bucket catalog; non-bucket categories are separate reference catalogs, not marketplace listings.
+The Catalog navigation opens a category chooser for Buckets, Sippers, Pins, Loungefly, Ears, Medallions, and Ice Cream Buckets. Ice Cream Buckets stay separate from popcorn buckets; each category has its own reference records.
 
 **Why:** The owner wants category selection while keeping marketplace offers distinct from reference catalog records.
 
-**How to apply:** Do not fabricate non-bucket reference entries or use seller listings as catalog data. Keep those category pages explicit when verified records have not yet been loaded.
+**How to apply:** Do not fabricate reference entries or use seller listings as catalog data. Keep category pages explicit when verified records have not yet been loaded.
 
-Every catalog category must offer the same basic experience as Buckets: clickable item detail pages, collection and wishlist actions on cards and detail pages, and separate member collections and wishlists. This applies to Buckets, Pin Board, Loungefly, Ears, Medallions, and Sippers. Existing bucket ownership stays separate from non-bucket items. The main New Releases navigation covers all six categories, not only buckets.
+Every catalog category must offer the same basic experience as Buckets: clickable item detail pages, collection and wishlist actions on cards and detail pages, and separate member collections and wishlists. This applies to Buckets, Pin Board, Loungefly, Ears, Medallions, Sippers, and Ice Cream Buckets. Existing popcorn bucket ownership stays separate from other items. The main New Releases navigation covers all seven categories, not only buckets.
 
 **Why:** The owner explicitly requested parity across all catalog categories and clarified that the top New Releases feed must not exclude non-bucket announcements. Pins are presented as a Pin Board.
 
@@ -68,13 +68,13 @@ Automated semantic matching is only a review aid, never evidence that two items 
 
 **How to apply:** Require supporting descriptions/photos for identity decisions; never merge or delete member-linked catalog entries solely on an automated similarity suggestion.
 
-New Releases includes the entire release month as well as future announcements across all six categories, using America/New_York calendar boundaries.
+New Releases includes the entire release month as well as future announcements across all seven categories, using America/New_York calendar boundaries.
 
 **Why:** The owner clarified that items must remain visible during the month they release, not disappear on release day.
 
 **How to apply:** Remove dated items from the feed at the start of the following month; retain explicit date-TBA announcements. Keep stricter upcoming-only email eligibility separate.
 
-All six collectible catalogs must have a prominent park-brand selector for All parks, Disney, Universal, Sea World, and Dollywood.
+All seven collectible catalogs must have a prominent park-brand selector for All parks, Disney, Universal, Sea World, and Dollywood.
 
 **Why:** The owner requested a top-level way to browse each of Buckets, Sippers, Pins, Loungefly, Ears, and Medallions by these park brands.
 

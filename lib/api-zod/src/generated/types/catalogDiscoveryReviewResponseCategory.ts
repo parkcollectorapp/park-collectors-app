@@ -15,4 +15,5 @@ export const CatalogDiscoveryReviewResponseCategory = {
   loungefly: 'loungefly',
   ears: 'ears',
   medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;

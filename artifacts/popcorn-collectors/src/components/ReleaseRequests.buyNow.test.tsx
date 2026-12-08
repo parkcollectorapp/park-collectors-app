@@ -30,7 +30,7 @@ beforeEach(()=>{
 afterEach(()=>{cleanup();vi.useRealTimers();});
 
 it('shows Buy now for unpriced new releases in every category without inventing a price',()=>{
-  const categories=['bucket','sippers','pins','loungefly','medallions','ears'] as const;
+  const categories=['bucket','sippers','pins','loungefly','medallions','ears','ice-cream-buckets'] as const;
   render(wrap(<ReleaseRequestProvider memberId="buyer">{categories.map(category=>
     <RequestReleaseButton key={category} category={category} itemId={`new-${category}`} name={`New ${category}`} buyNow />
   )}</ReleaseRequestProvider>));

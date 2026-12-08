@@ -14,6 +14,7 @@ export const ReleaseRequestOfferInputCategory = {
   loungefly: 'loungefly',
   medallions: 'medallions',
   ears: 'ears',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
 export interface ReleaseRequestOfferInput {
@@ -362,6 +363,7 @@ export const ReferenceWishlistEntryCategory = {
   loungefly: 'loungefly',
   ears: 'ears',
   medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
 export interface ReferenceWishlistEntry {
@@ -383,6 +385,7 @@ export const ReferenceCollectionEntryCategory = {
   loungefly: 'loungefly',
   ears: 'ears',
   medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
 export interface ReferenceCollectionEntry {
@@ -1125,6 +1128,7 @@ export const ListingProductCategory = {
   loungefly: 'loungefly',
   medallion: 'medallion',
   ears: 'ears',
+  'ice-cream-bucket': 'ice-cream-bucket',
 } as const;
 
 export type ListingPhotoSource = typeof ListingPhotoSource[keyof typeof ListingPhotoSource];
@@ -1220,6 +1224,7 @@ export const PublicMarketplaceListingProductCategory = {
   loungefly: 'loungefly',
   medallion: 'medallion',
   ears: 'ears',
+  'ice-cream-bucket': 'ice-cream-bucket',
 } as const;
 
 export type PublicMarketplaceListingSaleUnit = typeof PublicMarketplaceListingSaleUnit[keyof typeof PublicMarketplaceListingSaleUnit];
@@ -1396,6 +1401,7 @@ export const ListingInputProductCategory = {
   loungefly: 'loungefly',
   medallion: 'medallion',
   ears: 'ears',
+  'ice-cream-bucket': 'ice-cream-bucket',
 } as const;
 
 export type ListingInputPhotoSource = typeof ListingInputPhotoSource[keyof typeof ListingInputPhotoSource];
@@ -1504,6 +1510,7 @@ export const CatalogPhotoIdentificationInputCategory = {
   loungefly: 'loungefly',
   ears: 'ears',
   medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
 export interface CatalogPhotoIdentificationInput {
@@ -1534,6 +1541,7 @@ export const CatalogPhotoMatchCategory = {
   loungefly: 'loungefly',
   ears: 'ears',
   medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
 export interface CatalogPhotoMatch {
@@ -1578,6 +1586,7 @@ export const CatalogDiscoveryInputCategory = {
   loungefly: 'loungefly',
   ears: 'ears',
   medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
 export interface CatalogDiscoveryInput {
@@ -1621,6 +1630,7 @@ export const CatalogDiscoverySubmissionCategory = {
   loungefly: 'loungefly',
   ears: 'ears',
   medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
 export type CatalogDiscoverySubmissionStatus = typeof CatalogDiscoverySubmissionStatus[keyof typeof CatalogDiscoverySubmissionStatus];
@@ -1702,6 +1712,7 @@ export const CatalogDiscoveryReviewResponseCategory = {
   loungefly: 'loungefly',
   ears: 'ears',
   medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
 export interface CatalogDiscoveryReviewResponse {
@@ -1721,6 +1732,7 @@ export const DynamicReferenceCatalogItemCategory = {
   loungefly: 'loungefly',
   ears: 'ears',
   medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
 export interface DynamicReferenceCatalogItem {

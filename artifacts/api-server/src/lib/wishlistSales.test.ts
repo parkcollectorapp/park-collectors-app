@@ -62,16 +62,16 @@ test("wishlist sales: exact matches across six categories, private messages, ded
     await client.query("DELETE FROM bucket_states");
     await assert.rejects(shareWishlistListing(sql,"seller","buyer",input),/still be on/);
     let id=1100;
-    for(const category of ["pin","sipper","loungefly","ears","medallion"]){
+    for(const category of ["pin","sipper","loungefly","ears","medallion","ice-cream-bucket"]){
       const ref=`fixture-${category}`;
-      const collectionCategory=category==="pin"?"pins":category==="sipper"?"sippers":category==="medallion"?"medallions":category;
+      const collectionCategory=category==="pin"?"pins":category==="sipper"?"sippers":category==="medallion"?"medallions":category==="ice-cream-bucket"?"ice-cream-buckets":category;
       await client.query("INSERT INTO reference_wishlists(member_id,item_id,category) VALUES('buyer',$1,$2)",[ref,collectionCategory]);
       await client.query(`INSERT INTO listings(id,member_id,product_category,reference_item_id,type,condition,review_status)
         VALUES($1,'seller',$2,$3,'both','New','approved')`,[++id,category,ref]);
       await shareWishlistListing(sql,"seller","buyer",{listingId:String(id),kind:"reference",itemId:ref});
     }
-    assert.equal((await client.query("SELECT count(*)::int n FROM member_messages")).rows[0].n,6);
-    assert.equal((await client.query("SELECT count(*)::int n FROM member_notification_events")).rows[0].n,6);
+    assert.equal((await client.query("SELECT count(*)::int n FROM member_messages")).rows[0].n,7);
+    assert.equal((await client.query("SELECT count(*)::int n FROM member_notification_events")).rows[0].n,7);
     assert.equal((await client.query("SELECT count(*)::int n FROM member_conversations")).rows[0].n,1,"reuse the private conversation");
   } finally {await client.query("ROLLBACK");client.release();}
 });

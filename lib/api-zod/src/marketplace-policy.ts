@@ -70,7 +70,7 @@ export const TOY_STORY_GINGERBREAD_REQUEST = {
 
 export function isCalculatedRelease(category: string, itemId: string) {
   // Every release request uses a buyer-specific rate, never owner-set shipping.
-  return !!itemId && ["bucket", "sippers", "pins", "loungefly", "medallions", "ears"].includes(category);
+  return !!itemId && ["bucket", "sippers", "pins", "loungefly", "medallions", "ears", "ice-cream-buckets"].includes(category);
 }
 
 // Shipping-rate calculation does not imply a future release date.
@@ -114,7 +114,7 @@ export function platformFeePerSale(item: SaleItem = {}) {
   const category = item.productCategory ?? "bucket";
   const unit = item.saleUnit ?? "single";
   const count = item.itemCount ?? 1;
-  if (!["bucket", "sipper", "pin", "loungefly", "medallion", "ears"].includes(category) ||
+  if (!["bucket", "sipper", "pin", "loungefly", "medallion", "ears", "ice-cream-bucket"].includes(category) ||
       !["single", "set"].includes(unit) || !Number.isSafeInteger(count) || count < 1 || count > 1000) {
     throw new Error("Invalid item category or set size.");
   }

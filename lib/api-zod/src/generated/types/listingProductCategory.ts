@@ -15,4 +15,5 @@ export const ListingProductCategory = {
   loungefly: 'loungefly',
   medallion: 'medallion',
   ears: 'ears',
+  'ice-cream-bucket': 'ice-cream-bucket',
 } as const;

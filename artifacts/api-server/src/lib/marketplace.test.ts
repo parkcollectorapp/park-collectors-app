@@ -25,7 +25,7 @@ test("seller pays $5 per bucket and 2.99% plus 30 cents per transaction, rounded
 });
 
 test("platform fees follow category and set rules without changing processing", () => {
-  for (const productCategory of ["pin", "medallion", "bucket", "sipper", "loungefly", "ears"]) {
+  for (const productCategory of ["pin", "medallion", "bucket", "sipper", "loungefly", "ears", "ice-cream-bucket"]) {
     const amounts = saleAmounts(20, 5, { productCategory });
     assert.equal(amounts.platformFeeCents, ["pin", "medallion"].includes(productCategory) ? 100 : 500);
     assert.equal(amounts.processingFeeCents, 105);

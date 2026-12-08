@@ -9,7 +9,7 @@ const bucket = { ...base, id: 'L2', bucketId: '293', bucketName: 'Figment', phot
 describe('listing categories', () => {
   it('uses the owner’s exact category labels including Sippers', () => {
     expect(productCategories.map(category => categoryLabels[category])).toEqual([
-      'Popcorn Bucket', 'Sippers', 'Pins', 'Loungefly', 'Medallions', 'Ears',
+      'Popcorn Bucket', 'Sippers', 'Pins', 'Loungefly', 'Medallions', 'Ears', 'Ice Cream Buckets',
     ]);
   });
   it('only treats Disney Shopper as reseller', () => {

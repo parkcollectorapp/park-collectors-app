@@ -18,7 +18,7 @@ export const GetPublicMarketplaceListingsResponseItem = zod.object({
   "bucketId": zod.string(),
   "bucketName": zod.string(),
   "park": zod.string().nullable(),
-  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears', 'ice-cream-bucket']),
   "saleUnit": zod.enum(['single', 'set']),
   "itemCount": zod.int().min(1),
   "itemTitle": zod.string().nullable(),
@@ -576,7 +576,7 @@ export const GetReleaseRequestsResponse = zod.object({
   "isOwner": zod.boolean(),
   "isShopper": zod.boolean(),
   "offers": zod.array(zod.object({
-  "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears']),
+  "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears', 'ice-cream-buckets']),
   "itemId": zod.string().min(1).max(getReleaseRequestsResponseOffersItemOneItemIdMax),
   "itemCents": zod.int().min(getReleaseRequestsResponseOffersItemOneItemCentsMin).max(getReleaseRequestsResponseOffersItemOneItemCentsMax),
   "shippingCents": zod.int().min(getReleaseRequestsResponseOffersItemOneShippingCentsMin).max(getReleaseRequestsResponseOffersItemOneShippingCentsMax).default(getReleaseRequestsResponseOffersItemOneShippingCentsDefault).describe('Always zero on an offer; actual shipping is calculated per buyer before payment.'),
@@ -619,7 +619,7 @@ export const saveReleaseRequestOfferBodyShippingCentsMax = 0;
 
 
 export const SaveReleaseRequestOfferBody = zod.object({
-  "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears']),
+  "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears', 'ice-cream-buckets']),
   "itemId": zod.string().min(1).max(saveReleaseRequestOfferBodyItemIdMax),
   "itemCents": zod.int().min(saveReleaseRequestOfferBodyItemCentsMin).max(saveReleaseRequestOfferBodyItemCentsMax),
   "shippingCents": zod.int().min(saveReleaseRequestOfferBodyShippingCentsMin).max(saveReleaseRequestOfferBodyShippingCentsMax).default(saveReleaseRequestOfferBodyShippingCentsDefault).describe('Always zero on an offer; actual shipping is calculated per buyer before payment.'),
@@ -638,7 +638,7 @@ export const saveReleaseRequestOfferResponseOneShippingCentsMax = 0;
 
 
 export const SaveReleaseRequestOfferResponse = zod.object({
-  "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears']),
+  "category": zod.enum(['bucket', 'sippers', 'pins', 'loungefly', 'medallions', 'ears', 'ice-cream-buckets']),
   "itemId": zod.string().min(1).max(saveReleaseRequestOfferResponseOneItemIdMax),
   "itemCents": zod.int().min(saveReleaseRequestOfferResponseOneItemCentsMin).max(saveReleaseRequestOfferResponseOneItemCentsMax),
   "shippingCents": zod.int().min(saveReleaseRequestOfferResponseOneShippingCentsMin).max(saveReleaseRequestOfferResponseOneShippingCentsMax).default(saveReleaseRequestOfferResponseOneShippingCentsDefault).describe('Always zero on an offer; actual shipping is calculated per buyer before payment.'),
@@ -969,7 +969,7 @@ export const GetMemberReferenceWishlistParams = zod.object({
 
 export const GetMemberReferenceWishlistResponseItem = zod.object({
   "itemId": zod.string(),
-  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "wishlisted": zod.boolean()
 })
 export const GetMemberReferenceWishlistResponse = zod.array(GetMemberReferenceWishlistResponseItem)
@@ -1153,7 +1153,7 @@ export const CancelAdminMarketplaceOfferResponse = zod.object({
 
 export const GetMyReferenceWishlistResponseItem = zod.object({
   "itemId": zod.string(),
-  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "wishlisted": zod.boolean()
 })
 export const GetMyReferenceWishlistResponse = zod.array(GetMyReferenceWishlistResponseItem)
@@ -1169,14 +1169,14 @@ export const SetReferenceWishlistItemBody = zod.object({
 
 export const SetReferenceWishlistItemResponse = zod.object({
   "itemId": zod.string(),
-  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "wishlisted": zod.boolean()
 })
 
 
 export const GetMyReferenceCollectionResponseItem = zod.object({
   "itemId": zod.string(),
-  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "owned": zod.boolean()
 })
 export const GetMyReferenceCollectionResponse = zod.array(GetMyReferenceCollectionResponseItem)
@@ -1192,7 +1192,7 @@ export const SetReferenceCollectionItemBody = zod.object({
 
 export const SetReferenceCollectionItemResponse = zod.object({
   "itemId": zod.string(),
-  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "owned": zod.boolean()
 })
 
@@ -1203,7 +1203,7 @@ export const GetMemberReferenceCollectionParams = zod.object({
 
 export const GetMemberReferenceCollectionResponseItem = zod.object({
   "itemId": zod.string(),
-  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "owned": zod.boolean()
 })
 export const GetMemberReferenceCollectionResponse = zod.array(GetMemberReferenceCollectionResponseItem)
@@ -2087,7 +2087,7 @@ export const identifyCatalogPhotoBodyImageDataMax = 1400000;
 export const IdentifyCatalogPhotoBody = zod.object({
   "imageData": zod.string().min(identifyCatalogPhotoBodyImageDataMin).max(identifyCatalogPhotoBodyImageDataMax),
   "contentType": zod.enum(['image/jpeg']),
-  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions'])
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets'])
 })
 
 export const identifyCatalogPhotoResponseMatchesMax = 5;
@@ -2098,7 +2098,7 @@ export const IdentifyCatalogPhotoResponse = zod.object({
   "matches": zod.array(zod.object({
   "id": zod.string(),
   "kind": zod.enum(['bucket', 'reference']),
-  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "name": zod.string(),
   "year": zod.int().nullable(),
   "context": zod.string(),
@@ -2141,7 +2141,7 @@ export const submitCatalogDiscoveryBodyVisualDescriptionMax = 240;
 
 
 export const SubmitCatalogDiscoveryBody = zod.object({
-  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "itemName": zod.string().min(submitCatalogDiscoveryBodyItemNameMin).max(submitCatalogDiscoveryBodyItemNameMax),
   "year": zod.int().min(submitCatalogDiscoveryBodyYearMin).max(submitCatalogDiscoveryBodyYearMax).nullish(),
   "park": zod.string().min(submitCatalogDiscoveryBodyParkMin).max(submitCatalogDiscoveryBodyParkMax),
@@ -2153,7 +2153,7 @@ export const SubmitCatalogDiscoveryBody = zod.object({
 
 export const SubmitCatalogDiscoveryResponse = zod.object({
   "id": zod.string(),
-  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "itemName": zod.string(),
   "year": zod.int().nullable(),
   "park": zod.string(),
@@ -2174,7 +2174,7 @@ export const SubmitCatalogDiscoveryResponse = zod.object({
  */
 export const GetReferenceCatalogAdditionsResponseItem = zod.object({
   "id": zod.string(),
-  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "name": zod.string(),
   "year": zod.int().nullable(),
   "resorts": zod.array(zod.string()),
@@ -2196,7 +2196,7 @@ export const GetReferenceCatalogAdditionsResponse = zod.array(GetReferenceCatalo
  */
 export const GetAdminCatalogDiscoveriesResponseItem = zod.object({
   "id": zod.string(),
-  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "itemName": zod.string(),
   "year": zod.int().nullable(),
   "park": zod.string(),
@@ -2250,7 +2250,7 @@ export const ReviewCatalogDiscoveryBody = zod.object({
 export const ReviewCatalogDiscoveryResponse = zod.object({
   "submissionId": zod.string(),
   "status": zod.enum(['approved', 'rejected']),
-  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions']),
+  "category": zod.enum(['buckets', 'sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
   "itemId": zod.string().nullable()
 })
 
@@ -2686,7 +2686,7 @@ export const GetMyShelfResponse = zod.object({
   "inventoryVersion": zod.int().optional(),
   "saleUnit": zod.enum(['single', 'set']).optional(),
   "itemCount": zod.int().min(1).max(getMyShelfResponseListingsItemItemCountMax).optional(),
-  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears', 'ice-cream-bucket']).optional(),
   "itemTitle": zod.string().nullish(),
   "listingTitle": zod.string().max(getMyShelfResponseListingsItemListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),
@@ -2777,7 +2777,7 @@ export const GetListingsResponseItem = zod.object({
   "inventoryVersion": zod.int().optional(),
   "saleUnit": zod.enum(['single', 'set']).optional(),
   "itemCount": zod.int().min(1).max(getListingsResponseItemCountMax).optional(),
-  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears', 'ice-cream-bucket']).optional(),
   "itemTitle": zod.string().nullish(),
   "listingTitle": zod.string().max(getListingsResponseListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),
@@ -2851,7 +2851,7 @@ export const CreateListingBody = zod.object({
   "inventoryVersion": zod.int().min(1).optional(),
   "saleUnit": zod.enum(['single', 'set']).default(createListingBodySaleUnitDefault),
   "itemCount": zod.int().min(1).max(createListingBodyItemCountMax).default(createListingBodyItemCountDefault),
-  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).default(createListingBodyProductCategoryDefault),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears', 'ice-cream-bucket']).default(createListingBodyProductCategoryDefault),
   "itemTitle": zod.string().max(createListingBodyItemTitleMax).nullish().describe('Required for non-bucket listings and for an uncataloged popcorn bucket.'),
   "listingTitle": zod.string().max(createListingBodyListingTitleMax).nullish().describe('Optional seller-entered title for a catalog listing; catalog identity remains unchanged.'),
   "referenceItemId": zod.string().max(createListingBodyReferenceItemIdMax).nullish(),
@@ -2883,7 +2883,7 @@ export const CreateListingResponse = zod.object({
   "inventoryVersion": zod.int().optional(),
   "saleUnit": zod.enum(['single', 'set']).optional(),
   "itemCount": zod.int().min(1).max(createListingResponseItemCountMax).optional(),
-  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears', 'ice-cream-bucket']).optional(),
   "itemTitle": zod.string().nullish(),
   "listingTitle": zod.string().max(createListingResponseListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),
@@ -2980,7 +2980,7 @@ export const EditListingBody = zod.object({
   "inventoryVersion": zod.int().min(1).optional(),
   "saleUnit": zod.enum(['single', 'set']).default(editListingBodySaleUnitDefault),
   "itemCount": zod.int().min(1).max(editListingBodyItemCountMax).default(editListingBodyItemCountDefault),
-  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).default(editListingBodyProductCategoryDefault),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears', 'ice-cream-bucket']).default(editListingBodyProductCategoryDefault),
   "itemTitle": zod.string().max(editListingBodyItemTitleMax).nullish().describe('Required for non-bucket listings and for an uncataloged popcorn bucket.'),
   "listingTitle": zod.string().max(editListingBodyListingTitleMax).nullish().describe('Optional seller-entered title for a catalog listing; catalog identity remains unchanged.'),
   "referenceItemId": zod.string().max(editListingBodyReferenceItemIdMax).nullish(),
@@ -3012,7 +3012,7 @@ export const EditListingResponse = zod.object({
   "inventoryVersion": zod.int().optional(),
   "saleUnit": zod.enum(['single', 'set']).optional(),
   "itemCount": zod.int().min(1).max(editListingResponseItemCountMax).optional(),
-  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears', 'ice-cream-bucket']).optional(),
   "itemTitle": zod.string().nullish(),
   "listingTitle": zod.string().max(editListingResponseListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),
@@ -4268,7 +4268,7 @@ export const GetMemberResponse = zod.object({
   "inventoryVersion": zod.int().optional(),
   "saleUnit": zod.enum(['single', 'set']).optional(),
   "itemCount": zod.int().min(1).max(getMemberResponseShelfListingsItemItemCountMax).optional(),
-  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears']).optional(),
+  "productCategory": zod.enum(['bucket', 'sipper', 'pin', 'loungefly', 'medallion', 'ears', 'ice-cream-bucket']).optional(),
   "itemTitle": zod.string().nullish(),
   "listingTitle": zod.string().max(getMemberResponseShelfListingsItemListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),

@@ -14,8 +14,8 @@ import { currentUserId, getAdminEmail } from "../lib/collectorAccess";
 import { kickMemberNotifications } from "../lib/memberNotifications";
 
 const router = Router();
-const categories = new Set(["buckets", "sippers", "pins", "loungefly", "ears", "medallions"]);
-const referenceCategories = new Set(["sippers", "pins", "loungefly", "ears", "medallions"]);
+const categories = new Set(["buckets", "sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]);
+const referenceCategories = new Set(["sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]);
 const staticItemNames = new Set(referenceCatalogItems.map(item => `${item.category}:${normalize(item.name)}`));
 
 function normalize(value: string) {

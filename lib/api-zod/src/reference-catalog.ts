@@ -11,8 +11,9 @@ import { christmasPartyReleases2026 } from './christmas-party-releases-2026';
 import { disneylandMedallionReleases2026 } from './disneyland-medallion-releases-2026';
 import { novemberLoungeflyRetailReleases2026 } from './november-loungefly-retail-releases-2026';
 import { usParkReferenceReleases } from './us-park-reference-releases';
+import { ownerSuppliedIceCreamBuckets } from './owner-supplied-ice-cream-buckets';
 
-export type ReferenceCategory = 'sippers' | 'pins' | 'loungefly' | 'ears' | 'medallions';
+export type ReferenceCategory = 'sippers' | 'pins' | 'loungefly' | 'ears' | 'medallions' | 'ice-cream-buckets';
 export interface ReferenceCatalogItem {
   id: string;
   category: ReferenceCategory;
@@ -63,7 +64,7 @@ const ownerRequestedOnlineReleaseItems = new Set(['2026-electrical-water-pageant
 export const isParkCatalogItem = (item: ReferenceCatalogItem) =>
   !excludedRetailer.test([item.name, item.location, item.sourceUrl, item.sourceTitle, item.notes].join(' ')) &&
   (item.resorts.length > 0 || item.id === 'sipper-2026-santa-mickey' || ownerRequestedOnlineReleaseItems.has(item.id));
-export const referenceCatalogItems = ([...usParkReferenceReleases, ...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...ownerSupplied2026Pins, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(item => isParkCatalogItem(item) && !ownerRemovedItems.has(item.id));
+export const referenceCatalogItems = ([...usParkReferenceReleases, ...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...ownerSupplied2026Pins, ...ownerSuppliedIceCreamBuckets, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(item => isParkCatalogItem(item) && !ownerRemovedItems.has(item.id));
 export const referenceCatalogAsOf = '2026-12-08';
 export const referenceItemsFor = (category: string) => referenceCatalogItems.filter(item => item.category === category);
 export const referenceItemById = new Map(referenceCatalogItems.map(item => [item.id, item]));

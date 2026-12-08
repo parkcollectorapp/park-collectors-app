@@ -11,13 +11,20 @@ const m = vi.hoisted(() => ({ data: [] as unknown[], mutate: vi.fn(), invalidate
 vi.mock('@/lib/referenceCatalog', () => ({
   referenceCatalogAsOf: '2026-10-31', referenceCatalogItems: [], referenceItemsFor: () => [],
   get referenceItemById() { return new Map([[item.id, item]]); },
+  findReferenceCatalogItem: (id: string) => id === item.id ? item : undefined,
+  referenceCatalogWithAdditions: () => [item],
 }));
 vi.mock('wouter', () => ({ Link: ({ href, children, ...p }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={href} {...p}>{children}</a> }));
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: m.invalidate }) }));
 vi.mock('@workspace/api-client-react', () => ({
+  useGetMyShelf: () => ({ data: { buckets: [], wishlist: [] }, isLoading: false, isError: false }),
+  useGetReferenceCatalogAdditions: () => ({ data: [], isLoading: false, isError: false }),
   useGetMyReferenceCollection: () => ({ data: m.data, isLoading: false, isError: false, refetch: vi.fn() }),
   useGetMemberReferenceCollection: () => ({ data: m.data, isLoading: false, isError: false, refetch: vi.fn() }),
   useSetReferenceCollectionItem: () => ({ mutate: m.mutate }),
+  useUpdateBucketState: () => ({ mutate: vi.fn(), isPending: false }),
+  useSubmitCatalogDiscovery: () => ({ mutate: vi.fn(), isPending: false }),
+  identifyCatalogPhoto: vi.fn(),
   useGetMyReferenceWishlist: () => ({ data: [], isLoading: false, isError: false }),
   useSetReferenceWishlistItem: () => ({ mutate: vi.fn() }),
   getGetMyReferenceWishlistQueryKey: () => ['wish'],
@@ -50,13 +57,14 @@ describe('reference item detail', () => {
 });
 
 describe('reference collections', () => {
-  it('lists owned items with navigation to all six collections', () => {
+  it('lists owned items with navigation to all seven collections', () => {
     m.data = [{ itemId: 'pin-1', category: 'pins', owned: true }];
     render(<ReferenceCollectionPage category="pins" />);
     expect(screen.getByTestId('board-pins')).toBeTruthy();
     expect(screen.getByTestId('link-collection-item-pin-1').getAttribute('href')).toBe('/catalog/pins/pin-1');
     expect(screen.getByTestId('card-collection-pin-1')).toBeTruthy();
     expect(screen.getByTestId('link-collection-buckets').getAttribute('href')).toBe('/collection');
+    expect(screen.getByTestId('link-collection-ice-cream-buckets').getAttribute('href')).toBe('/collection/ice-cream-buckets');
     fireEvent.click(screen.getByTestId('button-remove-pin-1'));
     expect(m.mutate.mock.calls[0][0]).toEqual({ itemId: 'pin-1', data: { owned: false } });
   });

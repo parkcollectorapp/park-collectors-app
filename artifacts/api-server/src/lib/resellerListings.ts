@@ -2,7 +2,7 @@ import { pool } from "@workspace/db";
 import { platformFeePerSale } from "@workspace/api-zod/marketplace-policy";
 import { referenceItemById, referenceCatalogItems } from "@workspace/api-zod/reference-catalog";
 
-export const PRODUCT_CATEGORIES = ["bucket", "sipper", "pin", "loungefly", "medallion", "ears"] as const;
+export const PRODUCT_CATEGORIES = ["bucket", "sipper", "pin", "loungefly", "medallion", "ears", "ice-cream-bucket"] as const;
 export type ProductCategory = typeof PRODUCT_CATEGORIES[number];
 
 export function validateResellerItem(input: {
@@ -23,7 +23,7 @@ export function validateResellerItem(input: {
   if (!title || title.length > 200) throw new Error("Enter an item title of 1–200 characters.");
   if (input.photoSource !== "upload" || !input.photoIds?.length)
     throw new Error("Upload at least one photo of the actual item for every listing.");
-  const categories: Record<string, string> = { pin: "pins", sipper: "sippers", medallion: "medallions", ears: "ears", loungefly: "loungefly" };
+  const categories: Record<string, string> = { pin: "pins", sipper: "sippers", medallion: "medallions", ears: "ears", loungefly: "loungefly", "ice-cream-bucket": "ice-cream-buckets" };
   let referenceItemId = input.referenceItemId || null;
   if (referenceItemId && referenceItemById.get(referenceItemId)?.category !== categories[category]) {
     throw new Error("The selected catalog item does not match this listing category.");

@@ -9,7 +9,7 @@ afterEach(cleanup);
 describe('catalog marketplace entry for every reference category', () => {
   it.each([
     ['sippers', 'sipper'], ['pins', 'pin'], ['loungefly', 'loungefly'],
-    ['ears', 'ears'], ['medallions', 'medallion'],
+    ['ears', 'ears'], ['medallions', 'medallion'], ['ice-cream-buckets', 'ice-cream-bucket'],
   ])('prefills %s listings with the verified item title and category', (category, saleCategory) => {
     const item = referenceCatalogItems.find(entry => entry.category === category)!;
     expect(item).toBeTruthy();
