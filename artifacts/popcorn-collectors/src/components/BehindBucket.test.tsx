@@ -3,12 +3,31 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BehindBucket } from "./BehindBucket";
 import { bdxDroidStory } from "../../../api-server/src/data/bdxDroidStory";
+import { beautyAndBeastEnchantedRoseStory } from "../../../api-server/src/data/beautyAndBeastEnchantedRoseStory";
 import stories from "../../../api-server/src/data/behindBucketStories.json";
 import { baymaxMochiStory } from "../../../api-server/src/data/baymaxMochiStory";
 import { dollywoodChapelStory } from "../../../api-server/src/data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../../../api-server/src/data/nightFlightBioluminatorStory";
 
 describe("BehindBucket", () => {
+  it("renders the supplied Beauty and the Beast Enchanted Rose story", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, {
+      story: beautyAndBeastEnchantedRoseStory,
+      placement: "story",
+    }));
+    expect(story).toContain("<h2 class=\"story\">Behind the Bucket</h2>");
+    for (const detail of [
+      "introduced audiences to Beauty and the Beast in 1991",
+      "Beast&#x27;s curse and his remaining hope",
+      "September 28, 2020",
+      "internal lighting",
+      "The Big Pop popcorn shop",
+      "reported return in 2026",
+    ]) {
+      expect(story).toContain(detail);
+    }
+  });
+
   it("renders the BDX Droid collector guide with the Toy Story Gingerbread House sections", () => {
     const story = renderToStaticMarkup(createElement(BehindBucket, {
       story: bdxDroidStory,

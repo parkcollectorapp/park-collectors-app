@@ -6,6 +6,7 @@ import rareFacts from "../data/rareFacts.json";
 import behindBucketStories from "../data/behindBucketStories.json";
 import { bdxDroidStory } from "../data/bdxDroidStory";
 import { baymaxMochiStory } from "../data/baymaxMochiStory";
+import { beautyAndBeastEnchantedRoseStory } from "../data/beautyAndBeastEnchantedRoseStory";
 import { dollywoodChapelStory } from "../data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../data/nightFlightBioluminatorStory";
 import { FIGMENT_HOLIDAY_PREORDER } from "@workspace/api-zod/marketplace-policy";
@@ -14,6 +15,7 @@ const figmentPriceLabel = `$${(FIGMENT_HOLIDAY_PREORDER.itemCents / 100).toFixed
 const defaultBehindBucketStories = {
   ...behindBucketStories,
   "337": bdxDroidStory,
+  "131": beautyAndBeastEnchantedRoseStory,
   [FIGMENT_HOLIDAY_PREORDER.itemId]: figmentStory.replace(/\$\d+ preorder/g, `${figmentPriceLabel} preorder`),
   "347": baymaxMochiStory,
   "us-dollywood-chapel-holiday-bucket-2026": dollywoodChapelStory,
