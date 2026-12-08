@@ -25,11 +25,11 @@ One-Liner
 
 The Story
 
-When Big Hero 6 introduced Baymax, audiences met a robot whose greatest strength was his ability to care for others. His gentle personality, simple expressions, and inflatable appearance made him an unforgettable Disney character. Mochi, the Hamada family's fluffy cat, adds warmth and humor to the story, making the two a natural pair for a collectible.
+When Big Hero 6 introduced Baymax, audiences met a robot whose greatest strength wasn't speed, power, or advanced weaponry, but his ability to care for others. His gentle personality, simple expressions, and inflatable appearance made him an unforgettable Disney character. Mochi, the Hamada family's fluffy cat, added another layer of warmth and humor to the story, making the two a natural pairing for a collectible.
 
-Tokyo Disney Resort brought the characters together in a popcorn bucket built around a playful moment. Baymax holds his popcorn while Mochi seems eager to get some for himself. Baymax appears to be protecting his snack from the curious cat, creating a miniature scene rather than a conventional souvenir.
+For the summer of 2026, Tokyo Disney Resort brought these characters together in a popcorn bucket built around a playful little moment. Baymax holds a container of popcorn while Mochi looks eager to get some for himself. Baymax appears to be protecting his snack from the curious cat, creating a scene that feels like a miniature story rather than a traditional souvenir.
 
-The bucket has movable parts: Baymax's head and left hand can be repositioned to change his pose. A small energy-level display on his chest adds another character detail, with Mochi receiving the highest reading. The bucket debuted on July 1, 2026, at both Tokyo Disneyland and Tokyo DisneySea, one day before the resort's summer Cool-Off event began.
+The design also includes moving parts. Baymax's head and left hand can be repositioned, allowing collectors to change his pose. A small energy-level display on his chest adds another clever detail, with Mochi receiving the highest energy reading. The bucket made its debut on July 1, 2026, at both Tokyo Disneyland and Tokyo DisneySea, one day before the resort's summer Cool-Off event began.
 
 Collector Spotlight — Protecting the Popcorn
 

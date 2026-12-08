@@ -42,7 +42,15 @@ describe("BehindBucket", () => {
     const headings = (html: string) => [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(([, heading]) => heading!.replace(/&#x27;/g, "'"));
     expect(headings(story)).toEqual(headings(toyStory));
     expect(headings(sidebar)).toEqual(headings(toyStorySidebar));
-    for (const detail of ["July 1, 2026", "Mochi ranks highest", "Tokyo DisneySea"]) {
+    for (const detail of [
+      "wasn&#x27;t speed, power, or advanced weaponry",
+      "a natural pairing for a collectible",
+      "a playful little moment",
+      "a miniature story rather than a traditional souvenir",
+      "highest energy reading",
+      "July 1, 2026",
+      "Tokyo DisneySea",
+    ]) {
       expect(story).toContain(detail);
     }
     for (const estimate of ["Mint / New: $79", "Excellent: $69", "Very Good: $59", "Good: $49", "Fair: Under $40"]) {

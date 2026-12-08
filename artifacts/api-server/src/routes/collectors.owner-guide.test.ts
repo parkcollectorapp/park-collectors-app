@@ -73,6 +73,7 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
     assert.equal(baymax.marketValue?.high, 79);
     assert.equal(baymax.marketValue?.method, guide.marketValues["347"].method);
     assert.equal(baymax.marketValue?.asOf.toISOString().slice(0, 10), "2026-12-08");
+    assert.ok(baymax.behindBucketStory?.includes("wasn't speed, power, or advanced weaponry"));
     const response = await fetch(`${base}/collectors/buckets`);
     assert.equal(response.status, 200, await response.clone().text());
     const rows = GetBucketsResponse.parse(await response.json());
