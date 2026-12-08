@@ -4,6 +4,7 @@ import ownerGuide from "../data/ownerCollectorGuide.json";
 import originalPrices from "../data/originalPrices.json";
 import rareFacts from "../data/rareFacts.json";
 import behindBucketStories from "../data/behindBucketStories.json";
+import { bdxDroidStory } from "../data/bdxDroidStory";
 import { baymaxMochiStory } from "../data/baymaxMochiStory";
 import { dollywoodChapelStory } from "../data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../data/nightFlightBioluminatorStory";
@@ -12,6 +13,7 @@ const figmentStory = behindBucketStories[FIGMENT_HOLIDAY_PREORDER.itemId];
 const figmentPriceLabel = `$${(FIGMENT_HOLIDAY_PREORDER.itemCents / 100).toFixed(0)}`;
 const defaultBehindBucketStories = {
   ...behindBucketStories,
+  "337": bdxDroidStory,
   [FIGMENT_HOLIDAY_PREORDER.itemId]: figmentStory.replace(/\$\d+ preorder/g, `${figmentPriceLabel} preorder`),
   "347": baymaxMochiStory,
   "us-dollywood-chapel-holiday-bucket-2026": dollywoodChapelStory,

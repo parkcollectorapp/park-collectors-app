@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogDesigns, type CatalogRecord } from "./catalogDesigns";
 import catalog from "./catalogData";
+import { bdxDroidStory } from "../data/bdxDroidStory";
 test("red Christmas truck retains its 2025 identity and adds the Animal Kingdom 2026 re-release", () => {
   const truckDesign = catalogDesigns([
     { releaseId: "310", canonicalId: "310" }, { releaseId: "314", canonicalId: "310" },
@@ -75,6 +76,20 @@ function record(id: string, overrides: Partial<CatalogRecord> = {}): CatalogReco
     festivals: [], imageUrl: null, owned: false, ...overrides,
   };
 }
+
+test("the grouped BDX Droid design uses its Walt Disney World collector story", () => {
+  const design = catalogDesigns([
+    { releaseId: "336", canonicalId: "336" },
+    { releaseId: "337", canonicalId: "336" },
+  ]);
+  const [bdx] = design.groupCatalogRecords([
+    record("336", { name: "BDX Droid", releaseDate: "2026-05-21" }),
+    record("337", { name: "BDX Droid", destination: "Walt Disney World", releaseDate: "2026-05-22", behindBucketStory: bdxDroidStory }),
+  ]);
+  assert.equal(bdx.id, "336");
+  assert.deepEqual(bdx.releases.map((release) => release.releaseDate), ["2026-05-21", "2026-05-22"]);
+  assert.equal(bdx.behindBucketStory, bdxDroidStory);
+});
 
 test("only explicitly confirmed designs combine; equal names do not", () => {
   const rows = [record("24"), record("28"), record("1"), record("2")];

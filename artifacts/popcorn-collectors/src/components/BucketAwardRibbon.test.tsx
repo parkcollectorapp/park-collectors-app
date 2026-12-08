@@ -1,11 +1,18 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BucketAwardRibbon } from './BucketAwardRibbon';
+import { bdxDroidStory } from '../../../api-server/src/data/bdxDroidStory';
 import stories from '../../../api-server/src/data/behindBucketStories.json';
 import { dollywoodChapelStory } from '../../../api-server/src/data/dollywoodChapelStory';
 import { nightFlightBioluminatorStory } from '../../../api-server/src/data/nightFlightBioluminatorStory';
 
 describe('bucket award ribbon', () => {
+  it('shows the BDX Droid suggestion as preliminary, not an official award', () => {
+    const html = renderToStaticMarkup(<BucketAwardRibbon story={bdxDroidStory} />);
+    expect(html).toContain('<h2>2026 Best Transforming Popcorn Bucket</h2>');
+    expect(html).toContain('<p>Preliminary Collector&#x27;s Choice recommendation; not an official award or confirmed win.</p>');
+  });
+
   it('showcases the supplied train award while retaining its preliminary qualification', () => {
     const html = renderToStaticMarkup(<BucketAwardRibbon story={stories['367']} />);
     expect(html).toContain('<h2>2026 Best Holiday Interactive Popcorn Bucket</h2>');

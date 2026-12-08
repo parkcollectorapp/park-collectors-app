@@ -6,11 +6,26 @@ import { syncCatalogInTransaction, mergeCollectorStates, syncOriginalPrices, syn
 import originalPrices from "../data/originalPrices.json";
 import rareFacts from "../data/rareFacts.json";
 import behindBucketStories from "../data/behindBucketStories.json";
+import { bdxDroidStory } from "../data/bdxDroidStory";
 import { baymaxMochiStory } from "../data/baymaxMochiStory";
 import catalog from "./catalogData";
 import { catalogDesigns } from "./catalogDesigns";
 import { dollywoodChapelStory } from "../data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../data/nightFlightBioluminatorStory";
+
+test("the BDX Droid guide matches the supplied two-park release dates and prices", () => {
+  const disneyland = catalog.find(record => record.id === "336");
+  const waltDisneyWorld = catalog.find(record => record.id === "337");
+  assert.ok(disneyland);
+  assert.ok(waltDisneyWorld);
+  assert.equal(disneyland.releaseDate, "2026-05-21");
+  assert.equal(waltDisneyWorld.releaseDate, "2026-05-22");
+  assert.equal(originalPrices["336"], "$26.99");
+  assert.equal(originalPrices["337"], "$29.00");
+  assert.match(bdxDroidStory, /Original Walt Disney World price: \$29\.00/);
+  assert.match(bdxDroidStory, /Original Disneyland Resort price: \$26\.99/);
+  assert.match(bdxDroidStory, /Preliminary Collector's Choice recommendation/);
+});
 
 test("the Dollywood chapel page uses the supplied 2026 purchase, pickup and design details", () => {
   const id = "us-dollywood-chapel-holiday-bucket-2026";
@@ -173,6 +188,10 @@ test("Behind the Bucket story bundle syncs supplied stories and leaves omitted b
     assert.equal(
       (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='347'")).rows[0].behind_bucket_story,
       baymaxMochiStory,
+    );
+    assert.equal(
+      (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='337'")).rows[0].behind_bucket_story,
+      bdxDroidStory,
     );
     assert.equal(
       (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='us-dollywood-chapel-holiday-bucket-2026'")).rows[0].behind_bucket_story,

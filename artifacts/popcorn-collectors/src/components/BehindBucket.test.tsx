@@ -2,12 +2,30 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BehindBucket } from "./BehindBucket";
+import { bdxDroidStory } from "../../../api-server/src/data/bdxDroidStory";
 import stories from "../../../api-server/src/data/behindBucketStories.json";
 import { baymaxMochiStory } from "../../../api-server/src/data/baymaxMochiStory";
 import { dollywoodChapelStory } from "../../../api-server/src/data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../../../api-server/src/data/nightFlightBioluminatorStory";
 
 describe("BehindBucket", () => {
+  it("renders the BDX Droid collector guide in the Baymax & Mochi layout", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, { story: bdxDroidStory, placement: "story" }));
+    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: bdxDroidStory, placement: "sidebar" }));
+    for (const heading of ["Collector's Snapshot", "The Story", "Collector Spotlight — A Droid That Transforms", "Design Highlights", "Buying Checklist", "Why This Bucket Matters", "Did You Know?", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Verdict"]) {
+      expect(story).toContain(`<h3>${heading.replace(/'/g, "&#x27;")}</h3>`);
+    }
+    for (const detail of ["May 22, 2026", "$29.00", "$26.99", "Galaxy&#x27;s Edge", "compact cube-like configuration", "May 21, 2026"]) {
+      expect(story).toContain(detail);
+    }
+    expect(story).toContain("4.6 / 5");
+    expect(story).toContain("not verified completed-sale prices");
+    expect(sidebar).toContain("<h3>Award Recommendation</h3>");
+    expect(sidebar).toContain("Preliminary Collector&#x27;s Choice recommendation");
+    expect(sidebar).toContain("<h3>Preservation Tips</h3>");
+    expect(story).not.toContain("<h3>Preservation Tips</h3>");
+  });
+
   it("renders the Baymax & Mochi collector guide in the Mickey Train format", () => {
     const story = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "story" }));
     const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "sidebar" }));
