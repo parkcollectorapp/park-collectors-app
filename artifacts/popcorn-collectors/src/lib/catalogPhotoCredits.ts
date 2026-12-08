@@ -17,9 +17,7 @@ export function catalogPhotoCredit(bucket: Pick<Bucket, 'imageUrl' | 'releases'>
   const imageFile = bucket.imageUrl.split(/[?#]/, 1)[0].split('/').at(-1);
   if (!imageFile) return null;
 
-  const matchingRelease = bucket.releases.find(
-    (release) => release.imageUrl === bucket.imageUrl && imageFile === `${release.id}.jpg`,
-  );
+  const matchingRelease = bucket.releases.find((release) => release.imageUrl === bucket.imageUrl);
   if (!matchingRelease) return null;
 
   const source = photoCreditByFile.get(imageFile);
