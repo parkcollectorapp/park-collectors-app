@@ -156,7 +156,7 @@ function Ribbon({ onSponsorVisibilityChange }: { onSponsorVisibilityChange: (act
 const nav = [
   ['Home', '/', House],
   ['Catalog', '/catalog', Compass], ['My collection', '/collection', TicketCheck], ['Wishlist', '/wishlist', Heart],
-  ['Marketplace', '/listings', Bookmark], ['Offers', '/offers', Tag], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound], ['Messages', '/messages', MessageCircle],
+  ['Marketplace', '/listings', Bookmark], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound], ['Messages', '/messages', MessageCircle],
 ] as const;
 
 function Shell({ children }: { children: ReactNode }) {
@@ -298,6 +298,9 @@ function BucketDetail() {
   const owned = Boolean(ownedBucket);
   const wished = shelf?.wishlist.some(x => x.id === bucket.id) || false;
   const toyStoryLayout = ["Baymax & Mochi", "BDX Droid", "Toy Story Gingerbread House"].includes(bucket.name);
+  const hiddenGuideSectionHeadings = bucket.name === "Baymax & Mochi"
+    ? ["Collector's Snapshot", "Design Highlights", "Buying Checklist", "Collector's Score", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Checklist", "Source Note"]
+    : [];
   const setState = (field: 'owned' | 'wishlisted', value: boolean) => {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
     mutation.mutate({ id: bucket.id, data: { [field]: value } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); } });
@@ -334,7 +337,7 @@ function BucketDetail() {
         <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
         <OriginalPrice price={bucket.originalPrice} />
         <RareFact fact={bucket.rareFact} />
-        <BehindBucket story={bucket.behindBucketStory} placement="story" toyStoryLayout={toyStoryLayout} />
+        <BehindBucket story={bucket.behindBucketStory} placement="story" toyStoryLayout={toyStoryLayout} hiddenSectionHeadings={hiddenGuideSectionHeadings} />
         <div className="gold-line" />
         <p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p>
         <TagGroup label="Characters" values={catalogDisplayCharacterTags(bucket.characters)} />

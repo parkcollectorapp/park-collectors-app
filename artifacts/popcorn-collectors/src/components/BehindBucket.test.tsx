@@ -29,18 +29,39 @@ describe("BehindBucket", () => {
   });
 
   it("renders the Baymax & Mochi collector guide with the Toy Story Gingerbread House sections", () => {
-    const story = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "story", toyStoryLayout: true }));
+    const story = renderToStaticMarkup(createElement(BehindBucket, {
+      story: baymaxMochiStory,
+      placement: "story",
+      toyStoryLayout: true,
+      hiddenSectionHeadings: ["Collector's Snapshot", "Design Highlights", "Buying Checklist", "Collector's Score", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Checklist", "Source Note"],
+    }));
     const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "sidebar", toyStoryLayout: true }));
     const toyStory = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "story", toyStoryLayout: true }));
     const toyStorySidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "sidebar", toyStoryLayout: true }));
     const headings = (html: string) => [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(([, heading]) => heading!.replace(/&#x27;/g, "'"));
     expect(headings(story)).toEqual(headings(toyStory));
     expect(headings(sidebar)).toEqual(headings(toyStorySidebar));
-    for (const detail of ["July 1, 2026", "¥3,100", "¥3,300", "Mochi ranks highest", "Tokyo DisneySea"]) {
+    for (const detail of ["July 1, 2026", "Mochi ranks highest", "Tokyo DisneySea"]) {
       expect(story).toContain(detail);
     }
-    expect(story).toContain("4.7 / 5");
-    expect(story).toContain("not evidence of a completed sale");
+    for (const removedDetail of [
+      "Year: 2026",
+      "Characters: Baymax & Mochi",
+      "Theme: Disney characters / friendship",
+      "Baymax character sculpt:",
+      "Design Appeal: 5 / 5",
+      "Reference name: Baymax &amp; Mochi Popcorn Bucket",
+      "¥3,100",
+      "¥3,300",
+      "Tokyo Disneyland, near The Gazebo",
+      "Mint / New: Market verification needed",
+      "not evidence of a completed sale",
+      "4.7 / 5",
+      "Original 2026 Tokyo Disney Resort bucket",
+      "The supplied guide identifies Tokyo Disney Resort's official menu",
+    ]) {
+      expect(story).not.toContain(removedDetail);
+    }
     for (const heading of ["Preservation Tips", "Display Tips", "Award Recommendation"]) {
       expect(sidebar).toContain(`<h3>${heading}</h3>`);
       expect(story).not.toContain(`<h3>${heading}</h3>`);

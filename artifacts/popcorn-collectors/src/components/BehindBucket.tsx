@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { Sparkles } from "lucide-react";
 import "./behind-bucket.css";
 
-export function BehindBucket({ story, placement = "all", toyStoryLayout = false }: { story?: string | null; placement?: "all" | "story" | "sidebar"; toyStoryLayout?: boolean }) {
+export function BehindBucket({ story, placement = "all", toyStoryLayout = false, hiddenSectionHeadings = [] }: { story?: string | null; placement?: "all" | "story" | "sidebar"; toyStoryLayout?: boolean; hiddenSectionHeadings?: string[] }) {
   const paragraphs = story?.split(/\n{2,}/).map(part => part.trim()).filter(Boolean) ?? [];
   const intro = paragraphs[0]?.replace(/:$/, "");
   const namedHeadings = new Set(["Why This Bucket Matters", "Did You Know?", "Why Collectors Love It", "Preservation Tips", "Display Tips", "Award Recommendation", "Collector's Snapshot", "One-Liner", "The Story", "Collector Spotlight — Figment's Christmas Makeover", "Collector Spotlight — Protecting the Popcorn", "Collector Spotlight — A Droid That Transforms", "Another Fun Fact", "Collector's Memory", "Design Highlights", "Buying Checklist", "Collector's Note", "Collector's Takeaway", "Collector's Score", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Checklist", "Editor's Assessment", "Collector's Verdict", "Publication Note", "Source Note"]);
@@ -39,6 +39,7 @@ export function BehindBucket({ story, placement = "all", toyStoryLayout = false 
         return "Did You Know?";
       };
       for (const section of sections) {
+        if (hiddenSectionHeadings.includes(section.heading)) continue;
         grouped.get(headingFor(section.heading))?.push(...section.paragraphs);
       }
       return order.map(heading => ({ heading, paragraphs: grouped.get(heading)! }));
