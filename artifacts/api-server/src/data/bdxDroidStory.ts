@@ -164,6 +164,19 @@ The supplied collector guide gives preliminary condition estimates. These are ed
 
 Condition, the original strap, working movable parts, shipping, and buyer demand may affect resale prices. Do not treat these ranges as confirmed market values.
 
+Collector's Checklist
+
+- Original 2026 BDX Droid bucket
+- Both legs, feet, and antennae intact
+- Droid stands securely
+- Movable parts and folding configuration work correctly
+- Front popcorn compartment opens and closes
+- Optical details and body panels are undamaged
+- Decorative mechanical details remain intact
+- Original gray strap and attachments are included
+- No major cracks, scratches, or discoloration
+- Interior clean and display ready
+
 Editor's Assessment
 
 The 2026 BDX Droid Popcorn Bucket earns its appeal through a useful combination of character, detail, and movement. Its link to Galaxy's Edge and The Mandalorian and Grogu gives it a clear place in the Star Wars timeline, while the manual folding feature makes it stand apart from a fixed sculpt. The supplied collector guide rates it 4.6 out of 5; production quantity and verified completed resale prices remain unknown.
