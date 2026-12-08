@@ -58,10 +58,12 @@ export function isReferenceNewRelease(item: ReferenceCatalogItem, monthStart: st
 const excludedRetailer = /box[\s-]*lunch|hot[\s-]*topic|gamestop/i;
 // Owner removed this bag only; retain its source record for historical identifiers.
 const ownerRemovedItems = new Set(['2026-loungefly-mickeys-very-merry-christmas-party']);
+// Explicit owner-requested online mystery set; keep it labeled as online-only.
+const ownerRequestedOnlineReleaseItems = new Set(['2026-electrical-water-pageant-mystery-pin-set']);
 export const isParkCatalogItem = (item: ReferenceCatalogItem) =>
   !excludedRetailer.test([item.name, item.location, item.sourceUrl, item.sourceTitle, item.notes].join(' ')) &&
-  (item.resorts.length > 0 || item.id === 'sipper-2026-santa-mickey');
+  (item.resorts.length > 0 || item.id === 'sipper-2026-santa-mickey' || ownerRequestedOnlineReleaseItems.has(item.id));
 export const referenceCatalogItems = ([...usParkReferenceReleases, ...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...ownerSupplied2026Pins, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(item => isParkCatalogItem(item) && !ownerRemovedItems.has(item.id));
-export const referenceCatalogAsOf = '2026-11-27';
+export const referenceCatalogAsOf = '2026-12-08';
 export const referenceItemsFor = (category: string) => referenceCatalogItems.filter(item => item.category === category);
 export const referenceItemById = new Map(referenceCatalogItems.map(item => [item.id, item]));

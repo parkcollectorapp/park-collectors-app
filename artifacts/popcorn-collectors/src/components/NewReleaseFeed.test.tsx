@@ -19,7 +19,7 @@ describe('main New Releases feed', () => {
     fireEvent.click(screen.getByRole('button',{name:/^Loungefly,/}));
     expect(screen.queryByTestId('link-reference-2026-loungefly-november-retail-wall-e-eve')).toBeNull();
     expect(referenceCatalogItems.some(item=>/box[\s-]*lunch|hot[\s-]*topic/i.test(`${item.name} ${item.location} ${item.sourceUrl}`))).toBe(false);
-    expect(referenceCatalogItems.every(item=>item.resorts.length>0||item.id==='sipper-2026-santa-mickey')).toBe(true);
+    expect(referenceCatalogItems.every(item=>item.resorts.length>0||item.id==='sipper-2026-santa-mickey'||item.id==='2026-electrical-water-pageant-mystery-pin-set')).toBe(true);
     expect(referenceCatalogItems.some(item=>item.location==='GameStop')).toBe(false);
     expect(referenceCatalogItems.some(item=>item.id==='sipper-2026-santa-mickey')).toBe(true);
     expect(upcomingReferenceReleases(new Date('2026-12-01T05:00:00Z')).filter(item=>item.sourceUrl===source)).toHaveLength(0);
@@ -106,6 +106,18 @@ describe('main New Releases feed', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Pins,/ }));
     expect(screen.getByTestId('link-reference-pin-2026-nov-jollywood-nights').getAttribute('href'))
       .toBe('/catalog/pins/pin-2026-nov-jollywood-nights');
+  });
+
+  it('shows the Electrical Water Pageant mystery set under December pin New Releases', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-08T17:00:00Z'));
+    render(<NewReleaseFeed buckets={[]} renderBucket={() => null} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Pins,/ }));
+    const id = '2026-electrical-water-pageant-mystery-pin-set';
+    expect(screen.getByTestId(`link-reference-${id}`).textContent).toBe('Electrical Water Pageant Mystery Pin Set');
+    expect(screen.getByTestId(`text-availability-${id}`).textContent).toBe('Reported available December 8, 2026');
+    expect(screen.getByTestId(`text-price-${id}`).textContent).toBe('$22.99');
+    expect(screen.getByTestId(`img-reference-${id}`).getAttribute('src')).toContain('IMG_6846.jpg');
   });
 
   it('keeps dated releases through their release month in Eastern time', () => {

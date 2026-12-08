@@ -85,4 +85,29 @@ export const ownerSupplied2026Pins: ReferenceCatalogItem[] = [
     sourceUrl: figmentSetSource,
     sourceTitle: figmentSetSourceTitle,
   })),
+  {
+    id: '2026-electrical-water-pageant-mystery-pin-set',
+    category: 'pins',
+    name: 'Electrical Water Pageant Mystery Pin Set',
+    year: 2026,
+    resorts: [],
+    location: 'Online — Carousel of Products (WDW News Today)',
+    releaseDate: null,
+    releaseStatus: 'available',
+    reportedOn: '2026-12-08',
+    price: '$22.99',
+    notes:
+      'Online mystery set marked as a 55th-anniversary collection. The complete collection has 9 pin designs plus 1 mystery chaser; each design is limited to 250. Each box contains 2 randomly selected hard-enamel pins. This WDW News Today shop listing does not confirm Disney Parks sale or park availability. The source does not provide separate official names for the individual designs.',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0658/8337/3795/files/IMG_6846.jpg?v=1796656655',
+    imageCredit: 'Carousel of Products / WDW News Today product photo',
+    sourceUrl: 'https://carouselofproducts.com/products/electrical-water-pageant-mystery-pin-set',
+    sourceTitle: 'Electrical Water Pageant Mystery Pin Set — Carousel of Products',
+    additionalSources: [
+      {
+        title: 'WDW News Today Facebook announcement',
+        url: 'https://www.facebook.com/WDWNewsToday/posts/the-electrical-water-pageant-is-floating-its-way-into-your-pin-collection-our-ne/1612330384262565/',
+        reportedOn: '2026-12-08',
+      },
+    ],
+  },
 ];

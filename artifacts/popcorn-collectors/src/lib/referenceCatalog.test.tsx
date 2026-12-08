@@ -25,7 +25,7 @@ describe('researched reference catalog data', () => {
       else expect(item.id).toBe('sipper-2026-santa-mickey');
       if (item.imageUrl) expect(item.imageCredit.trim()).not.toBe('');
       expect(item.sourceTitle.trim()).not.toBe('');
-      if (!item.listingEvidence && item.id !== 'sipper-2026-santa-mickey') expect(item.resorts.length).toBeGreaterThan(0);
+       if (!item.listingEvidence && item.id !== 'sipper-2026-santa-mickey' && item.id !== '2026-electrical-water-pageant-mystery-pin-set') expect(item.resorts.length).toBeGreaterThan(0);
       expect(item.reportedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(item.reportedOn <= referenceCatalogAsOf).toBe(true);
       if (item.releaseDate) {
@@ -93,11 +93,31 @@ describe('researched reference catalog data', () => {
       item.imageUrl.startsWith('/api/storage/public-objects/reference-pins/epcot-figment-world-showcase-2026/') &&
       item.setImage?.url === '/api/storage/public-objects/reference-photos/figment-world-showcase-mystery-pin-set.jpg' &&
       item.price === null &&
-      upcomingReferenceReleases().some(release => release.id === item.id),
+      upcomingReferenceReleases(new Date('2026-11-28T17:00:00-05:00')).some(release => release.id === item.id),
     )).toBe(true);
-    expect(upcomingReferenceReleases().some(item =>
+    expect(upcomingReferenceReleases(new Date('2026-11-28T17:00:00-05:00')).some(item =>
       item.id === '2026-epcot-world-showcase-figment-mystery-pin-set',
     )).toBe(true);
+  });
+
+  it('adds the Electrical Water Pageant set as a clearly labeled online New Release', () => {
+    const item = referenceItemById.get('2026-electrical-water-pageant-mystery-pin-set');
+    expect(item).toMatchObject({
+      category: 'pins',
+      name: 'Electrical Water Pageant Mystery Pin Set',
+      year: 2026,
+      resorts: [],
+      location: 'Online — Carousel of Products (WDW News Today)',
+      releaseDate: null,
+      releaseStatus: 'available',
+      reportedOn: '2026-12-08',
+      price: '$22.99',
+      imageCredit: 'Carousel of Products / WDW News Today product photo',
+    });
+    expect(item?.notes).toContain('9 pin designs plus 1 mystery chaser');
+    expect(item?.notes).toContain('2 randomly selected hard-enamel pins');
+    expect(upcomingReferenceReleases(new Date('2026-12-08T17:00:00-05:00')).some(release => release.id === item?.id)).toBe(true);
+    expect(upcomingReferenceReleases(new Date('2027-01-01T05:00:00-05:00')).some(release => release.id === item?.id)).toBe(false);
   });
 
   it('includes verified sippers without duplicating cross-resort reports', () => {
