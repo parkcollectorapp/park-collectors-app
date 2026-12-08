@@ -9,15 +9,14 @@ import { dollywoodChapelStory } from "../../../api-server/src/data/dollywoodChap
 import { nightFlightBioluminatorStory } from "../../../api-server/src/data/nightFlightBioluminatorStory";
 
 describe("BehindBucket", () => {
-  it("renders the BDX Droid collector guide in the Baymax & Mochi layout", () => {
-    const story = renderToStaticMarkup(createElement(BehindBucket, { story: bdxDroidStory, placement: "story" }));
-    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: bdxDroidStory, placement: "sidebar" }));
-    for (const heading of ["Collector's Snapshot", "The Story", "Collector Spotlight — A Droid That Transforms", "Design Highlights", "Buying Checklist", "Why This Bucket Matters", "Did You Know?", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Checklist", "Collector's Verdict"]) {
-      expect(story).toContain(`<h3>${heading.replace(/'/g, "&#x27;")}</h3>`);
-    }
-    const headings = (html: string) => [...html.matchAll(/<h3>(.*?)<\/h3>/g)]
-      .map(([, heading]) => heading!.replace(/&#x27;/g, "'").replace(/Collector Spotlight — .+/, "Collector Spotlight"));
-    expect(headings(story)).toEqual(headings(renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "story" }))));
+  it("renders the BDX Droid collector guide with the Toy Story Gingerbread House sections", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, { story: bdxDroidStory, placement: "story", toyStoryLayout: true }));
+    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: bdxDroidStory, placement: "sidebar", toyStoryLayout: true }));
+    const toyStory = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "story", toyStoryLayout: true }));
+    const toyStorySidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "sidebar", toyStoryLayout: true }));
+    const headings = (html: string) => [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(([, heading]) => heading!.replace(/&#x27;/g, "'"));
+    expect(headings(story)).toEqual(headings(toyStory));
+    expect(headings(sidebar)).toEqual(headings(toyStorySidebar));
     for (const detail of ["May 22, 2026", "$29.00", "$26.99", "Galaxy&#x27;s Edge", "compact cube-like configuration", "May 21, 2026"]) {
       expect(story).toContain(detail);
     }
@@ -29,12 +28,14 @@ describe("BehindBucket", () => {
     expect(story).not.toContain("<h3>Preservation Tips</h3>");
   });
 
-  it("renders the Baymax & Mochi collector guide in the Mickey Train format", () => {
-    const story = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "story" }));
-    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "sidebar" }));
-    for (const heading of ["Collector's Snapshot", "The Story", "Design Highlights", "Buying Checklist", "Why This Bucket Matters", "Did You Know?", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Verdict"]) {
-      expect(story).toContain(`<h3>${heading.replace(/'/g, "&#x27;")}</h3>`);
-    }
+  it("renders the Baymax & Mochi collector guide with the Toy Story Gingerbread House sections", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "story", toyStoryLayout: true }));
+    const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "sidebar", toyStoryLayout: true }));
+    const toyStory = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "story", toyStoryLayout: true }));
+    const toyStorySidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "sidebar", toyStoryLayout: true }));
+    const headings = (html: string) => [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(([, heading]) => heading!.replace(/&#x27;/g, "'"));
+    expect(headings(story)).toEqual(headings(toyStory));
+    expect(headings(sidebar)).toEqual(headings(toyStorySidebar));
     for (const detail of ["July 1, 2026", "¥3,100", "¥3,300", "Mochi ranks highest", "Tokyo DisneySea"]) {
       expect(story).toContain(detail);
     }

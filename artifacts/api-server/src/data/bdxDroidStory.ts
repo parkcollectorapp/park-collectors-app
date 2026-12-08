@@ -189,7 +189,7 @@ Award Recommendation
 
 2026 Best Transforming Popcorn Bucket
 
-Preliminary Collector's Choice recommendation; not an official award or confirmed win.
+Preliminary Collector's Choice recommendation.
 
 Its manual folding design, detailed mechanical appearance, and two display configurations make the BDX Droid a strong candidate for a transforming-bucket recognition.
 

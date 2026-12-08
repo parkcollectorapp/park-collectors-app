@@ -7,10 +7,11 @@ import { dollywoodChapelStory } from '../../../api-server/src/data/dollywoodChap
 import { nightFlightBioluminatorStory } from '../../../api-server/src/data/nightFlightBioluminatorStory';
 
 describe('bucket award ribbon', () => {
-  it('shows the BDX Droid suggestion as preliminary, not an official award', () => {
+  it('shows the BDX Droid suggestion as preliminary without the disclaimer', () => {
     const html = renderToStaticMarkup(<BucketAwardRibbon story={bdxDroidStory} />);
     expect(html).toContain('<h2>2026 Best Transforming Popcorn Bucket</h2>');
-    expect(html).toContain('<p>Preliminary Collector&#x27;s Choice recommendation; not an official award or confirmed win.</p>');
+    expect(html).toContain('<p>Preliminary Collector&#x27;s Choice recommendation.</p>');
+    expect(html).not.toContain('not an official award or confirmed win');
   });
 
   it('showcases the supplied train award while retaining its preliminary qualification', () => {

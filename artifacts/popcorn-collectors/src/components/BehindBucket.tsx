@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { Sparkles } from "lucide-react";
 import "./behind-bucket.css";
 
-export function BehindBucket({ story, placement = "all" }: { story?: string | null; placement?: "all" | "story" | "sidebar" }) {
+export function BehindBucket({ story, placement = "all", toyStoryLayout = false }: { story?: string | null; placement?: "all" | "story" | "sidebar"; toyStoryLayout?: boolean }) {
   const paragraphs = story?.split(/\n{2,}/).map(part => part.trim()).filter(Boolean) ?? [];
   const intro = paragraphs[0]?.replace(/:$/, "");
   const namedHeadings = new Set(["Why This Bucket Matters", "Did You Know?", "Why Collectors Love It", "Preservation Tips", "Display Tips", "Award Recommendation", "Collector's Snapshot", "One-Liner", "The Story", "Collector Spotlight — Figment's Christmas Makeover", "Collector Spotlight — Protecting the Popcorn", "Collector Spotlight — A Droid That Transforms", "Another Fun Fact", "Collector's Memory", "Design Highlights", "Buying Checklist", "Collector's Note", "Collector's Takeaway", "Collector's Score", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Checklist", "Editor's Assessment", "Collector's Verdict", "Publication Note", "Source Note"]);
@@ -25,7 +25,26 @@ export function BehindBucket({ story, placement = "all" }: { story?: string | nu
   }
 
   const sidebarHeadings = new Set(["Preservation Tips", "Display Tips", "Award Recommendation"]);
-  const visibleSections = sections.filter(section => placement === "all" ||
+  const displayedSections = toyStoryLayout
+    ? (() => {
+      const order = ["Why This Bucket Matters", "Did You Know?", "Why Collectors Love It", "Preservation Tips", "Display Tips", "Award Recommendation"];
+      const grouped = new Map(order.map(heading => [heading, [] as string[]]));
+      const headingFor = (heading: string) => {
+        if (sidebarHeadings.has(heading)) return heading;
+        if (heading === "Why This Bucket Matters" || heading === "Why Collectors Love It" ||
+          heading === "Collector's Note" || heading === "Collector's Takeaway" ||
+          heading === "Editor's Assessment" || heading === "Collector's Verdict" ||
+          heading.startsWith("Collector Spotlight —")) return "Why Collectors Love It";
+        if (heading === "One-Liner" || heading === "The Story") return "Why This Bucket Matters";
+        return "Did You Know?";
+      };
+      for (const section of sections) {
+        grouped.get(headingFor(section.heading))?.push(...section.paragraphs);
+      }
+      return order.map(heading => ({ heading, paragraphs: grouped.get(heading)! }));
+    })()
+    : sections;
+  const visibleSections = displayedSections.filter(section => placement === "all" ||
     (placement === "sidebar" ? sidebarHeadings.has(section.heading) : !sidebarHeadings.has(section.heading)));
   if (placement === "sidebar" && !visibleSections.length) return null;
   const title = placement === "sidebar" ? "Care, display & awards" : "Behind the Bucket";
