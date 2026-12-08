@@ -10,18 +10,34 @@ import { nightFlightBioluminatorStory } from "../../../api-server/src/data/night
 
 describe("BehindBucket", () => {
   it("renders the BDX Droid collector guide with the Toy Story Gingerbread House sections", () => {
-    const story = renderToStaticMarkup(createElement(BehindBucket, { story: bdxDroidStory, placement: "story", toyStoryLayout: true }));
+    const story = renderToStaticMarkup(createElement(BehindBucket, {
+      story: bdxDroidStory,
+      placement: "story",
+      toyStoryLayout: true,
+      hiddenSectionHeadings: ["Collector's Snapshot", "Design Highlights", "Buying Checklist", "Collector's Score", "Quick Facts", "Original Selling Locations"],
+    }));
     const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: bdxDroidStory, placement: "sidebar", toyStoryLayout: true }));
     const toyStory = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "story", toyStoryLayout: true }));
     const toyStorySidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "sidebar", toyStoryLayout: true }));
     const headings = (html: string) => [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(([, heading]) => heading!.replace(/&#x27;/g, "'"));
     expect(headings(story)).toEqual(headings(toyStory));
     expect(headings(sidebar)).toEqual(headings(toyStorySidebar));
-    for (const detail of ["May 22, 2026", "$29.00", "$26.99", "Galaxy&#x27;s Edge", "compact cube-like configuration", "May 21, 2026"]) {
+    for (const detail of ["May 22, 2026", "$29.00", "$26.99", "Galaxy&#x27;s Edge", "smaller cube-like configuration", "May 21, 2026"]) {
       expect(story).toContain(detail);
     }
-    expect(story).toContain("4.6 / 5");
-    expect(story).toContain("not verified completed-sale prices");
+    expect(story).not.toContain("<h3>Design Highlights</h3>");
+    expect(story).not.toContain("<h3>Buying Checklist</h3>");
+    expect(story).not.toContain("<h3>Collector's Score</h3>");
+    expect(story).not.toContain("<h3>Quick Facts</h3>");
+    expect(story).not.toContain("<h3>Original Selling Locations</h3>");
+    expect(story).not.toContain("<li>Year: 2026</li>");
+    expect(story).not.toContain("<li>Walt Disney World launch window: May 22–24, 2026</li>");
+    expect(story).not.toContain("<li>BDX Droid sculpt: A compact robotic companion inspired by the droids");
+    expect(story).not.toContain("<li>Confirm the original 2026 BDX Droid bucket is included.</li>");
+    expect(story).not.toContain("<li>Design Appeal: 5 / 5</li>");
+    expect(story).not.toContain("<li>Reference name: BDX Droid Bucket</li>");
+    expect(story).not.toContain("<li>The initial Walt Disney World mobile-order pickup was across from the Milk Stand in Galaxy's Edge.</li>");
+    expect(story).toContain("Droids have always helped make the Star Wars universe feel lived in.");
     expect(sidebar).toContain("<h3>Award Recommendation</h3>");
     expect(sidebar).toContain("Preliminary Collector&#x27;s Choice recommendation");
     expect(sidebar).toContain("<h3>Preservation Tips</h3>");

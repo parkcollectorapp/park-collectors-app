@@ -300,6 +300,8 @@ function BucketDetail() {
   const toyStoryLayout = ["Baymax & Mochi", "BDX Droid", "Toy Story Gingerbread House"].includes(bucket.name);
   const hiddenGuideSectionHeadings = bucket.name === "Baymax & Mochi"
     ? ["Collector's Snapshot", "Design Highlights", "Buying Checklist", "Collector's Score", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Checklist", "Source Note"]
+    : bucket.name === "BDX Droid"
+      ? ["Collector's Snapshot", "Design Highlights", "Buying Checklist", "Collector's Score", "Quick Facts", "Original Selling Locations"]
     : [];
   const setState = (field: 'owned' | 'wishlisted', value: boolean) => {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
@@ -328,7 +330,6 @@ function BucketDetail() {
               : <p className="collection-details-help">Add this bucket to My Collection to record what you paid, where you acquired it, and a memory.</p>)}
        </section>
        <BucketMarketplaceEntry bucketId={bucket.id} signedIn={Boolean(isSignedIn)} />
-       <BehindBucket story={bucket.behindBucketStory} placement="sidebar" toyStoryLayout={toyStoryLayout} />
       </div>
       <section className="detail-copy surface">
         <div className="eyebrow">{bucket.releases.length > 1 ? `${bucket.releases.length} recorded park releases` : `${bucket.destination} · ${bucket.park}`}</div>
@@ -338,6 +339,7 @@ function BucketDetail() {
         <OriginalPrice price={bucket.originalPrice} />
         <RareFact fact={bucket.rareFact} />
         <BehindBucket story={bucket.behindBucketStory} placement="story" toyStoryLayout={toyStoryLayout} hiddenSectionHeadings={hiddenGuideSectionHeadings} />
+        <BehindBucket story={bucket.behindBucketStory} placement="sidebar" toyStoryLayout={toyStoryLayout} />
         <div className="gold-line" />
         <p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p>
         <TagGroup label="Characters" values={catalogDisplayCharacterTags(bucket.characters)} />
