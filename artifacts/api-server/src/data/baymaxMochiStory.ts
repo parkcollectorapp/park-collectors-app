@@ -145,15 +145,15 @@ These are documented original selling locations; availability may have changed s
 
 Estimated Market Value
 
-The supplied guide mentions a specialty reseller asking approximately $79 for an example. An asking price is not evidence of a completed sale, so it is not used as a market estimate. Reliable completed-sale evidence is needed before assigning condition-based values.
+Owner-supplied condition estimates, recorded December 8, 2026:
 
-- Mint / New: Market verification needed
-- Excellent: Market verification needed
-- Very Good: Market verification needed
-- Good: Market verification needed
-- Fair: Market verification needed
+- Mint / New: $79
+- Excellent: $69
+- Very Good: $59
+- Good: $49
+- Fair: Under $40
 
-Condition, the original strap, working movable parts, shipping costs, and international demand can all affect resale prices.
+These are owner-supplied estimates, not independently verified completed sales. Condition, the original strap, working movable parts, shipping costs, and international demand can all affect resale prices.
 
 Collector's Checklist
 

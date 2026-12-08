@@ -46,6 +46,7 @@
     "312": { "low": 85, "high": 85, "method": "Owner's 2025 WDW collector guide: Fair under $40; Good $49; Very Good $59; Excellent $69; Mint $85." },
     "311": { "low": 80, "high": 80, "method": "Owner's 2025 WDW collector guide: Fair $35 & under; Good $44; Very Good $54; Excellent $64; Mint $80." },
     "313": { "low": 56, "high": 56, "method": "Owner's 2025 WDW collector guide: Fair $24; Good $31; Very Good $39; Excellent $47; Mint $56." },
-    "309": { "low": 110, "high": 110, "method": "Owner's 2025 WDW collector guide: Fair under $60; Good $69; Very Good $79; Excellent $89; Mint $110." }
+    "309": { "low": 110, "high": 110, "method": "Owner's 2025 WDW collector guide: Fair under $60; Good $69; Very Good $79; Excellent $89; Mint $110." },
+    "347": { "low": 40, "high": 79, "method": "Owner-supplied condition guide: Mint/New $79; Excellent $69; Very Good $59; Good $49; Fair under $40.", "asOf": "2026-12-08" }
   }
 }

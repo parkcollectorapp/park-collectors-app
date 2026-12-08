@@ -36,6 +36,7 @@ describe("BehindBucket", () => {
       hiddenSectionHeadings: ["Collector's Snapshot", "Design Highlights", "Buying Checklist", "Collector's Score", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Checklist", "Source Note"],
     }));
     const sidebar = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "sidebar", toyStoryLayout: true }));
+    const fullStory = renderToStaticMarkup(createElement(BehindBucket, { story: baymaxMochiStory, placement: "story", toyStoryLayout: true }));
     const toyStory = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "story", toyStoryLayout: true }));
     const toyStorySidebar = renderToStaticMarkup(createElement(BehindBucket, { story: stories["368"], placement: "sidebar", toyStoryLayout: true }));
     const headings = (html: string) => [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map(([, heading]) => heading!.replace(/&#x27;/g, "'"));
@@ -43,6 +44,9 @@ describe("BehindBucket", () => {
     expect(headings(sidebar)).toEqual(headings(toyStorySidebar));
     for (const detail of ["July 1, 2026", "Mochi ranks highest", "Tokyo DisneySea"]) {
       expect(story).toContain(detail);
+    }
+    for (const estimate of ["Mint / New: $79", "Excellent: $69", "Very Good: $59", "Good: $49", "Fair: Under $40"]) {
+      expect(fullStory).toContain(estimate);
     }
     for (const removedDetail of [
       "Year: 2026",

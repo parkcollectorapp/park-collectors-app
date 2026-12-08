@@ -328,7 +328,9 @@ export async function syncCatalogInTransaction(client: Client) {
     // Authoritative owner values only; never rewrite other designs or member votes.
     // Fractional/partial ratings ship in ownerCollectorGuide.json and are resolved
     // by the API without coercing them into the integer-only member-vote table.
-    for (const [bucketId, value] of Object.entries(ownerGuide.marketValues)) {
+    for (const [bucketId, value] of Object.entries(ownerGuide.marketValues as Record<string, {
+      low: number; high: number; method: string; asOf?: string;
+    }>)) {
       await client.query(`INSERT INTO bucket_market_values
         (bucket_id,low,high,currency,source_name,source_url,method,observed_sales,as_of)
         VALUES ($1,$2,$3,'USD',$4,'',$5,NULL,$6)
@@ -340,7 +342,7 @@ export async function syncCatalogInTransaction(client: Client) {
           bucket_market_values.observed_sales,bucket_market_values.as_of)
         IS DISTINCT FROM (EXCLUDED.low,EXCLUDED.high,EXCLUDED.currency,EXCLUDED.source_name,
           EXCLUDED.source_url,EXCLUDED.method,EXCLUDED.observed_sales,EXCLUDED.as_of)`,
-      [bucketId, value.low, value.high, ownerGuide.source, value.method, ownerGuide.asOf]);
+       [bucketId, value.low, value.high, ownerGuide.source, value.method, value.asOf ?? ownerGuide.asOf]);
     }
     const result = (await client.query(`SELECT count(*)::int AS records,
       count(NULLIF(image_url,''))::int AS photos FROM buckets`)).rows[0];

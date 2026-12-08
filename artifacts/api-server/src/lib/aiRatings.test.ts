@@ -63,7 +63,7 @@ test("owner guide overrides only specified releases, including grouped design pa
 
 test("release-specific guide scores preserve the earlier tin guide and decimal categories", () => {
   assert.equal(Object.keys(ownerGuide.ratings).length, 23);
-  assert.equal(Object.keys(ownerGuide.marketValues).length, 18);
+  assert.equal(Object.keys(ownerGuide.marketValues).length, 19);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "219")?.overallRating, 4.5);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "309")?.overallRating, 4.9);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "291")?.overallRating, 4.5);
@@ -76,6 +76,11 @@ test("release-specific guide scores preserve the earlier tin guide and decimal c
   assert.deepEqual(ownerGuide.marketValues["219"], {
     low: 50, high: 70,
     method: "Owner-supplied condition guide: Mint/New $50–70; Excellent $42–49; Very Good $34–41; Good $25–33; Fair under $25.",
+  });
+  assert.deepEqual(ownerGuide.marketValues["347"], {
+    low: 40, high: 79,
+    method: "Owner-supplied condition guide: Mint/New $79; Excellent $69; Very Good $59; Good $49; Fair under $40.",
+    asOf: "2026-12-08",
   });
   assert.equal(Object.hasOwn(ownerGuide.marketValues, "200"), false);
 });

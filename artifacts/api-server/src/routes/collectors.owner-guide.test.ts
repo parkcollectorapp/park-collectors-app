@@ -68,6 +68,11 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
         assert.equal(body.marketValue.sourceUrl, "");
       }
     }
+    const baymax = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/347`)).json());
+    assert.equal(baymax.marketValue?.low, 40);
+    assert.equal(baymax.marketValue?.high, 79);
+    assert.equal(baymax.marketValue?.method, guide.marketValues["347"].method);
+    assert.equal(baymax.marketValue?.asOf.toISOString().slice(0, 10), "2026-12-08");
     const response = await fetch(`${base}/collectors/buckets`);
     assert.equal(response.status, 200, await response.clone().text());
     const rows = GetBucketsResponse.parse(await response.json());
@@ -86,7 +91,8 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
       assert.equal(detail.originalPrice, price);
     }
     for (const [canonicalId, score] of [["199", 4.7], ["219", 4.5], ["190", 4.7]]) {
-      assert.equal(rows.find(row => row.id === canonicalId)?.aiRatings?.overallRating, score);
+      const detail = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/${canonicalId}`)).json());
+      assert.equal(detail.aiRatings?.overallRating, score);
     }
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
