@@ -25,7 +25,7 @@ describe('researched reference catalog data', () => {
       else expect(item.id).toBe('sipper-2026-santa-mickey');
       if (item.imageUrl) expect(item.imageCredit.trim()).not.toBe('');
       expect(item.sourceTitle.trim()).not.toBe('');
-       if (!item.listingEvidence && item.id !== 'sipper-2026-santa-mickey' && item.id !== '2026-electrical-water-pageant-mystery-pin-set') expect(item.resorts.length).toBeGreaterThan(0);
+       if (!item.listingEvidence && item.id !== 'sipper-2026-santa-mickey' && item.id !== '2026-electrical-water-pageant-mystery-pin-set' && !item.location.includes('D23 Expo 2026')) expect(item.resorts.length).toBeGreaterThan(0);
       expect(item.reportedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(item.reportedOn <= referenceCatalogAsOf).toBe(true);
       if (item.releaseDate) {
@@ -34,6 +34,27 @@ describe('researched reference catalog data', () => {
         else expect(item.releaseDate <= referenceCatalogAsOf).toBe(true);
       }
     }
+  });
+  it('includes all 240 Disney Medallion Collectors entries with their own source links', () => {
+    const sourceRecords = referenceCatalogItems.flatMap(item => [
+      ...(item.sourceUrl.startsWith('https://www.disneymedallioncollectors.com/coins/') ? [item.sourceUrl] : []),
+      ...(item.additionalSources ?? [])
+        .filter(source => source.url.startsWith('https://www.disneymedallioncollectors.com/coins/'))
+        .map(source => source.url),
+    ]);
+    expect(sourceRecords).toHaveLength(240);
+    expect(new Set(sourceRecords).size).toBe(240);
+    expect(referenceItemsFor('medallions').filter(item => item.id.startsWith('dmc-medallion-'))).toHaveLength(188);
+    expect(referenceItemById.get('dmc-medallion-331')).toMatchObject({
+      category: 'medallions',
+      year: 2026,
+      resorts: [],
+      location: expect.stringContaining('D23 Expo 2026'),
+      availability: 'Event exclusive',
+    });
+    expect(referenceItemById.get('2026-medallions-096')?.additionalSources?.some(source =>
+      source.url.includes('/coins/327/'),
+    )).toBe(true);
   });
 
   it('includes researched U.S. Universal, Dollywood, and SeaWorld park entries', () => {

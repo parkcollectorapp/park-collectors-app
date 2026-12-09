@@ -19,7 +19,7 @@ describe('main New Releases feed', () => {
     fireEvent.click(screen.getByRole('button',{name:/^Loungefly,/}));
     expect(screen.queryByTestId('link-reference-2026-loungefly-november-retail-wall-e-eve')).toBeNull();
     expect(referenceCatalogItems.some(item=>/box[\s-]*lunch|hot[\s-]*topic/i.test(`${item.name} ${item.location} ${item.sourceUrl}`))).toBe(false);
-    expect(referenceCatalogItems.every(item=>item.resorts.length>0||item.id==='sipper-2026-santa-mickey'||item.id==='2026-electrical-water-pageant-mystery-pin-set')).toBe(true);
+    expect(referenceCatalogItems.every(item=>item.resorts.length>0||item.id==='sipper-2026-santa-mickey'||item.id==='2026-electrical-water-pageant-mystery-pin-set'||item.location.includes('D23 Expo 2026'))).toBe(true);
     expect(referenceCatalogItems.some(item=>item.location==='GameStop')).toBe(false);
     expect(referenceCatalogItems.some(item=>item.id==='sipper-2026-santa-mickey')).toBe(true);
     expect(upcomingReferenceReleases(new Date('2026-12-01T05:00:00Z')).filter(item=>item.sourceUrl===source)).toHaveLength(0);

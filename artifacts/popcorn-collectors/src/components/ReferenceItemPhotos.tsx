@@ -11,5 +11,10 @@ export function ReferenceItemPhotos({ item }: { item: ReferenceCatalogItem }) {
       <ItemPhoto item={{ ...item, imageUrl: item.setImage.url, name: item.setImage.caption }} />
       <figcaption>{item.setImage.caption}<span className="ref-credit">Photo: {item.setImage.credit}</span></figcaption>
     </figure>}
+    {item.additionalImages?.map((image) => <figure key={`${image.url}-${image.caption}`} className="rc-set-photo">
+      <h2 className="story rc-photo-heading">{image.caption}</h2>
+      <ItemPhoto item={{ ...item, imageUrl: image.url, name: `${item.name} — ${image.caption}` }} />
+      <figcaption>{image.caption}<span className="ref-credit">Photo: {image.credit}</span></figcaption>
+    </figure>)}
   </div>;
 }

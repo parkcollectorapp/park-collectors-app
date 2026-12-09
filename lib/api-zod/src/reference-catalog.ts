@@ -12,6 +12,7 @@ import { disneylandMedallionReleases2026 } from './disneyland-medallion-releases
 import { novemberLoungeflyRetailReleases2026 } from './november-loungefly-retail-releases-2026';
 import { usParkReferenceReleases } from './us-park-reference-releases';
 import { ownerSuppliedIceCreamBuckets } from './owner-supplied-ice-cream-buckets';
+import { disneyMedallionCollectorRecords, mergeDisneyMedallionCollectorRecords } from './disney-medallion-collectors';
 
 export type ReferenceCategory = 'sippers' | 'pins' | 'loungefly' | 'ears' | 'medallions' | 'ice-cream-buckets';
 export interface ReferenceCatalogItem {
@@ -33,6 +34,8 @@ export interface ReferenceCatalogItem {
   sourceUrl: string;
   sourceTitle: string;
   additionalSources?: { title: string; url: string; reportedOn: string }[];
+  additionalImages?: { url: string; caption: string; credit: string }[];
+  availability?: string;
 }
 
 export const usThemeParkLocations = [
@@ -61,10 +64,15 @@ const excludedRetailer = /box[\s-]*lunch|hot[\s-]*topic|gamestop/i;
 const ownerRemovedItems = new Set(['2026-loungefly-mickeys-very-merry-christmas-party']);
 // Explicit owner-requested online mystery set; keep it labeled as online-only.
 const ownerRequestedOnlineReleaseItems = new Set(['2026-electrical-water-pageant-mystery-pin-set']);
+const ownerRequestedDmcEventItems = new Set(
+  disneyMedallionCollectorRecords
+    .filter(item => item.resorts.length === 0 && item.location.startsWith('D23 Expo 2026'))
+    .map(item => item.id),
+);
 export const isParkCatalogItem = (item: ReferenceCatalogItem) =>
   !excludedRetailer.test([item.name, item.location, item.sourceUrl, item.sourceTitle, item.notes].join(' ')) &&
-  (item.resorts.length > 0 || item.id === 'sipper-2026-santa-mickey' || ownerRequestedOnlineReleaseItems.has(item.id));
-export const referenceCatalogItems = ([...usParkReferenceReleases, ...novemberLoungeflyRetailReleases2026, ...disneylandMedallionReleases2026, ...christmasPartyReleases2026, ...gamestopVillainsPins, ...gamestopPins, ...earsParkReleases2026, ...loungeflyParkReleases2026, ...novemberPinReleases, ...ownerSupplied2026Pins, ...ownerSuppliedIceCreamBuckets, ...records, ...sippers, ...shoppingTheParks] as ReferenceCatalogItem[]).filter(item => isParkCatalogItem(item) && !ownerRemovedItems.has(item.id));
-export const referenceCatalogAsOf = '2026-12-08';
+  (item.resorts.length > 0 || item.id === 'sipper-2026-santa-mickey' || ownerRequestedOnlineReleaseItems.has(item.id) || ownerRequestedDmcEventItems.has(item.id));
+export const referenceCatalogItems = mergeDisneyMedallionCollectorRecords([usParkReferenceReleases, novemberLoungeflyRetailReleases2026, disneylandMedallionReleases2026, christmasPartyReleases2026, gamestopVillainsPins, gamestopPins, earsParkReleases2026, loungeflyParkReleases2026, novemberPinReleases, ownerSupplied2026Pins, ownerSuppliedIceCreamBuckets, records, sippers, shoppingTheParks].flat() as ReferenceCatalogItem[]).filter(item => isParkCatalogItem(item) && !ownerRemovedItems.has(item.id));
+export const referenceCatalogAsOf = '2026-12-09';
 export const referenceItemsFor = (category: string) => referenceCatalogItems.filter(item => item.category === category);
 export const referenceItemById = new Map(referenceCatalogItems.map(item => [item.id, item]));

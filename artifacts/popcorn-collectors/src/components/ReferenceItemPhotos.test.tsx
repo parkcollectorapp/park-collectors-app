@@ -29,4 +29,13 @@ describe('pin individual and set photos', () => {
     expect(screen.getAllByRole('img')).toHaveLength(1);
     expect(screen.queryByText('Complete set / assortment')).toBeNull();
   });
+  it('shows the front and reverse photos for a sourced medallion', () => {
+    const item = referenceCatalogItems.find(item => item.id === 'dmc-medallion-408')!;
+    render(<ReferenceItemPhotos item={item} />);
+    const images = screen.getAllByRole('img');
+    expect(images).toHaveLength(2);
+    expect(images[0].getAttribute('src')).toBe(item.imageUrl);
+    expect(images[1].getAttribute('src')).toBe(item.additionalImages?.[0]?.url);
+    expect(screen.getByRole('heading', { name: 'Back' })).toBeTruthy();
+  });
 });
