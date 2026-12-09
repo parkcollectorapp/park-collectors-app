@@ -176,6 +176,22 @@ all three park releases in history, and never automatically join it to older
 Elves merely because their display names match. Do not alter the older entries
 as a side effect of the modern merge.
 
+### Vampire Mickey variants
+
+The owner confirms three separate Vampire Mickey popcorn-bucket designs:
+the 2015–2016 burgundy/red cape design, the 2024 black-and-neon-green outfit
+with an illuminated orange pumpkin, and the 2026 green-and-purple light-up
+design. The 2024 and 2026 designs each have Disneyland Resort and Walt Disney
+World releases.
+
+**Why:** The owner explicitly identified these as three different physical
+designs and supplied the 2024 and 2026 visual differences.
+
+**How to apply:** Group the 2015 and 2016 release records together, group the
+two 2024 park releases together, and group the two 2026 park releases together.
+Never merge these three variants or reuse the 2015–2016 image for either newer
+design.
+
 The owner identifies the 2014 Elf by its red jacket, green elf hat and green
 boots with gold buckles; the 2019 Elf has a tall red-and-white striped hat, red
 jacket and black boots with gold buckles. Neither uses the modern green-tunic

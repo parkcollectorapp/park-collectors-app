@@ -45,6 +45,34 @@ test("worldwide Universal additions have unique IDs, park coverage, and photos",
   );
 });
 
+test("Vampire Mickey catalog groups show distinct 2015–2016, 2024, and 2026 designs", () => {
+  const membership = [
+    { releaseId: "38", canonicalId: "38" },
+    { releaseId: "50", canonicalId: "38" },
+    { releaseId: "51", canonicalId: "38" },
+    { releaseId: "vampire-mickey-pumpkin-2024-disneyland", canonicalId: "vampire-mickey-pumpkin-2024-disneyland" },
+    { releaseId: "vampire-mickey-pumpkin-2024-wdw", canonicalId: "vampire-mickey-pumpkin-2024-disneyland" },
+    { releaseId: "352", canonicalId: "352" },
+    { releaseId: "354", canonicalId: "352" },
+  ];
+  const ids = new Set(membership.map(({ releaseId }) => releaseId));
+  const designs = catalogDesigns(membership).groupCatalogRecords(
+    catalog.filter((row) => ids.has(row.id)) as CatalogRecord[],
+  );
+
+  assert.equal(designs.length, 3);
+  const early = designs.find((design) => design.id === "38");
+  const middle = designs.find((design) => design.id === "vampire-mickey-pumpkin-2024-disneyland");
+  const latest = designs.find((design) => design.id === "352");
+  assert.deepEqual(early?.releases.map(({ year }) => year), [2015, 2016, 2016]);
+  assert.equal(early?.imageUrl, "/api/storage/public-objects/bucket-photos/vampire-mickey-2015-2016-owner-corrected.jpg");
+  assert.deepEqual(middle?.releases.map(({ destination }) => destination).sort(), ["Disneyland Resort", "Walt Disney World"]);
+  assert.ok(middle?.releases.every((release) => release.year === 2024 && release.releaseDate === null));
+  assert.ok(middle?.notes.includes("illuminated orange pumpkin"));
+  assert.equal(middle?.imageUrl, null);
+  assert.deepEqual(latest?.releases.map(({ year }) => year), [2026, 2026]);
+});
+
 test("verified Dollywood and SeaWorld premium buckets have photos, sources, and park identities", () => {
   const ids = [
     "us-dollywood-nightflight-bioluminator-bucket-2026",

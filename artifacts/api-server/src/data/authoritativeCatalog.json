@@ -992,6 +992,48 @@
     "releaseHistory": []
   },
   {
+    "id": "vampire-mickey-pumpkin-2024-disneyland",
+    "name": "Vampire Mickey Pumpkin Light-Up",
+    "year": 2024,
+    "releaseDate": null,
+    "datePrecision": "Halloween season; exact date unconfirmed",
+    "destination": "Disneyland Resort",
+    "park": "Disneyland Park",
+    "notes": "2024 Halloween-season release. Mickey wears a black and neon-green vampire outfit and holds an illuminated orange pumpkin. Details supplied by the owner.",
+    "verification": "Owner-supplied release details",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "owned": false,
+    "imageUrl": null,
+    "releaseHistory": []
+  },
+  {
+    "id": "vampire-mickey-pumpkin-2024-wdw",
+    "name": "Vampire Mickey Pumpkin Light-Up",
+    "year": 2024,
+    "releaseDate": null,
+    "datePrecision": "Halloween season; exact date unconfirmed",
+    "destination": "Walt Disney World",
+    "park": "Magic Kingdom / resort-wide",
+    "notes": "2024 Halloween-season release. Mickey wears a black and neon-green vampire outfit and holds an illuminated orange pumpkin. Details supplied by the owner.",
+    "verification": "Owner-supplied release details",
+    "characters": [
+      "Mickey"
+    ],
+    "seasons": [
+      "Halloween"
+    ],
+    "festivals": [],
+    "owned": false,
+    "imageUrl": null,
+    "releaseHistory": []
+  },
+  {
     "id": "52",
     "name": "Rivers of Light Lotus",
     "year": 2016,
