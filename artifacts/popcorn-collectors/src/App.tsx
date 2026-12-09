@@ -167,7 +167,8 @@ function Shell({ children }: { children: ReactNode }) {
   const { isSignedIn, user } = useUser();
   const { signOut } = useClerk();
   const { data: summary } = useGetCollectorSummary({ query: { queryKey: getGetCollectorSummaryQueryKey(), enabled: Boolean(isSignedIn), refetchInterval: 60_000 } });
-  const newReleaseCount = (summary?.newCount ?? 0) + upcomingReferenceReleases().length;
+  const { data: referenceAdditions } = useGetReferenceCatalogAdditions();
+  const newReleaseCount = (summary?.newCount ?? 0) + upcomingReferenceReleases(new Date(), referenceAdditions).length;
   const unreadMessages = useChatUnread(Boolean(isSignedIn));
   const { data: me } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey(), enabled: Boolean(isSignedIn), retry: false } });
   const unreadNotifications = useNotificationUnread(isSignedIn && me?.id === user?.id ? user?.id : undefined);
@@ -492,6 +493,7 @@ function Releases() {
   const { isSignedIn } = useUser();
   const [, setLocation] = useLocation();
   const { data, isLoading, isError, refetch } = useGetReleases({ query: { queryKey: getGetReleasesQueryKey(), refetchInterval: 60_000 } });
+  const { data: referenceAdditions } = useGetReferenceCatalogAdditions();
   const { data: shelf } = useGetMyShelf({ query: { queryKey: getGetMyShelfQueryKey(), enabled: Boolean(isSignedIn) } });
   const update = useUpdateBucketState();
   const qc = useQueryClient();
@@ -499,7 +501,7 @@ function Releases() {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
     update.mutate({ id: bucketId, data: { [field]: value } }, { onSuccess: () => void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }) });
   };
-  return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="Announced Buckets, Sippers, Pins, Loungefly, Ears, and Medallions that have not been released yet, with the nearest release dates first." action={isSignedIn ? <Link href="/release-requests" className="button-quiet" data-testid="link-release-requests">Shopper requests</Link> : undefined} /><div className="releases-note surface"><Sparkles size={18} /><span>Upcoming announcements appear here, including those with a release date still to be announced. Dated releases leave this feed on release day (Eastern time), but remain in the catalog. Availability and dates may be unconfirmed where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : <NewReleaseFeed buckets={data ?? []} renderBucket={b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />} />}</>;
+  return <><TitleBlock eyebrow="ANNOUNCED · COMING SOON" title="Release watch" desc="New buckets, ice cream buckets, sippers, pins, Loungefly, ears, and medallions from park destinations, with the nearest release dates first." action={isSignedIn ? <Link href="/release-requests" className="button-quiet" data-testid="link-release-requests">Shopper requests</Link> : undefined} /><div className="releases-note surface"><Sparkles size={18} /><span>Upcoming announcements appear here, including those with a release date still to be announced. Dated releases leave this feed on release day (Eastern time), but remain in the catalog. Availability and dates may be unconfirmed where noted.</span></div>{isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : <NewReleaseFeed buckets={data ?? []} referenceAdditions={referenceAdditions} renderBucket={b => <BucketCard key={b.id} bucket={b} owned={shelf?.owned.some(x => x.id === b.id)} wishlisted={shelf?.wishlist.some(x => x.id === b.id)} onOwn={() => updateOrSignIn(b.id, 'owned', !shelf?.owned.some(x => x.id === b.id))} onWish={() => updateOrSignIn(b.id, 'wishlisted', !shelf?.wishlist.some(x => x.id === b.id))} />} />}</>;
 }
 
 function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOnly=false, sharedListingId }: { resellerDashboard?: boolean; ownOnly?:boolean; sharedListingId?: string }) {
@@ -896,7 +898,7 @@ function Account() {
       <MemberTypeField value={form.memberType} onChange={memberType => setForm({ ...form, memberType })} />
       <label>Phone number<input className="input-night" required minLength={5} maxLength={40} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
       <div className="gold-line" />
-      <ToggleRow title="Email me about new releases" text="Get an email when a newly added bucket appears in New Releases. On by default; sent to your sign-up email." checked={form.releaseEmails} onChange={v => setForm({ ...form, releaseEmails: v })} />
+      <ToggleRow title="Email me about new releases" text="Get an email when a verified new park collectible appears in New Releases. On by default; sent to your sign-up email. You can turn it off any time." checked={form.releaseEmails} onChange={v => setForm({ ...form, releaseEmails: v })} />
       <ToggleRow title="Make my wishlist private" text="When on, other members cannot see your wishlist or its count. Off by default: shared with signed-in members only." checked={form.wishlistPrivate} onChange={v => setForm({ ...form, wishlistPrivate: v })} />
       <ToggleRow title="Make my collection private" text="Off by default: your collection is shared with signed-in members. Turn on to hide your owned buckets and remove yourself from shared rankings. Wishlist and contact privacy are separate." checked={!form.shareCollection} onChange={v => setForm({ ...form, shareCollection: !v })} />
       <ToggleRow title="Show my contact details" text="Allow members to see your email and phone number." checked={form.showContact} onChange={v => setForm({ ...form, showContact: v })} />

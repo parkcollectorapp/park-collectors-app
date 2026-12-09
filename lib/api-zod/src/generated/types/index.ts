@@ -76,6 +76,7 @@ export * from './designSeparationGroup';
 export * from './designSeparationPreview';
 export * from './dynamicReferenceCatalogItem';
 export * from './dynamicReferenceCatalogItemCategory';
+export * from './dynamicReferenceCatalogItemReleaseStatus';
 export * from './getDesignHistoryParams';
 export * from './getListingWithdrawalReportParams';
 export * from './getMarketplaceBundleLinkParams';

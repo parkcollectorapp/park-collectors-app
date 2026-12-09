@@ -3,7 +3,7 @@ import { after, test } from "node:test";
 import { pool } from "@workspace/db";
 import {
   enqueueMessageNotification, enqueueSaleNotification, fanOutMemberPush,
-  processMemberEmails, processMemberPush, notificationPayload,
+  processCatalogReleaseEmails, processMemberEmails, processMemberPush, notificationPayload,
   notificationStillRelevant,
 } from "./memberNotifications";
 import { validPushSubscription, type NotificationSql } from "./memberNotificationTransport";
@@ -108,6 +108,14 @@ test("push data contains no message contents and subscriptions reject arbitrary 
   const ownerPurchase=notificationPayload({id:"owner-purchase",member_id:"owner",kind:"owner_marketplace_purchase",source_id:"order-1",thread_id:null});
   assert.equal(ownerPurchase.url,"/admin");
   assert.equal(ownerPurchase.tag,"owner-marketplace-purchase:order-1");
+  const release=notificationPayload({
+    id:"catalog-release:pin:member",member_id:"member",kind:"release_announcement",source_id:"auto-pins-release",
+    thread_id:"/catalog/pins/auto-pins-release",announcement_name:"2026 EPCOT Figment Holiday Pin",
+    announcement_category:"pins",
+  });
+  assert.equal(release.title,"New release: 2026 EPCOT Figment Holiday Pin");
+  assert.equal(release.url,"/catalog/pins/auto-pins-release");
+  assert.match(release.body,/verified pins release/);
 });
 
 test("delivery reminder is suppressed if the buyer already accepted the item",async()=>{
@@ -116,4 +124,45 @@ test("delivery reminder is suppressed if the buyer already accepted the item",as
   assert.equal(await notificationStillRelevant(sql,{id:"delivery",member_id:"buyer",kind:"order_delivery",source_id:"order-1",thread_id:null}),false);
   delivered.delivery_confirmed_by="owner";
   assert.equal(await notificationStillRelevant(sql,{id:"delivery",member_id:"buyer",kind:"order_delivery",source_id:"order-1",thread_id:null}),true);
+});
+
+test("verified catalog release email respects each member’s preference and uses durable event IDs",async()=>{
+  const client=await pool.connect();
+  await client.query("BEGIN");
+  const sql={query:async(text:string,values?:any[])=>{
+    if(text==="BEGIN")return client.query("SAVEPOINT release-email");
+    if(text==="COMMIT")return client.query("RELEASE SAVEPOINT release-email");
+    if(text==="ROLLBACK")return client.query("ROLLBACK TO SAVEPOINT release-email");
+    return client.query(text,values);
+  }} as unknown as NotificationSql;
+  try {
+    await client.query("CREATE TEMP TABLE collector_profiles(LIKE public.collector_profiles INCLUDING ALL) ON COMMIT DROP");
+    await client.query("CREATE TEMP TABLE member_notification_events(LIKE public.member_notification_events INCLUDING ALL) ON COMMIT DROP");
+    await client.query("CREATE TEMP TABLE reference_catalog_additions(LIKE public.reference_catalog_additions INCLUDING ALL) ON COMMIT DROP");
+    await client.query(`INSERT INTO collector_profiles(id,name,email,phone,group_confirmed)
+      VALUES('release-opted-in','Collector','release@example.invalid','private',true),
+        ('release-opted-out','Collector','no-release@example.invalid','private',true)`);
+    await client.query(`UPDATE collector_profiles SET release_emails=false WHERE id='release-opted-out'`);
+    await client.query(`INSERT INTO reference_catalog_additions(id,category,name,reported_on,source_url,source_title)
+      VALUES('auto-pins-release','pins','2026 EPCOT Figment Holiday Pin','2026-12-09',
+        'https://disneyparksblog.com/official-pin','Official announcement')`);
+    await client.query(`INSERT INTO member_notification_events(id,member_id,kind,source_id,thread_id,email_status,push_queued)
+      VALUES('catalog-release:one:release-opted-in','release-opted-in','release_announcement','auto-pins-release',
+        '/catalog/pins/auto-pins-release','pending',true),
+        ('catalog-release:one:release-opted-out','release-opted-out','release_announcement','auto-pins-release',
+        '/catalog/pins/auto-pins-release','pending',true)`);
+    const sent:Array<{email:string;release:any;key:string}>=[];
+    await processCatalogReleaseEmails(sql,async(email,release,key)=>{
+      sent.push({email,release,key});
+      return 'provider-confirmed';
+    });
+    assert.equal(sent.length,1);
+    assert.equal(sent[0].email,'release@example.invalid');
+    assert.equal(sent[0].release.name,'2026 EPCOT Figment Holiday Pin');
+    assert.equal(sent[0].release.path,'/catalog/pins/auto-pins-release');
+    assert.equal(sent[0].key,'collector-catalog-release:one:release-opted-in');
+    const {rows}=await client.query(`SELECT id,email_status FROM member_notification_events ORDER BY id`);
+    assert.equal(rows.find(row=>row.id.endsWith('release-opted-in'))?.email_status,'sent');
+    assert.equal(rows.find(row=>row.id.endsWith('release-opted-out'))?.email_status,'skipped');
+  } finally {await client.query("ROLLBACK");client.release();}
 });

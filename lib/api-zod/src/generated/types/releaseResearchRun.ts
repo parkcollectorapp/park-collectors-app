@@ -15,5 +15,6 @@ export interface ReleaseResearchRun {
   queriesCompleted: number;
   queriesTotal: number;
   findingsAdded: number;
+  productsPublished: number;
   errors: string[];
 }

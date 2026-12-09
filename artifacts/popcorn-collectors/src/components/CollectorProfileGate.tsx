@@ -182,7 +182,7 @@ function CompleteCollectorProfile() {
       <MemberTypeField value={memberType} required onChange={value => { setMemberType(value); saveCompletionDraft(user?.id, { name, phone, memberType: value }); }} />
       <label className="confirm-check"><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /><span>I confirm that I am a member of the Facebook group. I understand this app cannot verify membership.</span></label>
       <TradingAgreement value={agreement} onChange={setAgreement} />
-      <p className="auth-footnote">Your collection and wishlist are shared with signed-in members unless you make them private in Account settings. Contact information stays hidden unless you opt in. New-release email alerts start enabled; you can turn them off in Account settings. <Link href="/privacy">Privacy Policy</Link></p>
+      <p className="auth-footnote">Your collection and wishlist are shared with signed-in members unless you make them private in Account settings. Contact information stays hidden unless you opt in. Email alerts for verified new park merchandise start enabled; you can turn them off in Account settings. <Link href="/privacy">Privacy Policy</Link></p>
       {message && <p className="form-error" role="alert">{message}</p>}
       <button className="button-gold form-submit" type="submit" disabled={!confirmed || !name.trim() || phone.trim().length < 5 || !validTradingAgreement(agreement) || save.isPending}>{save.isPending ? 'Saving profile…' : 'Save profile & continue'}</button>
     </form>

@@ -898,7 +898,7 @@ export const getReleaseResearchInboxQueryOffsetMax = 100000;
 
 
 export const GetReleaseResearchInboxQueryParams = zod.object({
-  "status": zod.enum(['pending', 'approved', 'rejected']).default(getReleaseResearchInboxQueryStatusDefault),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'published']).default(getReleaseResearchInboxQueryStatusDefault),
   "offset": zod.coerce.number().int().min(getReleaseResearchInboxQueryOffsetMin).max(getReleaseResearchInboxQueryOffsetMax).default(getReleaseResearchInboxQueryOffsetDefault)
 })
 
@@ -911,6 +911,7 @@ export const GetReleaseResearchInboxResponse = zod.object({
   "queriesCompleted": zod.int(),
   "queriesTotal": zod.int(),
   "findingsAdded": zod.int(),
+  "productsPublished": zod.int(),
   "errors": zod.array(zod.string())
 })),
   "findings": zod.array(zod.object({
@@ -918,12 +919,15 @@ export const GetReleaseResearchInboxResponse = zod.object({
   "title": zod.string(),
   "url": zod.string(),
   "summary": zod.string(),
+  "sourceImageUrl": zod.url().nullable(),
   "categories": zod.array(zod.string()),
   "scopes": zod.array(zod.string()),
-  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'published']),
   "discoveredAt": zod.string(),
   "lastSeenAt": zod.string(),
-  "reviewedAt": zod.string().nullable()
+  "reviewedAt": zod.string().nullable(),
+  "publishedItemId": zod.string().nullable(),
+  "publishedCategory": zod.string().nullable()
 })),
   "total": zod.int()
 })
@@ -937,6 +941,7 @@ export const RunOwnerReleaseResearchResponse = zod.object({
   "queriesCompleted": zod.int(),
   "queriesTotal": zod.int(),
   "findingsAdded": zod.int(),
+  "productsPublished": zod.int(),
   "errors": zod.array(zod.string())
 })
 
@@ -954,12 +959,15 @@ export const ReviewReleaseResearchFindingResponse = zod.object({
   "title": zod.string(),
   "url": zod.string(),
   "summary": zod.string(),
+  "sourceImageUrl": zod.url().nullable(),
   "categories": zod.array(zod.string()),
   "scopes": zod.array(zod.string()),
-  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'published']),
   "discoveredAt": zod.string(),
   "lastSeenAt": zod.string(),
-  "reviewedAt": zod.string().nullable()
+  "reviewedAt": zod.string().nullable(),
+  "publishedItemId": zod.string().nullable(),
+  "publishedCategory": zod.string().nullable()
 })
 
 
@@ -2180,6 +2188,7 @@ export const GetReferenceCatalogAdditionsResponseItem = zod.object({
   "resorts": zod.array(zod.string()),
   "location": zod.string(),
   "releaseDate": zod.coerce.date().nullable(),
+  "releaseStatus": zod.enum(['announced', 'available']),
   "reportedOn": zod.coerce.date(),
   "price": zod.string().nullable(),
   "notes": zod.string(),

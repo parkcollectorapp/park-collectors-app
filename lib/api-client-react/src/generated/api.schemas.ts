@@ -299,6 +299,7 @@ export interface ReleaseResearchRun {
   queriesCompleted: number;
   queriesTotal: number;
   findingsAdded: number;
+  productsPublished: number;
   errors: string[];
 }
 
@@ -309,6 +310,7 @@ export const ReleaseResearchFindingStatus = {
   pending: 'pending',
   approved: 'approved',
   rejected: 'rejected',
+  published: 'published',
 } as const;
 
 export interface ReleaseResearchFinding {
@@ -316,6 +318,8 @@ export interface ReleaseResearchFinding {
   title: string;
   url: string;
   summary: string;
+  /** @nullable */
+  sourceImageUrl: string | null;
   categories: string[];
   scopes: string[];
   status: ReleaseResearchFindingStatus;
@@ -323,6 +327,10 @@ export interface ReleaseResearchFinding {
   lastSeenAt: string;
   /** @nullable */
   reviewedAt: string | null;
+  /** @nullable */
+  publishedItemId: string | null;
+  /** @nullable */
+  publishedCategory: string | null;
 }
 
 export interface ReleaseResearchInbox {
@@ -1735,6 +1743,14 @@ export const DynamicReferenceCatalogItemCategory = {
   'ice-cream-buckets': 'ice-cream-buckets',
 } as const;
 
+export type DynamicReferenceCatalogItemReleaseStatus = typeof DynamicReferenceCatalogItemReleaseStatus[keyof typeof DynamicReferenceCatalogItemReleaseStatus];
+
+
+export const DynamicReferenceCatalogItemReleaseStatus = {
+  announced: 'announced',
+  available: 'available',
+} as const;
+
 export interface DynamicReferenceCatalogItem {
   id: string;
   category: DynamicReferenceCatalogItemCategory;
@@ -1745,6 +1761,7 @@ export interface DynamicReferenceCatalogItem {
   location: string;
   /** @nullable */
   releaseDate: string | null;
+  releaseStatus: DynamicReferenceCatalogItemReleaseStatus;
   reportedOn: string;
   /** @nullable */
   price: string | null;
@@ -2624,6 +2641,7 @@ export const GetReleaseResearchInboxStatus = {
   pending: 'pending',
   approved: 'approved',
   rejected: 'rejected',
+  published: 'published',
 } as const;
 
 export type GetListingWithdrawalReportParams = {

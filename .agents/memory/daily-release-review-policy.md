@@ -1,10 +1,10 @@
 ---
-name: Daily release research approval
-description: Owner-approved scope and review requirement for automated Disney parks release discovery.
+name: Daily release research
+description: Owner-approved scope and automatic-publishing threshold for park merchandise releases.
 ---
 
-The owner wants morning internet research for new Popcorn Buckets, Pins, Sippers, Ears, Medallions, and Loungefly releases at U.S. and international Disney parks. Findings must await owner approval before being added to the catalog or New Releases.
+The owner wants daily internet research for new Popcorn Buckets, Ice Cream Buckets, Pins, Sippers, Ears, Medallions, and Loungefly releases across U.S. and international parks. The owner now authorizes automatic catalog and New Releases publication only when an official primary park source establishes a clearly new design, exact release date, named park/location, and item-specific catalog title. Exact catalog matches, returning designs, and ambiguous evidence must stay out of automatic publication and remain in the owner review inbox. Alert emails must respect each completed member's release-email preference.
 
-**Why:** The owner explicitly chose “owner approval” rather than automatically publishing researched releases.
+**Why:** The owner explicitly requested that verified new releases be added and members alerted automatically, while the project still needs source-based protection against false releases and duplicates.
 
-**How to apply:** Treat researched material as sourced proposals, not authoritative catalog changes. Check existing designs and release histories for duplicates and returning releases. Preserve owner corrections and never invent dates, availability, prices, or product details. Do not claim the automation is scheduled until its production scheduling is configured and verified.
+**How to apply:** Use source-backed fields only; never infer missing dates, availability, prices, images, or product details. Leave weaker sources in the owner inbox. Do not claim daily automation is active until the separate scheduled project's production run is verified.

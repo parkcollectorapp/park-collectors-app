@@ -31,6 +31,7 @@ export const referenceCatalogAdditionsTable = pgTable("reference_catalog_additio
   resorts: text("resorts").array().notNull().default([]),
   location: text("location").notNull().default(""),
   releaseDate: text("release_date"),
+  releaseStatus: text("release_status").notNull().default("available"),
   reportedOn: text("reported_on").notNull(),
   price: text("price"),
   notes: text("notes").notNull().default(""),

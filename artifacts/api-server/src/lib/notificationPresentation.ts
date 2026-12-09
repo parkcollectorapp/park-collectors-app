@@ -1,4 +1,7 @@
-type Event={id?:string;member_id:string;kind:string;source_id:string;thread_id:string|null};
+type Event={
+  id?:string;member_id:string;kind:string;source_id:string;thread_id:string|null;
+  announcement_name?:string|null;announcement_category?:string|null;
+};
 import { FIGMENT_HOLIDAY_PREORDER, isFutureReleaseDate } from "@workspace/api-zod/marketplace-policy";
 
 // Safe summaries shared by push and the private inbox: no message text or contact details.
@@ -15,6 +18,10 @@ export function notificationPayload(event:Event, now = new Date()){
         ?'Coming to EPCOT November 27! Preorder for $65 plus shipping calculated before payment. Sourcing is not guaranteed.'
         :'Released at EPCOT November 27! Buy now for $65 plus shipping calculated before payment. Sourcing is not guaranteed.',
       url:`/bucket/${FIGMENT_HOLIDAY_PREORDER.itemId}`,tag:`bucket-release:${event.source_id}`};
+  if(event.kind==='release_announcement')
+    return{memberId:event.member_id,title:event.announcement_name?`New release: ${event.announcement_name}`:'New park merchandise release',
+      body:`A verified ${event.announcement_category?.replaceAll('-',' ')??'park merchandise'} release was added to New Releases.`,
+      url:event.thread_id||'/releases',tag:`catalog-release:${event.source_id}`};
   if(event.kind==='release_request')return{memberId:event.member_id,title:'Paid release request available',
     body:'A buyer has paid. The first eligible shopper to accept gets this order. Open requests to review.',url:'/release-requests',tag:`release-request:${event.source_id}`};
   if(event.kind==='release_request_update')return{memberId:event.member_id,title:'Your release request was updated',

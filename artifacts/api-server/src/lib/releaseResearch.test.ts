@@ -15,22 +15,23 @@ const pool={query:async(sql:string,p:any[]=[])=>{
   statements.push(sql);
   if(sql.startsWith('INSERT INTO release_research_runs')){
     if(runRow&&runRow.day===p[0]&&['completed','running'].includes(runRow.status))return{rows:[],rowCount:0};
-    runRow={day:p[0],status:'running',startedAt:new Date(),finishedAt:null,queriesCompleted:0,queriesTotal:p[2],findingsAdded:0,errors:[]};
+    runRow={day:p[0],status:'running',startedAt:new Date(),finishedAt:null,queriesCompleted:0,queriesTotal:p[2],findingsAdded:0,productsPublished:0,errors:[]};
     return{rows:[{day:p[0]}],rowCount:1};
   }
   if(sql.startsWith('INSERT INTO release_research_findings')){
     if(sources.has(p[1]))return{rows:[],rowCount:0};
-    sources.set(p[1],{id:p[0],url:p[1],title:p[2],summary:p[3],categories:p[4],scopes:p[5],status:'pending',discoveredAt:new Date(),lastSeenAt:new Date(),reviewedAt:null});
+    sources.set(p[1],{id:p[0],url:p[1],title:p[2],summary:p[3],sourceImageUrl:p[4],categories:p[5],scopes:p[6],status:'pending',discoveredAt:new Date(),lastSeenAt:new Date(),reviewedAt:null,publishedItemId:null,publishedCategory:null});
     return{rows:[{id:p[0]}],rowCount:1};
   }
   if(sql.startsWith('UPDATE release_research_findings SET last_seen_at')){
     const row=sources.get(p[0])!;
-    row.categories=[...new Set([...row.categories,...p[1]])];
-    row.scopes=[...new Set([...row.scopes,...p[2]])];
+    row.sourceImageUrl??=p[1];
+    row.categories=[...new Set([...row.categories,...p[2]])];
+    row.scopes=[...new Set([...row.scopes,...p[3]])];
     return{rows:[],rowCount:1};
   }
   if(sql.startsWith('UPDATE release_research_runs SET status=$3')){
-    Object.assign(runRow!,{status:p[2],finishedAt:new Date(),queriesCompleted:p[3],findingsAdded:p[4],errors:p[5]});
+    Object.assign(runRow!,{status:p[2],finishedAt:new Date(),queriesCompleted:p[3],findingsAdded:p[4],productsPublished:p[5],errors:p[6]});
     return{rows:[],rowCount:1};
   }
   if(sql.startsWith('UPDATE release_research_findings SET status=$2')){

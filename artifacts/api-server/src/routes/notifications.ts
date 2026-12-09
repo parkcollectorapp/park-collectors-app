@@ -44,9 +44,13 @@ router.get("/collectors/notifications/inbox",async(req,res)=>{
   const member=currentUserId(req)!;
   try{
     const [events,count]=await Promise.all([
-      pool.query<{id:string;member_id:string;kind:string;source_id:string;thread_id:string|null;created_at:Date;read_at:Date|null}>(
-        `SELECT id,member_id,kind,source_id,thread_id,created_at,read_at FROM member_notification_events
-         WHERE member_id=$1${readFilter} ORDER BY created_at DESC,id DESC LIMIT 30 OFFSET $2`,[member,offset]),
+      pool.query<{id:string;member_id:string;kind:string;source_id:string;thread_id:string|null;created_at:Date;read_at:Date|null;announcement_name:string|null;announcement_category:string|null}>(
+        `SELECT e.id,e.member_id,e.kind,e.source_id,e.thread_id,e.created_at,e.read_at,
+          COALESCE(b.name,r.name) AS announcement_name,COALESCE(r.category,'buckets') AS announcement_category
+         FROM member_notification_events e
+         LEFT JOIN buckets b ON e.kind='release_announcement' AND e.source_id=b.id
+         LEFT JOIN reference_catalog_additions r ON e.kind='release_announcement' AND e.source_id=r.id
+         WHERE e.member_id=$1${readFilter.replaceAll('read_at', 'e.read_at')} ORDER BY e.created_at DESC,e.id DESC LIMIT 30 OFFSET $2`,[member,offset]),
       pool.query<{total:number}>(`SELECT count(*)::int AS total FROM member_notification_events WHERE member_id=$1${readFilter}`,[member]),
     ]);
     const items=events.rows.map(event=>{

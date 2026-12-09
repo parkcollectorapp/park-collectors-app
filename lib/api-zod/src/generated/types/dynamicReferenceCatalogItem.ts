@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { DynamicReferenceCatalogItemCategory } from './dynamicReferenceCatalogItemCategory';
+import type { DynamicReferenceCatalogItemReleaseStatus } from './dynamicReferenceCatalogItemReleaseStatus';
 
 export interface DynamicReferenceCatalogItem {
   id: string;
@@ -16,6 +17,7 @@ export interface DynamicReferenceCatalogItem {
   location: string;
   /** @nullable */
   releaseDate: Date | null;
+  releaseStatus: DynamicReferenceCatalogItemReleaseStatus;
   reportedOn: Date;
   /** @nullable */
   price: string | null;

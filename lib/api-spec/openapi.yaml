@@ -117,7 +117,7 @@
       "get": {
         "operationId": "getReleaseResearchInbox",
         "parameters": [
-          {"name":"status","in":"query","schema":{"type":"string","enum":["pending","approved","rejected"],"default":"pending"}},
+          {"name":"status","in":"query","schema":{"type":"string","enum":["pending","approved","rejected","published"],"default":"pending"}},
           {"name":"offset","in":"query","schema":{"type":"integer","minimum":0,"maximum":100000,"default":0}}
         ],
         "responses":{"200":{"description":"Owner-only sourced research inbox","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ReleaseResearchInbox"}}}},"403":{"description":"Owner access required"}}
@@ -1235,15 +1235,16 @@
         }
       },
       "ReleaseResearchReview":{"type":"object","required":["status"],"properties":{"status":{"type":"string","enum":["pending","approved","rejected"]}}},
-      "ReleaseResearchRun":{"type":"object","required":["day","status","startedAt","finishedAt","queriesCompleted","queriesTotal","findingsAdded","errors"],"properties":{
+      "ReleaseResearchRun":{"type":"object","required":["day","status","startedAt","finishedAt","queriesCompleted","queriesTotal","findingsAdded","productsPublished","errors"],"properties":{
         "day":{"type":"string"},"status":{"type":"string","enum":["running","completed","partial","failed"]},"startedAt":{"type":"string"},"finishedAt":{"type":["string","null"]},
-        "queriesCompleted":{"type":"integer"},"queriesTotal":{"type":"integer"},"findingsAdded":{"type":"integer"},"errors":{"type":"array","items":{"type":"string"}}
+        "queriesCompleted":{"type":"integer"},"queriesTotal":{"type":"integer"},"findingsAdded":{"type":"integer"},"productsPublished":{"type":"integer"},"errors":{"type":"array","items":{"type":"string"}}
       }},
-      "ReleaseResearchFinding":{"type":"object","required":["id","title","url","summary","categories","scopes","status","discoveredAt","lastSeenAt","reviewedAt"],"properties":{
-        "id":{"type":"string"},"title":{"type":"string"},"url":{"type":"string"},"summary":{"type":"string"},
+      "ReleaseResearchFinding":{"type":"object","required":["id","title","url","summary","sourceImageUrl","categories","scopes","status","discoveredAt","lastSeenAt","reviewedAt","publishedItemId","publishedCategory"],"properties":{
+        "id":{"type":"string"},"title":{"type":"string"},"url":{"type":"string"},"summary":{"type":"string"},"sourceImageUrl":{"type":["string","null"],"format":"uri"},
         "categories":{"type":"array","items":{"type":"string"}},"scopes":{"type":"array","items":{"type":"string"}},
-        "status":{"type":"string","enum":["pending","approved","rejected"]},
-        "discoveredAt":{"type":"string"},"lastSeenAt":{"type":"string"},"reviewedAt":{"type":["string","null"]}
+        "status":{"type":"string","enum":["pending","approved","rejected","published"]},
+        "discoveredAt":{"type":"string"},"lastSeenAt":{"type":"string"},"reviewedAt":{"type":["string","null"]},
+        "publishedItemId":{"type":["string","null"]},"publishedCategory":{"type":["string","null"]}
       }},
       "ReleaseResearchInbox":{"type":"object","required":["runs","findings","total"],"properties":{
         "runs":{"type":"array","items":{"$ref":"#/components/schemas/ReleaseResearchRun"}},
@@ -2216,7 +2217,7 @@
       },
       "DynamicReferenceCatalogItem": {
         "type": "object",
-        "required": ["id", "category", "name", "year", "resorts", "location", "releaseDate", "reportedOn", "price", "notes", "imageUrl", "imageCredit", "sourceUrl", "sourceTitle"],
+        "required": ["id", "category", "name", "year", "resorts", "location", "releaseDate", "releaseStatus", "reportedOn", "price", "notes", "imageUrl", "imageCredit", "sourceUrl", "sourceTitle"],
         "properties": {
           "id": {"type": "string"},
           "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
@@ -2225,6 +2226,7 @@
           "resorts": {"type": "array", "items": {"type": "string"}},
           "location": {"type": "string"},
           "releaseDate": {"type": ["string", "null"], "format": "date"},
+          "releaseStatus": {"type": "string", "enum": ["announced", "available"]},
           "reportedOn": {"type": "string", "format": "date"},
           "price": {"type": ["string", "null"]},
           "notes": {"type": "string"},

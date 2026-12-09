@@ -1,6 +1,5 @@
 import { CatalogBuyNow } from './CatalogBuyNow';
 import { RequestReleaseButton } from './ReleaseRequests';
-import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 import { useMemo } from 'react';
 import { Link } from 'wouter';
 import { ArrowLeft, Check, ExternalLink, Heart, Plus } from 'lucide-react';
@@ -13,6 +12,7 @@ import { useReferenceWishToggle } from './ReferenceWishlist';
 import './reference-collections.css';
 import { CatalogMarketplaceEntry } from './BucketMarketplaceEntry';
 import { referenceSalePath } from '@/lib/catalogSale';
+import { isReferenceNewRelease } from '@workspace/api-zod/reference-catalog';
 
 export function ReferenceItemDetail({ category, itemId }: { category: string; itemId: string }) {
   const additions = useGetReferenceCatalogAdditions();
@@ -34,7 +34,10 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
     </section>;
   }
   const section = sectionFor(category)!;
-  const newRelease = upcomingReferenceReleases().some(release => release.id === item.id);
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York', year: 'numeric', month: '2-digit',
+  }).format(new Date());
+  const newRelease = isReferenceNewRelease(item, `${today}-01`);
   const pending = toggle.pendingId === item.id;
   return <section className="rc-detail" data-testid={`page-reference-${item.id}`}>
     <div className="rc-backs">

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { Bucket } from '@workspace/api-client-react';
+import type { Bucket, DynamicReferenceCatalogItem } from '@workspace/api-client-react';
 import { NewReleaseFeed, upcomingReferenceReleases } from './NewReleaseFeed';
 import { referenceCatalogItems } from '@/lib/referenceCatalog';
 vi.mock('./ReferenceItemActions', () => ({ ReferenceItemActions: () => null }));
@@ -132,6 +132,32 @@ describe('main New Releases feed', () => {
     expect(screen.getByTestId(`link-source-${id}`).getAttribute('href')).toContain('/posts/mickeys-ice-cream-truck-is-now-available');
   });
 
+  it('includes a dynamically published release in New Releases and the correct catalog category', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-09T17:00:00Z'));
+    const item: DynamicReferenceCatalogItem = {
+      id: 'auto-pins-test-123',
+      category: 'pins',
+      name: '2026 EPCOT Figment Holiday Pin',
+      year: 2026,
+      resorts: ['Walt Disney World'],
+      location: 'EPCOT',
+      releaseDate: '2026-12-15',
+      releaseStatus: 'announced',
+      reportedOn: '2026-12-09',
+      price: '$19.99',
+      notes: 'Official new release.',
+      imageUrl: '',
+      imageCredit: '',
+      sourceUrl: 'https://disneyparksblog.com/official-pin',
+      sourceTitle: 'Official announcement',
+    };
+    render(<NewReleaseFeed buckets={[]} referenceAdditions={[item]} renderBucket={() => null} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Pins,/ }));
+    expect(screen.getByTestId('link-reference-auto-pins-test-123').textContent).toBe(item.name);
+    expect(screen.getByTestId('text-availability-auto-pins-test-123').textContent).toBe('Expected release December 15, 2026');
+  });
+
   it('keeps dated releases through their release month in Eastern time', () => {
     expect(upcomingReferenceReleases(new Date('2026-11-06T05:00:00Z')).map(item => item.id))
       .toContain('sipper-2026-stitch-christmas-tree');
@@ -146,14 +172,16 @@ describe('main New Releases feed', () => {
     vi.setSystemTime(new Date('2026-11-04T17:00:00Z'));
     render(<NewReleaseFeed buckets={[{ id: '367', name: 'Holiday Train', releaseDate: null } as Bucket]}
       renderBucket={bucket => <article>{bucket.name}</article>} />);
-    for (const label of ['Buckets', 'Sippers', 'Pins', 'Loungefly', 'Ears', 'Medallions']) {
+    for (const [label, key] of [['Buckets', 'buckets'], ['Sippers', 'sippers'], ['Pins', 'pins'],
+      ['Loungefly', 'loungefly'], ['Ears', 'ears'], ['Medallions', 'medallions'],
+      ['Ice Cream Buckets', 'ice-cream-buckets']]) {
       const button = screen.getByRole('button', { name: new RegExp(`^${label},`) });
       fireEvent.click(button);
       expect(button.getAttribute('aria-pressed')).toBe('true');
-      const expected = label === 'Buckets' ? 1 : upcomingReferenceReleases()
-        .filter(item => item.category === label.toLowerCase()).length;
+      const expected = key === 'buckets' ? 1 : upcomingReferenceReleases()
+        .filter(item => item.category === key).length;
       expect(document.querySelectorAll('.bucket-grid > div')).toHaveLength(expected);
-      expect(screen.getByTestId(`count-releases-${label.toLowerCase()}`).textContent).toBe(String(expected));
+      expect(screen.getByTestId(`count-releases-${key}`).textContent).toBe(String(expected));
       if (!expected) expect(screen.getByRole('status').textContent).toContain('No current-month or upcoming');
       expect(Boolean(screen.queryByText('Holiday Train'))).toBe(label === 'Buckets');
     }

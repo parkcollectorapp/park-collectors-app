@@ -12,4 +12,5 @@ export const ReleaseResearchFindingStatus = {
   pending: 'pending',
   approved: 'approved',
   rejected: 'rejected',
+  published: 'published',
 } as const;

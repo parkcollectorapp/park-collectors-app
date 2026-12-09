@@ -8,8 +8,9 @@ export const releaseResearchRunsTable=pgTable('release_research_runs',{
   startedAt:timestamp('started_at',{withTimezone:true}).notNull().defaultNow(),
   finishedAt:timestamp('finished_at',{withTimezone:true}),
   queriesCompleted:integer('queries_completed').notNull().default(0),
-  queriesTotal:integer('queries_total').notNull().default(12),
+  queriesTotal:integer('queries_total').notNull().default(14),
   findingsAdded:integer('findings_added').notNull().default(0),
+  productsPublished:integer('products_published').notNull().default(0),
   errors:text('errors').array().notNull().default([]),
 });
 export const releaseResearchFindingsTable=pgTable('release_research_findings',{
@@ -17,9 +18,12 @@ export const releaseResearchFindingsTable=pgTable('release_research_findings',{
   url:text('url').notNull().unique(),
   title:text('title').notNull(),
   summary:text('summary').notNull(),
+  sourceImageUrl:text('source_image_url'),
   categories:text('categories').array().notNull(),
   scopes:text('scopes').array().notNull(),
   status:text('status').notNull().default('pending'),
+  publishedItemId:text('published_item_id'),
+  publishedCategory:text('published_category'),
   discoveredAt:timestamp('discovered_at',{withTimezone:true}).notNull().defaultNow(),
   lastSeenAt:timestamp('last_seen_at',{withTimezone:true}).notNull().defaultNow(),
   reviewedAt:timestamp('reviewed_at',{withTimezone:true}),

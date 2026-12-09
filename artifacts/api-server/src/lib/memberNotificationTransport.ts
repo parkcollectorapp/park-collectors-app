@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import webPush from "web-push";
 import { ReplitConnectors } from "@replit/connectors-sdk";
 import { appEmailSender } from "./emailSender";
+import { buildCatalogReleaseEmail } from "./releaseEmailContent";
 import type { PoolClient } from "@workspace/db";
 
 export type NotificationSql = Pick<PoolClient, "query">;
@@ -108,5 +109,25 @@ export async function sendWishlistEmail(email: string, listingId: string, key: s
   if(!response.ok) throw new Error(`Wishlist email rejected (HTTP ${response.status}).`);
   const data=await response.json() as {id?:string};
   if(!data.id) throw new Error("Email provider did not confirm acceptance.");
+  return data.id;
+}
+
+export async function sendCatalogReleaseEmail(email: string, release: {
+  name: string;
+  category: string;
+  location: string;
+  releaseDate: string | null;
+  path: string;
+}, key: string) {
+  const from = appEmailSender();
+  if (!from) throw new Error("Member email sender is not configured.");
+  const response = await connectors.proxy("resend", "/emails", {
+    method: "POST",
+    headers: { "Idempotency-Key": key },
+    body: { from, to: email, ...buildCatalogReleaseEmail(release) },
+  });
+  if (!response.ok) throw new Error(`Release email rejected (HTTP ${response.status}).`);
+  const data = await response.json() as { id?: string };
+  if (!data.id) throw new Error("Email provider did not confirm acceptance.");
   return data.id;
 }

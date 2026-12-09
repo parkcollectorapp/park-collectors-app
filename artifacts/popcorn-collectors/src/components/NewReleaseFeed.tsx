@@ -1,24 +1,27 @@
 import { useState, type ReactNode } from 'react';
 import type { Bucket } from '@workspace/api-client-react';
+import type { DynamicReferenceCatalogItem } from '@workspace/api-client-react';
 import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 export { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 import { countBy, collectorCategoryLabel, type CollectorCategory } from '@/lib/collectorCategories';
 import { CategorySelector } from './CategorySelector';
 import { ReferenceCard } from './CatalogChooser';
 
-export function releaseEntries(buckets: Bucket[], now = new Date()) {
+export function releaseEntries(buckets: Bucket[], now = new Date(), additions: DynamicReferenceCatalogItem[] = []) {
   return [
     ...buckets.map(bucket => ({ key: `bucket-${bucket.id}`, date: bucket.releaseDate, category: 'buckets' as CollectorCategory, bucket, item: undefined })),
-    ...upcomingReferenceReleases(now).map(item => ({ key: item.id, date: item.releaseDate, category: item.category as CollectorCategory, bucket: undefined, item })),
+    ...upcomingReferenceReleases(now, additions)
+      .map(item => ({ key: item.id, date: item.releaseDate, category: item.category as CollectorCategory, bucket: undefined, item })),
   ].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
 }
 
-export function NewReleaseFeed({ buckets, renderBucket }: {
+export function NewReleaseFeed({ buckets, renderBucket, referenceAdditions = [] }: {
   buckets: Bucket[];
   renderBucket: (bucket: Bucket) => ReactNode;
+  referenceAdditions?: DynamicReferenceCatalogItem[];
 }) {
   const [category, setCategory] = useState<CollectorCategory>('buckets');
-  const all = releaseEntries(buckets);
+  const all = releaseEntries(buckets, new Date(), referenceAdditions);
   const counts = countBy(all, e => e.category);
   const entries = all.filter(e => e.category === category);
   return <>

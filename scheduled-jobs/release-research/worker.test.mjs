@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {run} from './worker.mjs';
 const env={PARK_COLLECTORS_APP_URL:'https://example.com',RELEASE_RESEARCH_TOKEN:'a'.repeat(48)};
-const result={day:'2026-11-09',status:'completed',queriesCompleted:12,queriesTotal:12,findingsAdded:4};
+const result={day:'2026-11-09',status:'completed',queriesCompleted:14,queriesTotal:14,findingsAdded:4,productsPublished:2};
 test('calls only the authenticated production endpoint and never logs credentials',async()=>{
   const logs=[];
   await run({env,log:s=>logs.push(s),fetchImpl:async(url,init)=>{
@@ -13,7 +13,8 @@ test('calls only the authenticated production endpoint and never logs credential
     return Response.json(result);
   }});
   assert.equal(logs.length,1);
-  assert.ok(logs[0].includes('12/12'));
+  assert.ok(logs[0].includes('14/14'));
+  assert.ok(logs[0].includes('2 products passed automatic publication checks'));
   assert.ok(!logs[0].includes(env.RELEASE_RESEARCH_TOKEN));
 });
 test('checks connectivity without running research',async()=>{

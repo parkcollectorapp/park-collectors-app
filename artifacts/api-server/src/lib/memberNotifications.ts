@@ -1,7 +1,7 @@
 import { pool, type PoolClient } from "@workspace/db";
 import { isAdminEmail } from "./collectorAccess";
 import { logger } from "./logger";
-import { sendMemberPush, sendMessageEmail, sendOfferEmail, sendWishlistEmail, type NotificationSql } from "./memberNotificationTransport";
+import { sendCatalogReleaseEmail, sendMemberPush, sendMessageEmail, sendOfferEmail, sendWishlistEmail, type NotificationSql } from "./memberNotificationTransport";
 import { wishlistListingStillRelevant } from "./wishlistListingAlerts";
 import { notificationPayload } from "./notificationPresentation";
 export { notificationPayload } from "./notificationPresentation";
@@ -46,9 +46,13 @@ export async function notificationStillRelevant(sql: NotificationSql, event: Eve
     return !!profile && isAdminEmail(profile.email ?? "");
   }
   if(event.kind==='release_announcement'){
-    const {rows}=await sql.query(`SELECT 1 FROM buckets b JOIN collector_profiles p ON p.id=$2
+    const {rows:buckets}=await sql.query(`SELECT 1 FROM buckets b JOIN collector_profiles p ON p.id=$2
       WHERE b.id=$1 AND p.group_confirmed=true`,[event.source_id,event.member_id]);
-    return rows.length>0;
+    if(buckets.length)return true;
+    const {rows:references}=await sql.query(`SELECT 1 FROM reference_catalog_additions r
+      JOIN collector_profiles p ON p.id=$2 WHERE r.id=$1 AND p.group_confirmed=true`,
+    [event.source_id,event.member_id]);
+    return references.length>0;
   }
   if (event.kind === "catalog_submission_update") {
     const [status, submissionId] = event.source_id.split(":", 2);
@@ -106,7 +110,52 @@ export async function fanOutMemberPush(sql: NotificationSql) {
   } catch (error) { await sql.query("ROLLBACK"); throw error; }
 }
 
+export async function processCatalogReleaseEmails(
+  sql: NotificationSql,
+  send=sendCatalogReleaseEmail,
+) {
+  const {rows}=await sql.query(`SELECT e.id,e.member_id,e.kind,e.source_id,e.thread_id,e.email_first_attempt,
+      p.email,p.release_emails,
+      COALESCE(b.name,r.name) AS item_name,
+      COALESCE(r.category,'buckets') AS item_category,
+      COALESCE(b.park,r.location,'Disney parks') AS item_location,
+      COALESCE(b.release_date::text,r.release_date) AS release_date
+    FROM member_notification_events e
+    JOIN collector_profiles p ON p.id=e.member_id
+    LEFT JOIN buckets b ON e.source_id=b.id
+    LEFT JOIN reference_catalog_additions r ON e.source_id=r.id
+    WHERE e.kind='release_announcement' AND e.email_status IN('pending','retry')
+      AND e.email_next_attempt<=now() ORDER BY e.created_at,e.id LIMIT 30`);
+  for(const event of rows) {
+    if(!event.release_emails||!event.email?.trim()||!event.item_name||
+      !await notificationStillRelevant(sql,event)) {
+      await sql.query("UPDATE member_notification_events SET email_status='skipped' WHERE id=$1",[event.id]);
+      continue;
+    }
+    if(event.email_first_attempt&&Date.now()-new Date(event.email_first_attempt).getTime()>23*3600_000) {
+      await sql.query(`UPDATE member_notification_events SET email_status='failed',
+        email_error='Release email exceeded safe retry window.' WHERE id=$1`,[event.id]);
+      continue;
+    }
+    await sql.query("UPDATE member_notification_events SET email_first_attempt=COALESCE(email_first_attempt,now()) WHERE id=$1",[event.id]);
+    try {
+      const providerId=await send(event.email,{
+        name:event.item_name,category:event.item_category,location:event.item_location,
+        releaseDate:event.release_date,path:event.thread_id||'/releases',
+      },`collector-${event.id}`);
+      await sql.query(`UPDATE member_notification_events SET email_status='sent',email_sent_at=now(),
+        email_provider_id=$2,email_error=NULL WHERE id=$1`,[event.id,providerId]);
+    } catch {
+      await sql.query(`UPDATE member_notification_events SET email_status='retry',
+        email_error='Release email could not be confirmed.',email_next_attempt=now()+interval '5 minutes'
+        WHERE id=$1`,[event.id]);
+      logger.warn("Release email could not be confirmed; durable retry scheduled");
+    }
+  }
+}
+
 export async function processMemberEmails(sql: NotificationSql, send=sendMessageEmail) {
+  await processCatalogReleaseEmails(sql);
   await processWishlistEmails(sql);
   await processOfferEmails(sql);
   const {rows}=await sql.query(`SELECT e.*,p.email,p.email_messages FROM member_notification_events e

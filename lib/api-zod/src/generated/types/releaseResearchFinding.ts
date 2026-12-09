@@ -11,6 +11,8 @@ export interface ReleaseResearchFinding {
   title: string;
   url: string;
   summary: string;
+  /** @nullable */
+  sourceImageUrl: string | null;
   categories: string[];
   scopes: string[];
   status: ReleaseResearchFindingStatus;
@@ -18,4 +20,8 @@ export interface ReleaseResearchFinding {
   lastSeenAt: string;
   /** @nullable */
   reviewedAt: string | null;
+  /** @nullable */
+  publishedItemId: string | null;
+  /** @nullable */
+  publishedCategory: string | null;
 }

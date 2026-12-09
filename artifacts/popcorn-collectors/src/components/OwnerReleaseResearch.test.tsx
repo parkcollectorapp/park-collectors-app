@@ -12,11 +12,12 @@ vi.mock("@workspace/api-client-react", () => ({
 }));
 
 const finding = {
-  id: "f1", title: "New popcorn bucket at Tokyo", url: "javascript:alert(1)", summary: "<b>x</b>",
+  id: "f1", title: "New popcorn bucket at Tokyo", url: "javascript:alert(1)", summary: "<b>x</b>", sourceImageUrl: null,
   categories: ["popcorn buckets"], scopes: ["international"], status: "pending",
   discoveredAt: "2026-01-01T00:00:00Z", lastSeenAt: "2026-01-02T00:00:00Z", reviewedAt: null,
+  publishedItemId: null, publishedCategory: null,
 };
-const run = { day: "2026-01-02", status: "partial", startedAt: "2026-01-02T11:00:00Z", finishedAt: null, queriesCompleted: 5, queriesTotal: 6, findingsAdded: 1, errors: ["One search timed out"] };
+const run = { day: "2026-01-02", status: "partial", startedAt: "2026-01-02T11:00:00Z", finishedAt: null, queriesCompleted: 5, queriesTotal: 14, findingsAdded: 1, productsPublished: 0, errors: ["One search timed out"] };
 
 function setup(over: Record<string, unknown> = {}) {
   const runMut = { mutateAsync: vi.fn().mockResolvedValue(run), isPending: false };
@@ -33,7 +34,7 @@ afterEach(() => cleanup());
 describe("owner release research", () => {
   it("states that sources are not catalog entries and schedule is inactive", () => {
     setup();
-    expect(screen.getByTestId("notice-not-catalog").textContent).toMatch(/does not publish a catalog entry/);
+    expect(screen.getByTestId("notice-not-catalog").textContent).toMatch(/Only exact, well-sourced releases/);
     expect(screen.getByTestId("text-schedule-status").textContent).toMatch(/manual run alone does not confirm the schedule/);
     expect(screen.getByTestId("errors-run-2026-01-02").textContent).toContain("One search timed out");
     expect(screen.queryByTestId("link-finding-f1")).toBeNull();

@@ -34,10 +34,10 @@ export async function run({env=process.env,fetchImpl=fetch,log=console.log,wait=
       log('Scheduler authorization and research storage are ready. This check did not run searches or verify Brave.');
       return data;
     }
-    if(data.status!=='completed'||!Number.isInteger(data.queriesTotal)||data.queriesTotal<12||data.queriesCompleted!==data.queriesTotal){
+    if(data.status!=='completed'||!Number.isInteger(data.queriesTotal)||data.queriesTotal<14||data.queriesCompleted!==data.queriesTotal){
       throw new Error('Daily research is incomplete. Review the run in the owner dashboard.');
     }
-    log(`Daily research completed for ${data.day}: ${data.queriesCompleted}/${data.queriesTotal} searches; ${data.findingsAdded} new sources saved for owner review. No catalog entries were published.`);
+    log(`Daily research completed for ${data.day}: ${data.queriesCompleted}/${data.queriesTotal} searches; ${data.findingsAdded} new sources found; ${data.productsPublished} products passed automatic publication checks.`);
     return data;
   }
 }

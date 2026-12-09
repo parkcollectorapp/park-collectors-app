@@ -23,7 +23,7 @@ router.get(`${internalPath}/status`,async(_req,res)=>{
 });
 router.get(ownerPath,async(req,res)=>{
   const status=String(req.query.status??'pending'),offset=Number(req.query.offset??0);
-  if(!['pending','approved','rejected'].includes(status)||!Number.isInteger(offset)||offset<0||offset>100000){res.status(400).json({error:'Choose a valid review status and page.'});return;}
+  if(!['pending','approved','rejected','published'].includes(status)||!Number.isInteger(offset)||offset<0||offset>100000){res.status(400).json({error:'Choose a valid review status and page.'});return;}
   const [runs,findings,total]=await Promise.all([
     pool.query(`SELECT ${runColumns} FROM release_research_runs ORDER BY day DESC LIMIT 7`),
     pool.query(`SELECT ${findingColumns} FROM release_research_findings WHERE status=$1 ORDER BY discovered_at,id LIMIT 30 OFFSET $2`,[status,offset]),

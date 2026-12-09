@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
-import { appBucketUrl, buildReleaseEmail } from "./releaseEmailContent";
+import { appBucketUrl, buildCatalogReleaseEmail, buildReleaseEmail } from "./releaseEmailContent";
 
 const original = process.env.POPCORN_APP_URL;
 const originalReplyTo = process.env.POPCORN_RELEASES_REPLY_TO;
@@ -26,6 +26,20 @@ test("links and relative photos use the configured public app origin", () => {
   assert.match(email.html, /href="https:\/\/collectors\.example\.com\/bucket\/350"/);
   assert.match(email.text, /https:\/\/collectors\.example\.com\/account/);
   assert.doesNotMatch(email.html, /replit\.dev/);
+});
+test("catalog release email links to its item and escapes sourced names and locations", () => {
+  const email = buildCatalogReleaseEmail({
+    name: '<script>Figment & friends</script>',
+    category: "ice-cream-buckets",
+    location: "EPCOT",
+    releaseDate: "2026-12-15",
+    path: "/catalog/ice-cream-buckets/auto-item-1",
+  });
+  assert.match(email.subject, /Figment & friends/);
+  assert.match(email.html, /&lt;script&gt;Figment &amp; friends&lt;\/script&gt;/);
+  assert.match(email.html, /href="https:\/\/collectors\.example\.com\/catalog\/ice-cream-buckets\/auto-item-1"/);
+  assert.match(email.text, /Release date: 2026-12-15/);
+  assert.match(email.text, /https:\/\/collectors\.example\.com\/account/);
 });
 test("bucket links preserve an artifact base path and encode IDs", () => {
   process.env.POPCORN_APP_URL = "https://collectors.example.com/collectors";

@@ -1,10 +1,10 @@
 import { CatalogBuyNow } from './CatalogBuyNow';
 import { RequestReleaseButton } from './ReleaseRequests';
-import { upcomingReferenceReleases } from '@/lib/newReleaseReferences';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, ImageOff, Search, Sparkles, X } from 'lucide-react';
 import { Link } from 'wouter';
 import { useGetBuckets, useGetReferenceCatalogAdditions } from '@workspace/api-client-react';
+import { isReferenceNewRelease } from '@workspace/api-zod/reference-catalog';
 import { referenceCatalogAsOf, referenceCatalogItems, referenceCatalogWithAdditions, usThemeParkLocations, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import './catalog-chooser.css';
 import { ReferenceItemActions } from './ReferenceItemActions';
@@ -103,10 +103,10 @@ export function ItemPhoto({ item }: { item: ReferenceCatalogItem }) {
 }
 
 export function ReferenceCard({ item, index }: { item: ReferenceCatalogItem; index: number }) {
-  const newRelease = upcomingReferenceReleases().some(release => release.id === item.id);
   const today = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(new Date());
+  const newRelease = isReferenceNewRelease(item, `${today.slice(0, 7)}-01`);
   const upcoming = item.releaseStatus === 'announced' && (!item.releaseDate || item.releaseDate > today);
   return (
     <article className="ref-card surface" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }} data-testid={`card-reference-${item.id}`}>
