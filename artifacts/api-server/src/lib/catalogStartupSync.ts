@@ -82,7 +82,7 @@ const RECENT_MERGES = [
   { survivor: "293", removed: ["301", "302"], key: "owner-approved-gravestone" },
   { survivor: "96", removed: ["98", "128"], key: "owner-approved-pumpkin-balloon" },
 ];
-const PLACEHOLDERS = ["22", "25", "63", "166", "244", "245", "247", "264", "298", "303", "308", "348", "364", "us-dollywood-harvey-boo-bash-pumpkin-bucket-2026", "vampire-mickey-pumpkin-2024-disneyland", "vampire-mickey-pumpkin-2024-wdw"];
+const PLACEHOLDERS = ["22", "25", "63", "166", "244", "245", "247", "264", "298", "303", "308", "348", "364", "us-dollywood-harvey-boo-bash-pumpkin-bucket-2026"];
 const BACKUP_TABLES = [
   "buckets", "bucket_states", "bucket_ratings", "bucket_market_values",
   "listings", "bucket_contributions", "release_alert_deliveries", "catalog_design_members",
@@ -217,7 +217,7 @@ export async function applyRecentCatalogCorrections(client: Client) {
 export async function syncCatalogInTransaction(client: Client) {
   if (catalog.length !== 431 || new Set(catalog.map(row => row.id)).size !== 431 ||
       catalog.some(row => [...EXCLUDED_IDS, ...REMOVED_IDS, ...ELF_REMOVED_IDS, ...DISNEY100_REMOVED_IDS, ...RED_TIN_REMOVED_IDS, ...JACK_REMOVED_IDS, ...MICKEY_MUMMY_REMOVED_IDS, ...RECENT_MERGES.flatMap(merge => merge.removed)].includes(row.id)) ||
-       catalog.filter(row => row.imageUrl).length !== 415 ||
+      catalog.filter(row => row.imageUrl).length !== 417 ||
       JSON.stringify(catalog.filter(row => !row.imageUrl).map(row => row.id).sort()) !== JSON.stringify([...PLACEHOLDERS].sort()))
     throw new Error("Authoritative catalog failed count/placeholder validation.");
     await client.query("SET LOCAL lock_timeout = '30s'");

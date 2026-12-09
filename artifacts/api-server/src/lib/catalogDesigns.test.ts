@@ -69,7 +69,7 @@ test("Vampire Mickey catalog groups show distinct 2015–2016, 2024, and 2026 de
   assert.deepEqual(middle?.releases.map(({ destination }) => destination).sort(), ["Disneyland Resort", "Walt Disney World"]);
   assert.ok(middle?.releases.every((release) => release.year === 2024 && release.releaseDate === null));
   assert.ok(middle?.notes.includes("illuminated orange pumpkin"));
-  assert.equal(middle?.imageUrl, null);
+  assert.equal(middle?.imageUrl, "/api/storage/public-objects/bucket-photos/vampire-mickey-2024-owner-provided.jpg");
   assert.deepEqual(latest?.releases.map(({ year }) => year), [2026, 2026]);
 });
 
