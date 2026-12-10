@@ -563,6 +563,49 @@
         }
       }
     },
+    "/collectors/reference-release-reports": {
+      "post": {
+        "operationId": "submitReferenceReleaseReport",
+        "summary": "Report an issue with a reference catalog release",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReferenceReleaseReportInput"}}}},
+        "responses": {
+          "201": {"description": "The report and release source evidence were saved for owner review.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReferenceReleaseReport"}}}},
+          "400": {"description": "The report details are invalid."},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Collector profile required."},
+          "404": {"description": "The release does not exist in this catalog."},
+          "409": {"description": "An open report already exists for this release."},
+          "429": {"description": "The collector has too many open reports."}
+        }
+      }
+    },
+    "/collectors/admin/reference-release-reports": {
+      "get": {
+        "operationId": "getAdminReferenceReleaseReports",
+        "summary": "Get private release issue reports for owner review",
+        "responses": {
+          "200": {"description": "Release reports with their saved source evidence.", "content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/ReferenceReleaseReport"}}}}},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Owner access required."}
+        }
+      }
+    },
+    "/collectors/admin/reference-release-reports/{id}/review": {
+      "post": {
+        "operationId": "reviewReferenceReleaseReport",
+        "summary": "Resolve or dismiss a release issue report",
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "minLength": 1}}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReferenceReleaseReportReviewInput"}}}},
+        "responses": {
+          "200": {"description": "The report was reviewed without changing the catalog or collector records.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ReferenceReleaseReportReviewResponse"}}}},
+          "400": {"description": "The review decision is invalid."},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Owner access required."},
+          "404": {"description": "Report not found."},
+          "409": {"description": "Report was already reviewed."}
+        }
+      }
+    },
     "/collectors/reference-catalog/additions": {
       "get": {
         "operationId": "getReferenceCatalogAdditions",
@@ -2213,6 +2256,77 @@
           "status": {"type": "string", "enum": ["approved", "rejected"]},
           "category": {"type": "string", "enum": ["buckets", "sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
           "itemId": {"type": ["string", "null"]}
+        }
+      },
+      "ReferenceReleaseReportInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "itemId", "issueType"],
+        "properties": {
+          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
+          "itemId": {"type": "string", "minLength": 1, "maxLength": 180},
+          "issueType": {"type": "string", "enum": ["release-date", "park-location", "item-details", "photo", "source", "other"]},
+          "details": {"type": "string", "maxLength": 1000}
+        }
+      },
+      "ReferenceReleaseEvidence": {
+        "type": "object",
+        "required": ["id", "category", "name", "year", "resorts", "location", "releaseDate", "releaseStatus", "reportedOn", "listingEvidence", "price", "notes", "imageUrl", "imageCredit", "sourceUrl", "sourceTitle", "availability", "additionalSources", "additionalImages"],
+        "properties": {
+          "id": {"type": "string"},
+          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
+          "name": {"type": "string"},
+          "year": {"type": ["integer", "null"]},
+          "resorts": {"type": "array", "items": {"type": "string"}},
+          "location": {"type": "string"},
+          "releaseDate": {"type": ["string", "null"]},
+          "releaseStatus": {"type": ["string", "null"]},
+          "reportedOn": {"type": "string"},
+          "listingEvidence": {"type": "boolean"},
+          "price": {"type": ["string", "null"]},
+          "notes": {"type": "string"},
+          "imageUrl": {"type": "string"},
+          "imageCredit": {"type": "string"},
+          "sourceUrl": {"type": "string"},
+          "sourceTitle": {"type": "string"},
+          "availability": {"type": ["string", "null"]},
+          "additionalSources": {"type": "array", "items": {"type": "object", "required": ["title", "url", "reportedOn"], "properties": {"title": {"type": "string"}, "url": {"type": "string"}, "reportedOn": {"type": "string"}}}},
+          "additionalImages": {"type": "array", "items": {"type": "object", "required": ["url", "caption", "credit"], "properties": {"url": {"type": "string"}, "caption": {"type": "string"}, "credit": {"type": "string"}}}}
+        }
+      },
+      "ReferenceReleaseReport": {
+        "type": "object",
+        "required": ["id", "itemId", "category", "itemName", "issueType", "details", "status", "evidence", "reviewNote", "createdAt", "reviewedAt"],
+        "properties": {
+          "id": {"type": "string"},
+          "itemId": {"type": "string"},
+          "category": {"type": "string", "enum": ["sippers", "pins", "loungefly", "ears", "medallions", "ice-cream-buckets"]},
+          "itemName": {"type": "string"},
+          "issueType": {"type": "string", "enum": ["release-date", "park-location", "item-details", "photo", "source", "other"]},
+          "details": {"type": "string"},
+          "status": {"type": "string", "enum": ["pending", "resolved", "dismissed"]},
+          "evidence": {"$ref": "#/components/schemas/ReferenceReleaseEvidence"},
+          "reviewNote": {"type": "string"},
+          "createdAt": {"type": "string", "format": "date-time"},
+          "reviewedAt": {"type": ["string", "null"], "format": "date-time"}
+        }
+      },
+      "ReferenceReleaseReportReviewInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status"],
+        "properties": {
+          "status": {"type": "string", "enum": ["resolved", "dismissed"]},
+          "reviewNote": {"type": "string", "maxLength": 500}
+        }
+      },
+      "ReferenceReleaseReportReviewResponse": {
+        "type": "object",
+        "required": ["reportId", "status", "reviewedAt"],
+        "properties": {
+          "reportId": {"type": "string"},
+          "status": {"type": "string", "enum": ["resolved", "dismissed"]},
+          "reviewedAt": {"type": "string", "format": "date-time"}
         }
       },
       "DynamicReferenceCatalogItem": {

@@ -21,6 +21,7 @@ export * from "./accountDeletion";
 export * from "./reviewerAccess";
 export * from "./referenceCollections";
 export * from "./catalogDiscoveries";
+export * from "./referenceReleaseReports";
 export * from "./releaseResearch";
 export * from "./marketplaceOffers";
 export * from "./marketplaceBundleLinks";

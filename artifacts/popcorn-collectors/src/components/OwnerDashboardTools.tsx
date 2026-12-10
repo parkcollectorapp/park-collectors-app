@@ -11,6 +11,7 @@ import { OwnerMarketplaceOffers } from "./OwnerMarketplaceOffers";
 import { OwnerReleaseResearch } from "./OwnerReleaseResearch";
 import { OwnerSalesReports } from "./OwnerSalesReports";
 import { OwnerMembers } from "./OwnerMembers";
+import { ReferenceCatalogReports } from "./ReferenceCatalogReports";
 
 export function OwnerDashboardTools({ ownerId }: { ownerId?: string }) {
   return (
@@ -33,6 +34,7 @@ export function OwnerDashboardTools({ ownerId }: { ownerId?: string }) {
           </div>
         </div>
         <CatalogImportPanel />
+        <ReferenceCatalogReports ownerId={ownerId} />
         <CatalogDiscoveryReview />
         <CombineDesigns />
       </section>

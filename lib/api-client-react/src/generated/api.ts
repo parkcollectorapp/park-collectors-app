@@ -128,6 +128,10 @@ import type {
   PublicMarketplaceListing,
   ReferenceCollectionEntry,
   ReferenceCollectionInput,
+  ReferenceReleaseReport,
+  ReferenceReleaseReportInput,
+  ReferenceReleaseReportReviewInput,
+  ReferenceReleaseReportReviewResponse,
   ReferenceWishlistEntry,
   ReferenceWishlistInput,
   ReleaseRequest,
@@ -6400,6 +6404,260 @@ export const useSubmitCatalogDiscovery = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getSubmitCatalogDiscoveryMutationOptions(options));
+    }
+
+export const getSubmitReferenceReleaseReportUrl = () => {
+
+
+
+
+  return `/api/collectors/reference-release-reports`
+}
+
+/**
+ * @summary Report an issue with a reference catalog release
+ */
+export const submitReferenceReleaseReport = async (referenceReleaseReportInput: ReferenceReleaseReportInput, options?: Parameters<typeof customFetch>[1]): Promise<ReferenceReleaseReport> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReferenceReleaseReport>(getSubmitReferenceReleaseReportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(referenceReleaseReportInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitReferenceReleaseReportMutationKey = () => ['submitReferenceReleaseReport'] as const;
+
+export const getSubmitReferenceReleaseReportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitReferenceReleaseReport>>, TError,SubmitReferenceReleaseReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitReferenceReleaseReport>>, TError,SubmitReferenceReleaseReportMutationVariables, TContext> => {
+
+const mutationKey = getSubmitReferenceReleaseReportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitReferenceReleaseReport>>, SubmitReferenceReleaseReportMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitReferenceReleaseReport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitReferenceReleaseReportMutationResult = NonNullable<Awaited<ReturnType<typeof submitReferenceReleaseReport>>>
+    export type SubmitReferenceReleaseReportMutationBody = BodyType<ReferenceReleaseReportInput>
+    export type SubmitReferenceReleaseReportMutationError = ErrorType<void>
+    export type SubmitReferenceReleaseReportMutationVariables = {data: BodyType<ReferenceReleaseReportInput>}
+
+    /**
+ * @summary Report an issue with a reference catalog release
+ */
+export const useSubmitReferenceReleaseReport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitReferenceReleaseReport>>, TError,SubmitReferenceReleaseReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitReferenceReleaseReport>>,
+        TError,
+        SubmitReferenceReleaseReportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitReferenceReleaseReportMutationOptions(options));
+    }
+
+export const getGetAdminReferenceReleaseReportsUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/reference-release-reports`
+}
+
+/**
+ * @summary Get private release issue reports for owner review
+ */
+export const getAdminReferenceReleaseReports = async ( options?: Parameters<typeof customFetch>[1]): Promise<ReferenceReleaseReport[]> => {
+
+  return customFetch<ReferenceReleaseReport[]>(getGetAdminReferenceReleaseReportsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminReferenceReleaseReportsQueryKey = () => {
+    return [
+    `/api/collectors/admin/reference-release-reports`
+    ] as const;
+    }
+
+
+export const getGetAdminReferenceReleaseReportsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminReferenceReleaseReports>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminReferenceReleaseReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminReferenceReleaseReportsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminReferenceReleaseReports>>> = ({ signal }) => getAdminReferenceReleaseReports({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminReferenceReleaseReports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminReferenceReleaseReportsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminReferenceReleaseReports>>>
+export type GetAdminReferenceReleaseReportsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get private release issue reports for owner review
+ */
+
+export function useGetAdminReferenceReleaseReports<TData = Awaited<ReturnType<typeof getAdminReferenceReleaseReports>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminReferenceReleaseReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminReferenceReleaseReportsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewReferenceReleaseReportUrl = (id: string,) => {
+
+
+
+
+  return `/api/collectors/admin/reference-release-reports/${id}/review`
+}
+
+/**
+ * @summary Resolve or dismiss a release issue report
+ */
+export const reviewReferenceReleaseReport = async (id: string,
+    referenceReleaseReportReviewInput: ReferenceReleaseReportReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<ReferenceReleaseReportReviewResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReferenceReleaseReportReviewResponse>(getReviewReferenceReleaseReportUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(referenceReleaseReportReviewInput)
+  }
+);}
+
+
+
+
+
+export const getReviewReferenceReleaseReportMutationKey = () => ['reviewReferenceReleaseReport'] as const;
+
+export const getReviewReferenceReleaseReportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewReferenceReleaseReport>>, TError,ReviewReferenceReleaseReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewReferenceReleaseReport>>, TError,ReviewReferenceReleaseReportMutationVariables, TContext> => {
+
+const mutationKey = getReviewReferenceReleaseReportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewReferenceReleaseReport>>, ReviewReferenceReleaseReportMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewReferenceReleaseReport(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewReferenceReleaseReportMutationResult = NonNullable<Awaited<ReturnType<typeof reviewReferenceReleaseReport>>>
+    export type ReviewReferenceReleaseReportMutationBody = BodyType<ReferenceReleaseReportReviewInput>
+    export type ReviewReferenceReleaseReportMutationError = ErrorType<void>
+    export type ReviewReferenceReleaseReportMutationVariables = {id: string;data: BodyType<ReferenceReleaseReportReviewInput>}
+
+    /**
+ * @summary Resolve or dismiss a release issue report
+ */
+export const useReviewReferenceReleaseReport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewReferenceReleaseReport>>, TError,ReviewReferenceReleaseReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewReferenceReleaseReport>>,
+        TError,
+        ReviewReferenceReleaseReportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewReferenceReleaseReportMutationOptions(options));
     }
 
 export const getGetReferenceCatalogAdditionsUrl = () => {

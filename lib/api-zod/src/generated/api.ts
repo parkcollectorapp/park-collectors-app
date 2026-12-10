@@ -2178,6 +2178,138 @@ export const SubmitCatalogDiscoveryResponse = zod.object({
 
 
 /**
+ * @summary Report an issue with a reference catalog release
+ */
+export const submitReferenceReleaseReportBodyItemIdMax = 180;
+
+export const submitReferenceReleaseReportBodyDetailsMax = 1000;
+
+
+
+export const SubmitReferenceReleaseReportBody = zod.object({
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
+  "itemId": zod.string().min(1).max(submitReferenceReleaseReportBodyItemIdMax),
+  "issueType": zod.enum(['release-date', 'park-location', 'item-details', 'photo', 'source', 'other']),
+  "details": zod.string().max(submitReferenceReleaseReportBodyDetailsMax).optional()
+})
+
+export const SubmitReferenceReleaseReportResponse = zod.object({
+  "id": zod.string(),
+  "itemId": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
+  "itemName": zod.string(),
+  "issueType": zod.enum(['release-date', 'park-location', 'item-details', 'photo', 'source', 'other']),
+  "details": zod.string(),
+  "status": zod.enum(['pending', 'resolved', 'dismissed']),
+  "evidence": zod.object({
+  "id": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
+  "name": zod.string(),
+  "year": zod.int().nullable(),
+  "resorts": zod.array(zod.string()),
+  "location": zod.string(),
+  "releaseDate": zod.string().nullable(),
+  "releaseStatus": zod.string().nullable(),
+  "reportedOn": zod.string(),
+  "listingEvidence": zod.boolean(),
+  "price": zod.string().nullable(),
+  "notes": zod.string(),
+  "imageUrl": zod.string(),
+  "imageCredit": zod.string(),
+  "sourceUrl": zod.string(),
+  "sourceTitle": zod.string(),
+  "availability": zod.string().nullable(),
+  "additionalSources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string(),
+  "reportedOn": zod.string()
+})),
+  "additionalImages": zod.array(zod.object({
+  "url": zod.string(),
+  "caption": zod.string(),
+  "credit": zod.string()
+}))
+}),
+  "reviewNote": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "reviewedAt": zod.coerce.date().nullable()
+})
+
+
+/**
+ * @summary Get private release issue reports for owner review
+ */
+export const GetAdminReferenceReleaseReportsResponseItem = zod.object({
+  "id": zod.string(),
+  "itemId": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
+  "itemName": zod.string(),
+  "issueType": zod.enum(['release-date', 'park-location', 'item-details', 'photo', 'source', 'other']),
+  "details": zod.string(),
+  "status": zod.enum(['pending', 'resolved', 'dismissed']),
+  "evidence": zod.object({
+  "id": zod.string(),
+  "category": zod.enum(['sippers', 'pins', 'loungefly', 'ears', 'medallions', 'ice-cream-buckets']),
+  "name": zod.string(),
+  "year": zod.int().nullable(),
+  "resorts": zod.array(zod.string()),
+  "location": zod.string(),
+  "releaseDate": zod.string().nullable(),
+  "releaseStatus": zod.string().nullable(),
+  "reportedOn": zod.string(),
+  "listingEvidence": zod.boolean(),
+  "price": zod.string().nullable(),
+  "notes": zod.string(),
+  "imageUrl": zod.string(),
+  "imageCredit": zod.string(),
+  "sourceUrl": zod.string(),
+  "sourceTitle": zod.string(),
+  "availability": zod.string().nullable(),
+  "additionalSources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string(),
+  "reportedOn": zod.string()
+})),
+  "additionalImages": zod.array(zod.object({
+  "url": zod.string(),
+  "caption": zod.string(),
+  "credit": zod.string()
+}))
+}),
+  "reviewNote": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "reviewedAt": zod.coerce.date().nullable()
+})
+export const GetAdminReferenceReleaseReportsResponse = zod.array(GetAdminReferenceReleaseReportsResponseItem)
+
+
+/**
+ * @summary Resolve or dismiss a release issue report
+ */
+
+
+
+export const ReviewReferenceReleaseReportParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const reviewReferenceReleaseReportBodyReviewNoteMax = 500;
+
+
+
+export const ReviewReferenceReleaseReportBody = zod.object({
+  "status": zod.enum(['resolved', 'dismissed']),
+  "reviewNote": zod.string().max(reviewReferenceReleaseReportBodyReviewNoteMax).optional()
+})
+
+export const ReviewReferenceReleaseReportResponse = zod.object({
+  "reportId": zod.string(),
+  "status": zod.enum(['resolved', 'dismissed']),
+  "reviewedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Get owner-approved items added to the reference catalog
  */
 export const GetReferenceCatalogAdditionsResponseItem = zod.object({

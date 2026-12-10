@@ -24,6 +24,7 @@ vi.mock('@workspace/api-client-react', () => ({
   useSetReferenceCollectionItem: () => ({ mutate: m.mutate }),
   useUpdateBucketState: () => ({ mutate: vi.fn(), isPending: false }),
   useSubmitCatalogDiscovery: () => ({ mutate: vi.fn(), isPending: false }),
+  useSubmitReferenceReleaseReport: () => ({ mutate: vi.fn(), isPending: false }),
   identifyCatalogPhoto: vi.fn(),
   useGetMyReferenceWishlist: () => ({ data: [], isLoading: false, isError: false }),
   useSetReferenceWishlistItem: () => ({ mutate: vi.fn() }),

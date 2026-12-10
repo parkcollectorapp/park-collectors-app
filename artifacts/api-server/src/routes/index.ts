@@ -19,6 +19,7 @@ import releaseRequestsRouter from "./releaseRequests";
 import memberAccountsRouter from "./memberAccounts";
 import catalogPhotoIdentificationRouter from "./catalogPhotoIdentification";
 import catalogItemDiscoveriesRouter from "./catalogItemDiscoveries";
+import referenceReleaseReportsRouter from "./referenceReleaseReports";
 import sponsorBannerRouter from "./sponsorBanner";
 
 const router: IRouter = Router();
@@ -27,6 +28,7 @@ router.use(healthRouter);
 router.use(memberAccountsRouter);
 router.use(catalogPhotoIdentificationRouter);
 router.use(catalogItemDiscoveriesRouter);
+router.use(referenceReleaseReportsRouter);
 router.use(sponsorBannerRouter);
 router.use(releaseRequestsRouter);
 router.use(accountDeletionRouter);

@@ -43,3 +43,4 @@
 - [Account deletion requests](account-deletion-policy.md) — public and member requests require verified manual fulfillment; queue completion is not automatic erasure.
 - [Guest marketplace access](guest-marketplace-policy.md) — allow guest checkout with secure email order links and optional account claiming by verified email.
 - [Brave connector headers](brave-connector-headers.md) — omit redundant Accept headers; proxy duplication can cause HTTP 422.
+- [Strict API request bodies](strict-api-request-bodies.md) — generated Zod schemas may strip unknown fields; enforce request-key allowlists in handlers when strict rejection matters.

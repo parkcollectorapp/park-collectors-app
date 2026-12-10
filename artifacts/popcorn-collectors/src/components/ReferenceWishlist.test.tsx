@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const mocks = vi.hoisted(() => ({
   wishlist: [] as { itemId: string; category: string; wishlisted: boolean }[],
   owned: [] as { itemId: string; category: string; owned: boolean }[],
-  wishMutate: vi.fn(), ownMutate: vi.fn(),
+  wishMutate: vi.fn(), ownMutate: vi.fn(), reportMutate: vi.fn(),
 }));
 vi.mock('@workspace/api-client-react', () => ({
   useGetReferenceCatalogAdditions: () => ({ data: [], isLoading: false, isError: false }),
@@ -15,6 +15,7 @@ vi.mock('@workspace/api-client-react', () => ({
   getGetMyReferenceWishlistQueryKey: () => ['/wish'],
   useGetMyReferenceCollection: () => ({ data: mocks.owned, isLoading: false, isError: false }),
   useSetReferenceCollectionItem: () => ({ mutate: mocks.ownMutate }),
+  useSubmitReferenceReleaseReport: () => ({ mutate: mocks.reportMutate, isPending: false }),
   getGetMyReferenceCollectionQueryKey: () => ['/owned'],
   getGetMemberReferenceCollectionQueryKey: () => ['/member-owned'],
 }));
@@ -68,6 +69,17 @@ it('pin page offers independent Pin Board and wish list actions', () => {
   fireEvent.click(screen.getByTestId('button-toggle-reference-wishlist'));
   expect(mocks.wishMutate.mock.calls[0][0]).toEqual({ itemId: pin.id, data: { wishlisted: true } });
   expect(mocks.ownMutate).not.toHaveBeenCalled();
+});
+
+it('lets a collector report a release issue from its detail page', () => {
+  wrap(<ReferenceItemDetail category="pins" itemId={pin.id} />);
+  fireEvent.click(screen.getByTestId('button-report-reference-release'));
+  fireEvent.change(screen.getByLabelText('What looks wrong?'), { target: { value: 'source' } });
+  fireEvent.change(screen.getByTestId('input-report-reference-details'), { target: { value: 'The source does not show this release date.' } });
+  fireEvent.click(screen.getByTestId('button-submit-reference-report'));
+  expect(mocks.reportMutate.mock.calls[0][0]).toEqual({
+    data: { category: 'pins', itemId: pin.id, issueType: 'source', details: 'The source does not show this release date.' },
+  });
 });
 it('saved pin page can remove wishlist without removing ownership', () => {
   mocks.wishlist = [{ itemId: pin.id, category: 'pins', wishlisted: true }];

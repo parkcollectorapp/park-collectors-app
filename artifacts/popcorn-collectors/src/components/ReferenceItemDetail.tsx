@@ -13,6 +13,7 @@ import './reference-collections.css';
 import { CatalogMarketplaceEntry } from './BucketMarketplaceEntry';
 import { referenceSalePath } from '@/lib/catalogSale';
 import { isReferenceNewRelease } from '@workspace/api-zod/reference-catalog';
+import { ReferenceReleaseReport } from './ReferenceReleaseReport';
 
 export function ReferenceItemDetail({ category, itemId }: { category: string; itemId: string }) {
   const additions = useGetReferenceCatalogAdditions();
@@ -81,6 +82,7 @@ export function ReferenceItemDetail({ category, itemId }: { category: string; it
           {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid="link-detail-source">{item.sourceTitle || 'View source'} <ExternalLink size={12} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a> : <span>{item.sourceTitle || 'Source link not supplied'}</span>}
           {item.additionalSources?.map(s => <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="text-link">{s.title} · {formatCatalogDate(s.reportedOn)} <ExternalLink size={12} aria-hidden="true" /></a>)}
         </div>
+        <ReferenceReleaseReport category={item.category} itemId={item.id} />
       </div>
     </div>
   </section>;

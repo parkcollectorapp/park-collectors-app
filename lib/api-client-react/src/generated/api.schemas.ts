@@ -1731,6 +1731,169 @@ export interface CatalogDiscoveryReviewResponse {
   itemId: string | null;
 }
 
+export type ReferenceReleaseReportInputCategory = typeof ReferenceReleaseReportInputCategory[keyof typeof ReferenceReleaseReportInputCategory];
+
+
+export const ReferenceReleaseReportInputCategory = {
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
+} as const;
+
+export type ReferenceReleaseReportInputIssueType = typeof ReferenceReleaseReportInputIssueType[keyof typeof ReferenceReleaseReportInputIssueType];
+
+
+export const ReferenceReleaseReportInputIssueType = {
+  'release-date': 'release-date',
+  'park-location': 'park-location',
+  'item-details': 'item-details',
+  photo: 'photo',
+  source: 'source',
+  other: 'other',
+} as const;
+
+export interface ReferenceReleaseReportInput {
+  category: ReferenceReleaseReportInputCategory;
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  itemId: string;
+  issueType: ReferenceReleaseReportInputIssueType;
+  /** @maxLength 1000 */
+  details?: string;
+}
+
+export type ReferenceReleaseEvidenceCategory = typeof ReferenceReleaseEvidenceCategory[keyof typeof ReferenceReleaseEvidenceCategory];
+
+
+export const ReferenceReleaseEvidenceCategory = {
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
+} as const;
+
+export type ReferenceReleaseEvidenceAdditionalSourcesItem = {
+  title: string;
+  url: string;
+  reportedOn: string;
+};
+
+export type ReferenceReleaseEvidenceAdditionalImagesItem = {
+  url: string;
+  caption: string;
+  credit: string;
+};
+
+export interface ReferenceReleaseEvidence {
+  id: string;
+  category: ReferenceReleaseEvidenceCategory;
+  name: string;
+  /** @nullable */
+  year: number | null;
+  resorts: string[];
+  location: string;
+  /** @nullable */
+  releaseDate: string | null;
+  /** @nullable */
+  releaseStatus: string | null;
+  reportedOn: string;
+  listingEvidence: boolean;
+  /** @nullable */
+  price: string | null;
+  notes: string;
+  imageUrl: string;
+  imageCredit: string;
+  sourceUrl: string;
+  sourceTitle: string;
+  /** @nullable */
+  availability: string | null;
+  additionalSources: ReferenceReleaseEvidenceAdditionalSourcesItem[];
+  additionalImages: ReferenceReleaseEvidenceAdditionalImagesItem[];
+}
+
+export type ReferenceReleaseReportCategory = typeof ReferenceReleaseReportCategory[keyof typeof ReferenceReleaseReportCategory];
+
+
+export const ReferenceReleaseReportCategory = {
+  sippers: 'sippers',
+  pins: 'pins',
+  loungefly: 'loungefly',
+  ears: 'ears',
+  medallions: 'medallions',
+  'ice-cream-buckets': 'ice-cream-buckets',
+} as const;
+
+export type ReferenceReleaseReportIssueType = typeof ReferenceReleaseReportIssueType[keyof typeof ReferenceReleaseReportIssueType];
+
+
+export const ReferenceReleaseReportIssueType = {
+  'release-date': 'release-date',
+  'park-location': 'park-location',
+  'item-details': 'item-details',
+  photo: 'photo',
+  source: 'source',
+  other: 'other',
+} as const;
+
+export type ReferenceReleaseReportStatus = typeof ReferenceReleaseReportStatus[keyof typeof ReferenceReleaseReportStatus];
+
+
+export const ReferenceReleaseReportStatus = {
+  pending: 'pending',
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export interface ReferenceReleaseReport {
+  id: string;
+  itemId: string;
+  category: ReferenceReleaseReportCategory;
+  itemName: string;
+  issueType: ReferenceReleaseReportIssueType;
+  details: string;
+  status: ReferenceReleaseReportStatus;
+  evidence: ReferenceReleaseEvidence;
+  reviewNote: string;
+  createdAt: string;
+  /** @nullable */
+  reviewedAt: string | null;
+}
+
+export type ReferenceReleaseReportReviewInputStatus = typeof ReferenceReleaseReportReviewInputStatus[keyof typeof ReferenceReleaseReportReviewInputStatus];
+
+
+export const ReferenceReleaseReportReviewInputStatus = {
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export interface ReferenceReleaseReportReviewInput {
+  status: ReferenceReleaseReportReviewInputStatus;
+  /** @maxLength 500 */
+  reviewNote?: string;
+}
+
+export type ReferenceReleaseReportReviewResponseStatus = typeof ReferenceReleaseReportReviewResponseStatus[keyof typeof ReferenceReleaseReportReviewResponseStatus];
+
+
+export const ReferenceReleaseReportReviewResponseStatus = {
+  resolved: 'resolved',
+  dismissed: 'dismissed',
+} as const;
+
+export interface ReferenceReleaseReportReviewResponse {
+  reportId: string;
+  status: ReferenceReleaseReportReviewResponseStatus;
+  reviewedAt: string;
+}
+
 export type DynamicReferenceCatalogItemCategory = typeof DynamicReferenceCatalogItemCategory[keyof typeof DynamicReferenceCatalogItemCategory];
 
 
