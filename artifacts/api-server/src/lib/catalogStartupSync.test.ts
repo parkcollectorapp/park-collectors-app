@@ -59,6 +59,45 @@ test("the Harvey Boo Bash bucket is cataloged with only owner-supplied details",
   assert.equal(Object.hasOwn(originalPrices, id), false);
 });
 
+test("Disneyland Paris Enchanted Christmas buckets keep their distinct 2026 designs and sourced facts", () => {
+  const mickey = catalog.find(record => record.id === "370");
+  const minnie = catalog.find(record => record.id === "371");
+  const priorMickey = catalog.find(record => record.id === "306");
+  assert.ok(mickey);
+  assert.ok(minnie);
+  assert.ok(priorMickey);
+
+  assert.equal(mickey.name, "Mickey Santa Hat Christmas");
+  assert.equal(mickey.year, 2026);
+  assert.equal(mickey.destination, "Disneyland Paris");
+  assert.equal(mickey.park, "Disneyland Park");
+  assert.equal(mickey.releaseDate, null);
+  assert.equal(mickey.imageUrl, null);
+  assert.deepEqual(mickey.characters, ["Mickey Mouse"]);
+  assert.deepEqual(mickey.seasons, ["Christmas"]);
+  assert.deepEqual(mickey.festivals, ["Disney Enchanted Christmas"]);
+  assert.match(mickey.notes, /different from Disneyland Paris's 2025 Mickey Mouse Christmas entry/);
+  assert.match(mickey.notes, /November 7, 2026–January 6, 2027/);
+  assert.match(mickey.notes, /€15 with sweet popcorn/);
+  assert.match(mickey.notes, /Rocket Café in Discoveryland/);
+  assert.match(mickey.notes, /crepesandcastles\.com/);
+
+  assert.equal(minnie.name, "Minnie Peppermint Bow Christmas");
+  assert.equal(minnie.year, 2026);
+  assert.equal(minnie.destination, "Disneyland Paris");
+  assert.equal(minnie.park, "Disneyland Park");
+  assert.equal(minnie.releaseDate, null);
+  assert.equal(minnie.imageUrl, null);
+  assert.deepEqual(minnie.characters, ["Minnie Mouse"]);
+  assert.deepEqual(minnie.seasons, ["Christmas"]);
+  assert.deepEqual(minnie.festivals, ["Disney Enchanted Christmas"]);
+  assert.match(minnie.notes, /peppermint center/);
+  assert.match(minnie.notes, /€15 with sweet popcorn/);
+  assert.equal(originalPrices["370"], "€15 (includes sweet popcorn)");
+  assert.equal(originalPrices["371"], "€15 (includes sweet popcorn)");
+  assert.notEqual(mickey.id, priorMickey.id);
+});
+
 test("the NightFlight page uses the supplied release facts and rich collector guide", () => {
   const id = "us-dollywood-nightflight-bioluminator-bucket-2026";
   const bucket = catalog.find(record => record.id === id);
