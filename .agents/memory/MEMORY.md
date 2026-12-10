@@ -39,6 +39,7 @@
 - [Membership pricing](membership-pricing-policy.md) — app membership is free for everyone; existing marketplace seller fees still apply.
 - [Membership consent](membership-consent-policy.md) — one explicit checkbox links to full terms; preserve arbitration notice, versioned evidence, and opt-out.
 - [Android release approach](android-release-policy.md) — reuse the website through a TWA; packaging alone does not complete signing, Play billing, or device verification.
+- [iPhone app onboarding](iphone-app-onboarding.md) — keep existing Clerk accounts and website profile/consent completion until the full member flow is ported natively.
 - [Account deletion requests](account-deletion-policy.md) — public and member requests require verified manual fulfillment; queue completion is not automatic erasure.
 - [Guest marketplace access](guest-marketplace-policy.md) — allow guest checkout with secure email order links and optional account claiming by verified email.
 - [Brave connector headers](brave-connector-headers.md) — omit redundant Accept headers; proxy duplication can cause HTTP 422.

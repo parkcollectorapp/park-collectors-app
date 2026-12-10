@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/mobile/"
+title = "The Park Collectors App — iPhone"
+description = "A native iPhone companion for member sign-in and live browsing of The Park Collectors bucket catalog and release guide."
+version = "1.0.0"
+id = "artifacts/popcorn-collectors-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/mobile/" ]
+localPort = 25184
+
+[services.development]
+run = "pnpm --filter @workspace/popcorn-collectors-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/popcorn-collectors-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/popcorn-collectors-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "25184"
+BASE_PATH = "/mobile/"
