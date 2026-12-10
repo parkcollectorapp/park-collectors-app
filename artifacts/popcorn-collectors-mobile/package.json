@@ -56,6 +56,7 @@
   },
   "dependencies": {
     "@clerk/expo": "^4.18.5",
+    "@workspace/api-zod": "workspace:*",
     "expo-application": "~58.1.2",
     "expo-auth-session": "~58.0.20",
     "expo-crypto": "~58.0.9",

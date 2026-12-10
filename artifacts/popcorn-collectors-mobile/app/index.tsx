@@ -4,7 +4,6 @@ import { Redirect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@clerk/expo';
 import { AppPage } from '@/components/AppPage';
-import { openWebsite } from '@/lib/website';
 import { useColors } from '@/hooks/useColors';
 
 const logo = require('@/assets/images/collectors-logo.png');
@@ -42,7 +41,7 @@ export default function WelcomeScreen() {
       <Pressable
         accessibilityRole="button"
         testID="welcome-create-account"
-        onPress={() => void openWebsite('/sign-up')}
+        onPress={() => router.push('/sign-up')}
         style={({ pressed }) => [
           styles.secondaryButton,
           { borderColor: colors.border, backgroundColor: colors.secondary, opacity: pressed ? 0.8 : 1 },
@@ -52,8 +51,15 @@ export default function WelcomeScreen() {
         <Ionicons name="open-outline" size={16} color={colors.primary} />
       </Pressable>
       <Text style={[styles.note, { color: colors.mutedForeground }]}>
-        New members complete account setup on the Park Collectors website, then sign in here.
+        Create your account, verify your email, then set up your collector profile here.
       </Text>
+      <Pressable
+        accessibilityRole="button"
+        testID="welcome-account-deletion"
+        onPress={() => router.push('/account-deletion')}
+      >
+        <Text style={[styles.smallLink, { color: colors.mutedForeground }]}>Request account deletion</Text>
+      </Pressable>
     </AppPage>
   );
 }
@@ -69,4 +75,5 @@ const styles = StyleSheet.create({
   secondaryButton: { minHeight: 52, borderWidth: 1, borderRadius: 16, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   secondaryText: { fontSize: 14, fontWeight: '700' },
   note: { fontSize: 11, lineHeight: 17, textAlign: 'center', paddingHorizontal: 12 },
+  smallLink: { fontSize: 11, textAlign: 'center', textDecorationLine: 'underline', paddingVertical: 4 },
 });

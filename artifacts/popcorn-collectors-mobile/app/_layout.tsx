@@ -38,6 +38,10 @@ function RootLayoutNav() {
     <Stack screenOptions={{ headerBackTitle: 'Back', contentStyle: { backgroundColor: '#0c0d22' } }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+      <Stack.Screen name="sign-up" options={{ headerShown: false }} />
+      <Stack.Screen name="profile-setup" options={{ headerShown: false }} />
+      <Stack.Screen name="terms-review" options={{ headerShown: false }} />
+      <Stack.Screen name="account-deletion" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="bucket/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
     </Stack>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Platform, StyleSheet, useColorScheme, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 import { Feather } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
@@ -7,11 +7,15 @@ import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Redirect, Tabs } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { SymbolView } from 'expo-symbols';
-import { useAuth } from '@clerk/expo';
-import { getGetMyProfileQueryKey, useGetMyProfile } from '@workspace/api-client-react';
+import { useAuth, useUser } from '@clerk/expo';
+import {
+  getGetMyProfileQueryKey,
+  getGetMyTermsAgreementQueryKey,
+  useGetMyProfile,
+  useGetMyTermsAgreement,
+} from '@workspace/api-client-react';
 import { AppPage } from '@/components/AppPage';
-import { LoadingState } from '@/components/QueryState';
-import { openWebsite } from '@/lib/website';
+import { ErrorState, LoadingState } from '@/components/QueryState';
 
 // IMPORTANT: iOS 26 uses NativeTabs for native tabs with liquid glass support.
 // NativeTabs intentionally does NOT use custom design tokens — liquid glass
@@ -37,6 +41,12 @@ function NativeTabLayout() {
           sf={{ default: 'sparkles', selected: 'sparkles' }}
         />
         <NativeTabs.Trigger.Label>Releases</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="account">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
+        />
+        <NativeTabs.Trigger.Label>Account</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -114,32 +124,16 @@ function ClassicTabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="account"
+        options={{
+          title: 'Account',
+          tabBarIcon: ({ color, focused }) => (
+            <Feather name="user" size={21} color={focused ? colors.primary : colors.mutedForeground} />
+          ),
+        }}
+      />
     </Tabs>
-  );
-}
-
-function ProfileRequiredScreen({ retry }: { retry: () => void }) {
-  const colors = useColors();
-  return (
-    <AppPage contentStyle={styles.profilePage}>
-      <View style={[styles.profileCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-        <Text style={[styles.profileTitle, { color: colors.foreground }]}>Finish setting up your account</Text>
-        <Text style={[styles.profileBody, { color: colors.mutedForeground }]}>
-          Complete your collector profile on the website, then return here to browse your member catalog.
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          testID="open-profile-setup"
-          onPress={() => void openWebsite('/')}
-          style={({ pressed }) => [styles.profileButton, { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 }]}
-        >
-          <Text style={[styles.profileButtonText, { color: colors.primaryForeground }]}>Open Park Collectors</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" testID="retry-profile" onPress={retry}>
-          <Text style={[styles.profileRetry, { color: colors.primary }]}>Try again</Text>
-        </Pressable>
-      </View>
-    </AppPage>
   );
 }
 
@@ -152,28 +146,46 @@ function NativeTabsContent() {
 
 export default function TabLayout() {
   const { isLoaded, isSignedIn } = useAuth();
+  const { user } = useUser();
+  const userId = user?.id;
+  const profileQueryKey = [...getGetMyProfileQueryKey(), userId ?? 'anonymous'];
   const profile = useGetMyProfile({
     query: {
-      enabled: isLoaded && Boolean(isSignedIn),
-      queryKey: getGetMyProfileQueryKey(),
+      enabled: isLoaded && Boolean(isSignedIn && userId),
+      queryKey: profileQueryKey,
       retry: false,
       staleTime: 60_000,
+    },
+  });
+  const termsQueryKey = [...getGetMyTermsAgreementQueryKey(), userId ?? 'anonymous'];
+  const terms = useGetMyTermsAgreement({
+    query: {
+      enabled: Boolean(isLoaded && isSignedIn && userId && profile.data),
+      queryKey: termsQueryKey,
+      retry: false,
+      staleTime: 0,
     },
   });
 
   if (!isLoaded) return <LoadingState label="Preparing your collector app…" />;
   if (!isSignedIn) return <Redirect href="/sign-in" />;
+  if (!userId) return <LoadingState label="Loading your member account…" />;
   if (profile.isPending) return <LoadingState label="Loading your member profile…" />;
-  if (profile.isError) return <ProfileRequiredScreen retry={() => void profile.refetch()} />;
+  if (profile.isError && (profile.error as { status?: number }).status === 404) {
+    return <Redirect href="/profile-setup" />;
+  }
+  if (profile.isError) {
+    return <AppPage contentStyle={styles.profilePage}><ErrorState onRetry={() => void profile.refetch()} /></AppPage>;
+  }
+  if (!profile.data) return <LoadingState label="Loading your member profile…" />;
+  if (terms.isPending) return <LoadingState label="Checking your member agreements…" />;
+  if (terms.isError) {
+    return <AppPage contentStyle={styles.profilePage}><ErrorState onRetry={() => void terms.refetch()} /></AppPage>;
+  }
+  if (!terms.data?.accepted) return <Redirect href="/terms-review" />;
   return <NativeTabsContent />;
 }
 
 const styles = StyleSheet.create({
   profilePage: { justifyContent: 'center' },
-  profileCard: { borderWidth: 1, borderRadius: 20, padding: 20, gap: 12 },
-  profileTitle: { fontFamily: 'Georgia', fontSize: 22, lineHeight: 29, textAlign: 'center' },
-  profileBody: { fontSize: 13, lineHeight: 20, textAlign: 'center' },
-  profileButton: { minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginTop: 5 },
-  profileButtonText: { fontSize: 14, fontWeight: '800' },
-  profileRetry: { fontSize: 12, fontWeight: '700', textAlign: 'center', paddingVertical: 6 },
 });

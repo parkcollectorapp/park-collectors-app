@@ -2,6 +2,7 @@ import React, { type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
+import { KeyboardAwareScrollViewCompat } from '@/components/KeyboardAwareScrollViewCompat';
 
 const starPositions = [
   { top: '5%', left: '12%', size: 2 },
@@ -18,9 +19,11 @@ const starPositions = [
 export function AppPage({
   children,
   contentStyle,
+  keyboardAware = false,
 }: {
   children: ReactNode;
   contentStyle?: ViewStyle;
+  keyboardAware?: boolean;
 }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -47,17 +50,32 @@ export function AppPage({
           />
         ))}
       </View>
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: top, paddingBottom: bottom },
-          contentStyle,
-        ]}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {children}
-      </ScrollView>
+      {keyboardAware ? (
+        <KeyboardAwareScrollViewCompat
+          contentContainerStyle={[
+            styles.content,
+            { paddingTop: top, paddingBottom: bottom },
+            contentStyle,
+          ]}
+          bottomOffset={24}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {children}
+        </KeyboardAwareScrollViewCompat>
+      ) : (
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            { paddingTop: top, paddingBottom: bottom },
+            contentStyle,
+          ]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {children}
+        </ScrollView>
+      )}
     </View>
   );
 }

@@ -82,7 +82,7 @@ export default function SignInScreen() {
   };
 
   return (
-    <AppPage contentStyle={styles.page}>
+    <AppPage contentStyle={styles.page} keyboardAware>
       <BrandHeader title="Welcome back" subtitle="Sign in to your collector account." />
       <View style={[styles.form, { backgroundColor: colors.card, borderColor: colors.border }]}>
         {verificationRequired ? (
@@ -176,11 +176,11 @@ export default function SignInScreen() {
           <Text style={[styles.linkText, { color: colors.primary }]}>Back</Text>
         </Pressable>
       </Link>
-      <Text style={[styles.note, { color: colors.mutedForeground }]}>
-        New members can create a free account on the Park Collectors website.
-      </Text>
-      <Pressable accessibilityRole="button" onPress={() => void openWebsite('/sign-up')} testID="sign-in-create-account">
+      <Pressable accessibilityRole="button" onPress={() => router.push('/sign-up')} testID="sign-in-create-account">
         <Text style={[styles.linkText, { color: colors.primary }]}>Create an account</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/account-deletion')} testID="sign-in-account-deletion">
+        <Text style={[styles.note, { color: colors.mutedForeground }]}>Request account deletion</Text>
       </Pressable>
     </AppPage>
   );
