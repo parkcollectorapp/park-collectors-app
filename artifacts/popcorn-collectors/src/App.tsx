@@ -78,6 +78,7 @@ import { BucketAwardRibbon } from '@/components/BucketAwardRibbon';
 import './collection-details.css';
 import './bucket-detail.css';
 import { AccountMembership, FreeAccessNote } from '@/components/Membership';
+import { safeGetSessionStorageItem } from '@/lib/browserStorage';
 
 import { ProfileShelfTabs } from '@/components/ProfileShelfTabs';
 import { CollectorRankingsView } from '@/components/CollectorRankings';
@@ -939,8 +940,8 @@ function SignupGate() {
     try { return JSON.parse(sessionStorage.getItem('collector-signup-profile') ?? '{}'); }
     catch { return {}; }
   });
-  const [confirmed, setConfirmed] = useState(() => validTradingAgreement(agreement) && Boolean(sessionStorage.getItem('collector-signup-profile')));
-  const [continueToClerk, setContinueToClerk] = useState(() => validTradingAgreement(agreement) && Boolean(sessionStorage.getItem('collector-signup-profile')));
+  const [confirmed, setConfirmed] = useState(() => validTradingAgreement(agreement) && Boolean(safeGetSessionStorageItem('collector-signup-profile')));
+  const [continueToClerk, setContinueToClerk] = useState(() => validTradingAgreement(agreement) && Boolean(safeGetSessionStorageItem('collector-signup-profile')));
   const [values, setValues] = useState(() => {
     try {
       const value = sessionStorage.getItem('collector-signup-profile');
@@ -990,7 +991,7 @@ function SignInPage() {
 function HomeRedirect() {
   const { isSignedIn } = useUser();
   const {data:profile}=useGetMyProfile({query:{queryKey:getGetMyProfileQueryKey(),enabled:Boolean(isSignedIn),retry:false}});
-  if (isSignedIn && sessionStorage.getItem('collector-signup-profile')) return <Redirect to="/account" />;
+  if (isSignedIn && safeGetSessionStorageItem('collector-signup-profile')) return <Redirect to="/account" />;
   return isSignedIn ? <MemberHome name={profile?.name}/> : <LandingPage />;
 }
 function ProtectedAccount({ children }: { children: ReactNode }) { return <><Show when="signed-in">{children}</Show><Show when="signed-out"><div className="signed-out-panel surface"><LockKeyhole /><h2 className="story">Your cabinet is just for you</h2><p>Sign in to keep your collection, wish list, and account settings close.</p><Link href="/sign-in" className="button-gold">Sign in to continue</Link></div></Show></>; }
