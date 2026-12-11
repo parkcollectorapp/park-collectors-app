@@ -58,7 +58,7 @@ import type { Bucket, Listing, ListingInput, ProfileInput } from '@workspace/api
 import { AccountNotifications } from '@/components/AccountNotifications';
 import { PushOwnerSync } from '@/components/PushOwnerSync';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation, useParams, useSearch } from 'wouter';
-import { ErrorBoundary, type ErrorFallbackProps } from '@/components/error-boundary';
+import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ContactSection } from '@/components/ContactSection';
@@ -1071,10 +1071,6 @@ function Router() {
   </Switch></Suspense></>;
 }
 
-function BackgroundTaskFallback(_props: ErrorFallbackProps) {
-  return null;
-}
-
 function SessionQueries() {
   const { isLoaded, user } = useUser();
   const [, setLocation] = useLocation();
@@ -1106,7 +1102,7 @@ function SessionQueries() {
     return created;
   }, [identity, setLocation]);
   useEffect(() => () => client.clear(), [client]);
-  return <QueryClientProvider key={identity} client={client}><TooltipProvider><ErrorBoundary FallbackComponent={BackgroundTaskFallback}><PushOwnerSync identity={identity} /></ErrorBoundary><ErrorBoundary FallbackComponent={BackgroundTaskFallback}><MemberUsageTracker /></ErrorBoundary><Router /><TriviaTuesdayGate /><Toaster /></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider key={identity} client={client}><TooltipProvider><PushOwnerSync identity={identity} /><MemberUsageTracker /><Router /><TriviaTuesdayGate /><Toaster /></TooltipProvider></QueryClientProvider>;
 }
 
 function ClerkProviderWithRoutes() {
