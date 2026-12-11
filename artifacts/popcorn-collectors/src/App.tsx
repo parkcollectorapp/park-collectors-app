@@ -1071,7 +1071,7 @@ function Router() {
   </Switch></Suspense></>;
 }
 
-function PushOwnerSyncFallback(_props: ErrorFallbackProps) {
+function BackgroundTaskFallback(_props: ErrorFallbackProps) {
   return null;
 }
 
@@ -1106,7 +1106,7 @@ function SessionQueries() {
     return created;
   }, [identity, setLocation]);
   useEffect(() => () => client.clear(), [client]);
-  return <QueryClientProvider key={identity} client={client}><TooltipProvider><ErrorBoundary FallbackComponent={PushOwnerSyncFallback}><PushOwnerSync identity={identity} /></ErrorBoundary><MemberUsageTracker /><Router /><TriviaTuesdayGate /><Toaster /></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider key={identity} client={client}><TooltipProvider><ErrorBoundary FallbackComponent={BackgroundTaskFallback}><PushOwnerSync identity={identity} /></ErrorBoundary><ErrorBoundary FallbackComponent={BackgroundTaskFallback}><MemberUsageTracker /></ErrorBoundary><Router /><TriviaTuesdayGate /><Toaster /></TooltipProvider></QueryClientProvider>;
 }
 
 function ClerkProviderWithRoutes() {
