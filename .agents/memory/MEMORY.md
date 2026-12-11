@@ -17,6 +17,7 @@
 - [Member messaging privacy](member-messaging-policy.md) — members-only private chats; independent of wishlist privacy; blocking stops both directions and reports go to the owner.
 - [Notification navigation](notification-navigation-policy.md) — Notifications opens private alert history; preferences remain a separate Account destination.
 - [Dependency validation](dependency-validation.md) — rebuild shared declarations after validation-library upgrades before diagnosing downstream type errors.
+- [React Query bundling](react-query-bundling.md) — production web bundles must share one QueryClient context across the app and workspace-generated hooks.
 - [Marketplace payout policy](marketplace-payout-policy.md) — seller pays $5/bucket plus 2.99% + $0.30; calculated shipping; Stripe release only after delivery.
 - [Marketplace display](marketplace-display-policy.md) — one entry per bucket design, with separate seller listings underneath; never merge listing records.
 - [Marketplace offers](marketplace-offers-policy.md) — private item-price negotiations; acceptance uses platform checkout, not payment or a reservation.
