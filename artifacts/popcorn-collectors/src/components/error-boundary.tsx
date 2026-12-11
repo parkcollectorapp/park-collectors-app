@@ -3,10 +3,12 @@ import {
   type ComponentType,
   type ErrorInfo,
   type ReactNode,
+  useState,
 } from 'react';
 
 export interface ErrorFallbackProps {
   error: Error;
+  componentStack: string;
   resetError: () => void;
 }
 
@@ -19,6 +21,7 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   error: Error | null;
+  componentStack: string;
 }
 
 function toError(value: unknown): Error {
@@ -35,7 +38,23 @@ function toError(value: unknown): Error {
   }
 }
 
-function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
+function DefaultFallback({ error, componentStack, resetError }: ErrorFallbackProps) {
+  const [copied, setCopied] = useState(false);
+  const errorType = /^[A-Za-z][A-Za-z0-9]{0,39}$/.test(error.name) ? error.name : 'Error';
+  const diagnosticDetails = [
+    `Error type: ${errorType}`,
+    componentStack.trim(),
+  ].filter(Boolean).join('\n');
+
+  const copyDiagnostics = async () => {
+    try {
+      await navigator.clipboard.writeText(diagnosticDetails);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gray-50 p-6">
       <div className="max-w-lg w-full text-center">
@@ -59,6 +78,24 @@ function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
         >
           Try again
         </button>
+        <details className="mt-4 text-left">
+          <summary className="cursor-pointer text-sm text-gray-600">
+            Technical details
+          </summary>
+          <pre
+            className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-gray-100 p-3 text-left text-xs text-gray-800"
+            data-testid="error-diagnostic-details"
+          >
+            {diagnosticDetails || 'No component details were captured.'}
+          </pre>
+          <button
+            type="button"
+            onClick={() => void copyDiagnostics()}
+            className="mt-2 rounded border border-gray-300 px-3 py-2 text-sm text-gray-700"
+          >
+            {copied ? 'Copied' : 'Copy technical details'}
+          </button>
+        </details>
       </div>
     </div>
   );
@@ -68,10 +105,10 @@ export class ErrorBoundary extends Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
 > {
-  state: ErrorBoundaryState = { error: null };
+  state: ErrorBoundaryState = { error: null, componentStack: '' };
 
   static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
-    return { error: toError(error) };
+    return { error: toError(error), componentStack: '' };
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo): void {
@@ -80,6 +117,7 @@ export class ErrorBoundary extends Component<
       toError(error),
       info.componentStack,
     );
+    this.setState({ componentStack: info.componentStack ?? '' });
   }
 
   componentDidUpdate(prevProps: ErrorBoundaryProps): void {
@@ -92,7 +130,7 @@ export class ErrorBoundary extends Component<
   }
 
   resetError = (): void => {
-    this.setState({ error: null });
+    this.setState({ error: null, componentStack: '' });
   };
 
   render(): ReactNode {
@@ -101,6 +139,12 @@ export class ErrorBoundary extends Component<
       return this.props.children;
     }
     const Fallback = this.props.FallbackComponent ?? DefaultFallback;
-    return <Fallback error={error} resetError={this.resetError} />;
+    return (
+      <Fallback
+        error={error}
+        componentStack={this.state.componentStack}
+        resetError={this.resetError}
+      />
+    );
   }
 }
