@@ -12,6 +12,7 @@ import catalog from "./catalogData";
 import { catalogDesigns } from "./catalogDesigns";
 import { dollywoodChapelStory } from "../data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../data/nightFlightBioluminatorStory";
+import { monsterHunterAirouStory } from "../data/monsterHunterAirouStory";
 
 test("the BDX Droid guide matches the supplied two-park release dates and prices", () => {
   const disneyland = catalog.find(record => record.id === "336");
@@ -112,6 +113,21 @@ test("the NightFlight page uses the supplied release facts and rich collector gu
   assert.match(nightFlightBioluminatorStory, /not a confirmed win/i);
   assert.match(nightFlightBioluminatorStory, /not verified completed-sale prices/i);
   assert.match(bucket.releaseHistory[0].notes, /exact first-sale date unconfirmed/i);
+});
+
+test("the Monster Hunter Airou page uses the supplied USJ release and collector details", () => {
+  const id = "universal-japan-monster-hunter-airou";
+  const bucket = catalog.find(record => record.id === id);
+  assert.ok(bucket);
+  assert.equal(bucket.releaseDate, "2023-01-20");
+  assert.equal(bucket.datePrecision, "Exact date");
+  assert.match(bucket.park, /near Playing with Curious George/);
+  assert.match(bucket.notes, /¥4,000 including caramel popcorn/);
+  assert.equal(originalPrices[id], "¥4,000 (includes caramel popcorn)");
+  assert.match(monsterHunterAirouStory, /ふりふり♪アイルーポップコーンバケツ/);
+  assert.match(monsterHunterAirouStory, /arms, legs, and tail swing/);
+  assert.match(monsterHunterAirouStory, /No current resale range is supplied/);
+  assert.match(monsterHunterAirouStory, /game\.watch\.impress\.co\.jp/);
 });
 
 test("Gravestone and pumpkin merges preserve choices, details and releases, and exclusions stay removed", async () => {
@@ -239,6 +255,10 @@ test("Behind the Bucket story bundle syncs supplied stories and leaves omitted b
     assert.equal(
       (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='us-dollywood-nightflight-bioluminator-bucket-2026'")).rows[0].behind_bucket_story,
       nightFlightBioluminatorStory,
+    );
+    assert.equal(
+      (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='universal-japan-monster-hunter-airou'")).rows[0].behind_bucket_story,
+      monsterHunterAirouStory,
     );
     const {rows:[figment]} = await client.query("SELECT behind_bucket_story FROM buckets WHERE id='369'");
     assert.match(figment.behind_bucket_story, /app's \$65 preorder/);

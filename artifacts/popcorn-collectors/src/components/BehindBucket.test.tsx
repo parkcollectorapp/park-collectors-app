@@ -8,8 +8,29 @@ import stories from "../../../api-server/src/data/behindBucketStories.json";
 import { baymaxMochiStory } from "../../../api-server/src/data/baymaxMochiStory";
 import { dollywoodChapelStory } from "../../../api-server/src/data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../../../api-server/src/data/nightFlightBioluminatorStory";
+import { monsterHunterAirouStory } from "../../../api-server/src/data/monsterHunterAirouStory";
 
 describe("BehindBucket", () => {
+  it("renders the Monster Hunter Airou collector profile and source-grounded details", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, {
+      story: monsterHunterAirouStory,
+      placement: "story",
+    }));
+    for (const detail of [
+      "Furi Furi",
+      "January 20, 2023",
+      "¥4,000, including caramel popcorn",
+      "movable arms, legs, and tail",
+      "near Playing with Curious George",
+      "No current resale range is supplied",
+    ]) {
+      expect(story).toContain(detail);
+    }
+    expect(story).toContain("<h3>Collector&#x27;s Snapshot</h3>");
+    expect(story).toContain("<h3>Buying Checklist</h3>");
+    expect(story).not.toContain("<h3>Collector&#x27;s Score</h3>");
+  });
+
   it("renders the supplied Beauty and the Beast Enchanted Rose story", () => {
     const story = renderToStaticMarkup(createElement(BehindBucket, {
       story: beautyAndBeastEnchantedRoseStory,
