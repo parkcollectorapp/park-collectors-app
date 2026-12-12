@@ -117,7 +117,7 @@ const confirmCopy: Partial<Record<OrderActionName, string>> = {
   confirm_delivery: 'Confirm you have checked the carrier tracking and it shows delivered. No funds are transferred until you release them separately.',
   release: 'Release the seller payout now? This transfers funds from the platform Stripe balance.',
   refund: 'Refund the buyer in full? Refunds may take several days and can show as pending.',
-  cancel: 'Cancel this checkout? Any open Stripe checkout session will be expired first.',
+  cancel: 'Cancel this unpaid checkout? Any open Stripe checkout session will be expired and the held inventory returned.',
   restore_deadline: 'Keep this paid order active and give the current seller ten more days to ship? The app will verify Stripe has no pending or completed refund first. The payment, seller assignment, and buyer-confirmed payout hold will remain unchanged.',
   archive_external: 'Move this paid order to Past orders based on your confirmation that it was delivered and paid outside the app? This records an owner archive only. It will not change delivery or Stripe payout fields and will not move money.',
   restore_external_archive: 'Remove the manual archive record? The order will return to Current orders unless its delivery and Stripe payout are already recorded.',
@@ -193,6 +193,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     {isOwner && (order.transferId || order.refundId) && <p className="order-meta">{order.transferId && `Transfer ${order.transferId}`} {order.refundId && `Refund ${order.refundId}`}</p>}
     {order.state === 'refund_pending' && cancelStatus === 'none' && <p className="market-warning">Refund requested with Stripe. It may take several days to complete.</p>}
     {order.manuallyArchived && <p className="order-meta" data-testid={`text-external-archive-${order.id}`}>Owner-archived as completed outside the app. This does not record or change a Stripe payout.</p>}
+    {order.state === 'listed' && role.isSeller && <p className="order-meta" data-testid={`text-unpaid-inventory-hold-${order.id}`}>Inventory is held while checkout is open. Cancel this unpaid checkout to expire the payment session and return the items to your listings. The buyer’s delivery address stays hidden until payment is confirmed.</p>}
     {['refund_failed', 'partial_refund_review', 'disputed'].includes(order.state) && <p className="market-warning">Funds release is blocked. The owner must review this payment in Stripe and resolve the refund or dispute.</p>}
     <DeliveryIssueNotice order={order} />
     {role.isBuyer && <DeliveryDecision key={order.state} order={order} canAccept={allActions.includes('receive')} canReport={allActions.includes('report_issue')} pending={act.isPending} run={run} contactSeller={['paid', 'shipped', 'delivered', 'released'].includes(order.state)} />}

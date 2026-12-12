@@ -143,7 +143,7 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     LEFT JOIN seller_reviews r ON r.order_id=o.id
     LEFT JOIN order_delivery_issues i ON i.order_id=o.id
     WHERE ($2::boolean OR o.buyer_id=$1 OR o.seller_id=$1)
-      AND ($3::text IS NOT NULL OR o.state <> 'listed')
+      AND ($3::text IS NOT NULL OR o.state <> 'listed' OR o.seller_id=$1 OR $2::boolean)
       AND ($3::text IS NULL OR o.id=$3)
     ORDER BY o.created_at DESC`, [viewer.id,viewer.admin,orderId ?? null]);
   return rows.map(row => ({
@@ -174,7 +174,7 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
       (row.delivery_confirmed_by === row.buyer_id ||
         (row.buyer_email && row.delivery_confirmed_by === guestBuyerScope(row.buyer_email)))),
     carrier: row.carrier, trackingNumber: row.tracking_number, transferId: row.transfer_id,
-    refundId: row.refund_id, shippingDetails: row.shipping_details,
+     refundId: row.refund_id, shippingDetails: row.state === "listed" ? null : row.shipping_details,
     deliveryIssue: row.issue_reported_at ? {category:row.issue_category,details:row.issue_details,
       reportedAt:row.issue_reported_at.toISOString(),resolvedAt:row.issue_resolved_at?.toISOString()??null,resolution:row.issue_resolution} : null,
     canReview: viewer.id === row.buyer_id && row.buyer_id !== row.seller_id && !row.review_id &&

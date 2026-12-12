@@ -70,6 +70,7 @@ describe('marketplace money', () => {
     expect(availableActions('shipped', buyer)).toEqual(['receive', 'report_issue']);
     expect(availableActions('delivered', buyer)).toEqual(['receive', 'report_issue']);
     expect(availableActions('released', buyer)).toEqual(['report_issue']);
+    expect(availableActions('listed', seller)).toEqual(['cancel']);
     expect(availableActions('shipped', buyer, true)).toEqual([]);
     expect(availableActions('delivered', owner, true)).toEqual(['refund', 'resolve_issue']);
     expect(availableActions('shipped', owner)).toEqual(['confirm_delivery', 'refund']);

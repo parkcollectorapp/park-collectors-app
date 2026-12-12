@@ -41,7 +41,7 @@ export function availableActions(state: string, role: OrderRole, issueOpen = fal
   return out;
 }
 export const stateLabels: Record<string, string> = {
-  listed: 'Awaiting checkout', reserved: 'Checkout reserved', paid: 'Paid, awaiting shipment', shipped: 'Shipped',
+  listed: 'Unpaid checkout · inventory held', reserved: 'Checkout reserved', paid: 'Paid, awaiting shipment', shipped: 'Shipped',
   delivered: 'Delivered, awaiting release', released: 'Funds released to seller', canceled: 'Canceled',
   refund_pending: 'Refund pending', refunded: 'Refunded', disputed: 'Disputed',
   refund_failed: 'Refund failed — owner review needed', partial_refund_review: 'Partial refund — owner review needed',
