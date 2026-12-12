@@ -37,13 +37,20 @@ describe('in-app order tracking', () => {
     expect(hook.refetch).toHaveBeenCalled();
     expect(hook.use.mock.calls[0][1].query).toMatchObject({ enabled: true, refetchInterval: 300_000, retry: false });
   });
-  it('does not mistake a label or carrier status for receipt confirmation', () => {
+  it('shows carrier delivery separately from the buyer confirmation', () => {
     hook.result = { data: { ...progress, status: 'delivered' } };
     render(<OrderTracking order={{ ...order, state: 'paid' }} />);
-    expect(screen.getByText(/awaiting shipment confirmation/)).toBeTruthy();
-    expect(screen.getByText('Delivered')).toBeTruthy();
-    expect(screen.getByText(/do not confirm receipt or release seller funds/)).toBeTruthy();
+    expect(screen.getByText('Carrier reports delivered — buyer confirmation pending')).toBeTruthy();
+    expect(screen.queryByText(/awaiting shipment confirmation/)).toBeNull();
+    expect(screen.getByText(/confirm only after receiving and inspecting the item/)).toBeTruthy();
+    expect(screen.getByText(/does not release seller funds/)).toBeTruthy();
     expect(screen.queryByText('Receipt confirmed for this order.')).toBeNull();
+  });
+  it('keeps shipment-confirmation guidance when tracking has not reported delivery', () => {
+    hook.result = { data: progress };
+    render(<OrderTracking order={{ ...order, state: 'paid' }} />);
+    expect(screen.getByText(/awaiting shipment confirmation/)).toBeTruthy();
+    expect(screen.getByText('In transit')).toBeTruthy();
   });
   it('disables lookups without tracking and explains the waiting state', () => {
     render(<OrderTracking order={{ ...order, carrier: null, trackingNumber: null }} />);

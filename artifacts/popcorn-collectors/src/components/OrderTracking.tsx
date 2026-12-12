@@ -21,18 +21,20 @@ export function OrderTracking({ order }: { order: Pick<MarketplaceOrder, 'id' | 
     refetchIntervalInBackground: false, retry: false,
   } });
   const progress = tracking.data;
+  const carrierDeliveredPendingConfirmation = progress?.status === 'delivered'
+    && !progress.testMode && !['delivered', 'released'].includes(order.state);
   return <section className="order-tracking" aria-label="Shipment tracking" data-testid={`tracking-order-${order.id}`}>
     <h4><Truck size={18} aria-hidden="true" /> Shipment tracking</h4>
     {order.carrier && <p><strong>Carrier:</strong> {order.carrier}</p>}
     {number ? <>
       <p><strong>Tracking number:</strong> <span className="order-tracking-number">{number}</span></p>
-      {order.state === 'paid' && <p className="order-meta">Label or tracking added — awaiting shipment confirmation. A shipping label alone does not mean the package has shipped.</p>}
+      {order.state === 'paid' && !carrierDeliveredPendingConfirmation && <p className="order-meta">Label or tracking added — awaiting shipment confirmation. A shipping label alone does not mean the package has shipped.</p>}
       {(order.state === 'delivered' || order.state === 'released') && <p className="order-meta">Receipt confirmed for this order.</p>}
       {tracking.isLoading && <p role="status">Loading carrier updates…</p>}
       {tracking.isError && <p role="alert">Carrier updates are temporarily unavailable. Please try again shortly.</p>}
       {progress && <div className="order-tracking-progress" aria-live="polite">
         {progress.testMode && <p className="market-warning">Test tracking — these are simulated carrier updates, not a live shipment.</p>}
-        <p className="order-tracking-status"><strong>{STATUS[progress.status] ?? 'Carrier update'}</strong></p>
+        <p className="order-tracking-status"><strong>{carrierDeliveredPendingConfirmation ? 'Carrier reports delivered — buyer confirmation pending' : STATUS[progress.status] ?? 'Carrier update'}</strong></p>
         {progress.estimatedDelivery && <p><strong>Estimated arrival:</strong> {displayDate(progress.estimatedDelivery)} (carrier estimate)</p>}
         {progress.message && <p className="order-meta">{progress.message}</p>}
         {progress.events.length > 0 && <details className="order-tracking-history" open>
@@ -51,7 +53,9 @@ export function OrderTracking({ order }: { order: Pick<MarketplaceOrder, 'id' | 
       <button type="button" className="button-quiet order-tracking-link" onClick={() => { void tracking.refetch(); }} disabled={tracking.isFetching}>
         <RefreshCw size={14} aria-hidden="true" /> {tracking.isFetching ? 'Checking tracking…' : 'Refresh tracking'}
       </button>
-      <p className="order-meta">Carrier updates do not confirm receipt or release seller funds. The buyer still confirms receipt in the order.</p>
+      <p className="order-meta">{carrierDeliveredPendingConfirmation
+        ? 'The buyer should confirm only after receiving and inspecting the item. Carrier tracking does not release seller funds.'
+        : 'Carrier updates do not confirm receipt or release seller funds. The buyer still confirms receipt in the order.'}</p>
     </> : <p className="order-meta">Tracking hasn’t been added yet. It will appear here when the seller adds tracking or purchases a shipping label.</p>}
   </section>;
 }
