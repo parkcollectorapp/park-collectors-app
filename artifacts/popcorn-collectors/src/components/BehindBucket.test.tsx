@@ -9,8 +9,34 @@ import { baymaxMochiStory } from "../../../api-server/src/data/baymaxMochiStory"
 import { dollywoodChapelStory } from "../../../api-server/src/data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../../../api-server/src/data/nightFlightBioluminatorStory";
 import { monsterHunterAirouStory } from "../../../api-server/src/data/monsterHunterAirouStory";
+import { alienPizzaPlanetTruckStory } from "../../../api-server/src/data/alienPizzaPlanetTruckStory";
 
 describe("BehindBucket", () => {
+  it("renders the Alien Pizza Planet Truck page with both park releases and caveated estimates", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, {
+      story: alienPizzaPlanetTruckStory,
+      placement: "story",
+    }));
+    const sidebar = renderToStaticMarkup(createElement(BehindBucket, {
+      story: alienPizzaPlanetTruckStory,
+      placement: "sidebar",
+    }));
+    for (const detail of [
+      "April 26, 2024, during Pixar Fest",
+      "June 10, 2024, at Disney&#x27;s Hollywood Studios",
+      "$27.79",
+      "$24.59",
+      "4.8 out of 5",
+      "not verified completed-sale prices",
+    ]) {
+      expect(story).toContain(detail);
+    }
+    expect(story).toContain("<h3>Design Highlights</h3>");
+    expect(story).toContain("<h3>Buying Checklist</h3>");
+    expect(sidebar).toContain("<h3>Preservation Tips</h3>");
+    expect(sidebar).toContain("<h3>Display Tips</h3>");
+  });
+
   it("renders the Monster Hunter Airou collector profile and source-grounded details", () => {
     const story = renderToStaticMarkup(createElement(BehindBucket, {
       story: monsterHunterAirouStory,

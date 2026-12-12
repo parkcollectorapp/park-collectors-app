@@ -1447,7 +1447,7 @@
     "datePrecision": "Event start",
     "destination": "Disneyland Resort",
     "park": "Disney California Adventure",
-    "notes": "Pixar Fest release",
+    "notes": "Pixar Fest release; the truck has a light-up rooftop rocket and headlights, working wheels, wind-up movement, a removable Little Green Alien, and opening cab-roof and truck-bed compartments.",
     "verification": "Moderate",
     "characters": [
       "Sulley"
@@ -1628,12 +1628,14 @@
     "notes": "Holiday release",
     "verification": "Moderate",
     "characters": [
-      "Alien"
+      "Little Green Alien"
     ],
     "seasons": [
       "Christmas"
     ],
-    "festivals": [],
+    "festivals": [
+      "Pixar Fest"
+    ],
     "owned": false,
     "imageUrl": "/api/storage/public-objects/bucket-photos/83.jpg",
     "releaseHistory": []
@@ -4771,10 +4773,10 @@
     "datePrecision": "Exact",
     "destination": "Walt Disney World",
     "park": "Disney's Hollywood Studios",
-    "notes": "Pixar-themed release",
+    "notes": "Walt Disney World's June 10, 2024 general-park release at Disney's Hollywood Studios; not a separate Pixar Fest event. The design has a light-up rooftop rocket and headlights, working wheels, wind-up movement, a removable Little Green Alien, and opening cab-roof and truck-bed compartments.",
     "verification": "Strong",
     "characters": [
-      "Alien"
+      "Little Green Alien"
     ],
     "seasons": [],
     "festivals": [],

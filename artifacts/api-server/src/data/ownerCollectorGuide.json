@@ -2,7 +2,7 @@
   "source": "Owner's collector guide data",
   "asOf": "2026-10-24",
   "provisionalOverallRatings": ["367", "368", "369"],
-  "ratingsAsOf": { "369": "2026-11-12", "us-dollywood-nightflight-bioluminator-bucket-2026": "2026-11-27" },
+  "ratingsAsOf": { "369": "2026-11-12", "us-dollywood-nightflight-bioluminator-bucket-2026": "2026-11-27", "246": "2026-12-12" },
   "ratings": {
     "us-dollywood-nightflight-bioluminator-bucket-2026": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.6 },
     "369": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": null, "collectorValuePotential": 4, "overallRating": 4.8 },
@@ -26,7 +26,8 @@
     "312": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.4 },
     "311": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.4 },
     "313": { "designAppeal": 4, "overallAssessment": 4, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.2 },
-    "309": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 4.9 }
+    "309": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 4.9 },
+    "246": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 4.8 }
   },
   "marketValues": {
     "208": { "low": 55, "high": 75, "method": "Owner-supplied condition guide: Mint/New $55–75; Excellent $45–54; Very Good $36–44; Good $28–35; Fair under $28." },

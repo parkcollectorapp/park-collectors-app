@@ -81,6 +81,12 @@ test("real detail/catalog response schemas preserve grouped owner scores and con
       assert.equal(bdx.marketValue?.method, guide.marketValues[bucketId as keyof typeof guide.marketValues].method);
       assert.equal(bdx.marketValue?.asOf.toISOString().slice(0, 10), "2026-12-08");
     }
+    const pizzaPlanet = GetBucketResponse.parse(await (await fetch(`${base}/collectors/buckets/246`)).json());
+    assert.equal(pizzaPlanet.id, "235");
+    assert.equal(pizzaPlanet.originalPrice, originalPrices["246"]);
+    assert.equal(pizzaPlanet.aiRatings?.overallRating, 4.8);
+    assert.ok(pizzaPlanet.behindBucketStory?.includes("The supplied profile gives the Walt Disney World edition"));
+    assert.deepEqual(pizzaPlanet.releases.map(release => release.id), ["235", "246"]);
     const response = await fetch(`${base}/collectors/buckets`);
     assert.equal(response.status, 200, await response.clone().text());
     const rows = GetBucketsResponse.parse(await response.json());

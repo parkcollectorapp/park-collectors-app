@@ -62,7 +62,7 @@ test("owner guide overrides only specified releases, including grouped design pa
 });
 
 test("release-specific guide scores preserve the earlier tin guide and decimal categories", () => {
-  assert.equal(Object.keys(ownerGuide.ratings).length, 23);
+  assert.equal(Object.keys(ownerGuide.ratings).length, 24);
   assert.equal(Object.keys(ownerGuide.marketValues).length, 21);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "219")?.overallRating, 4.5);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "309")?.overallRating, 4.9);
@@ -91,6 +91,19 @@ test("release-specific guide scores preserve the earlier tin guide and decimal c
     });
   }
   assert.equal(Object.hasOwn(ownerGuide.marketValues, "200"), false);
+});
+
+test("the 2024 Alien Pizza Planet Truck guide keeps its WDW score release-specific", () => {
+  const truck = getAiRatingsForDesign("235", ["235", "246"]);
+  assert.ok(truck && "source" in truck);
+  assert.deepEqual(
+    [truck.designAppeal, truck.overallAssessment, truck.rarityLimitedProduction,
+      truck.interactiveFeatures, truck.collectorValuePotential, truck.overallRating],
+    [5, 5, 4, 5, 5, 4.8],
+  );
+  assert.equal(truck.source, "Owner's collector guide data");
+  assert.equal(truck.generatedAt, "2026-12-12T00:00:00.000Z");
+  assert.equal(Object.hasOwn(ownerGuide.marketValues, "246"), false);
 });
 
 test("NightFlight uses the supplied owner-guide score with its own date", () => {

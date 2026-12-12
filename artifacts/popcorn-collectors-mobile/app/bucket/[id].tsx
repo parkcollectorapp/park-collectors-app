@@ -10,6 +10,49 @@ import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform } from 'react-native';
 
+const GUIDE_HEADINGS = new Set([
+  "Collector's Snapshot",
+  'One-Liner',
+  'The Story',
+  'Design Highlights',
+  'Why This Bucket Matters',
+  'Did You Know?',
+  'Buying Checklist',
+  'Preservation Tips',
+  'Display Tips',
+  "Collector's Score",
+  'Estimated Market Value',
+  'Source Note',
+]);
+
+function CollectorGuide({ story, colors }: { story: string; colors: ReturnType<typeof useColors> }) {
+  const blocks = story.trim().split(/\n\s*\n+/).map(block => block.trim()).filter(Boolean);
+  return (
+    <View style={[styles.guide, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <Text style={[styles.label, { color: colors.primary }]}>COLLECTOR GUIDE</Text>
+      {blocks.map((block, index) => {
+        if (GUIDE_HEADINGS.has(block)) {
+          return <Text key={`heading-${index}`} style={[styles.guideHeading, { color: colors.foreground }]}>{block}</Text>;
+        }
+        const lines = block.split('\n').map(line => line.trim()).filter(Boolean);
+        if (lines.length && lines.every(line => line.startsWith('- '))) {
+          return (
+            <View key={`list-${index}`} style={styles.guideList}>
+              {lines.map((line, lineIndex) => (
+                <View key={`item-${lineIndex}`} style={styles.guideBulletRow}>
+                  <Text style={[styles.guideBullet, { color: colors.primary }]}>•</Text>
+                  <Text style={[styles.guideParagraph, { color: colors.foreground }]}>{line.slice(2)}</Text>
+                </View>
+              ))}
+            </View>
+          );
+        }
+        return <Text key={`paragraph-${index}`} style={[styles.guideParagraph, { color: colors.foreground }]}>{block}</Text>;
+      })}
+    </View>
+  );
+}
+
 export default function BucketDetailScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -86,6 +129,9 @@ export default function BucketDetailScreen() {
                 <Text style={[styles.body, { color: colors.foreground }]}>{bucket.data.rareFact}</Text>
               </View>
             ) : null}
+            {bucket.data.behindBucketStory ? (
+              <CollectorGuide story={bucket.data.behindBucketStory} colors={colors} />
+            ) : null}
           </>
         )}
       </ScrollView>
@@ -104,4 +150,10 @@ const styles = StyleSheet.create({
   info: { padding: 15, gap: 6, borderWidth: 1, borderRadius: 16 },
   label: { fontSize: 9, letterSpacing: 1.25, fontWeight: '800' },
   body: { fontSize: 13, lineHeight: 20 },
+  guide: { padding: 16, gap: 12, borderWidth: 1, borderRadius: 16 },
+  guideHeading: { fontFamily: 'Georgia', fontSize: 17, lineHeight: 23, marginTop: 4 },
+  guideList: { gap: 8 },
+  guideBulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  guideBullet: { fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  guideParagraph: { flex: 1, fontSize: 14, lineHeight: 21 },
 });

@@ -13,6 +13,7 @@ import { catalogDesigns } from "./catalogDesigns";
 import { dollywoodChapelStory } from "../data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../data/nightFlightBioluminatorStory";
 import { monsterHunterAirouStory } from "../data/monsterHunterAirouStory";
+import { alienPizzaPlanetTruckStory } from "../data/alienPizzaPlanetTruckStory";
 
 test("the BDX Droid guide matches the supplied two-park release dates and prices", () => {
   const disneyland = catalog.find(record => record.id === "336");
@@ -259,6 +260,10 @@ test("Behind the Bucket story bundle syncs supplied stories and leaves omitted b
     assert.equal(
       (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='universal-japan-monster-hunter-airou'")).rows[0].behind_bucket_story,
       monsterHunterAirouStory,
+    );
+    assert.equal(
+      (await client.query("SELECT behind_bucket_story FROM buckets WHERE id='235'")).rows[0].behind_bucket_story,
+      alienPizzaPlanetTruckStory,
     );
     const {rows:[figment]} = await client.query("SELECT behind_bucket_story FROM buckets WHERE id='369'");
     assert.match(figment.behind_bucket_story, /app's \$65 preorder/);
