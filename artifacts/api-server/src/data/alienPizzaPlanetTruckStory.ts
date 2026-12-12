@@ -1,23 +1,5 @@
 export const alienPizzaPlanetTruckStory = `The 2024 Alien Pizza Planet Truck Popcorn Bucket turns a familiar Toy Story vehicle into an interactive collectible. Its yellow, weathered truck body, rooftop rocket, Pizza Planet markings, illuminated details, and removable Little Green Alien bring the movie-inspired vehicle to life as a popcorn container.
 
-Collector's Snapshot
-
-- Design: Alien Pizza Planet Truck Popcorn Bucket
-- Year: 2024
-- Character: Little Green Alien
-- Theme: Toy Story, Pizza Planet, and Pixar
-- Disneyland Resort debut: April 26, 2024, during Pixar Fest
-- Walt Disney World debut: June 10, 2024, at Disney's Hollywood Studios
-- Disneyland Resort reported original price: $27.79
-- Walt Disney World reported original price: $24.59
-- Purchase limit: Two per person, per transaction
-- Carrying strap: Pizza Planet-themed
-- Walt Disney World release: General park release, not a separate Pixar Fest event
-
-One-Liner
-
-“A weathered yellow delivery truck brings Pixar nostalgia, light-up details, and a rolling Little Green Alien to the popcorn bucket shelf.”
-
 The Story
 
 The Pizza Planet truck first appeared in Toy Story and later became a familiar hidden reference across Pixar films. In 2024, Disney turned the recognizable yellow vehicle into an interactive popcorn bucket, with a Little Green Alien riding in the truck.

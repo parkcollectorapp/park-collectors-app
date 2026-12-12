@@ -23,14 +23,15 @@ describe("BehindBucket", () => {
     }));
     for (const detail of [
       "April 26, 2024, during Pixar Fest",
-      "June 10, 2024, at Disney&#x27;s Hollywood Studios",
-      "$27.79",
-      "$24.59",
       "4.8 out of 5",
       "not verified completed-sale prices",
     ]) {
       expect(story).toContain(detail);
     }
+    expect(story).toContain("June 10, 2024, with a release at Disney&#x27;s Hollywood Studios.");
+    expect(story).not.toContain("<h3>Collector&#x27;s Snapshot</h3>");
+    expect(story).not.toContain("<h3>One-Liner</h3>");
+    expect(story).not.toContain("A weathered yellow delivery truck brings Pixar nostalgia");
     expect(story).toContain("<h3>Design Highlights</h3>");
     expect(story).toContain("<h3>Buying Checklist</h3>");
     expect(sidebar).toContain("<h3>Preservation Tips</h3>");
