@@ -311,7 +311,6 @@ function BucketDetail() {
   };
   return <>
     <Link href="/catalog/buckets" className="back-link"><ArrowLeft size={16} /> Back to catalog</Link>
-    <BehindBucket story={bucket.behindBucketStory} placement="story" toyStoryLayout={toyStoryLayout} hiddenSectionHeadings={hiddenGuideSectionHeadings} />
     <BucketAwardRibbon story={bucket.behindBucketStory} />
     <div className="detail-layout">
       <div className="detail-sidebar">
@@ -340,6 +339,7 @@ function BucketDetail() {
          <ShareBucketButton id={bucket.id} name={bucket.name} />
         <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
         <OriginalPrice price={bucket.originalPrice} />
+        <BehindBucket story={bucket.behindBucketStory} placement="story" toyStoryLayout={toyStoryLayout} hiddenSectionHeadings={hiddenGuideSectionHeadings} />
         <RareFact fact={bucket.rareFact} />
         <BehindBucket story={bucket.behindBucketStory} placement="sidebar" toyStoryLayout={toyStoryLayout} />
         <div className="gold-line" />
