@@ -21,6 +21,7 @@ import catalogPhotoIdentificationRouter from "./catalogPhotoIdentification";
 import catalogItemDiscoveriesRouter from "./catalogItemDiscoveries";
 import referenceReleaseReportsRouter from "./referenceReleaseReports";
 import sponsorBannerRouter from "./sponsorBanner";
+import ownerDailyReportsRouter from "./ownerDailyReports";
 
 const router: IRouter = Router();
 
@@ -30,6 +31,7 @@ router.use(catalogPhotoIdentificationRouter);
 router.use(catalogItemDiscoveriesRouter);
 router.use(referenceReleaseReportsRouter);
 router.use(sponsorBannerRouter);
+router.use(ownerDailyReportsRouter);
 router.use(releaseRequestsRouter);
 router.use(accountDeletionRouter);
 router.use(reviewerAccessRouter);

@@ -23,6 +23,7 @@ export * from "./referenceCollections";
 export * from "./catalogDiscoveries";
 export * from "./referenceReleaseReports";
 export * from "./releaseResearch";
+export * from "./ownerDailyReports";
 export * from "./marketplaceOffers";
 export * from "./marketplaceBundleLinks";
 export * from "./listingEngagement";

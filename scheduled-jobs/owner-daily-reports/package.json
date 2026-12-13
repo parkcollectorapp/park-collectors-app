@@ -1,0 +1,11 @@
+{
+  "name": "park-collectors-owner-daily-reports",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node worker.mjs",
+    "check": "node worker.mjs --check",
+    "test": "node --test worker.test.mjs"
+  }
+}
