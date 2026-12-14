@@ -27,13 +27,13 @@ test("runs automatic releases and reports per-order failures for the next interv
     env, log: message => lines.push(message),
     fetchImpl: async (url, options) => {
       request = { url, options };
-      return new Response(JSON.stringify({ eligible: 5, released: 3, failed: 2 }));
+      return new Response(JSON.stringify({ eligible: 5, released: 3, feedbackAdded: 2, failed: 1 }));
     },
   });
   assert.equal(request.url, "https://buckets.example.com/api/internal/marketplace-auto-release/run");
   assert.equal(request.options.method, "POST");
-  assert.deepEqual(result, { eligible: 5, released: 3, failed: 2 });
-  assert.match(lines[0], /3 released from 5 eligible; 2 failed/);
+  assert.deepEqual(result, { eligible: 5, released: 3, feedbackAdded: 2, failed: 1 });
+  assert.match(lines[0], /3 payouts, 2 automatic 5-star ratings, 1 failures queued for retry/);
 });
 
 test("rejects a non-HTTPS published app origin", async () => {

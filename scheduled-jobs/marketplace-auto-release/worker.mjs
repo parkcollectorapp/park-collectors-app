@@ -41,11 +41,11 @@ export async function run({ env = process.env, fetchImpl = fetch, log = console.
     log("Marketplace payout scheduler authorization is ready. This check did not release funds.");
     return data;
   }
-  if (![data.eligible, data.released, data.failed].every(Number.isInteger) ||
-      data.eligible < 0 || data.released < 0 || data.failed < 0) {
+  if (![data.eligible, data.released, data.feedbackAdded, data.failed].every(Number.isInteger) ||
+      data.eligible < 0 || data.released < 0 || data.feedbackAdded < 0 || data.failed < 0) {
     throw new Error("The payout endpoint returned an invalid result. Check the published app logs.");
   }
-  log(`Auto-release run: ${data.released} released from ${data.eligible} eligible; ${data.failed} failed and will be retried on a later run.`);
+  log(`Auto-release run: ${data.released} payouts, ${data.feedbackAdded} automatic 5-star ratings, ${data.failed} failures queued for retry.`);
   return data;
 }
 

@@ -40,7 +40,7 @@ describe('BuyerSellerReview', () => {
     expect(btn.disabled).toBe(true);
   });
   it('submits and shows returned review immediately', () => {
-    mutate.mockImplementation((_v, o) => o.onSuccess({ id: 'r1', rating: 5, comment: 'Great', reviewerName: 'Ben', createdAt: '2025-01-02T00:00:00Z' }));
+    mutate.mockImplementation((_v, o) => o.onSuccess({ id: 'r1', rating: 5, comment: 'Great', reviewerName: 'Ben', createdAt: '2025-01-02T00:00:00Z', isAutomatic: false }));
     wrap(<BuyerSellerReview order={order()} meId="b" />);
     fireEvent.click(screen.getByLabelText('5 stars'));
     fireEvent.change(screen.getByTestId('input-review-comment-o1'), { target: { value: ' Great ' } });
@@ -59,9 +59,17 @@ describe('BuyerSellerReview', () => {
     expect(screen.getByTestId('button-submit-review-o1').textContent).toBe('Try again');
   });
   it('shows server review read-only to buyer and seller', () => {
-    const review = { id: 'r', rating: 4, comment: 'Nice', reviewerName: 'Ben', createdAt: '2025-01-01T00:00:00Z' };
+    const review = { id: 'r', rating: 4, comment: 'Nice', reviewerName: 'Ben', createdAt: '2025-01-01T00:00:00Z', isAutomatic: false };
     wrap(<BuyerSellerReview order={order({ canReview: false, review })} meId="s" />);
     expect(screen.getByTestId('review-done-o1').textContent).toContain('Nice');
+    expect(screen.queryByTestId('form-review-o1')).toBeNull();
+  });
+  it('labels no-response five-star feedback as automatic rather than buyer-written', () => {
+    const review = { id: 'auto', rating: 5, comment: '', reviewerName: 'Automatic feedback',
+      createdAt: '2025-01-02T00:00:00Z', isAutomatic: true };
+    wrap(<BuyerSellerReview order={order({ canReview: false, review })} meId="b" />);
+    expect(screen.getByText('AUTOMATIC SELLER FEEDBACK')).toBeTruthy();
+    expect(screen.getByText(/not a buyer-written review/)).toBeTruthy();
     expect(screen.queryByTestId('form-review-o1')).toBeNull();
   });
 });
@@ -74,13 +82,22 @@ describe('SellerFeedback', () => {
     expect(screen.queryByRole('img')).toBeNull();
   });
   it('shows summary, plain text, and paginates', () => {
-    reviewsState.data = { averageRating: 4.25, reviewCount: 21, reviews: [{ id: 'r1', rating: 4, comment: '<b>bold</b>', reviewerName: 'Ann', createdAt: '2025-01-01T00:00:00Z' }], page: 1, hasMore: true };
+    reviewsState.data = { averageRating: 4.25, reviewCount: 21, reviews: [{ id: 'r1', rating: 4, comment: '<b>bold</b>', reviewerName: 'Ann', createdAt: '2025-01-01T00:00:00Z', isAutomatic: false }], page: 1, hasMore: true };
     wrap(<SellerFeedback sellerId="s" />);
     expect(screen.getByTestId('text-review-summary').textContent).toContain('4.3');
-    expect(screen.getByTestId('text-review-summary').textContent).toContain('21 reviews');
+    expect(screen.getByTestId('text-review-summary').textContent).toContain('21 feedback entries');
     expect(screen.getByText('<b>bold</b>')).toBeTruthy();
     act(() => { fireEvent.click(screen.getByTestId('button-reviews-next')); });
     expect(getReviews).toHaveBeenLastCalledWith('s', { page: 2 });
+  });
+  it('marks automatic ratings in the public seller feedback list', () => {
+    reviewsState.data = { averageRating: 5, reviewCount: 1, reviews: [{
+      id: 'auto', rating: 5, comment: '', reviewerName: 'Automatic feedback',
+      createdAt: '2025-01-01T00:00:00Z', isAutomatic: true,
+    }], page: 1, hasMore: false };
+    wrap(<SellerFeedback sellerId="s" />);
+    expect(screen.getByTestId('row-review-auto').textContent).toContain('Automatic feedback');
+    expect(screen.getByText(/no buyer review or delivery issue/)).toBeTruthy();
   });
   it('error offers retry', () => {
     const refetch = vi.fn();

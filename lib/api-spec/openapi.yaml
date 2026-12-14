@@ -1036,14 +1036,14 @@
         "operationId":"submitSellerReview",
         "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}}],
         "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SubmitSellerReviewInput"}}}},
-        "responses":{"201":{"description":"Buyer feedback saved once for this delivered purchase","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerReview"}}}}}
+        "responses":{"201":{"description":"Buyer feedback saved once for a delivered purchase","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerReview"}}}}}
       }
     },
     "/collectors/marketplace/sellers/{id}/reviews": {
       "get": {
         "operationId":"getSellerReviews",
         "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}},{"name":"page","in":"query","schema":{"type":"integer","minimum":1,"maximum":100000,"default":1}}],
-        "responses":{"200":{"description":"Members-only feedback from verified delivered purchases","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerReviews"}}}}}
+        "responses":{"200":{"description":"Members-only feedback from delivered purchases, including clearly labeled automatic ratings","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerReviews"}}}}}
       }
     },
     "/collectors/marketplace/reseller-rankings": {
@@ -2183,7 +2183,7 @@
       "CancellationBalance": {"type":"object","required":["outstandingCents","reservedCents","fees"],"properties":{"outstandingCents":{"type":"integer"},"reservedCents":{"type":"integer"},"fees":{"type":"array","items":{"$ref":"#/components/schemas/CancellationFee"}}}},
       "CancellationFee": {"type":"object","required":["orderId","itemName","feeCents","recoveredCents","reservedCents","createdAt"],"properties":{"orderId":{"type":"string"},"itemName":{"type":"string"},"feeCents":{"type":"integer"},"recoveredCents":{"type":"integer"},"reservedCents":{"type":"integer"},"createdAt":{"type":"string"}}},
       "SubmitSellerReviewInput": {"type":"object","required":["rating"],"properties":{"rating":{"type":"integer","minimum":1,"maximum":5},"comment":{"type":"string","maxLength":2000,"default":""}}},
-      "SellerReview": {"type":"object","required":["id","rating","comment","reviewerName","createdAt"],"properties":{"id":{"type":"string"},"rating":{"type":"integer"},"comment":{"type":"string"},"reviewerName":{"type":"string"},"createdAt":{"type":"string"}}},
+      "SellerReview": {"type":"object","required":["id","rating","comment","reviewerName","createdAt","isAutomatic"],"properties":{"id":{"type":"string"},"rating":{"type":"integer"},"comment":{"type":"string"},"reviewerName":{"type":"string"},"createdAt":{"type":"string"},"isAutomatic":{"type":"boolean"}}},
       "SellerReviews": {"type":"object","required":["averageRating","reviewCount","reviews","page","hasMore"],"properties":{"averageRating":{"type":["number","null"]},"reviewCount":{"type":"integer"},"reviews":{"type":"array","items":{"$ref":"#/components/schemas/SellerReview"}},"page":{"type":"integer"},"hasMore":{"type":"boolean"}}},
       "ResellerRank": {"type":"object","properties":{"memberId":{"type":"string"},"name":{"type":"string"},"rank":{"type":["integer","null"]},"itemsSold":{"type":"integer"},"completedSales":{"type":"integer"}},"required":["memberId","name","rank","itemsSold","completedSales"]},
       "ResellerRankings": {"type":"object","properties":{"rankings":{"type":"array","items":{"$ref":"#/components/schemas/ResellerRank"}},"yourRank":{"anyOf":[{"$ref":"#/components/schemas/ResellerRank"},{"type":"null"}]}},"required":["rankings","yourRank"]},

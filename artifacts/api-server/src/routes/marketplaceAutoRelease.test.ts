@@ -16,7 +16,7 @@ mock.module(new URL("../lib/releaseResearch.ts", import.meta.url).href, {
 mock.module(new URL("../lib/marketplace.ts", import.meta.url).href, {
   namedExports: {
     withMarketplace: async (work: (service: { runAutomaticDeliveryReleases: () => Promise<unknown> }) => Promise<unknown>) =>
-      work({ runAutomaticDeliveryReleases: async () => { calls++; return { eligible: 3, released: 2, failed: 1 }; } }),
+      work({ runAutomaticDeliveryReleases: async () => { calls++; return { eligible: 3, released: 2, feedbackAdded: 1, failed: 1 }; } }),
   },
 });
 mock.module(new URL("../stripeClient.ts", import.meta.url).href, {
@@ -51,6 +51,6 @@ test("only authorized scheduled calls can run automatic payouts", async () => {
   assert.deepEqual(await status.json(), { ready: true });
   const run = await fetch(`${base}/internal/marketplace-auto-release/run`, { method: "POST", headers });
   assert.equal(run.status, 200);
-  assert.deepEqual(await run.json(), { eligible: 3, released: 2, failed: 1 });
+  assert.deepEqual(await run.json(), { eligible: 3, released: 2, feedbackAdded: 1, failed: 1 });
   assert.equal(calls, before + 1);
 });

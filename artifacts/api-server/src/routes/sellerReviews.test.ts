@@ -35,15 +35,17 @@ test("verified-delivery feedback: buyer only, one per purchase, validated, persi
     await client.query("CREATE TEMP TABLE marketplace_orders(LIKE public.marketplace_orders INCLUDING ALL) ON COMMIT DROP");
     await client.query("CREATE TEMP TABLE cancellation_fee_allocations(LIKE public.cancellation_fee_allocations INCLUDING ALL) ON COMMIT DROP");
     await client.query("CREATE TEMP TABLE seller_reviews(LIKE public.seller_reviews INCLUDING ALL) ON COMMIT DROP");
+      await client.query("CREATE TEMP TABLE order_delivery_issues(LIKE public.order_delivery_issues INCLUDING ALL) ON COMMIT DROP");
     await client.query("SET LOCAL search_path TO pg_temp");
     await client.query(`INSERT INTO collector_profiles(id,name,email)
       SELECT x,initcap(x),x||'@example.invalid' FROM unnest(ARRAY['buyer','seller','other','owner','lapsed']) x`);
-    const order = async (n: number, state: string, paid = true, delivered = true, buyer = "buyer") =>
+    const order = async (n: number, state: string, paid = true, delivered = true, buyer: string | null = "buyer") =>
       client.query(`INSERT INTO marketplace_orders(id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,
-        item_cents,shipping_cents,gross_cents,fee_cents,net_cents,state,paid_at,delivered_at)
-        VALUES($1,$2,'seller','fixture','Fixture item','acct_fixture',2500,500,3000,620,2380,$3,
-        CASE WHEN $4 THEN now() END,CASE WHEN $5 THEN now() END)`,
-      [id(n), buyer, state, paid, delivered]);
+        item_cents,shipping_cents,gross_cents,fee_cents,net_cents,state,paid_at,delivered_at,charge_id,released_at)
+        VALUES($1,$5,'seller','fixture','Fixture item','acct_fixture',2500,500,3000,620,2380,$2,
+        CASE WHEN $3 THEN now() END,CASE WHEN $4 THEN now() END,
+        CASE WHEN $3 THEN 'ch_fixture_'||$1 END,CASE WHEN $2='released' THEN now() END)`,
+      [id(n), state, paid, delivered, buyer]);
     await order(1, "delivered"); // Payout has not been released: feedback must still work.
     const { default: routes } = await import("./marketplace");
     const app = express(); app.use(express.json()); app.use("/api", routes);
@@ -75,6 +77,7 @@ test("verified-delivery feedback: buyer only, one per purchase, validated, persi
     assert.equal(saved.headers.get("cache-control"), "private, no-store");
     const savedBody = SubmitSellerReviewResponse.parse(await saved.json());
     assert.equal(savedBody.rating, 5); assert.equal(savedBody.comment, comment); assert.equal(savedBody.reviewerName, "Buyer");
+    assert.equal(savedBody.isAutomatic, false);
     assert.equal("buyerId" in savedBody, false); assert.equal("orderId" in savedBody, false);
     const afterOrder = GetMarketplaceOrdersResponse.parse(await (await request("buyer", "/orders")).json())[0];
     assert.equal(afterOrder.canReview, false); assert.equal(afterOrder.review?.id, savedBody.id);
@@ -112,6 +115,18 @@ test("verified-delivery feedback: buyer only, one per purchase, validated, persi
     const pageTwo = GetSellerReviewsResponse.parse(await (await request("other", "/sellers/seller/reviews?page=2")).json());
     assert.equal(pageTwo.reviews.length, 8); assert.equal(pageTwo.hasMore, false);
     assert.equal(new Set([...summary.reviews, ...pageTwo.reviews].map(r => r.id)).size, 28);
+    await order(36, "released", true, true, null);
+    await client.query("UPDATE marketplace_orders SET delivered_at=now()-interval '25 hours' WHERE id=$1", [id(36)]);
+    const { createAutomaticSellerReview } = await import("../lib/sellerReviews");
+    assert.equal(await createAutomaticSellerReview(client, id(36)), true);
+    assert.equal(await createAutomaticSellerReview(client, id(36)), false, "the unique order review prevents duplicate automatic feedback");
+    const afterAutomatic = GetSellerReviewsResponse.parse(await (await request("other", "/sellers/seller/reviews?page=1")).json());
+    const autoPageTwo = GetSellerReviewsResponse.parse(await (await request("other", "/sellers/seller/reviews?page=2")).json());
+    const auto = [...afterAutomatic.reviews, ...autoPageTwo.reviews].find(r => r.isAutomatic);
+    assert.equal(afterAutomatic.reviewCount, 29);
+    assert.equal(afterAutomatic.averageRating, 3.1);
+    assert.deepEqual(auto && { rating: auto.rating, comment: auto.comment, reviewerName: auto.reviewerName, isAutomatic: auto.isAutomatic },
+      { rating: 5, comment: "", reviewerName: "Automatic feedback", isAutomatic: true });
     for (const page of ["0", "-1", "1.5", "100001", "bad"]) assert.equal((await request("other", `/sellers/seller/reviews?page=${page}`)).status, 400);
     const empty = await (await request("other", "/sellers/other/reviews")).json();
     assert.deepEqual(empty, { averageRating: null, reviewCount: 0, reviews: [], page: 1, hasMore: false });

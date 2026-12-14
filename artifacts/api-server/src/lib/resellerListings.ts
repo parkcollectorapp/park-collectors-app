@@ -56,6 +56,9 @@ export async function initializeResellerListings() {
     ALTER COLUMN buyer_id DROP NOT NULL`);
   await pool.query(`ALTER TABLE marketplace_email_deliveries ALTER COLUMN member_id DROP NOT NULL`);
   await pool.query(`ALTER TABLE order_delivery_issues ALTER COLUMN reported_by DROP NOT NULL`);
+  await pool.query(`ALTER TABLE seller_reviews
+    ALTER COLUMN buyer_id DROP NOT NULL,
+    ADD COLUMN IF NOT EXISTS is_automatic boolean NOT NULL DEFAULT false`);
   await pool.query(`CREATE TABLE IF NOT EXISTS marketplace_guest_access (
     token_hash text PRIMARY KEY,
     order_id text NOT NULL REFERENCES marketplace_orders(id) ON DELETE CASCADE,

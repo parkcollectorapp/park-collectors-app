@@ -135,6 +135,7 @@ async function member(req: Request) {
 async function orderRows(viewer: { id: string; admin: boolean }, orderId?: string) {
   const { rows } = await pool.query(`SELECT o.*,b.name AS buyer_name,s.name AS seller_name,
     r.id AS review_id,r.rating AS review_rating,r.comment AS review_comment,r.created_at AS review_created_at,
+    r.is_automatic AS review_is_automatic,
     i.category AS issue_category,i.details AS issue_details,i.reported_at AS issue_reported_at,
     i.resolved_at AS issue_resolved_at,i.resolution AS issue_resolution,
     coalesce((SELECT sum(a.amount_cents) FROM cancellation_fee_allocations a WHERE a.fee_order_id=o.id AND a.settled_at IS NOT NULL AND a.voided_at IS NULL),0)::int AS cancellation_recovered
@@ -180,7 +181,8 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     canReview: viewer.id === row.buyer_id && row.buyer_id !== row.seller_id && !row.review_id &&
       ["delivered","released","refunding","refunded"].includes(row.state) && Boolean(row.paid_at && row.delivered_at),
     review: row.review_id ? publicSellerReview({ id: row.review_id, rating: row.review_rating,
-      comment: row.review_comment, created_at: row.review_created_at, reviewer_name: row.buyer_name }) : null,
+      comment: row.review_comment, created_at: row.review_created_at, reviewer_name: row.buyer_name,
+      is_automatic: row.review_is_automatic }) : null,
   }));
 }
 

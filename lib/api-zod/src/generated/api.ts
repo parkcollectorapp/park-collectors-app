@@ -294,7 +294,8 @@ export const ExchangeGuestMarketplaceAccessResponse = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 }),zod.null()]).optional(),
   "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
@@ -383,7 +384,8 @@ export const GetGuestMarketplaceOrderResponse = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 }),zod.null()]).optional(),
   "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
@@ -515,7 +517,8 @@ export const ActOnGuestMarketplaceOrderResponse = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 }),zod.null()]).optional(),
   "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
@@ -3518,7 +3521,8 @@ export const GetMarketplaceOrdersResponseItem = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 }),zod.null()]).optional(),
   "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
@@ -3631,7 +3635,8 @@ export const ActOnMarketplaceOrderResponse = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 }),zod.null()]).optional(),
   "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
@@ -3748,7 +3753,8 @@ export const ReassignMarketplaceOrderResponse = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 }),zod.null()]).optional(),
   "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
@@ -3851,7 +3857,8 @@ export const UpdateOrderTrackingResponse = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 }),zod.null()]).optional(),
   "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
@@ -4048,7 +4055,8 @@ export const BuyOrderLabelResponse = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 }),zod.null()]).optional(),
   "buyerAcceptedDelivery": zod.boolean().optional().describe('Delivery acceptance recorded by the buyer, including a verified guest buyer; owner-only confirmation does not count.'),
   "deliveryIssue": zod.union([zod.object({
@@ -4129,7 +4137,8 @@ export const SubmitSellerReviewResponse = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 })
 
 
@@ -4154,7 +4163,8 @@ export const GetSellerReviewsResponse = zod.object({
   "rating": zod.int(),
   "comment": zod.string(),
   "reviewerName": zod.string(),
-  "createdAt": zod.string()
+  "createdAt": zod.string(),
+  "isAutomatic": zod.boolean()
 })),
   "page": zod.int(),
   "hasMore": zod.boolean()

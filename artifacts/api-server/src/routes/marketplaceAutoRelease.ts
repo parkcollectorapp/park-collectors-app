@@ -32,8 +32,8 @@ router.post(`${internalPath}/run`, async (_req, res) => {
   try {
     res.json(await withMarketplace(service => service.runAutomaticDeliveryReleases()));
   } catch (error) {
-    logger.error({ err: error }, "Automatic marketplace payout run failed");
-    res.status(502).json({ error: "Automatic marketplace payouts could not be checked. The scheduler can retry." });
+    logger.error({ err: error }, "Automatic marketplace delivery processing failed");
+    res.status(502).json({ error: "Automatic marketplace payouts and feedback could not be checked. The scheduler can retry." });
   }
 });
 

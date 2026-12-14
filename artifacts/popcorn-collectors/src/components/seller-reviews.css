@@ -14,6 +14,7 @@
 .sr-count.over { color: #e16e6e; }
 .sr-comment { margin: .3rem 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #f8f2df; }
 .sr-meta { margin: 0; font-size: .78rem; color: #c2bdd4; }
+.sr-auto-note { margin: .35rem 0; font-size: .82rem; color: #e6d9b5; }
 .sr-panel { padding: 1.5rem; margin: 1.5rem 0; scroll-margin-top: 5rem; }
 .sr-summary { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
 .sr-summary strong { font-size: 2rem; color: #e7c56f; font-family: var(--font-display, serif); }

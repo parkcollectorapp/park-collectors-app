@@ -14,6 +14,7 @@ import { assessCancellationFee, reserveCancellationDeductions, settlePayoutDeduc
 import { MARKETPLACE_CHECKOUT_OPTIONS } from "./checkoutPaymentMethods";
 import { verifyShippingQuote, validateDeliveryAddress, assertShippingPaymentMode, type DeliveryAddress, type ShippingQuote } from "./marketplaceShipping";
 import { logger } from "./logger";
+import { createAutomaticSellerReview } from "./sellerReviews";
 
 // A small injectable database surface also allows transaction-local temporary
 // tables in tests. Production always uses the application's PostgreSQL pool.
@@ -227,7 +228,7 @@ export class Marketplace {
         AND NOT EXISTS (SELECT 1 FROM order_delivery_issues i WHERE i.order_id=o.id)
       ORDER BY o.delivered_at ASC
       LIMIT 100`);
-    const result = { eligible: candidates.length, released: 0, failed: 0 };
+    const result = { eligible: candidates.length, released: 0, feedbackAdded: 0, failed: 0 };
     for (const { id } of candidates) {
       try {
         await this.withOrderLock(id, async () => {
@@ -244,6 +245,26 @@ export class Marketplace {
       } catch (error) {
         result.failed++;
         logger.warn({ orderId: id, err: error }, "Automatic marketplace payout failed; it will be retried on a later run");
+      }
+    }
+    const { rows: reviewCandidates } = await this.sql.query<{ id: string }>(`
+      SELECT o.id FROM marketplace_orders o
+      WHERE o.state='released' AND o.released_at IS NOT NULL
+        AND o.paid_at IS NOT NULL AND o.charge_id IS NOT NULL
+        AND o.delivered_at <= now() - interval '24 hours'
+        AND o.refund_id IS NULL AND o.manual_archived_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM order_delivery_issues i WHERE i.order_id=o.id)
+        AND NOT EXISTS (SELECT 1 FROM seller_reviews r WHERE r.order_id=o.id)
+      ORDER BY o.delivered_at ASC
+      LIMIT 100`);
+    for (const { id } of reviewCandidates) {
+      try {
+        await this.withOrderLock(id, async () => {
+          if (await createAutomaticSellerReview(this.sql, id)) result.feedbackAdded++;
+        });
+      } catch (error) {
+        result.failed++;
+        logger.warn({ orderId: id, err: error }, "Automatic marketplace feedback failed; it will be retried on a later run");
       }
     }
     return result;

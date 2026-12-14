@@ -23,7 +23,8 @@ function ReviewView({ review, title, testId }: { review: SellerReview; title: st
     <div className="eyebrow">{title}</div>
     <Stars rating={review.rating} />
     {review.comment && <p className="sr-comment">{review.comment}</p>}
-    <p className="sr-meta">{review.reviewerName} · {new Date(review.createdAt).toLocaleDateString()}</p>
+    {review.isAutomatic && <p className="sr-auto-note">This 5-star rating was generated automatically after 24 hours without a buyer review or delivery issue. It is not a buyer-written review.</p>}
+    <p className="sr-meta">{review.isAutomatic ? 'Automatic feedback' : review.reviewerName} · {new Date(review.createdAt).toLocaleDateString()}</p>
   </div>;
 }
 
@@ -37,7 +38,7 @@ export function BuyerSellerReview({ order, meId }: { order: MarketplaceOrder; me
   const isBuyer = !!meId && order.buyerId === meId;
   const isSeller = !!meId && order.sellerId === meId;
   const review = local ?? order.review ?? null;
-  if (review && (isBuyer || isSeller)) return <ReviewView review={review} testId={`review-done-${order.id}`} title={isBuyer ? (local ? 'THANK YOU — FEEDBACK SAVED' : 'YOUR SELLER FEEDBACK') : 'BUYER FEEDBACK'} />;
+  if (review && (isBuyer || isSeller)) return <ReviewView review={review} testId={`review-done-${order.id}`} title={review.isAutomatic ? 'AUTOMATIC SELLER FEEDBACK' : isBuyer ? (local ? 'THANK YOU — FEEDBACK SAVED' : 'YOUR SELLER FEEDBACK') : 'BUYER FEEDBACK'} />;
   if (!isBuyer || order.canReview !== true) return null;
   const tooLong = comment.length > MAX_COMMENT;
   const invalid = rating < 1 || rating > 5 || tooLong;
@@ -63,6 +64,7 @@ export function BuyerSellerReview({ order, meId }: { order: MarketplaceOrder; me
   return <form className="sr-form" onSubmit={send} data-testid={`form-review-${order.id}`} aria-labelledby={`sr-title-${order.id}`}>
     <div className="eyebrow">DELIVERED</div>
     <h4 className="story" id={`sr-title-${order.id}`}>Please leave seller feedback</h4>
+    <p className="sr-auto-note">If you do not leave feedback or report a delivery issue within 24 hours of recorded delivery, the app adds a clearly labeled automatic 5-star rating after seller payout.</p>
     <fieldset className="sr-pick">
       <legend>Rate {order.sellerName}</legend>
       {[1, 2, 3, 4, 5].map(v => <label key={v} className={v <= rating ? 'on' : ''}>
@@ -92,8 +94,10 @@ export function SellerFeedback({ sellerId }: { sellerId: string }) {
       : isError || !data ? <div className="empty-panel"><p role="alert">Seller feedback could not be loaded.</p><button className="button-quiet" onClick={() => void refetch()} data-testid="button-feedback-retry">Try again</button></div>
       : data.reviewCount === 0 ? <p className="sr-empty" data-testid="text-no-reviews">No seller reviews yet.</p>
       : <>
-        <p className="sr-summary" data-testid="text-review-summary">{data.averageRating != null && <><strong>{data.averageRating.toFixed(1)}</strong><Stars rating={data.averageRating} label={`Average ${data.averageRating.toFixed(1)} out of 5`} /></>}<span>{data.reviewCount} {data.reviewCount === 1 ? 'review' : 'reviews'} from delivered purchases</span></p>
-        <ul className="sr-list">{data.reviews.map(r => <li key={r.id} data-testid={`row-review-${r.id}`}><Stars rating={r.rating} /><p className="sr-comment">{r.comment}</p><p className="sr-meta">{r.reviewerName} · {new Date(r.createdAt).toLocaleDateString()}</p></li>)}</ul>
+        <p className="sr-summary" data-testid="text-review-summary">{data.averageRating != null && <><strong>{data.averageRating.toFixed(1)}</strong><Stars rating={data.averageRating} label={`Average ${data.averageRating.toFixed(1)} out of 5`} /></>}<span>{data.reviewCount} feedback {data.reviewCount === 1 ? 'entry' : 'entries'} from delivered purchases</span></p>
+        <ul className="sr-list">{data.reviews.map(r => <li key={r.id} data-testid={`row-review-${r.id}`}><Stars rating={r.rating} />{r.comment && <p className="sr-comment">{r.comment}</p>}
+          {r.isAutomatic && <p className="sr-auto-note">Automatic 5-star rating · no buyer review or delivery issue was recorded within 24 hours.</p>}
+          <p className="sr-meta">{r.isAutomatic ? 'Automatic feedback' : r.reviewerName} · {new Date(r.createdAt).toLocaleDateString()}</p></li>)}</ul>
         {(page > 1 || data.hasMore) && <nav className="sr-pager" aria-label="Feedback pages">
           <button className="button-quiet" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))} data-testid="button-reviews-prev">Previous</button>
           <span>Page {page}</span>
@@ -107,6 +111,6 @@ export function SellerRatingSummary({ sellerId }: { sellerId: string }) {
   const { data } = useGetSellerReviews(sellerId, { page: 1 }, reviewQueryOpts(sellerId, 1));
   if (!data) return null;
   return <Link href={`/members/${sellerId}#seller-feedback`} className="sr-chip" data-testid={`link-seller-rating-${sellerId}`}>
-    {data.reviewCount > 0 && data.averageRating != null ? <><Star size={12} fill="currentColor" aria-hidden="true" />{data.averageRating.toFixed(1)} · {data.reviewCount} {data.reviewCount === 1 ? 'review' : 'reviews'}</> : 'No seller reviews yet'}
+    {data.reviewCount > 0 && data.averageRating != null ? <><Star size={12} fill="currentColor" aria-hidden="true" />{data.averageRating.toFixed(1)} · {data.reviewCount} {data.reviewCount === 1 ? 'rating' : 'ratings'}</> : 'No seller reviews yet'}
   </Link>;
 }

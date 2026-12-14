@@ -12,19 +12,21 @@ const order = (changes: Partial<MarketplaceOrder> = {}) => ({
 const completed = order({
   state: 'released', buyerAcceptedDelivery: true,
   deliveredAt: '2026-11-12T12:00:00Z', releasedAt: '2026-11-12T13:00:00Z',
-  review: { id: 'review', rating: 5, comment: '', reviewerName: 'Buyer', createdAt: '2026-11-12' },
+  review: { id: 'review', rating: 5, comment: '', reviewerName: 'Buyer', createdAt: '2026-11-12', isAutomatic: false },
 });
 const renderOrder = (value: MarketplaceOrder) => <article key={value.id}>{value.bucketName}</article>;
 
 describe('saved order folder rules', () => {
-  it('archives after a recorded payout, including a no-response auto-release', () => {
+  it('archives after a recorded payout and buyer acceptance or automatic feedback', () => {
     expect(folderForOrder(completed)).toBe('past');
     for (const missing of [
       { releasedAt: null },
       { deliveredAt: null },
-      { state: 'delivered' }, { state: 'refund_pending' },
+      { buyerAcceptedDelivery: false }, { state: 'delivered' }, { state: 'refund_pending' },
     ]) expect(folderForOrder({ ...completed, ...missing })).toBe('current');
-    expect(folderForOrder({ ...completed, buyerAcceptedDelivery: false })).toBe('past');
+    expect(folderForOrder({ ...completed, buyerAcceptedDelivery: false, review: {
+      id: 'automatic', rating: 5, comment: '', reviewerName: 'Automatic feedback', createdAt: '2026-11-13', isAutomatic: true,
+    } })).toBe('past');
     expect(folderForOrder({ ...completed, review: null })).toBe('past');
   });
   it('keeps owner-recorded external completions in Past without changing Stripe state', () => {

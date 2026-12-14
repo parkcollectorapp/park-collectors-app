@@ -57,7 +57,7 @@ test("order actions reject outsiders, early release, seller delivery confirmatio
 
 test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipment, delivery, one transfer, refunds and cancellation", async () => {
   const client = await pool.connect();
-  const tables = ["collector_profiles", "buckets", "listings", "marketplace_offers", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events", "order_delivery_issues"];
+  const tables = ["collector_profiles", "buckets", "listings", "marketplace_offers", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events", "order_delivery_issues", "seller_reviews"];
   const { rows: [before] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
   const originalAdminEmail = process.env.POPCORN_ADMIN_EMAIL;
   const sessions = new Map<string, Record<string, unknown>>();
@@ -500,9 +500,13 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await client.query(`INSERT INTO order_delivery_issues(order_id,category,details,reported_at,reported_by)
       VALUES($1,'damage','Fixture issue',now(),'buyer')`,[offeredBundleOrder.id]);
     const automatic=await market.runAutomaticDeliveryReleases();
-    assert.deepEqual(automatic,{eligible:1,released:1,failed:0});
+    assert.deepEqual(automatic,{eligible:1,released:1,feedbackAdded:1,failed:0});
     assert.equal((await market.order(offerOrder.id)).state,"released");
     assert.equal((await market.order(offeredBundleOrder.id)).state,"delivered","orders with a buyer-reported issue are not auto-released");
+    const automaticReview=(await client.query("SELECT buyer_id,seller_id,rating,comment,is_automatic FROM seller_reviews WHERE order_id=$1",[offerOrder.id])).rows[0];
+    assert.deepEqual(automaticReview,{buyer_id:"buyer",seller_id:"seller",rating:5,comment:"",is_automatic:true});
+    assert.equal((await client.query("SELECT 1 FROM seller_reviews WHERE order_id=$1",[offeredBundleOrder.id])).rowCount,0,
+      "orders with a buyer-reported issue do not receive automatic ratings");
 
     const { rows: [after] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
     assert.equal(after.profiles, before.profiles, "no real profiles/founding spots changed");

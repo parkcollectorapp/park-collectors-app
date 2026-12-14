@@ -1399,6 +1399,7 @@ export interface SellerReview {
   comment: string;
   reviewerName: string;
   createdAt: string;
+  isAutomatic: boolean;
 }
 
 export interface SellerReviews {

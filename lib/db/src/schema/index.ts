@@ -430,10 +430,11 @@ export const cancellationFeeAllocationsTable = pgTable("cancellation_fee_allocat
 export const sellerReviewsTable = pgTable("seller_reviews", {
   id: text("id").primaryKey(),
   orderId: text("order_id").notNull().unique().references(() => marketplaceOrdersTable.id, { onDelete: "cascade" }),
-  buyerId: text("buyer_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  buyerId: text("buyer_id").references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
   sellerId: text("seller_id").notNull().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
   rating: integer("rating").notNull(),
   comment: text("comment").notNull().default(""),
+  isAutomatic: boolean("is_automatic").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, table => [
   index("seller_reviews_seller_created_idx").on(table.sellerId, table.createdAt),

@@ -6,6 +6,7 @@ export function folderForOrder(order: MarketplaceOrder): OrderFolder {
   if (['canceled', 'cancelled', 'refunded'].includes(order.state)) return 'cancelled';
   if (order.manuallyArchived) return 'past';
   if (order.state === 'released' && order.releasedAt && order.deliveredAt &&
+    (order.buyerAcceptedDelivery || order.review?.isAutomatic) &&
     !(order.deliveryIssue && !order.deliveryIssue.resolvedAt)) return 'past';
   return 'current';
 }
