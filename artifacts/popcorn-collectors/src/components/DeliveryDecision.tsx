@@ -47,7 +47,7 @@ export function DeliveryDecision({ order, canAccept, canReport, pending, run, co
   const intro = order.state === 'paid'
     ? 'Only accept if you have actually received this item in hand, even if tracking has not updated.'
     : order.state === 'shipped' ? 'When the package is in your hands, inspect it before deciding.'
-    : order.state === 'delivered' ? 'Delivery is recorded. If the seller payout has not gone through, accepting again retries it.' : '';
+    : order.state === 'delivered' ? 'Delivery is recorded. Accept now to release funds sooner. If you do not accept or report a problem, eligible funds automatically release 24 hours after delivery was recorded. If a payout failed, accepting again retries it.' : '';
   return <section className="delivery-decision" data-testid={`panel-delivery-decision-${order.id}`}>
     <div className="eyebrow"><ClipboardCheck size={12} /> {released ? 'AFTER PAYOUT' : 'YOUR DELIVERY DECISION'}</div>
     {open && !released && <p className="market-warning" data-testid={`text-issue-hold-${order.id}`}><AlertTriangle size={15} /> Accepting and releasing are paused while the admin reviews your report. You can still message the seller.</p>}

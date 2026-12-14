@@ -22,6 +22,7 @@ import catalogItemDiscoveriesRouter from "./catalogItemDiscoveries";
 import referenceReleaseReportsRouter from "./referenceReleaseReports";
 import sponsorBannerRouter from "./sponsorBanner";
 import ownerDailyReportsRouter from "./ownerDailyReports";
+import marketplaceAutoReleaseRouter from "./marketplaceAutoRelease";
 import appFeedbackRouter from "./appFeedback";
 
 const router: IRouter = Router();
@@ -33,6 +34,7 @@ router.use(catalogItemDiscoveriesRouter);
 router.use(referenceReleaseReportsRouter);
 router.use(sponsorBannerRouter);
 router.use(ownerDailyReportsRouter);
+router.use(marketplaceAutoReleaseRouter);
 router.use(appFeedbackRouter);
 router.use(releaseRequestsRouter);
 router.use(accountDeletionRouter);

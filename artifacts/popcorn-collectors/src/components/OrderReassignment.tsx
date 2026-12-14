@@ -57,7 +57,7 @@ export function OrderReassignment({ order }: { order: MarketplaceOrder }) {
       return;
     }
     const confirmed = window.confirm(
-      `Reassign ${order.bucketName} from ${order.sellerName} to ${target.name}?\n\nThis changes who fulfills the order and who receives its future Stripe payout. Funds are not released by this change; the buyer’s delivery acceptance is still required.`,
+      `Reassign ${order.bucketName} from ${order.sellerName} to ${target.name}?\n\nThis changes who fulfills the order and who receives its future Stripe payout. Funds are not released by this change; after delivery, buyer acceptance releases them sooner or the 24-hour no-response rule applies if no issue is reported.`,
     );
     if (!confirmed) return;
     setError("");
@@ -82,7 +82,7 @@ export function OrderReassignment({ order }: { order: MarketplaceOrder }) {
     {!open ? <button type="button" className="button-quiet" onClick={() => { setError(""); setOpen(true); }}
       data-testid={`button-reassign-seller-${order.id}`}>Reassign seller</button> : <>
       <p className="order-reassignment-warning" data-testid={`text-reassignment-warning-${order.id}`}>
-        This changes both fulfillment responsibility and the Stripe payout destination. It does not release funds; buyer delivery acceptance is still required.
+        This changes both fulfillment responsibility and the Stripe payout destination. It does not release funds; after delivery, buyer acceptance releases them sooner or the 24-hour no-response rule applies if no issue is reported.
       </p>
       {options.isLoading ? <p role="status">Loading payout-connected sellers…</p> : options.isError || !options.data ? (
         <div><p className="form-error" role="alert">{apiFailure(options.error).data?.error ?? "Seller choices could not be loaded."}</p>

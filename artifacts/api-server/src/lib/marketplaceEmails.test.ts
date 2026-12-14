@@ -32,7 +32,7 @@ test("transactional buyer and seller emails contain accurate totals, tracking an
   assert.match(shipped.text, /Item received/);
   assert.match(buildMarketplaceEmail(order, "delivered", "buyer", "Buyer").text, /added to your collection/);
   assert.doesNotMatch(buildMarketplaceEmail({ ...order, is_catalog_bucket: false }, "delivered", "buyer", "Buyer").text, /added to your collection/);
-  assert.match(buildMarketplaceEmail(order, "delivered", "seller", "Seller").text, /not that a payout has succeeded/);
+  assert.match(buildMarketplaceEmail(order, "delivered", "seller", "Seller").text, /does not confirm that a payout has succeeded/);
 });
 
 test("owner purchase email includes verified totals without exposing buyer or seller contact details", () => {
@@ -46,7 +46,7 @@ test("owner purchase email includes verified totals without exposing buyer or se
   assert.match(message.text, /Buyer: Fixture Buyer/);
   assert.match(message.text, /Seller: Fixture Seller/);
   assert.match(message.text, /Item price: \$60\.00\nShipping: \$15\.00\nBuyer total: \$75\.00/);
-  assert.match(message.text, /funds remain held until delivery is confirmed/);
+  assert.match(message.text, /funds release when the buyer accepts delivery, or automatically 24 hours/);
   assert.match(message.text, /https:\/\/buckets\.herewegovacations\.com\/admin/);
   assert.doesNotMatch(message.text, /fixture-buyer@|fixture-seller@/);
   assert.doesNotMatch(message.html, /<Bucket>/);
@@ -56,10 +56,11 @@ test("delivery invitations ask for inspection, problem escalation and optional f
   const message=buildMarketplaceEmail(order,"delivery_review","buyer","Buyer");
   assert.match(message.text,/carrier reports delivery/);
   assert.match(message.text,/description, packaging, damages and any missing items/);
-  assert.match(message.text,/contact the seller, escalate a problem to an admin/);
+  assert.match(message.text,/contact the seller, report a problem to an admin/);
   assert.match(message.text,/Delivered and accepted/);
   assert.match(message.text,/optional seller review/);
-  assert.match(message.text,/tracking alone does not release funds/);
+  assert.match(message.text,/automatically release 24 hours after delivery is recorded/);
+  assert.match(message.text,/tracking alone does not start the timer/);
   assert.doesNotMatch(message.text,/added to your collection/);
   assert.match(buildMarketplaceEmail(order,"issue_reported","buyer","Buyer").text,/Unreleased seller funds are on hold/);
   assert.match(buildMarketplaceEmail(order,"issue_resolved","buyer","Buyer").text,/does not itself transfer funds/);

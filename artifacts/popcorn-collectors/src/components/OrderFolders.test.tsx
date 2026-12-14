@@ -17,13 +17,14 @@ const completed = order({
 const renderOrder = (value: MarketplaceOrder) => <article key={value.id}>{value.bucketName}</article>;
 
 describe('saved order folder rules', () => {
-  it('archives after buyer acceptance and recorded payout without requiring a review', () => {
+  it('archives after a recorded payout, including a no-response auto-release', () => {
     expect(folderForOrder(completed)).toBe('past');
     for (const missing of [
       { releasedAt: null },
-      { deliveredAt: null }, { buyerAcceptedDelivery: false }, { buyerAcceptedDelivery: undefined },
+      { deliveredAt: null },
       { state: 'delivered' }, { state: 'refund_pending' },
     ]) expect(folderForOrder({ ...completed, ...missing })).toBe('current');
+    expect(folderForOrder({ ...completed, buyerAcceptedDelivery: false })).toBe('past');
     expect(folderForOrder({ ...completed, review: null })).toBe('past');
   });
   it('keeps owner-recorded external completions in Past without changing Stripe state', () => {

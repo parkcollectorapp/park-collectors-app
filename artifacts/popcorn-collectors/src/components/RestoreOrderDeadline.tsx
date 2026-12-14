@@ -19,7 +19,7 @@ export function RestoreOrderDeadline({ order, isOwner }: { order: MarketplaceOrd
 
   const restore = () => {
     const confirmed = window.confirm(
-      `Keep ${order.bucketName} active for ${order.buyerName} and give ${order.sellerName} ${RESTORE_DAYS} more days to ship?\n\nThe app will verify that Stripe has no pending or completed refund first. The payment and seller assignment stay unchanged; payout still requires the buyer to confirm delivery.`,
+      `Keep ${order.bucketName} active for ${order.buyerName} and give ${order.sellerName} ${RESTORE_DAYS} more days to ship?\n\nThe app will verify that Stripe has no pending or completed refund first. The payment and seller assignment stay unchanged; after delivery, buyer acceptance releases funds sooner or the 24-hour no-response rule applies if no issue is reported.`,
     );
     if (!confirmed) return;
     setError("");
@@ -40,7 +40,7 @@ export function RestoreOrderDeadline({ order, isOwner }: { order: MarketplaceOrd
   };
 
   return <div className="order-reassignment" data-testid={`panel-restore-deadline-${order.id}`}>
-    <p className="order-reassignment-warning">Give {order.sellerName} ten more days to ship. The app checks Stripe first; payment and seller assignment stay unchanged, and payout still requires buyer delivery acceptance.</p>
+    <p className="order-reassignment-warning">Give {order.sellerName} ten more days to ship. The app checks Stripe first; payment and seller assignment stay unchanged. After delivery, buyer acceptance releases funds sooner or the 24-hour no-response rule applies if no issue is reported.</p>
     <div className="order-actions">
       <button type="button" className="button-gold" disabled={mutation.isPending} onClick={restore}
         data-testid={`button-restore-deadline-${order.id}`}>

@@ -29,7 +29,7 @@ const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? f
 const MarketplaceCheckout = lazy(() => import('./MarketplaceCheckout').then(module => ({ default: module.MarketplaceCheckout })));
 
 export const FEE_COPY = 'Sellers pay $1.00 per single Pin or Medallion; $5.00 per Pin set, set of 4 Medallions, Popcorn Bucket, Loungefly, Sipper, or Ears. Processing of 2.99% + $0.30 per sale is also deducted from item price plus shipping collected.';
-export const FUNDS_COPY = 'Payments are held in the platform Stripe balance until delivery is confirmed, then released to the seller. This is not a legal escrow service. All sale payments happen only through platform Stripe checkout; never pay or accept payment directly.';
+export const FUNDS_COPY = 'Payments stay in the platform Stripe balance until the buyer accepts delivery, or 24 hours after delivery is recorded in the app if no delivery issue was reported. This is not a legal escrow service. All sale payments happen only through platform Stripe checkout; never pay or accept payment directly.';
 
 export function PayoutCard() {
   const { data, isLoading, isError, refetch } = useGetSellerPayouts({ query: { queryKey: getGetSellerPayoutsQueryKey(), refetchOnMount: 'always' } });
@@ -114,7 +114,7 @@ const actionLabel: Record<OrderActionName, string> = {
 const confirmCopy: Partial<Record<OrderActionName, string>> = {
   receive: 'Confirm you received this item and it is satisfactory. This releases the funds to the seller and cannot be undone.',
   report_issue: 'Send this problem to the admin? The seller payout stays on hold until the admin resolves it.',
-  confirm_delivery: 'Confirm you have checked the carrier tracking and it shows delivered. No funds are transferred until you release them separately.',
+  confirm_delivery: 'Confirm you checked the carrier tracking and it shows delivered. If the buyer does not accept or report a problem, funds are automatically released 24 hours after delivery is recorded in the app.',
   release: 'Release the seller payout now? This transfers funds from the platform Stripe balance.',
   refund: 'Refund the buyer in full? Refunds may take several days and can show as pending.',
   cancel: 'Cancel this unpaid checkout? Any open Stripe checkout session will be expired and the held inventory returned.',
@@ -196,6 +196,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
     {order.state === 'listed' && role.isSeller && <p className="order-meta" data-testid={`text-unpaid-inventory-hold-${order.id}`}>Inventory is held while checkout is open. Cancel this unpaid checkout to expire the payment session and return the items to your listings. The buyer’s delivery address stays hidden until payment is confirmed.</p>}
     {['refund_failed', 'partial_refund_review', 'disputed'].includes(order.state) && <p className="market-warning">Funds release is blocked. The owner must review this payment in Stripe and resolve the refund or dispute.</p>}
     <DeliveryIssueNotice order={order} />
+    {order.state === 'delivered' && order.deliveredAt && !order.deliveryIssue && !order.releasedAt && <p className="order-meta" data-testid={`text-auto-release-${order.id}`}>If the buyer does not report a problem, funds are scheduled to release automatically {new Date(new Date(order.deliveredAt).getTime() + 24 * 60 * 60 * 1000).toLocaleString()}. Buyer acceptance can release them sooner.</p>}
     {role.isBuyer && <DeliveryDecision key={order.state} order={order} canAccept={allActions.includes('receive')} canReport={allActions.includes('report_issue')} pending={act.isPending} run={run} contactSeller={['paid', 'shipped', 'delivered', 'released'].includes(order.state)} />}
     {allActions.includes('resolve_issue') && <ResolveIssueForm order={order} pending={act.isPending} run={run} />}
     {accepted && role.isBuyer && <p className="success-message" role="status" data-testid={`text-accepted-${order.id}`}>Delivery accepted. {order.canReview ? 'If you like, leave the seller feedback below. It is optional.' : 'Thank you.'}</p>}
@@ -241,5 +242,5 @@ export function OrdersPage({ meId, isOwner }: { meId?: string; isOwner: boolean 
 }
 
 export function AdminOrders({ meId }: { meId?: string }) {
-  return <section className="admin-members"><div className="title-block"><div><div className="eyebrow">MARKETPLACE</div><h2 className="story">All orders</h2><p className="intro-copy">Confirm delivery only after checking tracking. Release funds is a separate step.</p></div></div><OrdersList meId={meId} isOwner empty="No marketplace orders have been placed." /></section>;
+  return <section className="admin-members"><div className="title-block"><div><div className="eyebrow">MARKETPLACE</div><h2 className="story">All orders</h2><p className="intro-copy">Confirm delivery only after checking tracking. Buyer acceptance releases funds sooner; otherwise eligible orders auto-release after 24 hours without a reported issue.</p></div></div><OrdersList meId={meId} isOwner empty="No marketplace orders have been placed." /></section>;
 }

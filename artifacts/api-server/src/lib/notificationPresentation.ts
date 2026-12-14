@@ -7,7 +7,7 @@ import { FIGMENT_HOLIDAY_PREORDER, isFutureReleaseDate } from "@workspace/api-zo
 // Safe summaries shared by push and the private inbox: no message text or contact details.
 export function notificationPayload(event:Event, now = new Date()){
   if(event.kind==='order_delivery')return{memberId:event.member_id,title:'Your order is ready for delivery review',
-    body:'The carrier reports delivery. Check your item, report any problems, or accept delivery to release seller funds. Then leave an optional seller review.',
+    body:'Check your item and report any problems. Accept delivery to release seller funds sooner; otherwise, funds auto-release 24 hours after delivery is recorded if no issue is reported.',
     url:`/orders?order=${encodeURIComponent(event.source_id)}`,tag:`order-delivery:${event.source_id}`};
   if(event.kind==='order_issue')return{memberId:event.member_id,title:'A buyer reported an order problem',
     body:'Open the order to review the reported problem and any admin response.',

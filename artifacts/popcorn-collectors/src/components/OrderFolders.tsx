@@ -6,13 +6,12 @@ export function folderForOrder(order: MarketplaceOrder): OrderFolder {
   if (['canceled', 'cancelled', 'refunded'].includes(order.state)) return 'cancelled';
   if (order.manuallyArchived) return 'past';
   if (order.state === 'released' && order.releasedAt && order.deliveredAt &&
-    order.buyerAcceptedDelivery &&
     !(order.deliveryIssue && !order.deliveryIssue.resolvedAt)) return 'past';
   return 'current';
 }
 
 const folders: { key: OrderFolder; label: string; empty: string }[] = [
-  { key: 'current', label: 'Current orders', empty: 'No current orders. Orders stay here until delivery is accepted and seller funds are released.' },
+  { key: 'current', label: 'Current orders', empty: 'No current orders. Orders stay here until seller funds are released or the order is otherwise closed.' },
   { key: 'past', label: 'Past orders', empty: 'No past orders yet. Delivered orders with released seller payouts and owner-recorded external completions will appear here.' },
   { key: 'cancelled', label: 'Cancelled orders', empty: 'No cancelled orders. Cancelled and fully refunded orders will appear here.' },
 ];

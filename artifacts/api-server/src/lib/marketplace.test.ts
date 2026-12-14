@@ -486,6 +486,24 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(sessions.get(offeredBundleOrder.checkout_session_id)!.amount_total,9501+offeredBundleQuote.shippingCents);
     assert.equal(offeredBundleOrder.bundle_items.reduce((sum:number,item:{amountCents:number})=>sum+item.amountCents,0),9501);
     assert.equal((await client.query("SELECT 1 FROM listings WHERE id IN(14,15) AND price=60")).rowCount,2);
+
+    // Auto-release includes existing delivered orders after 24 hours, while
+    // any buyer-reported delivery issue keeps an order out of the batch.
+    const offerSession=sessions.get(offerOrder.checkout_session_id)!;
+    offerSession.status="complete";offerSession.payment_status="paid";
+    await market.act(offerOrder.id,"buyer",false,"verify");
+    await client.query("UPDATE marketplace_orders SET state='delivered',delivered_at=now()-interval '25 hours' WHERE id=$1",[offerOrder.id]);
+    const offeredBundleSession=sessions.get(offeredBundleOrder.checkout_session_id)!;
+    offeredBundleSession.status="complete";offeredBundleSession.payment_status="paid";
+    await market.act(offeredBundleOrder.id,"buyer",false,"verify");
+    await client.query("UPDATE marketplace_orders SET state='delivered',delivered_at=now()-interval '25 hours' WHERE id=$1",[offeredBundleOrder.id]);
+    await client.query(`INSERT INTO order_delivery_issues(order_id,category,details,reported_at,reported_by)
+      VALUES($1,'damage','Fixture issue',now(),'buyer')`,[offeredBundleOrder.id]);
+    const automatic=await market.runAutomaticDeliveryReleases();
+    assert.deepEqual(automatic,{eligible:1,released:1,failed:0});
+    assert.equal((await market.order(offerOrder.id)).state,"released");
+    assert.equal((await market.order(offeredBundleOrder.id)).state,"delivered","orders with a buyer-reported issue are not auto-released");
+
     const { rows: [after] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
     assert.equal(after.profiles, before.profiles, "no real profiles/founding spots changed");
   } finally {

@@ -36,7 +36,7 @@ export function buildMarketplaceEmail(
       ? "The owner changed the seller assigned to your order. Your payment remains recorded and the order is still active. Open My orders to review the updated seller and follow the order."
       : "The owner assigned this paid order to you. Please review the delivery address, ship-by target, item and seller proceeds in My orders before arranging shipment."
     : event === "delivery_review"
-    ? "The carrier reports delivery. Have you received the item, and is everything satisfactory? Check the description, packaging, damages and any missing items. Open My orders to contact the seller, escalate a problem to an admin, or mark Delivered and accepted to release the seller funds. You can then leave an optional seller review. Carrier tracking alone does not release funds."
+     ? "The carrier reports delivery. Have you received the item, and is everything satisfactory? Check the description, packaging, damages and any missing items. Open My orders to contact the seller, report a problem to an admin, or mark Delivered and accepted to release the seller funds sooner. If you do not accept or report a problem, funds automatically release 24 hours after delivery is recorded in the app. Carrier tracking alone does not start the timer. You can leave an optional seller review."
     : event === "issue_reported"
     ? "The buyer reported a problem and requested admin review. Open My orders to see the details and contact the other member. Unreleased seller funds are on hold until an admin records a resolution. A transfer already made cannot be automatically recalled."
     : event === "issue_resolved"
@@ -50,8 +50,8 @@ export function buildMarketplaceEmail(
     : event === "shipped"
       ? buyer ? "Your seller has marked your order as shipped. When it arrives, open My orders and tap Item received to confirm delivery."
         : "Your shipment details have been saved. The carrier and tracking number are shown below. Open My orders to check order status."
-      : buyer ? `Delivery of your order has been confirmed. Please leave an optional seller review in My orders; a review is never required for payout.${order.is_catalog_bucket ? " This bucket has been added to your collection; any existing purchase details and memories are preserved." : ""}`
-        : "Delivery of your sale has been confirmed. Open My orders to check the seller payout status. This email confirms delivery, not that a payout has succeeded.";
+     : buyer ? `Delivery of your order has been recorded. Accept it in My orders to release seller funds sooner, or report a problem. If you do neither, funds automatically release 24 hours after delivery was recorded. A seller review is optional.${order.is_catalog_bucket ? " This bucket has been added to your collection; any existing purchase details and memories are preserved." : ""}`
+         : "Delivery of your sale has been confirmed. Open My orders to check the seller payout status. If the buyer does not report a problem, funds automatically release 24 hours after the app records delivery; this email does not confirm that a payout has succeeded.";
   // The published origin was verified through deployment information. Never use
   // request Host headers or development domains in transactional member emails.
   const link = buyer && order.guest_access_url
@@ -71,7 +71,7 @@ export function buildMarketplaceEmail(
       ...(!buyer ? ["If the owner manually cancels and fully refunds an unshipped order, seller cancellation fees may be deducted from future payouts. Creating a label alone is not shipment."] : [])] : []),
     ...(event !== "paid" && order.carrier ? [`Carrier: ${order.carrier}`] : []),
     ...(event !== "paid" && order.tracking_number ? [`Tracking number: ${order.tracking_number}`] : []),
-    "", ...(event !== "canceled" ? ["Seller funds are released only after confirmed delivery, subject to payment and payout-account checks."] : []),
+     "", ...(event !== "canceled" ? ["Seller funds release when the buyer accepts delivery, or automatically 24 hours after delivery is recorded in the app if no delivery issue is reported, subject to payment and payout-account checks."] : []),
     "", `View your order: ${link}`, "", "The Park Collectors App",
   ];
   const text = lines.join("\n");
@@ -103,7 +103,7 @@ export function buildOwnerMarketplacePurchaseEmail(order: {
     `Shipping: ${money(Number(order.shipping_cents))}`,
     `Buyer total: ${money(Number(order.gross_cents))}`,
     "",
-    "Seller funds remain held until delivery is confirmed and the buyer accepts the item.",
+    "Seller funds release when the buyer accepts delivery, or automatically 24 hours after delivery is recorded in the app if no delivery issue is reported.",
     "",
     `Review this order in the Owner Dashboard: ${link}`,
   ];

@@ -13,6 +13,7 @@ import { SHIPPING_DEADLINE_POLICY } from "@workspace/api-zod/marketplace-policy"
 import { assessCancellationFee, reserveCancellationDeductions, settlePayoutDeductions } from "./cancellationFees";
 import { MARKETPLACE_CHECKOUT_OPTIONS } from "./checkoutPaymentMethods";
 import { verifyShippingQuote, validateDeliveryAddress, assertShippingPaymentMode, type DeliveryAddress, type ShippingQuote } from "./marketplaceShipping";
+import { logger } from "./logger";
 
 // A small injectable database surface also allows transaction-local temporary
 // tables in tests. Production always uses the application's PostgreSQL pool.
@@ -30,6 +31,7 @@ type Order = {
   manual_archived_at: Date | null; manual_archived_by: string | null;
   label_state: string | null;
   fulfillment_policy: string | null; ship_by: Date | null; paid_at: Date | null; shipped_at: Date | null;
+  delivered_at: Date | null;
   cancellation_reason: string | null; payout_net_cents: number | null;
 };
 
@@ -212,6 +214,39 @@ export class Marketplace {
     await this.sql.query("SELECT pg_advisory_lock(hashtextextended($1,0))", [`market-order:${id}`]);
     try { return await work(); }
     finally { await this.sql.query("SELECT pg_advisory_unlock(hashtextextended($1,0))", [`market-order:${id}`]); }
+  }
+
+  async runAutomaticDeliveryReleases() {
+    const { rows: candidates } = await this.sql.query<{ id: string }>(`
+      SELECT o.id FROM marketplace_orders o
+      WHERE o.state='delivered'
+        AND o.delivered_at <= now() - interval '24 hours'
+        AND o.paid_at IS NOT NULL AND o.charge_id IS NOT NULL
+        AND o.transfer_id IS NULL AND o.refund_id IS NULL
+        AND o.cancellation_reason IS NULL AND o.manual_archived_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM order_delivery_issues i WHERE i.order_id=o.id)
+      ORDER BY o.delivered_at ASC
+      LIMIT 100`);
+    const result = { eligible: candidates.length, released: 0, failed: 0 };
+    for (const { id } of candidates) {
+      try {
+        await this.withOrderLock(id, async () => {
+          const order = await this.order(id);
+          const oldEnough = order.delivered_at &&
+            Date.now() - new Date(order.delivered_at).getTime() >= 24 * 60 * 60 * 1000;
+          if (order.state !== "delivered" || !oldEnough || !order.paid_at || !order.charge_id ||
+              order.transfer_id || order.refund_id || order.cancellation_reason || order.manual_archived_at) return;
+          const { rows: issues } = await this.sql.query("SELECT 1 FROM order_delivery_issues WHERE order_id=$1 LIMIT 1", [id]);
+          if (issues.length) return;
+          await this.release(order);
+          result.released++;
+        });
+      } catch (error) {
+        result.failed++;
+        logger.warn({ orderId: id, err: error }, "Automatic marketplace payout failed; it will be retried on a later run");
+      }
+    }
+    return result;
   }
 
   async reconcile(id: string) {

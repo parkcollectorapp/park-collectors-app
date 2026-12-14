@@ -55,24 +55,23 @@ fees and confirmed that any Pin set qualifies but a Medallion set must contain
 four. Platform-mediated sales, no personal bank custody, and delivery-confirmed
 release remain required.
 
-**How to apply:** No destination transfer at checkout and no time-based release.
-Only buyer acceptance of an item actually received authorizes receipt; a carrier's
-delivered scan is a prompt, never acceptance or payout. Buyers may accept a
-verified paid order even if the seller has not marked it shipped. An unresolved
-buyer issue report blocks seller payout until an admin records a resolution.
-Resolution alone does not accept delivery, release funds, or refund the buyer.
-Keep order data if membership lapses. Preserve the agreed amounts on historical
-paid orders; apply the new policy to new orders rather than silently changing a
-completed payment's payout.
+**How to apply:** No destination transfer at checkout. Buyer acceptance releases
+funds immediately. If the buyer does not accept within 24 hours after delivery is
+recorded in the app, automatically release the verified seller payout. Never treat
+a carrier scan alone as delivery confirmation. A buyer-reported delivery issue
+blocks automatic release, even after the issue is resolved; manual review remains
+necessary. Keep order data if membership lapses. Preserve agreed amounts on
+historical paid orders; do not silently change their payout.
 
-**Why:** The owner requires buyers to inspect delivered items, contact sellers
-or escalate damage, packaging, missing-item, or description issues, and
-explicitly accept satisfactory orders before payout. Carrier scans can lag
-physical receipt and must not strand buyers when a seller forgets the shipment step.
+**Why:** On 2026-12-14 the owner approved a 24-hour no-response timeout for all
+marketplace orders, including already-delivered orders, so sellers are not left
+waiting indefinitely. Buyer-reported delivery issues must still block transfers.
 
-**How to apply:** Tracking may notify and guide buyers but never confirms receipt.
-Keep buyer acceptance, admin issue resolution, refunds, and Stripe payout as
-distinct actions. Preserve an audit and hold every unresolved issue.
+**How to apply:** Start the timeout only when the app records delivery, not from a
+carrier scan. Run payout checks at least every 15 minutes, recheck payment and
+order state under the order lock, and retry provider failures. Keep refunds,
+buyer issue reports, and Stripe transfers distinct; never auto-release orders with
+a delivery-issue record, refund/cancellation review, or manual external archive.
 
 Shipping is calculated from the seller's ZIP, delivery ZIP and boxed package
 profile. Use EasyPost when configured; missing credentials permit a clearly
