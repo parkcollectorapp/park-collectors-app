@@ -2,8 +2,9 @@
   "source": "Owner's collector guide data",
   "asOf": "2026-10-24",
   "provisionalOverallRatings": ["367", "368", "369"],
-  "ratingsAsOf": { "369": "2026-11-12", "us-dollywood-nightflight-bioluminator-bucket-2026": "2026-11-27", "246": "2026-12-12" },
+  "ratingsAsOf": { "369": "2026-11-12", "us-dollywood-nightflight-bioluminator-bucket-2026": "2026-11-27", "246": "2026-12-12", "universal-japan-monster-hunter-airou": "2026-12-14" },
   "ratings": {
+    "universal-japan-monster-hunter-airou": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.6 },
     "us-dollywood-nightflight-bioluminator-bucket-2026": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.6 },
     "369": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": null, "collectorValuePotential": 4, "overallRating": 4.8 },
     "368": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.8 },
@@ -30,6 +31,7 @@
     "246": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 4.8 }
   },
   "marketValues": {
+    "universal-japan-monster-hunter-airou": { "low": 20, "high": 70, "method": "Owner-supplied condition guide: Mint / New $50–70; Excellent $40–49; Very Good $30–39; Good $20–29; Fair under $20." },
     "208": { "low": 55, "high": 75, "method": "Owner-supplied condition guide: Mint/New $55–75; Excellent $45–54; Very Good $36–44; Good $28–35; Fair under $28." },
     "219": { "low": 50, "high": 70, "method": "Owner-supplied condition guide: Mint/New $50–70; Excellent $42–49; Very Good $34–41; Good $25–33; Fair under $25." },
     "265": { "low": 135, "high": 135, "method": "Owner's 2025 WDW collector guide: Fair under $65; Good $79; Very Good $94; Excellent $109; Mint $135." },

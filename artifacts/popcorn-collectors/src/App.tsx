@@ -301,11 +301,19 @@ function BucketDetail() {
   const owned = Boolean(ownedBucket);
   const wished = shelf?.wishlist.some(x => x.id === bucket.id) || false;
   const toyStoryLayout = ["Baymax & Mochi", "BDX Droid", "Toy Story Gingerbread House"].includes(bucket.name);
-  const hiddenGuideSectionHeadings = bucket.name === "Baymax & Mochi"
+  const hiddenGuideSectionHeadings = [...new Set([...(bucket.name === "Baymax & Mochi"
     ? ["Collector's Snapshot", "Design Highlights", "Buying Checklist", "Collector's Score", "Quick Facts", "Original Selling Locations", "Estimated Market Value", "Collector's Checklist", "Source Note"]
     : bucket.name === "BDX Droid"
       ? ["Collector's Snapshot", "Design Highlights", "Buying Checklist", "Collector's Score", "Quick Facts", "Original Selling Locations"]
-    : [];
+      : bucket.id === "universal-japan-monster-hunter-airou"
+        ? ["Award Recommendation"]
+    : []), "Design Highlights", "Buying Checklist"])];
+  const fallbackHighlights = [
+    bucket.notes.trim() ? `Catalog note: ${bucket.notes.trim()}` : "",
+    bucket.characters.length ? `Characters: ${catalogDisplayCharacterTags(bucket.characters).join(", ")}` : "",
+    bucket.seasons.length ? `Season: ${bucket.seasons.join(", ")}` : "",
+    bucket.festivals.length ? `Festival: ${bucket.festivals.join(", ")}` : "",
+  ].filter(Boolean);
   const setState = (field: 'owned' | 'wishlisted', value: boolean) => {
     if (!isSignedIn) { setLocation('/sign-in'); return; }
     mutation.mutate({ id: bucket.id, data: { [field]: value } }, { onSuccess: () => { void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() }); void qc.invalidateQueries({ queryKey: getGetBucketsQueryKey() }); } });
@@ -319,10 +327,18 @@ function BucketDetail() {
          <BucketCard bucket={bucket} />
          {catalogPhotoCredit(bucket) && <p className="catalog-photo-credit">{catalogPhotoCredit(bucket)}</p>}
        </div>
-       <section className="detail-collection-panel surface" aria-label="Your collection and wishlist">
+        <BehindBucket story={bucket.behindBucketStory} placement="highlights" fallbackHighlights={fallbackHighlights} />
+        <BehindBucket story={bucket.behindBucketStory} placement="checklist" bucketId={bucket.id} />
+        <section className="detail-collection-panel surface" aria-label="Bucket actions">
+         <div className="detail-action-heading">
+           <div className="eyebrow">BUCKET ACTIONS</div>
+           <h2 className="story">Share, collect, or sell</h2>
+         </div>
         <div className="detail-actions">
+           <ShareBucketButton id={bucket.id} name={bucket.name} />
           <button className="button-gold" onClick={() => setState('owned', !owned)} disabled={mutation.isPending}><Check size={17} />{owned ? 'In your collection' : 'Add to my collection'}</button>
           <button className="button-quiet" onClick={() => setState('wishlisted', !wished)} disabled={mutation.isPending}><Heart size={16} fill={wished ? 'currentColor' : 'none'} />{wished ? 'On my wishlist' : 'Add to wishlist'}</button>
+           <BucketMarketplaceEntry bucketId={bucket.id} signedIn={Boolean(isSignedIn)} inline />
         </div>
         {isSignedIn && (shelfError
           ? <div className="purchase-details-panel surface"><p>Your private collection details could not be loaded.</p><button className="button-quiet" onClick={() => void refetchShelf()}>Try again</button></div>
@@ -332,12 +348,10 @@ function BucketDetail() {
               ? <PurchaseDetailsForm key={ownedBucket.id} bucket={ownedBucket} />
               : <p className="collection-details-help">Add this bucket to My Collection to record what you paid, where you acquired it, and a memory.</p>)}
        </section>
-       <BucketMarketplaceEntry bucketId={bucket.id} signedIn={Boolean(isSignedIn)} />
       </div>
       <section className="detail-copy surface">
         <div className="eyebrow">{bucket.releases.length > 1 ? `${bucket.releases.length} recorded park releases` : `${bucket.destination} · ${bucket.park}`}</div>
         <h1 className="story">{bucket.name}</h1>
-         <ShareBucketButton id={bucket.id} name={bucket.name} />
         <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
         <OriginalPrice price={bucket.originalPrice} />
         <BehindBucket story={bucket.behindBucketStory} placement="story" toyStoryLayout={toyStoryLayout} hiddenSectionHeadings={hiddenGuideSectionHeadings} />
@@ -351,13 +365,13 @@ function BucketDetail() {
       </section>
       <div className="detail-extras">
         <RareFact fact={bucket.rareFact} />
-        <BehindBucket story={bucket.behindBucketStory} placement="sidebar" toyStoryLayout={toyStoryLayout} />
+        <BehindBucket story={bucket.behindBucketStory} placement="sidebar" toyStoryLayout={toyStoryLayout} hiddenSectionHeadings={hiddenGuideSectionHeadings} />
         <section className="market-value-panel surface">
           <div className="eyebrow">COLLECTOR MARKET</div>
           <h2 className="story">Current value</h2>
           {bucket.marketValue ? <>
             <p className="market-value-range">{formatMoney(bucket.marketValue.low, bucket.marketValue.currency)}–{formatMoney(bucket.marketValue.high, bucket.marketValue.currency)}</p>
-            <p className="market-value-source">{bucket.marketValue.method} · {bucket.marketValue.sourceName} · recorded {bucket.marketValue.asOf}</p>
+            <p className="market-value-source">{bucket.marketValue.method} · {bucket.marketValue.sourceName}{bucket.marketValue.asOf ? ` · recorded ${bucket.marketValue.asOf}` : ""}</p>
             {bucket.marketValue.sourceUrl && <a href={bucket.marketValue.sourceUrl} target="_blank" rel="noreferrer" className="text-link">View source <ArrowRight size={14} /></a>}
           </> : <>
             <p className="market-value-range">No reliable estimate found yet</p>
@@ -385,8 +399,8 @@ const ratingCategories: Array<{ key: RatingCategory; label: string }> = [
 
 function BucketRating({ bucket }: { bucket: Bucket }) {
   const ratings = bucket.aiRatings;
-  return <section className="bucket-rating surface" aria-label="Collector rating">
-    <div className="eyebrow">{ratings?.source ? 'OWNER-VERIFIED COLLECTOR RATINGS' : 'AI-GENERATED COLLECTOR RATINGS'}</div>
+  return <section className="bucket-rating surface" aria-label="Collector Ratings">
+    <div className="eyebrow">Collector Ratings</div>
     <div className="rating-category-list">{ratingCategories.map(({ key, label }) => {
       const score = ratings?.[key];
       return <div className="rating-category-row" key={key}>

@@ -51,6 +51,74 @@
   padding-top: 18px;
 }
 
+.design-highlights-panel {
+  margin: 0;
+}
+
+.design-highlights-panel .behind-bucket-content {
+  gap: 10px;
+  padding-top: 14px;
+}
+
+.design-highlights-fallback {
+  color: #c9c0d6;
+  font-style: italic;
+}
+
+.bucket-buying-checklist {
+  margin: 0;
+}
+
+.bucket-buying-checklist .behind-bucket-content {
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.buying-checklist-intro,
+.buying-checklist-progress {
+  margin: 0;
+  color: #c9c0d6;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.buying-checklist-items {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buying-checklist-items label {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  color: #e4dced;
+  font-size: 13px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.buying-checklist-items input {
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: #e3c66d;
+}
+
+.buying-checklist-items label:has(input:checked) span {
+  color: #aaa2bb;
+  text-decoration: line-through;
+  text-decoration-color: rgba(227, 198, 109, .65);
+}
+
+.buying-checklist-items input:focus-visible {
+  outline: 2px solid #f1d581;
+  outline-offset: 3px;
+}
+
 .behind-bucket-intro {
   margin: 0;
   color: #f2d98e;

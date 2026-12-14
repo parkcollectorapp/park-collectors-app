@@ -137,6 +137,10 @@
   display: block;
 }
 
+.bucket-rating > .eyebrow {
+  text-transform: none;
+}
+
 .rating-category-list {
   margin-top: 12px;
 }

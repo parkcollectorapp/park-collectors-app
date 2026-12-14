@@ -38,6 +38,38 @@ describe("BehindBucket", () => {
     expect(sidebar).toContain("<h3>Display Tips</h3>");
   });
 
+  it("renders Design Highlights as a standalone panel for placement under the bucket image", () => {
+    const story = renderToStaticMarkup(createElement(BehindBucket, {
+      story: alienPizzaPlanetTruckStory,
+      placement: "story",
+      hiddenSectionHeadings: ["Design Highlights"],
+    }));
+    const highlights = renderToStaticMarkup(createElement(BehindBucket, {
+      story: alienPizzaPlanetTruckStory,
+      placement: "highlights",
+    }));
+    expect(highlights).toContain('aria-label="Design Highlights"');
+    expect(highlights).toContain("<h2 class=\"story\">Design Highlights</h2>");
+    expect(highlights).toContain("Yellow truck body");
+    expect(highlights).toContain("Pizza Planet-themed carrying strap");
+    expect(highlights).not.toContain("Buying Checklist");
+    expect(story).not.toContain("<h3>Design Highlights</h3>");
+    expect(story).not.toContain("Yellow truck body");
+  });
+
+  it("keeps a Design Highlights panel on entries without dedicated design notes", () => {
+    const highlights = renderToStaticMarkup(createElement(BehindBucket, {
+      story: "A bucket story.\n\nWhy Collectors Love It\n\nCollectors enjoy this release.",
+      placement: "highlights",
+      fallbackHighlights: ["Catalog note: Halloween release", "Characters: Mickey Mouse"],
+    }));
+    expect(highlights).toContain("<h2 class=\"story\">Design Highlights</h2>");
+    expect(highlights).toContain("Dedicated design notes are not available");
+    expect(highlights).toContain("Catalog note: Halloween release");
+    expect(highlights).toContain("Characters: Mickey Mouse");
+    expect(highlights).not.toContain("Collectors enjoy this release.");
+  });
+
   it("renders the Monster Hunter Airou collector profile and source-grounded details", () => {
     const story = renderToStaticMarkup(createElement(BehindBucket, {
       story: monsterHunterAirouStory,
@@ -45,17 +77,44 @@ describe("BehindBucket", () => {
     }));
     for (const detail of [
       "Furi Furi",
-      "January 20, 2023",
-      "¥4,000, including caramel popcorn",
       "movable arms, legs, and tail",
-      "near Playing with Curious George",
+      "Monster Hunter popcorn cart",
       "No current resale range is supplied",
     ]) {
       expect(story).toContain(detail);
     }
-    expect(story).toContain("<h3>Collector&#x27;s Snapshot</h3>");
+    expect(story).not.toContain("<h3>Collector&#x27;s Snapshot</h3>");
+    expect(story).not.toContain("<h3>One-Liner</h3>");
+    expect(story).not.toContain('class="behind-bucket-intro"');
+    const storyContentStart = story.indexOf('class="behind-bucket-content"');
+    expect(story.indexOf("<h3>The Story</h3>", storyContentStart))
+      .toBe(story.indexOf("<h3>", storyContentStart));
     expect(story).toContain("<h3>Buying Checklist</h3>");
+    const withRibbon = renderToStaticMarkup(createElement(BehindBucket, {
+      story: monsterHunterAirouStory,
+      placement: "story",
+      hiddenSectionHeadings: ["Award Recommendation"],
+    }));
+    expect(withRibbon).not.toContain("<h3>Award Recommendation</h3>");
     expect(story).not.toContain("<h3>Collector&#x27;s Score</h3>");
+  });
+
+  it("extracts the Buying Checklist for a dedicated left-column checklist panel", () => {
+    const checklist = renderToStaticMarkup(createElement(BehindBucket, {
+      story: monsterHunterAirouStory,
+      placement: "checklist",
+      bucketId: "universal-japan-monster-hunter-airou",
+    }));
+    const story = renderToStaticMarkup(createElement(BehindBucket, {
+      story: monsterHunterAirouStory,
+      placement: "story",
+      hiddenSectionHeadings: ["Buying Checklist"],
+    }));
+    expect(checklist).toContain('aria-label="Buying Checklist"');
+    expect(checklist.match(/type="checkbox"/g)).toHaveLength(4);
+    expect(checklist).toContain("Check that the arms, legs, and tail move freely");
+    expect(story).not.toContain("<h3>Buying Checklist</h3>");
+    expect(story).not.toContain("Check that the arms, legs, and tail move freely");
   });
 
   it("renders the supplied Beauty and the Beast Enchanted Rose story", () => {

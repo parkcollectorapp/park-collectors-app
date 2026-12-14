@@ -14,6 +14,11 @@ describe('bucket marketplace entry', () => {
     expect(screen.getByText('Do you have one of these for sale?')).toBeTruthy();
     expect(screen.queryByText(/Sellers pay|2\.99%|\$0\.30/)).toBeNull();
   });
+  it('can render the listing action without a separate panel', () => {
+    render(<BucketMarketplaceEntry bucketId="293" signedIn inline />);
+    expect(screen.getByRole('link', { name: 'List in our Marketplace' }).getAttribute('href')).toBe('/listings?bucketId=293');
+    expect(screen.queryByRole('region', { name: 'Sell this item' })).toBeNull();
+  });
   it('prompts signed-out visitors to sign in and preserves the intended bucket', () => {
     render(<BucketMarketplaceEntry bucketId="96" signedIn={false} />);
     expect(screen.getByRole('button', { name: 'List in our Marketplace' })).toBeTruthy();

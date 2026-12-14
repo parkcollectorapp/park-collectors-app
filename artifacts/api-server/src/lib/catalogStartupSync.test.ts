@@ -125,9 +125,13 @@ test("the Monster Hunter Airou page uses the supplied USJ release and collector 
   assert.match(bucket.park, /near Playing with Curious George/);
   assert.match(bucket.notes, /¥4,000 including caramel popcorn/);
   assert.equal(originalPrices[id], "¥4,000 (includes caramel popcorn)");
-  assert.match(monsterHunterAirouStory, /ふりふり♪アイルーポップコーンバケツ/);
   assert.match(monsterHunterAirouStory, /arms, legs, and tail swing/);
   assert.match(monsterHunterAirouStory, /No current resale range is supplied/);
+  assert.match(monsterHunterAirouStory, /2023 Best Interactive Video Game-Inspired Popcorn Bucket/);
+  assert.match(monsterHunterAirouStory, /Collector's Choice Award Recommendation/);
+  assert.doesNotMatch(monsterHunterAirouStory, /Collector's Snapshot/);
+  assert.doesNotMatch(monsterHunterAirouStory, /One-Liner/);
+  assert.doesNotMatch(monsterHunterAirouStory, /Official Japanese name/);
   assert.match(monsterHunterAirouStory, /game\.watch\.impress\.co\.jp/);
 });
 

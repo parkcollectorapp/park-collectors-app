@@ -62,8 +62,13 @@ test("owner guide overrides only specified releases, including grouped design pa
 });
 
 test("release-specific guide scores preserve the earlier tin guide and decimal categories", () => {
-  assert.equal(Object.keys(ownerGuide.ratings).length, 24);
-  assert.equal(Object.keys(ownerGuide.marketValues).length, 21);
+  assert.equal(Object.keys(ownerGuide.ratings).length, 25);
+  assert.equal(Object.keys(ownerGuide.marketValues).length, 22);
+  assert.deepEqual(ownerGuide.marketValues["universal-japan-monster-hunter-airou"], {
+    low: 20,
+    high: 70,
+    method: "Owner-supplied condition guide: Mint / New $50–70; Excellent $40–49; Very Good $30–39; Good $20–29; Fair under $20.",
+  });
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "219")?.overallRating, 4.5);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "309")?.overallRating, 4.9);
   assert.equal(getAiRatingsForDesign("219", ["219", "309"], "291")?.overallRating, 4.5);
@@ -116,6 +121,18 @@ test("NightFlight uses the supplied owner-guide score with its own date", () => 
   );
   assert.equal(nightFlight.source, "Owner's collector guide data");
   assert.equal(nightFlight.generatedAt, "2026-11-27T00:00:00.000Z");
+});
+
+test("Monster Hunter Airou uses the supplied collector score", () => {
+  const airou = getAiRatingsForDesign("universal-japan-monster-hunter-airou");
+  assert.ok(airou && "source" in airou);
+  assert.deepEqual(
+    [airou.designAppeal, airou.overallAssessment, airou.rarityLimitedProduction,
+      airou.interactiveFeatures, airou.collectorValuePotential, airou.overallRating],
+    [5, 5, 4, 5, 4, 4.6],
+  );
+  assert.equal(airou.source, "Owner's collector guide data");
+  assert.equal(airou.generatedAt, "2026-12-14T00:00:00.000Z");
 });
 
 test("owner Gingerbread House scores are independent, provisional, and do not invent resale values", () => {

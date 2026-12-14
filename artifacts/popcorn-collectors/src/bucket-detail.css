@@ -31,8 +31,38 @@
   border-radius: 18px;
 }
 
+.detail-action-heading {
+  margin-bottom: 14px;
+}
+
+.detail-action-heading .eyebrow {
+  color: #e9d38f;
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+
+.detail-action-heading h2 {
+  margin: 5px 0 0;
+  color: #f5e7bf;
+  font-size: 22px;
+  font-weight: 400;
+}
+
 .detail-sidebar .detail-actions {
   flex-direction: column;
+}
+
+.detail-sidebar .detail-actions .detail-share,
+.detail-sidebar .detail-actions .detail-share .small-action {
+  width: 100%;
+}
+
+.detail-sidebar .detail-actions .detail-share .small-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 12px;
 }
 
 .detail-sidebar .detail-actions .button-gold,

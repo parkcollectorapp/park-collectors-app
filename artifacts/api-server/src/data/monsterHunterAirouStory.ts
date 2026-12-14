@@ -1,20 +1,5 @@
 export const monsterHunterAirouStory = `The 2023 Furi Furi♪ Airou Popcorn Bucket brings a lively Monster Hunter companion to Universal Studios Japan. Airou’s arms, legs, and tail swing as the bucket hangs from its strap, creating the playful impression that the character is walking alongside the guest.
 
-Collector's Snapshot
-
-- Official Japanese name: ふりふり♪アイルーポップコーンバケツ
-- English guide name: Furi Furi♪ Airou Popcorn Bucket
-- Character: Airou, the Felyne companion from Monster Hunter
-- Park: Universal Studios Japan, Osaka, Japan
-- Release date: January 20, 2023
-- Original price: ¥4,000, including caramel popcorn
-- Original sales location: Monster Hunter Popcorn Cart, near Playing with Curious George
-- Associated offering: Universal Cool Japan 2023 and Monster Hunter World: Iceborne XR WALK
-
-One-Liner
-
-“A playful Airou figure whose swinging limbs and tail make it seem to walk beside you.”
-
 The Story
 
 The bucket arrived ahead of Universal Cool Japan 2023, which ran from February 17 through July 2. It was sold from the dedicated Monster Hunter popcorn cart, with caramel popcorn included at the reported original price of ¥4,000.
@@ -53,6 +38,12 @@ Display Tips
 - Hang the bucket from a sturdy hook or use a small stand that supports its strap.
 - For freestanding display, spread the feet and balance the tail as a third contact point; this stance may be unstable.
 - Leave room around the movable limbs and tail, and avoid posing them under pressure.
+
+Award Recommendation
+
+2023 Best Interactive Video Game-Inspired Popcorn Bucket
+
+Collector's Choice Award Recommendation
 
 Collector's Takeaway
 
