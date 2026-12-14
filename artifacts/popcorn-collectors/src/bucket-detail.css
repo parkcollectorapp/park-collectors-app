@@ -3,6 +3,27 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+  grid-area: sidebar;
+}
+
+.detail-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "sidebar copy"
+    "extras copy";
+}
+
+.detail-copy {
+  grid-area: copy;
+  min-width: 0;
+}
+
+.detail-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  grid-area: extras;
+  min-width: 0;
 }
 
 .detail-collection-panel {
@@ -16,22 +37,24 @@
 
 .detail-sidebar .detail-actions .button-gold,
 .detail-sidebar .detail-actions .button-quiet,
-.detail-sidebar .market-value-panel .button-gold {
+.detail-extras .market-value-panel .button-gold {
   width: 100%;
   min-height: 48px;
   white-space: normal;
   text-align: center;
 }
 
-.detail-sidebar .market-value-panel {
-  margin-top: 0;
-}
-
 .detail-sidebar .behind-bucket-panel {
   margin: 0;
 }
 
-.detail-sidebar .market-value-panel > p {
+.detail-extras .rare-fact-panel,
+.detail-extras .behind-bucket-panel,
+.detail-extras .market-value-panel {
+  margin: 0;
+}
+
+.detail-extras .market-value-panel > p {
   color: #cfc6dc;
   font-size: 13px;
   line-height: 1.6;
@@ -71,4 +94,14 @@
   color: #fff1ce;
   font-size: 14px;
   line-height: 1.8;
+}
+
+@media (max-width: 767px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "sidebar"
+      "copy"
+      "extras";
+  }
 }

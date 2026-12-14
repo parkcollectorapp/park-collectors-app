@@ -18,13 +18,37 @@ describe('main New Releases feed', () => {
     render(<NewReleaseFeed buckets={[]} renderBucket={()=>null}/>);
     fireEvent.click(screen.getByRole('button',{name:/^Loungefly,/}));
     expect(screen.queryByTestId('link-reference-2026-loungefly-november-retail-wall-e-eve')).toBeNull();
-    expect(referenceCatalogItems.some(item=>/box[\s-]*lunch|hot[\s-]*topic/i.test(`${item.name} ${item.location} ${item.sourceUrl}`))).toBe(false);
-    expect(referenceCatalogItems.every(item=>item.resorts.length>0||item.id==='sipper-2026-santa-mickey'||item.id==='2026-electrical-water-pageant-mystery-pin-set'||item.location.includes('D23 Expo 2026'))).toBe(true);
+    const ownerApprovedOnlineSource='https://www.disneyfoodblog.com/2026/12/05/every-new-disney-loungefly-releasing-in-december-full-list-prices-2/';
+    expect(referenceCatalogItems.filter(item=>/box[\s-]*lunch|hot[\s-]*topic/i.test(`${item.name} ${item.location} ${item.sourceUrl}`))
+      .every(item=>item.sourceUrl===ownerApprovedOnlineSource)).toBe(true);
+    expect(referenceCatalogItems.every(item=>item.resorts.length>0||item.id==='sipper-2026-santa-mickey'||item.id==='2026-electrical-water-pageant-mystery-pin-set'||item.id.startsWith('2026-loungefly-december-online-')||item.location.includes('D23 Expo 2026'))).toBe(true);
     expect(referenceCatalogItems.some(item=>item.location==='GameStop')).toBe(false);
     expect(referenceCatalogItems.some(item=>item.id==='sipper-2026-santa-mickey')).toBe(true);
     expect(upcomingReferenceReleases(new Date('2026-12-01T05:00:00Z')).filter(item=>item.sourceUrl===source)).toHaveLength(0);
     // The existing, different park castle design retains its stable identity.
     expect(referenceCatalogItems.find(item=>item.id==='2026-loungefly-041')?.name).toBe('Cinderella Castle Light-Up Loungefly Mini Backpack');
+  });
+  it('shows all owner-requested December online Loungefly releases without implying park availability', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-14T17:00:00Z'));
+    const source = 'https://www.disneyfoodblog.com/2026/12/05/every-new-disney-loungefly-releasing-in-december-full-list-prices-2/';
+    const items = referenceCatalogItems.filter(item => item.sourceUrl === source);
+    expect(items).toHaveLength(17);
+    expect(new Set(items.map(item => item.id)).size).toBe(17);
+    expect(items.every(item => item.category === 'loungefly' && item.year === 2026 &&
+      item.resorts.length === 0 && item.location.startsWith('Online — ') &&
+      item.reportedOn === '2026-12-05' && item.releaseStatus === 'announced' &&
+      item.imageUrl === '' && item.price !== null)).toBe(true);
+    expect(upcomingReferenceReleases().filter(item => item.sourceUrl === source)).toHaveLength(17);
+    render(<NewReleaseFeed buckets={[]} renderBucket={() => null} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Loungefly,/ }));
+    for (const item of items) {
+      expect(screen.getByTestId(`link-reference-${item.id}`).textContent).toBe(item.name);
+      expect(screen.getByTestId(`link-source-${item.id}`).getAttribute('href')).toBe(source);
+      expect(screen.getByTestId(`text-price-${item.id}`).textContent).toBe(item.price);
+    }
+    expect(upcomingReferenceReleases(new Date('2027-01-01T05:00:00Z'))
+      .filter(item => item.sourceUrl === source && item.releaseDate !== null)).toHaveLength(0);
   });
   it('includes all eight sourced Disneyland medallions without inventing debut dates or duplicate IDs', () => {
     vi.useFakeTimers();
@@ -130,6 +154,33 @@ describe('main New Releases feed', () => {
     expect(screen.getByTestId(`text-availability-${id}`).textContent).toBe('Reported available December 8, 2026');
     expect(screen.getByTestId(`text-price-${id}`).textContent).toBe('$18.99 with sundae');
     expect(screen.getByTestId(`link-source-${id}`).getAttribute('href')).toContain('/posts/mickeys-ice-cream-truck-is-now-available');
+  });
+
+  it('shows the owner-supplied 2027 Minnie ears in December without inventing a date or price', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-14T17:00:00Z'));
+    const id = '2027-magic-kingdom-minnie-ears';
+    const item = referenceCatalogItems.find(record => record.id === id);
+    expect(item).toMatchObject({
+      category: 'ears',
+      name: '2027 Minnie Ears',
+      year: 2027,
+      resorts: ['Walt Disney World'],
+      location: 'Magic Kingdom',
+      releaseDate: null,
+      releaseStatus: 'available',
+      reportedOn: '2026-12-14',
+      price: null,
+      imageUrl: '',
+      sourceUrl: 'https://www.instagram.com/p/Dgvk35akie4/',
+    });
+    expect(upcomingReferenceReleases().filter(record => record.id === id)).toHaveLength(1);
+    render(<NewReleaseFeed buckets={[]} renderBucket={() => null} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Ears,/ }));
+    expect(screen.getByTestId(`link-reference-${id}`).textContent).toBe('2027 Minnie Ears');
+    expect(screen.getByTestId(`text-availability-${id}`).textContent).toBe('Reported available December 14, 2026');
+    expect(screen.getByTestId(`text-price-${id}`).textContent).toBe('Not supplied by source');
+    expect(screen.getByTestId(`link-source-${id}`).getAttribute('href')).toBe(item?.sourceUrl);
   });
 
   it('includes a dynamically published release in New Releases and the correct catalog category', () => {

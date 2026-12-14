@@ -340,8 +340,6 @@ function BucketDetail() {
         <p className="detail-year">{bucket.releases.length > 1 ? 'One design · one collection checkbox' : bucket.year}</p>
         <OriginalPrice price={bucket.originalPrice} />
         <BehindBucket story={bucket.behindBucketStory} placement="story" toyStoryLayout={toyStoryLayout} hiddenSectionHeadings={hiddenGuideSectionHeadings} />
-        <RareFact fact={bucket.rareFact} />
-        <BehindBucket story={bucket.behindBucketStory} placement="sidebar" toyStoryLayout={toyStoryLayout} />
         <div className="gold-line" />
         <p className="detail-notes">{bucket.notes || 'A treasured piece of park-day history, ready to find its place in a collector’s cabinet.'}</p>
         <TagGroup label="Characters" values={catalogDisplayCharacterTags(bucket.characters)} />
@@ -349,6 +347,10 @@ function BucketDetail() {
         <TagGroup label="Festival" values={bucket.festivals} />
         <ReleaseHistory bucket={bucket} />
         <BucketRating bucket={bucket} />
+      </section>
+      <div className="detail-extras">
+        <RareFact fact={bucket.rareFact} />
+        <BehindBucket story={bucket.behindBucketStory} placement="sidebar" toyStoryLayout={toyStoryLayout} />
         <section className="market-value-panel surface">
           <div className="eyebrow">COLLECTOR MARKET</div>
           <h2 className="story">Current value</h2>
@@ -362,7 +364,7 @@ function BucketDetail() {
           </>}
           <a href={`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(`${bucket.name} Disney popcorn bucket`)}&LH_Complete=1&LH_Sold=1`} target="_blank" rel="noreferrer" className="text-link">Search completed sales <ArrowRight size={14} /></a>
         </section>
-      </section>
+      </div>
     </div>
     <BucketContributions key={bucket.id} bucket={bucket} signedIn={Boolean(isSignedIn)} />
   </>;
