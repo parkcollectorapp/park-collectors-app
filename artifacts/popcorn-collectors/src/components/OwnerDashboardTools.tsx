@@ -12,10 +12,12 @@ import { OwnerReleaseResearch } from "./OwnerReleaseResearch";
 import { OwnerSalesReports } from "./OwnerSalesReports";
 import { OwnerMembers } from "./OwnerMembers";
 import { ReferenceCatalogReports } from "./ReferenceCatalogReports";
+import { OwnerAppFeedbackInbox } from "./OwnerAppFeedbackInbox";
 
 export function OwnerDashboardTools({ ownerId }: { ownerId?: string }) {
   return (
     <>
+      <OwnerAppFeedbackInbox ownerId={ownerId} />
       <ListingModeration />
       <OwnerMarketplaceOffers />
       <OwnerReleaseResearch ownerId={ownerId} />

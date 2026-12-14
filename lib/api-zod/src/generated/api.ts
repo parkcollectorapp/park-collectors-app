@@ -1301,6 +1301,56 @@ export const GetMemberUsageReportResponse = zod.object({
 })
 
 
+export const GetAppFeedbackStatusResponse = zod.object({
+  "shouldPrompt": zod.boolean()
+})
+
+
+export const submitAppFeedbackBodyRatingMax = 5;
+
+export const submitAppFeedbackBodyLikesMax = 1500;
+
+export const submitAppFeedbackBodyDislikesMax = 1500;
+
+export const submitAppFeedbackBodyImprovementsMax = 1500;
+
+
+
+export const SubmitAppFeedbackBody = zod.object({
+  "rating": zod.int().min(1).max(submitAppFeedbackBodyRatingMax),
+  "likes": zod.string().max(submitAppFeedbackBodyLikesMax),
+  "dislikes": zod.string().max(submitAppFeedbackBodyDislikesMax),
+  "improvements": zod.string().max(submitAppFeedbackBodyImprovementsMax)
+})
+
+export const SubmitAppFeedbackResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+export const DismissAppFeedbackPromptResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+export const getOwnerAppFeedbackResponseRatingMax = 5;
+
+
+
+export const GetOwnerAppFeedbackResponseItem = zod.object({
+  "memberId": zod.string(),
+  "memberName": zod.string(),
+  "rating": zod.int().min(1).max(getOwnerAppFeedbackResponseRatingMax),
+  "likes": zod.string().nullable(),
+  "dislikes": zod.string().nullable(),
+  "improvements": zod.string().nullable(),
+  "submittedAt": zod.coerce.date(),
+  "emailStatus": zod.enum(['pending', 'sending', 'retry', 'sent', 'failed']),
+  "emailSentAt": zod.coerce.date().nullable()
+})
+export const GetOwnerAppFeedbackResponse = zod.array(GetOwnerAppFeedbackResponseItem)
+
+
 export const GetMemberNotificationSettingsResponse = zod.object({
   "emailMessages": zod.boolean(),
   "pushPublicKey": zod.string()

@@ -30,7 +30,7 @@ export async function cleanupApprovedAccount(
   await client.query("SELECT pg_advisory_xact_lock(72819406)");
   await client.query(`LOCK TABLE collector_profiles,bucket_states,
     bucket_contributions,contribution_uploads,member_activity_sessions,
-    member_activity_weeks,member_feature_visits IN SHARE ROW EXCLUSIVE MODE`);
+    member_activity_weeks,member_feature_visits,member_app_feedback IN SHARE ROW EXCLUSIVE MODE`);
   const profiles = (await client.query(`SELECT id,email,member_number,group_confirmed,stripe_customer_id
     FROM collector_profiles
     WHERE encode(sha256(convert_to(lower(trim(email)), 'UTF8')), 'hex')=ANY($1::text[])
@@ -80,6 +80,7 @@ export async function cleanupApprovedAccount(
     "UPDATE contribution_uploads SET member_id=$1 WHERE member_id=$2", [owner.id, source.id]);
   const states = await client.query("DELETE FROM bucket_states WHERE member_id=$1", [source.id]);
   await client.query("DELETE FROM member_feature_visits WHERE member_id=$1", [source.id]);
+  await client.query("DELETE FROM member_app_feedback WHERE member_id=$1", [source.id]);
   await client.query("DELETE FROM member_activity_weeks WHERE member_id=$1", [source.id]);
   await client.query("DELETE FROM member_activity_sessions WHERE member_id=$1", [source.id]);
   const removed = await client.query("DELETE FROM collector_profiles WHERE id=$1 RETURNING id", [source.id]);

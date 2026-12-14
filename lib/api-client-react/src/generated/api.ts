@@ -27,6 +27,8 @@ import type {
   AdminCancelMarketplaceOfferResponse,
   AdminMarketplaceOffer,
   AdminStats,
+  AppFeedbackInput,
+  AppFeedbackStatus,
   ArbitrationOptOutInput,
   Bucket,
   BucketStateInput,
@@ -101,6 +103,7 @@ import type {
   Member,
   MemberActivityAcknowledgement,
   MemberActivityHeartbeatInput,
+  MemberAppFeedbackAcknowledgement,
   MemberDetail,
   MemberFeatureVisitInput,
   MemberNotificationInbox,
@@ -119,6 +122,7 @@ import type {
   OrderSellerReassignmentInput,
   OrderTrackingCorrection,
   OrderTrackingProgress,
+  OwnerAppFeedbackEntry,
   OwnerMember,
   OwnerMemberUpdate,
   OwnerSalesReport,
@@ -3629,6 +3633,298 @@ export function useGetMemberUsageReport<TData = Awaited<ReturnType<typeof getMem
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetMemberUsageReportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAppFeedbackStatusUrl = () => {
+
+
+
+
+  return `/api/collectors/app-feedback/status`
+}
+
+export const getAppFeedbackStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<AppFeedbackStatus> => {
+
+  return customFetch<AppFeedbackStatus>(getGetAppFeedbackStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAppFeedbackStatusQueryKey = () => {
+    return [
+    `/api/collectors/app-feedback/status`
+    ] as const;
+    }
+
+
+export const getGetAppFeedbackStatusQueryOptions = <TData = Awaited<ReturnType<typeof getAppFeedbackStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAppFeedbackStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAppFeedbackStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAppFeedbackStatus>>> = ({ signal }) => getAppFeedbackStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppFeedbackStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAppFeedbackStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getAppFeedbackStatus>>>
+export type GetAppFeedbackStatusQueryError = ErrorType<void>
+
+
+
+export function useGetAppFeedbackStatus<TData = Awaited<ReturnType<typeof getAppFeedbackStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAppFeedbackStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAppFeedbackStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitAppFeedbackUrl = () => {
+
+
+
+
+  return `/api/collectors/app-feedback`
+}
+
+export const submitAppFeedback = async (appFeedbackInput: AppFeedbackInput, options?: Parameters<typeof customFetch>[1]): Promise<MemberAppFeedbackAcknowledgement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MemberAppFeedbackAcknowledgement>(getSubmitAppFeedbackUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(appFeedbackInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitAppFeedbackMutationKey = () => ['submitAppFeedback'] as const;
+
+export const getSubmitAppFeedbackMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitAppFeedback>>, TError,SubmitAppFeedbackMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitAppFeedback>>, TError,SubmitAppFeedbackMutationVariables, TContext> => {
+
+const mutationKey = getSubmitAppFeedbackMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitAppFeedback>>, SubmitAppFeedbackMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitAppFeedback(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitAppFeedbackMutationResult = NonNullable<Awaited<ReturnType<typeof submitAppFeedback>>>
+    export type SubmitAppFeedbackMutationBody = BodyType<AppFeedbackInput>
+    export type SubmitAppFeedbackMutationError = ErrorType<void>
+    export type SubmitAppFeedbackMutationVariables = {data: BodyType<AppFeedbackInput>}
+
+    export const useSubmitAppFeedback = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitAppFeedback>>, TError,SubmitAppFeedbackMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitAppFeedback>>,
+        TError,
+        SubmitAppFeedbackMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitAppFeedbackMutationOptions(options));
+    }
+
+export const getDismissAppFeedbackPromptUrl = () => {
+
+
+
+
+  return `/api/collectors/app-feedback/dismiss`
+}
+
+export const dismissAppFeedbackPrompt = async ( options?: Parameters<typeof customFetch>[1]): Promise<MemberAppFeedbackAcknowledgement> => {
+
+  return customFetch<MemberAppFeedbackAcknowledgement>(getDismissAppFeedbackPromptUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getDismissAppFeedbackPromptMutationKey = () => ['dismissAppFeedbackPrompt'] as const;
+
+export const getDismissAppFeedbackPromptMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissAppFeedbackPrompt>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof dismissAppFeedbackPrompt>>, TError,void, TContext> => {
+
+const mutationKey = getDismissAppFeedbackPromptMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof dismissAppFeedbackPrompt>>, void> = () => {
+
+
+          return  dismissAppFeedbackPrompt(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DismissAppFeedbackPromptMutationResult = NonNullable<Awaited<ReturnType<typeof dismissAppFeedbackPrompt>>>
+
+    export type DismissAppFeedbackPromptMutationError = ErrorType<void>
+
+
+    export const useDismissAppFeedbackPrompt = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissAppFeedbackPrompt>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof dismissAppFeedbackPrompt>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDismissAppFeedbackPromptMutationOptions(options));
+    }
+
+export const getGetOwnerAppFeedbackUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/app-feedback`
+}
+
+export const getOwnerAppFeedback = async ( options?: Parameters<typeof customFetch>[1]): Promise<OwnerAppFeedbackEntry[]> => {
+
+  return customFetch<OwnerAppFeedbackEntry[]>(getGetOwnerAppFeedbackUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOwnerAppFeedbackQueryKey = () => {
+    return [
+    `/api/collectors/admin/app-feedback`
+    ] as const;
+    }
+
+
+export const getGetOwnerAppFeedbackQueryOptions = <TData = Awaited<ReturnType<typeof getOwnerAppFeedback>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerAppFeedback>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOwnerAppFeedbackQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnerAppFeedback>>> = ({ signal }) => getOwnerAppFeedback({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnerAppFeedback>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOwnerAppFeedbackQueryResult = NonNullable<Awaited<ReturnType<typeof getOwnerAppFeedback>>>
+export type GetOwnerAppFeedbackQueryError = ErrorType<void>
+
+
+
+export function useGetOwnerAppFeedback<TData = Awaited<ReturnType<typeof getOwnerAppFeedback>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerAppFeedback>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOwnerAppFeedbackQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

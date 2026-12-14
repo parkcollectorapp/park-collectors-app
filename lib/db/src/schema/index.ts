@@ -17,6 +17,7 @@ import {
 } from "drizzle-orm/pg-core";
 export * from "./listingWithdrawals";
 export * from "./memberUsage";
+export * from "./memberAppFeedback";
 export * from "./accountDeletion";
 export * from "./reviewerAccess";
 export * from "./referenceCollections";

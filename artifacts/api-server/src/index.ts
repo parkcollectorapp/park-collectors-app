@@ -5,6 +5,7 @@ import { initializeStripe } from "./stripeClient";
 import { applyApprovedCollectionTransfers } from "./lib/ownerCollectionTransfer";
 import { applyApprovedAccountCleanups } from "./lib/approvedAccountCleanup";
 import { startWelcomeWorker } from "./lib/memberWelcomes";
+import { startAppFeedbackEmailWorker } from "./lib/appFeedbackEmails";
 import { startMarketplaceEmailWorker } from "./lib/marketplaceEmails";
 import { startOrderDeliveryWorker } from "./lib/orderDeliveryNotifications";
 import { startMemberNotificationWorker } from "./lib/memberNotifications";
@@ -55,6 +56,7 @@ async function start() {
   // Importing routes starts the email worker. Do that only AFTER the atomic sync.
   const { default: app } = await import("./app");
   startWelcomeWorker();
+  startAppFeedbackEmailWorker();
   startMarketplaceEmailWorker();
   startOrderDeliveryWorker();
   startMemberNotificationWorker();

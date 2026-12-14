@@ -46,3 +46,4 @@
 - [Guest marketplace access](guest-marketplace-policy.md) — allow guest checkout with secure email order links and optional account claiming by verified email.
 - [Brave connector headers](brave-connector-headers.md) — omit redundant Accept headers; proxy duplication can cause HTTP 422.
 - [Strict API request bodies](strict-api-request-bodies.md) — generated Zod schemas may strip unknown fields; enforce request-key allowlists in handlers when strict rejection matters.
+- [App feedback policy](app-feedback-policy.md) — invite every signed-in member once and email each submitted response to the owner.

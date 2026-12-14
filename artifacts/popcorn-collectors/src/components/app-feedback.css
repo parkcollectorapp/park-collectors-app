@@ -1,0 +1,244 @@
+.app-feedback-dialog {
+  width: min(560px, calc(100vw - 28px));
+  max-width: 560px;
+  max-height: min(90dvh, 900px);
+  gap: 18px;
+  border: 1px solid rgba(224, 193, 110, .7);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(221, 178, 73, .17), transparent 52%),
+    linear-gradient(145deg, #302449, #17152f 75%);
+  color: #eee6d4;
+  box-shadow: 0 24px 80px rgba(5, 4, 20, .74);
+}
+
+.app-feedback-dialog > button[aria-label="Close"] {
+  color: #e8d290;
+}
+
+.app-feedback-heading {
+  display: grid;
+  gap: 8px;
+  padding-right: 28px;
+}
+
+.app-feedback-kicker {
+  color: #e8d290;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+.app-feedback-heading .story,
+.app-feedback-thanks .story {
+  margin: 0;
+  color: #fff0c7;
+  font-size: clamp(25px, 5vw, 33px);
+  font-weight: 400;
+}
+
+.app-feedback-heading > p,
+.app-feedback-thanks > p {
+  margin: 0;
+  color: #cfc6dc;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.app-feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.app-feedback-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #e5d9bb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app-feedback-form textarea {
+  width: 100%;
+  min-height: 60px;
+  resize: vertical;
+  border: 1px solid rgba(220, 197, 137, .32);
+  border-radius: 10px;
+  padding: 9px 11px;
+  background: rgba(12, 11, 29, .7);
+  color: #f5efe2;
+  font: inherit;
+}
+
+.app-feedback-form textarea:focus-visible,
+.app-feedback-star:focus-visible {
+  outline: 2px solid #f1d581;
+  outline-offset: 2px;
+}
+
+.app-feedback-rating {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-feedback-rating legend {
+  margin-bottom: 6px;
+  color: #e5d9bb;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-feedback-stars {
+  display: flex;
+  gap: 4px;
+}
+
+.app-feedback-star {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 4px;
+  background: transparent;
+  color: #7f7596;
+  cursor: pointer;
+}
+
+.app-feedback-star.is-selected {
+  color: #f1d581;
+}
+
+.app-feedback-rating-help {
+  display: block;
+  margin-top: 3px;
+  color: #aaa2bb;
+  font-size: 11px;
+}
+
+.app-feedback-privacy {
+  margin: 0;
+  color: #aaa2bb;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.app-feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.app-feedback-actions button,
+.app-feedback-thanks .button-gold {
+  min-height: 42px;
+}
+
+.app-feedback-thanks {
+  display: grid;
+  gap: 12px;
+  padding: 10px 24px 10px 0;
+}
+
+.owner-app-feedback {
+  margin: 26px 0;
+}
+
+.owner-app-feedback-list {
+  display: grid;
+  gap: 12px;
+}
+
+.owner-app-feedback-entry {
+  padding: 18px;
+  border-radius: 15px;
+}
+
+.owner-app-feedback-entry > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.owner-app-feedback-entry h3 {
+  margin: 0 0 4px;
+  color: #f4e4bd;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.owner-app-feedback-entry time {
+  color: #aaa2bb;
+  font-size: 11px;
+}
+
+.owner-app-feedback-email-status {
+  margin: 10px 0 0;
+  color: #aaa2bb;
+  font-size: 11px;
+}
+
+.owner-app-feedback-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: #f1d581;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.owner-app-feedback-comments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.owner-app-feedback-comments section {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(220, 197, 137, .16);
+  border-radius: 10px;
+  background: rgba(13, 12, 31, .38);
+}
+
+.owner-app-feedback-comments h4 {
+  margin: 0 0 7px;
+  color: #e8d290;
+  font-size: 11px;
+}
+
+.owner-app-feedback-comments p {
+  margin: 0;
+  color: #d5ccdc;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 520px) {
+  .app-feedback-dialog {
+    padding: 22px 18px;
+  }
+
+  .app-feedback-actions {
+    flex-direction: column-reverse;
+  }
+
+  .app-feedback-actions button {
+    width: 100%;
+  }
+
+  .owner-app-feedback-comments {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-app-feedback-entry > header {
+    flex-direction: column;
+  }
+}

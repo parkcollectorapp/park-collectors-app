@@ -464,6 +464,59 @@ export interface MemberUsageReport {
   featureTotals: MemberUsageFeature[];
 }
 
+export interface AppFeedbackStatus {
+  shouldPrompt: boolean;
+}
+
+export interface AppFeedbackInput {
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  /** @maxLength 1500 */
+  likes: string;
+  /** @maxLength 1500 */
+  dislikes: string;
+  /** @maxLength 1500 */
+  improvements: string;
+}
+
+export interface MemberAppFeedbackAcknowledgement {
+  ok: boolean;
+}
+
+export type OwnerAppFeedbackEntryEmailStatus = typeof OwnerAppFeedbackEntryEmailStatus[keyof typeof OwnerAppFeedbackEntryEmailStatus];
+
+
+export const OwnerAppFeedbackEntryEmailStatus = {
+  pending: 'pending',
+  sending: 'sending',
+  retry: 'retry',
+  sent: 'sent',
+  failed: 'failed',
+} as const;
+
+export interface OwnerAppFeedbackEntry {
+  memberId: string;
+  memberName: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  rating: number;
+  /** @nullable */
+  likes: string | null;
+  /** @nullable */
+  dislikes: string | null;
+  /** @nullable */
+  improvements: string | null;
+  submittedAt: string;
+  emailStatus: OwnerAppFeedbackEntryEmailStatus;
+  /** @nullable */
+  emailSentAt: string | null;
+}
+
 export type ListingWithdrawalInputAction = typeof ListingWithdrawalInputAction[keyof typeof ListingWithdrawalInputAction];
 
 

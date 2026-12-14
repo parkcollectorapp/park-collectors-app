@@ -299,6 +299,64 @@
         }
       }
     },
+    "/collectors/app-feedback/status": {
+      "get": {
+        "operationId": "getAppFeedbackStatus",
+        "responses": {
+          "200": {
+            "description": "Whether this signed-in member should see the one-time app feedback prompt.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AppFeedbackStatus" } } }
+          },
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Completed collector profile required."}
+        }
+      }
+    },
+    "/collectors/app-feedback": {
+      "post": {
+        "operationId": "submitAppFeedback",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AppFeedbackInput" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Feedback saved for owner review.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberAppFeedbackAcknowledgement" } } }
+          },
+          "400": {"description": "Feedback input is invalid."},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Completed collector profile required."},
+          "409": {"description": "Feedback was already submitted."}
+        }
+      }
+    },
+    "/collectors/app-feedback/dismiss": {
+      "post": {
+        "operationId": "dismissAppFeedbackPrompt",
+        "responses": {
+          "200": {
+            "description": "The one-time prompt was dismissed for this member.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberAppFeedbackAcknowledgement" } } }
+          },
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Completed collector profile required."}
+        }
+      }
+    },
+    "/collectors/admin/app-feedback": {
+      "get": {
+        "operationId": "getOwnerAppFeedback",
+        "responses": {
+          "200": {
+            "description": "Owner-only list of submitted ratings and comments, newest first.",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/OwnerAppFeedbackEntry" } } } }
+          },
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Owner access required."}
+        }
+      }
+    },
     "/collectors/notifications": {
       "get": {"operationId":"getMemberNotificationSettings","tags":["collectors"],"responses":{"200":{"description":"Private notification preferences","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}},
       "put": {"operationId":"updateMemberNotificationSettings","tags":["collectors"],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationPreferences"}}}},"responses":{"200":{"description":"Saved","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}}
@@ -1388,6 +1446,42 @@
           "endWeek": { "type": "string", "format": "date" },
           "members": { "type": "array", "items": { "$ref": "#/components/schemas/MemberUsageEntry" } },
           "featureTotals": { "type": "array", "items": { "$ref": "#/components/schemas/MemberUsageFeature" } }
+        }
+      },
+      "AppFeedbackStatus": {
+        "type": "object",
+        "required": ["shouldPrompt"],
+        "properties": { "shouldPrompt": { "type": "boolean" } }
+      },
+      "AppFeedbackInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rating", "likes", "dislikes", "improvements"],
+        "properties": {
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "likes": { "type": "string", "maxLength": 1500 },
+          "dislikes": { "type": "string", "maxLength": 1500 },
+          "improvements": { "type": "string", "maxLength": 1500 }
+        }
+      },
+      "MemberAppFeedbackAcknowledgement": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": { "ok": { "type": "boolean" } }
+      },
+      "OwnerAppFeedbackEntry": {
+        "type": "object",
+        "required": ["memberId", "memberName", "rating", "likes", "dislikes", "improvements", "submittedAt", "emailStatus", "emailSentAt"],
+        "properties": {
+          "memberId": { "type": "string" },
+          "memberName": { "type": "string" },
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "likes": { "type": ["string", "null"] },
+          "dislikes": { "type": ["string", "null"] },
+          "improvements": { "type": ["string", "null"] },
+          "submittedAt": { "type": "string", "format": "date-time" },
+          "emailStatus": { "type": "string", "enum": ["pending", "sending", "retry", "sent", "failed"] },
+          "emailSentAt": { "type": ["string", "null"], "format": "date-time" }
         }
       },
       "ListingWithdrawalInput": {
