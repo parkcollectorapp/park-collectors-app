@@ -66,4 +66,10 @@ export async function initializeResellerListings() {
     created_at timestamptz NOT NULL DEFAULT now()
   )`);
   await pool.query(`CREATE INDEX IF NOT EXISTS marketplace_guest_access_order_idx ON marketplace_guest_access(order_id)`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS seller_shipping_profiles (
+    member_id text PRIMARY KEY REFERENCES collector_profiles(id) ON DELETE CASCADE,
+    return_address jsonb NOT NULL,
+    parcel jsonb NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`);
 }

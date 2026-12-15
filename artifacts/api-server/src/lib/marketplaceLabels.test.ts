@@ -12,7 +12,7 @@ const parcel = { weightOz: 64, length: 14, width: 12, height: 12 };
 
 test("isolated paid order: quote, label purchase, print link, automatic tracking, shipment, delivery and postage-adjusted payout", async () => {
   const client = await pool.connect();
-  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events"];
+  const tables = ["collector_profiles", "buckets", "listings", "seller_payout_accounts", "seller_shipping_profiles", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events"];
   const shipments = new Map<string, EasyPostShipment>();
   let creates = 0, buys = 0, transfers = 0;
   let mode = "test", buyFailure = "", live = false, chargePaid = true;
@@ -57,6 +57,11 @@ test("isolated paid order: quote, label purchase, print link, automatic tracking
         ('mitch','Mitch','mitch@example.invalid','fixture',true)`);
     await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture','Fixture',2026,'Fixture','Fixture')");
     await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,seller_zip,condition) VALUES (1,'fixture','seller','sale',60,15,'30301','Fixture')");
+    await client.query(`INSERT INTO seller_shipping_profiles(member_id,return_address,parcel) VALUES
+      ('seller',$1::jsonb,$2::jsonb),('mitch',$3::jsonb,$2::jsonb)`, [
+      JSON.stringify(from), JSON.stringify(parcel),
+      JSON.stringify({ ...from, postalCode: "30117" }),
+    ]);
     const seed = async (id: string, seller = "seller") => {
       await client.query(`INSERT INTO marketplace_orders
         (id,listing_id,buyer_id,seller_id,bucket_id,bucket_name,seller_account_id,state,item_cents,shipping_cents,
@@ -142,6 +147,28 @@ test("isolated paid order: quote, label purchase, print link, automatic tracking
     assert.equal((await market.order("zero-net")).state, "released");
     assert.equal(transfers, 1, "a zero seller balance must not attempt an invalid zero-dollar Stripe transfer");
     assert.equal(live, false);
+    await seed("automatic");
+    buyFailure = "";
+    const autoCreateStart = creates, autoBuyStart = buys;
+    await (market as unknown as { autoPurchaseLabel: (id: string) => Promise<void> }).autoPurchaseLabel("automatic");
+    const automatic = await market.order("automatic");
+    assert.equal(automatic.label_state, "purchased", "a verified paid order automatically buys its cheapest eligible label");
+    assert.equal(automatic.postage_cents, 1200);
+    assert.equal(automatic.net_cents, 5546, "confirmed postage reduces seller proceeds exactly once");
+    assert.equal(creates, autoCreateStart + 1);
+    assert.equal(buys, autoBuyStart + 1);
+    await (market as unknown as { autoPurchaseLabel: (id: string) => Promise<void> }).autoPurchaseLabel("automatic");
+    assert.equal(creates, autoCreateStart + 1, "repeat payment processing never buys a second label");
+    await seed("automatic-too-expensive");
+    await client.query("UPDATE marketplace_orders SET net_cents=500 WHERE id='automatic-too-expensive'");
+    const buyStart = buys, quoteStart = creates;
+    await (market as unknown as { autoPurchaseLabel: (id: string) => Promise<void> }).autoPurchaseLabel("automatic-too-expensive");
+    const blocked = await market.order("automatic-too-expensive");
+    assert.equal(blocked.label_state, "needs_action");
+    assert.match(blocked.label_message ?? "", /exceeds.*proceeds/i);
+    assert.equal(buys, buyStart, "the system does not buy postage beyond the seller's remaining payout");
+    await (market as unknown as { autoPurchaseLabel: (id: string) => Promise<void> }).autoPurchaseLabel("automatic-too-expensive");
+    assert.equal(creates, quoteStart + 1, "a blocked automatic label does not create repeated postage quotes");
   } finally {
     await client.query("ROLLBACK");
     for (const table of tables.reverse()) await client.query(`DROP TABLE IF EXISTS pg_temp.${table}`);

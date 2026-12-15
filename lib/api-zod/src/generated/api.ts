@@ -3273,7 +3273,126 @@ export const GetSellerPayoutsResponse = zod.object({
   "connected": zod.boolean(),
   "ready": zod.boolean(),
   "checkoutAvailable": zod.boolean(),
+  "shippingProfileReady": zod.boolean(),
   "message": zod.string()
+})
+
+
+export const getSellerShippingProfileResponseReturnAddressOneNameMax = 200;
+
+export const getSellerShippingProfileResponseReturnAddressOneLine1Max = 200;
+
+export const getSellerShippingProfileResponseReturnAddressOneLine2Max = 200;
+
+export const getSellerShippingProfileResponseReturnAddressOneCityMax = 200;
+
+export const getSellerShippingProfileResponseReturnAddressOneStateRegExp = new RegExp('^[A-Za-z]{2}$');
+export const getSellerShippingProfileResponseReturnAddressOnePostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const getSellerShippingProfileResponseParcelWeightOzMax = 1120;
+
+export const getSellerShippingProfileResponseParcelLengthMax = 48;
+
+export const getSellerShippingProfileResponseParcelWidthMax = 48;
+
+export const getSellerShippingProfileResponseParcelHeightMax = 48;
+
+
+
+export const GetSellerShippingProfileResponse = zod.object({
+  "returnAddress": zod.union([zod.object({
+  "name": zod.string().min(1).max(getSellerShippingProfileResponseReturnAddressOneNameMax),
+  "line1": zod.string().min(1).max(getSellerShippingProfileResponseReturnAddressOneLine1Max),
+  "line2": zod.string().max(getSellerShippingProfileResponseReturnAddressOneLine2Max).optional(),
+  "city": zod.string().min(1).max(getSellerShippingProfileResponseReturnAddressOneCityMax),
+  "state": zod.string().regex(getSellerShippingProfileResponseReturnAddressOneStateRegExp),
+  "postalCode": zod.string().regex(getSellerShippingProfileResponseReturnAddressOnePostalCodeRegExp),
+  "country": zod.enum(['US'])
+}),zod.null()]),
+  "parcel": zod.object({
+  "weightOz": zod.number().min(1).max(getSellerShippingProfileResponseParcelWeightOzMax),
+  "length": zod.number().min(1).max(getSellerShippingProfileResponseParcelLengthMax),
+  "width": zod.number().min(1).max(getSellerShippingProfileResponseParcelWidthMax),
+  "height": zod.number().min(1).max(getSellerShippingProfileResponseParcelHeightMax)
+}),
+  "configured": zod.boolean()
+})
+
+
+export const saveSellerShippingProfileBodyReturnAddressNameMax = 200;
+
+export const saveSellerShippingProfileBodyReturnAddressLine1Max = 200;
+
+export const saveSellerShippingProfileBodyReturnAddressLine2Max = 200;
+
+export const saveSellerShippingProfileBodyReturnAddressCityMax = 200;
+
+export const saveSellerShippingProfileBodyReturnAddressStateRegExp = new RegExp('^[A-Za-z]{2}$');
+export const saveSellerShippingProfileBodyReturnAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const saveSellerShippingProfileBodyParcelWeightOzMax = 1120;
+
+export const saveSellerShippingProfileBodyParcelLengthMax = 48;
+
+export const saveSellerShippingProfileBodyParcelWidthMax = 48;
+
+export const saveSellerShippingProfileBodyParcelHeightMax = 48;
+
+
+
+export const SaveSellerShippingProfileBody = zod.object({
+  "returnAddress": zod.object({
+  "name": zod.string().min(1).max(saveSellerShippingProfileBodyReturnAddressNameMax),
+  "line1": zod.string().min(1).max(saveSellerShippingProfileBodyReturnAddressLine1Max),
+  "line2": zod.string().max(saveSellerShippingProfileBodyReturnAddressLine2Max).optional(),
+  "city": zod.string().min(1).max(saveSellerShippingProfileBodyReturnAddressCityMax),
+  "state": zod.string().regex(saveSellerShippingProfileBodyReturnAddressStateRegExp),
+  "postalCode": zod.string().regex(saveSellerShippingProfileBodyReturnAddressPostalCodeRegExp),
+  "country": zod.enum(['US'])
+}),
+  "parcel": zod.object({
+  "weightOz": zod.number().min(1).max(saveSellerShippingProfileBodyParcelWeightOzMax),
+  "length": zod.number().min(1).max(saveSellerShippingProfileBodyParcelLengthMax),
+  "width": zod.number().min(1).max(saveSellerShippingProfileBodyParcelWidthMax),
+  "height": zod.number().min(1).max(saveSellerShippingProfileBodyParcelHeightMax)
+})
+})
+
+export const saveSellerShippingProfileResponseReturnAddressOneNameMax = 200;
+
+export const saveSellerShippingProfileResponseReturnAddressOneLine1Max = 200;
+
+export const saveSellerShippingProfileResponseReturnAddressOneLine2Max = 200;
+
+export const saveSellerShippingProfileResponseReturnAddressOneCityMax = 200;
+
+export const saveSellerShippingProfileResponseReturnAddressOneStateRegExp = new RegExp('^[A-Za-z]{2}$');
+export const saveSellerShippingProfileResponseReturnAddressOnePostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const saveSellerShippingProfileResponseParcelWeightOzMax = 1120;
+
+export const saveSellerShippingProfileResponseParcelLengthMax = 48;
+
+export const saveSellerShippingProfileResponseParcelWidthMax = 48;
+
+export const saveSellerShippingProfileResponseParcelHeightMax = 48;
+
+
+
+export const SaveSellerShippingProfileResponse = zod.object({
+  "returnAddress": zod.union([zod.object({
+  "name": zod.string().min(1).max(saveSellerShippingProfileResponseReturnAddressOneNameMax),
+  "line1": zod.string().min(1).max(saveSellerShippingProfileResponseReturnAddressOneLine1Max),
+  "line2": zod.string().max(saveSellerShippingProfileResponseReturnAddressOneLine2Max).optional(),
+  "city": zod.string().min(1).max(saveSellerShippingProfileResponseReturnAddressOneCityMax),
+  "state": zod.string().regex(saveSellerShippingProfileResponseReturnAddressOneStateRegExp),
+  "postalCode": zod.string().regex(saveSellerShippingProfileResponseReturnAddressOnePostalCodeRegExp),
+  "country": zod.enum(['US'])
+}),zod.null()]),
+  "parcel": zod.object({
+  "weightOz": zod.number().min(1).max(saveSellerShippingProfileResponseParcelWeightOzMax),
+  "length": zod.number().min(1).max(saveSellerShippingProfileResponseParcelLengthMax),
+  "width": zod.number().min(1).max(saveSellerShippingProfileResponseParcelWidthMax),
+  "height": zod.number().min(1).max(saveSellerShippingProfileResponseParcelHeightMax)
+}),
+  "configured": zod.boolean()
 })
 
 

@@ -325,6 +325,13 @@ export const sellerPayoutAccountsTable = pgTable("seller_payout_accounts", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const sellerShippingProfilesTable = pgTable("seller_shipping_profiles", {
+  memberId: text("member_id").primaryKey().references(() => collectorProfilesTable.id, { onDelete: "cascade" }),
+  returnAddress: jsonb("return_address").$type<Record<string, string>>().notNull(),
+  parcel: jsonb("parcel").$type<{ weightOz: number; length: number; width: number; height: number }>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export * from "./orderDeliveryIssues";
 
 export const marketplaceOrdersTable = pgTable("marketplace_orders", {

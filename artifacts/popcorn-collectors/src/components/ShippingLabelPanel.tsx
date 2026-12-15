@@ -137,6 +137,7 @@ export function ShippingLabelPanel({ order, isOwner, onUseTracking }: { order: M
       </div>}
     </div>}
     {phase === 'available' && <p className="order-meta">Using your own postage? Mark shipped below with your carrier and tracking number.</p>}
+    {order.labelMessage && phase !== 'uncertain' && phase !== 'purchased' && <p className="market-warning" role="status" data-testid={`text-label-message-${id}`}>{order.labelMessage} You can review the order or arrange postage separately.</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
   </section>;
 }

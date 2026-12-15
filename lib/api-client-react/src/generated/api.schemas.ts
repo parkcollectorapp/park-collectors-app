@@ -2419,7 +2419,122 @@ export interface SellerPayoutStatus {
   connected: boolean;
   ready: boolean;
   checkoutAvailable: boolean;
+  shippingProfileReady: boolean;
   message: string;
+}
+
+export type SellerShippingProfileInputReturnAddressCountry = typeof SellerShippingProfileInputReturnAddressCountry[keyof typeof SellerShippingProfileInputReturnAddressCountry];
+
+
+export const SellerShippingProfileInputReturnAddressCountry = {
+  US: 'US',
+} as const;
+
+export type SellerShippingProfileInputReturnAddress = {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  line1: string;
+  /** @maxLength 200 */
+  line2?: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  city: string;
+  /** @pattern ^[A-Za-z]{2}$ */
+  state: string;
+  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  postalCode: string;
+  country: SellerShippingProfileInputReturnAddressCountry;
+};
+
+export type SellerShippingProfileInputParcel = {
+  /**
+     * @minimum 1
+     * @maximum 1120
+     */
+  weightOz: number;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  length: number;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  width: number;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  height: number;
+};
+
+export interface SellerShippingProfileInput {
+  returnAddress: SellerShippingProfileInputReturnAddress;
+  parcel: SellerShippingProfileInputParcel;
+}
+
+export type SellerShippingProfileReturnAddress = {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  line1: string;
+  /** @maxLength 200 */
+  line2?: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  city: string;
+  /** @pattern ^[A-Za-z]{2}$ */
+  state: string;
+  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  postalCode: string;
+  country: 'US';
+} | null;
+
+export type SellerShippingProfileParcel = {
+  /**
+     * @minimum 1
+     * @maximum 1120
+     */
+  weightOz: number;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  length: number;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  width: number;
+  /**
+     * @minimum 1
+     * @maximum 48
+     */
+  height: number;
+};
+
+export interface SellerShippingProfile {
+  returnAddress: SellerShippingProfileReturnAddress;
+  parcel: SellerShippingProfileParcel;
+  configured: boolean;
 }
 
 export interface MarketplaceBundleItem {

@@ -24,6 +24,7 @@ import { MakeOfferButton } from './MarketplaceOffers';
 import { DeliveryDecision, DeliveryIssueNotice, ResolveIssueForm, issueOpen, type IssueExtra } from './DeliveryDecision';
 import { OrderReassignment } from './OrderReassignment';
 import { RestoreOrderDeadline } from './RestoreOrderDeadline';
+import { SellerShippingProfileForm } from './SellerShippingProfileForm';
 
 const errText = (e: unknown, fallback: string) => apiFailure(e).data?.error ?? fallback;
 const MarketplaceCheckout = lazy(() => import('./MarketplaceCheckout').then(module => ({ default: module.MarketplaceCheckout })));
@@ -57,9 +58,11 @@ export function PayoutCard() {
       <p data-testid="status-payouts"><strong>{data.ready ? 'Ready for payouts' : data.connected ? 'Setup incomplete' : 'Not connected'}</strong> · {data.message}</p>
       {!data.checkoutAvailable && <p className="market-warning"><AlertTriangle size={15} /> Marketplace checkout is not available right now. Buyers cannot pay until it is configured.</p>}
       {!data.ready && <p className="market-warning"><AlertTriangle size={15} /> Until your payout account is ready, buyers cannot check out your sale listings.</p>}
+      {!data.shippingProfileReady && <p className="market-warning"><AlertTriangle size={15} /> Save a private return address and package details before buyers can check out your shipping listings.</p>}
       <button className="button-gold" onClick={start} disabled={onboard.isPending} data-testid="button-onboard">{onboard.isPending ? 'Opening Stripe…' : data.connected ? (data.ready ? 'Manage payout account' : 'Finish payout setup') : 'Connect payout account'}</button>
       {error && <p className="form-error" role="alert">{error}</p>}
     </>}
+    <SellerShippingProfileForm />
   </section>;
 }
 

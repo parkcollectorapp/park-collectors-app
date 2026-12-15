@@ -159,6 +159,8 @@ import type {
   SellerPayoutStatus,
   SellerReview,
   SellerReviews,
+  SellerShippingProfile,
+  SellerShippingProfileInput,
   Shelf,
   ShippingQuoteInput,
   SubmitSellerReviewInput,
@@ -8259,6 +8261,159 @@ export function useGetSellerPayouts<TData = Awaited<ReturnType<typeof getSellerP
 
 
 
+
+export const getGetSellerShippingProfileUrl = () => {
+
+
+
+
+  return `/api/collectors/marketplace/shipping-profile`
+}
+
+export const getSellerShippingProfile = async ( options?: Parameters<typeof customFetch>[1]): Promise<SellerShippingProfile> => {
+
+  return customFetch<SellerShippingProfile>(getGetSellerShippingProfileUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSellerShippingProfileQueryKey = () => {
+    return [
+    `/api/collectors/marketplace/shipping-profile`
+    ] as const;
+    }
+
+
+export const getGetSellerShippingProfileQueryOptions = <TData = Awaited<ReturnType<typeof getSellerShippingProfile>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSellerShippingProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSellerShippingProfileQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSellerShippingProfile>>> = ({ signal }) => getSellerShippingProfile({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSellerShippingProfile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSellerShippingProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getSellerShippingProfile>>>
+export type GetSellerShippingProfileQueryError = ErrorType<unknown>
+
+
+
+export function useGetSellerShippingProfile<TData = Awaited<ReturnType<typeof getSellerShippingProfile>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSellerShippingProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSellerShippingProfileQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveSellerShippingProfileUrl = () => {
+
+
+
+
+  return `/api/collectors/marketplace/shipping-profile`
+}
+
+export const saveSellerShippingProfile = async (sellerShippingProfileInput: SellerShippingProfileInput, options?: Parameters<typeof customFetch>[1]): Promise<SellerShippingProfile> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SellerShippingProfile>(getSaveSellerShippingProfileUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(sellerShippingProfileInput)
+  }
+);}
+
+
+
+
+
+export const getSaveSellerShippingProfileMutationKey = () => ['saveSellerShippingProfile'] as const;
+
+export const getSaveSellerShippingProfileMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSellerShippingProfile>>, TError,SaveSellerShippingProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveSellerShippingProfile>>, TError,SaveSellerShippingProfileMutationVariables, TContext> => {
+
+const mutationKey = getSaveSellerShippingProfileMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveSellerShippingProfile>>, SaveSellerShippingProfileMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveSellerShippingProfile(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveSellerShippingProfileMutationResult = NonNullable<Awaited<ReturnType<typeof saveSellerShippingProfile>>>
+    export type SaveSellerShippingProfileMutationBody = BodyType<SellerShippingProfileInput>
+    export type SaveSellerShippingProfileMutationError = ErrorType<void>
+    export type SaveSellerShippingProfileMutationVariables = {data: BodyType<SellerShippingProfileInput>}
+
+    export const useSaveSellerShippingProfile = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSellerShippingProfile>>, TError,SaveSellerShippingProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveSellerShippingProfile>>,
+        TError,
+        SaveSellerShippingProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveSellerShippingProfileMutationOptions(options));
+    }
 
 export const getOnboardSellerUrl = () => {
 

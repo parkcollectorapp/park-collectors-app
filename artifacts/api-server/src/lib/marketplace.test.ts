@@ -6,7 +6,8 @@ import { Marketplace } from "./marketplace";
 import { effectiveOfferListing } from "./marketplaceOffers";
 import { checkoutSelection } from "./marketplaceBundles";
 import { mayAct, saleAmounts } from "./marketplacePolicy";
-import { calculateShipping } from "./marketplaceShipping";
+import { applySellerParcel, calculateShipping } from "./marketplaceShipping";
+import { EasyPostLabelError, type LabelProvider } from "./easyPostLabels";
 import { sellerFees } from "@workspace/api-zod/marketplace-policy";
 import { enqueueMarketplaceEmails, processMarketplaceEmailQueue } from "./marketplaceEmails";
 import { MARKETPLACE_CHECKOUT_OPTIONS } from "./checkoutPaymentMethods";
@@ -57,7 +58,7 @@ test("order actions reject outsiders, early release, seller delivery confirmatio
 
 test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipment, delivery, one transfer, refunds and cancellation", async () => {
   const client = await pool.connect();
-  const tables = ["collector_profiles", "buckets", "listings", "marketplace_offers", "seller_payout_accounts", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events", "order_delivery_issues", "seller_reviews"];
+  const tables = ["collector_profiles", "buckets", "listings", "marketplace_offers", "seller_payout_accounts", "seller_shipping_profiles", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events", "order_delivery_issues", "seller_reviews"];
   const { rows: [before] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
   const originalAdminEmail = process.env.POPCORN_ADMIN_EMAIL;
   const sessions = new Map<string, Record<string, unknown>>();
@@ -124,20 +125,32 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await client.query("INSERT INTO buckets (id,name,year,destination,park) VALUES ('fixture-canonical','Not real canonical data',2025,'Fixture','Fixture')");
     await client.query("INSERT INTO catalog_design_members (release_id,canonical_id,confirmed_by) VALUES ('fixture','fixture-canonical','fixture-owner')");
     await client.query("INSERT INTO seller_payout_accounts (member_id,stripe_account_id) VALUES ('seller','acct_fixture')");
+    await client.query(`INSERT INTO seller_shipping_profiles(member_id,return_address,parcel)
+      VALUES('seller',$1::jsonb,$2::jsonb)`, [
+      JSON.stringify({ name: "Fixture Seller", line1: "Test address", city: "Atlanta", state: "GA", postalCode: "30301", country: "US" }),
+      JSON.stringify({ weightOz: 64, length: 14, width: 12, height: 12 }),
+    ]);
     for (const id of [1,2,3,4,5,6]) await client.query("INSERT INTO listings (id,bucket_id,member_id,type,price,shipping_price,seller_zip,condition,review_status) VALUES ($1,'fixture','seller','sale',100,0,'30301','Fixture','approved')", [id]);
     // A non-catalog reseller item follows exactly the same protected order lifecycle.
     await client.query("UPDATE listings SET bucket_id=NULL,product_category='pin',item_title='Fixture collectible pin' WHERE id=1");
     await client.query("UPDATE listings SET bucket_id=NULL,product_category='medallion',item_title='Fixture Medallion set',sale_unit='set',item_count=4 WHERE id=4");
-    const market = new Marketplace(client, stripe);
+    const noLabelProvider: LabelProvider = {
+      create: async () => { throw new EasyPostLabelError("Automated label flow disabled in this test.", true); },
+      retrieve: async () => { throw new Error("not used"); },
+      buy: async () => { throw new Error("not used"); },
+    };
+    const market = new Marketplace(client, stripe, noLabelProvider);
     const address = { name: "Fixture Buyer", line1: "Test address", city: "Beverly Hills", state: "CA", postalCode: "90210", country: "US" };
     const checkoutFor = async (id: number, buyer: string) => {
-      const listing = (await client.query("SELECT * FROM listings WHERE id=$1", [id])).rows[0];
-      const { quoteToken } = await calculateShipping(listing, buyer, address.postalCode, "US", {
+      const selection = await checkoutSelection(client, id, buyer, undefined, false);
+      const profile = await market.shippingProfile(selection.listing.member_id);
+      const quoteListing = applySellerParcel(selection.listing, selection.rows, profile.parcel);
+      const { quoteToken } = await calculateShipping(quoteListing, buyer, address.postalCode, "US", {
         apiKey: "fixture_not_a_real_key", fetch: (async () => new Response(JSON.stringify({ rates: [{ rate: "10.00", currency: "USD", carrier: "Fixture", service: "Ground" }] }))) as typeof fetch,
       });
       const link = await market.checkout(id, buyer, "https://example.invalid", { quoteToken, address });
       const saved = (await client.query("SELECT quantity FROM marketplace_orders WHERE listing_id=$1 AND buyer_id=$2 ORDER BY created_at DESC LIMIT 1", [id, buyer])).rows[0];
-      assert.equal(saved.quantity, listing.item_count ?? 1, "snapshot actual items, including sets, for sales rankings");
+      assert.equal(saved.quantity, selection.listing.item_count ?? 1, "snapshot actual items, including sets, for sales rankings");
       return link;
     };
     assert.equal((await market.payoutStatus("seller")).ready, true);
@@ -162,6 +175,9 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     assert.equal(order.gross_cents, 11000); assert.equal(order.platform_fee_cents, 100); assert.equal(order.processing_fee_cents, 359);
     assert.equal(order.fee_cents, 459); assert.equal(order.net_cents, 10541);
     assert.equal(order.shipping_quote.estimated, false);
+    await client.query("UPDATE listings SET seller_zip='10001' WHERE id=6");
+    await assert.rejects(checkoutFor(6,"buyer"),/return ZIP/);
+    await client.query("UPDATE listings SET seller_zip='30301' WHERE id=6");
     assert.equal((await client.query(`SELECT count(*)::int AS n FROM marketplace_email_deliveries
       WHERE order_id=$1 AND recipient_role='owner'`, [order.id])).rows[0].n, 0, "checkout alone does not notify owners");
     await checkoutFor(1, "buyer"); // same shipping/address safely resumes the same Checkout session
@@ -384,7 +400,10 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
       VALUES(7,'buyer','seller',7500,'100.00','seller','accepted')`);
     const raw = (await client.query("SELECT * FROM listings WHERE id=7")).rows[0];
     const negotiated = await effectiveOfferListing(client,raw,"buyer");
-    const offeredQuote = await calculateShipping(negotiated,"buyer","90210","US",{apiKey:""});
+    const offerSelection=await checkoutSelection(client,7,"buyer",undefined,false);
+    assert.equal(offerSelection.listing.price,negotiated.price);
+    const sellerShipping=await market.shippingProfile(offerSelection.listing.member_id);
+    const offeredQuote = await calculateShipping(applySellerParcel(offerSelection.listing,offerSelection.rows,sellerShipping.parcel),"buyer","90210","US",{apiKey:""});
     await market.checkout(7,"buyer","https://example.invalid",{quoteToken:offeredQuote.quoteToken,address});
     const offerOrder = (await client.query("SELECT * FROM marketplace_orders WHERE listing_id=7")).rows[0];
     assert.equal(offerOrder.item_cents,7500);
@@ -395,7 +414,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
       (id,bucket_id,member_id,type,price,seller_zip,condition,review_status)
       VALUES($1,'fixture','seller','sale',60,'30301','Good','approved')`,[id]);
     const selection=await checkoutSelection(client,8,"buyer",[8,9,10]);
-    const bundleQuote=await calculateShipping(selection.listing,"buyer","90210","US",{
+    const bundleShipping=await market.shippingProfile(selection.listing.member_id);
+    const bundleQuote=await calculateShipping(applySellerParcel(selection.listing,selection.rows,bundleShipping.parcel),"buyer","90210","US",{
       apiKey:"fixture",fetch:(async()=>new Response(JSON.stringify({rates:[{rate:"20.00",currency:"USD",carrier:"Fixture",service:"Ground"}]}))) as typeof fetch,
     });
     await assert.rejects(()=>market.checkout(8,"buyer","https://example.invalid",{
@@ -421,7 +441,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
       "multiple copies of one design do not duplicate collection entries");
     // Unpaid bundle cancellation restores every selected listing.
     const pair=await checkoutSelection(client,11,"buyer",[11,12]);
-    const pairQuote=await calculateShipping(pair.listing,"buyer","90210","US",{apiKey:""});
+    const pairProfile=await market.shippingProfile(pair.listing.member_id);
+    const pairQuote=await calculateShipping(applySellerParcel(pair.listing,pair.rows,pairProfile.parcel),"buyer","90210","US",{apiKey:""});
     await market.checkout(11,"buyer","https://example.invalid",{quoteToken:pairQuote.quoteToken,address,listingIds:[11,12]});
     const pairOrder=(await client.query("SELECT * FROM marketplace_orders WHERE listing_id=11")).rows[0];
     assert.equal(pairOrder.bundle_discount_cents,0);
@@ -436,7 +457,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await client.query(`INSERT INTO listings(id,bucket_id,member_id,type,price,seller_zip,condition,review_status,quantity_available)
       VALUES(13,'fixture','seller','sale',60,'30301','Good','approved',3)`);
     const stockSelection=await checkoutSelection(client,13,"buyer",undefined,false,{"13":2});
-    const stockQuote=await calculateShipping(stockSelection.listing,"buyer","90210","US",{
+    const stockProfile=await market.shippingProfile(stockSelection.listing.member_id);
+    const stockQuote=await calculateShipping(applySellerParcel(stockSelection.listing,stockSelection.rows,stockProfile.parcel,{"13":2}),"buyer","90210","US",{
       apiKey:"fixture",fetch:(async()=>new Response(JSON.stringify({rates:[{rate:"20.00",currency:"USD",carrier:"Fixture",service:"Ground"}]}))) as typeof fetch,
     });
     const stockInput={quoteToken:stockQuote.quoteToken,address,quantities:{"13":2}};
@@ -446,7 +468,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await market.checkout(13,"buyer","https://example.invalid",stockInput);
     assert.equal((await client.query("SELECT quantity_available FROM listings WHERE id=13")).rows[0].quantity_available,1);
     const otherStock=await checkoutSelection(client,13,"buyer-two",undefined,false,{"13":2});
-    const oversizedQuote=await calculateShipping(otherStock.listing,"buyer-two","90210","US",{apiKey:""});
+    const oversizeProfile=await market.shippingProfile(otherStock.listing.member_id);
+    const oversizedQuote=await calculateShipping(applySellerParcel(otherStock.listing,otherStock.rows,oversizeProfile.parcel,{"13":2}),"buyer-two","90210","US",{apiKey:""});
     await assert.rejects(()=>market.checkout(13,"buyer-two","https://example.invalid",{
       quoteToken:oversizedQuote.quoteToken,address,quantities:{"13":2},
     }),/quantity.*available/);
@@ -477,7 +500,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
       VALUES(14,ARRAY[14,15],'{"14":{"priceCents":6000,"reviewVersion":1},"15":{"priceCents":6000,"reviewVersion":1}}',
       'buyer','seller',9501,'120.00','seller','accepted')`);
     const offeredBundle=await checkoutSelection(client,14,"buyer",[14,15]);
-    const offeredBundleQuote=await calculateShipping(offeredBundle.listing,"buyer","90210","US",{apiKey:""});
+    const offeredBundleProfile=await market.shippingProfile(offeredBundle.listing.member_id);
+    const offeredBundleQuote=await calculateShipping(applySellerParcel(offeredBundle.listing,offeredBundle.rows,offeredBundleProfile.parcel),"buyer","90210","US",{apiKey:""});
     await market.checkout(14,"buyer","https://example.invalid",{
       quoteToken:offeredBundleQuote.quoteToken,address,listingIds:[14,15],
     });

@@ -9,5 +9,6 @@ export interface SellerPayoutStatus {
   connected: boolean;
   ready: boolean;
   checkoutAvailable: boolean;
+  shippingProfileReady: boolean;
   message: string;
 }

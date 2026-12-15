@@ -3,12 +3,39 @@ import { SHIPPING_CONFIG as config } from "./shippingConfig";
 import { MarketplaceError } from "./marketplacePolicy";
 
 type ShippingListing = { id: number; bucket_id: string | null; price: string | number; seller_zip: string | null; package_weight_oz: string | number | null; product_category?: string; sale_unit?: string; item_count?: number; shipping_parcel?: ShippingQuote["parcel"] };
+export type SellerParcel = ShippingQuote["parcel"];
 export type DeliveryAddress = { name: string; line1: string; line2?: string; city: string; state: string; postalCode: string; country: string };
 export type ShippingQuote = {
   listingId: number; buyerId: string; fingerprint: string; postalCode: string; country: "US";
   shippingCents: number; estimated: boolean; testRate: boolean; label: string; expiresAt: number;
   parcel: { weightOz: number; length: number; width: number; height: number };
 };
+/** Apply the seller's saved box profile consistently to both quote and checkout. */
+export function applySellerParcel<T extends ShippingListing>(
+  listing: T,
+  rows: Array<Pick<ShippingListing, "package_weight_oz"> & { id?: number }>,
+  sellerParcel: SellerParcel,
+  quantities?: Record<string, number>,
+): T {
+  const parcels = rows.map((row, index) => {
+    const rowId = row.id === undefined ? String(index) : String(row.id);
+    const quantity = quantities?.[rowId] ?? 1;
+    return {
+      ...sellerParcel,
+      weightOz: Number(row.package_weight_oz ?? sellerParcel.weightOz) * quantity,
+      height: sellerParcel.height * quantity,
+    };
+  });
+  const parcel = parcels.length === 1
+    ? parcels[0]!
+    : {
+        weightOz: parcels.reduce((sum, value) => sum + value.weightOz, 0),
+        length: Math.max(...parcels.map(value => value.length)),
+        width: Math.max(...parcels.map(value => value.width)),
+        height: parcels.reduce((sum, value) => sum + value.height, 0),
+      };
+  return { ...listing, package_weight_oz: parcel.weightOz, shipping_parcel: parcel };
+}
 const signingKey = process.env.SESSION_SECRET || randomBytes(32).toString("hex");
 export function usZip(value: string) {
   const zip = value?.trim();

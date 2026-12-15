@@ -12,7 +12,8 @@ import { MARKETPLACE_FEES } from "@workspace/api-zod/marketplace-policy";
 import { SHIPPING_DEADLINE_POLICY } from "@workspace/api-zod/marketplace-policy";
 import { assessCancellationFee, reserveCancellationDeductions, settlePayoutDeductions } from "./cancellationFees";
 import { MARKETPLACE_CHECKOUT_OPTIONS } from "./checkoutPaymentMethods";
-import { verifyShippingQuote, validateDeliveryAddress, assertShippingPaymentMode, type DeliveryAddress, type ShippingQuote } from "./marketplaceShipping";
+import { verifyShippingQuote, validateDeliveryAddress, assertShippingPaymentMode, applySellerParcel, usZip, type DeliveryAddress, type ShippingQuote } from "./marketplaceShipping";
+import { SHIPPING_CONFIG } from "./shippingConfig";
 import { logger } from "./logger";
 import { createAutomaticSellerReview } from "./sellerReviews";
 
@@ -31,6 +32,9 @@ type Order = {
   transfer_id: string | null; refund_id: string | null; released_at: Date | null;
   manual_archived_at: Date | null; manual_archived_by: string | null;
   label_state: string | null;
+  label_quote: { shipmentId: string; rates: { id: string; cents: number }[] } | null;
+  label_shipment_id: string | null; label_rate_id: string | null; label_purchased_at: Date | null;
+  postage_cents: number; label_message: string | null;
   fulfillment_policy: string | null; ship_by: Date | null; paid_at: Date | null; shipped_at: Date | null;
   delivered_at: Date | null;
   cancellation_reason: string | null; payout_net_cents: number | null;
@@ -72,14 +76,40 @@ export class Marketplace {
   }
 
   async payoutStatus(memberId: string) {
+    const shipping = await this.shippingProfile(memberId);
     const { rows: [stored] } = await this.sql.query("SELECT stripe_account_id FROM seller_payout_accounts WHERE member_id=$1", [memberId]);
-    if (!stored) return { connected: false, ready: false, checkoutAvailable: stripeReady(), message: "Connect a Stripe payout account before buyers can purchase your listings." };
+    if (!stored) return { connected: false, ready: false, checkoutAvailable: stripeReady(), shippingProfileReady: shipping.configured, message: "Connect a Stripe payout account before buyers can purchase your listings." };
     const account = await this.stripe.v2.core.accounts.retrieve(stored.stripe_account_id, {
       include: ["configuration.recipient", "requirements"],
     });
     const balance = account.configuration?.recipient?.capabilities?.stripe_balance;
     const ready = !account.closed && balance?.stripe_transfers?.status === "active" && balance?.payouts?.status === "active";
-    return { connected: true, ready: !!ready, checkoutAvailable: stripeReady(), message: ready ? "Stripe payout account is ready." : "Finish Stripe onboarding and resolve any verification requirements before a sale." };
+    return { connected: true, ready: !!ready, checkoutAvailable: stripeReady(), shippingProfileReady: shipping.configured, message: ready ? "Stripe payout account is ready." : "Finish Stripe onboarding and resolve any verification requirements before a sale." };
+  }
+
+  async shippingProfile(memberId: string) {
+    const { rows: [stored] } = await this.sql.query<{ return_address: LabelAddress | null; parcel: LabelParcel | null }>(
+      "SELECT return_address,parcel FROM seller_shipping_profiles WHERE member_id=$1", [memberId],
+    );
+    return {
+      returnAddress: stored?.return_address ?? null,
+      parcel: stored?.parcel ?? SHIPPING_CONFIG.defaultParcel,
+      configured: Boolean(stored?.return_address && stored?.parcel),
+    };
+  }
+
+  async saveShippingProfile(memberId: string, input: { returnAddress: LabelAddress; parcel: LabelParcel }) {
+    const zip = usZip(input.returnAddress.postalCode);
+    const { rows: [mismatch] } = await this.sql.query(`SELECT 1 FROM listings
+      WHERE member_id=$1 AND type IN ('sale','both') AND status IN ('listed','reserved')
+        AND seller_zip IS NOT NULL AND left(seller_zip,5)<>$2 LIMIT 1`, [memberId, zip]);
+    if (mismatch) throw new MarketplaceError("Your return ZIP must match the ship-from ZIP on your active sale listings. Update those listings or use a matching return address.", 409);
+    await this.sql.query(`INSERT INTO seller_shipping_profiles(member_id,return_address,parcel,updated_at)
+      VALUES($1,$2::jsonb,$3::jsonb,now())
+      ON CONFLICT(member_id) DO UPDATE SET return_address=EXCLUDED.return_address,
+        parcel=EXCLUDED.parcel,updated_at=now()`,
+    [memberId, JSON.stringify(input.returnAddress), JSON.stringify(input.parcel)]);
+    return this.shippingProfile(memberId);
   }
 
   async onboard(member: { id: string; email: string }, origin: string) {
@@ -130,7 +160,12 @@ export class Marketplace {
       if (!listing || listing.type === "trade") throw new MarketplaceError("This listing is not available for purchase.", 404);
       if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval and cannot be purchased.", 409);
       if (listing.member_id === buyerId) throw new MarketplaceError("You cannot buy your own listing.", 400);
-      const shippingQuote = verifyShippingQuote(shipping.quoteToken, listing, buyerId);
+      const sellerShipping = await this.shippingProfile(listing.member_id);
+      if (!sellerShipping.configured) throw new MarketplaceError("The seller must save a return address and package details before checkout.", 409);
+      if (usZip(sellerShipping.returnAddress!.postalCode) !== usZip(listing.seller_zip ?? ""))
+        throw new MarketplaceError("The seller’s saved return ZIP does not match this listing’s ship-from ZIP. The seller must update shipping details before checkout.", 409);
+      const quoteListing = applySellerParcel(listing, selection.rows, sellerShipping.parcel, shipping.quantities);
+      const shippingQuote = verifyShippingQuote(shipping.quoteToken, quoteListing, buyerId);
       assertShippingPaymentMode(shippingQuote, testMode);
       const shippingDetails = validateDeliveryAddress(shipping.address, shippingQuote);
       const buyerProfileId = guestEmail ? null : buyerId;
@@ -272,7 +307,11 @@ export class Marketplace {
 
   async reconcile(id: string) {
     const order = await this.order(id);
-    if (!order.checkout_session_id || order.state !== "listed") return;
+    if (!order.checkout_session_id) return;
+    if (order.state !== "listed") {
+      if (order.state === "paid") await this.autoPurchaseLabel(id);
+      return;
+    }
     const session = await this.stripe.checkout.sessions.retrieve(order.checkout_session_id);
     if (session.metadata?.marketplaceOrderId !== id ||
         session.client_reference_id !== (order.buyer_id ?? `guest:${order.id}`)) {
@@ -311,7 +350,39 @@ export class Marketplace {
         await enqueueMarketplaceEmails(this.sql, id, "paid");
         await this.sql.query("COMMIT");
       } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
+      await this.autoPurchaseLabel(id);
     } else if (session.status === "expired") await this.cancelReservation(order);
+  }
+
+  private async autoPurchaseLabel(id: string) {
+    const order = await this.order(id);
+    if (order.state !== "paid" || order.label_purchased_at ||
+        ["buying", "review", "quoted", "purchased", "needs_action"].includes(order.label_state ?? "")) return;
+    try {
+      const profile = await this.shippingProfile(order.seller_id);
+      if (!profile.configured || !profile.returnAddress) {
+        await this.sql.query(`UPDATE marketplace_orders SET label_state='needs_action',
+          label_message='Automatic label not created: seller shipping details are missing.' WHERE id=$1 AND label_purchased_at IS NULL`, [id]);
+        return;
+      }
+      const quote = await quoteOrderLabel(this.sql, id, order.seller_id, false, {
+        fromAddress: profile.returnAddress,
+        parcel: order.shipping_quote?.parcel ?? profile.parcel,
+      }, value => this.labelPayment(value), this.labelProvider);
+      const cheapest = quote.rates[0];
+      if (!cheapest || cheapest.cents > order.net_cents) {
+        await this.sql.query(`UPDATE marketplace_orders SET label_state='needs_action',
+          label_message='Automatic label not created: postage exceeds the seller’s remaining proceeds.' WHERE id=$1 AND label_purchased_at IS NULL`, [id]);
+        return;
+      }
+      await buyOrderLabel(this.sql, id, order.seller_id, false, {
+        shipmentId: quote.shipmentId, rateId: cheapest.id,
+      }, value => this.labelPayment(value), this.labelProvider);
+    } catch (error) {
+      const message = error instanceof MarketplaceError ? error.message : "Automatic label purchase needs seller or owner review.";
+      await this.sql.query(`UPDATE marketplace_orders SET label_state='needs_action',label_message=$2
+        WHERE id=$1 AND label_purchased_at IS NULL AND coalesce(label_state,'') NOT IN ('buying','review','quoted','purchased')`, [id, message]);
+    }
   }
 
   private async cancelReservation(order: Order) {

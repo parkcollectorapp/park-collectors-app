@@ -7,12 +7,12 @@ import { cancellationBalance } from "../lib/cancellationFees";
 import { currentUserId, isAdminEmail } from "../lib/collectorAccess";
 import { hasCompletedCollectorProfile } from "../lib/collectorProfileAccess";
 import { MarketplaceError } from "../lib/marketplacePolicy";
-import { QuoteOrderLabelBody, BuyOrderLabelBody } from "@workspace/api-zod";
+import { QuoteOrderLabelBody, BuyOrderLabelBody, GetSellerShippingProfileResponse, SaveSellerShippingProfileBody, SaveSellerShippingProfileResponse } from "@workspace/api-zod";
 import { SHIPPING_CONFIG } from "../lib/shippingConfig";
 import { withMarketplace } from "../lib/marketplace";
 import { getStripeClient, stripeReady } from "../stripeClient";
 import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse, CheckoutListingBody, QuoteListingShippingBody } from "@workspace/api-zod";
-import { calculateShipping } from "../lib/marketplaceShipping";
+import { applySellerParcel, calculateShipping, usZip } from "../lib/marketplaceShipping";
 import {
   CreateMarketplaceOfferBody, RespondMarketplaceOfferBody,
   GetAdminMarketplaceOffersResponse, CancelAdminMarketplaceOfferParams, CancelAdminMarketplaceOfferBody,
@@ -222,9 +222,34 @@ router.get("/collectors/marketplace/reseller-rankings", run(async (req, res) => 
 router.get("/collectors/marketplace/payouts", run(async (req, res) => {
   const viewer = await member(req);
   if (!stripeReady()) {
-    res.json({ connected: false, ready: false, checkoutAvailable: false, message: "Marketplace payments are opening shortly. You may create listings; buyers cannot pay until Stripe and your payout account are ready." }); return;
+    const shipping = await withMarketplace(service => service.shippingProfile(viewer.id));
+    res.json({ connected: false, ready: false, checkoutAvailable: false, shippingProfileReady: shipping.configured, message: "Marketplace payments are opening shortly. You may create listings; buyers cannot pay until Stripe and your payout account are ready." }); return;
   }
   res.json(await withMarketplace(service => service.payoutStatus(viewer.id)));
+}));
+
+router.get("/collectors/marketplace/shipping-profile", run(async (req, res) => {
+  const viewer = await member(req);
+  res.json(GetSellerShippingProfileResponse.parse(await withMarketplace(service => service.shippingProfile(viewer.id))));
+}));
+
+router.put("/collectors/marketplace/shipping-profile", run(async (req, res) => {
+  const viewer = await member(req);
+  originFor(req);
+  const body = SaveSellerShippingProfileBody.safeParse(req.body);
+  if (!body.success) throw new MarketplaceError("Enter a complete US return address and valid package measurements.", 400);
+  const postalCode = body.data.returnAddress.postalCode.trim();
+  usZip(postalCode);
+  const { returnAddress, parcel } = body.data;
+  const saved = await withMarketplace(service => service.saveShippingProfile(viewer.id, {
+    returnAddress: {
+      ...returnAddress, name: returnAddress.name.trim(), line1: returnAddress.line1.trim(),
+      line2: returnAddress.line2?.trim() || undefined, city: returnAddress.city.trim(),
+      state: returnAddress.state.toUpperCase(), postalCode, country: "US",
+    },
+    parcel,
+  }));
+  res.json(SaveSellerShippingProfileResponse.parse(saved));
 }));
 
 router.post("/collectors/marketplace/onboard", run(async (req, res) => {
@@ -276,7 +301,12 @@ router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (re
   const selection = await checkoutSelection(pool,id,viewer.id,body.data.listingIds,false,body.data.quantities,body.data.bundleToken);
   if (selection.rows.some(row=>row.quantity_available<(body.data.quantities?.[row.id]??1)))
     throw new MarketplaceError("The requested quantity is no longer available.",409);
-  res.json(await calculateShipping(selection.listing, viewer.id, body.data.postalCode, body.data.country));
+  const sellerShipping = await withMarketplace(service => service.shippingProfile(selection.listing.member_id));
+  if (!sellerShipping.configured) throw new MarketplaceError("The seller must save a return address and package details before buyers can check out.",409);
+  if (usZip(sellerShipping.returnAddress!.postalCode)!==usZip(selection.listing.seller_zip??""))
+    throw new MarketplaceError("The seller’s saved return ZIP does not match this listing’s ship-from ZIP. The seller must update shipping details before checkout.",409);
+  const shippingListing = applySellerParcel(selection.listing,selection.rows,sellerShipping.parcel,body.data.quantities);
+  res.json(await calculateShipping(shippingListing, viewer.id, body.data.postalCode, body.data.country));
 }));
 
 router.get("/collectors/marketplace/cancellation-balance", run(async (req, res) => {

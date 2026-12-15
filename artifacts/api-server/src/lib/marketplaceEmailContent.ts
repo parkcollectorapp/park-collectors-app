@@ -46,7 +46,7 @@ export function buildMarketplaceEmail(
       : "This unshipped sale has been canceled and the buyer fully refunded. Do not ship this order. Your cancellation fee is owed and will be deducted from future seller payouts; any unpaid remainder carries forward."
     : event === "paid"
     ? buyer ? "Your payment has been confirmed. Your seller can now prepare your order for shipment."
-      : "You made a sale! The buyer's payment has been confirmed. Open My orders to view the delivery address, arrange shipping, and enter the carrier and tracking number."
+      : "You made a sale! The buyer's payment has been confirmed. The app will try to buy the cheapest available shipping label automatically. Open My orders to print it, then mark the order shipped after you hand the package to the carrier. If the label could not be created, the order will show why and you can arrange postage there."
     : event === "shipped"
       ? buyer ? "Your seller has marked your order as shipped. When it arrives, open My orders and tap Item received to confirm delivery."
         : "Your shipment details have been saved. The carrier and tracking number are shown below. Open My orders to check order status."

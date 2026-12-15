@@ -987,6 +987,10 @@
     "/collectors/marketplace/payouts": {
       "get": {"operationId":"getSellerPayouts","responses":{"200":{"description":"Current Stripe Connect readiness","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerPayoutStatus"}}}}}}
     },
+    "/collectors/marketplace/shipping-profile": {
+      "get": {"operationId":"getSellerShippingProfile","responses":{"200":{"description":"Private seller return address and default package details","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerShippingProfile"}}}}}},
+      "put": {"operationId":"saveSellerShippingProfile","requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerShippingProfileInput"}}}},"responses":{"200":{"description":"Saved private return address and package defaults","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SellerShippingProfile"}}}},"400":{"description":"Invalid US return address or package details"}}}
+    },
     "/collectors/marketplace/onboard": {
       "post": {"operationId":"onboardSeller","responses":{"200":{"description":"Stripe Express onboarding link","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MarketplaceLink"}}}}}}
     },
@@ -2683,8 +2687,29 @@
         "properties":{"quoteToken":{"type":"string"},"itemCents":{"type":"integer"},"shippingCents":{"type":"integer"},"grossCents":{"type":"integer"},"estimated":{"type":"boolean"},"testRate":{"type":"boolean"},"label":{"type":"string"},"expiresAt":{"type":"string"}}
       },
       "SellerPayoutStatus": {
-        "type":"object","required":["connected","ready","checkoutAvailable","message"],
-        "properties":{"connected":{"type":"boolean"},"ready":{"type":"boolean"},"checkoutAvailable":{"type":"boolean"},"message":{"type":"string"}}
+        "type":"object","required":["connected","ready","checkoutAvailable","shippingProfileReady","message"],
+        "properties":{"connected":{"type":"boolean"},"ready":{"type":"boolean"},"checkoutAvailable":{"type":"boolean"},"shippingProfileReady":{"type":"boolean"},"message":{"type":"string"}}
+      },
+      "SellerShippingProfileInput": {
+        "type":"object","required":["returnAddress","parcel"],
+        "properties":{
+          "returnAddress":{"type":"object","required":["name","line1","city","state","postalCode","country"],"properties":{
+            "name":{"type":"string","minLength":1,"maxLength":200},"line1":{"type":"string","minLength":1,"maxLength":200},
+            "line2":{"type":"string","maxLength":200},"city":{"type":"string","minLength":1,"maxLength":200},
+            "state":{"type":"string","pattern":"^[A-Za-z]{2}$"},"postalCode":{"type":"string","pattern":"^[0-9]{5}(-[0-9]{4})?$"},
+            "country":{"type":"string","enum":["US"]}}},
+          "parcel":{"type":"object","required":["weightOz","length","width","height"],"properties":{
+            "weightOz":{"type":"number","minimum":1,"maximum":1120},"length":{"type":"number","minimum":1,"maximum":48},
+            "width":{"type":"number","minimum":1,"maximum":48},"height":{"type":"number","minimum":1,"maximum":48}}}
+        }
+      },
+      "SellerShippingProfile": {
+        "type":"object","required":["returnAddress","parcel","configured"],
+        "properties":{
+          "returnAddress":{"oneOf":[{"$ref":"#/components/schemas/SellerShippingProfileInput/properties/returnAddress"},{"type":"null"}]},
+          "parcel":{"$ref":"#/components/schemas/SellerShippingProfileInput/properties/parcel"},
+          "configured":{"type":"boolean"}
+        }
       },
       "MarketplaceBundleItem": {
         "type":"object","required":["listingId","title","amountCents"],

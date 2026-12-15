@@ -24,7 +24,8 @@ test("transactional buyer and seller emails contain accurate totals, tracking an
   const seller = buildMarketplaceEmail(order, "paid", "seller", "Test Seller");
   assert.match(seller.subject, /You made a sale!/);
   assert.match(seller.text, /Expected seller payout after fees: \$67\.46/);
-  assert.match(seller.text, /view the delivery address/);
+  assert.match(seller.text, /buy the cheapest available shipping label automatically/);
+  assert.match(seller.text, /mark the order shipped after you hand the package to the carrier/);
   assert.match(seller.text, /does not automatically cancel or refund/);
   assert.doesNotMatch(seller.text, /will be canceled and the buyer fully refunded/);
   const shipped = buildMarketplaceEmail(order, "shipped", "buyer", "Buyer");
