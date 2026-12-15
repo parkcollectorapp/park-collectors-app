@@ -266,3 +266,17 @@ mtime_ms = 1796672310235
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/da7aaa91-ea2a-4f19-b766-f2f76cbde6d6/2b7bab00-5f38-44cb-a6a0-f7844af33815"
 storage_version_token = "1796672382298592"
 content_type = "text/html"
+
+[[outputs]]
+id = "Pg-iG9RLA5jJSpxN1HqRQ"
+uri = "file://generated-artifacts/seller-payout-guide.pdf"
+type = "pdf"
+title = "Seller Payout Guide"
+description = "Downloadable two-page guide explaining how sellers get paid in The Park Collectors App."
+logical_id = "3b4506c2-e718-4e2e-9b04-954a1915c288"
+content_hash = "sha256:6fdeb5e2d847a9615ea086501aa140e091089b5416e96cfffe2a50af1dacfa5f"
+size = 63817
+mtime_ms = 1797350879186
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:15aba6f8-5945-4832-9097-9122622a59f7/3b4506c2-e718-4e2e-9b04-954a1915c288/403fa8a4-7d08-44f1-b179-f6d3d610b6d0"
+storage_version_token = "1797350940043585"
+content_type = "application/pdf"
