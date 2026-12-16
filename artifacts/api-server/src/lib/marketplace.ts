@@ -458,9 +458,7 @@ export class Marketplace {
         if (!order.paid_at || !order.charge_id || !["paid", "shipped", "delivered"].includes(order.state))
           throw new MarketplaceError("A verified paid guest order is required before accepting delivery.", 409);
       } else {
-        const buyerId = order.buyer_id;
-        if (!buyerId) throw new MarketplaceError("This order is not available to a signed-in buyer.", 403);
-        mayAct({ buyer_id: buyerId, seller_id: order.seller_id, state: order.state }, actor, admin, action);
+        mayAct({ buyer_id: order.buyer_id, seller_id: order.seller_id, state: order.state }, actor, admin, action);
       }
       if (action === "report_issue" || action === "resolve_issue") {
         if (!order.paid_at || !order.charge_id) throw new MarketplaceError("A verified paid order is required.",409);

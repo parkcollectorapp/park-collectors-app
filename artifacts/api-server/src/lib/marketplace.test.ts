@@ -54,6 +54,11 @@ test("order actions reject outsiders, early release, seller delivery confirmatio
   mayAct(order, "buyer", false, "report_issue");
   assert.throws(() => mayAct(order,"seller",false,"report_issue"));
   assert.throws(() => mayAct(order,"buyer",false,"resolve_issue"));
+  const guestOrder = { ...order, buyer_id: null };
+  mayAct(guestOrder, "seller", false, "ship");
+  assert.throws(() => mayAct(guestOrder, "buyer", false, "receive"));
+  assert.throws(() => mayAct(guestOrder, "intruder", false, "ship"));
+  assert.throws(() => mayAct(guestOrder, "seller", false, "receive"));
 });
 
 test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipment, delivery, one transfer, refunds and cancellation", async () => {

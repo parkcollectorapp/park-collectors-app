@@ -19,7 +19,7 @@ export function saleAmounts(item: number | string, shipping: number | string, sa
   return { itemCents, shippingCents, grossCents, ...fees };
 }
 
-export function mayAct(order: { buyer_id: string; seller_id: string; state: string }, actor: string, admin: boolean, action: string) {
+export function mayAct(order: { buyer_id: string | null; seller_id: string; state: string }, actor: string, admin: boolean, action: string) {
   const buyer = order.buyer_id === actor, seller = order.seller_id === actor;
   if (!admin && !buyer && !seller) throw new MarketplaceError("Order not found.", 404);
   const allowed =
