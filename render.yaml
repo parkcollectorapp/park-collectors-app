@@ -1,0 +1,97 @@
+# Render blueprint for The Park Collectors App (post-Replit hosting).
+#
+# Two services replace the single Replit deployment:
+#   1. park-collectors-api — the Express API (web service, free plan).
+#   2. park-collectors-web — the Vite frontend as a static site, with /api/*
+#      rewritten to the API service so the browser sees one origin (this is
+#      what Replit's application router did, and it keeps the Clerk proxy
+#      path /api/__clerk working without code changes).
+#
+# All secrets use `sync: false` — set their values in the Render dashboard
+# (or via the blueprint prompt) at first deploy; they are never committed.
+# See MIGRATION_ENV.md for what every variable is and where to get it.
+#
+# Notes:
+# - Render's Node runtime provides pnpm when pnpm-lock.yaml is present.
+# - The free API service sleeps after ~15 min idle and wakes in ~1 min;
+#   in-process interval workers pause while it sleeps (same as the plan).
+# - After the first deploy, update the rewrite destination below if the
+#   API service's onrender.com subdomain differs from park-collectors-api.
+
+services:
+  - type: web
+    name: park-collectors-api
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @workspace/api-server run build
+    startCommand: pnpm --filter @workspace/api-server run start
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      # Render assigns PORT itself; the API requires it and reads it.
+      - key: DATABASE_URL
+        sync: false # Neon Postgres connection string
+      - key: SESSION_SECRET
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: POPCORN_APP_URL
+        sync: false # https://buckets.herewegovacations.com
+      - key: POPCORN_ADMIN_EMAIL
+        sync: false
+      - key: REPLIT_DOMAINS
+        sync: false # legacy name, still read by CORS/origin checks: set to buckets.herewegovacations.com
+      - key: RESEND_API_KEY
+        sync: false # NEW: direct Resend integration (replaces Replit connector)
+      - key: POPCORN_RELEASES_FROM
+        sync: false
+      - key: POPCORN_RELEASES_REPLY_TO
+        sync: false
+      - key: BRAVE_API_KEY
+        sync: false # NEW: direct Brave Search (release research + catalog search)
+      - key: GCS_SERVICE_ACCOUNT_JSON
+        sync: false # NEW: full service-account key JSON for photo storage
+      - key: PRIVATE_OBJECT_DIR
+        sync: false # /<new-bucket>/.private — bucket Jeremy owns
+      - key: PUBLIC_OBJECT_SEARCH_PATHS
+        sync: false # /<new-bucket>/public
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: EASYPOST_API_KEY
+        sync: false
+      - key: RELEASE_RESEARCH_TOKEN
+        sync: false
+      - key: AI_INTEGRATIONS_OPENAI_API_KEY
+        sync: false # point at a direct OpenAI key
+      - key: AI_INTEGRATIONS_OPENAI_BASE_URL
+        value: https://api.openai.com/v1
+
+  - type: web
+    name: park-collectors-web
+    runtime: static
+    buildCommand: pnpm install --frozen-lockfile && PORT=23153 BASE_PATH=/ pnpm --filter @workspace/popcorn-collectors run build
+    staticPublishPath: artifacts/popcorn-collectors/dist/public
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_CLERK_PROXY_URL
+        sync: false # https://buckets.herewegovacations.com/api/__clerk
+    routes:
+      # API (incl. Clerk proxy at /api/__clerk) -> API service, same origin.
+      - type: rewrite
+        source: /api/*
+        destination: https://park-collectors-api.onrender.com/api/*
+      # SPA fallback.
+      - type: rewrite
+        source: /*
+        destination: /index.html
