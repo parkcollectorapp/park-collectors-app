@@ -41,8 +41,8 @@ let profileComplete = true;
 mock.module(new URL("./collectorProfileAccess.ts", import.meta.url).href, {
   namedExports: { hasCompletedCollectorProfile: async () => profileComplete },
 });
-mock.module("@replit/connectors-sdk", { namedExports: {
-  ReplitConnectors: class { proxy = proxy; },
+mock.module(new URL("./resendTransport.ts", import.meta.url).href, { namedExports: {
+  proxyResend: proxy,
 } });
 mock.module(new URL("./catalogDesignStore.ts", import.meta.url).href, { namedExports: {
   loadCatalogDesigns: async () => ({ upcomingDesigns: () => designs }),

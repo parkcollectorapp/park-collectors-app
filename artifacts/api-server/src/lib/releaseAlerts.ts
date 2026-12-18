@@ -1,5 +1,5 @@
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { appEmailSender } from "./emailSender";
+import { proxyResend } from "./resendTransport";
 import { and, asc, eq, lte, lt, or } from "drizzle-orm";
 import {
   bucketsTable,
@@ -13,7 +13,6 @@ import { buildReleaseEmail } from "./releaseEmailContent";
 import { loadCatalogDesigns } from "./catalogDesignStore";
 import { hasCurrentNewDesignConfirmation } from "./releaseAlertSafety";
 
-const connectors = new ReplitConnectors();
 const SEND_INTERVAL_MS = 15_000;
 const BATCH_SIZE = 25;
 const MAX_RETRY_DELAY_MS = 12 * 60 * 60 * 1000;
@@ -37,7 +36,7 @@ async function sendAlertEmail(delivery: {
   const from = appEmailSender();
   if (!from) throw new Error("POPCORN_RELEASES_FROM is not configured.");
 
-  const response = await connectors.proxy("resend", "/emails", {
+  const response = await proxyResend("/emails", {
     method: "POST",
     headers: {
       "Idempotency-Key": `release-alert-${delivery.bucketId}-${delivery.memberId}`,

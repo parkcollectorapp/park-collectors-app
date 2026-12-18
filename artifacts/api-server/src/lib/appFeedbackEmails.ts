@@ -1,9 +1,8 @@
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { pool, type PoolClient } from "@workspace/db";
+import { proxyResend } from "./resendTransport";
 import { appEmailSender } from "./emailSender";
 import { logger } from "./logger";
 
-const connectors = new ReplitConnectors();
 type SqlClient = Pick<PoolClient, "query">;
 
 export type AppFeedbackEmailMessage = { subject: string; text: string; html: string };
@@ -71,7 +70,7 @@ async function sendOwnerFeedbackEmail(
 ) {
   const from = appEmailSender();
   if (!from) throw new Error("App feedback email sender is not configured.");
-  const response = await connectors.proxy("resend", "/emails", {
+  const response = await proxyResend("/emails", {
     method: "POST",
     headers: { "Idempotency-Key": key },
     body: { from, to, ...message },

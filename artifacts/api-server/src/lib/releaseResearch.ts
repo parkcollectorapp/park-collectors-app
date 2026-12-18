@@ -1,6 +1,6 @@
 import {createHash,randomUUID,timingSafeEqual} from 'node:crypto';
+import {proxyBraveSearch} from './braveSearchTransport';
 import {setTimeout as pause} from 'node:timers/promises';
-import {ReplitConnectors} from '@replit/connectors-sdk';
 import {pool} from '@workspace/db';
 import {easternDay,RESEARCH_CATEGORIES,RESEARCH_TIMEZONE} from './releaseResearchCategories';
 import {publishVerifiedFinding} from './releaseResearchPublisher';
@@ -32,17 +32,16 @@ export function researchTokenMatches(header:unknown,secret=process.env.RELEASE_R
   if(!secret||secret.length<32||typeof header!=='string'||!header.startsWith('Bearer '))return false;
   return timingSafeEqual(createHash('sha256').update(header.slice(7)).digest(),createHash('sha256').update(secret).digest());
 }
-const connectors=new ReplitConnectors();
 type WebResult={title?:unknown;url?:unknown;description?:unknown;thumbnail?:{src?:unknown}};
 export async function searchReleaseSources(q:string):Promise<WebResult[]>{
   const path=`/res/v1/web/search?${new URLSearchParams({q,count:'20',freshness:'pw',extra_snippets:'true',safesearch:'moderate',search_lang:'en',country:'ALL'})}`;
   for(let attempt=0;attempt<3;attempt++){
-    // This installed SDK's ProxyOptions has no AbortSignal support.
+    // The direct Brave transport takes no AbortSignal, so race a timeout.
     let timer:ReturnType<typeof setTimeout>|undefined;
-    let response:Awaited<ReturnType<typeof connectors.proxy>>;
+    let response:Response;
     try{
       response=await Promise.race([
-        connectors.proxy('brave',path,{method:'GET'}),
+        proxyBraveSearch(path,{method:'GET'}),
         new Promise<never>((_resolve,reject)=>{timer=setTimeout(()=>reject(new Error('Brave search timed out.')),25_000);}),
       ]);
     }finally{if(timer)clearTimeout(timer);}

@@ -1,12 +1,11 @@
 import { createHash } from "node:crypto";
+import { proxyResend } from "./resendTransport";
 import webPush from "web-push";
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { appEmailSender } from "./emailSender";
 import { buildCatalogReleaseEmail } from "./releaseEmailContent";
 import type { PoolClient } from "@workspace/db";
 
 export type NotificationSql = Pick<PoolClient, "query">;
-const connectors = new ReplitConnectors();
 
 export function pushEndpointId(endpoint: string) {
   return createHash("sha256").update(endpoint).digest("hex");
@@ -51,7 +50,7 @@ export async function sendMessageEmail(email: string, threadId: string, key: str
   if (!from) throw new Error("Member email sender is not configured.");
   // Same public app destination as the existing marketplace transactional emails.
   const link = `https://buckets.herewegovacations.com/messages/${encodeURIComponent(threadId)}`;
-  const response = await connectors.proxy("resend", "/emails", {
+  const response = await proxyResend("/emails", {
     method: "POST", headers: { "Idempotency-Key": key },
     body: { from, to: email, subject: "You have a new message — The Park Collectors App",
       text: `You have new private messages in The Park Collectors App. Sign in to read and reply: ${link}\n\nManage message emails in Account settings.`,
@@ -66,7 +65,7 @@ export async function sendMessageEmail(email: string, threadId: string, key: str
 export async function sendOfferEmail(email: string, key: string) {
   const from = appEmailSender();
   if (!from) throw new Error("Member email sender is not configured.");
-  const response = await connectors.proxy("resend", "/emails", {
+  const response = await proxyResend("/emails", {
     method:"POST", headers:{"Idempotency-Key":key},
     body:{from,to:email,subject:"Marketplace offer update — The Park Collectors App",
       text:"You have a new marketplace offer or response. Sign in to review the amount and accept, decline, counteroffer, or complete checkout: https://buckets.herewegovacations.com/offers\n\nShipping is calculated separately. Accepting an offer does not confirm payment.",
@@ -85,7 +84,7 @@ export async function sendReleaseRequestEmail(email:string,key:string,opportunit
   const text=opportunity
     ? 'A buyer has paid for a new-release sourcing request. The first eligible shopper to accept gets the order. Review the item, included shipping, seller proceeds and ship-by target before accepting. If the item has not been released yet, the 5-day target starts after release or acceptance, whichever is later; otherwise it starts after acceptance.'
     : 'Your prepaid release request has an update. Sign in to view its acceptance or refund status.';
-  const response=await connectors.proxy('resend','/emails',{
+  const response=await proxyResend('/emails',{
     method:'POST',headers:{'Idempotency-Key':key},
     body:{from,to:email,subject:opportunity?'Paid release request available — The Park Collectors App':'Release request update — The Park Collectors App',
       text:`${text}\n\n${link}`,html:`<p>${text}</p><p><a href="${link}">View release requests</a></p>`},
@@ -100,7 +99,7 @@ export async function sendWishlistEmail(email: string, listingId: string, key: s
   const from=appEmailSender();
   if(!from) throw new Error("Member email sender is not configured.");
   const link=`https://buckets.herewegovacations.com/listings/${encodeURIComponent(listingId)}`;
-  const response=await connectors.proxy("resend","/emails",{
+  const response=await proxyResend("/emails",{
     method:"POST",headers:{"Idempotency-Key":key},
     body:{from,to:email,subject:"An item on your wishlist is for sale! — The Park Collectors App",
       text:`A matching item from your wishlist is now available in the Marketplace. View the listing: ${link}\n\nAvailability can change. Opening this alert does not reserve the item. Remove an item from your wishlist to stop future match alerts for it.`,
@@ -121,7 +120,7 @@ export async function sendCatalogReleaseEmail(email: string, release: {
 }, key: string) {
   const from = appEmailSender();
   if (!from) throw new Error("Member email sender is not configured.");
-  const response = await connectors.proxy("resend", "/emails", {
+  const response = await proxyResend("/emails", {
     method: "POST",
     headers: { "Idempotency-Key": key },
     body: { from, to: email, ...buildCatalogReleaseEmail(release) },

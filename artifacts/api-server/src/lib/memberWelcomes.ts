@@ -1,11 +1,10 @@
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { appEmailSender } from "./emailSender";
+import { proxyResend } from "./resendTransport";
 import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
 import { welcomeEmail, welcomeSubject } from "./welcomeContent";
 import { processSignupNotifications } from "./memberSignupNotifications";
 
-const connectors = new ReplitConnectors();
 let busy = false;
 let started = false;
 type WelcomeSender = (email: string, message: string, key: string) => Promise<void>;
@@ -13,7 +12,7 @@ type WelcomeSender = (email: string, message: string, key: string) => Promise<vo
 async function sendWelcome(email: string, message: string, key: string) {
   const from = appEmailSender();
   if (!from) throw new Error("POPCORN_RELEASES_FROM is not configured.");
-  const response = await connectors.proxy("resend", "/emails", {
+  const response = await proxyResend("/emails", {
     method: "POST", headers: { "Idempotency-Key": key },
     body: { from, to: email, ...welcomeEmail(message) },
   });

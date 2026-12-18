@@ -1,4 +1,5 @@
-import { ReplitConnectors } from "@replit/connectors-sdk";
+import { isBraveSearchConfigured, proxyBraveSearch } from "./braveSearchTransport";
+import { logger } from "./logger";
 
 export type CatalogWebResult = {
   title: string;
@@ -45,6 +46,10 @@ export function parseBraveCatalogResults(value: unknown): CatalogWebResult[] {
 export async function searchCatalogWeb(query: string): Promise<CatalogWebResult[]> {
   const trimmed = query.trim().replace(/\s+/g, " ").slice(0, 180);
   if (!trimmed) return [];
+  if (!isBraveSearchConfigured()) {
+    logger.warn("BRAVE_API_KEY is not configured; catalog web search is disabled.");
+    return [];
+  }
   const params = new URLSearchParams({
     q: trimmed,
     count: "8",
@@ -52,8 +57,7 @@ export async function searchCatalogWeb(query: string): Promise<CatalogWebResult[
     search_lang: "en",
     safesearch: "moderate",
   });
-  const connectors = new ReplitConnectors();
-  const response = await connectors.proxy("brave", `/res/v1/web/search?${params.toString()}`, {
+  const response = await proxyBraveSearch(`/res/v1/web/search?${params.toString()}`, {
     method: "GET",
   });
   if (!response.ok) throw new Error(`Brave web search failed with status ${response.status}.`);

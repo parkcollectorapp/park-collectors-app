@@ -46,7 +46,7 @@ const pool={query:async(sql:string,p:any[]=[])=>{
   throw Error(`Unexpected database operation: ${sql}`);
 }};
 mock.module('@workspace/db',{namedExports:{pool}});
-mock.module('@replit/connectors-sdk',{namedExports:{ReplitConnectors:class{proxy=async()=>Response.json({web:{results:[]}});}}});
+mock.module(new URL('./braveSearchTransport.ts',import.meta.url).href,{namedExports:{proxyBraveSearch:async()=>Response.json({web:{results:[]}})}});
 mock.module(new URL('./collectorAccess.ts',import.meta.url).href,{namedExports:{
   currentUserId:(req:express.Request)=>req.get('x-test-user')??null,
   getAdminEmail:async(req:express.Request)=>req.get('x-test-user')==='fixture-owner'?'owner@example.invalid':null,
