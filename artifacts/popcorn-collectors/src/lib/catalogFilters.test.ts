@@ -93,6 +93,14 @@ function catalogBucket(name: string): Bucket {
   return { ...releases[0], releases, isNew: false } as unknown as Bucket;
 }
 
+test("catalog text search matches every query word regardless of order or intervening words", () => {
+  const picnic = catalogBucket("Food & Wine Perfect Picnic Basket");
+  assert.equal(matchesCatalog(picnic, "food and wine picnic", filters), true);
+  assert.equal(matchesCatalog(picnic, "food and wine spaceship", filters), false);
+  assert.equal(matchesCatalog(picnic, "picnic", filters), true);
+  assert.equal(matchesCatalog(picnic, "Food & Wine Perfect Picnic Basket", filters), true);
+});
+
 test("all Chip and Dale designs share one group and retain character, year, park and season searches", () => {
   const records = catalog.filter(record => /\bchip\b.*\bdale\b/i.test(record.name));
   assert.equal(records.length, 8);

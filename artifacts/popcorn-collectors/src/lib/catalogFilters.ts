@@ -26,7 +26,8 @@ export function matchesCatalog(bucket: Bucket, search: string, filters: CatalogF
       ...catalogSearchTerms(release.name),
       ...release.characters, ...catalogBrowseCharacters(release), ...release.seasons, ...release.festivals,
     ])].join(' '));
-  return (Boolean(releaseYearQuery) || text.includes(query)) && bucket.releases.some(release =>
+  const textMatches = query.split(' ').every(token => text.includes(token));
+  return (Boolean(releaseYearQuery) || textMatches) && bucket.releases.some(release =>
     (!releaseYearQuery || String(release.year) === releaseYearQuery) &&
     (!filters.year || String(release.year) === filters.year) &&
     matchesParkBrand([release.destination, release.park], parkBrand) &&
