@@ -10,25 +10,49 @@ import {
   setObjectAclPolicy,
 } from './objectAcl';
 
-const REPLIT_SIDECAR_ENDPOINT = 'http://127.0.0.1:1106';
+/**
+ * Builds the Google Cloud Storage client from standard credentials so the
+ * app runs on any host (this previously used Replit's credential sidecar,
+ * which only exists inside Replit).
+ *
+ * Credential sources, in order:
+ * 1. GCS_SERVICE_ACCOUNT_JSON — the full service-account key JSON, inline.
+ *    Preferred on hosts like Render where mounting a key file is awkward.
+ *    The service account needs the private key so v4 signed URLs can be
+ *    generated locally.
+ * 2. Application Default Credentials — GOOGLE_APPLICATION_CREDENTIALS
+ *    pointing at a key file, or a service account attached to the host.
+ *
+ * If neither is configured the client is still constructed (auth resolves
+ * lazily), so the server boots and storage calls fail with Google's auth
+ * error only if they are actually used.
+ */
+function createObjectStorageClient(): Storage {
+  const serviceAccountJson = process.env.GCS_SERVICE_ACCOUNT_JSON?.trim();
+  if (serviceAccountJson) {
+    let credentials: {
+      client_email?: string;
+      private_key?: string;
+      project_id?: string;
+    };
+    try {
+      credentials = JSON.parse(serviceAccountJson) as typeof credentials;
+    } catch {
+      throw new Error('GCS_SERVICE_ACCOUNT_JSON is set but is not valid JSON.');
+    }
+    return new Storage({ credentials, projectId: credentials.project_id });
+  }
+  if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+    console.warn(
+      'Object storage: neither GCS_SERVICE_ACCOUNT_JSON nor ' +
+        'GOOGLE_APPLICATION_CREDENTIALS is set; storage calls will fail ' +
+        'until Google Cloud credentials are configured.',
+    );
+  }
+  return new Storage();
+}
 
-export const objectStorageClient = new Storage({
-  credentials: {
-    audience: 'replit',
-    subject_token_type: 'access_token',
-    token_url: `${REPLIT_SIDECAR_ENDPOINT}/token`,
-    type: 'external_account',
-    credential_source: {
-      url: `${REPLIT_SIDECAR_ENDPOINT}/credential`,
-      format: {
-        type: 'json',
-        subject_token_field_name: 'access_token',
-      },
-    },
-    universe_domain: 'googleapis.com',
-  },
-  projectId: '',
-});
+export const objectStorageClient = createObjectStorageClient();
 
 export class ObjectNotFoundError extends Error {
   constructor() {
@@ -53,8 +77,8 @@ export class ObjectStorageService {
     );
     if (paths.length === 0) {
       throw new Error(
-        "PUBLIC_OBJECT_SEARCH_PATHS not set. Create a bucket in 'Object Storage' " +
-          'tool and set PUBLIC_OBJECT_SEARCH_PATHS env var (comma-separated paths).',
+        'PUBLIC_OBJECT_SEARCH_PATHS not set. Set the PUBLIC_OBJECT_SEARCH_PATHS ' +
+          'env var to comma-separated bucket paths (e.g. /my-bucket/public).',
       );
     }
     return paths;
@@ -64,8 +88,8 @@ export class ObjectStorageService {
     const dir = process.env.PRIVATE_OBJECT_DIR || '';
     if (!dir) {
       throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          'tool and set PRIVATE_OBJECT_DIR env var.',
+        'PRIVATE_OBJECT_DIR not set. Set the PRIVATE_OBJECT_DIR env var to a ' +
+          'bucket path (e.g. /my-bucket/.private).',
       );
     }
     return dir;
@@ -115,8 +139,8 @@ export class ObjectStorageService {
     const privateObjectDir = this.getPrivateObjectDir();
     if (!privateObjectDir) {
       throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          'tool and set PRIVATE_OBJECT_DIR env var.',
+        'PRIVATE_OBJECT_DIR not set. Set the PRIVATE_OBJECT_DIR env var to a ' +
+          'bucket path (e.g. /my-bucket/.private).',
       );
     }
 
@@ -243,32 +267,21 @@ async function signObjectURL({
   method: 'GET' | 'PUT' | 'DELETE' | 'HEAD';
   ttlSec: number;
 }): Promise<string> {
-  const request = {
-    bucket_name: bucketName,
-    object_name: objectName,
-    method,
-    expires_at: new Date(Date.now() + ttlSec * 1000).toISOString(),
-  };
-  const response = await fetch(
-    `${REPLIT_SIDECAR_ENDPOINT}/object-storage/signed-object-url`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(request),
-      signal: AbortSignal.timeout(30_000),
-    },
-  );
-  if (!response.ok) {
-    throw new Error(
-      `Failed to sign object URL, errorcode: ${response.status}, ` +
-        `make sure you're running on Replit`,
-    );
-  }
-
-  const { signed_url: signedURL } = (await response.json()) as {
-    signed_url: string;
-  };
+  // Native v4 signed URLs, signed locally with the service-account key
+  // (previously delegated to Replit's sidecar signing endpoint).
+  const action =
+    method === 'PUT'
+      ? 'write'
+      : method === 'DELETE'
+        ? 'delete'
+        : 'read';
+  const [signedURL] = await objectStorageClient
+    .bucket(bucketName)
+    .file(objectName)
+    .getSignedUrl({
+      version: 'v4',
+      action,
+      expires: Date.now() + ttlSec * 1000,
+    });
   return signedURL;
 }

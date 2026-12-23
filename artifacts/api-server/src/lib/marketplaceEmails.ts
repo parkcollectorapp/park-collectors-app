@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { ReplitConnectors } from "@replit/connectors-sdk";
+import { proxyResend } from "./resendTransport";
 import { appEmailSender } from "./emailSender";
 import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
@@ -10,7 +10,6 @@ import { isAdminEmail } from "./collectorAccess";
 
 type SqlClient = Pick<PoolClient, "query">;
 type Sender = (email: string, message: MarketplaceEmailMessage, key: string) => Promise<string>;
-const connectors = new ReplitConnectors();
 let started = false;
 let busy = false;
 
@@ -85,7 +84,7 @@ async function enqueueOwnerPurchaseAlerts(client: SqlClient, orderId: string, or
 async function sendMarketplaceEmail(email: string, message: MarketplaceEmailMessage, key: string) {
   const from = appEmailSender();
   if (!from) throw new Error("Marketplace email sender is not configured.");
-  const response = await connectors.proxy("resend", "/emails", {
+  const response = await proxyResend("/emails", {
     method: "POST", headers: { "Idempotency-Key": key },
     body: { from, to: email, ...message },
   });

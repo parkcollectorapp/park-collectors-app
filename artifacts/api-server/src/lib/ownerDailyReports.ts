@@ -1,5 +1,5 @@
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { pool, type PoolClient } from "@workspace/db";
+import { proxyResend } from "./resendTransport";
 import { appEmailSender } from "./emailSender";
 import { logger } from "./logger";
 
@@ -17,7 +17,6 @@ type DailyReportMetrics = {
 };
 type EmailMessage = { subject: string; text: string };
 type Sender = (to: string, message: EmailMessage, key: string) => Promise<void>;
-const connectors = new ReplitConnectors();
 const REPORT_TYPES: OwnerDailyReportType[] = ["signups", "sales"];
 
 function easternParts(date: Date) {
@@ -156,7 +155,7 @@ async function loadMetrics(client: SqlClient, start: Date, end: Date): Promise<D
 async function sendOwnerEmail(to: string, message: EmailMessage, key: string) {
   const from = appEmailSender();
   if (!from) throw new Error("The app email sender is not configured.");
-  const response = await connectors.proxy("resend", "/emails", {
+  const response = await proxyResend("/emails", {
     method: "POST",
     headers: { "Idempotency-Key": key },
     body: { from, to, ...message },

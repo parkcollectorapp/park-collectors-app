@@ -1,9 +1,8 @@
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { appEmailSender } from "./emailSender";
+import { proxyResend } from "./resendTransport";
 import type { PoolClient } from "@workspace/db";
 import { logger } from "./logger";
 
-const connectors = new ReplitConnectors();
 type SignupProfile = { name: string; member_type: string | null; member_number: number; joined_at: Date };
 type Notification = { subject: string; text: string };
 type Sender = (message: Notification, idempotencyKey: string) => Promise<void>;
@@ -26,7 +25,7 @@ async function sendNotification(message: Notification, key: string) {
   const to = process.env.POPCORN_ADMIN_EMAIL?.trim();
   const from = appEmailSender();
   if (!to || !from) throw new Error("Owner notification email settings are not configured.");
-  const response = await connectors.proxy("resend", "/emails", {
+  const response = await proxyResend("/emails", {
     method: "POST", headers: { "Idempotency-Key": key },
     body: { from, to, ...message },
   });
