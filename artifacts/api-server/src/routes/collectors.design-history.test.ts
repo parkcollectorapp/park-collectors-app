@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { after, mock, test } from "node:test";
 import express, { type Request } from "express";
 import { sql } from "drizzle-orm";
+import { PreviewDesignSeparationResponse, SeparateCatalogDesignResponse } from "@workspace/api-zod";
 import { db, pool, catalogDesignHistoryTable } from "@workspace/db";
 import * as designStore from "../lib/catalogDesignStore";
 
@@ -18,6 +19,46 @@ const getUser = mock.fn(async (id: string) => ({
   },
 }));
 const restoreCombination = mock.fn(async (_historyId: number, _ownerId: string) => []);
+let separationDesigns: Array<Record<string, unknown>> = [];
+const separationGroups = [
+  { canonicalId: "separation-unrated-a", releaseIds: ["separation-unrated-a"] },
+  { canonicalId: "separation-unrated-b", releaseIds: ["separation-unrated-b"] },
+];
+function separationDesign(id: string): Record<string, unknown> {
+  return {
+    id,
+    name: `Fixture ${id}`,
+    year: 2024,
+    releaseDate: null,
+    destination: "Fixture destination",
+    park: "Fixture park",
+    notes: "",
+    characters: [],
+    seasons: [],
+    festivals: [],
+    imageUrl: null,
+    isNew: false,
+    datePrecision: "year",
+    verification: null,
+    owned: false,
+    releases: [{
+      id,
+      name: `Fixture ${id}`,
+      year: 2024,
+      releaseDate: null,
+      destination: "Fixture destination",
+      park: "Fixture park",
+      datePrecision: "year",
+      notes: "",
+      verification: null,
+      characters: [],
+      seasons: [],
+      festivals: [],
+      owned: false,
+      imageUrl: null,
+    }],
+  };
+}
 mock.module("@clerk/express", {
   namedExports: {
     getAuth: (req: Request) => ({ userId: req.get("x-test-user") ?? null }),
@@ -29,8 +70,8 @@ mock.module(new URL("../lib/catalogDesignStore.ts", import.meta.url).href, {
 });
 mock.module(new URL("../lib/catalogDesignSeparation.ts", import.meta.url).href, {
   namedExports: {
-    previewDesignSeparation: async () => ({ reviewToken: "test", designs: [] }),
-    separateDesign: async () => [],
+    previewDesignSeparation: async () => ({ reviewToken: "test", designs: separationDesigns }),
+    separateDesign: async () => separationDesigns,
     restoreCombinationFromHistory: restoreCombination,
     seedSweetheartsRedSeparation: async () => false,
   },
@@ -106,6 +147,7 @@ test("GET /api/collectors/admin/design-history regression checks", async (t) => 
     const select = mock.method(db, "select", tx.select.bind(tx));
     const { default: collectors } = await import("./collectors");
     const app = express();
+    app.use(express.json());
     app.use("/api", collectors);
     // This ephemeral server is only the test fixture, not the running service.
     const server = createServer(app);
@@ -114,6 +156,13 @@ test("GET /api/collectors/admin/design-history regression checks", async (t) => 
     const address = server.address();
     assert.ok(address && typeof address === "object");
     const endpoint = `http://127.0.0.1:${address.port}/api/collectors/admin/design-history`;
+    const apiBase = `http://127.0.0.1:${address.port}/api/collectors/admin`;
+    const postSeparation = (path: string, body: unknown) =>
+      fetch(`${apiBase}${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-test-user": ownerId },
+        body: JSON.stringify(body),
+      });
     const restoreRequest = (id: string, user: string | null = ownerId) =>
       fetch(`${endpoint}/${id}/restore`, {
         method: "POST",
@@ -178,6 +227,34 @@ test("GET /api/collectors/admin/design-history regression checks", async (t) => 
         assertPrivate(restored);
         assert.deepEqual(await restored.json(), []);
         assert.deepEqual(restoreCombination.mock.calls.at(-1)?.arguments, [76, ownerId]);
+      });
+
+      await t.test("separation preview and save include null AI ratings for unrated designs", async () => {
+        separationDesigns = separationGroups.map(group => separationDesign(group.canonicalId));
+        const previewResponse = await postSeparation("/designs/separation-preview", {
+          sourceId: separationGroups[0]!.canonicalId,
+          groups: separationGroups,
+        });
+        assert.equal(previewResponse.status, 200);
+        assertPrivate(previewResponse);
+        const previewBody = await previewResponse.json();
+        assert.deepEqual(
+          PreviewDesignSeparationResponse.parse(previewBody).designs.map(design => design.aiRatings),
+          [null, null],
+        );
+
+        const saveResponse = await postSeparation("/designs/separate", {
+          sourceId: separationGroups[0]!.canonicalId,
+          groups: separationGroups,
+          reviewToken: "test",
+          confirmed: true,
+        });
+        assert.equal(saveResponse.status, 200);
+        assertPrivate(saveResponse);
+        assert.deepEqual(
+          SeparateCatalogDesignResponse.parse(await saveResponse.json()).map(design => design.aiRatings),
+          [null, null],
+        );
       });
 
       await t.test("owners receive only the documented snapshot shape with no-store", async () => {

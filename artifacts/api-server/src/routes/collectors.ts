@@ -998,6 +998,13 @@ router.get("/collectors/admin/designs", async (req, res): Promise<void> => {
   }))));
 });
 
+function addSeparationAiRatings<T extends { id: string; releases: Array<{ id: string }> }>(designs: T[]) {
+  return designs.map((design) => ({
+    ...design,
+    aiRatings: getAiRatingsForDesign(design.id, design.releases.map((release) => release.id)),
+  }));
+}
+
 router.post("/collectors/admin/designs", async (req, res): Promise<void> => {
   if (!await getAdminEmail(req)) {
     res.status(currentUserId(req) ? 403 : 401).json({ error: "Owner access is required." });
@@ -1032,7 +1039,11 @@ router.post("/collectors/admin/designs/separation-preview", async (req, res): Pr
     return;
   }
   try {
-    res.json(PreviewDesignSeparationResponse.parse(await previewDesignSeparation(parsed.data)));
+    const preview = await previewDesignSeparation(parsed.data);
+    res.json(PreviewDesignSeparationResponse.parse({
+      ...preview,
+      designs: addSeparationAiRatings(preview.designs),
+    }));
   } catch (error) {
     if (!(error instanceof DesignCombinationError)) throw error;
     res.status(error.status).json({ error: error.message });
@@ -1051,7 +1062,8 @@ router.post("/collectors/admin/designs/separate", async (req, res): Promise<void
     return;
   }
   try {
-    res.json(SeparateCatalogDesignResponse.parse(await separateDesign(parsed.data, currentUserId(req)!)));
+    const designs = await separateDesign(parsed.data, currentUserId(req)!);
+    res.json(SeparateCatalogDesignResponse.parse(addSeparationAiRatings(designs)));
   } catch (error) {
     if (!(error instanceof DesignCombinationError)) throw error;
     res.status(error.status).json({ error: error.message });
