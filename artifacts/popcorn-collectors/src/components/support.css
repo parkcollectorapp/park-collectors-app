@@ -1,0 +1,26 @@
+.support-page { max-width: 820px; margin: 0 auto; }
+.support-title { margin-bottom: 20px; }
+.support-title .eyebrow { gap: 7px; }
+.support-form { display: grid; gap: 18px; max-width: 700px; padding: clamp(18px,4vw,30px); border-radius: 20px; }
+.support-form label { display: grid; gap: 8px; color: #f1e4c0; font-size: 13px; font-weight: 600; }
+.support-form .input-night { width: 100%; box-sizing: border-box; }
+.support-form textarea { resize: vertical; min-height: 150px; line-height: 1.6; }
+.support-optional { color: #aaa4bd; font-size: 11px; font-weight: 400; }
+.support-form .form-submit { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+.support-inbox { display: grid; gap: 15px; }
+.support-inbox-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px; }
+.support-inbox-head h2 { margin: 5px 0; color: #f9e9b7; }
+.support-inbox-head .intro-copy { margin-top: 4px; }
+.support-inbox-head button { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; }
+.support-message-list { display: grid; gap: 12px; }
+.support-message { padding: 20px; border-radius: 17px; }
+.support-message-unread { border-left: 4px solid #e7c56f; background: linear-gradient(155deg,rgba(54,44,68,.98),rgba(24,23,50,.98)); }
+.support-message-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: start; }
+.support-message-header h2 { margin: 0 0 4px; color: #f5e6be; font-size: 21px; font-weight: 400; }
+.support-sender-email { color: #e7c56f; font-size: 12px; overflow-wrap: anywhere; }
+.support-message-header time { color: #aaa4bd; font-size: 11px; }
+.support-message-subject { margin: 16px 0 8px; color: #f1e4c0; font-size: 15px; }
+.support-message-body { color: #e3deec; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.support-read-button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; }
+.support-read-label { color: #aaa4bd; font-size: 11px; }
+@media(max-width:600px) { .support-inbox-head { align-items: stretch; } .support-inbox-head button { justify-content: center; } .support-message { padding: 16px; } }

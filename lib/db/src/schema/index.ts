@@ -28,6 +28,7 @@ export * from "./ownerDailyReports";
 export * from "./marketplaceOffers";
 export * from "./marketplaceBundleLinks";
 export * from "./listingEngagement";
+export * from "./supportMessages";
 
 export const referralCodesTable = pgTable("referral_codes", {
   memberId: text("member_id").primaryKey(),

@@ -27,6 +27,7 @@ import type {
   AdminCancelMarketplaceOfferResponse,
   AdminMarketplaceOffer,
   AdminStats,
+  AdminSupportMessage,
   AppFeedbackInput,
   AppFeedbackStatus,
   ArbitrationOptOutInput,
@@ -166,6 +167,10 @@ import type {
   SubmitSellerReviewInput,
   Success,
   Summary,
+  SupportMessageAcknowledgement,
+  SupportMessageInput,
+  SupportMessageReadResult,
+  SupportUnreadCount,
   TermsAgreementInput,
   TermsAgreementStatus,
   WishlistSaleInput,
@@ -3927,6 +3932,298 @@ export function useGetOwnerAppFeedback<TData = Awaited<ReturnType<typeof getOwne
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetOwnerAppFeedbackQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitSupportMessageUrl = () => {
+
+
+
+
+  return `/api/support/messages`
+}
+
+export const submitSupportMessage = async (supportMessageInput: SupportMessageInput, options?: Parameters<typeof customFetch>[1]): Promise<SupportMessageAcknowledgement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SupportMessageAcknowledgement>(getSubmitSupportMessageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(supportMessageInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitSupportMessageMutationKey = () => ['submitSupportMessage'] as const;
+
+export const getSubmitSupportMessageMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitSupportMessage>>, TError,SubmitSupportMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitSupportMessage>>, TError,SubmitSupportMessageMutationVariables, TContext> => {
+
+const mutationKey = getSubmitSupportMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitSupportMessage>>, SubmitSupportMessageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitSupportMessage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitSupportMessageMutationResult = NonNullable<Awaited<ReturnType<typeof submitSupportMessage>>>
+    export type SubmitSupportMessageMutationBody = BodyType<SupportMessageInput>
+    export type SubmitSupportMessageMutationError = ErrorType<void>
+    export type SubmitSupportMessageMutationVariables = {data: BodyType<SupportMessageInput>}
+
+    export const useSubmitSupportMessage = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitSupportMessage>>, TError,SubmitSupportMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitSupportMessage>>,
+        TError,
+        SubmitSupportMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitSupportMessageMutationOptions(options));
+    }
+
+export const getGetAdminSupportMessagesUrl = () => {
+
+
+
+
+  return `/api/support/messages`
+}
+
+export const getAdminSupportMessages = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminSupportMessage[]> => {
+
+  return customFetch<AdminSupportMessage[]>(getGetAdminSupportMessagesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminSupportMessagesQueryKey = () => {
+    return [
+    `/api/support/messages`
+    ] as const;
+    }
+
+
+export const getGetAdminSupportMessagesQueryOptions = <TData = Awaited<ReturnType<typeof getAdminSupportMessages>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportMessages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminSupportMessagesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminSupportMessages>>> = ({ signal }) => getAdminSupportMessages({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportMessages>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminSupportMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminSupportMessages>>>
+export type GetAdminSupportMessagesQueryError = ErrorType<void>
+
+
+
+export function useGetAdminSupportMessages<TData = Awaited<ReturnType<typeof getAdminSupportMessages>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSupportMessages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminSupportMessagesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getMarkAdminSupportMessageReadUrl = (id: string,) => {
+
+
+
+
+  return `/api/support/messages/${id}/read`
+}
+
+export const markAdminSupportMessageRead = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<SupportMessageReadResult> => {
+
+  return customFetch<SupportMessageReadResult>(getMarkAdminSupportMessageReadUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getMarkAdminSupportMessageReadMutationKey = () => ['markAdminSupportMessageRead'] as const;
+
+export const getMarkAdminSupportMessageReadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAdminSupportMessageRead>>, TError,MarkAdminSupportMessageReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof markAdminSupportMessageRead>>, TError,MarkAdminSupportMessageReadMutationVariables, TContext> => {
+
+const mutationKey = getMarkAdminSupportMessageReadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markAdminSupportMessageRead>>, MarkAdminSupportMessageReadMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  markAdminSupportMessageRead(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkAdminSupportMessageReadMutationResult = NonNullable<Awaited<ReturnType<typeof markAdminSupportMessageRead>>>
+
+    export type MarkAdminSupportMessageReadMutationError = ErrorType<void>
+    export type MarkAdminSupportMessageReadMutationVariables = {id: string}
+
+    export const useMarkAdminSupportMessageRead = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAdminSupportMessageRead>>, TError,MarkAdminSupportMessageReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof markAdminSupportMessageRead>>,
+        TError,
+        MarkAdminSupportMessageReadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarkAdminSupportMessageReadMutationOptions(options));
+    }
+
+export const getGetSupportUnreadCountUrl = () => {
+
+
+
+
+  return `/api/support/unread-count`
+}
+
+export const getSupportUnreadCount = async ( options?: Parameters<typeof customFetch>[1]): Promise<SupportUnreadCount> => {
+
+  return customFetch<SupportUnreadCount>(getGetSupportUnreadCountUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSupportUnreadCountQueryKey = () => {
+    return [
+    `/api/support/unread-count`
+    ] as const;
+    }
+
+
+export const getGetSupportUnreadCountQueryOptions = <TData = Awaited<ReturnType<typeof getSupportUnreadCount>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSupportUnreadCount>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportUnreadCountQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupportUnreadCount>>> = ({ signal }) => getSupportUnreadCount({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupportUnreadCount>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSupportUnreadCountQueryResult = NonNullable<Awaited<ReturnType<typeof getSupportUnreadCount>>>
+export type GetSupportUnreadCountQueryError = ErrorType<void>
+
+
+
+export function useGetSupportUnreadCount<TData = Awaited<ReturnType<typeof getSupportUnreadCount>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSupportUnreadCount>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSupportUnreadCountQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

@@ -46,6 +46,8 @@ export function notificationPayload(event:Event, now = new Date()){
   if(event.kind==='owner_marketplace_purchase')return{memberId:event.member_id,title:'New Marketplace purchase',
     body:'A buyer’s payment was confirmed. Open the Owner Dashboard to review the order.',
     url:'/admin',tag:`owner-marketplace-purchase:${event.source_id}`};
+  if(event.kind==='support_message')return{memberId:event.member_id,title:'New member support message',
+    body:'A member sent a message to the support inbox.',url:'/admin/support',tag:`support-message:${event.source_id}`};
   if(event.kind==='catalog_submission_update'){
     const approved=event.source_id.startsWith('approved:');
     return{memberId:event.member_id,title:approved?'Your catalog item was approved':'Your catalog suggestion was reviewed',

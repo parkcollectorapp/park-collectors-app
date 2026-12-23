@@ -1,4 +1,14 @@
 import { AccountSecurity } from './components/OwnerMembers';
+import {
+  OwnerCatalogPage,
+  OwnerDashboardOverview,
+  OwnerMarketplacePage,
+  OwnerMembersPage,
+  OwnerReportsPage,
+  OwnerSitePage,
+  OwnerSupportPage,
+} from './components/OwnerDashboardPages';
+import { SupportPage } from './components/Support';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { OriginalPrice } from './components/OriginalPrice';
 import { MobileAccountMenu, MobileNotificationLink } from './components/MobileAccountMenu';
@@ -45,7 +55,7 @@ import { shadcn } from '@clerk/themes';
 import {
   ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, CircleUserRound,
   Compass, Filter, Heart, LoaderCircle, LockKeyhole, LogOut, Menu, Plus,
-  MessageCircle, Search, ShieldCheck, Sparkles, Star, Tag, TicketCheck, X,
+  LifeBuoy, MessageCircle, Search, ShieldCheck, Sparkles, Star, Tag, TicketCheck, X,
 } from 'lucide-react';
 import {
   useGetCollectorSummary, useGetBuckets, useGetBucket, useGetReleases, useGetMyProfile,
@@ -110,7 +120,7 @@ import { marketplaceListingSource } from '@/lib/marketplaceListingSource';
 import { CategorySelector } from '@/components/CategorySelector';
 import { collectorCategoryLabel, listingCollectorCategory, marketplaceGroupCounts, type CollectorCategory } from '@/lib/collectorCategories';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
-import { OwnerSponsorBannerEditor, SponsorBanner } from '@/components/SponsorBanner';
+import { SponsorBanner } from '@/components/SponsorBanner';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const GuestMarketplaceOrderPage = lazy(() => import('./components/GuestMarketplaceOrder').then(module => ({ default: module.GuestMarketplaceOrderPage })));
@@ -118,7 +128,6 @@ const NotificationsPage = lazy(() => import('@/components/NotificationsPage').th
 const AccountDeletionPage = lazy(() => import('@/components/AccountDeletionPage').then(module => ({ default: module.AccountDeletionPage })));
 const ReviewerSignInPage = lazy(() => import('@/components/ReviewerSignInPage').then(module => ({ default: module.ReviewerSignInPage })));
 const ReferenceItemDetail = lazy(() => import('@/components/ReferenceItemDetail').then(module => ({ default: module.ReferenceItemDetail })));
-const OwnerDashboardTools = lazy(() => import('@/components/OwnerDashboardTools').then(module => ({ default: module.OwnerDashboardTools })));
 const clerkPubKey = publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 function stripBase(path: string) {
@@ -158,7 +167,7 @@ function Ribbon({ onSponsorVisibilityChange }: { onSponsorVisibilityChange: (act
 const nav = [
   ['Home', '/', House],
   ['Catalog', '/catalog', Compass], ['My collection', '/collection', TicketCheck], ['Wishlist', '/wishlist', Heart],
-  ['Marketplace', '/listings', Bookmark], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound], ['Messages', '/messages', MessageCircle],
+  ['Marketplace', '/listings', Bookmark], ['New releases', '/releases', Sparkles], ['Collectors', '/members', CircleUserRound], ['Messages', '/messages', MessageCircle], ['Support', '/support', LifeBuoy],
 ] as const;
 
 function Shell({ children }: { children: ReactNode }) {
@@ -177,7 +186,9 @@ function Shell({ children }: { children: ReactNode }) {
   return <CatalogMarketplaceProvider memberId={isSignedIn && me?.id === user?.id ? user?.id : undefined}><ReleaseRequestProvider memberId={isSignedIn && me?.id === user?.id ? user?.id : undefined}><div className={`app-shell ${sponsorBannerActive ? 'has-sponsor-banner' : ''}`}><Ribbon onSponsorVisibilityChange={setSponsorBannerActive} /><header className={`topbar ${isSignedIn ? 'topbar-member' : ''}`}>
     {isSignedIn && <button className="menu-toggle button-quiet" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={20} /></button>}
     {isSignedIn && <Link href="/" className="mobile-home-link button-quiet" onClick={()=>setMenuOpen(false)} aria-current={loc==='/'?'page':undefined}><House size={18} aria-hidden="true"/>Home</Link>}
-    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${href==='/messages'?'desktop-messages-link':''} ${loc === href || (href === '/catalog' && loc.startsWith('/catalog/')) || (href==='/members'&&loc==='/leaderboard') || (href === '/messages' && loc.startsWith('/messages/')) || (href === '/collection' && loc.startsWith('/collection/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>)}
+    {isSignedIn && <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">{nav.map(([label, href, Icon]) => {
+      return <Link key={href} href={href} onClick={() => setMenuOpen(false)} className={`nav-link ${href==='/messages'?'desktop-messages-link':''} ${loc === href || (href === '/catalog' && loc.startsWith('/catalog/')) || (href==='/members'&&loc==='/leaderboard') || (href === '/messages' && loc.startsWith('/messages/')) || (href === '/collection' && loc.startsWith('/collection/')) ? 'nav-active' : ''}`}><Icon size={16} aria-hidden="true" /><span>{label}</span>{href === '/listings' && <MarketplaceCountBadge enabled={Boolean(isSignedIn && me)} />}{href === '/releases' && <span className="nav-count" aria-label={`${newReleaseCount} new releases`}>{newReleaseCount}</span>}{href === '/messages' && unreadMessages > 0 && <span className="nav-count" data-testid="badge-unread-messages" aria-label={`${unreadMessages} unread messages`}>{unreadMessages}</span>}</Link>;
+    })}
       <MobileAccountMenu unread={unreadMessages} unreadNotifications={unreadNotifications} close={()=>setMenuOpen(false)} signOut={()=>{void signOut({redirectUrl:basePath||'/'});}} />
     </nav>}
     <div className="user-nav">{isSignedIn ? <>{me?.name ? <span className="header-identity"><span className="header-name">{me.name}</span>{me.isAdmin && <span className="developer-badge" data-testid="badge-developer"><Star size={10} fill="currentColor" aria-hidden="true" />Developer</span>}</span> : null}<MobileNotificationLink unreadNotifications={unreadNotifications} /><Link href="/account" className="avatar-link" aria-label="Your account"><CircleUserRound size={20} /></Link><button className="text-button logout-button" onClick={() => signOut({ redirectUrl: basePath || '/' })} type="button"><LogOut size={15} /> Sign out</button></> : <><Link href="/listings" className="text-button">Marketplace</Link><Link href="/sign-in" className="text-button">Sign in</Link><Link href="/sign-up" className="button-gold compact-cta">Join</Link></>}</div>
@@ -932,20 +943,24 @@ function Account() {
 
 function ToggleRow({ title, text, checked, onChange }: { title: string; text: string; checked: boolean; onChange: (v: boolean) => void }) { return <label className="toggle-row"><span><strong>{title}</strong><small>{text}</small></span><input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} /><i aria-hidden="true" /></label>; }
 
-function Admin() {
-  const { data, isLoading, isError, refetch } = useGetAdminStats();
+function OwnerCatalogRoute() {
   const { data: me } = useGetMyProfile();
-  if (isLoading) return <LoadingState />;
-  if (isError || !data) return <><TitleBlock eyebrow="OWNER'S DESK" title="Catalog steward" desc="This dashboard is available only when the server grants admin access." /><ErrorState retry={() => void refetch()} /></>;
-  return <>
-    <TitleBlock eyebrow="OWNER'S DESK" title="Owner dashboard" desc="The community at a glance. Admin access is confirmed by the server, never the browser." />
-    <div className="admin-stats">{[['Members', data.signups], ['Collected', data.ownedCount], ['Wishlisted', data.wishlistCount], ['Listings', data.listingCount]].map(([label, value]) => <div className="stat-card surface" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
-    <OwnerSponsorBannerEditor />
-    <p className="community-note"><Link href="/release-requests" className="text-link" data-testid="link-owner-release-requests">Release orders: pricing, cancellations &amp; refunds</Link></p>
-    <Suspense fallback={<div className="signed-out-panel surface" role="status" data-testid="status-owner-tools-loading">Loading owner tools…</div>}>
-      <OwnerDashboardTools ownerId={me?.id} />
-    </Suspense>
-  </>;
+  return <OwnerCatalogPage ownerId={me?.id} />;
+}
+
+function OwnerMembersRoute() {
+  const { data: me } = useGetMyProfile();
+  return <OwnerMembersPage ownerId={me?.id} />;
+}
+
+function OwnerMarketplaceRoute() {
+  const { data: me } = useGetMyProfile();
+  return <OwnerMarketplacePage ownerId={me?.id} />;
+}
+
+function OwnerReportsRoute() {
+  const { data: me } = useGetMyProfile();
+  return <OwnerReportsPage ownerId={me?.id} />;
 }
 
 function Privacy() {
@@ -1082,8 +1097,15 @@ function Router() {
     <Route path="/orders"><Page><ProtectedAccount><OrdersRoute /></ProtectedAccount></Page></Route>
     <Route path="/guest-order"><Page><GuestMarketplaceOrderPage /></Page></Route>
     <Route path="/notifications"><Page><ProtectedAccount><NotificationsRoute /></ProtectedAccount></Page></Route>
+    <Route path="/support"><Page><ProtectedAccount><SupportPage /></ProtectedAccount></Page></Route>
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>
-    <Route path="/admin"><Page><ProtectedAccount><Admin /></ProtectedAccount></Page></Route>
+    <Route path="/admin/support"><Page><ProtectedAccount><OwnerSupportPage /></ProtectedAccount></Page></Route>
+    <Route path="/admin/catalog"><Page><ProtectedAccount><OwnerCatalogRoute /></ProtectedAccount></Page></Route>
+    <Route path="/admin/members"><Page><ProtectedAccount><OwnerMembersRoute /></ProtectedAccount></Page></Route>
+    <Route path="/admin/marketplace"><Page><ProtectedAccount><OwnerMarketplaceRoute /></ProtectedAccount></Page></Route>
+    <Route path="/admin/reports"><Page><ProtectedAccount><OwnerReportsRoute /></ProtectedAccount></Page></Route>
+    <Route path="/admin/site"><Page><ProtectedAccount><OwnerSitePage /></ProtectedAccount></Page></Route>
+    <Route path="/admin"><Page><ProtectedAccount><OwnerDashboardOverview /></ProtectedAccount></Page></Route>
     <Route component={BrandedNotFound} />
   </Switch></Suspense></>;
 }

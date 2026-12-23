@@ -24,6 +24,7 @@ import sponsorBannerRouter from "./sponsorBanner";
 import ownerDailyReportsRouter from "./ownerDailyReports";
 import marketplaceAutoReleaseRouter from "./marketplaceAutoRelease";
 import appFeedbackRouter from "./appFeedback";
+import supportRouter from "./support";
 
 const router: IRouter = Router();
 
@@ -36,6 +37,7 @@ router.use(sponsorBannerRouter);
 router.use(ownerDailyReportsRouter);
 router.use(marketplaceAutoReleaseRouter);
 router.use(appFeedbackRouter);
+router.use(supportRouter);
 router.use(releaseRequestsRouter);
 router.use(accountDeletionRouter);
 router.use(reviewerAccessRouter);

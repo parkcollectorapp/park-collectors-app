@@ -1354,6 +1354,59 @@ export const GetOwnerAppFeedbackResponseItem = zod.object({
 export const GetOwnerAppFeedbackResponse = zod.array(GetOwnerAppFeedbackResponseItem)
 
 
+export const submitSupportMessageBodySubjectMax = 160;
+
+export const submitSupportMessageBodyMessageMax = 5000;
+
+
+
+export const SubmitSupportMessageBody = zod.object({
+  "subject": zod.string().max(submitSupportMessageBodySubjectMax).optional(),
+  "message": zod.string().min(1).max(submitSupportMessageBodyMessageMax)
+})
+
+export const SubmitSupportMessageResponse = zod.object({
+  "id": zod.string(),
+  "success": zod.boolean()
+})
+
+
+export const GetAdminSupportMessagesResponseItem = zod.object({
+  "id": zod.string(),
+  "senderName": zod.string(),
+  "senderEmail": zod.email(),
+  "subject": zod.string().nullable(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "readAt": zod.coerce.date().nullable(),
+  "isRead": zod.boolean()
+})
+export const GetAdminSupportMessagesResponse = zod.array(GetAdminSupportMessagesResponseItem)
+
+
+export const markAdminSupportMessageReadPathIdMax = 200;
+
+
+
+export const MarkAdminSupportMessageReadParams = zod.object({
+  "id": zod.coerce.string().min(1).max(markAdminSupportMessageReadPathIdMax)
+})
+
+export const MarkAdminSupportMessageReadResponse = zod.object({
+  "id": zod.string(),
+  "readAt": zod.coerce.date()
+})
+
+
+export const getSupportUnreadCountResponseUnreadCountMin = 0;
+
+
+
+export const GetSupportUnreadCountResponse = zod.object({
+  "unreadCount": zod.int().min(getSupportUnreadCountResponseUnreadCountMin)
+})
+
+
 export const GetMemberNotificationSettingsResponse = zod.object({
   "emailMessages": zod.boolean(),
   "pushPublicKey": zod.string()

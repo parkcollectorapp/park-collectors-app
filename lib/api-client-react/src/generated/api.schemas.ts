@@ -517,6 +517,44 @@ export interface OwnerAppFeedbackEntry {
   emailSentAt: string | null;
 }
 
+export interface SupportMessageInput {
+  /** @maxLength 160 */
+  subject?: string;
+  /**
+     * @minLength 1
+     * @maxLength 5000
+     */
+  message: string;
+}
+
+export interface SupportMessageAcknowledgement {
+  id: string;
+  success: boolean;
+}
+
+export interface AdminSupportMessage {
+  id: string;
+  senderName: string;
+  senderEmail: string;
+  /** @nullable */
+  subject: string | null;
+  message: string;
+  createdAt: string;
+  /** @nullable */
+  readAt: string | null;
+  isRead: boolean;
+}
+
+export interface SupportMessageReadResult {
+  id: string;
+  readAt: string;
+}
+
+export interface SupportUnreadCount {
+  /** @minimum 0 */
+  unreadCount: number;
+}
+
 export type ListingWithdrawalInputAction = typeof ListingWithdrawalInputAction[keyof typeof ListingWithdrawalInputAction];
 
 

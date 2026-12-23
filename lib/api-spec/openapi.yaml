@@ -357,6 +357,71 @@
         }
       }
     },
+    "/support/messages": {
+      "post": {
+        "operationId": "submitSupportMessage",
+        "tags": ["support"],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SupportMessageInput" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "Support message saved.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SupportMessageAcknowledgement" } } }
+          },
+          "400": {"description": "Support message is invalid."},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Collector profile required."},
+          "500": {"description": "Support message could not be saved."}
+        }
+      },
+      "get": {
+        "operationId": "getAdminSupportMessages",
+        "tags": ["support"],
+        "responses": {
+          "200": {
+            "description": "Owner-only support inbox, newest first.",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/AdminSupportMessage" } } } }
+          },
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Owner access required."}
+        }
+      }
+    },
+    "/support/messages/{id}/read": {
+      "post": {
+        "operationId": "markAdminSupportMessageRead",
+        "tags": ["support"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 200 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Support message marked read.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SupportMessageReadResult" } } }
+          },
+          "400": {"description": "Invalid support message ID."},
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Owner access required."},
+          "404": {"description": "Support message not found."}
+        }
+      }
+    },
+    "/support/unread-count": {
+      "get": {
+        "operationId": "getSupportUnreadCount",
+        "tags": ["support"],
+        "responses": {
+          "200": {
+            "description": "Unread support messages for the owner dashboard.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SupportUnreadCount" } } }
+          },
+          "401": {"description": "Sign in required."},
+          "403": {"description": "Owner access required."}
+        }
+      }
+    },
     "/collectors/notifications": {
       "get": {"operationId":"getMemberNotificationSettings","tags":["collectors"],"responses":{"200":{"description":"Private notification preferences","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}},
       "put": {"operationId":"updateMemberNotificationSettings","tags":["collectors"],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationPreferences"}}}},"responses":{"200":{"description":"Saved","content":{"application/json":{"schema":{"$ref":"#/components/schemas/MemberNotificationSettings"}}}}}}
@@ -1487,6 +1552,50 @@
           "emailStatus": { "type": "string", "enum": ["pending", "sending", "retry", "sent", "failed"] },
           "emailSentAt": { "type": ["string", "null"], "format": "date-time" }
         }
+      },
+      "SupportMessageInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["message"],
+        "properties": {
+          "subject": { "type": "string", "maxLength": 160 },
+          "message": { "type": "string", "minLength": 1, "maxLength": 5000 }
+        }
+      },
+      "SupportMessageAcknowledgement": {
+        "type": "object",
+        "required": ["id", "success"],
+        "properties": {
+          "id": { "type": "string" },
+          "success": { "type": "boolean" }
+        }
+      },
+      "AdminSupportMessage": {
+        "type": "object",
+        "required": ["id", "senderName", "senderEmail", "subject", "message", "createdAt", "readAt", "isRead"],
+        "properties": {
+          "id": { "type": "string" },
+          "senderName": { "type": "string" },
+          "senderEmail": { "type": "string", "format": "email" },
+          "subject": { "type": ["string", "null"] },
+          "message": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "readAt": { "type": ["string", "null"], "format": "date-time" },
+          "isRead": { "type": "boolean" }
+        }
+      },
+      "SupportMessageReadResult": {
+        "type": "object",
+        "required": ["id", "readAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "readAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "SupportUnreadCount": {
+        "type": "object",
+        "required": ["unreadCount"],
+        "properties": { "unreadCount": { "type": "integer", "minimum": 0 } }
       },
       "ListingWithdrawalInput": {
         "type": "object",

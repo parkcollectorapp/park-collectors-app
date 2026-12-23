@@ -13,21 +13,12 @@ import { OwnerSalesReports } from "./OwnerSalesReports";
 import { OwnerMembers } from "./OwnerMembers";
 import { ReferenceCatalogReports } from "./ReferenceCatalogReports";
 import { OwnerAppFeedbackInbox } from "./OwnerAppFeedbackInbox";
+import { OwnerSponsorBannerEditor } from "./SponsorBanner";
 
-export function OwnerDashboardTools({ ownerId }: { ownerId?: string }) {
+export function OwnerCatalogTools({ ownerId }: { ownerId?: string }) {
   return (
     <>
-      <OwnerAppFeedbackInbox ownerId={ownerId} />
-      <ListingModeration />
-      <OwnerMarketplaceOffers />
       <OwnerReleaseResearch ownerId={ownerId} />
-      <OwnerSalesReports ownerId={ownerId} />
-      <ListingWithdrawalReport ownerId={ownerId} />
-      <MemberUsageReport ownerId={ownerId} />
-      <AccountDeletionQueue ownerId={ownerId} />
-      <OwnerMembers ownerId={ownerId} />
-      <AdminOrders meId={ownerId} />
-      <ContributionModeration />
       <section>
         <div className="title-block">
           <div>
@@ -42,4 +33,39 @@ export function OwnerDashboardTools({ ownerId }: { ownerId?: string }) {
       </section>
     </>
   );
+}
+
+export function OwnerMemberTools({ ownerId }: { ownerId?: string }) {
+  return (
+    <>
+      <OwnerMembers ownerId={ownerId} />
+      <AccountDeletionQueue ownerId={ownerId} />
+      <ContributionModeration />
+    </>
+  );
+}
+
+export function OwnerMarketplaceTools({ ownerId }: { ownerId?: string }) {
+  return (
+    <>
+      <ListingModeration />
+      <OwnerMarketplaceOffers />
+      <AdminOrders meId={ownerId} />
+    </>
+  );
+}
+
+export function OwnerReportTools({ ownerId }: { ownerId?: string }) {
+  return (
+    <>
+      <OwnerSalesReports ownerId={ownerId} />
+      <ListingWithdrawalReport ownerId={ownerId} />
+      <MemberUsageReport ownerId={ownerId} />
+      <OwnerAppFeedbackInbox ownerId={ownerId} />
+    </>
+  );
+}
+
+export function OwnerSiteTools() {
+  return <OwnerSponsorBannerEditor />;
 }

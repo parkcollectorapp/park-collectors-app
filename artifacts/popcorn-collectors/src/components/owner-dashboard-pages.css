@@ -1,0 +1,21 @@
+.owner-area { display: grid; gap: 22px; }
+.owner-area-nav { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px; border: 1px solid rgba(207,171,83,.35); border-radius: 16px; background: rgba(22,21,48,.72); }
+.owner-area-link { min-height: 42px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; color: #c9c3da; text-decoration: none; font-size: 12px; }
+.owner-area-link:hover,.owner-area-link-active { color: #f3d77f; background: rgba(227,198,115,.12); }
+.owner-area-link:focus-visible,.owner-dashboard-card:focus-visible { outline: 2px solid #e7c56f; outline-offset: 3px; }
+.owner-support-count { display: inline-grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border-radius: 999px; background: #9f4b42; color: white; font-size: 10px; font-weight: 700; }
+.owner-page-title { margin: 0 0 2px; }
+.owner-release-requests-link { margin: -10px 0 18px; }
+.owner-summary-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 12px; }
+.owner-summary-grid .stat-card { min-height: 86px; }
+.owner-summary-support { text-decoration: none; }
+.owner-summary-support:hover { border-color: #f1d583; }
+.owner-dashboard-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.owner-dashboard-card { display: grid; align-content: start; gap: 8px; min-height: 150px; padding: 20px; border-radius: 18px; text-decoration: none; color: inherit; transition: transform .16s,border-color .16s; }
+.owner-dashboard-card:hover { transform: translateY(-2px); border-color: rgba(241,213,131,.85); }
+.owner-dashboard-card h2 { margin: 0; color: #f9e9b7; font-size: 22px; font-weight: 400; }
+.owner-dashboard-card p { margin: 0; color: #c2bdd3; font-size: 13px; line-height: 1.55; }
+.owner-dashboard-card-count { color: #f3d77f; font-size: 12px; }
+.owner-access-error { max-width: 680px; margin: 25px auto; padding: 28px; }
+@media(max-width:800px) { .owner-dashboard-cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .owner-dashboard-cards { grid-template-columns: 1fr; } .owner-area-nav { gap: 4px; } .owner-area-link { padding: 8px 9px; } }
