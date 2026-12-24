@@ -62,8 +62,8 @@ test("owner guide overrides only specified releases, including grouped design pa
 });
 
 test("release-specific guide scores preserve the earlier tin guide and decimal categories", () => {
-  assert.equal(Object.keys(ownerGuide.ratings).length, 25);
-  assert.equal(Object.keys(ownerGuide.marketValues).length, 22);
+  assert.equal(Object.keys(ownerGuide.ratings).length, 26);
+  assert.equal(Object.keys(ownerGuide.marketValues).length, 23);
   assert.deepEqual(ownerGuide.marketValues["universal-japan-monster-hunter-airou"], {
     low: 20,
     high: 70,
@@ -133,6 +133,23 @@ test("Monster Hunter Airou uses the supplied collector score", () => {
   );
   assert.equal(airou.source, "Owner's collector guide data");
   assert.equal(airou.generatedAt, "2026-12-14T00:00:00.000Z");
+});
+
+test("Doctor Doom Throne uses the supplied collector score and condition guide", () => {
+  const doom = getAiRatingsForDesign("auto-buckets-4bdb64d74b812252f6dcc4a9");
+  assert.ok(doom && "source" in doom);
+  assert.deepEqual(
+    [doom.designAppeal, doom.overallAssessment, doom.rarityLimitedProduction,
+      doom.interactiveFeatures, doom.collectorValuePotential, doom.overallRating],
+    [5, 5, 4, 5, 5, 4.8],
+  );
+  assert.equal(doom.source, "Owner's collector guide data");
+  assert.equal(doom.generatedAt, "2026-12-24T00:00:00.000Z");
+  assert.deepEqual(ownerGuide.marketValues["auto-buckets-4bdb64d74b812252f6dcc4a9"], {
+    low: 30,
+    high: 90,
+    method: "Owner-supplied condition guide: Mint / New $65–90; Excellent $55–64; Very Good $45–54; Good $30–44; Fair under $30. Preliminary editorial estimates, not verified completed resale prices.",
+  });
 });
 
 test("owner Gingerbread House scores are independent, provisional, and do not invent resale values", () => {

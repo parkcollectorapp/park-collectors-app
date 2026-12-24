@@ -2,7 +2,7 @@
   "source": "Owner's collector guide data",
   "asOf": "2026-10-24",
   "provisionalOverallRatings": ["367", "368", "369"],
-  "ratingsAsOf": { "369": "2026-11-12", "us-dollywood-nightflight-bioluminator-bucket-2026": "2026-11-27", "246": "2026-12-12", "universal-japan-monster-hunter-airou": "2026-12-14" },
+  "ratingsAsOf": { "369": "2026-11-12", "us-dollywood-nightflight-bioluminator-bucket-2026": "2026-11-27", "246": "2026-12-12", "universal-japan-monster-hunter-airou": "2026-12-14", "auto-buckets-4bdb64d74b812252f6dcc4a9": "2026-12-24" },
   "ratings": {
     "universal-japan-monster-hunter-airou": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.6 },
     "us-dollywood-nightflight-bioluminator-bucket-2026": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 4, "overallRating": 4.6 },
@@ -28,7 +28,8 @@
     "311": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.4 },
     "313": { "designAppeal": 4, "overallAssessment": 4, "rarityLimitedProduction": 4, "interactiveFeatures": 3, "collectorValuePotential": 4, "overallRating": 4.2 },
     "309": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 4.9 },
-    "246": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 4.8 }
+    "246": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 4.8 },
+    "auto-buckets-4bdb64d74b812252f6dcc4a9": { "designAppeal": 5, "overallAssessment": 5, "rarityLimitedProduction": 4, "interactiveFeatures": 5, "collectorValuePotential": 5, "overallRating": 4.8 }
   },
   "marketValues": {
     "universal-japan-monster-hunter-airou": { "low": 20, "high": 70, "method": "Owner-supplied condition guide: Mint / New $50–70; Excellent $40–49; Very Good $30–39; Good $20–29; Fair under $20." },
@@ -52,6 +53,7 @@
     "309": { "low": 110, "high": 110, "method": "Owner's 2025 WDW collector guide: Fair under $60; Good $69; Very Good $79; Excellent $89; Mint $110." },
     "336": { "low": 19, "high": 55, "method": "Owner-supplied condition guide: Mint / New $40–55; Excellent $33–39; Very Good $26–32; Good $19–25; Fair under $19.", "asOf": "2026-12-08" },
     "337": { "low": 19, "high": 55, "method": "Owner-supplied condition guide: Mint / New $40–55; Excellent $33–39; Very Good $26–32; Good $19–25; Fair under $19.", "asOf": "2026-12-08" },
-    "347": { "low": 40, "high": 79, "method": "Owner-supplied condition guide: Mint/New $79; Excellent $69; Very Good $59; Good $49; Fair under $40.", "asOf": "2026-12-08" }
+    "347": { "low": 40, "high": 79, "method": "Owner-supplied condition guide: Mint/New $79; Excellent $69; Very Good $59; Good $49; Fair under $40.", "asOf": "2026-12-08" },
+    "auto-buckets-4bdb64d74b812252f6dcc4a9": { "low": 30, "high": 90, "method": "Owner-supplied condition guide: Mint / New $65–90; Excellent $55–64; Very Good $45–54; Good $30–44; Fair under $30. Preliminary editorial estimates, not verified completed resale prices." }
   }
 }
