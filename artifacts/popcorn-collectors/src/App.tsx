@@ -86,6 +86,7 @@ import './release-history.css';
 import { BucketContributions } from '@/components/BucketContributions';
 import { PurchaseDetailsForm } from '@/components/PurchaseDetailsForm';
 import { BucketAwardRibbon } from '@/components/BucketAwardRibbon';
+import { CollectionPhotoGrid } from '@/components/CollectionPhotoGrid';
 import './collection-details.css';
 import './bucket-detail.css';
 import { AccountMembership, FreeAccessNote } from '@/components/Membership';
@@ -480,7 +481,7 @@ function Collection({ wishlist = false }: { wishlist?: boolean }) {
     {wishlist && <WishlistNav active="buckets" />}
     {!wishlist && <div className="progress-panel surface"><div className="progress-top"><div><span className="eyebrow">COLLECTOR CHECKLIST</span><h2 className="story">{count} <span>of {targetCount}</span></h2></div><span className="progress-percent">{percent}%</span></div><div className="progress-track"><span style={{ width: `${percent}%` }} /></div><p>Your checklist is yours to keep. Every mark is a memory found.</p></div>}
     {!wishlist && <p className="collection-details-help">For any bucket below, add what you paid, where you bought it, and a personal memory.</p>}
-    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : buckets.length ? <div className="bucket-grid collection-grid">{buckets.map(bucket => <div className="collection-entry" key={bucket.id}>
+    {isLoading ? <LoadingState /> : isError ? <ErrorState retry={() => void refetch()} /> : !wishlist && buckets.length ? <CollectionPhotoGrid testPrefix="bucket-collection" items={buckets.map(bucket => ({ id: bucket.id, name: bucket.name, imageUrl: bucket.imageUrl, href: `/bucket/${bucket.id}` }))} /> : buckets.length ? <div className="bucket-grid collection-grid">{buckets.map(bucket => <div className="collection-entry" key={bucket.id}>
       <BucketCard
         bucket={bucket}
         owned={!wishlist}

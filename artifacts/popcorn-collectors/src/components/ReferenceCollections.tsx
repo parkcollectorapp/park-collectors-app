@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'wouter';
-import { ArrowRight, Check, LockKeyhole, Sparkles } from 'lucide-react';
+import { ArrowRight, LockKeyhole, Sparkles } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useGetMyReferenceCollection, useSetReferenceCollectionItem, useGetMemberReferenceCollection,
@@ -11,6 +11,7 @@ import { referenceCatalogWithAdditions, type ReferenceCatalogItem } from '@/lib/
 import { ItemPhoto } from './CatalogChooser';
 import { PinBoard } from './PinBoard';
 import { CatalogPhotoFinder } from './CatalogPhotoFinder';
+import { CollectionPhotoGrid } from './CollectionPhotoGrid';
 import './reference-collections.css';
 
 export const collectionSections = [
@@ -87,7 +88,6 @@ export function ReferenceCollectionPage({ category }: { category: string }) {
   const section = sectionFor(category);
   const { data, isLoading, isError, refetch } = useGetMyReferenceCollection();
   const additions = useGetReferenceCatalogAdditions();
-  const toggle = useReferenceToggle();
   const items = useMemo(() => itemsFrom(data, category, additions.data), [data, category, additions.data]);
   if (!section) return <section className="catalog-empty-page surface"><div className="eyebrow">MY COLLECTIONS</div><h1 className="story">Collection not found</h1><CollectionNav active="" /></section>;
   return <section className="rc-page" data-testid={`page-collection-${category}`}>
@@ -97,11 +97,17 @@ export function ReferenceCollectionPage({ category }: { category: string }) {
     {isLoading ? <Skeletons /> : isError ? <div className="empty-panel"><h3 className="story">We hit a small snag</h3><p>Your {section.label.toLowerCase()} could not be loaded.</p><button type="button" className="button-quiet" onClick={() => void refetch()} data-testid="button-retry-collection">Try again</button></div>
       : items.length ? <>
         <p className="rc-count" data-testid="text-collection-count">{items.length} {items.length === 1 ? 'piece' : 'pieces'} collected</p>
-        {category === 'pins' ? <PinBoard items={items} title="My Pin Board" /> : <div className="rc-grid">{items.map(item => <MiniCard key={item.id} item={item}>
-          <button type="button" className="icon-action selected" disabled={toggle.pendingId !== null} onClick={() => toggle.set(item.id, false)} data-testid={`button-remove-${item.id}`}>
-            <Check size={15} /> {toggle.pendingId === item.id ? 'Removing…' : 'Remove'}</button>
-          {toggle.errors[item.id] && <p className="form-error" role="alert">{toggle.errors[item.id]}</p>}
-        </MiniCard>)}</div>}
+        {category === 'pins'
+          ? <PinBoard items={items} title="My Pin Board" photoOnly />
+          : <CollectionPhotoGrid
+              testPrefix={`collection-${category}`}
+              items={items.map(item => ({
+                id: item.id,
+                name: item.name,
+                imageUrl: item.imageUrl,
+                href: `/catalog/${item.category}/${item.id}`,
+              }))}
+            />}
       </> : <div className="empty-panel"><div className="empty-icon"><Sparkles size={24} /></div><h3 className="story">Nothing here yet</h3><p>Open any {section.label.toLowerCase()} entry in the catalog and add it to your collection.</p><Link href={`/catalog/${category}`} className="button-gold" data-testid="link-empty-catalog">Explore {section.label.toLowerCase()} <ArrowRight size={15} /></Link></div>}
   </section>;
 }
