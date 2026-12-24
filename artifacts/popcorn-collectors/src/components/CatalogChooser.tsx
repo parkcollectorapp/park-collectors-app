@@ -60,13 +60,6 @@ export function CatalogChooser() {
         <h1 className="story" id="catalog-chooser-title">Choose a catalog</h1>
         <p>Select the kind of park-day collectible you want to explore.</p>
       </div>
-      <UnifiedCatalogSearch
-        buckets={buckets ?? []}
-        references={referenceItems}
-        isLoading={isLoading || additions.isLoading}
-        isError={isError || additions.isError}
-        onRetry={() => { void refetch(); void additions.refetch(); }}
-      />
       <CategorySelector
         label="Catalog categories"
         testPrefix="catalog"
@@ -75,6 +68,13 @@ export function CatalogChooser() {
         images={images}
         countStatuses={{ buckets: buckets !== undefined ? 'ready' : isLoading ? 'loading' : isError ? 'error' : 'ready' }}
         hrefFor={key => `/catalog/${key}`}
+      />
+      <UnifiedCatalogSearch
+        buckets={buckets ?? []}
+        references={referenceItems}
+        isLoading={isLoading || additions.isLoading}
+        isError={isError || additions.isError}
+        onRetry={() => { void refetch(); void additions.refetch(); }}
       />
       {isError && <p role="alert">The bucket count could not be loaded. <button type="button" className="text-button" onClick={() => void refetch()}>Try again</button></p>}
       <p className="catalog-chooser-honesty">Reference counts reflect sourced records researched as of {asOfLabel}. They are not an exhaustive U.S. or worldwide inventory.</p>

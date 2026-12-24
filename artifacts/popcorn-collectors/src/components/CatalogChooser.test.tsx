@@ -153,6 +153,16 @@ describe('catalog chooser', () => {
     }
   });
 
+  it('places the unified search below the category menu on the chooser screen', () => {
+    render(<CatalogChooser />);
+    const heading = screen.getByRole('heading', { name: 'Choose a catalog' });
+    const categories = screen.getByTestId('catalog-categories');
+    const search = screen.getByTestId('input-unified-catalog-search');
+
+    expect(heading.compareDocumentPosition(categories) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(categories.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('uses the newest bucket release photo and the first pictured reference item in catalog order', () => {
     const oldBucket = {
       ...bucketFixture('old', 'Older bucket', 'Park A'),
