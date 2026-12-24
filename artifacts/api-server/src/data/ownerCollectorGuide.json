@@ -54,6 +54,6 @@
     "336": { "low": 19, "high": 55, "method": "Owner-supplied condition guide: Mint / New $40–55; Excellent $33–39; Very Good $26–32; Good $19–25; Fair under $19.", "asOf": "2026-12-08" },
     "337": { "low": 19, "high": 55, "method": "Owner-supplied condition guide: Mint / New $40–55; Excellent $33–39; Very Good $26–32; Good $19–25; Fair under $19.", "asOf": "2026-12-08" },
     "347": { "low": 40, "high": 79, "method": "Owner-supplied condition guide: Mint/New $79; Excellent $69; Very Good $59; Good $49; Fair under $40.", "asOf": "2026-12-08" },
-    "auto-buckets-4bdb64d74b812252f6dcc4a9": { "low": 30, "high": 90, "method": "Owner-supplied condition guide: Mint / New $65–90; Excellent $55–64; Very Good $45–54; Good $30–44; Fair under $30. Preliminary editorial estimates, not verified completed resale prices." }
+    "auto-buckets-4bdb64d74b812252f6dcc4a9": { "low": 30, "high": 90, "method": "Owner-supplied condition guide: Mint / New $65–90; Excellent $55–64; Very Good $45–54; Good $30–44; Fair under $30. Preliminary editorial estimates, not verified completed resale prices.", "asOf": "2026-12-24" }
   }
 }

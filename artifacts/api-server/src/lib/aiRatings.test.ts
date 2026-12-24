@@ -149,6 +149,7 @@ test("Doctor Doom Throne uses the supplied collector score and condition guide",
     low: 30,
     high: 90,
     method: "Owner-supplied condition guide: Mint / New $65–90; Excellent $55–64; Very Good $45–54; Good $30–44; Fair under $30. Preliminary editorial estimates, not verified completed resale prices.",
+    asOf: "2026-12-24",
   });
 });
 
