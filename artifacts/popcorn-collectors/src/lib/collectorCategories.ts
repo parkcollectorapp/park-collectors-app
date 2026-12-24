@@ -1,4 +1,4 @@
-import type { Listing, ReferenceWishlistEntry } from '@workspace/api-client-react';
+import type { Bucket, Listing, ReferenceWishlistEntry } from '@workspace/api-client-react';
 import { listingCategory, marketplaceGroupKey, type ProductCategory } from './listingCategories';
 
 /** Same order and labels as the Catalog chooser. */
@@ -14,6 +14,42 @@ export const collectorCategories = [
 export type CollectorCategory = typeof collectorCategories[number]['key'];
 export type CategoryCounts = Record<CollectorCategory, number>;
 export const collectorCategoryLabel = (key: CollectorCategory) => collectorCategories.find(c => c.key === key)!.label;
+
+type ReferenceCoverItem = { category: string; imageUrl?: string | null };
+
+/** Pick the newest available bucket photo and first sourced photo per reference category. */
+export function collectorCategoryCoverImages(
+  buckets: readonly Bucket[] | undefined,
+  references: readonly ReferenceCoverItem[] = [],
+): Partial<Record<CollectorCategory, string>> {
+  const images: Partial<Record<CollectorCategory, string>> = {};
+  const bucketPhotos: Array<{ imageUrl: string; releaseDate: string; order: number }> = [];
+  let order = 0;
+
+  for (const bucket of buckets ?? []) {
+    const bucketDate = bucket.releaseDate ?? `${String(bucket.year).padStart(4, '0')}-00-00`;
+    if (bucket.imageUrl?.trim()) bucketPhotos.push({ imageUrl: bucket.imageUrl, releaseDate: bucketDate, order: order++ });
+    for (const release of bucket.releases ?? []) {
+      if (release.imageUrl?.trim()) {
+        bucketPhotos.push({
+          imageUrl: release.imageUrl,
+          releaseDate: release.releaseDate ?? `${String(release.year).padStart(4, '0')}-00-00`,
+          order: order++,
+        });
+      }
+    }
+  }
+  bucketPhotos.sort((a, b) => b.releaseDate.localeCompare(a.releaseDate) || a.order - b.order);
+  if (bucketPhotos[0]) images.buckets = bucketPhotos[0].imageUrl;
+
+  for (const item of references) {
+    const imageUrl = item.imageUrl?.trim();
+    if (!imageUrl || item.category === 'buckets') continue;
+    const category = item.category as CollectorCategory;
+    if (collectorCategories.some(entry => entry.key === category) && !images[category]) images[category] = imageUrl;
+  }
+  return images;
+}
 
 export const emptyCounts = (): CategoryCounts => ({ buckets: 0, sippers: 0, pins: 0, loungefly: 0, ears: 0, medallions: 0, 'ice-cream-buckets': 0 });
 

@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'wouter';
 import { collectorCategories, type CategoryCounts, type CollectorCategory } from '@/lib/collectorCategories';
 import './category-selector.css';
@@ -8,6 +9,7 @@ type Props = {
   active?: CollectorCategory;
   counts?: Partial<CategoryCounts>;
   descriptions?: Partial<Record<CollectorCategory, string>>;
+  images?: Partial<Record<CollectorCategory, string>>;
   countStatuses?: Partial<Record<CollectorCategory, 'loading' | 'error' | 'ready'>>;
   status?: 'loading' | 'error' | 'ready';
   noun?: [string, string];
@@ -22,8 +24,27 @@ const contextDetail: Record<string, string> = {
 };
 const detailFor = (prefix: string, label: string) => (contextDetail[prefix] ?? 'Browse {x} in this collection.').replace('{x}', label.toLowerCase());
 
+function CategoryMark({ category, mark, imageUrl, testPrefix }: {
+  category: CollectorCategory;
+  mark: string;
+  imageUrl?: string;
+  testPrefix: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const hasImage = Boolean(imageUrl?.trim()) && !failed;
+  return <span
+    className={`cat-select-mark ${hasImage ? 'has-image' : ''}`}
+    aria-hidden="true"
+    data-testid={`mark-${testPrefix}-${category}`}
+  >
+    {hasImage
+      ? <img className="cat-select-mark-photo" src={imageUrl} alt="" onError={() => setFailed(true)} />
+      : mark}
+  </span>;
+}
+
 /** Shared category chooser with per-context counts and optional labels. */
-export function CategorySelector({ label, active, counts, descriptions, countStatuses, status = 'ready', noun = ['item', 'items'], onRetry, testPrefix, ...mode }: Props) {
+export function CategorySelector({ label, active, counts, descriptions, images, countStatuses, status = 'ready', noun = ['item', 'items'], onRetry, testPrefix, ...mode }: Props) {
   return <div className="cat-select-wrap">
     <nav className="cat-select" aria-label={label} data-testid={`${testPrefix}-categories`}>
       {collectorCategories.map(c => {
@@ -32,7 +53,7 @@ export function CategorySelector({ label, active, counts, descriptions, countSta
         const categoryStatus = countStatuses?.[c.key] ?? status;
         const countText = categoryStatus === 'loading' ? 'Counting' : categoryStatus === 'error' || n === undefined ? 'Count unavailable' : `${n} ${n === 1 ? noun[0] : noun[1]}`;
         const inner = <>
-          <span className="cat-select-mark" aria-hidden="true">{c.mark}</span>
+          <CategoryMark key={`${c.key}-${images?.[c.key] ?? ''}`} category={c.key} mark={c.mark} imageUrl={images?.[c.key]} testPrefix={testPrefix} />
           <span className="cat-select-copy">
             <span className="cat-select-label story">{c.label}</span>
             <small className="cat-select-detail" aria-hidden="true">{descriptions?.[c.key] ?? detailFor(testPrefix, c.label)}</small>

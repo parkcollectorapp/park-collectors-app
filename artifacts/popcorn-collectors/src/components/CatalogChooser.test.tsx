@@ -135,7 +135,7 @@ describe('catalog chooser', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show all pins' }));
     expect(screen.getByTestId('card-reference-b')).toBeTruthy();
   });
-  it('offers all six catalogs with the correct destinations', () => {
+  it('offers all seven catalogs with the correct destinations', () => {
     render(<CatalogChooser />);
     expect(screen.getByRole('heading', { name: 'Choose a catalog' })).toBeTruthy();
     for (const [key, href, label] of [
@@ -151,6 +151,63 @@ describe('catalog chooser', () => {
       expect(categoryCard.className).toContain('cat-select-item');
       expect(categoryCard.className).not.toContain('cat-select-item active');
     }
+  });
+
+  it('uses the newest bucket release photo and the first pictured reference item in catalog order', () => {
+    const oldBucket = {
+      ...bucketFixture('old', 'Older bucket', 'Park A'),
+      year: 2025,
+      releaseDate: '2025-10-12',
+      imageUrl: 'https://img.test/older-bucket.jpg',
+    };
+    const latestPhotoRelease = {
+      ...bucketFixture('history', 'Historical bucket design', 'Park B'),
+      year: 2024,
+      releaseDate: '2024-01-01',
+      imageUrl: null,
+      releases: [{
+        id: 'release-2026',
+        name: '2026 re-release',
+        year: 2026,
+        releaseDate: '2026-09-01',
+        destination: 'Walt Disney World',
+        park: 'Park B',
+        datePrecision: 'day',
+        notes: '',
+        verification: null,
+        characters: [],
+        seasons: [],
+        festivals: [],
+        owned: false,
+        imageUrl: 'https://img.test/newest-release.jpg',
+      }],
+    };
+    const newestWithoutPhoto = {
+      ...bucketFixture('no-photo', 'Newest without photo', 'Park C'),
+      year: 2027,
+      releaseDate: '2027-01-01',
+      imageUrl: null,
+    };
+    mocks.buckets.data = [oldBucket, latestPhotoRelease, newestWithoutPhoto];
+    mocks.items = [
+      { ...base, id: 'pin-no-photo', imageUrl: '' },
+      { ...base, id: 'pin-cover-first', imageUrl: 'https://img.test/pins-first.jpg' },
+      { ...base, id: 'pin-cover-later', imageUrl: 'https://img.test/pins-later.jpg' },
+      { ...base, id: 'sipper-cover', category: 'sippers', imageUrl: 'https://img.test/sipper.jpg' },
+      { ...base, id: 'loungefly-cover', category: 'loungefly', imageUrl: 'https://img.test/loungefly.jpg' },
+      { ...base, id: 'ears-cover', category: 'ears', imageUrl: 'https://img.test/ears.jpg' },
+      { ...base, id: 'medallion-cover', category: 'medallions', imageUrl: 'https://img.test/medallion.jpg' },
+      { ...base, id: 'ice-cream-cover', category: 'ice-cream-buckets', imageUrl: 'https://img.test/ice-cream.jpg' },
+    ];
+    render(<CatalogChooser />);
+
+    expect(screen.getByTestId('mark-catalog-buckets').querySelector('img')?.getAttribute('src')).toBe('https://img.test/newest-release.jpg');
+    expect(screen.getByTestId('mark-catalog-pins').querySelector('img')?.getAttribute('src')).toBe('https://img.test/pins-first.jpg');
+    expect(screen.getByTestId('mark-catalog-sippers').querySelector('img')?.getAttribute('src')).toBe('https://img.test/sipper.jpg');
+    expect(screen.getByTestId('mark-catalog-loungefly').querySelector('img')?.getAttribute('src')).toBe('https://img.test/loungefly.jpg');
+    expect(screen.getByTestId('mark-catalog-ears').querySelector('img')?.getAttribute('src')).toBe('https://img.test/ears.jpg');
+    expect(screen.getByTestId('mark-catalog-medallions').querySelector('img')?.getAttribute('src')).toBe('https://img.test/medallion.jpg');
+    expect(screen.getByTestId('mark-catalog-ice-cream-buckets').querySelector('img')?.getAttribute('src')).toBe('https://img.test/ice-cream.jpg');
   });
 
   it('shows live category counts and coverage honesty', () => {

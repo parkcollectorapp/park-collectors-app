@@ -110,7 +110,7 @@ import { ReferenceWishlistPage, WishlistNav } from '@/components/ReferenceWishli
 import { CollectionNav, MemberReferenceCollection, ReferenceCollectionPage } from '@/components/ReferenceCollections';
 import { ListingCatalogMatch } from '@/components/ListingCatalogMatch';
 import { ListingProductCategorySelect } from '@/components/ListingProductCategorySelect';
-import { findReferenceCatalogItem } from '@/lib/referenceCatalog';
+import { findReferenceCatalogItem, referenceCatalogWithAdditions } from '@/lib/referenceCatalog';
 import { CatalogImageSelect } from '@/components/CatalogImageSelect';
 import { MarketplaceOffersPanel } from '@/components/MarketplaceOffers';
 import { MarketplaceBundle } from '@/components/MarketplaceBundle';
@@ -118,7 +118,7 @@ import { MarketplaceBundleShare } from '@/components/MarketplaceBundleShare';
 import { parseSharedBundleIds, parseSharedBundleToken, SharedMarketplaceBundle } from '@/components/SharedMarketplaceBundle';
 import { marketplaceListingSource } from '@/lib/marketplaceListingSource';
 import { CategorySelector } from '@/components/CategorySelector';
-import { collectorCategoryLabel, listingCollectorCategory, marketplaceGroupCounts, type CollectorCategory } from '@/lib/collectorCategories';
+import { collectorCategoryCoverImages, collectorCategoryLabel, listingCollectorCategory, marketplaceGroupCounts, type CollectorCategory } from '@/lib/collectorCategories';
 import { MessageButton, MessagesPage, useChatUnread } from '@/components/Messages';
 import { SponsorBanner } from '@/components/SponsorBanner';
 const groupUrl = 'https://www.facebook.com/groups/895327649867493';
@@ -621,6 +621,10 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
   const savedOnly = Boolean(isSignedIn && !resellerDashboard && new URLSearchParams(search).get('saved') === '1');
   const marketplaceListings = savedOnly ? split.publicListings.filter(l => l.isFavorited) : split.publicListings;
   const marketCounts = marketplaceGroupCounts(marketplaceListings);
+  const marketCategoryImages = useMemo(
+    () => collectorCategoryCoverImages(buckets, referenceCatalogWithAdditions(referenceCatalogAdditions)),
+    [buckets, referenceCatalogAdditions],
+  );
    const currentMarketListings = marketplaceListings.filter(l => listingCollectorCategory(l) === marketCategory);
    const parksForListing = (listing: Listing) => {
      if (listingCategory(listing) === 'bucket') {
@@ -737,7 +741,7 @@ function Listings({ resellerDashboard: resellerDashboardRequested = false, ownOn
        </div>
        <p className="marketplace-search-hint">Searches listings in {collectorCategoryLabel(marketCategory).toLowerCase()}.</p>
      </section>}
-     {!resellerDashboard && <CategorySelector label="Marketplace categories" testPrefix="marketplace" active={marketCategory} counts={isLoading || isError ? undefined : marketCounts} status={isLoading ? 'loading' : isError ? 'error' : 'ready'} onSelect={selectMarketCategory} onRetry={() => void refetch()} />}
+     {!resellerDashboard && <CategorySelector label="Marketplace categories" testPrefix="marketplace" active={marketCategory} counts={isLoading || isError ? undefined : marketCounts} images={marketCategoryImages} status={isLoading ? 'loading' : isError ? 'error' : 'ready'} onSelect={selectMarketCategory} onRetry={() => void refetch()} />}
      {!resellerDashboard && <MarketplaceFilters
        filters={marketFilters}
        conditions={filterConditions}

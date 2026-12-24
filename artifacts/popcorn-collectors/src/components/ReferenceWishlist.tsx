@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { Heart } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGetMyShelf, useGetMyReferenceWishlist, useGetReferenceCatalogAdditions, useSetReferenceWishlistItem, getGetMyReferenceWishlistQueryKey } from '@workspace/api-client-react';
-import { findReferenceCatalogItem } from '@/lib/referenceCatalog';
-import { wishlistCounts, type CollectorCategory } from '@/lib/collectorCategories';
+import { findReferenceCatalogItem, referenceCatalogWithAdditions } from '@/lib/referenceCatalog';
+import { collectorCategoryCoverImages, wishlistCounts, type CollectorCategory } from '@/lib/collectorCategories';
 import { CategorySelector } from './CategorySelector';
 import { MiniCard, referenceSections } from './ReferenceCollections';
 
@@ -32,7 +32,10 @@ export function WishlistNav({ active }: { active: string }) {
   const additions = useGetReferenceCatalogAdditions();
   const status = shelf.isError || ref.isError ? 'error' : shelf.isLoading || ref.isLoading ? 'loading' : 'ready';
   const counts = status === 'ready' ? wishlistCounts((shelf.data?.wishlist ?? []).map(b => b.id), ref.data ?? [], id => findReferenceCatalogItem(id, additions.data)) : undefined;
+  const referenceItems = useMemo(() => referenceCatalogWithAdditions(additions.data), [additions.data]);
+  const images = collectorCategoryCoverImages(shelf.data?.wishlist, referenceItems);
   return <CategorySelector label="My wish lists" testPrefix="wishlist" active={active as CollectorCategory} counts={counts} status={status}
+    images={images}
     hrefFor={key => key === 'buckets' ? '/wishlist' : `/wishlist/${key}`}
     onRetry={() => { if (shelf.isError) void shelf.refetch(); if (ref.isError) void ref.refetch(); }} />;
 }

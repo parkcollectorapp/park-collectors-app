@@ -9,12 +9,15 @@ vi.mock('./CatalogChooser', () => ({ ReferenceCard: ({ item }: { item: { id: str
 vi.mock('./ReferenceCollections', () => ({ MiniCard: () => null, referenceSections: [] }));
 vi.mock('@/lib/referenceCatalog', () => ({
   referenceCatalogItems: [
-    { id: 'p1', category: 'pins', releaseStatus: 'announced', releaseDate: null },
+    { id: 'p1', category: 'pins', releaseStatus: 'announced', releaseDate: null, imageUrl: 'https://img.test/pin-cover.jpg' },
     { id: 's-old', category: 'sippers', releaseStatus: 'released', releaseDate: '2020-01-01' },
   ],
   referenceItemById: new Map([['p1', { id: 'p1', category: 'pins' }], ['e1', { id: 'e1', category: 'ears' }]]),
   findReferenceCatalogItem: (id: string) => new Map([['p1', { id: 'p1', category: 'pins' }], ['e1', { id: 'e1', category: 'ears' }]]).get(id),
-  referenceCatalogWithAdditions: () => [],
+  referenceCatalogWithAdditions: () => [
+    { id: 'p1', category: 'pins', imageUrl: 'https://img.test/pin-cover.jpg' },
+    { id: 'e1', category: 'ears', imageUrl: 'https://img.test/ears-cover.jpg' },
+  ],
 }));
 vi.mock('@/lib/newReleaseReferences', () => ({
   upcomingReferenceReleases: () => [
@@ -39,6 +42,29 @@ afterEach(cleanup);
 const labels = ['Buckets', 'Sippers', 'Pins', 'Loungefly', 'Ears', 'Medallions', 'Ice Cream Buckets'];
 
 describe('shared category selector', () => {
+  it('renders image medallions, falls back to letters when absent or broken, and preserves active treatment', () => {
+    render(<CategorySelector
+      label="Marketplace categories"
+      testPrefix="marketplace"
+      active="pins"
+      images={{ pins: 'https://img.test/pins.jpg' }}
+      counts={{ buckets: 0, sippers: 0, pins: 1, loungefly: 0, ears: 0, medallions: 0, 'ice-cream-buckets': 0 }}
+      onSelect={() => {}}
+    />);
+    const pinMark = screen.getByTestId('mark-marketplace-pins');
+    const pinImage = pinMark.querySelector('img');
+    expect(pinImage?.getAttribute('src')).toBe('https://img.test/pins.jpg');
+    expect(pinMark.className).toContain('has-image');
+    expect(screen.getByTestId('button-marketplace-pins').className).toContain('active');
+    expect(screen.getByTestId('mark-marketplace-ears').textContent).toBe('E');
+
+    fireEvent.error(pinImage!);
+    expect(pinMark.querySelector('img')).toBeNull();
+    expect(pinMark.textContent).toBe('P');
+    expect(pinMark.className).not.toContain('has-image');
+    expect(screen.getByTestId('button-marketplace-pins').className).toContain('active');
+  });
+
   it('marketplace category taps select the matching listings and make zero results explicit', () => {
     const listings = [
       { id: 'a', bucketId: '1', productCategory: 'bucket', bucketName: 'Train' },
@@ -66,6 +92,7 @@ describe('shared category selector', () => {
     render(<NewReleaseFeed buckets={[b]} renderBucket={x => <div data-testid={`bucket-${x.id}`} />} />);
     const nav = screen.getByTestId('releases-categories');
     expect([...nav.querySelectorAll('.cat-select-label')].map(n => n.textContent)).toEqual(labels);
+    expect(screen.getByTestId('mark-releases-pins').querySelector('img')?.getAttribute('src')).toBe('https://img.test/pin-cover.jpg');
     expect(screen.getByTestId('count-releases-buckets').textContent).toBe('1');
     expect(screen.getByTestId('count-releases-pins').textContent).toBe('1');
     expect(screen.getByTestId('count-releases-ice-cream-buckets').textContent).toBe('1');
@@ -83,7 +110,11 @@ describe('shared category selector', () => {
   });
 
   it('wishlist: root/deep links with deduped, known-only counts', () => {
-    m.shelf = { isLoading: false, isError: false, data: { wishlist: [{ id: 'a' }, { id: 'a' }, { id: 'c' }] } };
+    m.shelf = { isLoading: false, isError: false, data: { wishlist: [
+      { id: 'a', year: 2023, releaseDate: '2023-05-01', imageUrl: 'https://img.test/older-wishlist-bucket.jpg', releases: [] },
+      { id: 'a', year: 2023, releaseDate: '2023-05-01', imageUrl: 'https://img.test/older-wishlist-bucket.jpg', releases: [] },
+      { id: 'c', year: 2025, releaseDate: '2025-09-01', imageUrl: 'https://img.test/newer-wishlist-bucket.jpg', releases: [] },
+    ] } };
     m.ref = { isLoading: false, isError: false, data: [
       { itemId: 'p1', category: 'pins', wishlisted: true }, { itemId: 'p1', category: 'pins', wishlisted: true },
       { itemId: 'gone', category: 'pins', wishlisted: true }, { itemId: 'e1', category: 'ears', wishlisted: false },
@@ -95,6 +126,8 @@ describe('shared category selector', () => {
     expect(screen.getByTestId('count-wishlist-buckets').textContent).toBe('2');
     expect(screen.getByTestId('count-wishlist-pins').textContent).toBe('1');
     expect(screen.getByTestId('count-wishlist-ears').textContent).toBe('0');
+    expect(screen.getByTestId('mark-wishlist-buckets').querySelector('img')?.getAttribute('src')).toBe('https://img.test/newer-wishlist-bucket.jpg');
+    expect(screen.getByTestId('mark-wishlist-pins').querySelector('img')?.getAttribute('src')).toBe('https://img.test/pin-cover.jpg');
   });
 
   it('wishlist: shows error instead of zero on failure', () => {

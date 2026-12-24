@@ -7,7 +7,7 @@ import { useGetBuckets, useGetReferenceCatalogAdditions } from '@workspace/api-c
 import { isReferenceNewRelease } from '@workspace/api-zod/reference-catalog';
 import { referenceCatalogAsOf, referenceCatalogItems, referenceCatalogWithAdditions, usThemeParkLocations, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
 import { CategorySelector } from './CategorySelector';
-import type { CategoryCounts, CollectorCategory } from '@/lib/collectorCategories';
+import { collectorCategoryCoverImages, type CategoryCounts, type CollectorCategory } from '@/lib/collectorCategories';
 import './catalog-chooser.css';
 import { ReferenceItemActions } from './ReferenceItemActions';
 import { ParkBrandSelector } from './ParkBrandSelector';
@@ -38,6 +38,7 @@ export function CatalogChooser() {
   const additions = useGetReferenceCatalogAdditions();
   const dynamicItems = additions.data ?? [];
   const referenceItems = useMemo(() => referenceCatalogWithAdditions(additions.data), [additions.data]);
+  const images = collectorCategoryCoverImages(buckets, referenceItems);
   const counts: Partial<CategoryCounts> = {};
   const descriptions: Partial<Record<CollectorCategory, string>> = {
     buckets: 'Browse the popcorn bucket catalog, with release history and collector details.',
@@ -71,6 +72,7 @@ export function CatalogChooser() {
         testPrefix="catalog"
         counts={counts}
         descriptions={descriptions}
+        images={images}
         countStatuses={{ buckets: buckets !== undefined ? 'ready' : isLoading ? 'loading' : isError ? 'error' : 'ready' }}
         hrefFor={key => `/catalog/${key}`}
       />
