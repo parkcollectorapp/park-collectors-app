@@ -11,6 +11,7 @@ import { dollywoodChapelStory } from "../data/dollywoodChapelStory";
 import { nightFlightBioluminatorStory } from "../data/nightFlightBioluminatorStory";
 import { monsterHunterAirouStory } from "../data/monsterHunterAirouStory";
 import { alienPizzaPlanetTruckStory } from "../data/alienPizzaPlanetTruckStory";
+import { doctorDoomThroneStory } from "../data/doctorDoomThroneStory";
 import { FIGMENT_HOLIDAY_PREORDER } from "@workspace/api-zod/marketplace-policy";
 const figmentStory = behindBucketStories[FIGMENT_HOLIDAY_PREORDER.itemId];
 const figmentPriceLabel = `$${(FIGMENT_HOLIDAY_PREORDER.itemCents / 100).toFixed(0)}`;
@@ -24,6 +25,7 @@ const defaultBehindBucketStories = {
   "us-dollywood-nightflight-bioluminator-bucket-2026": nightFlightBioluminatorStory,
   "universal-japan-monster-hunter-airou": monsterHunterAirouStory,
   "235": alienPizzaPlanetTruckStory,
+  "auto-buckets-4bdb64d74b812252f6dcc4a9": doctorDoomThroneStory,
 };
 
 type Client = PoolClient;
