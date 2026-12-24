@@ -6,6 +6,8 @@ import { Link } from 'wouter';
 import { useGetBuckets, useGetReferenceCatalogAdditions } from '@workspace/api-client-react';
 import { isReferenceNewRelease } from '@workspace/api-zod/reference-catalog';
 import { referenceCatalogAsOf, referenceCatalogItems, referenceCatalogWithAdditions, usThemeParkLocations, type ReferenceCatalogItem } from '@/lib/referenceCatalog';
+import { CategorySelector } from './CategorySelector';
+import type { CategoryCounts, CollectorCategory } from '@/lib/collectorCategories';
 import './catalog-chooser.css';
 import { ReferenceItemActions } from './ReferenceItemActions';
 import { ParkBrandSelector } from './ParkBrandSelector';
@@ -36,18 +38,20 @@ export function CatalogChooser() {
   const additions = useGetReferenceCatalogAdditions();
   const dynamicItems = additions.data ?? [];
   const referenceItems = useMemo(() => referenceCatalogWithAdditions(additions.data), [additions.data]);
-  const choices = [
-    { key: 'buckets', label: 'Buckets', mark: 'B', detail: 'Browse the popcorn bucket catalog, with release history and collector details.', href: '/catalog/buckets', count: buckets?.length ?? null },
-    ...Object.entries(referenceCatalogs).map(([key, item]) => {
-      const count = referenceCatalogItems.filter(entry => entry.category === key).length +
-        dynamicItems.filter(entry => entry.category === key).length;
-      return {
-        key, ...item, count,
-        detail: count ? `Researched ${item.label.toLowerCase()} with sources.` : `The ${item.label.toLowerCase()} reference catalog is being researched.`,
-        href: `/catalog/${key}`,
-      };
-    }),
-  ];
+  const counts: Partial<CategoryCounts> = {};
+  const descriptions: Partial<Record<CollectorCategory, string>> = {
+    buckets: 'Browse the popcorn bucket catalog, with release history and collector details.',
+  };
+  if (buckets !== undefined) counts.buckets = buckets.length;
+  for (const [key, item] of Object.entries(referenceCatalogs)) {
+    const category = key as CollectorCategory;
+    const count = referenceCatalogItems.filter(entry => entry.category === key).length +
+      dynamicItems.filter(entry => entry.category === key).length;
+    counts[category] = count;
+    descriptions[category] = count
+      ? `Researched ${item.label.toLowerCase()} with sources.`
+      : `The ${item.label.toLowerCase()} reference catalog is being researched.`;
+  }
   return (
     <section className="catalog-chooser reveal" aria-labelledby="catalog-chooser-title">
       <div className="catalog-chooser-heading">
@@ -62,23 +66,14 @@ export function CatalogChooser() {
         isError={isError || additions.isError}
         onRetry={() => { void refetch(); void additions.refetch(); }}
       />
-      <div className="catalog-choice-grid">
-        {choices.map((choice, i) => (
-          <Link key={choice.key} href={choice.href} className="catalog-choice-card surface" style={{ animationDelay: `${i * 50}ms` }} data-testid={`link-catalog-${choice.key}`}>
-            <span className="catalog-choice-mark" aria-hidden="true">{choice.mark}</span>
-            <span className="catalog-choice-copy">
-              <strong className="story">{choice.label}</strong>
-              <small>{choice.detail}</small>
-            </span>
-            <span className="catalog-choice-foot">
-                <span className={`catalog-choice-count ${choice.count === 0 ? 'is-empty' : ''}`} data-testid={`count-catalog-${choice.key}`}>
-                  {choice.count !== null ? `${choice.count} ${choice.count === 1 ? 'item' : 'items'}` : isLoading ? 'Counting…' : 'Count unavailable'}
-                </span>
-              <ArrowRight className="catalog-choice-arrow" size={18} aria-hidden="true" />
-            </span>
-          </Link>
-        ))}
-      </div>
+      <CategorySelector
+        label="Catalog categories"
+        testPrefix="catalog"
+        counts={counts}
+        descriptions={descriptions}
+        countStatuses={{ buckets: buckets !== undefined ? 'ready' : isLoading ? 'loading' : isError ? 'error' : 'ready' }}
+        hrefFor={key => `/catalog/${key}`}
+      />
       {isError && <p role="alert">The bucket count could not be loaded. <button type="button" className="text-button" onClick={() => void refetch()}>Try again</button></p>}
       <p className="catalog-chooser-honesty">Reference counts reflect sourced records researched as of {asOfLabel}. They are not an exhaustive U.S. or worldwide inventory.</p>
     </section>

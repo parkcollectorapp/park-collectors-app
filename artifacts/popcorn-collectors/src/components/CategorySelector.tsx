@@ -5,8 +5,10 @@ import './category-selector.css';
 
 type Props = {
   label: string;
-  active: CollectorCategory;
-  counts?: CategoryCounts;
+  active?: CollectorCategory;
+  counts?: Partial<CategoryCounts>;
+  descriptions?: Partial<Record<CollectorCategory, string>>;
+  countStatuses?: Partial<Record<CollectorCategory, 'loading' | 'error' | 'ready'>>;
   status?: 'loading' | 'error' | 'ready';
   noun?: [string, string];
   onRetry?: () => void;
@@ -20,25 +22,26 @@ const contextDetail: Record<string, string> = {
 };
 const detailFor = (prefix: string, label: string) => (contextDetail[prefix] ?? 'Browse {x} in this collection.').replace('{x}', label.toLowerCase());
 
-/** Shared six-category chooser with per-context counts (Wishlist, Marketplace, New releases). */
-export function CategorySelector({ label, active, counts, status = 'ready', noun = ['item', 'items'], onRetry, testPrefix, ...mode }: Props) {
+/** Shared category chooser with per-context counts and optional labels. */
+export function CategorySelector({ label, active, counts, descriptions, countStatuses, status = 'ready', noun = ['item', 'items'], onRetry, testPrefix, ...mode }: Props) {
   return <div className="cat-select-wrap">
     <nav className="cat-select" aria-label={label} data-testid={`${testPrefix}-categories`}>
       {collectorCategories.map(c => {
         const isActive = c.key === active;
         const n = counts?.[c.key];
-        const countText = status === 'loading' ? 'Counting' : status === 'error' || n === undefined ? 'Count unavailable' : `${n} ${n === 1 ? noun[0] : noun[1]}`;
+        const categoryStatus = countStatuses?.[c.key] ?? status;
+        const countText = categoryStatus === 'loading' ? 'Counting' : categoryStatus === 'error' || n === undefined ? 'Count unavailable' : `${n} ${n === 1 ? noun[0] : noun[1]}`;
         const inner = <>
           <span className="cat-select-mark" aria-hidden="true">{c.mark}</span>
           <span className="cat-select-copy">
             <span className="cat-select-label story">{c.label}</span>
-            <small className="cat-select-detail" aria-hidden="true">{detailFor(testPrefix, c.label)}</small>
+            <small className="cat-select-detail" aria-hidden="true">{descriptions?.[c.key] ?? detailFor(testPrefix, c.label)}</small>
           </span>
           <span className="cat-select-foot" aria-hidden="true">
-            <span className={`cat-select-count ${status === 'ready' && n === 0 ? 'is-empty' : ''} ${status !== 'ready' ? 'is-unknown' : ''}`} data-testid={`count-${testPrefix}-${c.key}`}>
-              {status === 'ready' && n !== undefined ? n : status === 'loading' ? '…' : '?'}
+            <span className={`cat-select-count ${categoryStatus === 'ready' && n === 0 ? 'is-empty' : ''} ${categoryStatus !== 'ready' ? 'is-unknown' : ''}`} data-testid={`count-${testPrefix}-${c.key}`}>
+              {categoryStatus === 'ready' && n !== undefined ? n : categoryStatus === 'loading' ? '…' : '?'}
             </span>
-            <span className="cat-select-count-noun">{status === 'ready' && n !== undefined ? (n === 1 ? noun[0] : noun[1]) : status === 'loading' ? 'counting' : 'unavailable'}</span>
+            <span className="cat-select-count-noun">{categoryStatus === 'ready' && n !== undefined ? (n === 1 ? noun[0] : noun[1]) : categoryStatus === 'loading' ? 'counting' : 'unavailable'}</span>
             <ArrowRight className="cat-select-arrow" size={18} />
           </span>
           <span className="sr-only">, {countText}</span>

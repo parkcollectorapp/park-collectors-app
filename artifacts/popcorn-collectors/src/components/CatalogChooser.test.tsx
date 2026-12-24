@@ -78,19 +78,22 @@ describe('catalog chooser', () => {
   });
   it('shows the live grouped bucket catalog count', () => {
     render(<CatalogChooser />);
-    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('2 items');
+    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('2');
+    expect(screen.getByTestId('link-catalog-buckets').textContent).toContain('2 items');
   });
   it('shows counting while loading, not a false zero', () => {
     mocks.buckets.data = undefined;
     mocks.buckets.isLoading = true;
     render(<CatalogChooser />);
-    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('Counting…');
+    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('…');
+    expect(screen.getByTestId('link-catalog-buckets').textContent).toContain('counting');
   });
   it('offers retry when the bucket count fails', () => {
     mocks.buckets.data = undefined;
     mocks.buckets.isError = true;
     render(<CatalogChooser />);
-    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('Count unavailable');
+    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('?');
+    expect(screen.getByTestId('link-catalog-buckets').textContent).toContain('unavailable');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(mocks.buckets.refetch).toHaveBeenCalled();
   });
@@ -142,17 +145,23 @@ describe('catalog chooser', () => {
       ['medallions', '/catalog/medallions', 'Medallions'],
       ['ice-cream-buckets', '/catalog/ice-cream-buckets', 'Ice Cream Buckets'],
     ]) {
-      expect(screen.getByTestId(`link-catalog-${key}`).getAttribute('href')).toBe(href);
-      expect(screen.getByTestId(`link-catalog-${key}`).textContent).toContain(label);
+      const categoryCard = screen.getByTestId(`link-catalog-${key}`);
+      expect(categoryCard.getAttribute('href')).toBe(href);
+      expect(categoryCard.textContent).toContain(label);
+      expect(categoryCard.className).toContain('cat-select-item');
+      expect(categoryCard.className).not.toContain('cat-select-item active');
     }
   });
 
   it('shows live category counts and coverage honesty', () => {
     mocks.items = [base, second];
     render(<CatalogChooser />);
-    expect(screen.getByTestId('count-catalog-pins').textContent).toBe('2 items');
-    expect(screen.getByTestId('count-catalog-ears').textContent).toBe('0 items');
-    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('2 items');
+    expect(screen.getByTestId('count-catalog-pins').textContent).toBe('2');
+    expect(screen.getByTestId('link-catalog-pins').textContent).toContain('2 items');
+    expect(screen.getByTestId('count-catalog-ears').textContent).toBe('0');
+    expect(screen.getByTestId('link-catalog-ears').textContent).toContain('0 items');
+    expect(screen.getByTestId('count-catalog-buckets').textContent).toBe('2');
+    expect(screen.getByTestId('link-catalog-buckets').textContent).toContain('2 items');
     expect(screen.getByText(/not an exhaustive U.S. or worldwide inventory/)).toBeTruthy();
   });
 
@@ -220,7 +229,8 @@ describe('catalog chooser', () => {
   it('shows sourced sippers and their count without mixing in other categories', () => {
     mocks.items = [base, { ...base, id: 'sipper-test', category: 'sippers', name: 'Verified Sipper' }];
     const view = render(<CatalogChooser />);
-    expect(screen.getByTestId('count-catalog-sippers').textContent).toBe('1 item');
+    expect(screen.getByTestId('count-catalog-sippers').textContent).toBe('1');
+    expect(screen.getByTestId('link-catalog-sippers').textContent).toContain('1 item');
     view.unmount();
     render(<CatalogCategoryPage category="sippers" />);
     expect(screen.getByRole('heading', { name: 'Sippers' })).toBeTruthy();
