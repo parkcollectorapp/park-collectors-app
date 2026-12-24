@@ -87,6 +87,7 @@ import { BucketContributions } from '@/components/BucketContributions';
 import { PurchaseDetailsForm } from '@/components/PurchaseDetailsForm';
 import { BucketAwardRibbon } from '@/components/BucketAwardRibbon';
 import { CollectionPhotoGrid } from '@/components/CollectionPhotoGrid';
+import { MarketValueDetails } from './components/MarketValueGuide';
 import './collection-details.css';
 import './bucket-detail.css';
 import { AccountMembership, FreeAccessNote } from '@/components/Membership';
@@ -383,7 +384,7 @@ function BucketDetail() {
           <h2 className="story">Current value</h2>
           {bucket.marketValue ? <>
             <p className="market-value-range">{formatMoney(bucket.marketValue.low, bucket.marketValue.currency)}–{formatMoney(bucket.marketValue.high, bucket.marketValue.currency)}</p>
-            <p className="market-value-source">{bucket.marketValue.method} · {bucket.marketValue.sourceName}{bucket.marketValue.asOf ? ` · recorded ${bucket.marketValue.asOf}` : ""}</p>
+            <MarketValueDetails marketValue={bucket.marketValue} />
             {bucket.marketValue.sourceUrl && <a href={bucket.marketValue.sourceUrl} target="_blank" rel="noreferrer" className="text-link">View source <ArrowRight size={14} /></a>}
           </> : <>
             <p className="market-value-range">No reliable estimate found yet</p>

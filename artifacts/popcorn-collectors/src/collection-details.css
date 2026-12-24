@@ -221,6 +221,38 @@
   line-height: 1.6;
 }
 
+.condition-guide-chart {
+  width: 100%;
+  margin: 8px 0 2px;
+  border-collapse: collapse;
+}
+
+.condition-guide-chart th,
+.condition-guide-chart td {
+  padding: 7px 0;
+  border-top: 1px solid rgba(215, 184, 97, .16);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.condition-guide-chart th {
+  color: #eee1ba;
+  font-weight: 600;
+  text-align: left;
+}
+
+.condition-guide-chart td {
+  padding-left: 12px;
+  color: #f0d37a;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.condition-guide-footnote {
+  margin-bottom: 0;
+}
+
 .market-value-panel > .text-link {
   display: inline-flex;
   align-items: center;
