@@ -34,7 +34,7 @@
 - [Wishlist match alerts](wishlist-match-alert-policy.md) — notify at listing approval across all categories, including private wishlists; keep recipients private and avoid duplicate alerts.
 - [Marketplace postage](marketplace-postage-policy.md) — platform-paid EasyPost labels reduce seller proceeds once; label creation is not shipment or delivery.
 - [Seller feedback](seller-feedback-policy.md) — buyer reviews follow verified delivery; separate from sales-volume ranks and never a condition of payout.
-- [Member referrals](member-referral-policy.md) — Collector referrals earn one free month after the referred member’s first successful membership payment, not signup.
+- [Member referrals](member-referral-policy.md) — Track only new-member attribution; do not award rewards, send referral emails, or announce referrals.
 - [Temporary browser cleanup](browser-fixture-cleanup.md) — close test fixture tabs before deleting their files to avoid stale browser renderers consuming resources.
 - [Background hosting](background-hosting-policy.md) — keep the app on Autoscale; owner chose a separate Scheduled project for daily release research.
 - [Listing withdrawal history](listing-withdrawal-audit.md) — require seller reasons and retain per-seller quarterly/yearly counts after a listing is removed.
