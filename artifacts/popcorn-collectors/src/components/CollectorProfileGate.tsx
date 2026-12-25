@@ -7,6 +7,7 @@ import {
   getGetCollectorSummaryQueryKey, getGetMyProfileQueryKey, getGetMyShelfQueryKey,
   useGetMyProfile, useSaveMyProfile,
 } from '@workspace/api-client-react';
+import { clearStoredReferralCode, storedReferralCode } from '@/lib/referralAttribution';
 import { MemberWelcome } from '@/components/MemberWelcome';
 import { HomeScreenInstall } from './HomeScreenInstall';
 import { MemberTypeField, memberTypeChoice, type MemberType } from './MemberTypeField';
@@ -146,8 +147,10 @@ function CompleteCollectorProfile() {
     event.preventDefault();
     if (!confirmed || !memberType || !validTradingAgreement(agreement) || save.isPending) return;
     setMessage('');
+    const referralCode = storedReferralCode();
     save.mutate({
       data: {
+        ...(referralCode ? { referralCode } : {}),
         name: name.trim(), phone: phone.trim(), groupConfirmed: true,
         memberType,
         shareCollection: true, showContact: false, releaseEmails: true,
@@ -159,6 +162,7 @@ function CompleteCollectorProfile() {
     }, {
       onSuccess: profile => {
         sessionStorage.removeItem('collector-signup-profile');
+        clearStoredReferralCode();
         clearCompletionDraft(user?.id);
         qc.setQueryData(getGetMyProfileQueryKey(), profile);
         void qc.invalidateQueries({ queryKey: getGetMyShelfQueryKey() });

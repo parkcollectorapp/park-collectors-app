@@ -848,6 +848,40 @@
         }
       }
     },
+    "/collectors/me/referrals": {
+      "get": {
+        "operationId": "getMyReferrals",
+        "responses": {
+          "200": {
+            "description": "The signed-in member's referral code and referred members",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MemberReferrals" }
+              }
+            }
+          },
+          "401": { "description": "Sign in required" },
+          "404": { "description": "Collector profile not found" }
+        }
+      }
+    },
+    "/collectors/admin/referrals": {
+      "get": {
+        "operationId": "getAdminReferrals",
+        "responses": {
+          "200": {
+            "description": "Referrers grouped by member with joined referral details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminReferrals" }
+              }
+            }
+          },
+          "401": { "description": "Sign in required" },
+          "403": { "description": "Owner access required" }
+        }
+      }
+    },
     "/collectors/shelf": {
       "get": {
         "operationId": "getMyShelf",
@@ -2104,6 +2138,7 @@
       "ProfileInput": {
         "type": "object",
         "properties": {
+          "referralCode": { "type": "string", "maxLength": 64 },
           "acceptedPolicyIds": { "type":"array", "maxItems":4, "items":{"type":"string","enum":["trading","liability","intellectual-property","arbitration"]} },
           "tradingPolicyAccepted": { "type": "boolean" },
           "tradingPolicyVersion": { "type": "string", "maxLength": 40 },
@@ -2144,6 +2179,45 @@
           "showContact",
           "releaseEmails"
         ]
+      },
+      "ReferralMember": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "joinedAt": { "type": "string" }
+        },
+        "required": ["name", "joinedAt"]
+      },
+      "MemberReferrals": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "shareLink": { "type": "string" },
+          "referralCount": { "type": "integer" },
+          "referrals": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReferralMember" }
+          }
+        },
+        "required": ["code", "shareLink", "referralCount", "referrals"]
+      },
+      "AdminReferrer": {
+        "type": "object",
+        "properties": {
+          "referrerId": { "type": "string" },
+          "referrerName": { "type": "string" },
+          "code": { "type": "string" },
+          "referralCount": { "type": "integer" },
+          "referrals": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReferralMember" }
+          }
+        },
+        "required": ["referrerId", "referrerName", "code", "referralCount", "referrals"]
+      },
+      "AdminReferrals": {
+        "type": "array",
+        "items": { "$ref": "#/components/schemas/AdminReferrer" }
       },
       "TermsAgreementInput": {
         "type":"object",

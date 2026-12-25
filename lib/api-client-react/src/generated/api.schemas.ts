@@ -1139,6 +1139,8 @@ export const ProfileInputMemberType = {
 } as const;
 
 export interface ProfileInput {
+  /** @maxLength 64 */
+  referralCode?: string;
   /** @maxItems 4 */
   acceptedPolicyIds?: ProfileInputAcceptedPolicyIdsItem[];
   tradingPolicyAccepted?: boolean;
@@ -1163,6 +1165,28 @@ export interface ProfileInput {
   showContact: boolean;
   releaseEmails: boolean;
 }
+
+export interface ReferralMember {
+  name: string;
+  joinedAt: string;
+}
+
+export interface MemberReferrals {
+  code: string;
+  shareLink: string;
+  referralCount: number;
+  referrals: ReferralMember[];
+}
+
+export interface AdminReferrer {
+  referrerId: string;
+  referrerName: string;
+  code: string;
+  referralCount: number;
+  referrals: ReferralMember[];
+}
+
+export type AdminReferrals = AdminReferrer[];
 
 export type TermsAgreementInputAcceptedPolicyIdsItem = typeof TermsAgreementInputAcceptedPolicyIdsItem[keyof typeof TermsAgreementInputAcceptedPolicyIdsItem];
 

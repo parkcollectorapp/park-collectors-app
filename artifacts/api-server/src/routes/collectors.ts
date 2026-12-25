@@ -477,6 +477,7 @@ router.put("/collectors/me", async (req, res): Promise<void> => {
       tradingPolicyVersion: parsed.data.tradingPolicyVersion,
       tradingPolicySignature: parsed.data.tradingPolicySignature,
       acceptedPolicyIds: parsed.data.acceptedPolicyIds,
+      referralCode: parsed.data.referralCode,
     });
     if (user.primaryEmailAddress?.verification?.status === "verified") {
       await claimGuestOrders(id, email);

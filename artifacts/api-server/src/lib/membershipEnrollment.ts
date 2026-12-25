@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { TRADING_POLICY_TEXT, TRADING_POLICY_VERSION } from "@workspace/api-zod/trading-policy";
 import { validMembershipTerms, type MembershipTermsInput } from "@workspace/api-zod/membership-terms";
 import { recordTermsAcceptance } from "./memberTerms";
+import { ensureReferralCode, recordReferralAttribution } from "./referrals";
 
 export class TradingAgreementRequired extends Error {}
 
@@ -27,6 +28,14 @@ export async function assignExistingMembers(client: PoolClient) {
     await client.query("UPDATE collector_profiles SET member_number=$2 WHERE id=$1",
       [id, counter.last_number]);
   }
+  const missingCodes = await client.query<{ id: string; name: string }>(
+    `SELECT p.id,p.name FROM collector_profiles p
+     LEFT JOIN referral_codes rc ON rc.member_id=p.id
+     WHERE rc.member_id IS NULL ORDER BY p.joined_at,p.id`,
+  );
+  for (const { id, name } of missingCodes.rows) {
+    await ensureReferralCode(client, id, name);
+  }
 }
 
 export async function initializeCollectorProfileDefaults() {
@@ -46,6 +55,7 @@ type ProfileInput = MembershipTermsInput & {
   memberType?: "Collector" | "Admirer" | "Disney Shopper";
   shareCollection: boolean; showContact: boolean; releaseEmails: boolean;
   wishlistPrivate?: boolean;
+  referralCode?: string;
 };
 
 export async function upsertProfileWithinEnrollment(client: PoolClient, input: ProfileInput) {
@@ -82,6 +92,8 @@ export async function upsertProfileWithinEnrollment(client: PoolClient, input: P
       ON CONFLICT(member_id) DO NOTHING`, [input.id, welcomeMessage(input.name)]);
     await client.query(`INSERT INTO member_signup_notifications(member_id) VALUES($1)
       ON CONFLICT(member_id) DO NOTHING`, [input.id]);
+    await ensureReferralCode(client, input.id, input.name);
+    await recordReferralAttribution(client, input.id, input.email, input.referralCode);
   }
 }
 

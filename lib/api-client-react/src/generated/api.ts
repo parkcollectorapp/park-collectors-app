@@ -26,6 +26,7 @@ import type {
   AdminCancelMarketplaceOfferInput,
   AdminCancelMarketplaceOfferResponse,
   AdminMarketplaceOffer,
+  AdminReferrals,
   AdminStats,
   AdminSupportMessage,
   AppFeedbackInput,
@@ -115,6 +116,7 @@ import type {
   MemberNotificationUnreadCount,
   MemberPushRemoval,
   MemberPushSubscription,
+  MemberReferrals,
   MemberSignInEmail,
   MemberSignInHelp,
   MemberUsageReport,
@@ -7860,6 +7862,148 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getSaveMyProfileMutationOptions(options));
     }
+
+export const getGetMyReferralsUrl = () => {
+
+
+
+
+  return `/api/collectors/me/referrals`
+}
+
+export const getMyReferrals = async ( options?: Parameters<typeof customFetch>[1]): Promise<MemberReferrals> => {
+
+  return customFetch<MemberReferrals>(getGetMyReferralsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyReferralsQueryKey = () => {
+    return [
+    `/api/collectors/me/referrals`
+    ] as const;
+    }
+
+
+export const getGetMyReferralsQueryOptions = <TData = Awaited<ReturnType<typeof getMyReferrals>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyReferrals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyReferralsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyReferrals>>> = ({ signal }) => getMyReferrals({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyReferrals>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyReferralsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyReferrals>>>
+export type GetMyReferralsQueryError = ErrorType<void>
+
+
+
+export function useGetMyReferrals<TData = Awaited<ReturnType<typeof getMyReferrals>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyReferrals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyReferralsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminReferralsUrl = () => {
+
+
+
+
+  return `/api/collectors/admin/referrals`
+}
+
+export const getAdminReferrals = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminReferrals> => {
+
+  return customFetch<AdminReferrals>(getGetAdminReferralsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminReferralsQueryKey = () => {
+    return [
+    `/api/collectors/admin/referrals`
+    ] as const;
+    }
+
+
+export const getGetAdminReferralsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminReferrals>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminReferrals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminReferralsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminReferrals>>> = ({ signal }) => getAdminReferrals({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminReferrals>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminReferralsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminReferrals>>>
+export type GetAdminReferralsQueryError = ErrorType<void>
+
+
+
+export function useGetAdminReferrals<TData = Awaited<ReturnType<typeof getAdminReferrals>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminReferrals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminReferralsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetMyShelfUrl = () => {
 

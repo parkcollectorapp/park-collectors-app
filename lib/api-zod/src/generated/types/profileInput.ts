@@ -8,6 +8,8 @@ import type { ProfileInputAcceptedPolicyIdsItem } from './profileInputAcceptedPo
 import type { ProfileInputMemberType } from './profileInputMemberType';
 
 export interface ProfileInput {
+  /** @maxLength 64 */
+  referralCode?: string;
   /** @maxItems 4 */
   acceptedPolicyIds?: ProfileInputAcceptedPolicyIdsItem[];
   tradingPolicyAccepted?: boolean;

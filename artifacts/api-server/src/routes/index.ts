@@ -25,6 +25,7 @@ import ownerDailyReportsRouter from "./ownerDailyReports";
 import marketplaceAutoReleaseRouter from "./marketplaceAutoRelease";
 import appFeedbackRouter from "./appFeedback";
 import supportRouter from "./support";
+import referralsRouter from "./referrals";
 
 const router: IRouter = Router();
 
@@ -38,6 +39,7 @@ router.use(ownerDailyReportsRouter);
 router.use(marketplaceAutoReleaseRouter);
 router.use(appFeedbackRouter);
 router.use(supportRouter);
+router.use(referralsRouter);
 router.use(releaseRequestsRouter);
 router.use(accountDeletionRouter);
 router.use(reviewerAccessRouter);

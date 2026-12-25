@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   Megaphone,
   ShoppingBag,
+  UsersRound,
 } from "lucide-react";
 import {
   OwnerCatalogTools,
@@ -25,6 +26,7 @@ import {
   OwnerSiteTools,
 } from "./OwnerDashboardTools";
 import { OwnerSupportInbox } from "./Support";
+import { OwnerReferrals } from "./OwnerReferrals";
 import "./owner-dashboard-pages.css";
 
 const sections = [
@@ -35,6 +37,7 @@ const sections = [
   { id: "reports", label: "Reports", href: "/admin/reports", Icon: BarChart3 },
   { id: "site", label: "Site", href: "/admin/site", Icon: Megaphone },
   { id: "support", label: "Support", href: "/admin/support", Icon: LifeBuoy },
+  { id: "referrals", label: "Referrals", href: "/admin/referrals", Icon: UsersRound },
 ] as const;
 
 function PageTitle({ title, detail }: { title: string; detail: string }) {
@@ -106,6 +109,7 @@ const dashboardCards = [
   { href: "/admin/reports", title: "Reports", detail: "Sales, activity, listing withdrawals, and app feedback." },
   { href: "/admin/site", title: "Site settings", detail: "Manage the sponsor banner." },
   { href: "/admin/support", title: "Support inbox", detail: "Read and respond to member support requests." },
+  { href: "/admin/referrals", title: "Referrals", detail: "See who invited new members and when they joined." },
 ] as const;
 
 export function OwnerDashboardOverview() {
@@ -180,4 +184,8 @@ export function OwnerSitePage() {
 
 export function OwnerSupportPage() {
   return <OwnerDashboardLayout active="support"><PageTitle title="Member support" detail="Read messages sent by signed-in collectors." /><OwnerSupportInbox /></OwnerDashboardLayout>;
+}
+
+export function OwnerReferralsPage() {
+  return <OwnerDashboardLayout active="referrals"><PageTitle title="Member referrals" detail="Review referral codes and the members who joined through them." /><OwnerReferrals /></OwnerDashboardLayout>;
 }

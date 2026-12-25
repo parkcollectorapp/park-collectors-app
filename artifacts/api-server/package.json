@@ -18,6 +18,7 @@
     "test:listings-ownership-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.listings-ownership.test.ts",
     "test:members-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.members.test.ts",
     "test:my-profile-api": "node --experimental-test-module-mocks --import tsx --test src/routes/collectors.me.test.ts",
+    "test:referrals-api": "node --experimental-test-module-mocks --import tsx --test src/lib/referrals.test.ts src/lib/membershipEnrollment.referrals.test.ts src/routes/referrals.test.ts",
     "test:contributions-api": "node --experimental-test-module-mocks --import tsx --test src/routes/contributions.test.ts",
     "test:reference-release-reports-api": "node --experimental-test-module-mocks --import tsx --test src/routes/referenceReleaseReports.test.ts"
   },

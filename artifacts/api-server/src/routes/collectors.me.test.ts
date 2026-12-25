@@ -69,6 +69,8 @@ const existingProfiles = [
     showContact: false,
     releaseEmails: false,
     groupConfirmed: true,
+    legacyFoundingMember: false,
+    legacyFreeAccessUntil: null,
   },
   {
     id: unrelatedUserId,
@@ -86,6 +88,8 @@ const existingProfiles = [
     showContact: true,
     releaseEmails: true,
     groupConfirmed: true,
+    legacyFoundingMember: false,
+    legacyFreeAccessUntil: null,
   },
 ];
 

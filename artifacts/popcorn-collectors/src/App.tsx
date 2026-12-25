@@ -7,6 +7,7 @@ import {
   OwnerReportsPage,
   OwnerSitePage,
   OwnerSupportPage,
+  OwnerReferralsPage,
 } from './components/OwnerDashboardPages';
 import { SupportPage } from './components/Support';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -92,6 +93,8 @@ import './collection-details.css';
 import './bucket-detail.css';
 import { AccountMembership, FreeAccessNote } from '@/components/Membership';
 import { safeGetSessionStorageItem } from '@/lib/browserStorage';
+import { clearStoredReferralCode, persistReferralCodeFromSearch, storedReferralCode } from '@/lib/referralAttribution';
+import { MemberReferrals } from '@/components/MemberReferrals';
 
 import { ProfileShelfTabs } from '@/components/ProfileShelfTabs';
 import { CollectorRankingsView } from '@/components/CollectorRankings';
@@ -912,8 +915,9 @@ function Account() {
     try {
       const submitted = JSON.parse(pending) as TradingAgreementInput & { name?: string; phone?: string; groupConfirmed?: boolean; memberType?: string };
       if (!submitted.name || !submitted.phone || !submitted.groupConfirmed || !validTradingAgreement(submitted)) return;
-      saveProfileMutation({ data: { name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true, tradingPolicyAccepted: submitted.tradingPolicyAccepted, tradingPolicySignature: submitted.tradingPolicySignature, tradingPolicyVersion: submitted.tradingPolicyVersion, acceptedPolicyIds: submitted.acceptedPolicyIds } }, {
-        onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
+      const referralCode = storedReferralCode();
+      saveProfileMutation({ data: { ...(referralCode ? { referralCode } : {}), name: submitted.name, phone: submitted.phone, memberType: memberTypeChoice(submitted.memberType) || undefined, groupConfirmed: true, shareCollection: true, showContact: false, releaseEmails: true, tradingPolicyAccepted: submitted.tradingPolicyAccepted, tradingPolicySignature: submitted.tradingPolicySignature, tradingPolicyVersion: submitted.tradingPolicyVersion, acceptedPolicyIds: submitted.acceptedPolicyIds } }, {
+        onSuccess: () => { sessionStorage.removeItem('collector-signup-profile'); clearStoredReferralCode(); void qc.invalidateQueries({ queryKey: getGetMyProfileQueryKey() }); },
       });
     } catch { sessionStorage.removeItem('collector-signup-profile'); }
   }, [saveProfileMutation, qc]);
@@ -923,7 +927,7 @@ function Account() {
   return <>
     <TitleBlock eyebrow="YOUR CORNER OF THE CABINET" title="Account & privacy" desc="Wishlists are shared with signed-in members by default. Manage wishlist privacy, collection sharing, and contact details separately." action={profile.isAdmin || isReseller(profile) ? <div className="collection-header-actions">{isReseller(profile) && <Link href="/reseller" className="button-quiet" data-testid="link-account-reseller"><Bookmark size={16} /> Reseller dashboard</Link>}{profile.isAdmin && <Link href="/admin" className="button-quiet"><ShieldCheck size={16} /> Owner dashboard</Link>}</div> : undefined} />
     <p className="privacy-reminder" data-testid="member-usage-notice"><LockKeyhole size={15} /> For service improvements, we record signed-in sessions, approximate time while the app is visible and focused, and visits to broad app features. Only the owner sees usage reports; message contents and specific bucket IDs are not tracked. Feedback ratings and comments you choose to submit are linked to your account and visible only to the owner. <Link href="/privacy">Privacy details</Link></p>
-    <AccountMembership /><AccountNotifications /><PayoutArea />
+    <AccountMembership /><AccountNotifications /><MemberReferrals /><PayoutArea />
     <HomeScreenInstall key={profile.id} memberId={profile.id} permanent />
     <p><Link href="/welcome" className="text-link">App guide &amp; installation instructions <ArrowRight size={15} /></Link></p>
     <form className="account-form surface" onSubmit={saveProfile}>
@@ -1106,6 +1110,7 @@ function Router() {
     <Route path="/support"><Page><ProtectedAccount><SupportPage /></ProtectedAccount></Page></Route>
     <Route path="/account"><Page><ProtectedAccount><Account /></ProtectedAccount></Page></Route>
     <Route path="/admin/support"><Page><ProtectedAccount><OwnerSupportPage /></ProtectedAccount></Page></Route>
+    <Route path="/admin/referrals"><Page><ProtectedAccount><OwnerReferralsPage /></ProtectedAccount></Page></Route>
     <Route path="/admin/catalog"><Page><ProtectedAccount><OwnerCatalogRoute /></ProtectedAccount></Page></Route>
     <Route path="/admin/members"><Page><ProtectedAccount><OwnerMembersRoute /></ProtectedAccount></Page></Route>
     <Route path="/admin/marketplace"><Page><ProtectedAccount><OwnerMarketplaceRoute /></ProtectedAccount></Page></Route>
@@ -1147,7 +1152,14 @@ function SessionQueries() {
     return created;
   }, [identity, setLocation]);
   useEffect(() => () => client.clear(), [client]);
-  return <QueryClientProvider key={identity} client={client}><TooltipProvider><PushOwnerSync identity={identity} /><MemberUsageTracker /><AppFeedbackPrompt /><Router /><TriviaTuesdayGate /><Toaster /></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider key={identity} client={client}><TooltipProvider><ReferralCodeCapture /><PushOwnerSync identity={identity} /><MemberUsageTracker /><AppFeedbackPrompt /><Router /><TriviaTuesdayGate /><Toaster /></TooltipProvider></QueryClientProvider>;
+}
+
+function ReferralCodeCapture() {
+  useEffect(() => {
+    persistReferralCodeFromSearch(window.location.search);
+  }, []);
+  return null;
 }
 
 function ClerkProviderWithRoutes() {

@@ -11,7 +11,7 @@ test("member types persist and only new completed profiles notify the owner, onc
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    for (const table of ["collector_profiles", "membership_enrollment", "member_welcomes", "member_signup_notifications", "member_policy_acceptances", "member_terms_acceptances"]) {
+    for (const table of ["collector_profiles", "membership_enrollment", "referral_codes", "member_welcomes", "member_signup_notifications", "member_policy_acceptances", "member_terms_acceptances"]) {
       await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING ALL) ON COMMIT DROP`);
     }
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone)

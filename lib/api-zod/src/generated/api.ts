@@ -2647,6 +2647,8 @@ export const GetMyProfileResponse = zod.object({
 })
 
 
+export const saveMyProfileBodyReferralCodeMax = 64;
+
 export const saveMyProfileBodyAcceptedPolicyIdsMax = 4;
 
 export const saveMyProfileBodyTradingPolicyVersionMax = 40;
@@ -2661,6 +2663,7 @@ export const saveMyProfileBodyPhoneMax = 40;
 
 
 export const SaveMyProfileBody = zod.object({
+  "referralCode": zod.string().max(saveMyProfileBodyReferralCodeMax).optional(),
   "acceptedPolicyIds": zod.array(zod.enum(['trading', 'liability', 'intellectual-property', 'arbitration'])).max(saveMyProfileBodyAcceptedPolicyIdsMax).optional(),
   "tradingPolicyAccepted": zod.boolean().optional(),
   "tradingPolicyVersion": zod.string().max(saveMyProfileBodyTradingPolicyVersionMax).optional(),
@@ -2688,6 +2691,30 @@ export const SaveMyProfileResponse = zod.object({
   "releaseEmails": zod.boolean(),
   "isAdmin": zod.boolean()
 })
+
+
+export const GetMyReferralsResponse = zod.object({
+  "code": zod.string(),
+  "shareLink": zod.string(),
+  "referralCount": zod.int(),
+  "referrals": zod.array(zod.object({
+  "name": zod.string(),
+  "joinedAt": zod.string()
+}))
+})
+
+
+export const GetAdminReferralsResponseItem = zod.object({
+  "referrerId": zod.string(),
+  "referrerName": zod.string(),
+  "code": zod.string(),
+  "referralCount": zod.int(),
+  "referrals": zod.array(zod.object({
+  "name": zod.string(),
+  "joinedAt": zod.string()
+}))
+})
+export const GetAdminReferralsResponse = zod.array(GetAdminReferralsResponseItem)
 
 
 export const getMyShelfResponseOwnedItemAiRatingsOneDesignAppealMax = 5;

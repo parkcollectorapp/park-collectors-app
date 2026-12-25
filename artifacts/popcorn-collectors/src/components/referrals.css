@@ -1,0 +1,41 @@
+.referrals-section {
+  display: grid;
+  gap: 16px;
+  max-width: 650px;
+  margin-top: 26px;
+  padding: clamp(18px,4vw,30px);
+  border-radius: 20px;
+}
+.referral-code-display {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid rgba(214,180,95,.28);
+  border-radius: 13px;
+  background: rgba(18,17,42,.5);
+}
+.referral-code-display span { color: #bdb6cc; font-size: 11px; }
+.referral-code-display strong { color: #f0d47e; font-size: 23px; letter-spacing: .1em; }
+.referral-link-label { display: grid; gap: 7px; color: #ddd4b9; font-size: 12px; font-weight: 600; }
+.referral-link-row { display: flex; gap: 8px; }
+.referral-link-row input { min-width: 0; flex: 1; }
+.referral-copy-button { display: inline-flex; flex: none; align-items: center; gap: 6px; }
+.referral-total { margin: 0; color: #f1e4c0; font-size: 14px; font-weight: 700; }
+.referral-copy-message,.referral-note { margin: 0; color: #aaa5bd; font-size: 11px; line-height: 1.5; }
+.referral-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: #c6bfd1; font-size: 12px; }
+.referral-error p { margin: 0; }
+.referral-member-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.referral-member-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 11px 0; border-top: 1px solid rgba(203,174,101,.16); color: #eee1ba; font-size: 12px; }
+.referral-member-list time { color: #aaa5bd; font-size: 11px; }
+.referrals-section > .text-link { justify-self: start; }
+.owner-referrals { display: grid; gap: 14px; }
+.owner-referral-list { display: grid; gap: 13px; }
+.owner-referral-card { padding: 20px; border-radius: 17px; }
+.owner-referral-card header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.owner-referral-card h2 { margin: 0 0 4px; color: #f5e6be; font-size: 22px; font-weight: 400; }
+.owner-referral-card code { color: #f0d47e; font-size: 12px; letter-spacing: .08em; }
+.owner-referral-card header strong { color: #f0d47e; font-size: 13px; }
+@media(max-width:520px) {
+  .referral-link-row { align-items: stretch; flex-direction: column; }
+  .referral-copy-button { justify-content: center; min-height: 40px; }
+}

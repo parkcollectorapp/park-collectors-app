@@ -65,6 +65,7 @@ describe('CollectorProfileGate profile recovery', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
+    localStorage.clear();
     mocks.queryClient.setQueryData.mockReset();
     mocks.queryClient.invalidateQueries.mockReset();
     mocks.mutate.mockReset();
@@ -152,6 +153,7 @@ describe('CollectorProfileGate profile recovery', () => {
   });
 
   it('unlocks the app after a successful profile save', () => {
+    localStorage.setItem('park-collectors-ref', 'JEREMY-4K7Q');
     const savedProfile = { name: 'Casey Collector' };
     mocks.queryClient.setQueryData.mockImplementation((_key, profile) => {
       mocks.profileResult = {
@@ -188,6 +190,7 @@ describe('CollectorProfileGate profile recovery', () => {
     expect(mocks.mutate).toHaveBeenCalledWith(
       {
         data: {
+          referralCode: 'JEREMY-4K7Q',
           name: 'Casey Collector',
           phone: '555-0100',
           memberType: 'Collector',
@@ -208,6 +211,7 @@ describe('CollectorProfileGate profile recovery', () => {
       savedProfile,
     );
     expect(sessionStorage.getItem('collector-profile-completion-draft:user_123')).toBeNull();
+    expect(localStorage.getItem('park-collectors-ref')).toBeNull();
 
     act(() => view.rerender(
       <CollectorProfileGate>
