@@ -341,7 +341,8 @@ export async function syncCatalogInTransaction(client: Client) {
     }>)) {
       await client.query(`INSERT INTO bucket_market_values
         (bucket_id,low,high,currency,source_name,source_url,method,observed_sales,as_of)
-        VALUES ($1,$2,$3,'USD',$4,'',$5,NULL,$6)
+        SELECT $1,$2,$3,'USD',$4,'',$5,NULL,$6
+        WHERE EXISTS (SELECT 1 FROM buckets WHERE id=$1)
         ON CONFLICT (bucket_id) DO UPDATE SET low=EXCLUDED.low,high=EXCLUDED.high,
         currency=EXCLUDED.currency,source_name=EXCLUDED.source_name,source_url=EXCLUDED.source_url,
         method=EXCLUDED.method,observed_sales=EXCLUDED.observed_sales,as_of=EXCLUDED.as_of
