@@ -16,10 +16,16 @@ const listing = {
   quantity_available: 1, bundle_eligible: true, created_at: new Date("2026-11-01T12:00:00.000Z"),
   view_count: 0, is_favorited: false, notes: "Contact seller@example.com or call 404-555-1212", condition: "Good",
 };
+const announcedListing = {
+  ...listing, id: 75, bucket_id: "bucket-announcement-75", bucket_name: "Announced bucket",
+  photo_source: "catalog", photo_ids: [], catalog_image_url: "https://cdn.example.invalid/announced-bucket.jpg",
+  is_bucket_announcement_listing: true, created_at: new Date("2026-12-28T12:00:00.000Z"),
+};
 
 mock.module("@workspace/db", { namedExports: { ...actualDb, pool: { query: async () => ({ rows: [
   listing,
   { ...listing, id: 74, type: "trade", bucket_name: "Trading pin", listing_title: null },
+  announcedListing,
 ] }) } } });
 mock.module(new URL("../lib/catalogDesignStore.ts", import.meta.url).href, {
   namedExports: { loadCatalogDesigns: async () => ({ canonicalDesignId: (id: string) => id }) },
@@ -52,8 +58,8 @@ test("public marketplace includes trade listings and returns safe listing detail
     const response = await fetch(`http://127.0.0.1:${address.port}/api/marketplace/listings`);
     assert.equal(response.status, 200);
     const results = await response.json() as Array<Record<string, unknown>>;
-    const [result, tradeListing] = results;
-    assert.equal(results.length, 2);
+    const [result, tradeListing, announced] = results;
+    assert.equal(results.length, 3);
     assert.equal(result.type, "sale");
     assert.equal(tradeListing.type, "trade");
     assert.equal(tradeListing.bucketName, "Trading pin");
@@ -62,6 +68,8 @@ test("public marketplace includes trade listings and returns safe listing detail
     assert.equal(result.listingTitle, "Custom listing title [email hidden]");
     assert.equal(result.notes, "Contact [email hidden] or call [phone hidden]");
     assert.deepEqual(result.photoUrls, ["/api/marketplace/listing-photos/11111111-1111-4111-8111-111111111111"]);
+    assert.equal(announced.bucketName, "Announced bucket");
+    assert.deepEqual(announced.photoUrls, ["https://cdn.example.invalid/announced-bucket.jpg"]);
     assert.equal("sellerEmail" in result, false);
     assert.equal("sellerPhone" in result, false);
   } finally {

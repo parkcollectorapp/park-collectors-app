@@ -41,7 +41,7 @@ test("catalog release email links to its item and escapes sourced names and loca
   assert.match(email.text, /Release date: 2026-12-15/);
   assert.match(email.text, /https:\/\/collectors\.example\.com\/account/);
 });
-test("monitored bucket announcements include source, app listing, and the requested price line", () => {
+test("monitored bucket announcements include source, app listing, and an accurate price line", () => {
   const email = buildCatalogReleaseEmail({
     name: "Spider-Man Popcorn Bucket",
     category: "buckets",
@@ -59,7 +59,8 @@ test("monitored bucket announcements include source, app listing, and the reques
   assert.match(email.text, /Announcing source: Disney Food Blog/);
   assert.match(email.text, /https:\/\/www\.disneyfoodblog\.com\/example-bucket\//);
   assert.match(email.text, /https:\/\/collectors\.example\.com\/listings\/42/);
-  assert.match(email.text, /Available in the app: \$44\.99 \(retail \$24\.99 \+ \$20\) — plus tax, fees, and shipping at checkout\./);
+  assert.match(email.text, /Available in the app: \$44\.99 \(retail \$24\.99 \+ \$20\) — plus shipping at checkout\./);
+  assert.doesNotMatch(email.text, /plus tax, fees, and shipping at checkout/);
   assert.match(email.html, /Announcing source:/);
   assert.match(email.html, /href="https:\/\/www\.disneyfoodblog\.com\/example-bucket\/"/);
 });

@@ -24,6 +24,10 @@ test("durable message and verified-sale notifications: privacy, coalescing, bloc
       "member_notification_events","member_push_subscriptions","member_push_deliveries"]) {
       await client.query(`CREATE TEMP TABLE ${name}(LIKE public.${name} INCLUDING ALL) ON COMMIT DROP`);
     }
+    await client.query(`CREATE TEMP TABLE bucket_announcement_log(
+      bucket_id text,source text,article_url text,retail_price_cents integer,
+      listing_price_cents integer,listing_id integer,status text
+    ) ON COMMIT DROP`);
     await client.query("CREATE TEMP TABLE marketplace_orders(id text,seller_id text,state text,paid_at timestamptz) ON COMMIT DROP");
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone) VALUES
       ('alice','Alice','alice@example.invalid','private'),('bob','Bob','bob@example.invalid','private')`);
@@ -139,6 +143,10 @@ test("verified catalog release email respects each member’s preference and use
     await client.query("CREATE TEMP TABLE collector_profiles(LIKE public.collector_profiles INCLUDING ALL) ON COMMIT DROP");
     await client.query("CREATE TEMP TABLE member_notification_events(LIKE public.member_notification_events INCLUDING ALL) ON COMMIT DROP");
     await client.query("CREATE TEMP TABLE reference_catalog_additions(LIKE public.reference_catalog_additions INCLUDING ALL) ON COMMIT DROP");
+    await client.query(`CREATE TEMP TABLE bucket_announcement_log(
+      bucket_id text,source text,article_url text,retail_price_cents integer,
+      listing_price_cents integer,listing_id integer,status text
+    ) ON COMMIT DROP`);
     await client.query(`INSERT INTO collector_profiles(id,name,email,phone,group_confirmed)
       VALUES('release-opted-in','Collector','release@example.invalid','private',true),
         ('release-opted-out','Collector','no-release@example.invalid','private',true)`);

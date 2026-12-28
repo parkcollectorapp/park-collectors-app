@@ -72,6 +72,9 @@ router.get("/listings", routeFailure(async (req, res) => {
   const { canonicalDesignId } = await loadCatalogDesigns();
   const { rows } = await pool.query(`
     SELECT l.*,coalesce(l.item_title,b.name) AS bucket_name,b.image_url AS catalog_image_url,b.park AS park,p.name AS seller_name,
+      EXISTS(SELECT 1 FROM bucket_announcement_log announcement_listing
+        WHERE announcement_listing.listing_id=l.id AND announcement_listing.bucket_id=l.bucket_id
+          AND announcement_listing.status='published') AS is_bucket_announcement_listing,
       (SELECT count(*)::int FROM marketplace_listing_views v WHERE v.listing_id=l.id) AS view_count,
       ($2::text IS NOT NULL AND EXISTS(SELECT 1 FROM marketplace_listing_favorites f
         WHERE f.listing_id=l.id AND f.member_id=$2)) AS is_favorited
@@ -79,7 +82,11 @@ router.get("/listings", routeFailure(async (req, res) => {
     JOIN collector_profiles p ON p.id=l.member_id
     WHERE l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both','trade')
       AND l.quantity_available>0 AND p.group_confirmed=true
-      AND (l.created_at<$1::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
+      AND (l.created_at<$1::timestamptz
+        OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0)
+        OR EXISTS(SELECT 1 FROM bucket_announcement_log announcement_listing
+          WHERE announcement_listing.listing_id=l.id AND announcement_listing.bucket_id=l.bucket_id
+            AND announcement_listing.status='published'))
       AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)
     ORDER BY l.created_at DESC`, [SELLER_PHOTO_RULE_STARTED_AT, viewerId]);
   const response = rows.map(row => {
@@ -95,7 +102,9 @@ router.get("/listings", routeFailure(async (req, res) => {
       referenceItemId: row.reference_item_id,
       photoUrls: row.photo_source === "upload" && row.photo_ids?.length
         ? row.photo_ids.map((photoId: string) => `/api/marketplace/listing-photos/${encodeURIComponent(photoId)}`)
-        : new Date(row.created_at) < SELLER_PHOTO_RULE_STARTED_AT && row.catalog_image_url ? [row.catalog_image_url] : [],
+        : row.is_bucket_announcement_listing && row.catalog_image_url
+          ? [row.catalog_image_url]
+          : new Date(row.created_at) < SELLER_PHOTO_RULE_STARTED_AT && row.catalog_image_url ? [row.catalog_image_url] : [],
       sellerName: row.seller_name, type: row.type, price: Number(row.price),
       sellerZip: row.seller_zip ?? null,
       quantityAvailable: row.quantity_available, bundleEligible: row.bundle_eligible,

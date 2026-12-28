@@ -66,7 +66,7 @@ export function buildCatalogReleaseEmail(input: {
   const retail = announcement?.retailPriceCents;
   const listing = announcement?.listingPriceCents;
   const priceLine = retail !== null && retail !== undefined && listing !== null && listing !== undefined
-    ? `Available in the app: ${formatAnnouncementMoney(listing)} (retail ${formatAnnouncementMoney(retail)} + $20) — plus tax, fees, and shipping at checkout.`
+    ? `Available in the app: ${formatAnnouncementMoney(listing)} (retail ${formatAnnouncementMoney(retail)} + $20) — plus shipping at checkout.`
     : null;
   const sampleNotice = input.sample ? "SAMPLE — NOT A REAL RELEASE" : null;
   const sourceBlock = announcement
