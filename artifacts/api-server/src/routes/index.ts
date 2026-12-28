@@ -26,6 +26,7 @@ import marketplaceAutoReleaseRouter from "./marketplaceAutoRelease";
 import appFeedbackRouter from "./appFeedback";
 import supportRouter from "./support";
 import referralsRouter from "./referrals";
+import bucketAnnouncementsRouter from "./bucketAnnouncements";
 
 const router: IRouter = Router();
 
@@ -40,6 +41,7 @@ router.use(marketplaceAutoReleaseRouter);
 router.use(appFeedbackRouter);
 router.use(supportRouter);
 router.use(referralsRouter);
+router.use(bucketAnnouncementsRouter);
 router.use(releaseRequestsRouter);
 router.use(accountDeletionRouter);
 router.use(reviewerAccessRouter);

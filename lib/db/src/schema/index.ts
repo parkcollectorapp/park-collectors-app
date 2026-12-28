@@ -320,6 +320,35 @@ export const listingsTable = pgTable("listings", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const bucketAnnouncementLogTable = pgTable("bucket_announcement_log", {
+  id: serial("id").primaryKey(),
+  source: text("source").notNull(),
+  articleUrl: text("article_url").notNull(),
+  articleTitle: text("article_title").notNull(),
+  bucketName: text("bucket_name"),
+  normalizedName: text("normalized_name"),
+  retailPriceCents: integer("retail_price_cents"),
+  listingPriceCents: integer("listing_price_cents"),
+  bucketId: text("bucket_id").references(() => bucketsTable.id, { onDelete: "set null" }),
+  listingId: integer("listing_id").references(() => listingsTable.id, { onDelete: "set null" }),
+  status: text("status").notNull(),
+  detail: text("detail").notNull().default(""),
+  detectedAt: timestamp("detected_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  uniqueIndex("bucket_announcement_log_article_url_uq").on(table.articleUrl),
+  index("bucket_announcement_log_name_idx").on(table.normalizedName),
+  index("bucket_announcement_log_detected_idx").on(table.detectedAt),
+  check("bucket_announcement_log_status_check", sql`${table.status} IN ('seen','published','skipped_not_new','skipped_rerelease','skipped_duplicate','price_pending','error')`),
+]);
+
+export const bucketAnnouncementRunsTable = pgTable("bucket_announcement_runs", {
+  id: text("id").primaryKey(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  summary: jsonb("summary").$type<Record<string, unknown>>(),
+}, table => [index("bucket_announcement_runs_started_idx").on(table.startedAt)]);
+
 export const sellerPayoutAccountsTable = pgTable("seller_payout_accounts", {
   memberId: text("member_id").primaryKey().references(() => collectorProfilesTable.id),
   stripeAccountId: text("stripe_account_id").notNull().unique(),

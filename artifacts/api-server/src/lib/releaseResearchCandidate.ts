@@ -69,11 +69,11 @@ const parks: Array<{ match: RegExp; resort: string; location: string }> = [
   { match: /\bSeaWorld\s+San\s+Antonio\b/i, resort: "SeaWorld San Antonio", location: "SeaWorld San Antonio" },
 ];
 
-function trustedSource(url: string) {
+function trustedSource(url: string, trustedDomains: readonly string[] = trustedParkDomains) {
   try {
     const parsed = new URL(url);
     return parsed.protocol === "https:" &&
-      trustedParkDomains.some(domain => parsed.hostname === domain || parsed.hostname.endsWith(`.${domain}`));
+      trustedDomains.some(domain => parsed.hostname === domain || parsed.hostname.endsWith(`.${domain}`));
   } catch {
     return false;
   }
@@ -84,10 +84,12 @@ function detectCategory(title: string): ResearchCategory | null {
   return matches.length === 1 ? matches[0] : null;
 }
 
-function hasNewDesignEvidence(text: string) {
-  if (/\b(?:re[- ]?release|reissue|return(?:s|ed|ing)?|restock(?:ed)?|back by popular demand|previously released)\b/i.test(text)) {
-    return false;
-  }
+export function isReReleaseEvidence(text: string) {
+  return /\b(?:re[- ]?release|reissue|return(?:s|ed|ing)?|restock(?:ed)?|back by popular demand|previously released)\b/i.test(text);
+}
+
+export function hasNewDesignEvidence(text: string) {
+  if (isReReleaseEvidence(text)) return false;
   return /\b(?:brand[- ]new|new design|debut(?:s|ed|ing)?|introduc(?:es|ed|ing)|unveil(?:s|ed|ing)|launch(?:es|ed|ing)|available for the first time|newly released)\b/i.test(text);
 }
 
@@ -109,7 +111,7 @@ function releaseDateFromEvidence(text: string): string | null {
   return null;
 }
 
-function nameFromTitle(title: string, category: ResearchCategory): string | null {
+export function nameFromTitle(title: string, category: ResearchCategory): string | null {
   let clean = title.split(/\s+(?:\||—|–|-)\s+/)[0]
     .replace(/^(?:disney parks blog|disney parks|park news|new release)\s*[:—–-]\s*/i, "")
     .replace(/^(?:introducing|unveiled?|announcing|new|brand[- ]new|first look at)\s+/i, "")
@@ -143,10 +145,11 @@ function imageUrlFromFinding(value: string | null | undefined) {
 export function extractVerifiedReleaseCandidate(
   finding: Finding,
   now = new Date(),
+  options: { trustedDomains?: readonly string[]; categories?: readonly ResearchCategory[] } = {},
 ): VerifiedReleaseCandidate | null {
-  if (!trustedSource(finding.url)) return null;
+  if (!trustedSource(finding.url, options.trustedDomains)) return null;
   const category = detectCategory(finding.title);
-  if (!category) return null;
+  if (!category || (options.categories && !options.categories.includes(category))) return null;
   const evidence = `${finding.title}. ${finding.summary}`;
   if (!hasNewDesignEvidence(evidence)) return null;
   const releaseDate = releaseDateFromEvidence(evidence);

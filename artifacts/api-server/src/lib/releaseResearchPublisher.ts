@@ -25,7 +25,7 @@ function productId(category: ResearchCategory, name: string, year: number, resor
   return `auto-${category}-${createHash("sha256").update(identity).digest("hex").slice(0, 24)}`;
 }
 
-async function alreadyCataloged(sql: Pick<PoolClient, "query">, category: ResearchCategory, name: string) {
+export async function alreadyCataloged(sql: Pick<PoolClient, "query">, category: ResearchCategory, name: string) {
   const needle = normalized(name);
   if (referenceCategories.has(category)) {
     if (referenceCatalogItems.some(item => item.category === category && normalized(item.name) === needle)) return true;
@@ -83,14 +83,38 @@ async function enqueueMemberAlerts(
   const itemUrl = category === "buckets"
     ? `/bucket/${encodeURIComponent(itemId)}`
     : `/catalog/${category}/${encodeURIComponent(itemId)}`;
-  await sql.query(
+  const result = await sql.query<{ email_status: string }>(
     `INSERT INTO member_notification_events(id,member_id,kind,source_id,thread_id,email_status,push_queued)
      SELECT 'catalog-release:'||$1||':'||id,id,'release_announcement',$1,$2,
        CASE WHEN release_emails THEN 'pending' ELSE 'skipped' END,true
      FROM collector_profiles WHERE group_confirmed=true
-     ON CONFLICT(id) DO NOTHING`,
+      ON CONFLICT(id) DO NOTHING
+      RETURNING email_status`,
     [itemId, itemUrl],
   );
+  return result.rows.filter(row => row.email_status === "pending").length;
+}
+
+/**
+ * Publish a monitor-approved bucket inside the caller's transaction. It shares
+ * the catalog insert and member notification queue with daily research while
+ * leaving release_research_findings and its official-domain policy untouched.
+ */
+export async function publishBucketAnnouncementInTransaction(
+  sql: Pick<PoolClient, "query">,
+  finding: Finding,
+  candidate: NonNullable<ReturnType<typeof extractVerifiedReleaseCandidate>>,
+  now = new Date(),
+) {
+  if (candidate.category !== "buckets") throw new Error("Bucket announcements can only publish popcorn buckets.");
+  if (await alreadyCataloged(sql, "buckets", candidate.name)) {
+    return { published: false, itemId: null, emailedMembersQueued: 0 };
+  }
+  const itemId = productId(candidate.category, candidate.name, candidate.year, candidate.resort);
+  const inserted = await createCatalogRecord(sql, finding, candidate.category, itemId, candidate, now);
+  if (!inserted) return { published: false, itemId: null, emailedMembersQueued: 0 };
+  const emailedMembersQueued = await enqueueMemberAlerts(sql, itemId, candidate.category);
+  return { published: true, itemId, emailedMembersQueued };
 }
 
 export async function publishVerifiedFinding(

@@ -119,11 +119,16 @@ export async function processCatalogReleaseEmails(
       COALESCE(b.name,r.name) AS item_name,
       COALESCE(r.category,'buckets') AS item_category,
       COALESCE(b.park,r.location,'Disney parks') AS item_location,
-      COALESCE(b.release_date::text,r.release_date) AS release_date
+      COALESCE(b.release_date::text,r.release_date) AS release_date,
+      a.source AS announcement_source,a.article_url AS announcement_article_url,
+      a.retail_price_cents AS announcement_retail_price_cents,
+      a.listing_price_cents AS announcement_listing_price_cents,
+      a.listing_id AS announcement_listing_id
     FROM member_notification_events e
     JOIN collector_profiles p ON p.id=e.member_id
     LEFT JOIN buckets b ON e.source_id=b.id
     LEFT JOIN reference_catalog_additions r ON e.source_id=r.id
+    LEFT JOIN bucket_announcement_log a ON a.bucket_id=b.id
     WHERE e.kind='release_announcement' AND e.email_status IN('pending','retry')
       AND e.email_next_attempt<=now() ORDER BY e.created_at,e.id LIMIT 30`);
   for(const event of rows) {
@@ -142,6 +147,18 @@ export async function processCatalogReleaseEmails(
       const providerId=await send(event.email,{
         name:event.item_name,category:event.item_category,location:event.item_location,
         releaseDate:event.release_date,path:event.thread_id||'/releases',
+        ...(event.announcement_article_url ? { announcement: {
+          sourceName: ({
+            "disneyparksblog.com": "Disney Parks Blog",
+            "disneyfoodblog.com": "Disney Food Blog",
+            "wdwnt.com": "WDWNT",
+            "mickeyviews.com": "Mickey Views",
+          } as Record<string, string>)[event.announcement_source] ?? event.announcement_source,
+          articleUrl: event.announcement_article_url,
+          retailPriceCents: event.announcement_retail_price_cents == null ? null : Number(event.announcement_retail_price_cents),
+          listingPriceCents: event.announcement_listing_price_cents == null ? null : Number(event.announcement_listing_price_cents),
+          listingId: event.announcement_listing_id == null ? null : Number(event.announcement_listing_id),
+        } } : {}),
       },`collector-${event.id}`);
       await sql.query(`UPDATE member_notification_events SET email_status='sent',email_sent_at=now(),
         email_provider_id=$2,email_error=NULL WHERE id=$1`,[event.id,providerId]);

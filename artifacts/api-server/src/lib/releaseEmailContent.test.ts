@@ -41,6 +41,56 @@ test("catalog release email links to its item and escapes sourced names and loca
   assert.match(email.text, /Release date: 2026-12-15/);
   assert.match(email.text, /https:\/\/collectors\.example\.com\/account/);
 });
+test("monitored bucket announcements include source, app listing, and the requested price line", () => {
+  const email = buildCatalogReleaseEmail({
+    name: "Spider-Man Popcorn Bucket",
+    category: "buckets",
+    location: "Disney California Adventure",
+    releaseDate: "2026-12-28",
+    path: "/bucket/auto-buckets-example",
+    announcement: {
+      sourceName: "Disney Food Blog",
+      articleUrl: "https://www.disneyfoodblog.com/example-bucket/",
+      retailPriceCents: 2499,
+      listingPriceCents: 4499,
+      listingId: 42,
+    },
+  });
+  assert.match(email.text, /Announcing source: Disney Food Blog/);
+  assert.match(email.text, /https:\/\/www\.disneyfoodblog\.com\/example-bucket\//);
+  assert.match(email.text, /https:\/\/collectors\.example\.com\/listings\/42/);
+  assert.match(email.text, /Available in the app: \$44\.99 \(retail \$24\.99 \+ \$20\) — plus tax, fees, and shipping at checkout\./);
+  assert.match(email.html, /Announcing source:/);
+  assert.match(email.html, /href="https:\/\/www\.disneyfoodblog\.com\/example-bucket\/"/);
+});
+test("monitored announcement without a price keeps the source and app link but no buy price", () => {
+  const email = buildCatalogReleaseEmail({
+    name: "Spider-Man Popcorn Bucket",
+    category: "buckets",
+    location: "Disney California Adventure",
+    releaseDate: "2026-12-28",
+    path: "/bucket/auto-buckets-example",
+    announcement: {
+      sourceName: "WDWNT",
+      articleUrl: "https://wdwnt.com/example-bucket/",
+      retailPriceCents: null,
+      listingPriceCents: null,
+      listingId: null,
+    },
+  });
+  assert.match(email.text, /Announcing source: WDWNT/);
+  assert.match(email.text, /https:\/\/collectors\.example\.com\/bucket\/auto-buckets-example/);
+  assert.doesNotMatch(email.text, /Available in the app:/);
+});
+test("dry-run sample release emails are clearly labeled", () => {
+  const email = buildCatalogReleaseEmail({
+    name: "Sample Popcorn Bucket", category: "buckets", location: "Sample location",
+    releaseDate: null, path: "/releases", sample: true,
+  });
+  assert.match(email.subject, /^\[SAMPLE\]/);
+  assert.match(email.html, /SAMPLE — NOT A REAL RELEASE/);
+  assert.match(email.text, /SAMPLE — NOT A REAL RELEASE/);
+});
 test("bucket links preserve an artifact base path and encode IDs", () => {
   process.env.POPCORN_APP_URL = "https://collectors.example.com/collectors";
   assert.equal(appBucketUrl("a/b"), "https://collectors.example.com/collectors/bucket/a%2Fb");

@@ -34,6 +34,28 @@ test("leaves secondary sources, re-releases, vague dates, and unnamed locations 
   }, now), null);
 });
 
+test("monitor can opt into its four trusted sources without changing the default publisher allowlist", () => {
+  const finding = { ...base, url: "https://www.wdwnt.com/new-bucket" };
+  assert.equal(extractVerifiedReleaseCandidate(finding, now), null);
+  assert.equal(
+    extractVerifiedReleaseCandidate(finding, now, {
+      trustedDomains: ["disneyparksblog.com", "disneyfoodblog.com", "wdwnt.com", "mickeyviews.com"],
+      categories: ["buckets"],
+    })?.category,
+    "buckets",
+  );
+  assert.equal(
+    extractVerifiedReleaseCandidate({
+      ...finding,
+      title: "2026 Figment Pin Set debuts at EPCOT",
+    }, now, {
+      trustedDomains: ["wdwnt.com"],
+      categories: ["buckets"],
+    }),
+    null,
+  );
+});
+
 test("categorizes official pins and ice cream buckets without guessing from search scope", () => {
   const pin = extractVerifiedReleaseCandidate({
     ...base,

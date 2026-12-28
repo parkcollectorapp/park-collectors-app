@@ -109,6 +109,15 @@ export class Marketplace {
       ON CONFLICT(member_id) DO UPDATE SET return_address=EXCLUDED.return_address,
         parcel=EXCLUDED.parcel,updated_at=now()`,
     [memberId, JSON.stringify(input.returnAddress), JSON.stringify(input.parcel)]);
+    await this.sql.query(`UPDATE listings SET seller_zip=$2,
+      package_weight_oz=COALESCE(package_weight_oz,$3)
+      WHERE member_id=$1 AND seller_zip IS NULL AND id IN (
+        SELECT listing_id FROM bucket_announcement_log
+        WHERE listing_id IS NOT NULL AND detail IN ('owner_shipping_profile_missing','owner_shipping_profile_invalid')
+      )`, [memberId, zip, String(input.parcel.weightOz)]);
+    await this.sql.query(`UPDATE bucket_announcement_log SET detail=''
+      WHERE listing_id IN (SELECT id FROM listings WHERE member_id=$1 AND seller_zip=$2)
+        AND detail IN ('owner_shipping_profile_missing','owner_shipping_profile_invalid')`, [memberId, zip]);
     return this.shippingProfile(memberId);
   }
 

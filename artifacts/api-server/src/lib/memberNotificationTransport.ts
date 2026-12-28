@@ -117,6 +117,14 @@ export async function sendCatalogReleaseEmail(email: string, release: {
   location: string;
   releaseDate: string | null;
   path: string;
+  announcement?: {
+    sourceName: string;
+    articleUrl: string | null;
+    retailPriceCents: number | null;
+    listingPriceCents: number | null;
+    listingId: number | null;
+  };
+  sample?: boolean;
 }, key: string) {
   const from = appEmailSender();
   if (!from) throw new Error("Member email sender is not configured.");

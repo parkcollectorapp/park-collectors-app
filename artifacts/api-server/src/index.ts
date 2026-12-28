@@ -11,6 +11,7 @@ import { startOrderDeliveryWorker } from "./lib/orderDeliveryNotifications";
 import { startMemberNotificationWorker } from "./lib/memberNotifications";
 import { startReleaseRequestWorker } from "./lib/releaseRequestWorker";
 import { initializeResellerListings } from "./lib/resellerListings";
+import { initializeBucketAnnouncements } from "./lib/bucketAnnouncementMonitor";
 import { initializeFigmentHolidayRelease } from "./lib/figmentHolidayRelease";
 import { initializeChristmasTruckRequest } from "./lib/christmasTruckRequest";
 import { initializeMickeyTrainRequest } from "./lib/mickeyTrainRequest";
@@ -34,6 +35,7 @@ if (Number.isNaN(port) || port <= 0) {
 
 async function start() {
   await initializeResellerListings();
+  await initializeBucketAnnouncements();
   const catalog = await syncAuthoritativeCatalog();
   logger.info({ catalog }, "Authoritative catalog synchronized");
   await initializeCollectorProfileDefaults();
