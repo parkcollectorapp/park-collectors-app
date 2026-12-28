@@ -81,6 +81,10 @@ export function bucketAnnouncementMonitorEnabled(value = process.env.BUCKET_ANNO
   return normalized !== "false" && normalized !== "0";
 }
 
+export function bucketAnnouncementSellerEmail(): string {
+  return process.env.BUCKET_ANNOUNCE_SELLER_EMAIL?.trim().toLowerCase() || "sammywhite83@gmail.com";
+}
+
 export function evaluateBucketAnnouncement(
   article: BucketAnnouncementArticle,
   now = new Date(),
@@ -295,13 +299,13 @@ async function persistEvaluation(evaluation: BucketAnnouncementEvaluation) {
     let status: BucketAnnouncementStatus = evaluation.retailPriceCents === null ? "price_pending" : "published";
     let detail = "";
     if (evaluation.retailPriceCents !== null && evaluation.listingPriceCents !== null) {
-      const configuredOwner = process.env.POPCORN_ADMIN_EMAIL?.trim().toLowerCase();
+      const configuredOwner = bucketAnnouncementSellerEmail();
       const { rows: [owner] } = configuredOwner
         ? await client.query<{ id: string }>("SELECT id FROM collector_profiles WHERE lower(trim(email))=$1 LIMIT 1", [configuredOwner])
         : { rows: [] as { id: string }[] };
       if (!owner) {
         status = "error";
-        detail = "owner_profile_missing";
+        detail = "seller_profile_missing";
       } else {
         const { rows: [shipping] } = await client.query<{
           return_address: Record<string, string> | null;
@@ -312,12 +316,12 @@ async function persistEvaluation(evaluation: BucketAnnouncementEvaluation) {
         if (shipping?.return_address) {
           const rawZip = shipping.return_address.postalCode ?? shipping.return_address.postal_code ?? "";
           try { sellerZip = usZip(rawZip); }
-          catch { detail = "owner_shipping_profile_invalid"; }
+          catch { detail = "seller_shipping_profile_invalid"; }
           if (shipping.parcel?.weightOz && Number.isFinite(Number(shipping.parcel.weightOz))) {
             packageWeightOz = String(shipping.parcel.weightOz);
           }
         } else {
-          detail = "owner_shipping_profile_missing";
+          detail = "seller_shipping_profile_missing";
         }
         const { rows: [listing] } = await client.query<{ id: number }>(`INSERT INTO listings
           (product_category,sale_unit,item_count,item_title,listing_title,park,reference_item_id,
@@ -336,7 +340,7 @@ async function persistEvaluation(evaluation: BucketAnnouncementEvaluation) {
           `New-release announcement from ${evaluation.article.source.name}: ${evaluation.article.url}`,
         ]);
         listingId = listing?.id ?? null;
-        if (!listingId) throw new Error("Owner marketplace listing could not be created.");
+        if (!listingId) throw new Error("Announcement marketplace listing could not be created.");
       }
     }
     await client.query(`UPDATE bucket_announcement_log SET status=$2,detail=$3,bucket_id=$4,
@@ -567,11 +571,18 @@ export async function getBucketAnnouncementStatus() {
         WHERE lower(trim(p.email))=lower(trim($1)) AND s.return_address IS NOT NULL AND s.parcel IS NOT NULL
       ) AS present`, [configuredOwner])
     : { rows: [] as { present: boolean }[] };
+  const announcementSellerEmail = bucketAnnouncementSellerEmail();
+  const { rows: [announcementShipping] } = await pool.query<{ present: boolean }>(`SELECT EXISTS(
+      SELECT 1 FROM seller_shipping_profiles s JOIN collector_profiles p ON p.id=s.member_id
+      WHERE lower(trim(p.email))=lower(trim($1)) AND s.return_address IS NOT NULL AND s.parcel IS NOT NULL
+    ) AS present`, [announcementSellerEmail]);
   return {
     ready: true as const,
     enabled: bucketAnnouncementMonitorEnabled(),
     lastRun: run?.summary ?? null,
     ownerShippingProfilePresent: Boolean(shipping?.present),
+    announcementSellerEmail,
+    announcementSellerShippingProfilePresent: Boolean(announcementShipping?.present),
     sources: BUCKET_ANNOUNCEMENT_SOURCES.map(source => source.domain),
   };
 }
