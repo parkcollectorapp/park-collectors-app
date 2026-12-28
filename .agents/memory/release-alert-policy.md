@@ -14,3 +14,11 @@ Owner-confirmed re-releases may appear in the in-app New Releases feed while rem
 **Why:** The owner requested the red Mickey Christmas tree truck's 2026 Animal Kingdom return in New Releases while identifying it as the returning 2025 bucket.
 
 **How to apply:** Preserve the original design and saved member selections. Treat an availability report as an observation, not evidence of an exact release day; label unknown dates honestly.
+
+## Owner-authorized four-source monitor
+
+The owner authorized a separate automated bucket-announcement monitor for Disney Parks Blog, Disney Food Blog, WDWNT, and Mickey Views. It may publish and notify only when the shared new-design evidence passes, the article is not a re-release, and the exact normalized bucket name is not already cataloged or logged. This exception does not change the daily research job's official-domain-only auto-publish rule.
+
+**Why:** the owner explicitly requested ongoing auto-publication and release alerts from these four named sources while preserving the existing new-design and re-release safeguards.
+
+**How to apply:** keep this exception isolated to the bucket announcement monitor and its exact four-domain allowlist. Do not widen it to daily release research, other categories, or sources without owner approval.
