@@ -4,7 +4,6 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
-import type { GuestShippingQuoteInputCountry } from './guestShippingQuoteInputCountry';
 import type { GuestShippingQuoteInputQuantities } from './guestShippingQuoteInputQuantities';
 
 export interface GuestShippingQuoteInput {
@@ -22,7 +21,11 @@ export interface GuestShippingQuoteInput {
      * @items.minimum 1
      */
   listingIds?: number[];
-  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  /**
+     * @minLength 3
+     * @maxLength 12
+     */
   postalCode: string;
-  country?: GuestShippingQuoteInputCountry;
+  /** @pattern ^[A-Z]{2}$ */
+  country?: string;
 }

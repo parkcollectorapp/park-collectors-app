@@ -4,7 +4,6 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
-import type { ShippingQuoteInputCountry } from './shippingQuoteInputCountry';
 import type { ShippingQuoteInputQuantities } from './shippingQuoteInputQuantities';
 
 export interface ShippingQuoteInput {
@@ -20,7 +19,11 @@ export interface ShippingQuoteInput {
      * @items.minimum 1
      */
   listingIds?: number[];
-  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  /**
+     * @minLength 3
+     * @maxLength 12
+     */
   postalCode: string;
-  country?: ShippingQuoteInputCountry;
+  /** @pattern ^[A-Z]{2}$ */
+  country?: string;
 }

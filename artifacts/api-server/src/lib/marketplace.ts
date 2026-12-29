@@ -342,8 +342,14 @@ export class Marketplace {
       if (!charge) throw new MarketplaceError("Payment charge is not available.");
       // Shipping address was explicitly collected for this order in Checkout.
       const shipping = session.collected_information?.shipping_details ?? intent.shipping ?? null;
-      if (order.shipping_quote && (!shipping?.address?.postal_code ||
-          shipping.address.postal_code.slice(0,5) !== order.shipping_quote.postalCode || shipping.address.country !== "US"))
+      const quoteCountry = order.shipping_quote?.country ?? "US";
+      const paidPostal = shipping?.address?.postal_code
+        ? (quoteCountry === "US"
+          ? shipping.address.postal_code.slice(0, 5)
+          : shipping.address.postal_code.trim().toUpperCase().replace(/\s+/g, " "))
+        : null;
+      if (order.shipping_quote && (!paidPostal ||
+          paidPostal !== order.shipping_quote.postalCode || shipping?.address?.country !== quoteCountry))
         throw new MarketplaceError("Paid delivery address does not match the shipping quote. Owner review is required; funds will not be released.");
       await this.sql.query("BEGIN");
       try {

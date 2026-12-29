@@ -3,6 +3,7 @@ import { getGetListingsQueryKey, useCheckoutListing, useGetListings, useQuoteLis
 import { Minus, Plus, X } from 'lucide-react';
 import { apiFailure } from './CollectorProfileGate';
 import { centsLabel } from '@/lib/marketplaceMoney';
+import { COUNTRIES } from '@/lib/countries';
 import { BUYER_SHIPPING_POLICY } from '@/lib/shippingPolicy';
 import { marketplacePhotoUrl } from '@/lib/marketplacePhotoUrl';
 import {
@@ -45,6 +46,7 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
     }
   },[all,listingsLoaded,lines]);
   const busy = rate.isPending || checkout.isPending || guestBusy;
+  const isUS = address.country === 'US';
   const primary = lines[0]?.listing ?? listing;
   const fixedBundleOffer = Boolean(acceptedBundleOfferCents && bundleListings?.length);
   const selectedIds = new Set(lines.map(l => l.listing.id));
@@ -78,14 +80,14 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
       setGuestBusy(true);
       void fetch(`/api/marketplace/listings/${routeId}/shipping-quote`, {
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-         body: JSON.stringify({ email: email.trim(), postalCode: address.postalCode, country: 'US', ...requestExtra }),
+         body: JSON.stringify({ email: email.trim(), postalCode: address.postalCode, country: address.country, ...requestExtra }),
       }).then(async response => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Shipping could not be calculated.');
         acceptShipping(data as MarketplaceShippingQuote);
       }).catch(failure).finally(() => setGuestBusy(false));
     } else {
-      rate.mutate({ id: routeId, data: { postalCode: address.postalCode, country: 'US', ...requestExtra } }, { onSuccess: acceptShipping, onError: failure });
+      rate.mutate({ id: routeId, data: { postalCode: address.postalCode, country: address.country, ...requestExtra } }, { onSuccess: acceptShipping, onError: failure });
     }
   };
   const pay = () => {
@@ -113,7 +115,7 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
     <section className="modal surface checkout-modal" role="dialog" aria-modal="true" aria-labelledby="shipping-title">
       <div className="modal-head"><div><div className="eyebrow">REVIEW YOUR PURCHASE</div><h2 className="story" id="shipping-title">Delivery &amp; shipping</h2></div>
         <button type="button" className="button-quiet" onClick={close} disabled={busy}>Close</button></div>
-      <p data-testid="text-bundle-summary">{lines.length > 1 ? `${lines.length} listings from ${primary.memberName}` : `${primary.bucketName} from ${primary.memberName}`} · one package, one address, one tracking number. US delivery only.</p>
+      <p data-testid="text-bundle-summary">{lines.length > 1 ? `${lines.length} listings from ${primary.memberName}` : `${primary.bucketName} from ${primary.memberName}`} · one package, one address, one tracking number. Worldwide delivery.</p>
       {fixedBundleOffer&&<p className="order-meta" data-testid="text-accepted-bundle-offer">Accepted bundle offer: {centsLabel(acceptedBundleOfferCents!)} for one of each selected listing. Shipping is calculated separately.</p>}
       <ul className="checkout-lines" data-testid="list-bundle-items">{lines.map(line => { const max = maxQuantity(line, lines); const l = line.listing; return <li key={l.id} className="checkout-line" data-testid={`row-checkout-${l.id}`}>
         {l.photoUrls?.[0] ? <img src={marketplacePhotoUrl(l.photoUrls[0], 'thumbnail')} alt="" className="checkout-thumb" loading="lazy" decoding="async" /> : <span className="checkout-thumb" aria-hidden="true" />}
@@ -137,8 +139,12 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
           <label>Street address<input className="input-night" required maxLength={200} autoComplete="shipping address-line1" value={address.line1} onChange={e => update('line1', e.target.value)} /></label>
           <label>Apartment / suite (optional)<input className="input-night" maxLength={200} autoComplete="shipping address-line2" value={address.line2} onChange={e => update('line2', e.target.value)} /></label>
           <label>City<input className="input-night" required maxLength={200} autoComplete="shipping address-level2" value={address.city} onChange={e => update('city', e.target.value)} /></label>
-          <label>State (two-letter code)<input className="input-night" required maxLength={2} pattern="[A-Za-z]{2}" autoComplete="shipping address-level1" value={address.state} onChange={e => update('state', e.target.value)} /></label>
-          <label>Delivery ZIP / postal code<input className="input-night" required inputMode="numeric" maxLength={10} pattern="[0-9]{5}(-[0-9]{4})?" autoComplete="shipping postal-code" value={address.postalCode} onChange={e => update('postalCode', e.target.value)} data-testid="input-delivery-zip" /></label>
+          <label>Country<select className="input-night" required autoComplete="shipping country" value={address.country} onChange={e => update('country', e.target.value)} data-testid="select-delivery-country">
+            {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+          </select></label>
+          <label>{isUS ? 'State (two-letter code)' : 'State / province / region'}<input className="input-night" required maxLength={isUS ? 2 : 100} {...(isUS ? { pattern: '[A-Za-z]{2}' } : {})} autoComplete="shipping address-level1" value={address.state} onChange={e => update('state', e.target.value)} /></label>
+          <label>Delivery ZIP / postal code<input className="input-night" required inputMode={isUS ? 'numeric' : 'text'} maxLength={12} {...(isUS ? { pattern: '[0-9]{5}(-[0-9]{4})?' } : {})} autoComplete="shipping postal-code" value={address.postalCode} onChange={e => update('postalCode', e.target.value)} data-testid="input-delivery-zip" /></label>
+          {!isUS && <p className="order-meta">International delivery: the carrier rate is calculated before you pay. Any import duties or taxes charged by your country are yours to pay on delivery.</p>}
           <button className="button-quiet" type="submit">{rate.isPending ? 'Calculating…' : 'Calculate shipping'}</button>
         </fieldset>
       </form>

@@ -14,8 +14,10 @@ export interface EasyPostShipment {
   postage_label?: { label_url?: string | null; label_pdf_url?: string | null } | null;
   refund_status?: string | null;
 }
+/** Customs declaration data for international shipments, supplied by the caller from the paid order. */
+export type LabelCustoms = { description: string; valueCents: number; signer: string };
 export interface LabelProvider {
-  create(orderId: string, from: LabelAddress, to: LabelAddress, parcel: LabelParcel): Promise<EasyPostShipment>;
+  create(orderId: string, from: LabelAddress, to: LabelAddress, parcel: LabelParcel, customs?: LabelCustoms): Promise<EasyPostShipment>;
   retrieve(id: string): Promise<EasyPostShipment>;
   buy(id: string, rateId: string): Promise<EasyPostShipment>;
 }
@@ -83,14 +85,35 @@ export class EasyPostLabels implements LabelProvider {
     try { return await response.json() as EasyPostShipment; }
     catch { throw new EasyPostLabelError("EasyPost returned an unreadable response. Check label status before trying anything else."); }
   }
-  create(orderId: string, from: LabelAddress, to: LabelAddress, parcel: LabelParcel) {
+  create(orderId: string, from: LabelAddress, to: LabelAddress, parcel: LabelParcel, customs?: LabelCustoms) {
     const address = (value: LabelAddress) => ({
       name: value.name, street1: value.line1, street2: value.line2 || undefined,
       city: value.city, state: value.state, zip: value.postalCode, country: value.country,
     });
+    // Carriers require a customs declaration whenever the destination country
+    // differs from the origin; without one EasyPost rejects international
+    // label purchases. Values come from the paid order (item price + seller
+    // name as signer), never from buyer input at label time.
+    const international = to.country.toUpperCase() !== from.country.toUpperCase();
+    const customsInfo = international && customs ? {
+      eel_pfc: "NOEEI 30.37(a)",
+      contents_type: "merchandise",
+      customs_certify: true,
+      customs_signer: customs.signer,
+      non_delivery_option: "return",
+      restriction_type: "none",
+      customs_items: [{
+        description: customs.description.slice(0, 50),
+        quantity: 1,
+        value: (customs.valueCents / 100).toFixed(2),
+        weight: parcel.weightOz,
+        origin_country: from.country.toUpperCase(),
+      }],
+    } : undefined;
     return this.request("/shipments", { shipment: {
       reference: orderId, from_address: address(from), to_address: address(to),
       parcel: { weight: parcel.weightOz, length: parcel.length, width: parcel.width, height: parcel.height },
+      ...(customsInfo ? { customs_info: customsInfo } : {}),
       options: { label_format: "PDF" },
     } });
   }

@@ -1,7 +1,7 @@
 import type { PoolClient } from "@workspace/db";
 import { EasyPostLabels, EasyPostLabelError, type LabelProvider, type LabelParcel, type LabelAddress, type LabelRate, type EasyPostShipment } from "./easyPostLabels";
 import { MarketplaceError } from "./marketplacePolicy";
-import { usZip } from "./marketplaceShipping";
+import { usZip, normalizeCountry, normalizePostalCode } from "./marketplaceShipping";
 import { SHIPPING_CONFIG } from "./shippingConfig";
 
 type Sql = Pick<PoolClient, "query">;
@@ -9,6 +9,7 @@ type LabelQuote = { shipmentId: string; rates: LabelRate[]; testMode: boolean; s
 type LabelOrder = {
   id: string; seller_id: string; state: string; charge_id: string | null; refund_id: string | null; transfer_id: string | null;
   seller_zip: string; listing_seller_id: string; net_cents: number; shipping_cents: number; gross_cents: number;
+  bucket_name: string; item_cents: number;
   shipping_details: { name?: string; address?: { line1?: string; line2?: string; city?: string; state?: string; postal_code?: string; country?: string } } | null;
   shipping_quote: { parcel?: LabelParcel; postalCode?: string } | null;
   label_state: string | null; label_quote: LabelQuote | null; label_shipment_id: string | null; label_rate_id: string | null; label_purchased_at: Date | null;
@@ -29,6 +30,23 @@ function address(value: LabelAddress) {
     throw new MarketplaceError("Enter a complete US return address.", 400);
   usZip(value.postalCode);
   return { ...value, name: value.name.trim(), line1: value.line1.trim(), city: value.city.trim(), state: value.state.toUpperCase() };
+}
+/**
+ * Buyer delivery address stored on the paid order. Sellers always ship from a
+ * US address, but buyers may be anywhere: US addresses keep the strict
+ * state/ZIP rules, other countries use their own postal formats and a
+ * free-form state/province/region.
+ */
+function deliveryAddress(value: LabelAddress) {
+  if (!value || [value.name, value.line1, value.city, value.state].some(part => typeof part !== "string" || !part.trim() || part.length > 200)
+    || (value.line2?.length ?? 0) > 200)
+    throw new MarketplaceError("This order's delivery address is incomplete. Ask the owner to review it.", 409);
+  const country = normalizeCountry(value.country);
+  const postalCode = normalizePostalCode(value.postalCode, country);
+  const state = country === "US" ? value.state.toUpperCase() : value.state.trim();
+  if (country === "US" && !/^[A-Z]{2}$/.test(state))
+    throw new MarketplaceError("This order's delivery address needs owner review.", 409);
+  return { ...value, name: value.name.trim(), line1: value.line1.trim(), city: value.city.trim(), state, postalCode, country };
 }
 function parcel(value: LabelParcel) {
   if (!value || [value.weightOz,value.length,value.width,value.height].some(part => !Number.isFinite(part)) || value.weightOz < 1 || value.weightOz > 1120
@@ -60,13 +78,16 @@ export async function quoteOrderLabel(
     throw new MarketplaceError("The return ZIP must match the listing's ship-from ZIP.", 400);
   const details = order.shipping_details;
   if (!details?.name || !details.address) throw new MarketplaceError("This order has no verified delivery address. Ask the owner to review it.", 409);
-  const to = address({ name: details.name, line1: details.address.line1 ?? "", line2: details.address.line2,
+  const to = deliveryAddress({ name: details.name, line1: details.address.line1 ?? "", line2: details.address.line2,
     city: details.address.city ?? "", state: details.address.state ?? "", postalCode: details.address.postal_code ?? "", country: details.address.country ?? "" });
-  if (order.shipping_quote?.postalCode && usZip(to.postalCode) !== usZip(order.shipping_quote.postalCode))
-    throw new MarketplaceError("The order's delivery ZIP needs owner review.", 409);
+  if (order.shipping_quote?.postalCode && to.postalCode !== order.shipping_quote.postalCode)
+    throw new MarketplaceError("The order's delivery postal code needs owner review.", 409);
   const box = parcel(input.parcel ?? order.shipping_quote?.parcel ?? SHIPPING_CONFIG.defaultParcel);
   const live = await verifyPayment(order);
-  const shipment = await provider.create(id, from, to, box);
+  const customs = to.country !== "US"
+    ? { description: order.bucket_name || "Collectible popcorn bucket", valueCents: order.item_cents, signer: from.name }
+    : undefined;
+  const shipment = await provider.create(id, from, to, box, customs);
   assertMode(shipment, live);
   if (!shipment.id?.startsWith("shp_") || shipment.reference !== id || shipment.postage_label)
     throw new MarketplaceError("EasyPost returned an unexpected shipment. No purchase was started.", 409);

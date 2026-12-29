@@ -4,7 +4,6 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
-import type { MarketplaceDeliveryAddressCountry } from './marketplaceDeliveryAddressCountry';
 
 export interface MarketplaceDeliveryAddress {
   /**
@@ -24,9 +23,16 @@ export interface MarketplaceDeliveryAddress {
      * @maxLength 200
      */
   city: string;
-  /** @pattern ^[A-Za-z]{2}$ */
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
   state: string;
-  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  /**
+     * @minLength 3
+     * @maxLength 12
+     */
   postalCode: string;
-  country: MarketplaceDeliveryAddressCountry;
+  /** @pattern ^[A-Z]{2}$ */
+  country: string;
 }

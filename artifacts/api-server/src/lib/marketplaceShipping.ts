@@ -6,7 +6,7 @@ type ShippingListing = { id: number; bucket_id: string | null; price: string | n
 export type SellerParcel = ShippingQuote["parcel"];
 export type DeliveryAddress = { name: string; line1: string; line2?: string; city: string; state: string; postalCode: string; country: string };
 export type ShippingQuote = {
-  listingId: number; buyerId: string; fingerprint: string; postalCode: string; country: "US";
+  listingId: number; buyerId: string; fingerprint: string; postalCode: string; country: string;
   shippingCents: number; estimated: boolean; testRate: boolean; label: string; expiresAt: number;
   parcel: { weightOz: number; length: number; width: number; height: number };
 };
@@ -39,8 +39,26 @@ export function applySellerParcel<T extends ShippingListing>(
 const signingKey = process.env.SESSION_SECRET || randomBytes(32).toString("hex");
 export function usZip(value: string) {
   const zip = value?.trim();
-  if (!/^\d{5}(-\d{4})?$/.test(zip) || zip.slice(0, 3) === "000") throw new MarketplaceError("Enter a valid US ZIP code. Marketplace shipping currently supports US addresses.", 400);
+  if (!/^\d{5}(-\d{4})?$/.test(zip) || zip.slice(0, 3) === "000") throw new MarketplaceError("Enter a valid US ZIP code.", 400);
   return zip.slice(0, 5);
+}
+/** ISO 3166-1 alpha-2 country code, normalized to uppercase. */
+export function normalizeCountry(value: string) {
+  const country = typeof value === "string" ? value.trim().toUpperCase() : "";
+  if (!/^[A-Z]{2}$/.test(country)) throw new MarketplaceError("Enter a valid two-letter country code.", 400);
+  return country;
+}
+/**
+ * Canonical postal code for a quote/address comparison. US ZIPs keep the
+ * existing 5-digit rule; other countries accept their own alphanumeric
+ * formats, uppercased with single spaces (e.g. "M4B 1B3", "SW1A 1AA").
+ */
+export function normalizePostalCode(value: string, country: string) {
+  if (country === "US") return usZip(value);
+  const postal = typeof value === "string" ? value.trim().toUpperCase().replace(/\s+/g, " ") : "";
+  if (postal.length < 3 || postal.length > 12 || !/^[A-Z0-9][A-Z0-9 -]*$/.test(postal))
+    throw new MarketplaceError("Enter a valid postal code for the destination country.", 400);
+  return postal;
 }
 function fingerprint(listing: ShippingListing) {
   return createHash("sha256").update(JSON.stringify([listing.id, listing.bucket_id, listing.price, listing.seller_zip, listing.package_weight_oz, listing.product_category, listing.sale_unit, listing.item_count, config, listing.shipping_parcel])).digest("hex");
@@ -59,9 +77,9 @@ export function estimateShipping(from: string, to: string, parcel: ShippingQuote
   return { shippingCents: row.cents[zone], zone, billableLb };
 }
 export async function calculateShipping(listing: ShippingListing, buyerId: string, postalCode: string, country = "US", dependencies: { apiKey?: string; fetch?: typeof fetch; now?: number } = {}) {
-  if (country !== "US") throw new MarketplaceError("Marketplace shipping currently supports US addresses only.", 400);
+  const destinationCountry = normalizeCountry(country);
   if (!listing.seller_zip) throw new MarketplaceError("The seller must add a ship-from ZIP to this listing before checkout.", 409);
-  const from = usZip(listing.seller_zip), to = usZip(postalCode);
+  const from = usZip(listing.seller_zip), to = normalizePostalCode(postalCode, destinationCountry);
   const parcel = { ...(listing.shipping_parcel ?? (listing.bucket_id ? config.bucketParcels[listing.bucket_id] : undefined) ?? config.defaultParcel) };
   if (listing.package_weight_oz !== null && listing.package_weight_oz !== undefined) parcel.weightOz = Number(listing.package_weight_oz);
   if (!Number.isFinite(parcel.weightOz) || parcel.weightOz <= 0 || parcel.weightOz > 1120) throw new MarketplaceError("Package weight must be between 0 and 70 pounds.", 400);
@@ -74,7 +92,7 @@ export async function calculateShipping(listing: ShippingListing, buyerId: strin
       response = await (dependencies.fetch ?? fetch)("https://api.easypost.com/beta/rates", {
         method: "POST", signal: AbortSignal.timeout(15_000),
         headers: { Authorization: `Basic ${Buffer.from(`${apiKey}:`).toString("base64")}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ shipment: { from_address: { zip: from, country: "US" }, to_address: { zip: to, country: "US" },
+        body: JSON.stringify({ shipment: { from_address: { zip: from, country: "US" }, to_address: { zip: to, country: destinationCountry },
           parcel: { weight: parcel.weightOz, length: parcel.length, width: parcel.width, height: parcel.height } } }),
       });
     } catch { throw new MarketplaceError("EasyPost could not be reached. No shipping charge was created. Try again shortly.", 503); }
@@ -82,16 +100,20 @@ export async function calculateShipping(listing: ShippingListing, buyerId: strin
     const result = await response.json() as { rates?: { rate: string; currency: string; carrier: string; service: string; mode?: string }[] };
     const rates = (result.rates ?? []).filter(rate => rate.currency?.toUpperCase() === "USD" && Number.isFinite(Number(rate.rate)) && Number(rate.rate) > 0)
       .sort((a,b) => Number(a.rate)-Number(b.rate));
-    if (!rates.length) throw new MarketplaceError("EasyPost returned no available US shipping rates for this package.", 409);
+    if (!rates.length) throw new MarketplaceError("EasyPost returned no available shipping rates for this package.", 409);
     shippingCents = Math.round(Number(rates[0].rate)*100);
     testRate = rates[0].mode === "test";
     label = `${testRate ? "EasyPost test rate · " : ""}${rates[0].carrier} ${rates[0].service}`;
+  } else if (destinationCountry !== "US") {
+    // The built-in fallback estimator is US ZIP-distance based; international
+    // destinations always need a live carrier rate.
+    throw new MarketplaceError("International shipping needs a live carrier rate, which is unavailable right now. Try again shortly.", 503);
   } else {
     const estimate = estimateShipping(from, to, parcel);
     shippingCents = estimate.shippingCents;
     label = `Estimated shipping · weight/distance band ${estimate.zone + 1}`;
   }
-  const quote: ShippingQuote = { listingId: listing.id, buyerId, fingerprint: fingerprint(listing), postalCode: to, country: "US",
+  const quote: ShippingQuote = { listingId: listing.id, buyerId, fingerprint: fingerprint(listing), postalCode: to, country: destinationCountry,
     shippingCents, estimated, testRate, label, parcel, expiresAt: (dependencies.now ?? Date.now()) + config.quoteLifetimeMs };
   const payload = Buffer.from(JSON.stringify(quote)).toString("base64url");
   const signature = createHmac("sha256", signingKey).update(payload).digest("base64url");
@@ -115,10 +137,20 @@ export function validateDeliveryAddress(address: DeliveryAddress, quote: Shippin
   for (const value of [address.name, address.line1, address.city, address.state]) {
     if (typeof value !== "string" || !value.trim() || value.length > 200) throw new MarketplaceError("Enter a complete delivery address.", 400);
   }
-  if (!/^[A-Za-z]{2}$/.test(address.state) || address.country !== "US" || usZip(address.postalCode) !== quote.postalCode)
-    throw new MarketplaceError("Delivery ZIP must match the shipping quote. Calculate shipping again for a different destination.", 400);
+  const country = normalizeCountry(address.country);
+  if (country !== quote.country)
+    throw new MarketplaceError("Delivery country must match the shipping quote. Calculate shipping again for a different destination.", 400);
+  if (normalizePostalCode(address.postalCode, country) !== quote.postalCode)
+    throw new MarketplaceError("Delivery postal code must match the shipping quote. Calculate shipping again for a different destination.", 400);
+  if (country === "US") {
+    if (!/^[A-Za-z]{2}$/.test(address.state)) throw new MarketplaceError("Enter the two-letter US state code.", 400);
+    return { name: address.name.trim(), address: { line1: address.line1.trim(), line2: address.line2?.trim() || undefined,
+      city: address.city.trim(), state: address.state.toUpperCase(), postal_code: quote.postalCode, country: "US" } };
+  }
+  // Outside the US the state/province/region is free-form (not every country
+  // uses two-letter subdivisions); keep the buyer's text, trimmed.
   return { name: address.name.trim(), address: { line1: address.line1.trim(), line2: address.line2?.trim() || undefined,
-    city: address.city.trim(), state: address.state.toUpperCase(), postal_code: address.postalCode.trim(), country: "US" } };
+    city: address.city.trim(), state: address.state.trim(), postal_code: quote.postalCode, country } };
 }
 
 export function assertShippingPaymentMode(quote: Pick<ShippingQuote, "testRate">, stripeTestMode: boolean) {

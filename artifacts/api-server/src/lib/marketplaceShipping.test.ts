@@ -38,7 +38,38 @@ test("quotes reject tampering, other buyers, changed listing, expired quote and 
   assert.throws(() => validateDeliveryAddress({ ...address, postalCode: "10001" }, verifyShippingQuote(quoteToken, listing, "buyer")), /match/);
   await assert.rejects(calculateShipping({ ...listing, seller_zip: null }, "buyer", "90210"), /seller/);
   await assert.rejects(calculateShipping(listing, "buyer", "BADZIP"), /valid US/);
-  await assert.rejects(calculateShipping(listing, "buyer", "12345", "CA"), /US addresses/);
+  // Without a live carrier key, international destinations cannot fall back
+  // to the US ZIP-distance estimator.
+  await assert.rejects(calculateShipping(listing, "buyer", "M4B 1B3", "CA", { apiKey: "" }), /live carrier rate/);
+  await assert.rejects(calculateShipping(listing, "buyer", "!!!", "CA", { apiKey: "" }), /valid postal code/);
+  await assert.rejects(calculateShipping(listing, "buyer", "M4B 1B3", "Canada", { apiKey: "" }), /country code/);
+});
+test("international quote rates the destination country and binds the address to it", async () => {
+  const result = await calculateShipping(listing, "buyer", "m4b 1b3", "ca", {
+    apiKey: "fixture_not_a_real_key",
+    fetch: (async (url, init) => {
+      assert.equal(url, "https://api.easypost.com/beta/rates");
+      const body = JSON.parse(String(init?.body));
+      assert.equal(body.shipment.from_address.country, "US");
+      assert.equal(body.shipment.to_address.country, "CA");
+      assert.equal(body.shipment.to_address.zip, "M4B 1B3");
+      return new Response(JSON.stringify({ rates: [
+        { rate: "24.10", currency: "USD", carrier: "Fixture", service: "International" },
+      ] }));
+    }) as typeof fetch,
+  });
+  assert.equal(result.shippingCents, 2410); assert.equal(result.estimated, false);
+  const stored = verifyShippingQuote(result.quoteToken, listing, "buyer");
+  assert.equal(stored.country, "CA"); assert.equal(stored.postalCode, "M4B 1B3");
+  const validated = validateDeliveryAddress(
+    { name: "Fixture", line1: "1 Test St", city: "Toronto", state: "Ontario", postalCode: "M4B 1B3", country: "CA" }, stored);
+  assert.equal(validated.address.country, "CA");
+  assert.equal(validated.address.state, "Ontario");
+  assert.equal(validated.address.postal_code, "M4B 1B3");
+  assert.throws(() => validateDeliveryAddress(
+    { name: "Fixture", line1: "1 Test St", city: "Toronto", state: "Ontario", postalCode: "M4B 1B3", country: "US" }, stored), /country must match/);
+  assert.throws(() => validateDeliveryAddress(
+    { name: "Fixture", line1: "1 Test St", city: "Toronto", state: "Ontario", postalCode: "K1A 0B1", country: "CA" }, stored), /postal code must match/);
 });
 test("EasyPost uses postal addresses and configured parcel, selects cheapest USD; errors never silently estimate", async () => {
   const result = await calculateShipping({ ...listing, package_weight_oz: 96 }, "buyer", "90210", "US", {

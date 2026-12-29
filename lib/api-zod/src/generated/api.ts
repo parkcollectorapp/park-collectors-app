@@ -159,16 +159,20 @@ export const quoteGuestListingShippingBodyQuantitiesMaxOne = 1000;
 export const quoteGuestListingShippingBodyListingIdsMin = 2;
 export const quoteGuestListingShippingBodyListingIdsMax = 20;
 
-export const quoteGuestListingShippingBodyPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const quoteGuestListingShippingBodyPostalCodeMin = 3;
+export const quoteGuestListingShippingBodyPostalCodeMax = 12;
+
 export const quoteGuestListingShippingBodyCountryDefault = `US`;
+export const quoteGuestListingShippingBodyCountryRegExp = new RegExp('^[A-Z]{2}$');
+
 
 export const QuoteGuestListingShippingBody = zod.object({
   "bundleToken": zod.string().min(quoteGuestListingShippingBodyBundleTokenMin).max(quoteGuestListingShippingBodyBundleTokenMax).optional(),
   "email": zod.email().max(quoteGuestListingShippingBodyEmailMax),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(quoteGuestListingShippingBodyQuantitiesMaxOne)).optional(),
   "listingIds": zod.array(zod.int().min(1)).min(quoteGuestListingShippingBodyListingIdsMin).max(quoteGuestListingShippingBodyListingIdsMax).optional(),
-  "postalCode": zod.string().regex(quoteGuestListingShippingBodyPostalCodeRegExp),
-  "country": zod.enum(['US']).default(quoteGuestListingShippingBodyCountryDefault)
+  "postalCode": zod.string().min(quoteGuestListingShippingBodyPostalCodeMin).max(quoteGuestListingShippingBodyPostalCodeMax),
+  "country": zod.string().regex(quoteGuestListingShippingBodyCountryRegExp).default(quoteGuestListingShippingBodyCountryDefault)
 })
 
 export const QuoteGuestListingShippingResponse = zod.object({
@@ -208,8 +212,12 @@ export const checkoutGuestListingBodyAddressLine2Max = 200;
 
 export const checkoutGuestListingBodyAddressCityMax = 200;
 
-export const checkoutGuestListingBodyAddressStateRegExp = new RegExp('^[A-Za-z]{2}$');
-export const checkoutGuestListingBodyAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const checkoutGuestListingBodyAddressStateMax = 100;
+
+export const checkoutGuestListingBodyAddressPostalCodeMin = 3;
+export const checkoutGuestListingBodyAddressPostalCodeMax = 12;
+
+export const checkoutGuestListingBodyAddressCountryRegExp = new RegExp('^[A-Z]{2}$');
 
 
 export const CheckoutGuestListingBody = zod.object({
@@ -223,9 +231,9 @@ export const CheckoutGuestListingBody = zod.object({
   "line1": zod.string().min(1).max(checkoutGuestListingBodyAddressLine1Max),
   "line2": zod.string().max(checkoutGuestListingBodyAddressLine2Max).optional(),
   "city": zod.string().min(1).max(checkoutGuestListingBodyAddressCityMax),
-  "state": zod.string().regex(checkoutGuestListingBodyAddressStateRegExp),
-  "postalCode": zod.string().regex(checkoutGuestListingBodyAddressPostalCodeRegExp),
-  "country": zod.enum(['US'])
+  "state": zod.string().min(1).max(checkoutGuestListingBodyAddressStateMax),
+  "postalCode": zod.string().min(checkoutGuestListingBodyAddressPostalCodeMin).max(checkoutGuestListingBodyAddressPostalCodeMax),
+  "country": zod.string().regex(checkoutGuestListingBodyAddressCountryRegExp)
 })
 })
 
@@ -663,8 +671,12 @@ export const checkoutReleaseRequestBodyAddressLine2Max = 200;
 
 export const checkoutReleaseRequestBodyAddressCityMax = 200;
 
-export const checkoutReleaseRequestBodyAddressStateRegExp = new RegExp('^[A-Za-z]{2}$');
-export const checkoutReleaseRequestBodyAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const checkoutReleaseRequestBodyAddressStateMax = 100;
+
+export const checkoutReleaseRequestBodyAddressPostalCodeMin = 3;
+export const checkoutReleaseRequestBodyAddressPostalCodeMax = 12;
+
+export const checkoutReleaseRequestBodyAddressCountryRegExp = new RegExp('^[A-Z]{2}$');
 
 
 export const CheckoutReleaseRequestBody = zod.object({
@@ -677,9 +689,9 @@ export const CheckoutReleaseRequestBody = zod.object({
   "line1": zod.string().min(1).max(checkoutReleaseRequestBodyAddressLine1Max),
   "line2": zod.string().max(checkoutReleaseRequestBodyAddressLine2Max).optional(),
   "city": zod.string().min(1).max(checkoutReleaseRequestBodyAddressCityMax),
-  "state": zod.string().regex(checkoutReleaseRequestBodyAddressStateRegExp),
-  "postalCode": zod.string().regex(checkoutReleaseRequestBodyAddressPostalCodeRegExp),
-  "country": zod.enum(['US'])
+  "state": zod.string().min(1).max(checkoutReleaseRequestBodyAddressStateMax),
+  "postalCode": zod.string().min(checkoutReleaseRequestBodyAddressPostalCodeMin).max(checkoutReleaseRequestBodyAddressPostalCodeMax),
+  "country": zod.string().regex(checkoutReleaseRequestBodyAddressCountryRegExp)
 })
 })
 
@@ -3616,8 +3628,12 @@ export const checkoutListingBodyAddressLine2Max = 200;
 
 export const checkoutListingBodyAddressCityMax = 200;
 
-export const checkoutListingBodyAddressStateRegExp = new RegExp('^[A-Za-z]{2}$');
-export const checkoutListingBodyAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const checkoutListingBodyAddressStateMax = 100;
+
+export const checkoutListingBodyAddressPostalCodeMin = 3;
+export const checkoutListingBodyAddressPostalCodeMax = 12;
+
+export const checkoutListingBodyAddressCountryRegExp = new RegExp('^[A-Z]{2}$');
 
 
 export const CheckoutListingBody = zod.object({
@@ -3630,9 +3646,9 @@ export const CheckoutListingBody = zod.object({
   "line1": zod.string().min(1).max(checkoutListingBodyAddressLine1Max),
   "line2": zod.string().max(checkoutListingBodyAddressLine2Max).optional(),
   "city": zod.string().min(1).max(checkoutListingBodyAddressCityMax),
-  "state": zod.string().regex(checkoutListingBodyAddressStateRegExp),
-  "postalCode": zod.string().regex(checkoutListingBodyAddressPostalCodeRegExp),
-  "country": zod.enum(['US'])
+  "state": zod.string().min(1).max(checkoutListingBodyAddressStateMax),
+  "postalCode": zod.string().min(checkoutListingBodyAddressPostalCodeMin).max(checkoutListingBodyAddressPostalCodeMax),
+  "country": zod.string().regex(checkoutListingBodyAddressCountryRegExp)
 })
 })
 
@@ -3654,15 +3670,19 @@ export const quoteListingShippingBodyQuantitiesMaxOne = 1000;
 export const quoteListingShippingBodyListingIdsMin = 2;
 export const quoteListingShippingBodyListingIdsMax = 20;
 
-export const quoteListingShippingBodyPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const quoteListingShippingBodyPostalCodeMin = 3;
+export const quoteListingShippingBodyPostalCodeMax = 12;
+
 export const quoteListingShippingBodyCountryDefault = `US`;
+export const quoteListingShippingBodyCountryRegExp = new RegExp('^[A-Z]{2}$');
+
 
 export const QuoteListingShippingBody = zod.object({
   "bundleToken": zod.string().min(quoteListingShippingBodyBundleTokenMin).max(quoteListingShippingBodyBundleTokenMax).optional(),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(quoteListingShippingBodyQuantitiesMaxOne)).optional(),
   "listingIds": zod.array(zod.int().min(1)).min(quoteListingShippingBodyListingIdsMin).max(quoteListingShippingBodyListingIdsMax).optional(),
-  "postalCode": zod.string().regex(quoteListingShippingBodyPostalCodeRegExp),
-  "country": zod.enum(['US']).default(quoteListingShippingBodyCountryDefault)
+  "postalCode": zod.string().min(quoteListingShippingBodyPostalCodeMin).max(quoteListingShippingBodyPostalCodeMax),
+  "country": zod.string().regex(quoteListingShippingBodyCountryRegExp).default(quoteListingShippingBodyCountryDefault)
 })
 
 export const QuoteListingShippingResponse = zod.object({
@@ -4135,8 +4155,12 @@ export const quoteOrderLabelBodyFromAddressLine2Max = 200;
 
 export const quoteOrderLabelBodyFromAddressCityMax = 200;
 
-export const quoteOrderLabelBodyFromAddressStateRegExp = new RegExp('^[A-Za-z]{2}$');
-export const quoteOrderLabelBodyFromAddressPostalCodeRegExp = new RegExp('^[0-9]{5}(-[0-9]{4})?$');
+export const quoteOrderLabelBodyFromAddressStateMax = 100;
+
+export const quoteOrderLabelBodyFromAddressPostalCodeMin = 3;
+export const quoteOrderLabelBodyFromAddressPostalCodeMax = 12;
+
+export const quoteOrderLabelBodyFromAddressCountryRegExp = new RegExp('^[A-Z]{2}$');
 export const quoteOrderLabelBodyParcelWeightOzMax = 1120;
 
 export const quoteOrderLabelBodyParcelLengthMax = 48;
@@ -4153,9 +4177,9 @@ export const QuoteOrderLabelBody = zod.object({
   "line1": zod.string().min(1).max(quoteOrderLabelBodyFromAddressLine1Max),
   "line2": zod.string().max(quoteOrderLabelBodyFromAddressLine2Max).optional(),
   "city": zod.string().min(1).max(quoteOrderLabelBodyFromAddressCityMax),
-  "state": zod.string().regex(quoteOrderLabelBodyFromAddressStateRegExp),
-  "postalCode": zod.string().regex(quoteOrderLabelBodyFromAddressPostalCodeRegExp),
-  "country": zod.enum(['US'])
+  "state": zod.string().min(1).max(quoteOrderLabelBodyFromAddressStateMax),
+  "postalCode": zod.string().min(quoteOrderLabelBodyFromAddressPostalCodeMin).max(quoteOrderLabelBodyFromAddressPostalCodeMax),
+  "country": zod.string().regex(quoteOrderLabelBodyFromAddressCountryRegExp)
 }),
   "parcel": zod.object({
   "weightOz": zod.number().min(1).max(quoteOrderLabelBodyParcelWeightOzMax),

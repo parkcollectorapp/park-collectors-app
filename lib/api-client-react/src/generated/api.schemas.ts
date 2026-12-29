@@ -54,13 +54,6 @@ export interface ReleaseShippingInput {
   postalCode: string;
 }
 
-export type MarketplaceDeliveryAddressCountry = typeof MarketplaceDeliveryAddressCountry[keyof typeof MarketplaceDeliveryAddressCountry];
-
-
-export const MarketplaceDeliveryAddressCountry = {
-  US: 'US',
-} as const;
-
 export interface MarketplaceDeliveryAddress {
   /**
      * @minLength 1
@@ -79,11 +72,18 @@ export interface MarketplaceDeliveryAddress {
      * @maxLength 200
      */
   city: string;
-  /** @pattern ^[A-Za-z]{2}$ */
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
   state: string;
-  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  /**
+     * @minLength 3
+     * @maxLength 12
+     */
   postalCode: string;
-  country: MarketplaceDeliveryAddressCountry;
+  /** @pattern ^[A-Z]{2}$ */
+  country: string;
 }
 
 export interface ReleaseRequestCheckoutInput {
@@ -2142,13 +2142,6 @@ export interface MarketplaceLink {
 
 export type ShippingQuoteInputQuantities = {[key: string]: number};
 
-export type ShippingQuoteInputCountry = typeof ShippingQuoteInputCountry[keyof typeof ShippingQuoteInputCountry];
-
-
-export const ShippingQuoteInputCountry = {
-  US: 'US',
-} as const;
-
 export interface ShippingQuoteInput {
   /**
      * @minLength 40
@@ -2162,19 +2155,16 @@ export interface ShippingQuoteInput {
      * @items.minimum 1
      */
   listingIds?: number[];
-  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  /**
+     * @minLength 3
+     * @maxLength 12
+     */
   postalCode: string;
-  country?: ShippingQuoteInputCountry;
+  /** @pattern ^[A-Z]{2}$ */
+  country?: string;
 }
 
 export type GuestShippingQuoteInputQuantities = {[key: string]: number};
-
-export type GuestShippingQuoteInputCountry = typeof GuestShippingQuoteInputCountry[keyof typeof GuestShippingQuoteInputCountry];
-
-
-export const GuestShippingQuoteInputCountry = {
-  US: 'US',
-} as const;
 
 export interface GuestShippingQuoteInput {
   /**
@@ -2191,9 +2181,13 @@ export interface GuestShippingQuoteInput {
      * @items.minimum 1
      */
   listingIds?: number[];
-  /** @pattern ^[0-9]{5}(-[0-9]{4})?$ */
+  /**
+     * @minLength 3
+     * @maxLength 12
+     */
   postalCode: string;
-  country?: GuestShippingQuoteInputCountry;
+  /** @pattern ^[A-Z]{2}$ */
+  country?: string;
 }
 
 export type MarketplaceCheckoutInputQuantities = {[key: string]: number};
