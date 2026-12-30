@@ -64,12 +64,31 @@ export async function checkoutSelection(
   if (bundlePayload) assertMarketplaceBundleRows(bundlePayload,rows);
   const seller=rows[0].member_id;
   if (seller===buyerId) throw new MarketplaceError("You cannot buy your own listing.",400);
+  // Listings created by the bucket announcement monitor are sold with the
+  // catalog photo as their photo — the public marketplace already displays
+  // and sells them that way — so the seller-uploaded-photo rule does not
+  // apply to them. bucket_announcement_log is the system's record of those
+  // listings (same marker publicMarketplace uses), keyed by listing + bucket.
+  let announcementListingKeys: Set<string> | null = null;
+  const isAnnouncementListing = async (row: (typeof rows)[number]) => {
+    if (!row.bucket_id) return false;
+    if (!announcementListingKeys) {
+      const { rows: logRows } = await sql.query(
+        `SELECT listing_id,bucket_id FROM bucket_announcement_log
+         WHERE listing_id=ANY($1::int[]) AND status='published'`, [ids]);
+      announcementListingKeys = new Set(
+        (logRows as { listing_id: number; bucket_id: string }[])
+          .map(log => `${log.listing_id}:${log.bucket_id}`));
+    }
+    return announcementListingKeys.has(`${row.id}:${row.bucket_id}`);
+  };
   for (const row of rows) {
     if (row.member_id!==seller) throw new MarketplaceError("A bundle must contain listings from the same seller.",400);
     if (row.review_status!=="approved")
       throw new MarketplaceError("Every item needs owner approval before it can be purchased.",409);
     const photoRequired = new Date(row.created_at) >= SELLER_PHOTO_RULE_STARTED_AT;
-    if (photoRequired && (row.photo_source!=="upload" || !Array.isArray(row.photo_ids) || row.photo_ids.length===0))
+    if (photoRequired && (row.photo_source!=="upload" || !Array.isArray(row.photo_ids) || row.photo_ids.length===0)
+        && !(await isAnnouncementListing(row)))
       throw new MarketplaceError("Every listing needs seller-uploaded photos before it can be purchased.",409);
     if (row.type==="trade" || !["listed","reserved",...(lock?["sold"]:[])].includes(row.status))
       throw new MarketplaceError("Every bundle item must be an approved, available sale listing.",409);

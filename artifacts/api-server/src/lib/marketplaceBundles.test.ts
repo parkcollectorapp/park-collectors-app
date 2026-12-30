@@ -32,7 +32,7 @@ test("bundle fee boundary: 2 full-price platform fees; 3+ get 20%; processing an
 test("isolated same-seller bundles bind all items/versions, enforce availability and combine shipping boxes",async()=>{
   const sql=await pool.connect();
   try {
-    for(const name of ["listings","buckets","marketplace_offers","marketplace_bundle_links"])
+    for(const name of ["listings","buckets","marketplace_offers","marketplace_bundle_links","bucket_announcement_log"])
       await sql.query(`CREATE TEMP TABLE ${name}(LIKE public.${name} INCLUDING DEFAULTS INCLUDING CONSTRAINTS INCLUDING INDEXES)`);
     await sql.query("CREATE TEMP TABLE collector_profiles(id text PRIMARY KEY,name text,group_confirmed boolean)");
     await sql.query("CREATE TEMP TABLE member_account_controls(member_id text,suspended_at timestamptz)");
@@ -72,6 +72,14 @@ test("isolated same-seller bundles bind all items/versions, enforce availability
     await sql.query("UPDATE listings SET created_at='2026-11-13T03:42:26.000Z' WHERE id=1");
     await assert.rejects(()=>checkoutSelection(sql,1,"buyer"),/seller-uploaded photos/,
       "listings created at or after the rule cutoff require seller photos");
+    await sql.query(`INSERT INTO bucket_announcement_log(source,article_url,article_title,bucket_id,listing_id,status)
+      VALUES('fixture','https://example.invalid/announcement-fixture','Announcement fixture','bundle-fixture',1,'published')`);
+    assert.equal((await checkoutSelection(sql,1,"buyer")).rows[0].id,1,
+      "a published announcement listing keeps its catalog photo and remains purchasable");
+    await sql.query("UPDATE bucket_announcement_log SET status='price_pending' WHERE listing_id=1");
+    await assert.rejects(()=>checkoutSelection(sql,1,"buyer"),/seller-uploaded photos/,
+      "only a published announcement log row exempts a listing from seller photos");
+    await sql.query("DELETE FROM bucket_announcement_log WHERE listing_id=1");
     await sql.query(`UPDATE listings SET photo_source='upload',photo_ids='["11111111-1111-4111-8111-111111111111"]'::jsonb WHERE id=1`);
     const selection=await checkoutSelection(sql,1,"buyer",[3,2,1]);
     assert.deepEqual(selection.ids,[1,2,3]);
@@ -98,7 +106,7 @@ test("isolated same-seller bundles bind all items/versions, enforce availability
     await assert.rejects(()=>checkoutSelection(sql,1,"buyer",undefined,false,{"99":1}),/quantities/);
   } finally {
     await sql.query("RESET search_path");
-    for(const name of ["marketplace_offers","marketplace_bundle_links","listings","buckets","collector_profiles","member_account_controls"]) await sql.query(`DROP TABLE IF EXISTS pg_temp.${name}`);
+    for(const name of ["marketplace_offers","marketplace_bundle_links","bucket_announcement_log","listings","buckets","collector_profiles","member_account_controls"]) await sql.query(`DROP TABLE IF EXISTS pg_temp.${name}`);
     sql.release();
   }
 });
