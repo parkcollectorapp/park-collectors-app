@@ -1,0 +1,98 @@
+.frp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgb(5 4 17 / 86%);
+  backdrop-filter: blur(9px);
+}
+
+.frp-dialog {
+  position: relative;
+  width: min(100%, 560px);
+  max-height: min(94dvh, 960px);
+  overflow: auto;
+  border: 1px solid rgb(238 200 113 / 58%);
+  border-radius: 24px;
+  color: #f8f4ff;
+  background:
+    radial-gradient(ellipse at 50% -15%, rgb(117 80 181 / 34%), transparent 48%),
+    linear-gradient(165deg, #201837, #100e21 70%);
+  box-shadow: 0 28px 100px rgb(0 0 0 / 62%), 0 0 36px rgb(221 172 83 / 13%);
+}
+
+.frp-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgb(238 200 113 / 45%);
+  border-radius: 50%;
+  color: #fff8e7;
+  background: rgb(10 8 24 / 72%);
+  cursor: pointer;
+}
+.frp-close:hover { border-color: #f4cc75; color: #f4cc75; }
+
+.frp-art {
+  display: block;
+  width: 100%;
+  max-height: 250px;
+  object-fit: cover;
+  background: #100e21;
+  border-radius: 23px 23px 0 0;
+}
+
+.frp-content { padding: clamp(18px, 5vw, 30px); }
+.frp-eyebrow {
+  margin: 0 0 10px;
+  color: #f4cc75;
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-align: center;
+}
+.frp-content h1 {
+  margin: 0;
+  color: #fff8e7;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  line-height: 1.12;
+  text-align: center;
+}
+.frp-copy {
+  margin: 12px 0 20px;
+  color: #d8cfe8;
+  line-height: 1.55;
+  text-align: center;
+}
+.frp-copy strong { color: #fff8e7; }
+.frp-cta {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  line-height: 48px;
+}
+.frp-dismiss {
+  display: block;
+  margin: 10px auto 0;
+}
+
+@media (max-width: 480px) {
+  .frp-backdrop { align-items: end; padding: 8px; }
+  .frp-dialog { max-height: 96dvh; border-radius: 20px; }
+  .frp-art { max-height: 170px; }
+  .frp-content { padding: 15px 14px 17px; }
+  .frp-eyebrow { margin-bottom: 7px; font-size: .68rem; }
+  .frp-copy { margin: 8px 0 12px; font-size: .92rem; }
+  .frp-cta { min-height: 44px; line-height: 44px; }
+}

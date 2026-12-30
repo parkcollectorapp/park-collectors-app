@@ -75,6 +75,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ContactSection } from '@/components/ContactSection';
 import { TriviaTuesdayGate } from '@/components/TriviaTuesdayGate';
+import { FigmentReleasePopup } from '@/components/FigmentReleasePopup';
 import { AccountDeletionHistory } from '@/components/AccountDeletionHistory';
 import '@/components/account-deletion.css';
 import { CollectorProfileGate, apiFailure } from '@/components/CollectorProfileGate';
@@ -1152,7 +1153,7 @@ function SessionQueries() {
     return created;
   }, [identity, setLocation]);
   useEffect(() => () => client.clear(), [client]);
-  return <QueryClientProvider key={identity} client={client}><TooltipProvider><ReferralCodeCapture /><PushOwnerSync identity={identity} /><MemberUsageTracker /><AppFeedbackPrompt /><Router /><TriviaTuesdayGate /><Toaster /></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider key={identity} client={client}><TooltipProvider><ReferralCodeCapture /><PushOwnerSync identity={identity} /><MemberUsageTracker /><AppFeedbackPrompt /><Router /><TriviaTuesdayGate /><FigmentReleasePopup /><Toaster /></TooltipProvider></QueryClientProvider>;
 }
 
 function ReferralCodeCapture() {
