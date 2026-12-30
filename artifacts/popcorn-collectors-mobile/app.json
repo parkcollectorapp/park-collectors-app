@@ -13,9 +13,12 @@
     "scheme": "popcorn-collectors-mobile",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.herewegovacations.parkcollectors"
     },
-    "android": {},
+    "android": {
+      "package": "com.herewegovacations.parkcollectors"
+    },
     "web": {
       "favicon": "./assets/images/collectors-logo.png",
       "output": "static"
