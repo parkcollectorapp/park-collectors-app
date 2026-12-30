@@ -13,7 +13,7 @@ import {
 import { MarketplaceError } from "../lib/marketplacePolicy";
 import { hasCompletedCollectorProfile } from "../lib/collectorProfileAccess";
 import { checkoutSelection } from "../lib/marketplaceBundles";
-import { calculateShipping } from "../lib/marketplaceShipping";
+import { applySellerParcel, calculateShipping, type SellerParcel } from "../lib/marketplaceShipping";
 import { guestBuyerScope, guestOrderForRequest, guestTokenMatchesOrder, setGuestOrderCookie } from "../lib/marketplaceGuestAccess";
 import { withMarketplace } from "../lib/marketplace";
 import { stripeReady } from "../stripeClient";
@@ -151,7 +151,10 @@ router.post("/listings/:id/view", routeFailure(async (req, res) => {
     SELECT l.id,l.member_id FROM listings l JOIN collector_profiles p ON p.id=l.member_id
     WHERE l.id=$1 AND l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both','trade')
       AND l.quantity_available>0 AND p.group_confirmed=true
-      AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
+      AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0)
+        OR EXISTS(SELECT 1 FROM bucket_announcement_log announcement_listing
+          WHERE announcement_listing.listing_id=l.id AND announcement_listing.bucket_id=l.bucket_id
+            AND announcement_listing.status='published'))
       AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)`,
   [id, SELLER_PHOTO_RULE_STARTED_AT]);
   if (!listing) throw new MarketplaceError("Listing is no longer available.", 404);
@@ -180,7 +183,10 @@ router.put("/listings/:id/favorite", routeFailure(async (req, res) => {
     SELECT l.id FROM listings l JOIN collector_profiles p ON p.id=l.member_id
     WHERE l.id=$1 AND l.review_status='approved' AND l.status='listed'
       AND l.type IN('sale','both','trade') AND l.quantity_available>0 AND p.group_confirmed=true AND l.member_id<>$3
-      AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0))
+      AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0)
+        OR EXISTS(SELECT 1 FROM bucket_announcement_log announcement_listing
+          WHERE announcement_listing.listing_id=l.id AND announcement_listing.bucket_id=l.bucket_id
+            AND announcement_listing.status='published'))
       AND NOT EXISTS(SELECT 1 FROM member_account_controls c WHERE c.member_id=p.id AND c.suspended_at IS NOT NULL)`,
   [id, SELLER_PHOTO_RULE_STARTED_AT, memberId]);
   if (!listing) throw new MarketplaceError("Listing is no longer available.", 404);
@@ -231,7 +237,16 @@ router.post("/listings/:id/shipping-quote", routeFailure(async (req, res) => {
   const selection = await checkoutSelection(pool, id, guestBuyerScope(body.data.email), body.data.listingIds, false, body.data.quantities, body.data.bundleToken);
   if (selection.rows.some(row => row.quantity_available < (body.data.quantities?.[row.id] ?? 1)))
     throw new MarketplaceError("The requested quantity is no longer available.", 409);
-  res.json(await calculateShipping(selection.listing, guestBuyerScope(body.data.email), body.data.postalCode, body.data.country));
+  // Checkout re-applies the seller's saved parcel before verifying the
+  // signed quote. Guest quotes must sign the same transformed listing:
+  // applySellerParcel changes both package_weight_oz and shipping_parcel,
+  // and both fields are part of the quote fingerprint.
+  const { rows: [sellerShipping] } = await pool.query<{ parcel: SellerParcel | null }>(
+    "SELECT parcel FROM seller_shipping_profiles WHERE member_id=$1", [selection.listing.member_id]);
+  const shippingListing = sellerShipping?.parcel
+    ? applySellerParcel(selection.listing, selection.rows, sellerShipping.parcel, body.data.quantities)
+    : selection.listing;
+  res.json(await calculateShipping(shippingListing, guestBuyerScope(body.data.email), body.data.postalCode, body.data.country));
 }));
 
 router.post("/listings/:id/checkout", routeFailure(async (req, res) => {
