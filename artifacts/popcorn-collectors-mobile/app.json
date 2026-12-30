@@ -15,7 +15,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.herewegovacations.parkcollectors"
+      "bundleIdentifier": "com.herewegovacations.parkcollectors",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.herewegovacations.parkcollectors"
