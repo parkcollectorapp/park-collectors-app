@@ -44,6 +44,10 @@ function RootLayoutNav() {
       <Stack.Screen name="account-deletion" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="bucket/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
+      <Stack.Screen name="listing/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
+      <Stack.Screen name="listing/checkout/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
+      <Stack.Screen name="orders" options={{ headerShown: false, animation: 'slide_from_right' }} />
+      <Stack.Screen name="my-listings" options={{ headerShown: false, animation: 'slide_from_right' }} />
     </Stack>
   );
 }

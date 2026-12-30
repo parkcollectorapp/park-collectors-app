@@ -52,6 +52,26 @@ export default function AccountScreen() {
 
       <Pressable
         accessibilityRole="button"
+        testID="account-my-orders"
+        onPress={() => router.push('/orders')}
+        style={({ pressed }) => [styles.action, { backgroundColor: colors.secondary, borderColor: colors.border, opacity: pressed ? 0.82 : 1 }]}
+      >
+        <Text style={[styles.actionTitle, { color: colors.foreground }]}>My orders</Text>
+        <Text style={[styles.help, { color: colors.mutedForeground }]}>Track purchases and sales, add tracking, and confirm delivery.</Text>
+      </Pressable>
+
+      <Pressable
+        accessibilityRole="button"
+        testID="account-my-listings"
+        onPress={() => router.push('/my-listings')}
+        style={({ pressed }) => [styles.action, { backgroundColor: colors.secondary, borderColor: colors.border, opacity: pressed ? 0.82 : 1 }]}
+      >
+        <Text style={[styles.actionTitle, { color: colors.foreground }]}>My listings</Text>
+        <Text style={[styles.help, { color: colors.mutedForeground }]}>See your marketplace listings and seller status.</Text>
+      </Pressable>
+
+      <Pressable
+        accessibilityRole="button"
         testID="account-manage-settings"
         onPress={() => void openWebsite('/account')}
         style={({ pressed }) => [styles.action, { backgroundColor: colors.secondary, borderColor: colors.border, opacity: pressed ? 0.82 : 1 }]}

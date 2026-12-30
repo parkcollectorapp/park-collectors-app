@@ -42,6 +42,12 @@ function NativeTabLayout() {
         />
         <NativeTabs.Trigger.Label>Releases</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="marketplace">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'tag', selected: 'tag.fill' }}
+        />
+        <NativeTabs.Trigger.Label>Marketplace</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="account">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }}
@@ -121,6 +127,15 @@ function ClassicTabLayout() {
           title: 'Releases',
           tabBarIcon: ({ color, focused }) => (
             <Feather name="star" size={21} color={focused ? colors.primary : colors.mutedForeground} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="marketplace"
+        options={{
+          title: 'Marketplace',
+          tabBarIcon: ({ color, focused }) => (
+            <Feather name="shopping-bag" size={21} color={focused ? colors.primary : colors.mutedForeground} />
           ),
         }}
       />
