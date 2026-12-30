@@ -9,18 +9,26 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_DOMAIN": "buckets.herewegovacations.com",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_dGFsZW50ZWQtbG9uZ2hvcm4tODAxNC5jbGVyay5hY2NvdW50cy5kZXYk"
+      }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_DOMAIN": "buckets.herewegovacations.com",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_dGFsZW50ZWQtbG9uZ2hvcm4tODAxNC5jbGVyay5hY2NvdW50cy5kZXYk"
+      }
     }
   },
   "submit": {
     "production": {
       "ios": {
-        "appleId": "JEREMY TO SUPPLY: Apple ID email used for the Apple Developer account",
+        "appleId": "jeremybratcher15@gmail.com",
         "ascAppId": "JEREMY TO SUPPLY: App Store Connect app ID (numeric, from the app record once created)",
-        "appleTeamId": "JEREMY TO SUPPLY: Apple Developer Team ID"
+        "appleTeamId": "Z35T959QL3"
       }
     }
   }

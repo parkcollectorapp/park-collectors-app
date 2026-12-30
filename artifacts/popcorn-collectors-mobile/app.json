@@ -2,6 +2,7 @@
   "expo": {
     "name": "The Park Collectors App",
     "slug": "popcorn-collectors-mobile",
+    "owner": "jbo2544",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/collectors-logo.png",
@@ -30,6 +31,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "accca684-f2f7-48ee-b985-7a0fa31e7549"
+      }
     }
   }
 }
