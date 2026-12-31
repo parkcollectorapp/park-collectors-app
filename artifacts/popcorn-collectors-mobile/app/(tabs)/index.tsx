@@ -23,7 +23,7 @@ function ExploreLink({
   title,
   detail,
 }: {
-  href: '/(tabs)/catalog' | '/(tabs)/releases';
+  href: '/(tabs)/catalog' | '/(tabs)/releases' | '/(tabs)/collection';
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   detail: string;
@@ -111,13 +111,19 @@ export default function HomeScreen() {
         detail="Explore popcorn bucket designs by park and year."
       />
       <ExploreLink
+        href="/(tabs)/collection"
+        icon="library-outline"
+        title="My Collection"
+        detail="See the buckets you own and the ones on your wishlist."
+      />
+      <ExploreLink
         href="/(tabs)/releases"
         icon="sparkles-outline"
         title="New releases"
         detail="See the latest additions to the collector guide."
       />
       <Text style={[styles.footerNote, { color: colors.mutedForeground }]}>
-        Keep every keepsake in view. More collector features are being prepared for iPhone.
+        Keep every keepsake in view — your collection and wishlist stay in sync with the Park Collectors website.
       </Text>
       <Pressable accessibilityRole="button" testID="home-sign-out" onPress={() => void handleSignOut()}>
         <Text style={[styles.signOut, { color: colors.primary }]}>Sign out</Text>

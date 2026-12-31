@@ -42,6 +42,12 @@ function NativeTabLayout() {
         />
         <NativeTabs.Trigger.Label>Releases</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="collection">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'archivebox', selected: 'archivebox.fill' }}
+        />
+        <NativeTabs.Trigger.Label>Collection</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="marketplace">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'tag', selected: 'tag.fill' }}
@@ -127,6 +133,15 @@ function ClassicTabLayout() {
           title: 'Releases',
           tabBarIcon: ({ color, focused }) => (
             <Feather name="star" size={21} color={focused ? colors.primary : colors.mutedForeground} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="collection"
+        options={{
+          title: 'Collection',
+          tabBarIcon: ({ color, focused }) => (
+            <Feather name="archive" size={21} color={focused ? colors.primary : colors.mutedForeground} />
           ),
         }}
       />

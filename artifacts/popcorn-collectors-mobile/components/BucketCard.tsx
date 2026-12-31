@@ -1,11 +1,17 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import type { Bucket } from '@workspace/api-client-react';
+import { useBucketImageSource } from '@/hooks/useBucketImage';
 import { useColors } from '@/hooks/useColors';
 
 export function BucketCard({ bucket }: { bucket: Bucket }) {
   const colors = useColors();
+  const imageSource = useBucketImageSource(bucket.imageUrl);
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => {
+    setImageFailed(false);
+  }, [bucket.id]);
   const location = [bucket.park, bucket.destination].filter(Boolean).join(' · ');
 
   return (
@@ -25,8 +31,8 @@ export function BucketCard({ bucket }: { bucket: Bucket }) {
         ]}
       >
         <View style={[styles.imageFrame, { backgroundColor: '#101127' }]}>
-          {bucket.imageUrl ? (
-            <Image source={{ uri: bucket.imageUrl }} style={styles.image} resizeMode="contain" />
+          {imageSource && !imageFailed ? (
+            <Image source={imageSource} style={styles.image} resizeMode="contain" onError={() => setImageFailed(true)} />
           ) : (
             <Text style={[styles.imageFallback, { color: colors.primary }]}>THE PARK COLLECTORS</Text>
           )}
