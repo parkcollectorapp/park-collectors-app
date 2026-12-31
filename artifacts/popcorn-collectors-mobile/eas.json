@@ -27,7 +27,7 @@
     "production": {
       "ios": {
         "appleId": "jeremybratcher15@gmail.com",
-        "ascAppId": "JEREMY TO SUPPLY: App Store Connect app ID (numeric, from the app record once created)",
+    "ascAppId": "6854413543",
         "appleTeamId": "Z35T959QL3"
       }
     }
