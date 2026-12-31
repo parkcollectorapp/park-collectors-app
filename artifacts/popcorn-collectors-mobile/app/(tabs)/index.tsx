@@ -19,11 +19,13 @@ const logo = require('@/assets/images/collectors-logo.png');
 
 function ExploreLink({
   href,
+  params,
   icon,
   title,
   detail,
 }: {
-  href: '/(tabs)/catalog' | '/(tabs)/releases' | '/(tabs)/collection';
+  href: '/(tabs)/catalog' | '/(tabs)/collection';
+  params?: { view: string };
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   detail: string;
@@ -34,7 +36,7 @@ function ExploreLink({
     <Pressable
       accessibilityRole="button"
       testID={`home-${title.toLowerCase().replaceAll(' ', '-')}`}
-      onPress={() => router.push(href)}
+      onPress={() => (params ? router.push({ pathname: href, params }) : router.push(href))}
       style={({ pressed }) => [
         styles.exploreCard,
         {
@@ -117,7 +119,8 @@ export default function HomeScreen() {
         detail="See the buckets you own and the ones on your wishlist."
       />
       <ExploreLink
-        href="/(tabs)/releases"
+        href="/(tabs)/catalog"
+        params={{ view: 'releases' }}
         icon="sparkles-outline"
         title="New releases"
         detail="See the latest additions to the collector guide."

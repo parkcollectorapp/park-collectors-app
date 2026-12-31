@@ -36,12 +36,6 @@ function NativeTabLayout() {
         />
         <NativeTabs.Trigger.Label>Catalog</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="releases">
-        <NativeTabs.Trigger.Icon
-          sf={{ default: 'sparkles', selected: 'sparkles' }}
-        />
-        <NativeTabs.Trigger.Label>Releases</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="collection">
         <NativeTabs.Trigger.Icon
           sf={{ default: 'archivebox', selected: 'archivebox.fill' }}
@@ -124,15 +118,6 @@ function ClassicTabLayout() {
           title: 'Catalog',
           tabBarIcon: ({ color, focused }) => (
             <Feather name="grid" size={21} color={focused ? colors.primary : colors.mutedForeground} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="releases"
-        options={{
-          title: 'Releases',
-          tabBarIcon: ({ color, focused }) => (
-            <Feather name="star" size={21} color={focused ? colors.primary : colors.mutedForeground} />
           ),
         }}
       />

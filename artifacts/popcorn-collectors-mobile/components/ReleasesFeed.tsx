@@ -1,19 +1,20 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { getGetReleasesQueryKey, useGetReleases } from '@workspace/api-client-react';
-import { AppPage } from '@/components/AppPage';
-import { BrandHeader } from '@/components/BrandHeader';
 import { BucketCard } from '@/components/BucketCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/QueryState';
 import { useColors } from '@/hooks/useColors';
 
-export default function ReleasesScreen() {
+/**
+ * The New Releases feed — the former Releases tab's content, now shown
+ * inside the Catalog tab's "New releases" segment.
+ */
+export function ReleasesFeed() {
   const colors = useColors();
   const releases = useGetReleases({ query: { queryKey: getGetReleasesQueryKey(), staleTime: 60_000 } });
 
   return (
-    <AppPage>
-      <BrandHeader title="New releases" subtitle="Fresh finds for your collector guide." />
+    <>
       <View style={[styles.banner, { borderColor: colors.border, backgroundColor: colors.card }]}>
         <Text style={[styles.bannerEyebrow, { color: colors.primary }]}>THE LATEST FROM THE PARKS</Text>
         <Text style={[styles.bannerTitle, { color: colors.foreground }]}>New designs, worth remembering.</Text>
@@ -32,7 +33,7 @@ export default function ReleasesScreen() {
           {releases.data.map((bucket) => <BucketCard key={bucket.id} bucket={bucket} />)}
         </View>
       )}
-    </AppPage>
+    </>
   );
 }
 
