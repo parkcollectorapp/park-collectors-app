@@ -29,6 +29,7 @@ export * from "./marketplaceOffers";
 export * from "./marketplaceBundleLinks";
 export * from "./listingEngagement";
 export * from "./supportMessages";
+export * from "./printify";
 
 export const referralCodesTable = pgTable("referral_codes", {
   memberId: text("member_id").primaryKey(),
@@ -288,6 +289,10 @@ export const bucketMarketValuesTable = pgTable(
 export const listingsTable = pgTable("listings", {
   quantityAvailable: integer("quantity_available").notNull().default(1),
   bundleEligible: boolean("bundle_eligible").notNull().default(true),
+  // 'seller_ship' (default) | 'printify'. Every Printify fulfillment branch in
+  // the marketplace keys off this flag and nothing else, so only listings the
+  // seed marks 'printify' change behavior.
+  fulfillmentType: text("fulfillment_type").notNull().default("seller_ship"),
   inventoryVersion: integer("inventory_version").notNull().default(1),
   id: serial("id").primaryKey(),
   productCategory: text("product_category").notNull().default("bucket"),

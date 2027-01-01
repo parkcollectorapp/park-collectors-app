@@ -18,6 +18,7 @@ import { initializeMickeyTrainRequest } from "./lib/mickeyTrainRequest";
 import { initializeSantaMickeySipperRequest } from "./lib/santaMickeySipperRequest";
 import { initializeToyStoryGingerbreadRequest } from "./lib/toyStoryGingerbreadRequest";
 import { initializeOwnerListingPriceCorrections } from "./lib/ownerListingPriceCorrections";
+import { initializePrintifyFulfillment } from "./lib/printify";
 
 const rawPort = process.env["PORT"];
 
@@ -35,6 +36,7 @@ if (Number.isNaN(port) || port <= 0) {
 
 async function start() {
   await initializeResellerListings();
+  await initializePrintifyFulfillment();
   await initializeBucketAnnouncements();
   const catalog = await syncAuthoritativeCatalog();
   logger.info({ catalog }, "Authoritative catalog synchronized");

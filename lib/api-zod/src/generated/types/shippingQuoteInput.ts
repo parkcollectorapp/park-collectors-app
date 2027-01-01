@@ -8,6 +8,11 @@ import type { ShippingQuoteInputQuantities } from './shippingQuoteInputQuantitie
 
 export interface ShippingQuoteInput {
   /**
+     * @minLength 1
+     * @maxLength 10
+     */
+  size?: string;
+  /**
      * @minLength 40
      * @maxLength 5000
      */

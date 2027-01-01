@@ -21,6 +21,7 @@
     "test:referrals-api": "node --experimental-test-module-mocks --import tsx --test src/lib/referrals.test.ts src/lib/membershipEnrollment.referrals.test.ts src/routes/referrals.test.ts",
     "test:bucket-announcements-api": "node --experimental-test-module-mocks --import tsx --test src/lib/bucketAnnouncementMonitor.test.ts src/routes/bucketAnnouncements.test.ts src/lib/releaseEmailContent.test.ts src/lib/releaseResearchCandidate.test.ts src/lib/releaseResearchPublisher.test.ts",
     "test:contributions-api": "node --experimental-test-module-mocks --import tsx --test src/routes/contributions.test.ts",
+    "test:printify": "node --import tsx --test src/lib/printifyFulfillment.test.ts",
     "test:reference-release-reports-api": "node --experimental-test-module-mocks --import tsx --test src/routes/referenceReleaseReports.test.ts"
   },
   "dependencies": {

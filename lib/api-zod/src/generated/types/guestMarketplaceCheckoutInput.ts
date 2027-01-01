@@ -9,6 +9,11 @@ import type { MarketplaceDeliveryAddress } from './marketplaceDeliveryAddress';
 
 export interface GuestMarketplaceCheckoutInput {
   /**
+     * @minLength 1
+     * @maxLength 10
+     */
+  size?: string;
+  /**
      * @minLength 40
      * @maxLength 5000
      */

@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { PublicMarketplaceListingFulfillmentType } from './publicMarketplaceListingFulfillmentType';
 import type { PublicMarketplaceListingProductCategory } from './publicMarketplaceListingProductCategory';
 import type { PublicMarketplaceListingReviewStatus } from './publicMarketplaceListingReviewStatus';
 import type { PublicMarketplaceListingSaleUnit } from './publicMarketplaceListingSaleUnit';
@@ -43,4 +44,6 @@ export interface PublicMarketplaceListing {
   /** @minimum 0 */
   viewCount?: number;
   isFavorited?: boolean;
+  fulfillmentType?: PublicMarketplaceListingFulfillmentType;
+  sizes?: string[];
 }

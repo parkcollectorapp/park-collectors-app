@@ -55,6 +55,10 @@ API's startup setup run) to create the schema, then import the data dump.
 | `STRIPE_WEBHOOK_SECRET` | Copy from Replit; after the move, also update the Stripe webhook endpoint URL to the Render API URL and re-copy if Stripe issues a new secret. |
 | `STRIPE_PRICE_ID` / `STRIPE_ANNUAL_PRICE_ID` / `STRIPE_THREE_YEAR_PRICE_ID` | Optional legacy membership price IDs (app is free-to-everyone now); copy from Replit if present. |
 | `EASYPOST_API_KEY` | Copy from Replit. Shipping labels/rates. |
+| `PRINTIFY_API_TOKEN` | Printify API token (scopes: shops.read, products.read, orders.read, orders.write) for the two print-on-demand tee listings. Set directly in the Render dashboard (not copied from Replit). |
+| `PRINTIFY_SHOP_ID` | Printify shop id for the tee listings: `30328968`. Set in the Render dashboard alongside the token. |
+| `PRINTIFY_FULFILLMENT_ENABLED` | Optional kill switch. Leave unset (fulfillment on); set to `false` to pause Printify order placement and purchase-time payouts — paid tee orders stay held with a note until it is turned back on. |
+| `PRINTIFY_DRY_RUN` | Optional test mode. When `true`, fulfillment records the would-be Printify payload and releases the payout WITHOUT placing a Printify order. Pair with Stripe test mode only; never enable in production. |
 | `RELEASE_RESEARCH_TOKEN` | Copy from Replit (must stay ≥32 chars). Bearer token the scheduled release-research caller uses. |
 | `AI_INTEGRATIONS_OPENAI_API_KEY` | Still required at import time by `lib/integrations-openai-ai-server` (catalog photo identification route + AI ratings scripts) — it throws if unset. On Replit this was Replit's AI integration key; off Replit set it to a direct OpenAI API key. |
 | `AI_INTEGRATIONS_OPENAI_BASE_URL` | Set to `https://api.openai.com/v1` with a direct OpenAI key. |

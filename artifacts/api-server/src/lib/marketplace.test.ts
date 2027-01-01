@@ -64,6 +64,7 @@ test("order actions reject outsiders, early release, seller delivery confirmatio
 test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipment, delivery, one transfer, refunds and cancellation", async () => {
   const client = await pool.connect();
   const tables = ["collector_profiles", "buckets", "listings", "marketplace_offers", "seller_payout_accounts", "seller_shipping_profiles", "marketplace_orders", "cancellation_fee_allocations", "bucket_states", "catalog_design_members", "marketplace_email_deliveries", "member_notification_events", "order_delivery_issues", "seller_reviews"];
+  const printifyTables = ["printify_products", "printify_variants", "printify_orders"];
   const { rows: [before] } = await client.query("SELECT count(*)::int AS profiles FROM public.collector_profiles");
   const originalAdminEmail = process.env.POPCORN_ADMIN_EMAIL;
   const sessions = new Map<string, Record<string, unknown>>();
@@ -121,6 +122,24 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await client.query(`ALTER TABLE pg_temp.listings
       ALTER COLUMN photo_source SET DEFAULT 'upload',
       ALTER COLUMN photo_ids SET DEFAULT '["11111111-1111-4111-8111-111111111111"]'::jsonb`);
+    // Reconcile consults printify_orders for every order (isPrintifyOrder)
+    // and the auto-release sweep joins and counts it, so the isolated
+    // schema needs the Printify tables too. The test database may predate
+    // the Printify initializer, so — exactly as in
+    // printifyFulfillment.test.ts — they are created with explicit DDL
+    // rather than LIKE public.
+    await client.query(`CREATE TEMP TABLE printify_products (
+      listing_id integer PRIMARY KEY, shop_id text NOT NULL, product_id text NOT NULL,
+      image_url text NOT NULL, shipping_first_cents integer NOT NULL,
+      shipping_additional_cents integer NOT NULL)`);
+    await client.query(`CREATE TEMP TABLE printify_variants (
+      listing_id integer NOT NULL, size text NOT NULL, variant_id integer NOT NULL,
+      sort integer NOT NULL DEFAULT 0, PRIMARY KEY (listing_id, size))`);
+    await client.query(`CREATE TEMP TABLE printify_orders (
+      order_id text PRIMARY KEY, printify_order_id text UNIQUE, size text NOT NULL,
+      variant_id integer NOT NULL, quantity integer NOT NULL DEFAULT 1,
+      status text NOT NULL DEFAULT 'awaiting_payment', attempts integer NOT NULL DEFAULT 0,
+      last_error text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`);
     await client.query(`INSERT INTO collector_profiles (id,name,email,phone,group_confirmed) VALUES
       ('buyer','Fixture Buyer','fixture-buyer@example.invalid','fixture',true),
       ('seller','Fixture Seller','fixture-seller@example.invalid','fixture',true),
@@ -529,7 +548,8 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await client.query(`INSERT INTO order_delivery_issues(order_id,category,details,reported_at,reported_by)
       VALUES($1,'damage','Fixture issue',now(),'buyer')`,[offeredBundleOrder.id]);
     const automatic=await market.runAutomaticDeliveryReleases();
-    assert.deepEqual(automatic,{eligible:1,released:1,feedbackAdded:1,failed:0});
+    assert.deepEqual(automatic,{eligible:1,released:1,feedbackAdded:1,failed:0,
+      printify:{retried:0,released:0,synced:0,paymentRequired:0,failed:0}});
     assert.equal((await market.order(offerOrder.id)).state,"released");
     assert.equal((await market.order(offeredBundleOrder.id)).state,"delivered","orders with a buyer-reported issue are not auto-released");
     const automaticReview=(await client.query("SELECT buyer_id,seller_id,rating,comment,is_automatic FROM seller_reviews WHERE order_id=$1",[offerOrder.id])).rows[0];
@@ -543,7 +563,7 @@ test("isolated PostgreSQL marketplace lifecycle: checkout, signed payment, shipm
     await client.query("ROLLBACK");
     if (originalAdminEmail === undefined) delete process.env.POPCORN_ADMIN_EMAIL;
     else process.env.POPCORN_ADMIN_EMAIL = originalAdminEmail;
-    for (const table of tables.reverse()) await client.query(`DROP TABLE IF EXISTS pg_temp.${table}`);
+    for (const table of [...tables, ...printifyTables].reverse()) await client.query(`DROP TABLE IF EXISTS pg_temp.${table}`);
     await client.query("RESET search_path");
     client.release();
   }

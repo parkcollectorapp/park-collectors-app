@@ -12,7 +12,8 @@ import { SHIPPING_CONFIG } from "../lib/shippingConfig";
 import { withMarketplace } from "../lib/marketplace";
 import { getStripeClient, stripeReady } from "../stripeClient";
 import { ActOnMarketplaceOrderBody, ActOnMarketplaceOrderResponse, GetMarketplaceOrdersResponse, CheckoutListingBody, QuoteListingShippingBody } from "@workspace/api-zod";
-import { applySellerParcel, calculateShipping, usZip } from "../lib/marketplaceShipping";
+import { applySellerParcel, calculateShipping, createPrintifyShippingQuote, usZip } from "../lib/marketplaceShipping";
+import { getPrintifyProduct, getPrintifyVariants } from "../lib/printifyFulfillment";
 import {
   CreateMarketplaceOfferBody, RespondMarketplaceOfferBody,
   GetAdminMarketplaceOffersResponse, CancelAdminMarketplaceOfferParams, CancelAdminMarketplaceOfferBody,
@@ -134,6 +135,7 @@ async function member(req: Request) {
 
 async function orderRows(viewer: { id: string; admin: boolean }, orderId?: string) {
   const { rows } = await pool.query(`SELECT o.*,b.name AS buyer_name,s.name AS seller_name,
+    po.size AS printify_size,po.status AS printify_status,
     r.id AS review_id,r.rating AS review_rating,r.comment AS review_comment,r.created_at AS review_created_at,
     r.is_automatic AS review_is_automatic,
     i.category AS issue_category,i.details AS issue_details,i.reported_at AS issue_reported_at,
@@ -143,6 +145,7 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
     LEFT JOIN collector_profiles b ON b.id=o.buyer_id JOIN collector_profiles s ON s.id=o.seller_id
     LEFT JOIN seller_reviews r ON r.order_id=o.id
     LEFT JOIN order_delivery_issues i ON i.order_id=o.id
+    LEFT JOIN printify_orders po ON po.order_id=o.id
     WHERE ($2::boolean OR o.buyer_id=$1 OR o.seller_id=$1)
       AND ($3::text IS NOT NULL OR o.state <> 'listed' OR o.seller_id=$1 OR $2::boolean)
       AND ($3::text IS NULL OR o.id=$3)
@@ -167,6 +170,7 @@ async function orderRows(viewer: { id: string; admin: boolean }, orderId?: strin
       listingId:item.listingId,title:item.title,amountCents:item.amountCents,quantity:item.quantity??1,
     })),
     shipBy: row.ship_by?.toISOString() ?? null, cancellationReason: row.cancellation_reason,
+    size: row.printify_size ?? null, printifyStatus: row.printify_status ?? null,
     createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
     shippedAt: row.shipped_at?.toISOString() ?? null, deliveredAt: row.delivered_at?.toISOString() ?? null,
     releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,
@@ -284,7 +288,7 @@ router.post("/collectors/marketplace/listings/:id/checkout", run(async (req, res
   if (!seller || !(await hasCompletedCollectorProfile(seller.member_id))) throw new MarketplaceError("This seller is not currently eligible to sell.");
   const body = CheckoutListingBody.safeParse(req.body);
   if (!body.success) throw new MarketplaceError("A shipping quote and complete delivery address are required.", 400);
-  res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req), { quoteToken: body.data.quoteToken, address: body.data.address, listingIds:body.data.listingIds,quantities:body.data.quantities,bundleToken:body.data.bundleToken })));
+  res.json(await withMarketplace(service => service.checkout(id, viewer.id, originFor(req), { quoteToken: body.data.quoteToken, address: body.data.address, listingIds:body.data.listingIds,quantities:body.data.quantities,bundleToken:body.data.bundleToken,size:body.data.size })));
 }));
 
 router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (req, res) => {
@@ -301,6 +305,22 @@ router.post("/collectors/marketplace/listings/:id/shipping-quote", run(async (re
   const selection = await checkoutSelection(pool,id,viewer.id,body.data.listingIds,false,body.data.quantities,body.data.bundleToken);
   if (selection.rows.some(row=>row.quantity_available<(body.data.quantities?.[row.id]??1)))
     throw new MarketplaceError("The requested quantity is no longer available.",409);
+  if (selection.listing.fulfillment_type === "printify") {
+    // Printify listings: flat Printify shipping, no seller parcel or
+    // EasyPost rating, and the chosen size is bound into the signed quote.
+    const product = await getPrintifyProduct(pool, id);
+    if (!product) throw new MarketplaceError("This print-on-demand listing is not fully set up yet. Please try again later.",409);
+    if (!body.data.size) throw new MarketplaceError("Choose a size before calculating shipping.",400);
+    const variants = await getPrintifyVariants(pool, id);
+    if (!variants.some(variant=>variant.size===body.data.size))
+      throw new MarketplaceError("Choose one of the available sizes for this tee.",400);
+    res.json(createPrintifyShippingQuote(selection.listing, viewer.id, {
+      postalCode: body.data.postalCode, country: body.data.country, size: body.data.size,
+      quantity: body.data.quantities?.[id] ?? 1,
+      firstCents: product.shipping_first_cents, additionalCents: product.shipping_additional_cents,
+    }));
+    return;
+  }
   const sellerShipping = await withMarketplace(service => service.shippingProfile(selection.listing.member_id));
   if (!sellerShipping.configured) throw new MarketplaceError("The seller must save a return address and package details before buyers can check out.",409);
   if (usZip(sellerShipping.returnAddress!.postalCode)!==usZip(selection.listing.seller_zip??""))

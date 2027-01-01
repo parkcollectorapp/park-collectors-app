@@ -1260,6 +1260,18 @@ export type ListingPhotoSource = typeof ListingPhotoSource[keyof typeof ListingP
 export const ListingPhotoSource = {
   catalog: 'catalog',
   upload: 'upload',
+  printify: 'printify',
+} as const;
+
+/**
+ * Printify listings are printed and shipped by Printify; all others are shipped by the seller.
+ */
+export type ListingFulfillmentType = typeof ListingFulfillmentType[keyof typeof ListingFulfillmentType];
+
+
+export const ListingFulfillmentType = {
+  seller_ship: 'seller_ship',
+  printify: 'printify',
 } as const;
 
 export type ListingReviewStatus = typeof ListingReviewStatus[keyof typeof ListingReviewStatus];
@@ -1307,6 +1319,10 @@ export interface Listing {
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
   photoUrls?: string[];
+  /** Printify listings are printed and shipped by Printify; all others are shipped by the seller. */
+  fulfillmentType?: ListingFulfillmentType;
+  /** Available sizes for print-on-demand listings; empty for seller-shipped listings. */
+  sizes?: string[];
   /** @minimum 0 */
   viewCount?: number;
   isFavorited?: boolean;
@@ -1381,6 +1397,14 @@ export const PublicMarketplaceListingReviewStatus = {
   approved: 'approved',
 } as const;
 
+export type PublicMarketplaceListingFulfillmentType = typeof PublicMarketplaceListingFulfillmentType[keyof typeof PublicMarketplaceListingFulfillmentType];
+
+
+export const PublicMarketplaceListingFulfillmentType = {
+  seller_ship: 'seller_ship',
+  printify: 'printify',
+} as const;
+
 export interface PublicMarketplaceListing {
   id: string;
   bucketId: string;
@@ -1414,6 +1438,8 @@ export interface PublicMarketplaceListing {
   /** @minimum 0 */
   viewCount?: number;
   isFavorited?: boolean;
+  fulfillmentType?: PublicMarketplaceListingFulfillmentType;
+  sizes?: string[];
 }
 
 export interface ListingEngagement {
@@ -2144,6 +2170,11 @@ export type ShippingQuoteInputQuantities = {[key: string]: number};
 
 export interface ShippingQuoteInput {
   /**
+     * @minLength 1
+     * @maxLength 10
+     */
+  size?: string;
+  /**
      * @minLength 40
      * @maxLength 5000
      */
@@ -2167,6 +2198,11 @@ export interface ShippingQuoteInput {
 export type GuestShippingQuoteInputQuantities = {[key: string]: number};
 
 export interface GuestShippingQuoteInput {
+  /**
+     * @minLength 1
+     * @maxLength 10
+     */
+  size?: string;
   /**
      * @minLength 40
      * @maxLength 5000
@@ -2194,6 +2230,11 @@ export type MarketplaceCheckoutInputQuantities = {[key: string]: number};
 
 export interface MarketplaceCheckoutInput {
   /**
+     * @minLength 1
+     * @maxLength 10
+     */
+  size?: string;
+  /**
      * @minLength 40
      * @maxLength 5000
      */
@@ -2216,6 +2257,11 @@ export interface MarketplaceCheckoutInput {
 export type GuestMarketplaceCheckoutInputQuantities = {[key: string]: number};
 
 export interface GuestMarketplaceCheckoutInput {
+  /**
+     * @minLength 1
+     * @maxLength 10
+     */
+  size?: string;
   /**
      * @minLength 40
      * @maxLength 5000
@@ -2782,6 +2828,16 @@ export interface MarketplaceOrder {
   shipBy?: string | null;
   /** @nullable */
   cancellationReason?: string | null;
+  /**
+     * Chosen size for print-on-demand orders; null for seller-shipped orders.
+     * @nullable
+     */
+  size?: string | null;
+  /**
+     * Printify fulfillment status for print-on-demand orders; null otherwise.
+     * @nullable
+     */
+  printifyStatus?: string | null;
   cancellationFeeCents?: number;
   cancellationFeeRecoveredCents?: number;
   payoutDeductionCents?: number;

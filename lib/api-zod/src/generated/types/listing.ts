@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { ListingFulfillmentType } from './listingFulfillmentType';
 import type { ListingPhotoSource } from './listingPhotoSource';
 import type { ListingProductCategory } from './listingProductCategory';
 import type { ListingReviewStatus } from './listingReviewStatus';
@@ -37,6 +38,10 @@ export interface Listing {
   photoSource?: ListingPhotoSource;
   photoIds?: string[];
   photoUrls?: string[];
+  /** Printify listings are printed and shipped by Printify; all others are shipped by the seller. */
+  fulfillmentType?: ListingFulfillmentType;
+  /** Available sizes for print-on-demand listings; empty for seller-shipped listings. */
+  sizes?: string[];
   /** @minimum 0 */
   viewCount?: number;
   isFavorited?: boolean;

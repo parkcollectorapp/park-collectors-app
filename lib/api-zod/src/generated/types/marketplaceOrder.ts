@@ -45,6 +45,16 @@ export interface MarketplaceOrder {
   shipBy?: string | null;
   /** @nullable */
   cancellationReason?: string | null;
+  /**
+     * Chosen size for print-on-demand orders; null for seller-shipped orders.
+     * @nullable
+     */
+  size?: string | null;
+  /**
+     * Printify fulfillment status for print-on-demand orders; null otherwise.
+     * @nullable
+     */
+  printifyStatus?: string | null;
   cancellationFeeCents?: number;
   cancellationFeeRecoveredCents?: number;
   payoutDeductionCents?: number;

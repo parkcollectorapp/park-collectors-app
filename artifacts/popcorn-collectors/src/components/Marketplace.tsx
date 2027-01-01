@@ -88,7 +88,8 @@ export function ListingMoney({ item, isOwn, signedIn = true, guestCheckout = fal
         {item.bundleEligible === false && <span className="order-meta" data-testid={`text-not-bundle-${item.id}`}>Not eligible for bundling</span>}
         {item.saleUnit === 'set' && <span>Set of {item.itemCount} {item.productCategory === 'pin' ? 'Pins' : 'Medallions'}</span>}
         <div className="money-row"><span>Shipping</span><span>Calculated at checkout</span></div>
-        {isOwn && !item.sellerZip && <span className="market-warning">Edit this listing to add your private ship-from ZIP before buyers can check out.</span>}
+        {item.fulfillmentType === 'printify' && <span className="order-meta" data-testid={`text-printify-${item.id}`}>Sizes {(item.sizes ?? []).join('–') || 'S–2XL'} · printed to order · ships from Printify</span>}
+        {isOwn && !item.sellerZip && item.fulfillmentType !== 'printify' && <span className="market-warning">Edit this listing to add your private ship-from ZIP before buyers can check out.</span>}
         {status !== 'listed' && <span className="order-pill">{status === 'reserved' ? 'Checkout in progress' : 'Sold'}</span>}
         {status === 'listed' && !approved && <span className={`order-pill review-pill review-${item.reviewStatus ?? 'pending'}`} data-testid={`status-listing-approval-${item.id}`}>{item.reviewStatus === 'rejected' ? 'Changes needed' : 'Awaiting owner approval'}</span>}
       </>}
@@ -178,6 +179,7 @@ export function OrderCard({ order, meId, isOwner }: { order: MarketplaceOrder; m
       {order.bundleItems.map(item=><li key={item.listingId} data-testid={`row-order-item-${order.id}-${item.listingId}`}>{orderItemLine(item)}</li>)}
     </ul>}
     <p className="order-parties">Buyer <strong>{order.buyerName}</strong>{role.isBuyer && ' (you)'} · Seller <strong>{order.sellerName}</strong>{role.isSeller && ' (you)'}</p>
+    {order.printifyStatus && <p className="order-meta" data-testid={`text-printify-order-${order.id}`}>Print-on-demand tee{order.size ? <> · Size <strong>{order.size}</strong></> : ''} · Printify status: <strong>{order.printifyStatus.replace(/_/g, ' ')}</strong> · printed and shipped by Printify</p>}
     <div className="money-grid">
       <span>Item {centsLabel(order.itemCents)}</span><span>Shipping{order.shippingEstimated ? ' (estimated)' : ''} {centsLabel(order.shippingCents)}</span><strong>Total {centsLabel(order.grossCents)}</strong>
       {showMoney && <>{order.feeModel ? <><span>Platform fee {centsLabel(order.platformFeeCents ?? 0)}</span><span>Processing fee {centsLabel(order.processingFeeCents ?? 0)}</span></> : <span>Previously agreed seller fees {centsLabel(order.feeCents ?? 0)}</span>}{(order.postageCents ?? 0) > 0 && <span data-testid={`text-postage-${order.id}`}>Label postage {centsLabel(order.postageCents ?? 0)}</span>}<strong>{order.actualPayoutCents != null ? 'Net before cancellation arrears' : 'Seller net'} {centsLabel(order.netCents ?? 0)}</strong>{sellerMoneyLines(order, showMoney).map(l => l.strong ? <strong key={l.testId} data-testid={`text-${l.testId}-${order.id}`}>{l.label} {centsLabel(l.cents)}</strong> : <span key={l.testId} data-testid={`text-${l.testId}-${order.id}`}>{l.label} {centsLabel(l.cents)}</span>)}</>}

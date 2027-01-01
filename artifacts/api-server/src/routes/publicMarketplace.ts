@@ -13,7 +13,8 @@ import {
 import { MarketplaceError } from "../lib/marketplacePolicy";
 import { hasCompletedCollectorProfile } from "../lib/collectorProfileAccess";
 import { checkoutSelection } from "../lib/marketplaceBundles";
-import { applySellerParcel, calculateShipping, type SellerParcel } from "../lib/marketplaceShipping";
+import { applySellerParcel, calculateShipping, createPrintifyShippingQuote, type SellerParcel } from "../lib/marketplaceShipping";
+import { getPrintifyProduct, getPrintifyVariants } from "../lib/printifyFulfillment";
 import { guestBuyerScope, guestOrderForRequest, guestTokenMatchesOrder, setGuestOrderCookie } from "../lib/marketplaceGuestAccess";
 import { withMarketplace } from "../lib/marketplace";
 import { stripeReady } from "../stripeClient";
@@ -75,6 +76,8 @@ router.get("/listings", routeFailure(async (req, res) => {
       EXISTS(SELECT 1 FROM bucket_announcement_log announcement_listing
         WHERE announcement_listing.listing_id=l.id AND announcement_listing.bucket_id=l.bucket_id
           AND announcement_listing.status='published') AS is_bucket_announcement_listing,
+      (SELECT image_url FROM printify_products pp WHERE pp.listing_id=l.id) AS printify_image_url,
+      (SELECT jsonb_agg(v.size ORDER BY v.sort,v.size) FROM printify_variants v WHERE v.listing_id=l.id) AS printify_sizes,
       (SELECT count(*)::int FROM marketplace_listing_views v WHERE v.listing_id=l.id) AS view_count,
       ($2::text IS NOT NULL AND EXISTS(SELECT 1 FROM marketplace_listing_favorites f
         WHERE f.listing_id=l.id AND f.member_id=$2)) AS is_favorited
@@ -84,6 +87,7 @@ router.get("/listings", routeFailure(async (req, res) => {
       AND l.quantity_available>0 AND p.group_confirmed=true
       AND (l.created_at<$1::timestamptz
         OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0)
+        OR EXISTS(SELECT 1 FROM printify_products pp WHERE pp.listing_id=l.id)
         OR EXISTS(SELECT 1 FROM bucket_announcement_log announcement_listing
           WHERE announcement_listing.listing_id=l.id AND announcement_listing.bucket_id=l.bucket_id
             AND announcement_listing.status='published'))
@@ -100,11 +104,15 @@ router.get("/listings", routeFailure(async (req, res) => {
       itemTitle: row.item_title == null ? null : publicListingText(row.item_title),
       listingTitle: row.listing_title == null ? null : publicListingText(row.listing_title),
       referenceItemId: row.reference_item_id,
-      photoUrls: row.photo_source === "upload" && row.photo_ids?.length
+      photoUrls: row.printify_image_url
+        ? [row.printify_image_url]
+        : row.photo_source === "upload" && row.photo_ids?.length
         ? row.photo_ids.map((photoId: string) => `/api/marketplace/listing-photos/${encodeURIComponent(photoId)}`)
         : row.is_bucket_announcement_listing && row.catalog_image_url
           ? [row.catalog_image_url]
           : new Date(row.created_at) < SELLER_PHOTO_RULE_STARTED_AT && row.catalog_image_url ? [row.catalog_image_url] : [],
+      fulfillmentType: row.fulfillment_type ?? "seller_ship",
+      sizes: row.printify_sizes ?? [],
       sellerName: row.seller_name, type: row.type, price: Number(row.price),
       sellerZip: row.seller_zip ?? null,
       quantityAvailable: row.quantity_available, bundleEligible: row.bundle_eligible,
@@ -152,6 +160,7 @@ router.post("/listings/:id/view", routeFailure(async (req, res) => {
     WHERE l.id=$1 AND l.review_status='approved' AND l.status='listed' AND l.type IN('sale','both','trade')
       AND l.quantity_available>0 AND p.group_confirmed=true
       AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0)
+        OR EXISTS(SELECT 1 FROM printify_products pp WHERE pp.listing_id=l.id)
         OR EXISTS(SELECT 1 FROM bucket_announcement_log announcement_listing
           WHERE announcement_listing.listing_id=l.id AND announcement_listing.bucket_id=l.bucket_id
             AND announcement_listing.status='published'))
@@ -184,6 +193,7 @@ router.put("/listings/:id/favorite", routeFailure(async (req, res) => {
     WHERE l.id=$1 AND l.review_status='approved' AND l.status='listed'
       AND l.type IN('sale','both','trade') AND l.quantity_available>0 AND p.group_confirmed=true AND l.member_id<>$3
       AND (l.created_at<$2::timestamptz OR (l.photo_source='upload' AND jsonb_array_length(coalesce(l.photo_ids,'[]'::jsonb))>0)
+        OR EXISTS(SELECT 1 FROM printify_products pp WHERE pp.listing_id=l.id)
         OR EXISTS(SELECT 1 FROM bucket_announcement_log announcement_listing
           WHERE announcement_listing.listing_id=l.id AND announcement_listing.bucket_id=l.bucket_id
             AND announcement_listing.status='published'))
@@ -237,6 +247,21 @@ router.post("/listings/:id/shipping-quote", routeFailure(async (req, res) => {
   const selection = await checkoutSelection(pool, id, guestBuyerScope(body.data.email), body.data.listingIds, false, body.data.quantities, body.data.bundleToken);
   if (selection.rows.some(row => row.quantity_available < (body.data.quantities?.[row.id] ?? 1)))
     throw new MarketplaceError("The requested quantity is no longer available.", 409);
+  if (selection.listing.fulfillment_type === "printify") {
+    // Printify listings: same flat-rate signed quote as the member route.
+    const product = await getPrintifyProduct(pool, id);
+    if (!product) throw new MarketplaceError("This print-on-demand listing is not fully set up yet. Please try again later.", 409);
+    if (!body.data.size) throw new MarketplaceError("Choose a size before calculating shipping.", 400);
+    const variants = await getPrintifyVariants(pool, id);
+    if (!variants.some(variant => variant.size === body.data.size))
+      throw new MarketplaceError("Choose one of the available sizes for this tee.", 400);
+    res.json(createPrintifyShippingQuote(selection.listing, guestBuyerScope(body.data.email), {
+      postalCode: body.data.postalCode, country: body.data.country, size: body.data.size,
+      quantity: body.data.quantities?.[id] ?? 1,
+      firstCents: product.shipping_first_cents, additionalCents: product.shipping_additional_cents,
+    }));
+    return;
+  }
   // Checkout re-applies the seller's saved parcel before verifying the
   // signed quote. Guest quotes must sign the same transformed listing:
   // applySellerParcel changes both package_weight_oz and shipping_parcel,
@@ -264,7 +289,7 @@ router.post("/listings/:id/checkout", routeFailure(async (req, res) => {
     throw new MarketplaceError("This listing is no longer available.", 409);
   res.json(await withMarketplace(service => service.checkout(
     id, guestBuyerScope(body.data.email), origin,
-     { quoteToken: body.data.quoteToken, address: body.data.address, listingIds: body.data.listingIds, quantities: body.data.quantities, bundleToken: body.data.bundleToken },
+     { quoteToken: body.data.quoteToken, address: body.data.address, listingIds: body.data.listingIds, quantities: body.data.quantities, bundleToken: body.data.bundleToken, size: body.data.size },
     body.data.email,
   )));
 }));
@@ -272,10 +297,12 @@ router.post("/listings/:id/checkout", routeFailure(async (req, res) => {
 async function guestOrderRow(id: string) {
   const { rows: [row] } = await pool.query(`
     SELECT o.*,s.name AS seller_name,
+      po.size AS printify_size,po.status AS printify_status,
       i.category AS issue_category,i.details AS issue_details,i.reported_at AS issue_reported_at,
       i.resolved_at AS issue_resolved_at,i.resolution AS issue_resolution
     FROM marketplace_orders o JOIN collector_profiles s ON s.id=o.seller_id
     LEFT JOIN order_delivery_issues i ON i.order_id=o.id
+    LEFT JOIN printify_orders po ON po.order_id=o.id
     WHERE o.id=$1 AND o.buyer_id IS NULL`, [id]);
   if (!row) throw new MarketplaceError("Guest order not found.", 404);
   return GetGuestMarketplaceOrderResponse.parse({
@@ -287,6 +314,7 @@ async function guestOrderRow(id: string) {
       ({ listingId: item.listingId, title: item.title, amountCents: item.amountCents, quantity: item.quantity ?? 1 })),
     shippingEstimated: row.shipping_quote?.estimated ?? false, shippingLabel: row.shipping_quote?.label ?? "Shipping",
     shipBy: row.ship_by?.toISOString() ?? null, cancellationReason: row.cancellation_reason,
+    size: row.printify_size ?? null, printifyStatus: row.printify_status ?? null,
     createdAt: row.created_at.toISOString(), paidAt: row.paid_at?.toISOString() ?? null,
     shippedAt: row.shipped_at?.toISOString() ?? null, deliveredAt: row.delivered_at?.toISOString() ?? null,
     releasedAt: row.released_at?.toISOString() ?? null, refundedAt: row.refunded_at?.toISOString() ?? null,

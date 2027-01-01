@@ -37,7 +37,9 @@ export const GetPublicMarketplaceListingsResponseItem = zod.object({
   "notes": zod.string(),
   "createdAt": zod.string(),
   "viewCount": zod.int().min(getPublicMarketplaceListingsResponseViewCountMin).optional(),
-  "isFavorited": zod.boolean().optional()
+  "isFavorited": zod.boolean().optional(),
+  "fulfillmentType": zod.enum(['seller_ship', 'printify']).optional(),
+  "sizes": zod.array(zod.string()).optional()
 })
 export const GetPublicMarketplaceListingsResponse = zod.array(GetPublicMarketplaceListingsResponseItem)
 
@@ -148,6 +150,8 @@ export const QuoteGuestListingShippingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const quoteGuestListingShippingBodySizeMax = 10;
+
 export const quoteGuestListingShippingBodyBundleTokenMin = 40;
 export const quoteGuestListingShippingBodyBundleTokenMax = 5000;
 
@@ -167,6 +171,7 @@ export const quoteGuestListingShippingBodyCountryRegExp = new RegExp('^[A-Z]{2}$
 
 
 export const QuoteGuestListingShippingBody = zod.object({
+  "size": zod.string().min(1).max(quoteGuestListingShippingBodySizeMax).optional(),
   "bundleToken": zod.string().min(quoteGuestListingShippingBodyBundleTokenMin).max(quoteGuestListingShippingBodyBundleTokenMax).optional(),
   "email": zod.email().max(quoteGuestListingShippingBodyEmailMax),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(quoteGuestListingShippingBodyQuantitiesMaxOne)).optional(),
@@ -190,6 +195,8 @@ export const QuoteGuestListingShippingResponse = zod.object({
 export const CheckoutGuestListingParams = zod.object({
   "id": zod.coerce.string()
 })
+
+export const checkoutGuestListingBodySizeMax = 10;
 
 export const checkoutGuestListingBodyBundleTokenMin = 40;
 export const checkoutGuestListingBodyBundleTokenMax = 5000;
@@ -221,6 +228,7 @@ export const checkoutGuestListingBodyAddressCountryRegExp = new RegExp('^[A-Z]{2
 
 
 export const CheckoutGuestListingBody = zod.object({
+  "size": zod.string().min(1).max(checkoutGuestListingBodySizeMax).optional(),
   "bundleToken": zod.string().min(checkoutGuestListingBodyBundleTokenMin).max(checkoutGuestListingBodyBundleTokenMax).optional(),
   "email": zod.email().max(checkoutGuestListingBodyEmailMax),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(checkoutGuestListingBodyQuantitiesMaxOne)).optional(),
@@ -315,6 +323,8 @@ export const ExchangeGuestMarketplaceAccessResponse = zod.object({
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
+  "size": zod.string().nullish().describe('Chosen size for print-on-demand orders; null for seller-shipped orders.'),
+  "printifyStatus": zod.string().nullish().describe('Printify fulfillment status for print-on-demand orders; null otherwise.'),
   "cancellationFeeCents": zod.int().optional(),
   "cancellationFeeRecoveredCents": zod.int().optional(),
   "payoutDeductionCents": zod.int().optional(),
@@ -405,6 +415,8 @@ export const GetGuestMarketplaceOrderResponse = zod.object({
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
+  "size": zod.string().nullish().describe('Chosen size for print-on-demand orders; null for seller-shipped orders.'),
+  "printifyStatus": zod.string().nullish().describe('Printify fulfillment status for print-on-demand orders; null otherwise.'),
   "cancellationFeeCents": zod.int().optional(),
   "cancellationFeeRecoveredCents": zod.int().optional(),
   "payoutDeductionCents": zod.int().optional(),
@@ -538,6 +550,8 @@ export const ActOnGuestMarketplaceOrderResponse = zod.object({
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
+  "size": zod.string().nullish().describe('Chosen size for print-on-demand orders; null for seller-shipped orders.'),
+  "printifyStatus": zod.string().nullish().describe('Printify fulfillment status for print-on-demand orders; null otherwise.'),
   "cancellationFeeCents": zod.int().optional(),
   "cancellationFeeRecoveredCents": zod.int().optional(),
   "payoutDeductionCents": zod.int().optional(),
@@ -2977,9 +2991,11 @@ export const GetMyShelfResponse = zod.object({
   "listingTitle": zod.string().max(getMyShelfResponseListingsItemListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),
   "referenceItemId": zod.string().nullish(),
-  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoSource": zod.enum(['catalog', 'upload', 'printify']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "fulfillmentType": zod.enum(['seller_ship', 'printify']).optional().describe('Printify listings are printed and shipped by Printify; all others are shipped by the seller.'),
+  "sizes": zod.array(zod.string()).optional().describe('Available sizes for print-on-demand listings; empty for seller-shipped listings.'),
   "viewCount": zod.int().min(getMyShelfResponseListingsItemViewCountMin).optional(),
   "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
@@ -3068,9 +3084,11 @@ export const GetListingsResponseItem = zod.object({
   "listingTitle": zod.string().max(getListingsResponseListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),
   "referenceItemId": zod.string().nullish(),
-  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoSource": zod.enum(['catalog', 'upload', 'printify']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "fulfillmentType": zod.enum(['seller_ship', 'printify']).optional().describe('Printify listings are printed and shipped by Printify; all others are shipped by the seller.'),
+  "sizes": zod.array(zod.string()).optional().describe('Available sizes for print-on-demand listings; empty for seller-shipped listings.'),
   "viewCount": zod.int().min(getListingsResponseViewCountMin).optional(),
   "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
@@ -3174,9 +3192,11 @@ export const CreateListingResponse = zod.object({
   "listingTitle": zod.string().max(createListingResponseListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),
   "referenceItemId": zod.string().nullish(),
-  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoSource": zod.enum(['catalog', 'upload', 'printify']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "fulfillmentType": zod.enum(['seller_ship', 'printify']).optional().describe('Printify listings are printed and shipped by Printify; all others are shipped by the seller.'),
+  "sizes": zod.array(zod.string()).optional().describe('Available sizes for print-on-demand listings; empty for seller-shipped listings.'),
   "viewCount": zod.int().min(createListingResponseViewCountMin).optional(),
   "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
@@ -3303,9 +3323,11 @@ export const EditListingResponse = zod.object({
   "listingTitle": zod.string().max(editListingResponseListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),
   "referenceItemId": zod.string().nullish(),
-  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoSource": zod.enum(['catalog', 'upload', 'printify']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "fulfillmentType": zod.enum(['seller_ship', 'printify']).optional().describe('Printify listings are printed and shipped by Printify; all others are shipped by the seller.'),
+  "sizes": zod.array(zod.string()).optional().describe('Available sizes for print-on-demand listings; empty for seller-shipped listings.'),
   "viewCount": zod.int().min(editListingResponseViewCountMin).optional(),
   "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),
@@ -3609,6 +3631,8 @@ export const CheckoutListingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const checkoutListingBodySizeMax = 10;
+
 export const checkoutListingBodyBundleTokenMin = 40;
 export const checkoutListingBodyBundleTokenMax = 5000;
 
@@ -3637,6 +3661,7 @@ export const checkoutListingBodyAddressCountryRegExp = new RegExp('^[A-Z]{2}$');
 
 
 export const CheckoutListingBody = zod.object({
+  "size": zod.string().min(1).max(checkoutListingBodySizeMax).optional(),
   "bundleToken": zod.string().min(checkoutListingBodyBundleTokenMin).max(checkoutListingBodyBundleTokenMax).optional(),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(checkoutListingBodyQuantitiesMaxOne)).optional(),
   "listingIds": zod.array(zod.int().min(1)).min(checkoutListingBodyListingIdsMin).max(checkoutListingBodyListingIdsMax).optional(),
@@ -3661,6 +3686,8 @@ export const QuoteListingShippingParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const quoteListingShippingBodySizeMax = 10;
+
 export const quoteListingShippingBodyBundleTokenMin = 40;
 export const quoteListingShippingBodyBundleTokenMax = 5000;
 
@@ -3678,6 +3705,7 @@ export const quoteListingShippingBodyCountryRegExp = new RegExp('^[A-Z]{2}$');
 
 
 export const QuoteListingShippingBody = zod.object({
+  "size": zod.string().min(1).max(quoteListingShippingBodySizeMax).optional(),
   "bundleToken": zod.string().min(quoteListingShippingBodyBundleTokenMin).max(quoteListingShippingBodyBundleTokenMax).optional(),
   "quantities": zod.record(zod.string(), zod.int().min(1).max(quoteListingShippingBodyQuantitiesMaxOne)).optional(),
   "listingIds": zod.array(zod.int().min(1)).min(quoteListingShippingBodyListingIdsMin).max(quoteListingShippingBodyListingIdsMax).optional(),
@@ -3753,6 +3781,8 @@ export const GetMarketplaceOrdersResponseItem = zod.object({
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
+  "size": zod.string().nullish().describe('Chosen size for print-on-demand orders; null for seller-shipped orders.'),
+  "printifyStatus": zod.string().nullish().describe('Printify fulfillment status for print-on-demand orders; null otherwise.'),
   "cancellationFeeCents": zod.int().optional(),
   "cancellationFeeRecoveredCents": zod.int().optional(),
   "payoutDeductionCents": zod.int().optional(),
@@ -3867,6 +3897,8 @@ export const ActOnMarketplaceOrderResponse = zod.object({
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
+  "size": zod.string().nullish().describe('Chosen size for print-on-demand orders; null for seller-shipped orders.'),
+  "printifyStatus": zod.string().nullish().describe('Printify fulfillment status for print-on-demand orders; null otherwise.'),
   "cancellationFeeCents": zod.int().optional(),
   "cancellationFeeRecoveredCents": zod.int().optional(),
   "payoutDeductionCents": zod.int().optional(),
@@ -3985,6 +4017,8 @@ export const ReassignMarketplaceOrderResponse = zod.object({
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
+  "size": zod.string().nullish().describe('Chosen size for print-on-demand orders; null for seller-shipped orders.'),
+  "printifyStatus": zod.string().nullish().describe('Printify fulfillment status for print-on-demand orders; null otherwise.'),
   "cancellationFeeCents": zod.int().optional(),
   "cancellationFeeRecoveredCents": zod.int().optional(),
   "payoutDeductionCents": zod.int().optional(),
@@ -4089,6 +4123,8 @@ export const UpdateOrderTrackingResponse = zod.object({
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
+  "size": zod.string().nullish().describe('Chosen size for print-on-demand orders; null for seller-shipped orders.'),
+  "printifyStatus": zod.string().nullish().describe('Printify fulfillment status for print-on-demand orders; null otherwise.'),
   "cancellationFeeCents": zod.int().optional(),
   "cancellationFeeRecoveredCents": zod.int().optional(),
   "payoutDeductionCents": zod.int().optional(),
@@ -4291,6 +4327,8 @@ export const BuyOrderLabelResponse = zod.object({
 }),zod.null()]).optional(),
   "shipBy": zod.string().nullish(),
   "cancellationReason": zod.string().nullish(),
+  "size": zod.string().nullish().describe('Chosen size for print-on-demand orders; null for seller-shipped orders.'),
+  "printifyStatus": zod.string().nullish().describe('Printify fulfillment status for print-on-demand orders; null otherwise.'),
   "cancellationFeeCents": zod.int().optional(),
   "cancellationFeeRecoveredCents": zod.int().optional(),
   "payoutDeductionCents": zod.int().optional(),
@@ -4697,9 +4735,11 @@ export const GetMemberResponse = zod.object({
   "listingTitle": zod.string().max(getMemberResponseShelfListingsItemListingTitleMax).nullish().describe('Optional seller-entered title; does not replace the catalog item identity.'),
   "park": zod.string().nullish(),
   "referenceItemId": zod.string().nullish(),
-  "photoSource": zod.enum(['catalog', 'upload']).optional(),
+  "photoSource": zod.enum(['catalog', 'upload', 'printify']).optional(),
   "photoIds": zod.array(zod.string()).optional(),
   "photoUrls": zod.array(zod.string()).optional(),
+  "fulfillmentType": zod.enum(['seller_ship', 'printify']).optional().describe('Printify listings are printed and shipped by Printify; all others are shipped by the seller.'),
+  "sizes": zod.array(zod.string()).optional().describe('Available sizes for print-on-demand listings; empty for seller-shipped listings.'),
   "viewCount": zod.int().min(getMemberResponseShelfListingsItemViewCountMin).optional(),
   "isFavorited": zod.boolean().optional(),
   "shippingPrice": zod.number().optional(),

@@ -11,4 +11,5 @@ export type ListingPhotoSource = typeof ListingPhotoSource[keyof typeof ListingP
 export const ListingPhotoSource = {
   catalog: 'catalog',
   upload: 'upload',
+  printify: 'printify',
 } as const;

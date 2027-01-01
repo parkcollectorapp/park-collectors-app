@@ -65,6 +65,12 @@ services:
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
+      - key: PRINTIFY_API_TOKEN
+        sync: false # Printify POD tees: order placement (already set in dashboard)
+      - key: PRINTIFY_SHOP_ID
+        sync: false # Printify shop 30328968 (already set in dashboard)
+      - key: PRINTIFY_FULFILLMENT_ENABLED
+        sync: false # optional kill switch: set to "false" to pause Printify fulfillment
       - key: EASYPOST_API_KEY
         sync: false
       - key: RELEASE_RESEARCH_TOKEN

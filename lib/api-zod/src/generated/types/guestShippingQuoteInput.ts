@@ -8,6 +8,11 @@ import type { GuestShippingQuoteInputQuantities } from './guestShippingQuoteInpu
 
 export interface GuestShippingQuoteInput {
   /**
+     * @minLength 1
+     * @maxLength 10
+     */
+  size?: string;
+  /**
      * @minLength 40
      * @maxLength 5000
      */

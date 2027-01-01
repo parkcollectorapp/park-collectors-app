@@ -9,6 +9,10 @@ export type ShippingQuote = {
   listingId: number; buyerId: string; fingerprint: string; postalCode: string; country: string;
   shippingCents: number; estimated: boolean; testRate: boolean; label: string; expiresAt: number;
   parcel: { weightOz: number; length: number; width: number; height: number };
+  // Printify listings only: the buyer's chosen size, carried inside the
+  // HMAC-signed quote payload so it cannot be swapped between quote and
+  // checkout (checkout requires the request size to match it exactly).
+  variantSize?: string;
 };
 /** Apply the seller's saved box profile consistently to both quote and checkout. */
 export function applySellerParcel<T extends ShippingListing>(
@@ -120,6 +124,48 @@ export async function calculateShipping(listing: ShippingListing, buyerId: strin
   const itemCents = Math.round(Number(listing.price)*100);
   return { quoteToken: `${payload}.${signature}`, itemCents, shippingCents, grossCents: itemCents + shippingCents, estimated, testRate, label, expiresAt: new Date(quote.expiresAt).toISOString() };
 }
+/**
+ * Signed shipping quote for a Printify-fulfilled listing. Printify is the
+ * shipper, so there is no EasyPost rating and no seller parcel: the price is
+ * the flat Printify US standard rate captured on the printify_products row
+ * (first item + per-additional-item), the parcel is a nominal tee parcel
+ * recorded for display only, and the destination is US-only in v1. The size
+ * rides inside the signed payload (see ShippingQuote.variantSize).
+ */
+export function createPrintifyShippingQuote(
+  listing: ShippingListing,
+  buyerId: string,
+  input: { postalCode: string; country?: string; size: string; quantity: number;
+    firstCents: number; additionalCents: number; now?: number },
+) {
+  const country = normalizeCountry(input.country ?? "US");
+  if (country !== "US") {
+    throw new MarketplaceError("This item ships within the US only for now.", 409);
+  }
+  const to = normalizePostalCode(input.postalCode, "US");
+  const quantity = input.quantity;
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 20) {
+    throw new MarketplaceError("Choose a quantity between 1 and 20.", 400);
+  }
+  if (!input.size?.trim()) throw new MarketplaceError("Choose a size before calculating shipping.", 400);
+  const shippingCents = input.firstCents + (quantity - 1) * input.additionalCents;
+  if (!Number.isSafeInteger(shippingCents) || shippingCents < 0) {
+    throw new MarketplaceError("Printify shipping is not configured for this listing yet.", 409);
+  }
+  const parcel = { ...config.defaultParcel };
+  const quote: ShippingQuote = { listingId: listing.id, buyerId, fingerprint: fingerprint(listing), postalCode: to, country,
+    shippingCents, estimated: false, testRate: false, label: "Printify standard shipping", parcel,
+    variantSize: input.size, expiresAt: (input.now ?? Date.now()) + config.quoteLifetimeMs };
+  const payload = Buffer.from(JSON.stringify(quote)).toString("base64url");
+  const signature = createHmac("sha256", signingKey).update(payload).digest("base64url");
+  // Same convention as calculateShipping: for a multi-unit selection the
+  // listing passed in is checkoutSelection's synthetic bundle listing whose
+  // price already totals every unit, so this is the full item total.
+  const itemCents = Math.round(Number(listing.price) * 100);
+  return { quoteToken: `${payload}.${signature}`, itemCents, shippingCents, grossCents: itemCents + shippingCents,
+    estimated: false, testRate: false, label: quote.label, expiresAt: new Date(quote.expiresAt).toISOString() };
+}
+
 export function verifyShippingQuote(token: string, listing: ShippingListing, buyerId: string): ShippingQuote {
   try {
     const [payload, signature, extra] = token.split(".");

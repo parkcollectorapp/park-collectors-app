@@ -23,6 +23,8 @@ import {
   db,
   listingsTable,
   listingWithdrawalsTable,
+  printifyProductsTable,
+  printifyVariantsTable,
   releaseAlertDeliveriesTable,
   catalogDesignHistoryTable,
 } from "@workspace/db";
@@ -270,6 +272,27 @@ async function addDesignInsights<T extends BucketDesignSummary>(
   });
 }
 
+/** Printify display data (mockup image + size list) for the given listings,
+ * keyed by listing id. Only print-on-demand listings have rows in these
+ * tables; every other listing is absent from the map. */
+async function printifyListingData(listingIds: number[]) {
+  const data = new Map<number, { imageUrl: string; sizes: string[] }>();
+  if (!listingIds.length) return data;
+  const products = await db.select().from(printifyProductsTable)
+    .where(inArray(printifyProductsTable.listingId, listingIds));
+  if (!products.length) return data;
+  const variants = await db.select().from(printifyVariantsTable)
+    .where(inArray(printifyVariantsTable.listingId, listingIds))
+    .orderBy(asc(printifyVariantsTable.sort), asc(printifyVariantsTable.size));
+  for (const product of products) {
+    data.set(product.listingId, {
+      imageUrl: product.imageUrl,
+      sizes: variants.filter(variant => variant.listingId === product.listingId).map(variant => variant.size),
+    });
+  }
+  return data;
+}
+
 async function rowsForShelf(memberId: string, includePrivateDetails = false, viewerId?: string) {
   const { selectedDesignIds, groupCatalogRecords, canonicalDesignId } = await loadCatalogDesigns();
   const states = await db
@@ -293,6 +316,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
         catalogImageUrl: bucketsTable.imageUrl,
         photoSource: listingsTable.photoSource,
         photoIds: listingsTable.photoIds,
+        fulfillmentType: listingsTable.fulfillmentType,
         memberId: listingsTable.memberId,
         memberName: collectorProfilesTable.name,
         type: listingsTable.type,
@@ -318,6 +342,7 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
   ]);
   const designs = await addDesignInsights(groupCatalogRecords(catalogRows), viewerId);
   const owned = designs.filter((design) => ownedIds.has(design.id));
+  const printifyData = await printifyListingData(listingRows.map((listing) => listing.id));
   return {
     owned: includePrivateDetails ? owned.map((design) => {
       const ids = new Set([design.id, ...design.releases.map((release) => release.id)]);
@@ -337,7 +362,8 @@ async function rowsForShelf(memberId: string, includePrivateDetails = false, vie
       ...listing,
       listingTitle: viewerId === memberId ? listing.listingTitle : null,
       reviewNote: includePrivateDetails ? listing.reviewNote : "",
-      photoUrls: listingPhotoUrls(listing),
+      photoUrls: printifyData.get(listing.id) ? [printifyData.get(listing.id)!.imageUrl] : listingPhotoUrls(listing),
+      sizes: printifyData.get(listing.id)?.sizes ?? [],
       bucketId: listing.bucketId ? canonicalDesignId(listing.bucketId) : `item-${listing.id}`,
       id: String(listing.id),
       price: Number(listing.price),
@@ -549,6 +575,7 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
       catalogImageUrl: bucketsTable.imageUrl,
       photoSource: listingsTable.photoSource,
       photoIds: listingsTable.photoIds,
+      fulfillmentType: listingsTable.fulfillmentType,
       memberId: listingsTable.memberId,
       memberName: collectorProfilesTable.name,
       type: listingsTable.type,
@@ -583,8 +610,15 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
         eq(listingsTable.photoSource, "upload"),
         sql`jsonb_array_length(coalesce(${listingsTable.photoIds}, '[]'::jsonb)) > 0`,
       ),
+      and(
+        eq(listingsTable.reviewStatus, "approved"),
+        eq(listingsTable.status, "listed"),
+        eq(listingsTable.fulfillmentType, "printify"),
+        sql`EXISTS(SELECT 1 FROM printify_products pp WHERE pp.listing_id=${listingsTable.id})`,
+      ),
     ))
     .orderBy(desc(listingsTable.createdAt));
+  const printifyData = await printifyListingData(rows.map((row) => row.id));
   res.json(
     GetListingsResponse.parse(
       rows.map((row) => ({
@@ -599,7 +633,8 @@ router.get("/collectors/listings", async (req, res): Promise<void> => {
         condition: row.memberId === viewerId || owner ? row.condition : publicListingText(row.condition),
         notes: row.memberId === viewerId || owner ? row.notes : publicListingText(row.notes),
         quantityAvailable:row.status==="listed"?row.quantityAvailable:0,
-        photoUrls: listingPhotoUrls({ ...row, createdAt: row.createdAt }),
+        photoUrls: printifyData.get(row.id) ? [printifyData.get(row.id)!.imageUrl] : listingPhotoUrls({ ...row, createdAt: row.createdAt }),
+        sizes: printifyData.get(row.id)?.sizes ?? [],
         bucketId: row.bucketId ? canonicalDesignId(row.bucketId) : `item-${row.id}`,
         id: String(row.id),
         price: Number(row.price),

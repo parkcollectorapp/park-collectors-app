@@ -82,17 +82,36 @@ export async function checkoutSelection(
     }
     return announcementListingKeys.has(`${row.id}:${row.bucket_id}`);
   };
+  // Printify-fulfilled listings (the owner's print-on-demand tees) sell with
+  // a system-supplied Printify mockup, so the seller-uploaded-photo rule is
+  // waived for them exactly as it is for announcement listings. A printify
+  // row in printify_products is the marker. They also always check out on
+  // their own: Printify is the shipper, so there is no shared parcel to
+  // bundle with a seller-shipped item.
+  let printifyListingIds: Set<number> | null = null;
+  const isPrintifyListing = async (row: (typeof rows)[number]) => {
+    if (row.fulfillment_type !== "printify") return false;
+    if (!printifyListingIds) {
+      const { rows: productRows } = await sql.query(
+        "SELECT listing_id FROM printify_products WHERE listing_id=ANY($1::int[])", [ids]);
+      printifyListingIds = new Set((productRows as { listing_id: number }[]).map(r => r.listing_id));
+    }
+    return printifyListingIds.has(row.id);
+  };
   for (const row of rows) {
     if (row.member_id!==seller) throw new MarketplaceError("A bundle must contain listings from the same seller.",400);
     if (row.review_status!=="approved")
       throw new MarketplaceError("Every item needs owner approval before it can be purchased.",409);
+    const printifyRow = await isPrintifyListing(row);
+    if (printifyRow && ids.length>1)
+      throw new MarketplaceError("Print-on-demand tees check out on their own. Remove the other items to buy this tee.",400);
     const photoRequired = new Date(row.created_at) >= SELLER_PHOTO_RULE_STARTED_AT;
     if (photoRequired && (row.photo_source!=="upload" || !Array.isArray(row.photo_ids) || row.photo_ids.length===0)
-        && !(await isAnnouncementListing(row)))
+        && !(await isAnnouncementListing(row)) && !printifyRow)
       throw new MarketplaceError("Every listing needs seller-uploaded photos before it can be purchased.",409);
     if (row.type==="trade" || !["listed","reserved",...(lock?["sold"]:[])].includes(row.status))
       throw new MarketplaceError("Every bundle item must be an approved, available sale listing.",409);
-    if (units>1 && row.bundle_eligible===false)
+    if (units>1 && row.bundle_eligible===false && !printifyRow)
       throw new MarketplaceError("This seller has marked one of these listings as not eligible for bundling. Buy it separately.",409);
     if (ids.length>1 && (!row.seller_zip || row.seller_zip!==rows[0].seller_zip))
       throw new MarketplaceError("Bundle listings must have the same seller ship-from ZIP.",409);

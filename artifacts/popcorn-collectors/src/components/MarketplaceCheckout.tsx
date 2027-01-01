@@ -20,6 +20,7 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
   const [address, setAddress] = useState<MarketplaceDeliveryAddress>({ name: '', line1: '', line2: '', city: '', state: '', postalCode: '', country: 'US' });
   const [email, setEmail] = useState('');
   const [shipping, setShipping] = useState<MarketplaceShippingQuote | null>(null);
+  const [size, setSize] = useState('');
   const [error, setError] = useState('');
   const [guestBusy, setGuestBusy] = useState(false);
   const rate = useQuoteListingShipping(), checkout = useCheckoutListing();
@@ -48,6 +49,8 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
   const busy = rate.isPending || checkout.isPending || guestBusy;
   const isUS = address.country === 'US';
   const primary = lines[0]?.listing ?? listing;
+  const isPrintify = primary.fulfillmentType === 'printify';
+  const printifySizes = primary.sizes ?? [];
   const fixedBundleOffer = Boolean(acceptedBundleOfferCents && bundleListings?.length);
   const selectedIds = new Set(lines.map(l => l.listing.id));
   const locked = lines.some(l => !sellerAllowsBundling(l.listing));
@@ -73,9 +76,10 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
   const calculate = (e: FormEvent) => {
     e.preventDefault(); setError('');
     if (guest && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Enter a valid email for your receipt and private order link.'); return; }
+    if (isPrintify && !size) { setError('Choose a size for your tee first.'); return; }
     const problem = validateCheckoutLines(lines); if (problem) { setError(problem); return; }
     const { routeId, extra } = checkoutRequest(lines);
-    const requestExtra = { ...extra, ...(bundleToken ? { bundleToken } : {}) };
+    const requestExtra = { ...extra, ...(bundleToken ? { bundleToken } : {}), ...(isPrintify ? { size } : {}) };
     if (guest) {
       setGuestBusy(true);
       void fetch(`/api/marketplace/listings/${routeId}/shipping-quote`, {
@@ -96,7 +100,7 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
     const problem = validateCheckoutLines(lines); if (problem) { setError(problem); return; }
     setError('');
     const { routeId, extra } = checkoutRequest(lines);
-    const requestExtra = { ...extra, ...(bundleToken ? { bundleToken } : {}) };
+    const requestExtra = { ...extra, ...(bundleToken ? { bundleToken } : {}), ...(isPrintify ? { size } : {}) };
     if (guest) {
       setGuestBusy(true);
       void fetch(`/api/marketplace/listings/${routeId}/checkout`, {
@@ -132,6 +136,15 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
       {multi && <div className="money-row"><span>Listed subtotal ({units} {units === 1 ? 'unit' : 'units'}, indicative)</span><strong data-testid="text-indicative-subtotal">{centsLabel(listedCents)}</strong></div>}
       <p className="order-meta" data-testid="text-buyer-ship-policy">{BUYER_SHIPPING_POLICY}</p>
       <p className="order-meta">Shipping is calculated before you pay.</p>
+      {isPrintify && <div data-testid="printify-size-picker">
+        <p className="order-meta">This tee is printed to order by Printify after you buy. Pick your size — it is locked to your order when shipping is calculated.</p>
+        <div role="group" aria-label="Tee size" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {printifySizes.map(option => <button key={option} type="button" className={option === size ? 'button-gold' : 'button-quiet'}
+            aria-pressed={option === size} data-testid={`button-size-${option}`}
+            onClick={() => { setSize(option); invalidate(); }}>{option}</button>)}
+        </div>
+        {size && <p className="order-meta" data-testid="text-selected-size">Size: <strong>{size}</strong></p>}
+      </div>}
       {guest && <><label>Email for receipt and order updates<input className="input-night" type="email" required maxLength={320} autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setShipping(null); }} data-testid="input-guest-email" /></label><p className="order-meta">We’ll email a private link to manage delivery and tracking. You can create an app account after purchase instead.</p></>}
       <form className="form-stack" onSubmit={calculate}>
         <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }} className="form-stack">

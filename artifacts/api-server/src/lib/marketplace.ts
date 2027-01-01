@@ -16,6 +16,15 @@ import { verifyShippingQuote, validateDeliveryAddress, assertShippingPaymentMode
 import { SHIPPING_CONFIG } from "./shippingConfig";
 import { logger } from "./logger";
 import { createAutomaticSellerReview } from "./sellerReviews";
+import {
+  PRINTIFY_FULFILLMENT_POLICY, printifyDryRun, printifyFulfillmentEnabled, printifyShopId,
+} from "./printify";
+import { getPrintifyClient, type PrintifyClient } from "./printifyClient";
+import {
+  buildPrintifyOrderRequest, ensurePrintifyOrder, getPrintifyOrderRow, getPrintifyProduct,
+  isPrintifyClientError, isPrintifyPaymentError, sendPrintifyOrderToProduction,
+  snapshotPrintifyOrder, syncPrintifyOrderStatus, updatePrintifyOrder,
+} from "./printifyFulfillment";
 
 // A small injectable database surface also allows transaction-local temporary
 // tables in tests. Production always uses the application's PostgreSQL pool.
@@ -41,7 +50,17 @@ type Order = {
 };
 
 export class Marketplace {
-  constructor(private sql: SqlClient, private stripe: Stripe, private labelProvider?: LabelProvider) {}
+  constructor(private sql: SqlClient, private stripe: Stripe, private labelProvider?: LabelProvider,
+    private printifyClientOverride?: PrintifyClient | null) {}
+
+  /** The injected Printify client (tests), or the env-configured one. */
+  private printifyClient(): PrintifyClient | null {
+    return this.printifyClientOverride !== undefined ? this.printifyClientOverride : getPrintifyClient();
+  }
+
+  private async isPrintifyOrder(id: string): Promise<boolean> {
+    return (await getPrintifyOrderRow(this.sql, id)) !== null;
+  }
 
   private async labelPayment(order: { charge_id: string | null; gross_cents: number }) {
     if (!order.charge_id) throw new MarketplaceError("Verified payment is required for a label.", 409);
@@ -151,7 +170,7 @@ export class Marketplace {
     }
   }
 
-  async checkout(listingId: number, buyerId: string, origin: string, shipping: { quoteToken: string; address: DeliveryAddress; listingIds?:number[]; quantities?:Record<string,number>; bundleToken?:string }, guestEmail?: string) {
+  async checkout(listingId: number, buyerId: string, origin: string, shipping: { quoteToken: string; address: DeliveryAddress; listingIds?:number[]; quantities?:Record<string,number>; bundleToken?:string; size?:string }, guestEmail?: string) {
     // Never allow live platform funds to be automatically paid into the owner's
     // bank while an order is waiting for delivery. Do not change global settings.
     const platform = await this.stripe.accounts.retrieve(null);
@@ -169,12 +188,30 @@ export class Marketplace {
       if (!listing || listing.type === "trade") throw new MarketplaceError("This listing is not available for purchase.", 404);
       if (listing.review_status !== "approved") throw new MarketplaceError("This listing is awaiting owner approval and cannot be purchased.", 409);
       if (listing.member_id === buyerId) throw new MarketplaceError("You cannot buy your own listing.", 400);
-      const sellerShipping = await this.shippingProfile(listing.member_id);
-      if (!sellerShipping.configured) throw new MarketplaceError("The seller must save a return address and package details before checkout.", 409);
-      if (usZip(sellerShipping.returnAddress!.postalCode) !== usZip(listing.seller_zip ?? ""))
-        throw new MarketplaceError("The seller’s saved return ZIP does not match this listing’s ship-from ZIP. The seller must update shipping details before checkout.", 409);
-      const quoteListing = applySellerParcel(listing, selection.rows, sellerShipping.parcel, shipping.quantities);
+      // Printify-fulfilled listings (the owner's print-on-demand tees):
+      // Printify is the shipper, so the seller shipping-profile and
+      // return-ZIP gates do not apply to them, and their signed quote is
+      // verified against the listing exactly as selected (no seller parcel
+      // is applied). Every other gate — approval, own listing, payout
+      // account readiness, manual platform payout schedule — applies to
+      // these listings exactly as it does to normal listings.
+      const isPrintify = listing.fulfillment_type === "printify";
+      const printifyProduct = isPrintify ? await getPrintifyProduct(this.sql, ids[0]) : null;
+      if (isPrintify && !printifyProduct)
+        throw new MarketplaceError("This print-on-demand listing is not fully set up yet. Please try again later.", 409);
+      if (!isPrintify && shipping.size)
+        throw new MarketplaceError("A size can only be chosen for print-on-demand tees.", 400);
+      let quoteListing = listing;
+      if (!isPrintify) {
+        const sellerShipping = await this.shippingProfile(listing.member_id);
+        if (!sellerShipping.configured) throw new MarketplaceError("The seller must save a return address and package details before checkout.", 409);
+        if (usZip(sellerShipping.returnAddress!.postalCode) !== usZip(listing.seller_zip ?? ""))
+          throw new MarketplaceError("The seller’s saved return ZIP does not match this listing’s ship-from ZIP. The seller must update shipping details before checkout.", 409);
+        quoteListing = applySellerParcel(listing, selection.rows, sellerShipping.parcel, shipping.quantities);
+      }
       const shippingQuote = verifyShippingQuote(shipping.quoteToken, quoteListing, buyerId);
+      if (isPrintify && (!shipping.size || shippingQuote.variantSize !== shipping.size))
+        throw new MarketplaceError("Choose a size and calculate shipping again so the size is locked to this order.", 409);
       assertShippingPaymentMode(shippingQuote, testMode);
       const shippingDetails = validateDeliveryAddress(shipping.address, shippingQuote);
       const buyerProfileId = guestEmail ? null : buyerId;
@@ -194,6 +231,7 @@ export class Marketplace {
           if (JSON.stringify(oldQuantities)!==JSON.stringify(items.map(item=>item.quantity??1)) ||
               (Boolean(shipping.bundleToken) || Boolean(oldOrder.bundle_items?.length)) && JSON.stringify(oldLines)!==JSON.stringify(expectedLines) ||
               JSON.stringify(orderListingIds(oldOrder))!==JSON.stringify(ids) || oldOrder.fee_model !== feeModel || oldOrder.shipping_quote?.postalCode !== shippingQuote.postalCode ||
+              oldOrder.shipping_quote?.variantSize !== shippingQuote.variantSize ||
               oldOrder.shipping_cents !== shippingQuote.shippingCents || oldOrder.item_cents !== Math.round(Number(listing.price)*100) || !sameAddress)
             throw new MarketplaceError("An existing checkout uses a different quote or address. Cancel that unpaid reservation in My orders before starting a new one.");
           orderId = existing.id;
@@ -217,8 +255,15 @@ export class Marketplace {
         [orderId,ids[0],buyerProfileId,normalizedGuestEmail,listing.member_id,listing.bucket_id ?? `item-${listingId}`,listing.bucket_name,seller.stripe_account_id,
           amounts.itemCents,amounts.shippingCents,amounts.grossCents,amounts.feeCents,amounts.netCents,
           amounts.platformFeeCents,amounts.processingFeeCents,feeModel,JSON.stringify(shippingQuote),JSON.stringify(shippingDetails),
-          items.reduce((sum,item)=>sum+(item.itemCount??1)*(item.quantity??1),0),SHIPPING_DEADLINE_POLICY.version,
+          items.reduce((sum,item)=>sum+(item.itemCount??1)*(item.quantity??1),0),
+          isPrintify ? PRINTIFY_FULFILLMENT_POLICY : SHIPPING_DEADLINE_POLICY.version,
           JSON.stringify(items),amounts.bundleDiscountCents]);
+        // Printify orders carry their own fulfillment policy so the
+        // ship-by deadline, deadline-restore and unshipped-sale
+        // cancellation-fee logic (all keyed to the ship-five-days policy)
+        // never applies to them; ship_by stays NULL for the same reason.
+        if (isPrintify) await snapshotPrintifyOrder(this.sql, { orderId, listingId: ids[0], size: shipping.size!,
+          quantity: items.find(item=>item.listingId===ids[0])?.quantity ?? 1 });
         for (const item of items) await this.sql.query(`UPDATE listings SET quantity_available=quantity_available-$2,
           status=CASE WHEN quantity_available=$2 THEN 'reserved' ELSE 'listed' END,
           inventory_version=inventory_version+1 WHERE id=$1`,[item.listingId,item.quantity??1]);
@@ -311,14 +356,69 @@ export class Marketplace {
         logger.warn({ orderId: id, err: error }, "Automatic marketplace feedback failed; it will be retried on a later run");
       }
     }
-    return result;
+    // Printify orders ride the same 15-minute sweep (no new cron):
+    // 1. Paid orders whose fulfillment or purchase-time payout is
+    //    incomplete are resumed — every step is idempotent.
+    // 2. Orders Printify has accepted get their status/tracking mirrored
+    //    onto the app order for buyer tracking.
+    // payment_required orders are deliberately NOT retried: they need the
+    // owner to fix Printify billing first. They are counted here (and in
+    // the owner daily report inputs) so they can never sit silently.
+    const printify = { retried: 0, released: 0, synced: 0, paymentRequired: 0, failed: 0 };
+    const { rows: printifyRetries } = await this.sql.query<{ id: string }>(`
+      SELECT o.id FROM marketplace_orders o JOIN printify_orders p ON p.order_id=o.id
+      WHERE o.state='paid' AND o.paid_at IS NOT NULL AND o.charge_id IS NOT NULL
+        AND o.transfer_id IS NULL AND o.refund_id IS NULL
+        AND o.cancellation_reason IS NULL AND o.manual_archived_at IS NULL
+        AND (p.status IN ('creating','on_hold','in_production')
+             OR (p.status='failed' AND p.attempts<5))
+      ORDER BY p.updated_at ASC
+      LIMIT 100`);
+    for (const { id } of printifyRetries) {
+      try {
+        await this.withOrderLock(id, async () => {
+          printify.retried++;
+          await this.fulfillPrintifyOrder(id);
+          if ((await this.order(id)).transfer_id) printify.released++;
+        });
+      } catch (error) {
+        printify.failed++;
+        logger.warn({ orderId: id, err: error }, "Automatic Printify fulfillment retry failed; it will be retried on a later run");
+      }
+    }
+    const { rows: printifySyncs } = await this.sql.query<{ id: string }>(`
+      SELECT o.id FROM marketplace_orders o JOIN printify_orders p ON p.order_id=o.id
+      WHERE p.printify_order_id IS NOT NULL
+        AND p.status NOT IN ('delivered','canceled')
+        AND o.state IN ('paid','released','shipped','delivered')
+      ORDER BY p.updated_at ASC
+      LIMIT 100`);
+    for (const { id } of printifySyncs) {
+      try {
+        await this.withOrderLock(id, async () => {
+          if (await this.syncPrintifyOrder(id)) printify.synced++;
+        });
+      } catch (error) {
+        printify.failed++;
+        logger.warn({ orderId: id, err: error }, "Automatic Printify status sync failed; it will be retried on a later run");
+      }
+    }
+    const { rows: [printifyHeld] } = await this.sql.query<{ n: number }>(
+      "SELECT count(*)::int AS n FROM printify_orders WHERE status='payment_required'");
+    printify.paymentRequired = printifyHeld?.n ?? 0;
+    return { ...result, printify };
   }
 
   async reconcile(id: string) {
     const order = await this.order(id);
     if (!order.checkout_session_id) return;
     if (order.state !== "listed") {
-      if (order.state === "paid") await this.autoPurchaseLabel(id);
+      if (order.state === "paid") {
+        // Re-entry (webhook retry, verify action): Printify orders resume
+        // fulfillment; both paths are idempotent.
+        if (await this.isPrintifyOrder(id)) await this.fulfillPrintifyOrder(id);
+        else await this.autoPurchaseLabel(id);
+      }
       return;
     }
     const session = await this.stripe.checkout.sessions.retrieve(order.checkout_session_id);
@@ -365,7 +465,11 @@ export class Marketplace {
         await enqueueMarketplaceEmails(this.sql, id, "paid");
         await this.sql.query("COMMIT");
       } catch (error) { await this.sql.query("ROLLBACK"); throw error; }
-      await this.autoPurchaseLabel(id);
+      // The fulfillment seam: Printify orders are printed/shipped by
+      // Printify and pay the seller out at purchase; every other order
+      // continues to the automatic EasyPost label purchase, unchanged.
+      if (await this.isPrintifyOrder(id)) await this.fulfillPrintifyOrder(id);
+      else await this.autoPurchaseLabel(id);
     } else if (session.status === "expired") await this.cancelReservation(order);
   }
 
@@ -398,6 +502,117 @@ export class Marketplace {
       await this.sql.query(`UPDATE marketplace_orders SET label_state='needs_action',label_message=$2
         WHERE id=$1 AND label_purchased_at IS NULL AND coalesce(label_state,'') NOT IN ('buying','review','quoted','purchased')`, [id, message]);
     }
+  }
+
+  /**
+   * Printify fulfillment for a paid print-on-demand order, in the owner's
+   * chosen order: Printify first, release second. If Printify fails, no
+   * money moves; if the release fails after Printify succeeded, the buyer
+   * still gets the shirt and the auto-release sweep retries the payout.
+   * Safe to call repeatedly (webhook retries, verify action, sweep): order
+   * creation is adopted via external_id, and the release reuses the
+   * transfer-recovery machinery, so neither can double-fire. Callers hold
+   * the per-order advisory lock (reconcile's callers do).
+   */
+  async fulfillPrintifyOrder(id: string) {
+    const order = await this.order(id);
+    const row = await getPrintifyOrderRow(this.sql, id);
+    if (!row || order.state !== "paid" || order.fulfillment_policy !== PRINTIFY_FULFILLMENT_POLICY) return;
+    if (["canceled", "delivered"].includes(row.status)) return;
+    if (order.transfer_id) { await this.syncPrintifyOrder(id); return; }
+    const product = order.listing_id ? await getPrintifyProduct(this.sql, order.listing_id) : null;
+    if (!product) {
+      await updatePrintifyOrder(this.sql, id, { status: "failed",
+        lastError: "Printify product mapping is missing for this listing; the seed step must be re-run." });
+      return;
+    }
+    if (!printifyFulfillmentEnabled()) {
+      await updatePrintifyOrder(this.sql, id, { status: "on_hold",
+        lastError: "Printify fulfillment is paused by the owner (PRINTIFY_FULFILLMENT_ENABLED=false). No order was placed and no payout was released." });
+      return;
+    }
+    let email = order.buyer_email;
+    let phone: string | null = null;
+    if (order.buyer_id) {
+      const { rows: [profile] } = await this.sql.query<{ email: string; phone: string | null }>(
+        "SELECT email,phone FROM collector_profiles WHERE id=$1", [order.buyer_id]);
+      email = email ?? profile?.email ?? null;
+      phone = profile?.phone ?? null;
+    }
+    if (!email) {
+      await updatePrintifyOrder(this.sql, id, { status: "failed",
+        lastError: "The buyer's email is missing, so Printify cannot send shipment updates." });
+      return;
+    }
+    let request;
+    try {
+      request = buildPrintifyOrderRequest({ order, product, variantId: row.variant_id, quantity: row.quantity, email, phone });
+    } catch (error) {
+      await updatePrintifyOrder(this.sql, id, { status: "failed",
+        lastError: error instanceof Error ? error.message : "Printify order could not be prepared." });
+      return;
+    }
+    if (printifyDryRun()) {
+      await updatePrintifyOrder(this.sql, id, { status: "in_production",
+        lastError: `DRY RUN — no Printify order was placed. Payload: ${JSON.stringify(request)}`.slice(0, 2000) });
+      logger.info({ orderId: id }, "Printify dry run recorded; releasing payout without placing an order");
+      await this.releasePrintifyFunds(await this.order(id));
+      return;
+    }
+    const client = this.printifyClient();
+    const shopId = printifyShopId() ?? product.shop_id;
+    if (!client) {
+      await updatePrintifyOrder(this.sql, id, { status: "on_hold",
+        lastError: "Printify is not configured (PRINTIFY_API_TOKEN is missing), so no order was placed and no payout was released." });
+      return;
+    }
+    try {
+      const ensured = await ensurePrintifyOrder(client, shopId, this.sql, row, request);
+      const sent = await sendPrintifyOrderToProduction(client, shopId, ensured.printifyOrderId);
+      if (sent.kind === "payment_required") {
+        await updatePrintifyOrder(this.sql, id, { status: "payment_required",
+          lastError: "Printify is holding this order unpaid: add a payment method or balance in Printify billing, then re-run fulfillment (order verify or the payout sweep). The payout was NOT released." });
+        logger.warn({ orderId: id, printifyOrderId: ensured.printifyOrderId },
+          "Printify order is waiting on Printify billing; payout held");
+        return;
+      }
+      await updatePrintifyOrder(this.sql, id, { status: sent.status, lastError: null });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Printify request failed.";
+      if (isPrintifyPaymentError(error)) {
+        await updatePrintifyOrder(this.sql, id, { status: "payment_required", lastError: message });
+      } else if (isPrintifyClientError(error)) {
+        await updatePrintifyOrder(this.sql, id, { status: "failed", lastError: message });
+      } else {
+        // Network/5xx: keep the current status so the sweep retries, and
+        // hold the payout until Printify confirms.
+        await updatePrintifyOrder(this.sql, id, { lastError: message });
+      }
+      logger.warn({ orderId: id, err: error }, "Printify fulfillment step failed; payout held for retry or owner review");
+      return;
+    }
+    // Best-effort tracking mirror; a sync failure must not block the payout.
+    try { await this.syncPrintifyOrder(id); }
+    catch (error) { logger.warn({ orderId: id, err: error }, "Printify status sync failed after production send"); }
+    await this.releasePrintifyFunds(await this.order(id));
+  }
+
+  /** Mirror one Printify order's status/tracking onto the app order. */
+  async syncPrintifyOrder(id: string): Promise<string | null> {
+    const client = this.printifyClient();
+    const shopId = printifyShopId();
+    if (!client || !shopId) return null;
+    return syncPrintifyOrderStatus(this.sql, client, shopId, id);
+  }
+
+  /** Release a Printify order's payout at purchase time (seller lock held
+   * exactly as in the delivery-based release path). */
+  private async releasePrintifyFunds(order: Order) {
+    if (order.state !== "paid" || order.transfer_id) return;
+    const key = `market-debt:${order.seller_id}`;
+    await this.sql.query("SELECT pg_advisory_lock(hashtextextended($1,0))", [key]);
+    try { await this.releaseWithSellerLock(await this.order(order.id), { atPurchase: true }); }
+    finally { await this.sql.query("SELECT pg_advisory_unlock(hashtextextended($1,0))", [key]); }
   }
 
   private async cancelReservation(order: Order) {
@@ -552,6 +767,12 @@ export class Marketplace {
   }
 
   private checkShipmentAllowed(order: Order) {
+    if (order.fulfillment_policy === PRINTIFY_FULFILLMENT_POLICY) {
+      // Printify prints and ships these orders; there is no seller label to
+      // quote or buy and no manual "mark shipped" step. Tracking arrives
+      // via the Printify status sync instead.
+      throw new MarketplaceError("This order is fulfilled by Printify.", 409);
+    }
     if (order.cancellation_reason) {
       throw new MarketplaceError("This order is flagged for cancellation or refund review. The owner must verify its Stripe status before shipment.", 409);
     }
@@ -595,9 +816,23 @@ export class Marketplace {
     finally { await this.sql.query("SELECT pg_advisory_unlock(hashtextextended($1,0))", [key]); }
   }
 
-  private async releaseWithSellerLock(order: Order) {
-    await assertNoDeliveryIssue(this.sql,order.id);
-    if (order.state !== "delivered" || !order.charge_id || order.transfer_id) throw new MarketplaceError("Delivery confirmation is required before releasing funds.");
+  private async releaseWithSellerLock(order: Order, options: { atPurchase?: boolean } = {}) {
+    if (options.atPurchase) {
+      // Printify orders only, at purchase time (the owner's explicit
+      // instruction for the two tee listings): the state gate is 'paid'
+      // instead of 'delivered', there is no delivery to have an issue with
+      // yet, and a refunded/canceled order must never pay out. Everything
+      // after this gate — charge verification, transfer recovery,
+      // cancellation-fee deductions, settlement — is the identical code
+      // path the delivery-based release uses.
+      if (order.fulfillment_policy !== PRINTIFY_FULFILLMENT_POLICY ||
+          order.state !== "paid" || !order.charge_id || order.transfer_id ||
+          order.refund_id || order.cancellation_reason)
+        throw new MarketplaceError("This print-on-demand order is not ready for its purchase-time payout.");
+    } else {
+      await assertNoDeliveryIssue(this.sql,order.id);
+      if (order.state !== "delivered" || !order.charge_id || order.transfer_id) throw new MarketplaceError("Delivery confirmation is required before releasing funds.");
+    }
     const charge = await this.stripe.charges.retrieve(order.charge_id);
     if (!charge.paid || charge.refunded || charge.amount_refunded > 0 || charge.disputed || charge.amount !== order.gross_cents) {
       throw new MarketplaceError("A refunded, disputed or unverified payment cannot be released.");
