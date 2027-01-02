@@ -24,10 +24,15 @@ function fakeSetupPrintify() {
     orders,
     createCalls: 0,
     cancelCalls: 0,
+    getOrderCalls: 0,
     createdRequests: [] as PrintifyCreateOrderRequest[],
     nextId: 1,
     createMode: "ok" as "ok" | "refuse",
     cancelMode: "ok" as "ok" | "fail",
+    // When the cancel fails, the order's status at the moment the setup
+    // run re-fetches it (Printify's answer to a refused cancel depends on
+    // where the order actually stands). Null keeps the created status.
+    cancelFailOrderStatus: null as string | null,
   };
   const products: Record<string, PrintifyProduct> = {
     [GROUP_TEE.productId]: {
@@ -73,6 +78,7 @@ function fakeSetupPrintify() {
       return order as never;
     },
     getOrder: async (_shopId, orderId) => {
+      state.getOrderCalls++;
       const order = orders.get(orderId);
       if (!order) throw new PrintifyApiError(404, "order not found");
       return order as never;
@@ -87,8 +93,11 @@ function fakeSetupPrintify() {
     },
     cancelOrder: async (_shopId, orderId) => {
       state.cancelCalls++;
-      if (state.cancelMode === "fail") throw new PrintifyApiError(500, "cancel exploded");
       const order = orders.get(orderId);
+      if (state.cancelMode === "fail") {
+        if (order && state.cancelFailOrderStatus !== null) order.status = state.cancelFailOrderStatus;
+        throw new PrintifyApiError(500, "cancel exploded");
+      }
       if (!order) throw new PrintifyApiError(404, "order not found");
       order.status = "canceled";
       return order as never;
@@ -184,7 +193,8 @@ test("run performs the shop check (create then cancel) and seeds both tees once"
     assert.equal(request.address_to.country, "US");
     assert.deepEqual(report.shopCheck, {
       attempted: true, accepted: true, printifyOrderId: "po_check_1",
-      externalId: "pca-shop-check-1767225600", cancelled: true, error: null,
+      externalId: "pca-shop-check-1767225600", cancelled: true,
+      requiresManualCancel: false, status: null, error: null,
     });
     assert.equal(ctx.printify.state.orders.get("po_check_1")?.status, "canceled");
 
@@ -257,14 +267,52 @@ test("a failed cancellation stops the run and names the Printify order", async (
   const ctx = await setup();
   try {
     ctx.printify.state.cancelMode = "fail";
+    // The order turns out to be in production by the time the run
+    // re-fetches it — not the on-hold state — so the hard stop stands.
+    ctx.printify.state.cancelFailOrderStatus = "in-production";
     const report = await runSetup(ctx);
     assert.equal(report.status, "shop_check_cancellation_failed");
     assert.equal(report.shopCheck?.accepted, true);
     assert.equal(report.shopCheck?.printifyOrderId, "po_check_1");
     assert.equal(report.shopCheck?.cancelled, false);
+    assert.equal(report.shopCheck?.requiresManualCancel, false);
+    assert.equal(report.shopCheck?.status, "in-production");
+    assert.equal(ctx.printify.state.getOrderCalls, 1);
     assert.match(report.shopCheck?.error ?? "", /cancel exploded/);
     assert.equal(report.seed, null);
     assert.equal(await listingCount(ctx), 0);
+  } finally { await teardown(ctx); }
+});
+
+test("a cancellation refused for an on-hold order proceeds to the seed and flags a manual cancel", async () => {
+  const ctx = await setup();
+  try {
+    ctx.printify.state.cancelMode = "fail";
+    // Printify's production behavior (Jan 1, 2027): the API cancel of an
+    // order in the approval window is refused (error 8501) while the
+    // order sits "on-hold" — not in production, not charged — and the
+    // website cancels it instantly.
+    ctx.printify.state.cancelFailOrderStatus = "on-hold";
+    const report = await runSetup(ctx);
+    assert.equal(report.status, "completed_with_manual_cancel_required");
+    assert.equal(report.seedError, null);
+    assert.equal(report.shopCheck?.accepted, true);
+    assert.equal(report.shopCheck?.printifyOrderId, "po_check_1");
+    assert.equal(report.shopCheck?.cancelled, false);
+    assert.equal(report.shopCheck?.requiresManualCancel, true);
+    assert.equal(report.shopCheck?.status, "on-hold");
+    assert.match(report.shopCheck?.error ?? "", /cancel exploded/);
+    assert.equal(ctx.printify.state.getOrderCalls, 1);
+    // The order is untouched in Printify — still on hold, awaiting the
+    // manual cancel the report flags.
+    assert.equal(ctx.printify.state.orders.get("po_check_1")?.status, "on-hold");
+    // …and the seed ran: both tees created.
+    assert.ok(report.seed);
+    assert.deepEqual(report.seed.tees.map(t => [t.productId, t.status]), [
+      [GROUP_TEE.productId, "created"],
+      [APP_TEE.productId, "created"],
+    ]);
+    assert.equal(await listingCount(ctx), 2);
   } finally { await teardown(ctx); }
 });
 

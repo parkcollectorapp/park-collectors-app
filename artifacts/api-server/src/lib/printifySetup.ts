@@ -13,9 +13,13 @@ import { PRINTIFY_TEES, printifyAdminEmail, seedPrintifyTees, type PrintifySeedR
 //      accepts API orders before anything depends on it;
 //   2. the tee seed (src/lib/printifySeed.ts, shared with
 //      scripts/seedPrintifyTees.ts).
-// A refused shop check stops the run before the seed; a created order
-// whose cancellation fails stops it too and names the Printify order id,
-// because that order is real until someone cancels it in Printify.
+// A refused shop check stops the run before the seed. A created order
+// whose API cancellation fails is inspected (see ON_HOLD_ORDER_STATUSES):
+// if Printify still holds it pre-production — the one state where the API
+// refuses cancellation but the website cancels instantly — the run
+// proceeds and flags the order for a manual cancel in Printify; in any
+// other state the run stops and names the Printify order id, because
+// that order is real until someone cancels it in Printify.
 
 export type PrintifySetupProductStatus = {
   productId: string;
@@ -79,12 +83,20 @@ export type PrintifySetupShopCheck = {
   printifyOrderId: string | null;
   externalId: string | null;
   cancelled: boolean;
+  /** True when the API cancel was refused but Printify still holds the
+   * order pre-production (see ON_HOLD_ORDER_STATUSES): the order is not
+   * cancelled and a human must cancel it in the Printify website. */
+  requiresManualCancel: boolean;
+  /** The order's Printify status as fetched after a failed cancellation;
+   * null when no fetch was needed (cancel succeeded) or possible. */
+  status: string | null;
   error: string | null;
 };
 
 export type PrintifySetupReport = {
   status:
     | "ok"
+    | "completed_with_manual_cancel_required"
     | "not_configured"
     | "dry_run_enabled"
     | "shop_check_refused"
@@ -94,6 +106,18 @@ export type PrintifySetupReport = {
   seed: PrintifySeedReport | null;
   seedError: string | null;
 };
+
+/** Printify order statuses for the pre-production approval window — the
+ * order has not been sent to production and Printify has not charged for
+ * it. "pending" is the status a freshly created API order carries (the
+ * fulfillment code maps it to on_hold in printifyFulfillment.ts);
+ * "on-hold" is the same held state under its other API name (the
+ * Printify website's "On hold"). Observed in production (Jan 1, 2027):
+ * the API refuses to cancel such an order (error 8501 "Order status
+ * does not allow cancellation") while cancelling it from the website
+ * works instantly — so this state, and only this state, downgrades a
+ * failed API cancel to a flagged manual cancel instead of a hard stop. */
+const ON_HOLD_ORDER_STATUSES: ReadonlySet<string> = new Set(["on-hold", "pending"]);
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -122,7 +146,8 @@ export async function performPrintifySetup(deps: {
   const groupTee = PRINTIFY_TEES[0];
   const externalId = `pca-shop-check-${Math.floor((deps.now ?? Date.now)() / 1000)}`;
   const shopCheck: PrintifySetupShopCheck = {
-    attempted: true, accepted: false, printifyOrderId: null, externalId, cancelled: false, error: null,
+    attempted: true, accepted: false, printifyOrderId: null, externalId, cancelled: false,
+    requiresManualCancel: false, status: null, error: null,
   };
   let printifyOrderId: string;
   try {
@@ -161,11 +186,28 @@ export async function performPrintifySetup(deps: {
     await client.cancelOrder(shopId, printifyOrderId);
     shopCheck.cancelled = true;
   } catch (error) {
-    // The order exists and will auto-approve in 24 hours unless a human
-    // cancels it in Printify — the report names it so that cannot be
-    // missed, and the seed does not run.
     shopCheck.error = errorText(error);
-    return { status: "shop_check_cancellation_failed", shopCheck, seed: null, seedError: null };
+    // Printify refuses API cancellation for orders it still holds in the
+    // approval window (error 8501), even though the same cancel works
+    // from its website. Fetch the order and look: if it is still in that
+    // on-hold state — not in production, not charged — the seed may
+    // proceed, with the report flagging the order for a manual cancel so
+    // the loose end cannot be missed (it would otherwise auto-approve
+    // in 24 hours). Any other state — in production, fulfilled, unknown,
+    // or a status fetch that itself fails — keeps the hard stop: the
+    // order is real, the report names it, and the seed does not run.
+    let remoteStatus: string | null = null;
+    try {
+      remoteStatus = (await client.getOrder(shopId, printifyOrderId)).status;
+    } catch {
+      remoteStatus = null;
+    }
+    shopCheck.status = remoteStatus;
+    if (remoteStatus !== null && ON_HOLD_ORDER_STATUSES.has(remoteStatus)) {
+      shopCheck.requiresManualCancel = true;
+    } else {
+      return { status: "shop_check_cancellation_failed", shopCheck, seed: null, seedError: null };
+    }
   }
 
   // 2. Seed (idempotent — an already-seeded shop reports its listings).
@@ -173,7 +215,10 @@ export async function performPrintifySetup(deps: {
     const seed = await seedPrintifyTees({
       db, client, shopId, adminEmail: deps.adminEmail, log: deps.log,
     });
-    return { status: "ok", shopCheck, seed, seedError: null };
+    return {
+      status: shopCheck.requiresManualCancel ? "completed_with_manual_cancel_required" : "ok",
+      shopCheck, seed, seedError: null,
+    };
   } catch (error) {
     return { status: "seed_failed", shopCheck, seed: null, seedError: errorText(error) };
   }
