@@ -74,9 +74,11 @@ function fakeSetupPrintify() {
       print_provider_id: 99,
       images: [{ src: "https://example.invalid/trucker-hat.png", is_default: true }],
       variants: [
-        // ONE variant, titled by color alone — the one-size case the
-        // seed's fallbackSize exists for.
-        { id: 310, title: "Black", is_enabled: true },
+        // ONE variant, titled by SIZE alone — "One size" is Printify's
+        // real title for this product (production, Jan 1 2027): no
+        // color segment at all. The seed must take the color from the
+        // hat config's expectedColor and the size from the title.
+        { id: 310, title: "One size", is_enabled: true },
       ],
     },
   };
@@ -147,7 +149,9 @@ function fakeSetupPrintify() {
       return order as never;
     },
   };
-  return { client, state };
+  // `products` is returned alongside the client so a test can retitle
+  // a fixture variant (e.g. the hat's) before running the setup.
+  return { client, state, products };
 }
 
 const TEMP_TABLES = ["collector_profiles", "seller_payout_accounts", "listings"];
@@ -267,9 +271,11 @@ test("run performs the shop check (create then cancel) and seeds both tees and t
     assert.equal(variantCount!.count, 6);
 
     // The hat specifically: exactly one variant row, carrying the
-    // "One size" label (its Printify variant title has no size segment)
-    // and the live variant id; the listing notes are the one-size copy,
-    // not the tees' size-picker copy.
+    // "One size" label (Printify titles its variant by size alone —
+    // "One size", no color segment — and the seed stored the size
+    // from the title and the color from the config) and the live
+    // variant id; the listing notes are the one-size copy, not the
+    // tees' size-picker copy.
     const hat = report.seed.tees.find(t => t.productId === HAT.productId)!;
     const { rows: hatVariants } = await ctx.client.query(
       "SELECT size, variant_id FROM printify_variants WHERE listing_id=$1", [hat.listingId]);
@@ -283,6 +289,41 @@ test("run performs the shop check (create then cancel) and seeds both tees and t
       { tokenPresent: true, shopIdPresent: true, fulfillmentEnabled: true, dryRun: false });
     assert.deepEqual(statusAfter.products.map(p => [p.seeded, p.listingId]),
       listingIds.map(id => [true, id]));
+  } finally { await teardown(ctx); }
+});
+
+test("the hat also seeds when Printify titles its variant by color alone", async () => {
+  const ctx = await setup();
+  try {
+    // The mirror image of the production title: a lone color segment
+    // ("Black") must store the same variant row — size from the hat
+    // config's fallbackSize.
+    ctx.printify.products[HAT.productId]!.variants[0]!.title = "Black";
+    const report = await runSetup(ctx);
+    assert.equal(report.status, "ok");
+    assert.equal(report.seedError, null);
+    assert.ok(report.seed);
+    const hat = report.seed.tees.find(t => t.productId === HAT.productId)!;
+    assert.equal(hat.status, "created");
+    assert.equal(hat.variantCount, 1);
+    const { rows: hatVariants } = await ctx.client.query(
+      "SELECT size, variant_id FROM printify_variants WHERE listing_id=$1", [hat.listingId]);
+    assert.deepEqual(hatVariants, [{ size: "One size", variant_id: 310 }]);
+  } finally { await teardown(ctx); }
+});
+
+test("a genuinely wrong hat color still fails the seed validation", async () => {
+  const ctx = await setup();
+  try {
+    // A lone segment that is neither the fallback size nor the
+    // expected color is read as a color — and rejected with the
+    // established validation message, after the tees have seeded.
+    ctx.printify.products[HAT.productId]!.variants[0]!.title = "Red";
+    const report = await runSetup(ctx);
+    assert.equal(report.status, "seed_failed");
+    assert.match(report.seedError ?? "", /variants are Red, expected only "Black"/);
+    assert.equal(report.seed, null);
+    assert.equal(await listingCount(ctx), 2);
   } finally { await teardown(ctx); }
 });
 

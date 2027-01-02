@@ -34,16 +34,20 @@ export type PrintifySeedProduct = {
   productId: string;
   title: string;
   /** Every enabled variant must be this color — the part of the Printify
-   * variant title before " / ". The seed refuses to run otherwise. */
+   * variant title before " / " (or, for a variant titled by size alone,
+   * this configured color). The seed refuses to run otherwise. */
   expectedColor: string;
   /** Listing notes; defaults to the tee notes (NOTES below). */
   notes?: string;
   /** Size label stored when a variant title carries no size segment
-   * ("Black / S" parses to "S"; a one-size product's variants are titled
-   * by color alone, e.g. "Black"). One-size products set this so the
-   * checkout picker and the signed shipping quote bind to their single,
-   * honest label ("One size") instead of the color name. Tees always
-   * carry a size segment, so this never applies to them. */
+   * ("Black / S" parses to "S"). A one-size product's single variant
+   * can be titled by either segment alone — by color ("Black") or by
+   * size ("One size", which is how Printify actually titles the
+   * trucker hat's variant); parsePrintifyVariantTitle accepts both.
+   * One-size products set this so the checkout picker and the signed
+   * shipping quote bind to their single, honest label ("One size")
+   * instead of the color name. Tees always carry a size segment, so
+   * this never applies to them. */
   fallbackSize?: string;
 };
 
@@ -73,8 +77,9 @@ const HAT_NOTES =
   "after purchase and ship directly from the print provider.";
 
 // The trucker hat (Jeremy, Jan 1 2027): OTTO Cap 39-165 foam trucker,
-// black, ONE variant (one size), the same $27.95. Its Printify variant is
-// titled by color alone, so fallbackSize supplies the size label.
+// black, ONE variant (one size), the same $27.95. Printify titles its
+// single variant by size alone ("One size"), so fallbackSize records
+// that label and the parser takes the color from expectedColor.
 export const PRINTIFY_HAT: PrintifySeedProduct = {
   productId: "6b385dac8eded4ff7608694b",
   title: "Disney Popcorn Bucket Collectors Trucker Hat",
@@ -202,6 +207,37 @@ export type PrintifySeedReport = {
   tees: PrintifySeedTeeResult[];
 };
 
+/**
+ * Split one Printify variant title into the color and size the seed
+ * stores. Printify titles variants "Color / Size" ("Black / S"), but a
+ * one-size product's single variant can be titled by either segment
+ * alone: by color ("Black", the size then comes from the product's
+ * fallbackSize) or by size ("One size" — the trucker hat's actual
+ * title, where the color is the product's configured expectedColor).
+ * A lone segment equal to fallbackSize is therefore read as the size;
+ * any other lone segment is the color, with the size falling back to
+ * fallbackSize or, for products without one, the full title (the
+ * historical behavior). Genuinely wrong colors still surface as a
+ * color the caller's validation rejects.
+ */
+function parsePrintifyVariantTitle(
+  seedProduct: PrintifySeedProduct,
+  title: string,
+): { color: string; size: string } {
+  const segments = title.split(" / ").map(segment => segment.trim());
+  if (segments.length > 1) {
+    return {
+      color: segments[0] ?? "",
+      size: segments.slice(1).join(" / ") || seedProduct.fallbackSize || title.trim(),
+    };
+  }
+  const single = segments[0] ?? "";
+  if (seedProduct.fallbackSize && single === seedProduct.fallbackSize) {
+    return { color: seedProduct.expectedColor, size: single };
+  }
+  return { color: single, size: seedProduct.fallbackSize || title.trim() };
+}
+
 export async function seedPrintifyTees(deps: {
   /** A single connection: reads and the per-tee insert transactions all
    * run on it (the script connects one from the pool; tests pass their
@@ -249,21 +285,18 @@ export async function seedPrintifyTees(deps: {
     const product = await client.getProduct(shopId, seedProduct.productId);
     const enabled = product.variants.filter(variant => variant.is_enabled);
     if (!enabled.length) throw new Error(`Printify product ${seedProduct.productId} has no enabled variants.`);
-    const colors = new Set(enabled.map(variant => variant.title.split(" / ")[0]?.trim()));
+    const parsed = enabled.map(variant => ({
+      ...parsePrintifyVariantTitle(seedProduct, variant.title),
+      variantId: variant.id,
+    }));
+    const colors = new Set(parsed.map(variant => variant.color));
     if (colors.size !== 1 || !colors.has(seedProduct.expectedColor)) {
       throw new Error(
         `Printify product ${seedProduct.productId} variants are ${[...colors].join(", ") || "unknown"}, expected only "${seedProduct.expectedColor}". ` +
         `If the product's color was just changed in Printify, finish that change first, then re-run.`);
     }
-    const variants = enabled
-      .map(variant => ({
-        // "Black / S" -> "S". A variant titled by color alone has no
-        // size segment: one-size products fall back to their configured
-        // label (the hat's "One size"); anything else keeps the
-        // historical fallback of the full variant title.
-        size: variant.title.split(" / ").slice(1).join(" / ").trim() || seedProduct.fallbackSize || variant.title.trim(),
-        variantId: variant.id,
-      }))
+    const variants = parsed
+      .map(({ size, variantId }) => ({ size, variantId }))
       .sort((a, b) => a.size.localeCompare(b.size, undefined, { numeric: true }));
     if (variants.some(variant => !variant.size)) throw new Error(`Could not parse a size from a variant of ${seedProduct.productId}.`);
     const imageUrl = product.images.find(image => image.is_default)?.src ?? product.images[0]?.src;
