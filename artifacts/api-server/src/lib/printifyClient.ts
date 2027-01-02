@@ -51,6 +51,11 @@ export type PrintifyProductVariant = {
 export type PrintifyProduct = {
   id: string;
   title: string;
+  /** Catalog ids of the blank + printer behind this product. Printify
+   * returns them on the product resource; the seed's shipping fallback
+   * needs them to read the provider's catalog shipping profiles. */
+  blueprint_id?: number;
+  print_provider_id?: number;
   variants: PrintifyProductVariant[];
   images: { src: string; variant_ids?: number[]; is_default?: boolean }[];
   [key: string]: unknown;
@@ -63,8 +68,27 @@ export type PrintifyShippingQuoteRequest = {
 };
 
 export type PrintifyShippingMethodCost = {
-  id: number; // 1 = Standard, 2 = Priority, 3 = Express
+  id: number; // 1 = Standard, 2 = Priority, 3 = Printify Express, 4 = Economy
   total_shipping?: number; // cents
+  [key: string]: unknown;
+};
+
+/** One flat-rate shipping profile from the catalog provider shipping
+ * document (GET /catalog/blueprints/{id}/print_providers/{id}/shipping.json):
+ * the variants it covers, the destination countries it serves, and the
+ * first-item / additional-item costs in cents. These are the provider's
+ * published STANDARD rates — the same table the Printify website shows. */
+export type PrintifyShippingProfile = {
+  variant_ids?: number[];
+  countries?: string[];
+  first_item?: { cost?: number; currency?: string };
+  additional_items?: { cost?: number; currency?: string };
+  [key: string]: unknown;
+};
+
+export type PrintifyProviderShipping = {
+  handling_time?: { value?: number; unit?: string };
+  profiles?: PrintifyShippingProfile[];
   [key: string]: unknown;
 };
 
@@ -72,6 +96,7 @@ export interface PrintifyClient {
   listShops(): Promise<{ id: number; title: string }[]>;
   getProduct(shopId: string, productId: string): Promise<PrintifyProduct>;
   calculateShipping(shopId: string, request: PrintifyShippingQuoteRequest): Promise<PrintifyShippingMethodCost[]>;
+  getProviderShipping(blueprintId: number, printProviderId: number): Promise<PrintifyProviderShipping>;
   createOrder(shopId: string, request: PrintifyCreateOrderRequest): Promise<PrintifyOrder>;
   getOrder(shopId: string, orderId: string): Promise<PrintifyOrder>;
   findOrderByExternalId(shopId: string, externalId: string): Promise<PrintifyOrder | null>;
@@ -126,16 +151,39 @@ export function createPrintifyClient(options: {
     getProduct: (shopId, productId) =>
       request("GET", `/shops/${shopId}/products/${productId}.json`),
     calculateShipping: async (shopId, payload) => {
-      const result = await request<{ standard?: PrintifyShippingMethodCost } & Record<string, PrintifyShippingMethodCost>>(
+      const result = await request<Record<string, unknown>>(
         "POST", `/shops/${shopId}/orders/shipping.json`, payload);
       // The shipping endpoint answers with one entry per delivery method,
-      // keyed by method name; normalize to a list with the method id filled
-      // in (1 = Standard per Printify's shipping_method numbering).
-      const ids: Record<string, number> = { standard: 1, priority: 2, express: 3 };
-      return Object.entries(result)
-        .filter(([, value]) => value && typeof value === "object")
-        .map(([key, value]) => ({ ...value, id: ids[key] ?? value.id ?? 0 }));
+      // keyed by method name, and the value is the method's total cost as
+      // a PLAIN INTEGER in cents — `{ "standard": 539, "priority": 1299 }`
+      // — not an object carrying total_shipping. (An earlier version of
+      // this client expected objects and silently dropped every rate,
+      // which is what broke the tee seed on Jan 1, 2027: the endpoint
+      // answered 200 with rates and the seed read nulls.) Accept the
+      // object form too, defensively, in case Printify ever ships it.
+      // Method ids follow Printify's shipping_method numbering; in the
+      // calculator's answer "express" is the legacy name for priority
+      // (method 2) while Printify Express is "printify_express" (3).
+      // Only Standard (1) is consumed today.
+      const ids: Record<string, number> = {
+        standard: 1, priority: 2, express: 2, printify_express: 3, economy: 4,
+      };
+      const methods: PrintifyShippingMethodCost[] = [];
+      for (const [key, value] of Object.entries(result)) {
+        const id = ids[key];
+        if (id === undefined || methods.some(method => method.id === id)) continue;
+        if (typeof value === "number" && Number.isFinite(value)) {
+          methods.push({ id, total_shipping: value });
+        } else if (value && typeof value === "object") {
+          const total = (value as PrintifyShippingMethodCost).total_shipping;
+          if (typeof total === "number" && Number.isFinite(total))
+            methods.push({ ...(value as PrintifyShippingMethodCost), id, total_shipping: total });
+        }
+      }
+      return methods;
     },
+    getProviderShipping: (blueprintId, printProviderId) =>
+      request("GET", `/catalog/blueprints/${blueprintId}/print_providers/${printProviderId}/shipping.json`),
     createOrder: (shopId, payload) => request("POST", `/shops/${shopId}/orders.json`, payload),
     getOrder: (shopId, orderId) => request("GET", `/shops/${shopId}/orders/${orderId}.json`),
     findOrderByExternalId: async (shopId, externalId) => {

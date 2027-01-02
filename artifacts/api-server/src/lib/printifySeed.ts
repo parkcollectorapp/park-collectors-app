@@ -1,5 +1,5 @@
 import type { PoolClient } from "@workspace/db";
-import type { PrintifyClient } from "./printifyClient";
+import type { PrintifyClient, PrintifyProduct } from "./printifyClient";
 
 // Shared seed core for the two Printify print-on-demand tee listings.
 // Used by scripts/seedPrintifyTees.ts (manual runs) and by the internal
@@ -10,8 +10,9 @@ import type { PrintifyClient } from "./printifyClient";
 // itself: the product variants (so sizes/variant ids always match the
 // live Printify product, which matters because the group tee was switched
 // from white to black — seed only AFTER that switch so the black variant
-// ids are captured) and Printify's own shipping calculator (first-item
-// rate, and the additional-item rate derived from a two-item quote).
+// ids are captured) and US standard shipping rates (see
+// captureStandardShipping: Printify's own shipping calculator first, the
+// print provider's published catalog shipping profiles as fallback).
 //
 // Idempotent: a product that already has a printify_products row is
 // reported as alreadySeeded and left untouched. Both listings are created
@@ -61,7 +62,97 @@ export type PrintifySeedTeeResult = {
   variantCount: number;
   shippingFirstCents: number;
   shippingAdditionalCents: number;
+  /** Which Printify source the rates came from on a fresh create
+   * (absent for alreadySeeded, whose rates were captured by the
+   * original run and are simply read back). */
+  shippingSource?: "calculator" | "catalog-profiles";
 };
+
+type CapturedShipping = {
+  firstCents: number;
+  additionalCents: number;
+  source: "calculator" | "catalog-profiles";
+};
+
+/**
+ * US standard shipping for one tee, from Printify itself — never a
+ * hardcoded number. Primary source: Printify's order shipping calculator
+ * (first item from a one-item quote; the additional-item rate is the
+ * two-item quote minus the one-item quote), quoted to a US address.
+ * Fallback, when the calculator yields no standard rate or errors: the
+ * print provider's published catalog shipping profiles for the product's
+ * blueprint + provider, which state first/additional costs directly —
+ * the same rate table the Printify website shows for the product.
+ * Fails loudly, naming BOTH sources' outcomes, when neither yields a
+ * rate.
+ */
+async function captureStandardShipping(deps: {
+  client: PrintifyClient;
+  shopId: string;
+  product: PrintifyProduct;
+  variantId: number;
+  adminEmail: string;
+}): Promise<CapturedShipping> {
+  const { client, shopId, product, variantId } = deps;
+  let calculatorNote: string;
+  try {
+    // A complete address_to: Printify's calculator documentation treats
+    // first_name and address1 as required address fields (the shop
+    // check's order create sends the same full shape). This is a quote,
+    // not an order — nothing is ever sent to the address.
+    const address = {
+      first_name: "Park", last_name: "Collectors", email: deps.adminEmail,
+      address1: "123 Main St", country: "US", region: "GA", city: "Mansfield", zip: "30055",
+    };
+    const standardFor = async (quantity: number) => {
+      const methods = await client.calculateShipping(shopId,
+        { line_items: [{ product_id: product.id, variant_id: variantId, quantity }], address_to: address });
+      return methods.find(method => method.id === 1)?.total_shipping ?? null;
+    };
+    const one = await standardFor(1);
+    const two = await standardFor(2);
+    if (one != null && two != null && two - one >= 0) {
+      return { firstCents: one, additionalCents: two - one, source: "calculator" };
+    }
+    calculatorNote = `calculator returned no usable standard rate (one=${one} two=${two})`;
+  } catch (error) {
+    calculatorNote = `calculator failed: ${error instanceof Error ? error.message : String(error)}`;
+  }
+
+  let catalogNote: string;
+  const blueprintId = product.blueprint_id;
+  const printProviderId = product.print_provider_id;
+  if (typeof blueprintId !== "number" || typeof printProviderId !== "number") {
+    catalogNote = "the product resource carries no blueprint_id/print_provider_id to look the profiles up with";
+  } else {
+    try {
+      const shipping = await client.getProviderShipping(blueprintId, printProviderId);
+      const usProfiles = (shipping.profiles ?? []).filter(profile => (profile.countries ?? []).includes("US"));
+      // Prefer the profile that names this variant; then a profile with
+      // no variant list (it covers every variant); then the first US
+      // profile — Printify splits profiles by country group, and the US
+      // group is the rate the app charges (US-only shipping in v1).
+      const profile =
+        usProfiles.find(candidate => (candidate.variant_ids ?? []).includes(variantId)) ??
+        usProfiles.find(candidate => !(candidate.variant_ids?.length)) ??
+        usProfiles[0];
+      const first = profile?.first_item;
+      const additional = profile?.additional_items;
+      if (profile && typeof first?.cost === "number" && first.cost > 0 &&
+          typeof additional?.cost === "number" && additional.cost >= 0 &&
+          (first.currency === undefined || first.currency === "USD") &&
+          (additional.currency === undefined || additional.currency === "USD")) {
+        return { firstCents: first.cost, additionalCents: additional.cost, source: "catalog-profiles" };
+      }
+      catalogNote = `no usable US profile among ${shipping.profiles?.length ?? 0} catalog profiles ` +
+        `for blueprint ${blueprintId} / print provider ${printProviderId}`;
+    } catch (error) {
+      catalogNote = `catalog profiles failed: ${error instanceof Error ? error.message : String(error)}`;
+    }
+  }
+  throw new Error(
+    `Printify returned no standard shipping rate for ${product.id} from either source — ${calculatorNote}; ${catalogNote}.`);
+}
 
 export type PrintifySeedReport = {
   tees: PrintifySeedTeeResult[];
@@ -130,24 +221,12 @@ export async function seedPrintifyTees(deps: {
     const imageUrl = product.images.find(image => image.is_default)?.src ?? product.images[0]?.src;
     if (!imageUrl) throw new Error(`Printify product ${tee.productId} has no image.`);
 
-    const lineItem = { product_id: tee.productId, variant_id: variants[0]!.variantId };
-    const address = { country: "US", region: "GA", city: "Mansfield", zip: "30055" };
-    const standardFor = async (quantity: number) => {
-      const methods = await client.calculateShipping(shopId,
-        { line_items: [{ ...lineItem, quantity }], address_to: address });
-      return methods.find(method => method.id === 1)?.total_shipping ?? null;
-    };
-    const oneStandard = await standardFor(1);
-    const twoStandard = await standardFor(2);
-    if (oneStandard == null || twoStandard == null) {
-      throw new Error(`Printify returned no standard shipping rate for ${tee.productId}: one=${oneStandard} two=${twoStandard}.`);
-    }
-    const firstCents = oneStandard;
-    const additionalCents = twoStandard - oneStandard;
-    if (additionalCents < 0) {
-      throw new Error(`Unexpected Printify standard shipping for ${tee.productId}: one=${oneStandard} two=${twoStandard}.`);
-    }
-    log(`${tee.title}: sizes ${variants.map(v => v.size).join(", ")}; shipping first=${firstCents} additional=${additionalCents} (cents).`);
+    const shipping = await captureStandardShipping({
+      client, shopId, product, variantId: variants[0]!.variantId, adminEmail,
+    });
+    const firstCents = shipping.firstCents;
+    const additionalCents = shipping.additionalCents;
+    log(`${tee.title}: sizes ${variants.map(v => v.size).join(", ")}; shipping first=${firstCents} additional=${additionalCents} (cents, via ${shipping.source}).`);
 
     try {
       await db.query("BEGIN");
@@ -179,6 +258,7 @@ export async function seedPrintifyTees(deps: {
         variantCount: variants.length,
         shippingFirstCents: firstCents,
         shippingAdditionalCents: additionalCents,
+        shippingSource: shipping.source,
       });
     } catch (error) {
       await db.query("ROLLBACK");

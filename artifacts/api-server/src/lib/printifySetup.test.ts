@@ -29,6 +29,13 @@ function fakeSetupPrintify() {
     nextId: 1,
     createMode: "ok" as "ok" | "refuse",
     cancelMode: "ok" as "ok" | "fail",
+    // Shipping capture: "ok" answers the calculator normally; "empty"
+    // answers with no methods at all and "throw" fails the call, both
+    // sending the seed to its catalog-profiles fallback. "empty" catalog
+    // mode makes the fallback find no profiles either.
+    shippingMode: "ok" as "ok" | "empty" | "throw",
+    catalogMode: "ok" as "ok" | "empty",
+    providerShippingCalls: [] as [number, number][],
     // When the cancel fails, the order's status at the moment the setup
     // run re-fetches it (Printify's answer to a refused cancel depends on
     // where the order actually stands). Null keeps the created status.
@@ -38,6 +45,8 @@ function fakeSetupPrintify() {
     [GROUP_TEE.productId]: {
       id: GROUP_TEE.productId,
       title: GROUP_TEE.title,
+      blueprint_id: 12,
+      print_provider_id: 99,
       images: [{ src: "https://example.invalid/group-tee.png", is_default: true }],
       variants: [
         { id: 110, title: "Black / S", is_enabled: true },
@@ -49,6 +58,8 @@ function fakeSetupPrintify() {
     [APP_TEE.productId]: {
       id: APP_TEE.productId,
       title: APP_TEE.title,
+      blueprint_id: 12,
+      print_provider_id: 99,
       images: [{ src: "https://example.invalid/app-tee.png", is_default: true }],
       variants: [
         { id: 210, title: "Black / S", is_enabled: true },
@@ -65,9 +76,29 @@ function fakeSetupPrintify() {
     },
     // One item = 539, two items = 739, so the seed derives
     // first=539 / additional=200.
-    calculateShipping: async (_shopId, request) => [
-      { id: 1, total_shipping: 339 + 200 * (request.line_items[0]?.quantity ?? 1) },
-    ],
+    calculateShipping: async (_shopId, request) => {
+      if (state.shippingMode === "empty") return [];
+      if (state.shippingMode === "throw")
+        throw new PrintifyApiError(422, JSON.stringify({ errors: { address_to: ["The address is incomplete."] } }));
+      return [{ id: 1, total_shipping: 339 + 200 * (request.line_items[0]?.quantity ?? 1) }];
+    },
+    // Catalog shipping profiles for blueprint 12 / provider 99. The US
+    // profile's rates (475/240) deliberately differ from the calculator's
+    // (539/200) so tests can tell which source the seed used; a CA-only
+    // profile sits in front of it to prove country selection.
+    getProviderShipping: async (blueprintId, printProviderId) => {
+      state.providerShippingCalls.push([blueprintId, printProviderId]);
+      if (state.catalogMode === "empty") return { profiles: [] };
+      return {
+        handling_time: { value: 3, unit: "day" },
+        profiles: [
+          { variant_ids: [110, 111, 112, 210, 211], countries: ["CA"],
+            first_item: { cost: 799, currency: "USD" }, additional_items: { cost: 300, currency: "USD" } },
+          { variant_ids: [110, 111, 112, 210, 211], countries: ["US"],
+            first_item: { cost: 475, currency: "USD" }, additional_items: { cost: 240, currency: "USD" } },
+        ],
+      };
+    },
     createOrder: async (_shopId, request) => {
       state.createCalls++;
       state.createdRequests.push(request);
@@ -201,10 +232,12 @@ test("run performs the shop check (create then cancel) and seeds both tees once"
     // Seed: both tees created with the live variants (disabled 2XL
     // excluded) and the derived shipping rates.
     assert.ok(report.seed);
-    assert.deepEqual(report.seed.tees.map(t => [t.productId, t.status, t.variantCount, t.shippingFirstCents, t.shippingAdditionalCents]), [
-      [GROUP_TEE.productId, "created", 3, 539, 200],
-      [APP_TEE.productId, "created", 2, 539, 200],
+    assert.deepEqual(report.seed.tees.map(t => [t.productId, t.status, t.variantCount, t.shippingFirstCents, t.shippingAdditionalCents, t.shippingSource]), [
+      [GROUP_TEE.productId, "created", 3, 539, 200, "calculator"],
+      [APP_TEE.productId, "created", 2, 539, 200, "calculator"],
     ]);
+    // The calculator answered, so the catalog fallback was never read.
+    assert.deepEqual(ctx.printify.state.providerShippingCalls, []);
     const listingIds = report.seed.tees.map(t => t.listingId);
     assert.equal(new Set(listingIds).size, 2);
     const { rows: listings } = await ctx.client.query(
@@ -313,6 +346,55 @@ test("a cancellation refused for an on-hold order proceeds to the seed and flags
       [APP_TEE.productId, "created"],
     ]);
     assert.equal(await listingCount(ctx), 2);
+  } finally { await teardown(ctx); }
+});
+
+test("seed falls back to catalog shipping profiles when the calculator returns no standard rate", async () => {
+  const ctx = await setup();
+  try {
+    ctx.printify.state.shippingMode = "empty";
+    const report = await runSetup(ctx);
+    assert.equal(report.status, "ok");
+    assert.ok(report.seed);
+    // The catalog US profile's rates (475/240), not the calculator's —
+    // looked up once per tee via the products' blueprint/provider ids.
+    assert.deepEqual(report.seed.tees.map(t => [t.productId, t.status, t.shippingFirstCents, t.shippingAdditionalCents, t.shippingSource]), [
+      [GROUP_TEE.productId, "created", 475, 240, "catalog-profiles"],
+      [APP_TEE.productId, "created", 475, 240, "catalog-profiles"],
+    ]);
+    assert.deepEqual(ctx.printify.state.providerShippingCalls, [[12, 99], [12, 99]]);
+    assert.equal(await listingCount(ctx), 2);
+  } finally { await teardown(ctx); }
+});
+
+test("seed falls back to catalog shipping profiles when the calculator errors", async () => {
+  const ctx = await setup();
+  try {
+    ctx.printify.state.shippingMode = "throw";
+    const report = await runSetup(ctx);
+    assert.equal(report.status, "ok");
+    assert.ok(report.seed);
+    assert.deepEqual(report.seed.tees.map(t => [t.shippingFirstCents, t.shippingAdditionalCents, t.shippingSource]), [
+      [475, 240, "catalog-profiles"],
+      [475, 240, "catalog-profiles"],
+    ]);
+    assert.equal(await listingCount(ctx), 2);
+  } finally { await teardown(ctx); }
+});
+
+test("seed fails loudly when neither the calculator nor the catalog profiles yield a rate", async () => {
+  const ctx = await setup();
+  try {
+    ctx.printify.state.shippingMode = "empty";
+    ctx.printify.state.catalogMode = "empty";
+    const report = await runSetup(ctx);
+    assert.equal(report.status, "seed_failed");
+    assert.equal(report.seed, null);
+    // The error names both sources and what each one said.
+    assert.match(report.seedError ?? "", /no standard shipping rate/);
+    assert.match(report.seedError ?? "", /calculator returned no usable standard rate \(one=null two=null\)/);
+    assert.match(report.seedError ?? "", /no usable US profile among 0 catalog profiles/);
+    assert.equal(await listingCount(ctx), 0);
   } finally { await teardown(ctx); }
 });
 

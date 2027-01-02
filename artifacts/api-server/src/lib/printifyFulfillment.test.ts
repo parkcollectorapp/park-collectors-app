@@ -29,6 +29,7 @@ function fakePrintify() {
     listShops: async () => [{ id: 30328968, title: "Fixture shop" }],
     getProduct: async () => { throw new Error("not used in these tests"); },
     calculateShipping: async () => [{ id: 1, total_shipping: 539 }],
+    getProviderShipping: async () => ({ profiles: [] }),
     createOrder: async (_shopId, request) => {
       state.createCalls++;
       if ([...orders.values()].some(order => order.external_id === request.external_id))
