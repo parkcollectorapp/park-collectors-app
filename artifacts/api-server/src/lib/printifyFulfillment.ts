@@ -17,6 +17,39 @@ import {
 
 type SqlClient = Pick<PoolClient, "query">;
 
+/**
+ * The app keeps an extra $1.00 per shirt on Printify-fulfilled orders
+ * (owner's direction, Jan 1, 2027), on top of the standard marketplace
+ * fees ($5.00 per item + 2.99% + $0.30). Checkout folds it into the
+ * order's platform fee — see withPrintifyAppFee — so the recorded fee
+ * breakdown and the purchase-time payout (which releases net_cents)
+ * both reflect it. Seller-shipped orders never pass through that code.
+ */
+export const PRINTIFY_APP_FEE_CENTS_PER_ITEM = 100;
+
+/**
+ * Add the per-shirt app fee to a Printify order's checkout amounts:
+ * platform fee and total fee grow by $1.00 × quantity, net drops by the
+ * same. Pure and total-preserving (gross never changes — the buyer pays
+ * the same; the seller's payout is what shrinks). The quantity is the
+ * number of shirts on the order, i.e. the printify_orders quantity the
+ * checkout snapshots.
+ */
+export function withPrintifyAppFee<T extends { platformFeeCents: number; feeCents: number; netCents: number }>(
+  amounts: T, quantity: number,
+): T {
+  if (!Number.isSafeInteger(quantity) || quantity < 1)
+    throw new MarketplaceError("A print-on-demand order must contain at least one shirt.", 400);
+  const appFeeCents = PRINTIFY_APP_FEE_CENTS_PER_ITEM * quantity;
+  const netCents = amounts.netCents - appFeeCents;
+  if (netCents <= 0)
+    throw new MarketplaceError("The sale total must cover the platform fee, the per-shirt app fee and the processing fee.", 400);
+  return { ...amounts,
+    platformFeeCents: amounts.platformFeeCents + appFeeCents,
+    feeCents: amounts.feeCents + appFeeCents,
+    netCents };
+}
+
 export type PrintifyProductRow = {
   listing_id: number;
   shop_id: string;

@@ -199,12 +199,13 @@ async function setupWithClient(client: PoolClient) {
   return { client, market, printify, stripeState: stripeFake.state };
 }
 
-async function buyTee(ctx: Awaited<ReturnType<typeof setup>>, size = "M") {
-  const selection = await checkoutSelection(ctx.client, 101, "buyer", undefined, false);
+async function buyTee(ctx: Awaited<ReturnType<typeof setup>>, size = "M", quantity = 1) {
+  const quantities = quantity > 1 ? { "101": quantity } : undefined;
+  const selection = await checkoutSelection(ctx.client, 101, "buyer", undefined, false, quantities);
   const quote = createPrintifyShippingQuote(selection.listing, "buyer", {
-    postalCode: ADDRESS.postalCode, country: "US", size, quantity: 1, firstCents: 539, additionalCents: 200 });
+    postalCode: ADDRESS.postalCode, country: "US", size, quantity, firstCents: 539, additionalCents: 200 });
   const link = await ctx.market.checkout(101, "buyer", "https://example.invalid",
-    { quoteToken: quote.quoteToken, address: ADDRESS, size });
+    { quoteToken: quote.quoteToken, address: ADDRESS, size, ...(quantities ? { quantities } : {}) });
   const { rows: [order] } = await ctx.client.query(
     "SELECT * FROM marketplace_orders WHERE listing_id=101 ORDER BY created_at DESC LIMIT 1");
   return { link, order };
@@ -287,12 +288,49 @@ test("payment creates exactly one Printify order and releases the payout once, a
     assert.equal(ctx.printify.state.sendCalls, 1, "sent to production exactly once");
     assert.equal(ctx.stripeState.transfers.length, 1, "exactly one seller transfer");
     assert.equal(ctx.stripeState.transfers[0]!.amount, saved.net_cents);
+    // Fee breakdown for one $27.95 shirt + $5.39 shipping (gross 3334):
+    // standard fees are $5.00 platform + $1.30 processing (2.99% + $0.30)
+    // = 630, and the app keeps an extra $1.00 for the shirt, folded into
+    // the platform fee — so the seller releases 3334 − 730 = 2604, not
+    // the 2704 the standard fees alone would leave.
+    assert.equal(saved.gross_cents, 3334);
+    assert.equal(saved.platform_fee_cents, 600);
+    assert.equal(saved.processing_fee_cents, 130);
+    assert.equal(saved.fee_cents, 730);
+    assert.equal(saved.net_cents, 2604);
+    assert.equal(ctx.stripeState.transfers[0]!.amount, 2604);
     const { rows: [snapshot] } = await ctx.client.query("SELECT * FROM printify_orders WHERE order_id=$1", [order.id]);
     assert.equal(snapshot.status, "in_production");
     assert.ok(snapshot.printify_order_id);
     const remote = [...ctx.printify.state.orders.values()][0]!;
     assert.equal(remote.external_id, `pca-${order.id}`);
     assert.deepEqual((remote.line_items as Array<{ variant_id: number }>).map(item => item.variant_id), [111]);
+  } finally { await teardown(ctx); }
+});
+
+test("a two-shirt order keeps $2.00 extra for the app ($1.00 per shirt)", async () => {
+  const ctx = await setup();
+  try {
+    const { order } = await buyTee(ctx, "M", 2);
+    await payOrder(ctx, order);
+    const saved = await ctx.market.order(order.id);
+    assert.equal(saved.state, "released");
+    // Two shirts: items 5590 + shipping 739 (539 first + 200 additional)
+    // = gross 6329. Standard fees: $5.00 × 2 platform + $2.19 processing
+    // = 1219, which alone would release 5110. The per-shirt app fee
+    // takes another 200, so the recorded platform fee is 1200 and the
+    // seller releases 4910.
+    assert.equal(saved.gross_cents, 6329);
+    assert.equal(saved.platform_fee_cents, 1200);
+    assert.equal(saved.processing_fee_cents, 219);
+    assert.equal(saved.fee_cents, 1419);
+    assert.equal(saved.net_cents, 4910);
+    assert.equal(ctx.stripeState.transfers.length, 1, "exactly one seller transfer");
+    assert.equal(ctx.stripeState.transfers[0]!.amount, 4910);
+    const { rows: [snapshot] } = await ctx.client.query("SELECT * FROM printify_orders WHERE order_id=$1", [order.id]);
+    assert.equal(snapshot.quantity, 2, "the app fee scales with the shirt count on the order");
+    const remote = [...ctx.printify.state.orders.values()][0]!;
+    assert.deepEqual((remote.line_items as Array<{ quantity: number }>).map(item => item.quantity), [2]);
   } finally { await teardown(ctx); }
 });
 

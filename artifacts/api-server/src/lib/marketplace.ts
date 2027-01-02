@@ -23,7 +23,7 @@ import { getPrintifyClient, type PrintifyClient } from "./printifyClient";
 import {
   buildPrintifyOrderRequest, ensurePrintifyOrder, getPrintifyOrderRow, getPrintifyProduct,
   isPrintifyClientError, isPrintifyPaymentError, sendPrintifyOrderToProduction,
-  snapshotPrintifyOrder, syncPrintifyOrderStatus, updatePrintifyOrder,
+  snapshotPrintifyOrder, syncPrintifyOrderStatus, updatePrintifyOrder, withPrintifyAppFee,
 } from "./printifyFulfillment";
 
 // A small injectable database surface also allows transaction-local temporary
@@ -244,9 +244,17 @@ export class Marketplace {
         const payout = await this.payoutStatus(listing.member_id);
         if (!payout.ready) throw new MarketplaceError("The seller must finish Stripe payout onboarding before this listing can be purchased.");
         const { rows: [seller] } = await this.sql.query("SELECT stripe_account_id FROM seller_payout_accounts WHERE member_id=$1", [listing.member_id]);
-        const amounts = bundled ? bundleAmounts(items,shippingQuote.shippingCents) : {...saleAmounts(listing.price, shippingQuote.shippingCents / 100, {
+        const baseAmounts = bundled ? bundleAmounts(items,shippingQuote.shippingCents) : {...saleAmounts(listing.price, shippingQuote.shippingCents / 100, {
           productCategory: listing.product_category, saleUnit: listing.sale_unit, itemCount: listing.item_count,
         }),bundleDiscountCents:0};
+        // Printify-fulfilled orders keep an extra $1.00 per shirt for the
+        // app, folded into the platform fee before the order row is
+        // written, so the recorded breakdown and the purchase-time
+        // payout both carry it. The quantity is the shirt count the
+        // Printify snapshot below produces. Seller-shipped orders use
+        // baseAmounts untouched.
+        const printifyQuantity = items.find(item=>item.listingId===ids[0])?.quantity ?? 1;
+        const amounts = isPrintify ? withPrintifyAppFee(baseAmounts, printifyQuantity) : baseAmounts;
         orderId = randomUUID();
         await this.sql.query(`INSERT INTO marketplace_orders
           (id,listing_id,buyer_id,buyer_email,seller_id,bucket_id,bucket_name,seller_account_id,item_cents,shipping_cents,gross_cents,fee_cents,net_cents,
@@ -263,7 +271,7 @@ export class Marketplace {
         // cancellation-fee logic (all keyed to the ship-five-days policy)
         // never applies to them; ship_by stays NULL for the same reason.
         if (isPrintify) await snapshotPrintifyOrder(this.sql, { orderId, listingId: ids[0], size: shipping.size!,
-          quantity: items.find(item=>item.listingId===ids[0])?.quantity ?? 1 });
+          quantity: printifyQuantity });
         for (const item of items) await this.sql.query(`UPDATE listings SET quantity_available=quantity_available-$2,
           status=CASE WHEN quantity_available=$2 THEN 'reserved' ELSE 'listed' END,
           inventory_version=inventory_version+1 WHERE id=$1`,[item.listingId,item.quantity??1]);
