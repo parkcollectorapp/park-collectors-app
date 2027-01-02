@@ -1,10 +1,12 @@
 import type { PoolClient } from "@workspace/db";
 import type { PrintifyClient, PrintifyProduct } from "./printifyClient";
 
-// Shared seed core for the two Printify print-on-demand tee listings.
-// Used by scripts/seedPrintifyTees.ts (manual runs) and by the internal
-// printify-setup job (src/lib/printifySetup.ts), so both paths create the
-// listings in exactly the same way.
+// Shared seed core for the Printify print-on-demand listings: the two
+// tees and the trucker hat. Used by scripts/seedPrintifyTees.ts (manual
+// runs) and by the internal printify-setup job
+// (src/lib/printifySetup.ts), so both paths create the listings in
+// exactly the same way. (The seedPrintifyTees name predates the hat and
+// is kept so both callers stay untouched.)
 //
 // Everything the seed needs beyond the database comes from Printify
 // itself: the product variants (so sizes/variant ids always match the
@@ -15,7 +17,7 @@ import type { PrintifyClient, PrintifyProduct } from "./printifyClient";
 // print provider's published catalog shipping profiles as fallback).
 //
 // Idempotent: a product that already has a printify_products row is
-// reported as alreadySeeded and left untouched. Both listings are created
+// reported as alreadySeeded and left untouched. Every listing is created
 // for the owner profile resolved from the admin email. Preconditions fail
 // loudly (thrown errors): the owner profile must exist and be
 // group-confirmed, and a seller_payout_accounts row must exist (checkout
@@ -23,14 +25,33 @@ import type { PrintifyClient, PrintifyProduct } from "./printifyClient";
 // other listing).
 
 export const PRINTIFY_SHOP_ID_DEFAULT = "30328968";
+/** Every seeded product sells at the same $27.95. */
 export const PRINTIFY_TEE_PRICE = "27.95";
 export const PRINTIFY_TEE_QUANTITY_AVAILABLE = 999;
+
+/** One product the seed knows how to list. */
+export type PrintifySeedProduct = {
+  productId: string;
+  title: string;
+  /** Every enabled variant must be this color — the part of the Printify
+   * variant title before " / ". The seed refuses to run otherwise. */
+  expectedColor: string;
+  /** Listing notes; defaults to the tee notes (NOTES below). */
+  notes?: string;
+  /** Size label stored when a variant title carries no size segment
+   * ("Black / S" parses to "S"; a one-size product's variants are titled
+   * by color alone, e.g. "Black"). One-size products set this so the
+   * checkout picker and the signed shipping quote bind to their single,
+   * honest label ("One size") instead of the color name. Tees always
+   * carry a size segment, so this never applies to them. */
+  fallbackSize?: string;
+};
 
 // Both tees are BLACK (Jeremy, Jan 1 2027). The group tee's Printify
 // product was originally created on a white shirt and is switched to black
 // separately; the variant capture below reads whatever variants the product
 // has when this runs, so run it after the switch.
-export const PRINTIFY_TEES = [
+export const PRINTIFY_TEES: readonly PrintifySeedProduct[] = [
   {
     productId: "6b381b2c0a58829a600f6b5e",
     title: "Disney Popcorn Bucket Collectors Group Tee",
@@ -41,11 +62,31 @@ export const PRINTIFY_TEES = [
     title: "The Park Collectors App Tee",
     expectedColor: "Black",
   },
-] as const;
+];
 
 const NOTES =
   "Printed to order and shipped by Printify. Choose your size at checkout; " +
   "orders are printed after purchase and ship directly from the print provider.";
+
+const HAT_NOTES =
+  "Printed to order and shipped by Printify. One size; orders are printed " +
+  "after purchase and ship directly from the print provider.";
+
+// The trucker hat (Jeremy, Jan 1 2027): OTTO Cap 39-165 foam trucker,
+// black, ONE variant (one size), the same $27.95. Its Printify variant is
+// titled by color alone, so fallbackSize supplies the size label.
+export const PRINTIFY_HAT: PrintifySeedProduct = {
+  productId: "6b385dac8eded4ff7608694b",
+  title: "Disney Popcorn Bucket Collectors Trucker Hat",
+  expectedColor: "Black",
+  notes: HAT_NOTES,
+  fallbackSize: "One size",
+};
+
+/** Every product the seed lists: the tees, then the hat. The setup job's
+ * shop check still runs against PRINTIFY_TEES[0]; the seed loop and the
+ * setup status cover all of these. */
+export const PRINTIFY_PRODUCTS: readonly PrintifySeedProduct[] = [...PRINTIFY_TEES, PRINTIFY_HAT];
 
 /** The seller email the seed resolves, mirroring the seed script and the
  * announcement monitor: POPCORN_ADMIN_EMAIL, falling back to the owner's
@@ -75,7 +116,7 @@ type CapturedShipping = {
 };
 
 /**
- * US standard shipping for one tee, from Printify itself — never a
+ * US standard shipping for one product, from Printify itself — never a
  * hardcoded number. Primary source: Printify's order shipping calculator
  * (first item from a one-item quote; the additional-item rate is the
  * two-item quote minus the one-item quote), quoted to a US address.
@@ -155,6 +196,9 @@ async function captureStandardShipping(deps: {
 }
 
 export type PrintifySeedReport = {
+  /** One entry per seeded product, in PRINTIFY_PRODUCTS order — the two
+   * tees and the hat. (The field name predates the hat; it is the setup
+   * report's established shape and the internal caller reads it as-is.) */
   tees: PrintifySeedTeeResult[];
 };
 
@@ -181,19 +225,19 @@ export async function seedPrintifyTees(deps: {
   if (!payout) throw new Error("No seller_payout_accounts row for the owner — complete seller onboarding first, or checkout will block these listings.");
 
   const tees: PrintifySeedTeeResult[] = [];
-  for (const tee of PRINTIFY_TEES) {
+  for (const seedProduct of PRINTIFY_PRODUCTS) {
     const { rows: [existing] } = await db.query<{
       listing_id: number; shipping_first_cents: number; shipping_additional_cents: number;
     }>(
       "SELECT listing_id, shipping_first_cents, shipping_additional_cents FROM printify_products WHERE shop_id=$1 AND product_id=$2",
-      [shopId, tee.productId]);
+      [shopId, seedProduct.productId]);
     if (existing) {
       const { rows: [count] } = await db.query<{ count: number }>(
         "SELECT count(*)::int AS count FROM printify_variants WHERE listing_id=$1", [existing.listing_id]);
-      log(`SKIP ${tee.title}: already seeded as listing ${existing.listing_id}.`);
+      log(`SKIP ${seedProduct.title}: already seeded as listing ${existing.listing_id}.`);
       tees.push({
-        productId: tee.productId,
-        title: tee.title,
+        productId: seedProduct.productId,
+        title: seedProduct.title,
         status: "alreadySeeded",
         listingId: existing.listing_id,
         variantCount: count?.count ?? 0,
@@ -202,31 +246,35 @@ export async function seedPrintifyTees(deps: {
       });
       continue;
     }
-    const product = await client.getProduct(shopId, tee.productId);
+    const product = await client.getProduct(shopId, seedProduct.productId);
     const enabled = product.variants.filter(variant => variant.is_enabled);
-    if (!enabled.length) throw new Error(`Printify product ${tee.productId} has no enabled variants.`);
+    if (!enabled.length) throw new Error(`Printify product ${seedProduct.productId} has no enabled variants.`);
     const colors = new Set(enabled.map(variant => variant.title.split(" / ")[0]?.trim()));
-    if (colors.size !== 1 || !colors.has(tee.expectedColor)) {
+    if (colors.size !== 1 || !colors.has(seedProduct.expectedColor)) {
       throw new Error(
-        `Printify product ${tee.productId} variants are ${[...colors].join(", ") || "unknown"}, expected only "${tee.expectedColor}". ` +
-        `If the shirt color was just changed in Printify, finish that change first, then re-run.`);
+        `Printify product ${seedProduct.productId} variants are ${[...colors].join(", ") || "unknown"}, expected only "${seedProduct.expectedColor}". ` +
+        `If the product's color was just changed in Printify, finish that change first, then re-run.`);
     }
     const variants = enabled
       .map(variant => ({
-        size: variant.title.split(" / ").slice(1).join(" / ").trim() || variant.title.trim(),
+        // "Black / S" -> "S". A variant titled by color alone has no
+        // size segment: one-size products fall back to their configured
+        // label (the hat's "One size"); anything else keeps the
+        // historical fallback of the full variant title.
+        size: variant.title.split(" / ").slice(1).join(" / ").trim() || seedProduct.fallbackSize || variant.title.trim(),
         variantId: variant.id,
       }))
       .sort((a, b) => a.size.localeCompare(b.size, undefined, { numeric: true }));
-    if (variants.some(variant => !variant.size)) throw new Error(`Could not parse a size from a variant of ${tee.productId}.`);
+    if (variants.some(variant => !variant.size)) throw new Error(`Could not parse a size from a variant of ${seedProduct.productId}.`);
     const imageUrl = product.images.find(image => image.is_default)?.src ?? product.images[0]?.src;
-    if (!imageUrl) throw new Error(`Printify product ${tee.productId} has no image.`);
+    if (!imageUrl) throw new Error(`Printify product ${seedProduct.productId} has no image.`);
 
     const shipping = await captureStandardShipping({
       client, shopId, product, variantId: variants[0]!.variantId, adminEmail,
     });
     const firstCents = shipping.firstCents;
     const additionalCents = shipping.additionalCents;
-    log(`${tee.title}: sizes ${variants.map(v => v.size).join(", ")}; shipping first=${firstCents} additional=${additionalCents} (cents, via ${shipping.source}).`);
+    log(`${seedProduct.title}: sizes ${variants.map(v => v.size).join(", ")}; shipping first=${firstCents} additional=${additionalCents} (cents, via ${shipping.source}).`);
 
     try {
       await db.query("BEGIN");
@@ -238,21 +286,21 @@ export async function seedPrintifyTees(deps: {
            photo_source, photo_ids, fulfillment_type
          ) VALUES ($1,NULL,'sale',$2,'New',$3,'listed',$4,NULL,NULL,'bucket','single',1,$5,$5,'approved',1,false,'printify','[]'::jsonb,'printify')
          RETURNING id`,
-        [owner.id, PRINTIFY_TEE_PRICE, NOTES, PRINTIFY_TEE_QUANTITY_AVAILABLE, tee.title]);
+        [owner.id, PRINTIFY_TEE_PRICE, seedProduct.notes ?? NOTES, PRINTIFY_TEE_QUANTITY_AVAILABLE, seedProduct.title]);
       await db.query(
         `INSERT INTO printify_products (listing_id, shop_id, product_id, image_url, shipping_first_cents, shipping_additional_cents)
          VALUES ($1,$2,$3,$4,$5,$6)`,
-        [listing.id, shopId, tee.productId, imageUrl, firstCents, additionalCents]);
+        [listing.id, shopId, seedProduct.productId, imageUrl, firstCents, additionalCents]);
       for (const [index, variant] of variants.entries()) {
         await db.query(
           "INSERT INTO printify_variants (listing_id, size, variant_id, sort) VALUES ($1,$2,$3,$4)",
           [listing.id, variant.size, variant.variantId, index]);
       }
       await db.query("COMMIT");
-      log(`CREATED listing ${listing.id} for ${tee.title} ($${PRINTIFY_TEE_PRICE}, seller ${adminEmail}).`);
+      log(`CREATED listing ${listing.id} for ${seedProduct.title} ($${PRINTIFY_TEE_PRICE}, seller ${adminEmail}).`);
       tees.push({
-        productId: tee.productId,
-        title: tee.title,
+        productId: seedProduct.productId,
+        title: seedProduct.title,
         status: "created",
         listingId: listing.id,
         variantCount: variants.length,

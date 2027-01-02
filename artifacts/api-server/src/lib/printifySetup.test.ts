@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test, after } from "node:test";
 import { pool, type PoolClient } from "@workspace/db";
 import { buildPrintifySetupStatus, performPrintifySetup } from "./printifySetup";
-import { PRINTIFY_TEES } from "./printifySeed";
+import { PRINTIFY_HAT, PRINTIFY_TEES } from "./printifySeed";
 import { PrintifyApiError, type PrintifyClient, type PrintifyCreateOrderRequest, type PrintifyProduct } from "./printifyClient";
 
 // Printify setup tests. Same harness style as printifyFulfillment.test.ts:
@@ -17,6 +17,7 @@ const SHOP_ID = "30328968";
 const ADMIN_EMAIL = "printify-owner@example.invalid";
 const GROUP_TEE = PRINTIFY_TEES[0];
 const APP_TEE = PRINTIFY_TEES[1];
+const HAT = PRINTIFY_HAT;
 
 function fakeSetupPrintify() {
   const orders = new Map<string, { id: string; status: string; external_id?: string }>();
@@ -66,6 +67,18 @@ function fakeSetupPrintify() {
         { id: 211, title: "Black / M", is_enabled: true },
       ],
     },
+    [HAT.productId]: {
+      id: HAT.productId,
+      title: HAT.title,
+      blueprint_id: 1735,
+      print_provider_id: 99,
+      images: [{ src: "https://example.invalid/trucker-hat.png", is_default: true }],
+      variants: [
+        // ONE variant, titled by color alone — the one-size case the
+        // seed's fallbackSize exists for.
+        { id: 310, title: "Black", is_enabled: true },
+      ],
+    },
   };
   const client: PrintifyClient = {
     listShops: async () => [{ id: 30328968, title: "Fixture shop" }],
@@ -92,9 +105,9 @@ function fakeSetupPrintify() {
       return {
         handling_time: { value: 3, unit: "day" },
         profiles: [
-          { variant_ids: [110, 111, 112, 210, 211], countries: ["CA"],
+          { variant_ids: [110, 111, 112, 210, 211, 310], countries: ["CA"],
             first_item: { cost: 799, currency: "USD" }, additional_items: { cost: 300, currency: "USD" } },
-          { variant_ids: [110, 111, 112, 210, 211], countries: ["US"],
+          { variant_ids: [110, 111, 112, 210, 211, 310], countries: ["US"],
             first_item: { cost: 475, currency: "USD" }, additional_items: { cost: 240, currency: "USD" } },
         ],
       };
@@ -194,13 +207,13 @@ async function listingCount(ctx: Awaited<ReturnType<typeof setup>>) {
   return row!.count;
 }
 
-test("run performs the shop check (create then cancel) and seeds both tees once", async () => {
+test("run performs the shop check (create then cancel) and seeds both tees and the hat once", async () => {
   const ctx = await setup();
   try {
     const statusBefore = await buildPrintifySetupStatus(ctx.client,
       { tokenPresent: true, shopIdPresent: true, fulfillmentEnabled: true, dryRun: false });
     assert.equal(statusBefore.printifyConfigured, true);
-    assert.deepEqual(statusBefore.products.map(p => [p.seeded, p.listingId]), [[false, null], [false, null]]);
+    assert.deepEqual(statusBefore.products.map(p => [p.seeded, p.listingId]), [[false, null], [false, null], [false, null]]);
 
     const report = await runSetup(ctx);
     assert.equal(report.status, "ok");
@@ -230,26 +243,41 @@ test("run performs the shop check (create then cancel) and seeds both tees once"
     assert.equal(ctx.printify.state.orders.get("po_check_1")?.status, "canceled");
 
     // Seed: both tees created with the live variants (disabled 2XL
-    // excluded) and the derived shipping rates.
+    // excluded), the hat with its single variant, and the derived
+    // shipping rates.
     assert.ok(report.seed);
     assert.deepEqual(report.seed.tees.map(t => [t.productId, t.status, t.variantCount, t.shippingFirstCents, t.shippingAdditionalCents, t.shippingSource]), [
       [GROUP_TEE.productId, "created", 3, 539, 200, "calculator"],
       [APP_TEE.productId, "created", 2, 539, 200, "calculator"],
+      [HAT.productId, "created", 1, 539, 200, "calculator"],
     ]);
     // The calculator answered, so the catalog fallback was never read.
     assert.deepEqual(ctx.printify.state.providerShippingCalls, []);
     const listingIds = report.seed.tees.map(t => t.listingId);
-    assert.equal(new Set(listingIds).size, 2);
+    assert.equal(new Set(listingIds).size, 3);
     const { rows: listings } = await ctx.client.query(
       "SELECT id, price, fulfillment_type FROM listings ORDER BY id");
-    assert.equal(listings.length, 2);
+    assert.equal(listings.length, 3);
     for (const listing of listings) {
       assert.equal(String(listing.price), "27.95");
       assert.equal(listing.fulfillment_type, "printify");
     }
     const { rows: [variantCount] } = await ctx.client.query<{ count: number }>(
       "SELECT count(*)::int AS count FROM printify_variants");
-    assert.equal(variantCount!.count, 5);
+    assert.equal(variantCount!.count, 6);
+
+    // The hat specifically: exactly one variant row, carrying the
+    // "One size" label (its Printify variant title has no size segment)
+    // and the live variant id; the listing notes are the one-size copy,
+    // not the tees' size-picker copy.
+    const hat = report.seed.tees.find(t => t.productId === HAT.productId)!;
+    const { rows: hatVariants } = await ctx.client.query(
+      "SELECT size, variant_id FROM printify_variants WHERE listing_id=$1", [hat.listingId]);
+    assert.deepEqual(hatVariants, [{ size: "One size", variant_id: 310 }]);
+    const { rows: [hatListing] } = await ctx.client.query<{ notes: string }>(
+      "SELECT notes FROM listings WHERE id=$1", [hat.listingId]);
+    assert.match(hatListing!.notes, /One size/);
+    assert.doesNotMatch(hatListing!.notes, /Choose your size/);
 
     const statusAfter = await buildPrintifySetupStatus(ctx.client,
       { tokenPresent: true, shopIdPresent: true, fulfillmentEnabled: true, dryRun: false });
@@ -274,10 +302,10 @@ test("a second run reports alreadySeeded and duplicates nothing", async () => {
     assert.ok(second.seed);
     assert.deepEqual(second.seed.tees.map(t => [t.status, t.listingId, t.variantCount]),
       first.seed!.tees.map(t => ["alreadySeeded", t.listingId, t.variantCount]));
-    assert.equal(await listingCount(ctx), 2);
+    assert.equal(await listingCount(ctx), 3);
     const { rows: [products] } = await ctx.client.query<{ count: number }>(
       "SELECT count(*)::int AS count FROM printify_products");
-    assert.equal(products!.count, 2);
+    assert.equal(products!.count, 3);
   } finally { await teardown(ctx); }
 });
 
@@ -339,13 +367,14 @@ test("a cancellation refused for an on-hold order proceeds to the seed and flags
     // The order is untouched in Printify — still on hold, awaiting the
     // manual cancel the report flags.
     assert.equal(ctx.printify.state.orders.get("po_check_1")?.status, "on-hold");
-    // …and the seed ran: both tees created.
+    // …and the seed ran: both tees and the hat created.
     assert.ok(report.seed);
     assert.deepEqual(report.seed.tees.map(t => [t.productId, t.status]), [
       [GROUP_TEE.productId, "created"],
       [APP_TEE.productId, "created"],
+      [HAT.productId, "created"],
     ]);
-    assert.equal(await listingCount(ctx), 2);
+    assert.equal(await listingCount(ctx), 3);
   } finally { await teardown(ctx); }
 });
 
@@ -357,13 +386,14 @@ test("seed falls back to catalog shipping profiles when the calculator returns n
     assert.equal(report.status, "ok");
     assert.ok(report.seed);
     // The catalog US profile's rates (475/240), not the calculator's —
-    // looked up once per tee via the products' blueprint/provider ids.
+    // looked up once per product via the products' blueprint/provider ids.
     assert.deepEqual(report.seed.tees.map(t => [t.productId, t.status, t.shippingFirstCents, t.shippingAdditionalCents, t.shippingSource]), [
       [GROUP_TEE.productId, "created", 475, 240, "catalog-profiles"],
       [APP_TEE.productId, "created", 475, 240, "catalog-profiles"],
+      [HAT.productId, "created", 475, 240, "catalog-profiles"],
     ]);
-    assert.deepEqual(ctx.printify.state.providerShippingCalls, [[12, 99], [12, 99]]);
-    assert.equal(await listingCount(ctx), 2);
+    assert.deepEqual(ctx.printify.state.providerShippingCalls, [[12, 99], [12, 99], [1735, 99]]);
+    assert.equal(await listingCount(ctx), 3);
   } finally { await teardown(ctx); }
 });
 
@@ -377,8 +407,9 @@ test("seed falls back to catalog shipping profiles when the calculator errors", 
     assert.deepEqual(report.seed.tees.map(t => [t.shippingFirstCents, t.shippingAdditionalCents, t.shippingSource]), [
       [475, 240, "catalog-profiles"],
       [475, 240, "catalog-profiles"],
+      [475, 240, "catalog-profiles"],
     ]);
-    assert.equal(await listingCount(ctx), 2);
+    assert.equal(await listingCount(ctx), 3);
   } finally { await teardown(ctx); }
 });
 

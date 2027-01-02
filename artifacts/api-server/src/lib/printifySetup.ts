@@ -2,7 +2,7 @@ import { pool, type PoolClient } from "@workspace/db";
 import { logger } from "./logger";
 import { printifyDryRun, printifyFulfillmentEnabled, printifyShopId } from "./printify";
 import { getPrintifyClient, type PrintifyClient } from "./printifyClient";
-import { PRINTIFY_TEES, printifyAdminEmail, seedPrintifyTees, type PrintifySeedReport } from "./printifySeed";
+import { PRINTIFY_PRODUCTS, PRINTIFY_TEES, printifyAdminEmail, seedPrintifyTees, type PrintifySeedReport } from "./printifySeed";
 
 // One-time Printify setup, run from inside the deployed API (which already
 // holds PRINTIFY_API_TOKEN and the production DATABASE_URL) through the
@@ -11,8 +11,8 @@ import { PRINTIFY_TEES, printifyAdminEmail, seedPrintifyTees, type PrintifySeedR
 //   1. a shop check: create one throwaway Printify order for the group
 //      tee and cancel it immediately, proving the Wix-connected shop
 //      accepts API orders before anything depends on it;
-//   2. the tee seed (src/lib/printifySeed.ts, shared with
-//      scripts/seedPrintifyTees.ts).
+//   2. the product seed (src/lib/printifySeed.ts, shared with
+//      scripts/seedPrintifyTees.ts): the two tees and the trucker hat.
 // A refused shop check stops the run before the seed. A created order
 // whose API cancellation fails is inspected (see ON_HOLD_ORDER_STATUSES):
 // if Printify still holds it pre-production — the one state where the API
@@ -44,13 +44,13 @@ export async function buildPrintifySetupStatus(
 ): Promise<PrintifySetupStatus> {
   const { rows } = await db.query<{ product_id: string; listing_id: number }>(
     "SELECT product_id, listing_id FROM printify_products WHERE product_id = ANY($1)",
-    [PRINTIFY_TEES.map(tee => tee.productId)]);
+    [PRINTIFY_PRODUCTS.map(product => product.productId)]);
   const listingByProduct = new Map(rows.map(row => [row.product_id, row.listing_id]));
-  const products = PRINTIFY_TEES.map(tee => ({
-    productId: tee.productId,
-    title: tee.title,
-    seeded: listingByProduct.has(tee.productId),
-    listingId: listingByProduct.get(tee.productId) ?? null,
+  const products = PRINTIFY_PRODUCTS.map(product => ({
+    productId: product.productId,
+    title: product.title,
+    seeded: listingByProduct.has(product.productId),
+    listingId: listingByProduct.get(product.productId) ?? null,
   }));
   return {
     ready: env.tokenPresent && env.shopIdPresent,

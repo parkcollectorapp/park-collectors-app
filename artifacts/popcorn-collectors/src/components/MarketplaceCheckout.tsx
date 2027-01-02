@@ -51,6 +51,13 @@ export function MarketplaceCheckout({ listing, close, bundleListings, bundleToke
   const primary = lines[0]?.listing ?? listing;
   const isPrintify = primary.fulfillmentType === 'printify';
   const printifySizes = primary.sizes ?? [];
+  // A print-on-demand listing with exactly one variant (the trucker hat
+  // is one size) has no size to pick: preselect it, so the buyer is never
+  // blocked by the size-required check on a one-option "choice".
+  // Multi-size tees are unaffected — their buyers still pick.
+  useEffect(() => {
+    if (isPrintify && printifySizes.length === 1 && !size) setSize(printifySizes[0]!);
+  }, [isPrintify, printifySizes, size]);
   const fixedBundleOffer = Boolean(acceptedBundleOfferCents && bundleListings?.length);
   const selectedIds = new Set(lines.map(l => l.listing.id));
   const locked = lines.some(l => !sellerAllowsBundling(l.listing));

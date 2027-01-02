@@ -1,5 +1,6 @@
 /**
- * Seed the two Printify print-on-demand tee listings into the marketplace.
+ * Seed the Printify print-on-demand listings (the two tees and the
+ * trucker hat) into the marketplace.
  *
  * Run from artifacts/api-server after the Printify patch is deployed:
  *   pnpm exec tsx scripts/seedPrintifyTees.ts
@@ -33,7 +34,7 @@ async function main() {
       adminEmail: ADMIN_EMAIL,
       log: message => console.log(message),
     });
-    console.log("Done. Verify both listings in the marketplace feed before announcing.");
+    console.log("Done. Verify the listings in the marketplace feed before announcing.");
   } finally {
     db.release();
     await pool.end();
