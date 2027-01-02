@@ -12,6 +12,7 @@ import {
   useRecordMarketplaceListingView,
   useSetMarketplaceListingFavorite,
 } from '@workspace/api-client-react';
+import { MakeOfferButton } from '@/components/MarketplaceOffers';
 import { ErrorState, LoadingState } from '@/components/QueryState';
 import { useColors } from '@/hooks/useColors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -207,6 +208,7 @@ export default function ListingDetailScreen() {
                 <Text style={[styles.body, { color: colors.foreground }]}>This listing is not available for purchase right now.</Text>
               </View>
             )}
+            <MakeOfferButton item={listing} isOwn={isOwn} />
           </>
         )}
       </ScrollView>

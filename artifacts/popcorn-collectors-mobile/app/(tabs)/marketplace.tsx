@@ -5,8 +5,10 @@ import { useRouter } from 'expo-router';
 import { useUser } from '@clerk/expo';
 import {
   getGetListingsQueryKey,
+  getGetMarketplaceOffersQueryKey,
   getGetMyProfileQueryKey,
   useGetListings,
+  useGetMarketplaceOffers,
   useGetMyProfile,
 } from '@workspace/api-client-react';
 import { AppPage } from '@/components/AppPage';
@@ -15,6 +17,7 @@ import { ListingCard } from '@/components/ListingCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/QueryState';
 import { useColors } from '@/hooks/useColors';
 import { listingTitle } from '@/lib/marketplace';
+import { awaitingMe } from '@/lib/offers';
 
 const TYPE_FILTERS = [
   { key: 'all', label: 'All' },
@@ -56,6 +59,11 @@ export default function MarketplaceScreen() {
   });
   const myId = profile.data?.id;
 
+  const offers = useGetMarketplaceOffers({
+    query: { queryKey: getGetMarketplaceOffersQueryKey(), enabled: Boolean(myId), refetchInterval: 10_000 },
+  });
+  const awaitingCount = awaitingMe(offers.data ?? [], myId).length;
+
   const filtered = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     return (listings.data ?? []).filter((listing) => {
@@ -89,6 +97,20 @@ export default function MarketplaceScreen() {
         >
           <Ionicons name="pricetags-outline" size={16} color={colors.primary} />
           <Text style={[styles.quickLinkText, { color: colors.foreground }]}>My listings</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          testID="marketplace-offers"
+          onPress={() => router.push('/offers')}
+          style={({ pressed }) => [styles.quickLink, { backgroundColor: colors.secondary, borderColor: colors.border, opacity: pressed ? 0.82 : 1 }]}
+        >
+          <Ionicons name="pricetag-outline" size={16} color={colors.primary} />
+          <Text style={[styles.quickLinkText, { color: colors.foreground }]}>Offers</Text>
+          {awaitingCount > 0 ? (
+            <View style={[styles.countBadge, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.countBadgeText, { color: colors.primaryForeground }]}>{awaitingCount}</Text>
+            </View>
+          ) : null}
         </Pressable>
       </View>
       <View style={[styles.searchWrap, { backgroundColor: colors.input, borderColor: colors.border }]}>
@@ -173,6 +195,8 @@ const styles = StyleSheet.create({
   quickLinks: { flexDirection: 'row', gap: 10 },
   quickLink: { flex: 1, minHeight: 44, borderWidth: 1, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   quickLinkText: { fontSize: 13, fontWeight: '700' },
+  countBadge: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  countBadgeText: { fontSize: 11, fontWeight: '800' },
   searchWrap: { height: 48, borderWidth: 1, borderRadius: 15, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9 },
   searchInput: { flex: 1, height: '100%', fontSize: 13 },
   clear: { fontSize: 12, fontWeight: '700', padding: 5 },

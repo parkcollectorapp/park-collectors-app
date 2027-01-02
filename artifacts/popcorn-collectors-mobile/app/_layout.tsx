@@ -49,6 +49,7 @@ function RootLayoutNav() {
       <Stack.Screen name="listing/checkout/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
       <Stack.Screen name="orders" options={{ headerShown: false, animation: 'slide_from_right' }} />
       <Stack.Screen name="my-listings" options={{ headerShown: false, animation: 'slide_from_right' }} />
+      <Stack.Screen name="offers" options={{ headerShown: false, animation: 'slide_from_right' }} />
     </Stack>
   );
 }
