@@ -76,6 +76,7 @@ export interface PrintifyClient {
   getOrder(shopId: string, orderId: string): Promise<PrintifyOrder>;
   findOrderByExternalId(shopId: string, externalId: string): Promise<PrintifyOrder | null>;
   sendToProduction(shopId: string, orderId: string): Promise<PrintifyOrder>;
+  cancelOrder(shopId: string, orderId: string): Promise<PrintifyOrder>;
 }
 
 export class PrintifyApiError extends Error {
@@ -147,6 +148,8 @@ export function createPrintifyClient(options: {
     },
     sendToProduction: (shopId, orderId) =>
       request("POST", `/shops/${shopId}/orders/${orderId}/send_to_production.json`, {}),
+    cancelOrder: (shopId, orderId) =>
+      request("POST", `/shops/${shopId}/orders/${orderId}/cancel.json`, {}),
   };
 }
 

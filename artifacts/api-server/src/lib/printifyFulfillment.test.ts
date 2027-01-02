@@ -55,6 +55,12 @@ function fakePrintify() {
       if (state.sendMode === "ok") order.status = "in-production";
       return order as never;
     },
+    cancelOrder: async (_shopId, orderId) => {
+      const order = orders.get(orderId);
+      if (!order) throw new PrintifyApiError(404, "order not found");
+      order.status = "canceled";
+      return order as never;
+    },
   };
   return { client, state };
 }

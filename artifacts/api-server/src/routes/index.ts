@@ -27,6 +27,7 @@ import appFeedbackRouter from "./appFeedback";
 import supportRouter from "./support";
 import referralsRouter from "./referrals";
 import bucketAnnouncementsRouter from "./bucketAnnouncements";
+import printifySetupRouter from "./printifySetup";
 
 const router: IRouter = Router();
 
@@ -42,6 +43,7 @@ router.use(appFeedbackRouter);
 router.use(supportRouter);
 router.use(referralsRouter);
 router.use(bucketAnnouncementsRouter);
+router.use(printifySetupRouter);
 router.use(releaseRequestsRouter);
 router.use(accountDeletionRouter);
 router.use(reviewerAccessRouter);
