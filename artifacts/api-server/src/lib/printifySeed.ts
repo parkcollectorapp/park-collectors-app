@@ -78,8 +78,10 @@ const HAT_NOTES =
 
 // The trucker hat (Jeremy, Jan 1 2027): OTTO Cap 39-165 foam trucker,
 // black, ONE variant (one size), the same $27.95. Printify titles its
-// single variant by size alone ("One size"), so fallbackSize records
-// that label and the parser takes the color from expectedColor.
+// single variant size-first with both segments ("One size / Black");
+// fallbackSize records the size label and parsePrintifyVariantTitle
+// accepts that pair in either order (and either segment alone),
+// taking the color from expectedColor.
 export const PRINTIFY_HAT: PrintifySeedProduct = {
   productId: "6b385dac8eded4ff7608694b",
   title: "Disney Popcorn Bucket Collectors Trucker Hat",
@@ -212,13 +214,21 @@ export type PrintifySeedReport = {
  * stores. Printify titles variants "Color / Size" ("Black / S"), but a
  * one-size product's single variant can be titled by either segment
  * alone: by color ("Black", the size then comes from the product's
- * fallbackSize) or by size ("One size" — the trucker hat's actual
- * title, where the color is the product's configured expectedColor).
- * A lone segment equal to fallbackSize is therefore read as the size;
- * any other lone segment is the color, with the size falling back to
- * fallbackSize or, for products without one, the full title (the
- * historical behavior). Genuinely wrong colors still surface as a
- * color the caller's validation rejects.
+ * fallbackSize) or by size ("One size", where the color is the
+ * product's configured expectedColor). A lone segment equal to
+ * fallbackSize is therefore read as the size; any other lone segment
+ * is the color, with the size falling back to fallbackSize or, for
+ * products without one, the full title (the historical behavior).
+ * A fallbackSize product can also carry BOTH segments with the size
+ * first — the trucker hat's live title is "One size / Black" (the
+ * product page shows Size and Color as separate options, and the API
+ * title evidently serializes size-first): when the two segments are
+ * exactly the expected color and the fallback size, in either order,
+ * they are read as that pair. Any other shape keeps the legacy parse,
+ * so a genuinely wrong color in either position ("Red / One size",
+ * "One size / Red") still surfaces as a color the caller's validation
+ * rejects. Products without a fallbackSize (the tees) always take the
+ * legacy parse, unchanged.
  */
 function parsePrintifyVariantTitle(
   seedProduct: PrintifySeedProduct,
@@ -226,6 +236,11 @@ function parsePrintifyVariantTitle(
 ): { color: string; size: string } {
   const segments = title.split(" / ").map(segment => segment.trim());
   if (segments.length > 1) {
+    if (seedProduct.fallbackSize && segments.length === 2 &&
+        segments.includes(seedProduct.expectedColor) &&
+        segments.includes(seedProduct.fallbackSize)) {
+      return { color: seedProduct.expectedColor, size: seedProduct.fallbackSize };
+    }
     return {
       color: segments[0] ?? "",
       size: segments.slice(1).join(" / ") || seedProduct.fallbackSize || title.trim(),
