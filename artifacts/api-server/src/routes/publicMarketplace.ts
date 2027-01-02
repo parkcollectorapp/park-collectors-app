@@ -24,7 +24,7 @@ import { orderTracking } from "../lib/orderTracking";
 import { SELLER_PHOTO_RULE_STARTED_AT } from "../lib/listingPhotos";
 import { currentUserId } from "../lib/collectorAccess";
 import { publicListingText } from "../lib/publicListingText";
-import { getOrCreateListingThumbnail } from "../lib/listingPhotoVariants";
+import { getExistingListingThumbnail } from "../lib/listingPhotoVariants";
 import { decideMarketplaceBundleRequest, verifyMarketplaceBundleLink } from "../lib/marketplaceBundleLinks";
 
 const router = Router();
@@ -223,8 +223,19 @@ router.get("/listing-photos/:id", routeFailure(async (req, res) => {
   if (!upload) { res.status(404).end(); return; }
   try {
     const original = await storage.getObjectEntityFile(upload.object_path);
-    const thumbnail = req.query.variant === "thumbnail";
-    const file = thumbnail ? await getOrCreateListingThumbnail(original) : original;
+    // Public traffic must never trigger an in-process image render (the
+    // API's memory limit is the binding constraint). Serve the thumbnail
+    // when one already exists — it is rendered when the photo is attached
+    // to a listing — and fall back to the original photo when it doesn't.
+    let file = original;
+    let thumbnail = false;
+    if (req.query.variant === "thumbnail") {
+      const existing = await getExistingListingThumbnail(original);
+      if (existing) {
+        file = existing;
+        thumbnail = true;
+      }
+    }
     res.setHeader("Cache-Control", thumbnail ? "public, max-age=3600" : "public, max-age=300");
     res.setHeader("Content-Type", thumbnail ? "image/webp" : upload.content_type);
     res.setHeader("X-Content-Type-Options", "nosniff");
